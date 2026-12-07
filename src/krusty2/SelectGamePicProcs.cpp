@@ -149,7 +149,7 @@ int FillFileList(DirectoryList* directories, const char* directory, const char* 
     char file[260];
     char entry[260];
     char text[64];
-    UIListBox* list = 0;
+    UIListBox* list = NULL;
     int index = 0;
     if (!dialog)
         dialog = g_TrackGame->ui->gui->FindInputDialog();
@@ -233,7 +233,7 @@ int FillFileList(DirectoryList* directories, const char* directory, const char* 
                     g_TrackGame->LoadResourceString(0x143b, text, 128);
                 list->AddRow(text, row, 0);
             } else {
-                g_TrackGame->sceneObject->ReadSceneName(text, entry, 1, "scn", 0, 0);
+                g_TrackGame->sceneObject->ReadSceneName(text, entry, 1, "scn", NULL, NULL);
                 int count = g_TrackGame->sceneObject->waypointRaceCount;
                 for (int scene = 1; scene <= count; scene++) {
                     g_TrackGame->sceneObject->ReadSceneName(text, entry, scene, "scn", &x, &y);
@@ -797,7 +797,7 @@ void MultiPlayerDlg::SendChatLine()
         edit->SetEditText("");
         AddChatLine(player, message.text);
     }
-    guiUser->RequestFocus(edit, 0, 0);
+    guiUser->RequestFocus(edit, NULL, 0);
 }
 
 void MultiPlayerDlg::SendSystemChatLine(const char* text)
@@ -810,7 +810,7 @@ void MultiPlayerDlg::SendSystemChatLine(const char* text)
     g_TrackGame->network->Send(
         kNetSystemChat, &message, 0x4e, g_TrackGame->network->localPlayer, 0);
     AddChatLine(-1, message.text);
-    guiUser->RequestFocus(FindControl("EditChat", kControlEditBox), 0, 0);
+    guiUser->RequestFocus(FindControl("EditChat", kControlEditBox), NULL, 0);
 }
 
 void MultiPlayerDlg::RemoveLobbyPlayer(int index)
@@ -970,8 +970,8 @@ int MultiPlayerDlg::OnNetworkMessage(int type, void* data, int from, int to, int
                 return 1;
             }
             EndDialog(0);
-            g_TrackGame->ui->gui->ShowDialog(new(__FILE__, 1335) MainDlg, 0x64, 2, 0, 0, 0x63,
-                                                                         0, 1);
+            g_TrackGame->ui->gui->ShowDialog(new(__FILE__, 1335) MainDlg, 0x64, 2, NULL, NULL, 0x63,
+                                                                         NULL, 1);
             return 1;
         }
         lobbySlots.FreeSlot(kick->playerId);
@@ -1009,10 +1009,10 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event)
     int i;
     switch (event->kind) {
     case kDialogInit: {
-        eventPage = 0;
-        bikeRiderPage = 0;
-        raceInfoPage = 0;
-        optionsPage = 0;
+        eventPage = NULL;
+        bikeRiderPage = NULL;
+        raceInfoPage = NULL;
+        optionsPage = NULL;
         sceneName[0] = 0;
         UIMultiState* tab = static_cast<UIMultiState*>(FindControl("EventTab", kControlRadioButton));
         tab->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x13e3);
@@ -1142,7 +1142,7 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event)
             AddChatLine(-1, line);
         }
         AddTimer(0, 0x3e8, 0);
-        guiUser->RequestFocus(FindControl("EditChat", kControlEditBox), 0, 0);
+        guiUser->RequestFocus(FindControl("EditChat", kControlEditBox), NULL, 0);
         break;
     }
     case kDialogCommand:
@@ -1213,11 +1213,11 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event)
                     eventPage->UpdateBoundValues(1);
                 if (g_TrackGame->mode.raceSettings.series == -1) {
                     ChoiceDlg* dialog = new(__FILE__, 1700) ChoiceDlg;
-                    guiManager->ShowDialog(dialog, 0, 4, 0, this, 0, 0, 1);
+                    guiManager->ShowDialog(dialog, 0, 4, NULL, this, 0, NULL, 1);
                     strcpy(prompt, "You must choose one of the following trial version tracks:\n"
                                    "Stunt Event: Donner Pass, or\n"
                                    "Nationals Race: A Voodoo Basin\n");
-                    dialog->SetTextsOrResources("Trial Version", 0, prompt, 0, 0, 0, 0, 0x13e9, 0, 0);
+                    dialog->SetTextsOrResources("Trial Version", 0, prompt, 0, NULL, 0, NULL, 0x13e9, NULL, 0);
                     dialog->FindControl("TxtPrompt", kControlAny)->wordWrap = 1;
                     return;
                 }
@@ -1231,7 +1231,7 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event)
             }
         } else if (!_stricmp("ButChatSend", event->controlName)) {
             SendChatLine();
-            guiUser->RequestFocus(FindControl("EditChat", kControlEditBox), 0, 0);
+            guiUser->RequestFocus(FindControl("EditChat", kControlEditBox), NULL, 0);
         } else if (!_stricmp("ButRdyPlayer2", event->controlName)) {
             RemoveLobbyPlayer(0);
         } else if (!_stricmp("ButRdyPlayer3", event->controlName)) {
@@ -1248,15 +1248,15 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event)
             RemoveLobbyPlayer(6);
         } else if (!_stricmp("Options", event->controlName)) {
             OptionsDlg* dialog = new(__FILE__, 1749) OptionsDlg;
-            guiManager->ShowDialog(dialog, 0, 2, 0, this, 0, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, NULL, this, 0, NULL, 1);
         } else if (!_stricmp("Joystick", event->controlName)) {
             OptionsDlg* dialog = new(__FILE__, 1752) OptionsDlg;
-            guiManager->ShowDialog(dialog, 0, 2, 0, this, 1, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, NULL, this, 1, NULL, 1);
         } else if (!_stricmp("Help", event->controlName)) {
-            g_TrackGame->mode.OpenHelp("MCM2HELP", 0);
+            g_TrackGame->mode.OpenHelp("MCM2HELP", NULL);
         }
         if (_stricmp("Back", event->controlName) && _stricmp("Start", event->controlName))
-            guiUser->RequestFocus(FindControl("EditChat", kControlEditBox), 0, 0);
+            guiUser->RequestFocus(FindControl("EditChat", kControlEditBox), NULL, 0);
         break;
     case kDialogEditDone:
         _stricmp("EditChat", event->controlName);
@@ -1265,7 +1265,7 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event)
         if (event->key == '/') {
             UIControl* focus = guiUser->focusControl;
             if (focus != FindControl("EditChat", kControlAny))
-                guiUser->RequestFocus(FindControl("EditChat", kControlEditBox), 0, 0);
+                guiUser->RequestFocus(FindControl("EditChat", kControlEditBox), NULL, 0);
         }
         if (event->key == '\r') {
             FindControl("ButChatSend", kControlAny)->PlayControlSound(2, 0);
@@ -1279,7 +1279,7 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event)
         g_LobbyRemotePlayerCount = 0;
         int me = g_TrackGame->network->localPlayer;
         NetPlayer* player;
-        while ((player = g_TrackGame->network->NextPlayer(&index)) != 0) {
+        while ((player = g_TrackGame->network->NextPlayer(&index)) != NULL) {
             if (player->id != me) {
                 g_LobbyRemotePlayers[g_LobbyRemotePlayerCount].id = player->id;
                 COPY_TEXT(g_LobbyRemotePlayers[g_LobbyRemotePlayerCount].name, player->name, 0x10);
@@ -1401,47 +1401,47 @@ void MultiPlayerDlg::ShowPage(int page)
     CameraRect area = {0x11, 0x23, 0x1aa, 0x111};
     if (eventPage && page != 0) {
         eventPage->Release();
-        eventPage = 0;
+        eventPage = NULL;
     }
     if (bikeRiderPage && page != 1) {
         bikeRiderPage->Release();
-        bikeRiderPage = 0;
+        bikeRiderPage = NULL;
     }
     if (raceInfoPage && page != 2) {
         raceInfoPage->Release();
-        raceInfoPage = 0;
+        raceInfoPage = NULL;
     }
     if (optionsPage && page != 3) {
         optionsPage->Release();
-        optionsPage = 0;
+        optionsPage = NULL;
     }
     switch (page) {
     case 0:
         if (!eventPage) {
             eventPage = new(__FILE__, 1956) MPEventDlg;
             g_TrackGame->ui->gui->ShowDialog(eventPage, 0, 1, &area, this,
-                                                                         0, 0, 1);
+                                                                         0, NULL, 1);
         }
         break;
     case 1:
         if (!bikeRiderPage) {
             bikeRiderPage = new(__FILE__, 1962) MPBikeRiderDlg;
             g_TrackGame->ui->gui->ShowDialog(bikeRiderPage, 0, 1, &area, this,
-                                                                         0, 0, 1);
+                                                                         0, NULL, 1);
         }
         break;
     case 2:
         if (!raceInfoPage) {
             raceInfoPage = new(__FILE__, 1968) MPRaceInfoDlg;
             g_TrackGame->ui->gui->ShowDialog(raceInfoPage, 0, 1, &area, this,
-                                                                         0, 0, 1);
+                                                                         0, NULL, 1);
         }
         break;
     case 3:
         if (!optionsPage) {
             optionsPage = new(__FILE__, 1974) MPOptionsDlg;
             g_TrackGame->ui->gui->ShowDialog(optionsPage, 0, 1, &area, this,
-                                                                         0, 0, 1);
+                                                                         0, NULL, 1);
         }
         break;
     }
@@ -1635,12 +1635,12 @@ void MPEventDlg::HandleEvent(DialogEvent* event)
             UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", kControlDropDownList))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + rows - 1) % rows);
-            list->ReportClick(0);
+            list->ReportClick(NULL);
         } else if (!_stricmp("TrackRight", event->controlName)) {
             UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", kControlDropDownList))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + 1) % rows);
-            list->ReportClick(0);
+            list->ReportClick(NULL);
         } else if (!_stricmp("RacesLeftArrow", event->controlName) || !_stricmp("RacesRightArrow", event->controlName)) {
             g_TrackGame->mode.raceSettings.races = static_cast<UIListBox*>(FindControl("RacesListBox", kControlListBox))->GetRowData(-1);
         }
@@ -1812,21 +1812,21 @@ void MPEventDlg::ApplyEventType()
     if (g_TrackGame->network->isHost) {
         if (eventType == 0) {
             g_TrackGame->mode.SelectSeries(0);
-            FillTrackList(0, "PictureBox", "DDLTextBox", 0, this, 0);
+            FillTrackList(0, "PictureBox", "DDLTextBox", NULL, this, 0);
             g_TrackGame->mode.SelectSeries(5);
-            FillTrackList(0, "PictureBox", "DDLTextBox", 0, this, 1);
+            FillTrackList(0, "PictureBox", "DDLTextBox", NULL, this, 1);
         } else if (eventType == 4) {
             g_TrackGame->mode.SelectSeries(4);
-            FillTrackList(0, "PictureBox", "DDLTextBox", 0, this, 0);
+            FillTrackList(0, "PictureBox", "DDLTextBox", NULL, this, 0);
             g_TrackGame->mode.SelectSeries(1);
-            FillTrackList(0, "PictureBox", "DDLTextBox", 0, this, 1);
+            FillTrackList(0, "PictureBox", "DDLTextBox", NULL, this, 1);
             g_TrackGame->mode.SelectSeries(5);
-            FillTrackList(0, "PictureBox", "DDLTextBox", 0, this, 1);
+            FillTrackList(0, "PictureBox", "DDLTextBox", NULL, this, 1);
             g_TrackGame->mode.SelectSeries(0);
-            FillTrackList(0, "PictureBox", "DDLTextBox", 0, this, 1);
+            FillTrackList(0, "PictureBox", "DDLTextBox", NULL, this, 1);
         } else {
             g_TrackGame->mode.SelectSeries(type);
-            FillTrackList(0, "PictureBox", "DDLTextBox", 0, this, 0);
+            FillTrackList(0, "PictureBox", "DDLTextBox", NULL, this, 0);
         }
         list = static_cast<UIDropDownList*>(FindControl("DDLTextBox", kControlDropDownList))->listPart;
         list->SelectRowByText(g_TrackGame->mode.trackNames[type]);
@@ -1998,7 +1998,7 @@ void MPBikeRiderDlg::HandleEvent(DialogEvent* event)
         viewEye.y = 1.0f;
         *target = g_TrackGame->ui->garageFocus;
         viewTarget.y += 3.0f;
-        g_TrackGame->ui->garageCamera->SetFrame(eye, 0, 0, 0, &fov);
+        g_TrackGame->ui->garageCamera->SetFrame(eye, NULL, NULL, NULL, &fov);
         g_TrackGame->ui->garageCamera->LookAt(*target);
         g_TrackGame->ui->garageCamera->SetViewport(
             previewArea.left, previewArea.top, previewArea.right - previewArea.left,
@@ -2039,25 +2039,25 @@ void MPBikeRiderDlg::HandleEvent(DialogEvent* event)
             UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLBikes", kControlDropDownList))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + rows - 1) % rows);
-            list->ReportClick(0);
+            list->ReportClick(NULL);
         } else if (!_stricmp("BikeRight", event->controlName)) {
             UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLBikes", kControlDropDownList))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + 1) % rows);
-            list->ReportClick(0);
+            list->ReportClick(NULL);
         } else if (!_stricmp("RiderLeft", event->controlName)) {
             UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLRiders", kControlDropDownList))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + rows - 1) % rows);
-            list->ReportClick(0);
+            list->ReportClick(NULL);
         } else if (!_stricmp("RiderRight", event->controlName)) {
             UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLRiders", kControlDropDownList))->listPart;
             int rows = list->rowCount;
             list->SelectRow((list->GetSelectedRow() + 1) % rows);
-            list->ReportClick(0);
+            list->ReportClick(NULL);
         } else if (!_stricmp("ButWrench", event->controlName)) {
             OptionsDlg* dialog = new(__FILE__, 2841) OptionsDlg;
-            guiManager->ShowDialog(dialog, 0, 2, 0, parentDialog, 2, 0, 1);
+            guiManager->ShowDialog(dialog, 0, 2, NULL, parentDialog, 2, NULL, 1);
         }
         break;
     case kDialogEditDone:
@@ -2092,7 +2092,7 @@ void MPBikeRiderDlg::HandleEvent(DialogEvent* event)
         g_TrackGame->ui->HideScene();
         if (dialogBackground)
             dialogBackground->ReleaseRegion(previewRegion);
-        ((RenderTarget*)renderContext)->SetCamera(0);
+        ((RenderTarget*)renderContext)->SetCamera(NULL);
         break;
     }
 }
@@ -2240,7 +2240,7 @@ int MPBikeRiderDlg::Tick(float frameTime)
         float distance = viewDistance;
         turned *= distance;
         viewEye = VectorSum(turned, g_TrackGame->ui->garageFocus);
-        g_TrackGame->ui->garageCamera->SetFrame(&viewEye, 0, 0, 0, 0);
+        g_TrackGame->ui->garageCamera->SetFrame(&viewEye, NULL, NULL, NULL, NULL);
         g_TrackGame->ui->garageCamera->LookAt(viewTarget);
         previewDragged = 1;
     } else if (!previewDragged) {
@@ -2248,11 +2248,11 @@ int MPBikeRiderDlg::Tick(float frameTime)
         D3DRMVectorRotate(&turned, &offset, (Vector3*)&kVec3YAxis, (float)(frameTime * 0.39269909f));
         turned *= viewDistance;
         viewEye = VectorSum(turned, g_TrackGame->ui->garageFocus);
-        g_TrackGame->ui->garageCamera->SetFrame(&viewEye, 0, 0, 0, 0);
+        g_TrackGame->ui->garageCamera->SetFrame(&viewEye, NULL, NULL, NULL, NULL);
         g_TrackGame->ui->garageCamera->LookAt(viewTarget);
     }
-    g_TrackGame->ui->riderPreview->AdvanceMotionInterpolated(frameTime, 0, 0);
-    g_TrackGame->ui->garageCharacter->AdvanceMotionInterpolated(frameTime, 0, 0);
+    g_TrackGame->ui->riderPreview->AdvanceMotionInterpolated(frameTime, 0, NULL);
+    g_TrackGame->ui->garageCharacter->AdvanceMotionInterpolated(frameTime, 0, NULL);
     if (idleMotionPlaying && rand() % 200 == 1) {
         UIListBox* bikes = static_cast<UIDropDownList*>(FindControl("DDLBikes", kControlDropDownList))->listPart;
         bikes->GetRowData(-1);

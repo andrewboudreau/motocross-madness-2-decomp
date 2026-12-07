@@ -29,7 +29,7 @@ extern "C" const Guid IID_IDirectDrawSurface4;
 int MediaControl::IsDirectShowInstalled()
 {
     DirectDrawSurface* graph;
-    if (CoCreateInstance(*(const GUID*)&CLSID_FilterGraph, 0, CLSCTX_INPROC_SERVER,
+    if (CoCreateInstance(*(const GUID*)&CLSID_FilterGraph, NULL, CLSCTX_INPROC_SERVER,
                          *(const GUID*)&IID_IGraphBuilder, (void**)&graph) >= 0) {
         graph->Release();
         return 1;
@@ -42,19 +42,19 @@ MediaControl::MediaControl(int flags)
 {
     pausedTimeLow = 0;
     resumeAfterPause = 0;
-    field_0x4c = 0;
-    multiMediaStream = 0;
-    videoStream = 0;
-    videoDrawStream = 0;
-    videoSample = 0;
-    frameSurface = 0;
-    sampleSurface = 0;
+    field_0x4c = NULL;
+    multiMediaStream = NULL;
+    videoStream = NULL;
+    videoDrawStream = NULL;
+    videoSample = NULL;
+    frameSurface = NULL;
+    sampleSurface = NULL;
     frameWidth = 0;
     frameHeight = 0;
-    directDraw = 0;
-    displayDirectDraw = 0;
-    doneCallback = 0;
-    doneOwner = 0;
+    directDraw = NULL;
+    displayDirectDraw = NULL;
+    doneCallback = NULL;
+    doneOwner = NULL;
     pausedTimeHigh = 0;
 }
 
@@ -63,35 +63,35 @@ MediaControl::~MediaControl()
     Stop();
     if (frameSurface) {
         frameSurface->Release();
-        frameSurface = 0;
+        frameSurface = NULL;
     }
     if (sampleSurface) {
         sampleSurface->Release();
-        sampleSurface = 0;
+        sampleSurface = NULL;
     }
     if (videoSample) {
         videoSample->Release();
-        videoSample = 0;
+        videoSample = NULL;
     }
     if (videoDrawStream) {
         videoDrawStream->Release();
-        videoDrawStream = 0;
+        videoDrawStream = NULL;
     }
     if (videoStream) {
         videoStream->Release();
-        videoStream = 0;
+        videoStream = NULL;
     }
     if (multiMediaStream) {
         multiMediaStream->Release();
-        multiMediaStream = 0;
+        multiMediaStream = NULL;
     }
     if (field_0x4c) {
         field_0x4c->Release();
-        field_0x4c = 0;
+        field_0x4c = NULL;
     }
     if (directDraw) {
         directDraw->Release();
-        directDraw = 0;
+        directDraw = NULL;
     }
 }
 
@@ -115,20 +115,20 @@ MediaControl* MediaControl::Open(void* target, const char* file,
     displayDirectDraw = ((PCRenderTarget*)target)->targetDisplay->directDraw;
     doneCallback = done;
     doneOwner = owner;
-    if (CoCreateInstance(*(const GUID*)&CLSID_AMMultiMediaStream, 0, CLSCTX_INPROC_SERVER,
+    if (CoCreateInstance(*(const GUID*)&CLSID_AMMultiMediaStream, NULL, CLSCTX_INPROC_SERVER,
                          *(const GUID*)&IID_IAMMultiMediaStream, (void**)&multiMediaStream)) {
         goto failed;
     }
-    hr = multiMediaStream->Initialize(STREAMTYPE_READ, 0, 0);
+    hr = multiMediaStream->Initialize(STREAMTYPE_READ, 0, NULL);
     if (FAILED(hr)) {
         goto failed;
     }
-    hr = multiMediaStream->AddMediaStream(displayDirectDraw, &MSPID_PrimaryVideo, 0, 0);
+    hr = multiMediaStream->AddMediaStream(displayDirectDraw, &MSPID_PrimaryVideo, 0, NULL);
     if (FAILED(hr)) {
         goto failed;
     }
     // A machine without a sound card still plays the video.
-    hr = multiMediaStream->AddMediaStream(0, &MSPID_PrimaryAudio, AMMSF_ADDDEFAULTRENDERER, 0);
+    hr = multiMediaStream->AddMediaStream(NULL, &MSPID_PrimaryAudio, AMMSF_ADDDEFAULTRENDERER, NULL);
     if (hr != VFW_E_NO_AUDIO_HARDWARE && FAILED(hr)) {
         goto failed;
     }
@@ -148,22 +148,22 @@ MediaControl* MediaControl::Open(void* target, const char* file,
     }
     memset(&format, 0, sizeof(format));
     format.size = sizeof(format);
-    hr = videoDrawStream->GetFormat(&format, 0, 0, 0);
+    hr = videoDrawStream->GetFormat(&format, NULL, NULL, NULL);
     if (FAILED(hr)) {
         goto failed;
     }
     frameWidth = format.width;
     frameHeight = format.height;
-    surface = 0;
+    surface = NULL;
     hr = TARGET()->targetDisplay->directDraw->QueryInterface(&IID_IDirectDraw, (void**)&directDraw);
     if (hr != S_OK) {
         goto failed;
     }
-    hr = directDraw->CreateSurface((DDSurfaceDesc2*)&format, &surface, 0);
+    hr = directDraw->CreateSurface((DDSurfaceDesc2*)&format, &surface, NULL);
     if (hr != S_OK) {
         goto failed;
     }
-    hr = videoDrawStream->CreateSample(surface, 0, DDSFF_PROGRESSIVERENDER, &videoSample);
+    hr = videoDrawStream->CreateSample(surface, NULL, DDSFF_PROGRESSIVERENDER, &videoSample);
     if (FAILED(hr)) {
         goto failed;
     }
@@ -181,7 +181,7 @@ MediaControl* MediaControl::Open(void* target, const char* file,
     frameDesc.height = frameHeight;
     frameDesc.flags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
     frameDesc.caps[0] = DDSCAPS_3DDEVICE | DDSCAPS_SYSTEMMEMORY;
-    hr = displayDirectDraw->CreateSurface(&frameDesc, &frameSurface, 0);
+    hr = displayDirectDraw->CreateSurface(&frameDesc, &frameSurface, NULL);
     if (hr != S_OK) {
         goto failed;
     }
@@ -193,7 +193,7 @@ MediaControl* MediaControl::Open(void* target, const char* file,
 
 failed:
     Release();
-    return 0;
+    return NULL;
 }
 
 void MediaControl::Disable()
@@ -238,8 +238,8 @@ int MediaControl::Tick(float frameTime)
                 doneCallback(doneOwner);
             }
         } else if (videoSample->CompletionStatus(COMPSTAT_WAIT, 25) == 0) {
-            BlitFrame(frameSurface, frameRect, 0, DDBLT_WAIT);
-            if (videoSample->Update(SSUPDATE_ASYNC, 0, 0, 0) < 0) {
+            BlitFrame(frameSurface, frameRect, NULL, DDBLT_WAIT);
+            if (videoSample->Update(SSUPDATE_ASYNC, NULL, NULL, 0) < 0) {
                 return 0;
             }
         }
@@ -267,7 +267,7 @@ int MediaControl::Restart()
         if (multiMediaStream->SetState(STREAMSTATE_RUN) < 0) {
             break;
         }
-        if (videoSample->Update(0, 0, 0, 0) < 0) {
+        if (videoSample->Update(0, NULL, NULL, 0) < 0) {
             break;
         }
         return 1;
@@ -332,5 +332,5 @@ long MediaControl::BlitFrame(DirectDrawSurface* destination, void* destinationRe
     if (!sampleSurface) {
         return E_FAIL;
     }
-    return destination->Blt(destinationRect, sampleSurface, sourceRect, flags, 0);
+    return destination->Blt(destinationRect, sampleSurface, sourceRect, flags, NULL);
 }

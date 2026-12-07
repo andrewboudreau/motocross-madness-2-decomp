@@ -209,21 +209,21 @@ SoultreePhysicsBaseObject::SoultreePhysicsBaseObject(int flags)
     loadWeight = 0.0f;
     weightForce = g_Zero;
     terrainScale = 1.0f;
-    terrain = 0;
-    particleManager = 0;
+    terrain = NULL;
+    particleManager = NULL;
     inShadow = 0;
-    shadowLight = 0;
+    shadowLight = NULL;
     attachmentResetPending = 0;
-    centerNode = 0;
-    attachments = 0;
+    centerNode = NULL;
+    attachments = NULL;
     attachmentCount = 0;
     attachmentCapacity = 0;
     stepTime = 0.025f;          // default step 1/40 s ...
     invStepTime = 40.0f;           // ... and its reciprocal
     frameTime = 0.0f;
     lastStepTime = 0.025f;
-    track = 0;
-    collisionPoints = 0;
+    track = NULL;
+    collisionPoints = NULL;
     collisionPointCapacity = 0;
     collisionPointCount = 0;
     touchingPointCount = 0;
@@ -293,7 +293,7 @@ GameObject* SoultreePhysicsBaseObject::InitializePhysics(int renderContext, int 
     if (contactCapacity > 0) {
         collisionPoints = new(SP_FILE, 514) SoultreeContact*[contactCapacity];
         for (int i = 0; i < collisionPointCapacity; i++)
-            collisionPoints[i] = 0;
+            collisionPoints[i] = NULL;
     }
     attachmentCapacity = attachmentSlots;
     if (attachmentSlots > 0)
@@ -349,7 +349,7 @@ GameObject* SoultreePhysicsBaseObject::InitializePhysics(int renderContext, int 
         InstallCollisionCallbacks();
         collisionObject->Configure((void*)renderContext, 0, 1, 1);
     } else {
-        collisionObject = 0;
+        collisionObject = NULL;
     }
     g_MemTagStack->Pop(prevTag);
 
@@ -374,9 +374,9 @@ GameObject* SoultreePhysicsBaseObject::InitializePhysics(int renderContext, int 
         centerNode = new(SP_FILE, 614) SoultreeObject(1);
         sceneNode->AddChild(centerNode);
         centerNode->SetPosition(center);
-        centerNode->GetPositionIn(0, &centerOfMass);
+        centerNode->GetPositionIn(NULL, &centerOfMass);
     } else {
-        sceneNode->GetPositionIn(0, &centerOfMass);
+        sceneNode->GetPositionIn(NULL, &centerOfMass);
     }
     justReset = 1;
     respawnPending = 0;
@@ -398,11 +398,11 @@ SoultreePhysicsBaseObject::~SoultreePhysicsBaseObject()
                 delete collisionPoints[i];
         }
         delete collisionPoints;
-        collisionPoints = 0;
+        collisionPoints = NULL;
     }
     if (attachments) {
         delete attachments;
-        attachments = 0;
+        attachments = NULL;
     }
 }
 
@@ -494,8 +494,8 @@ void SoultreePhysicsBaseObject::ApplyCollisionEvent(int notify, int eventKind, v
     angScale = Vec3(1.0f, 1.0f, 1.0f);
     otherInvMass = 1.0f;
     SoultreeObject* otherNode;
-    Vec3* otherVel = 0;
-    SoultreePhysicsBaseObject* other = 0;
+    Vec3* otherVel = NULL;
+    SoultreePhysicsBaseObject* other = NULL;
     Vec3 otherInvInertia, otherArm, otherWorldAngVel;
     int hasBody;
 
@@ -632,9 +632,9 @@ int SoultreePhysicsBaseObject::ResetToPlacement(const Vec3* newPosition, const V
     sceneNode->GetPosition(&position);
     ResetBodyOrientation();
     if (centerNode)
-        centerNode->GetPositionIn(0, &centerOfMass);
+        centerNode->GetPositionIn(NULL, &centerOfMass);
     else
-        sceneNode->GetPositionIn(0, &centerOfMass);
+        sceneNode->GetPositionIn(NULL, &centerOfMass);
     if (collisionObject)
         collisionObject->SnapPlacement();
     respawnPending = 0;
@@ -672,7 +672,7 @@ int SoultreePhysicsBaseObject::FindPlacement(int respawn, Vec3* outPosition, Vec
                                                     Vec3* outUp, int* outKeepPlacement)
 {
     return FindObjectPlacement(collisionObject, terrain, &position, terrainScale, 0, 0x7fffffff,
-                     0x7fffffff, 0, 3.0f, groundProbeMask, &savedForward, 0, !respawnPending,
+                     0x7fffffff, 0, 3.0f, groundProbeMask, &savedForward, NULL, !respawnPending,
                      outPosition, outForward, outUp, outKeepPlacement);
 }
 
@@ -905,10 +905,10 @@ void SoultreePhysicsBaseObject::UpdateAttachmentEffects()
         if (light->kind == 2) {
             Vec3 to = pos + Vec3(light->lightDirX * -3000.0f, light->lightDirY * -3000.0f,
                                  light->lightDirZ * -3000.0f);
-            hit = terrain->CastSegment(&pos, &to, &out, 0, 0, 0);
+            hit = terrain->CastSegment(&pos, &to, &out, NULL, NULL, NULL);
         } else {
             hit = terrain->CastSegment(&pos, &light->lightPosition, &out,
-                                       0, 0, 0);
+                                       NULL, NULL, NULL);
         }
         if (hit != (unsigned char)inShadow) {
             for (int i = 0; i < attachmentCount; i++) {
@@ -1031,14 +1031,14 @@ SoultreeAttachment* SoultreePhysicsBaseObject::AddAttachment(int type, void* tar
                                                                    const Vec3* v)
 {
     if (attachmentCount >= attachmentCapacity || type == 0)
-        return 0;
+        return NULL;
     SoultreeAttachment* attachment = &attachments[attachmentCount];
     attachment->type = type;
     attachment->anchor = anchor;
-    attachment->contactEmitter = 0;
-    attachment->slideEmitter = 0;
-    attachment->scrapeEmitter = 0;
-    attachment->pointEmitter = 0;
+    attachment->contactEmitter = NULL;
+    attachment->slideEmitter = NULL;
+    attachment->scrapeEmitter = NULL;
+    attachment->pointEmitter = NULL;
     attachment->localOffset = g_Zero;
     attachment->resetTrail = 0;
     switch (type) {
@@ -1054,7 +1054,7 @@ SoultreeAttachment* SoultreePhysicsBaseObject::AddAttachment(int type, void* tar
     case 4:
         attachment->pointEmitter = target;
         attachment->localOffset = *v;
-        attachment->anchor = 0;
+        attachment->anchor = NULL;
         break;
     }
     attachmentCount++;
@@ -1187,9 +1187,9 @@ void SoultreePhysicsBaseObject::RunSteps(int steps, int respawn, int refreshed)
             break;
         }
         if (centerNode)
-            centerNode->GetPositionIn(0, &centerOfMass);
+            centerNode->GetPositionIn(NULL, &centerOfMass);
         else
-            sceneNode->GetPositionIn(0, &centerOfMass);
+            sceneNode->GetPositionIn(NULL, &centerOfMass);
         speed = prevSpeed;
         force = weightForce;
         res = SoultreeRefreshContacts(ShouldRefreshContacts(0), &touchingPointCount, collisionPointCount,
@@ -1253,7 +1253,7 @@ void SoultreePhysicsBaseObject::RunSteps(int steps, int respawn, int refreshed)
         }
         sceneNode->GetPosition(&position);
         if (centerNode)
-            centerNode->GetPositionIn(0, &centerOfMass);
+            centerNode->GetPositionIn(NULL, &centerOfMass);
         else
             centerOfMass = position;
         worldAngularVelocity = sceneNode->LocalToWorldDirection(angularVelocity);
@@ -1386,7 +1386,7 @@ int SoultreePhysicsObject::Tick(float dt)
 SoultreePhysicsCharacter::SoultreePhysicsCharacter(int flags)
     : GameObject(1), SoultreePhysicsBaseObject(flags), D3DIMSoultreeCharacter(flags)
 {
-    poseNode = 0;
+    poseNode = NULL;
 }
 
 SoultreePhysicsCharacter::~SoultreePhysicsCharacter()
@@ -1465,9 +1465,9 @@ int SoultreePhysicsCharacter::ResetToPlacement(const Vec3* newPosition, const Ve
     sceneNode->GetPosition(&position);
     ResetBodyOrientation();
     if (centerNode) {
-        centerNode->GetPositionIn(0, &centerOfMass);
+        centerNode->GetPositionIn(NULL, &centerOfMass);
     } else {
-        sceneNode->GetPositionIn(0, &centerOfMass);
+        sceneNode->GetPositionIn(NULL, &centerOfMass);
     }
     ApplyRestPose();
     collisionObject->SnapPlacement();
@@ -1497,8 +1497,8 @@ int SoultreePhysicsCharacter::Tick(float dt)
 
 void SoultreePhysicsCharacter::EndMotion()
 {
-    poseNode->GetAxesIn(0, &savedForward, &savedUp);
-    modelNode->SetAxesIn(0, &savedForward, &savedUp, 1, 0);
+    poseNode->GetAxesIn(NULL, &savedForward, &savedUp);
+    modelNode->SetAxesIn(NULL, &savedForward, &savedUp, 1, 0);
     ApplyRestPose();
     motionActive = 0;
     LoadBodyAxes();

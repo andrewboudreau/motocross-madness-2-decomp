@@ -48,7 +48,7 @@ int DriveList::ListDrives()
     count = 0;
     if (drives)
         delete drives;
-    size = GetLogicalDriveStringsA(0, 0) * 2;
+    size = GetLogicalDriveStringsA(0, NULL) * 2;
     strings = (char*)DebugMalloc(size, __FILE__, 32);
     if (!strings)
         return 0;
@@ -64,7 +64,7 @@ int DriveList::ListDrives()
         strcpy(drives[found].root, root);
         drives[found].type = GetDriveTypeA(drives[found].root);
         if (drives[found].type == DRIVE_FIXED || drives[found].type == DRIVE_CDROM) {
-            GetVolumeInformationA(drives[found].root, drives[found].volumeName, MAX_PATH, 0, 0, 0, fileSystem,
+            GetVolumeInformationA(drives[found].root, drives[found].volumeName, MAX_PATH, NULL, NULL, NULL, fileSystem,
                                   MAX_PATH);
             found++;
         }
@@ -116,7 +116,7 @@ DirectoryList::DirectoryList()
 {
     GetCurrentDirectoryA(MAX_PATH, directory);
     COPY_NAME(pattern, "");
-    entries = 0;
+    entries = NULL;
     count = 0;
     current = 0;
     includeFiles = 1;
@@ -234,7 +234,7 @@ int DirectoryList::Scan()
     current = 0;
     if (entries) {
         delete entries;
-        entries = 0;
+        entries = NULL;
     }
     if (directory[strlen(directory) - 1] == '\\')
         sprintf(search, "%s%s", directory, pattern);
@@ -331,7 +331,7 @@ DirectoryList::~DirectoryList()
 {
     if (entries) {
         delete entries;
-        entries = 0;
+        entries = NULL;
     }
 }
 
@@ -368,7 +368,7 @@ int CombinedDirectoryList::Scan()
     current = 0;
     if (entries) {
         delete entries;
-        entries = 0;
+        entries = NULL;
     }
     first = new (__FILE__, 464) DirectoryList;
     second = new (__FILE__, 465) DirectoryList;

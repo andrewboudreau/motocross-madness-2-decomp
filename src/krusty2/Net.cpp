@@ -118,7 +118,7 @@ NetPendingMessage::NetPendingMessage()
     memset(this, 0, sizeof(NetMessage));
     sendSize = 0;
     resendTimer = 0;
-    next = 0;
+    next = NULL;
     field_0x900 = 0;
 }
 
@@ -132,13 +132,13 @@ int NetPendingMessage::SetPending(int messageType, short sequence, void* source,
     header[1] = sequence;
     sendSize = length;
     resendTimer = 0;
-    next = 0;
+    next = NULL;
     return 1;
 }
 
 NetPendingList::NetPendingList()
 {
-    head = 0;
+    head = NULL;
 }
 
 NetPendingList::~NetPendingList()
@@ -178,7 +178,7 @@ long NetPendingList::ResendExpired(NetworkInterface* net, float elapsed)
         if (message->resendTimer > 4.0f) {
             result = net->directPlay->SendEx(message->from, message->to,
                                              DPSEND_ASYNC | DPSEND_NOSENDCOMPLETEMSG, message->data,
-                                             message->sendSize, 0, 0, 0, 0);
+                                             message->sendSize, 0, 0, NULL, NULL);
             if (result == DPERR_INVALIDPLAYER)
                 return DPERR_INVALIDPLAYER;
             if (result != 0 && result != DPERR_PENDING)
@@ -222,7 +222,7 @@ NetPlayer::NetPlayer(int playerId, const char* playerName)
     name[count] = 0;
     pending = new(__FILE__, 314) NetPendingList;
     lastKeepAliveTime = 0;
-    next = 0;
+    next = NULL;
 }
 
 NetPlayer::~NetPlayer()
@@ -233,16 +233,16 @@ NetPlayer::~NetPlayer()
 
 NetFile::NetFile()
 {
-    data = 0;
-    chunkReceived = 0;
+    data = NULL;
+    chunkReceived = NULL;
     size = 0;
     strcpy(name, "");
     sourceId = 0;
     destination = 0;
     chunkCount = 0;
     chunksDone = 0;
-    onComplete = 0;
-    onCompleteContext = 0;
+    onComplete = NULL;
+    onCompleteContext = NULL;
     sending = 0;
     receiving = 0;
     sent = 0;
@@ -298,7 +298,7 @@ void NetFile::BeginReceive(int id, NetFileHeader* header)
     if (data)
         DebugFree(data, __FILE__, 497);
     data = (char*)DebugMalloc(size, __FILE__, 499);
-    chunkCount = size / (int)sizeof(((NetFileChunk*)0)->data) + 1;
+    chunkCount = size / (int)sizeof(((NetFileChunk*)NULL)->data) + 1;
     chunksDone = 0;
     chunkReceived = new(__FILE__, 503) int[chunkCount];
     for (int i = 0; i < chunkCount; i++)
@@ -321,7 +321,7 @@ void NetFile::ReceiveChunk(int id, NetFileChunk* chunk)
         receiving = 0;
         Save();
         DebugFree(data, __FILE__, 534);
-        data = 0;
+        data = NULL;
         received = 1;
     }
 }
@@ -338,19 +338,19 @@ void NetFile::Save()
 
 NetworkInterface::NetworkInterface()
 {
-    directPlay = 0;
-    lobby = 0;
+    directPlay = NULL;
+    lobby = NULL;
     localPlayer = 0;
     isHost = 0;
     lobbyConnected = 0;
     connectionMode = 0;
-    receiveThread = 0;
+    receiveThread = NULL;
     receiveThreadId = 0;
-    receiveEvent = 0;
-    quitEvent = 0;
-    keepAliveEvent = 0;
-    players = 0;
-    messages = 0;
+    receiveEvent = NULL;
+    quitEvent = NULL;
+    keepAliveEvent = NULL;
+    players = NULL;
+    messages = NULL;
     ringFull = 0;
     wrappedMessages = 0;
     nextMessage = 0;
@@ -381,7 +381,7 @@ NetworkInterface::~NetworkInterface()
     }
     if (messages) {
         delete messages;
-        messages = 0;
+        messages = NULL;
     }
     for (int i = 0; i < files.m_count; i++) {
         NetFile* file = files.Get(i);
@@ -402,22 +402,22 @@ long NetworkInterface::Initialize(int mode)
     long result;
 
     connectionMode = mode;
-    receiveEvent = CreateEventA(0, FALSE, FALSE, 0);
-    quitEvent = CreateEventA(0, FALSE, FALSE, 0);
-    keepAliveEvent = CreateEventA(0, FALSE, FALSE, 0);
+    receiveEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
+    quitEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
+    keepAliveEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
     if (!receiveEvent || !quitEvent || !keepAliveEvent)
         goto outOfMemory;
     messages = new(__FILE__, 650) NetMessage[0x100];
     if (!messages)
         goto outOfMemory;
-    receiveThread = (void*)_beginthreadex(0, 0, ReceiveThreadProc, this, 0, &receiveThreadId);
+    receiveThread = (void*)_beginthreadex(NULL, 0, ReceiveThreadProc, this, 0, &receiveThreadId);
     if (!receiveThread)
         goto outOfMemory;
     result = ConnectUsingLobby();
     if (result < 0 && (mode == 4 || result != DPERR_NOTLOBBIED))
         goto failed;
     if (!lobbyConnected) {
-        result = CoCreateInstance(CLSID_DirectPlay, 0, CLSCTX_INPROC_SERVER, IID_IDirectPlay4A,
+        result = CoCreateInstance(CLSID_DirectPlay, NULL, CLSCTX_INPROC_SERVER, IID_IDirectPlay4A,
                                   (void**)&directPlay);
         if (result < 0)
             goto failed;
@@ -431,7 +431,7 @@ long NetworkInterface::Initialize(int mode)
                 goto failed;
         }
     }
-    if (EnumPlayers(0, found, &count) >= 0) {
+    if (EnumPlayers(NULL, found, &count) >= 0) {
         for (int i = 0; i < count; i++)
             AddPlayer(found[i].id, found[i].name);
     }
@@ -466,17 +466,17 @@ extern "C" long __stdcall DirectPlayLobbyCreateA(GUID* provider,
 //! codegen: the size query's own failure test; the interfaces in retail's zero-store order -> NET.md#networkinterfaceconnectusinglobby
 long NetworkInterface::ConnectUsingLobby()
 {
-    DirectPlay4A* baseDirectPlay = 0;
-    DirectPlay4A* directPlay4 = 0;
-    DirectPlayLobby3A* baseLobby = 0;
-    NetConnection* connection = 0;
+    DirectPlay4A* baseDirectPlay = NULL;
+    DirectPlay4A* directPlay4 = NULL;
+    DirectPlayLobby3A* baseLobby = NULL;
+    NetConnection* connection = NULL;
     unsigned long size;
     unsigned long flags;
     char error[256];
     long result;
 
     strcpy(error, "");
-    result = DirectPlayLobbyCreateA(0, &baseLobby, 0, 0, 0);
+    result = DirectPlayLobbyCreateA(NULL, &baseLobby, NULL, NULL, 0);
     if (result < 0) {
         NET_ERROR_TEXT(error, "Error: ConnectUsingLobby::DirectPlayLobbyCreate");
         goto failed;
@@ -486,7 +486,7 @@ long NetworkInterface::ConnectUsingLobby()
         NET_ERROR_TEXT(error, "Error: ConnectUsingLobby::QueryInterface");
         goto failed;
     }
-    result = lobby->GetConnectionSettings(0, 0, &size);
+    result = lobby->GetConnectionSettings(0, NULL, &size);
     if (result < 0 && result != DPERR_BUFFERTOOSMALL) {
         NET_ERROR_TEXT(error, "Error: ConnectUsingLobby::GetConnectionSettings");
         goto failed;
@@ -510,7 +510,7 @@ long NetworkInterface::ConnectUsingLobby()
         NET_ERROR_TEXT(error, "Error: ConnectUsingLobby::SetConnectionSettings");
         goto failed;
     }
-    result = lobby->Connect(0, &baseDirectPlay, 0);
+    result = lobby->Connect(0, &baseDirectPlay, NULL);
     if (result < 0) {
         NET_ERROR_TEXT(error, "Error: ConnectUsingLobby::Connect");
         goto failed;
@@ -526,10 +526,10 @@ long NetworkInterface::ConnectUsingLobby()
     ReadProviderCaps((const GUID*)connection->provider);
     if (connectionMode == 2 && isHost)
         result = directPlay->CreatePlayer((unsigned long*)&localPlayer, connection->playerName,
-                                          receiveEvent, 0, 0, DPPLAYER_SERVERPLAYER);
+                                          receiveEvent, NULL, 0, DPPLAYER_SERVERPLAYER);
     else
         result = directPlay->CreatePlayer((unsigned long*)&localPlayer, connection->playerName,
-                                          receiveEvent, 0, 0, 0);
+                                          receiveEvent, NULL, 0, 0);
     if (result < 0) {
         LeaveCriticalSection(NET_LOCK(lock));
         NET_ERROR_TEXT(error, "Error: ConnectUsingLobby::CreatePlayer");
@@ -540,11 +540,11 @@ long NetworkInterface::ConnectUsingLobby()
     LeaveCriticalSection(NET_LOCK(lock));
     if (baseDirectPlay) {
         baseDirectPlay->Release();
-        baseDirectPlay = 0;
+        baseDirectPlay = NULL;
     }
     if (baseLobby) {
         baseLobby->Release();
-        baseLobby = 0;
+        baseLobby = NULL;
     }
     DebugFree(connection, __FILE__, 867);
     return 0;
@@ -553,15 +553,15 @@ failed:
     ReportDirectPlayError(result, __FILE__, 887);
     if (baseDirectPlay) {
         baseDirectPlay->Release();
-        baseDirectPlay = 0;
+        baseDirectPlay = NULL;
     }
     if (directPlay4) {
         directPlay4->Release();
-        directPlay4 = 0;
+        directPlay4 = NULL;
     }
     if (baseLobby) {
         baseLobby->Release();
-        baseLobby = 0;
+        baseLobby = NULL;
     }
     if (connection)
         DebugFree(connection, __FILE__, 892);
@@ -612,19 +612,19 @@ long NetworkInterface::Shutdown()
     }
     if (receiveThread) {
         CloseHandle(receiveThread);
-        receiveThread = 0;
+        receiveThread = NULL;
     }
     if (receiveEvent) {
         CloseHandle(receiveEvent);
-        receiveEvent = 0;
+        receiveEvent = NULL;
     }
     if (quitEvent) {
         CloseHandle(quitEvent);
-        quitEvent = 0;
+        quitEvent = NULL;
     }
     if (keepAliveEvent) {
         CloseHandle(keepAliveEvent);
-        keepAliveEvent = 0;
+        keepAliveEvent = NULL;
     }
     if (directPlay) {
         if (localPlayer) {
@@ -634,7 +634,7 @@ long NetworkInterface::Shutdown()
         directPlay->Close();
         if (directPlay) {
             directPlay->Release();
-            directPlay = 0;
+            directPlay = NULL;
         }
     }
     return 0;
@@ -699,7 +699,7 @@ int NetworkInterface::CreateAddress(GUID provider, char* address, char* port,
     } else {
         return 0;
     }
-    if (lobby->CreateCompoundAddress(elements, count, 0, &size) != DPERR_BUFFERTOOSMALL)
+    if (lobby->CreateCompoundAddress(elements, count, NULL, &size) != DPERR_BUFFERTOOSMALL)
         goto failed;
     buffer = DebugMalloc(size, __FILE__, 1115);
     if (!buffer)
@@ -722,7 +722,7 @@ int NetworkInterface::GetLocalAddress(char* address)
     if (!(providerKind & 6))
         return 0;
     unsigned long size;
-    long result = directPlay->GetPlayerAddress(localPlayer, 0, &size);
+    long result = directPlay->GetPlayerAddress(localPlayer, NULL, &size);
     if (result != DPERR_BUFFERTOOSMALL) {
         ReportDirectPlayError(result, __FILE__, 1158);
         return 0;
@@ -787,7 +787,7 @@ int NetworkInterface::SetSessionJoinable(int value)
 
     if (!directPlay || !isHost)
         return 0;
-    NetSessionDesc* desc = 0;
+    NetSessionDesc* desc = NULL;
     long result = directPlay->GetSessionDesc(desc, &size);
     if (result == DPERR_BUFFERTOOSMALL) {
         desc = (NetSessionDesc*)DebugMalloc(size, __FILE__, 1254);
@@ -848,12 +848,12 @@ int NetworkInterface::CreatePlayer(char* name, unsigned long* player)
     memset(&playerName, 0, sizeof(playerName));
     playerName.size = sizeof(playerName);
     playerName.shortName = name;
-    playerName.longName = 0;
+    playerName.longName = NULL;
     if (isHost && connectionMode == 2) {
-        if (directPlay->CreatePlayer(player, &playerName, receiveEvent, 0, 0, DPPLAYER_SERVERPLAYER))
+        if (directPlay->CreatePlayer(player, &playerName, receiveEvent, NULL, 0, DPPLAYER_SERVERPLAYER))
             goto failed;
     } else {
-        if (directPlay->CreatePlayer(player, &playerName, receiveEvent, 0, 0, 0))
+        if (directPlay->CreatePlayer(player, &playerName, receiveEvent, NULL, 0, 0))
             goto failed;
     }
     return 1;
@@ -871,7 +871,7 @@ int NetworkInterface::DestroyPlayer(unsigned long player)
 int NetworkInterface::GetPlayerName(int player, char* name)
 {
     strcpy(name, "");
-    NetName* playerName = 0;
+    NetName* playerName = NULL;
     if (!QueryPlayerName(player, &playerName))
         goto failed;
     strncpy(name, playerName->shortName, 16);
@@ -887,15 +887,15 @@ failed:
 NetPlayer* NetworkInterface::NextPlayer(int* index)
 {
     if (!players)
-        return 0;
+        return NULL;
     NetPlayer* player = players;
     for (int i = 0; i != *index; i++) {
         if (!player)
-            return 0;
+            return NULL;
         player = player->next;
     }
     if (!player)
-        return 0;
+        return NULL;
     (*index)++;
     return player;
 }
@@ -904,14 +904,14 @@ NetPlayer* NetworkInterface::FindPlayer(int id)
 {
     NetPlayer* player = players;
     if (!player)
-        return 0;
+        return NULL;
     while (player) {
         if (player->id == id)
             break;
         player = player->next;
     }
     if (!player)
-        return 0;
+        return NULL;
     return player;
 }
 
@@ -927,7 +927,7 @@ int NetworkInterface::Send(int type, void* data, int size, int from, int to)
         if (!SendRaw(type, data, size, 0, from, serverPlayer, &target, sizeof(target)))
             return 0;
     } else {
-        if (!SendRaw(type, data, size, 0, from, to, 0, 0))
+        if (!SendRaw(type, data, size, 0, from, to, NULL, 0))
             return 0;
     }
     return 1;
@@ -942,7 +942,7 @@ int NetworkInterface::StartKeepAlive(float timeout, float interval)
     int index = 0;
     unsigned int time = ReadClock();
     NetPlayer* player;
-    while ((player = NextPlayer(&index)) != 0)
+    while ((player = NextPlayer(&index)) != NULL)
         player->lastKeepAliveTime = time;
     LeaveCriticalSection(NET_LOCK(keepAliveLock));
     SetEvent(keepAliveEvent);
@@ -1042,7 +1042,7 @@ void NetworkInterface::SendGuaranteed(int type, void* data, int size, int from)
     EnterCriticalSection(NET_LOCK(lock));
     for (NetPlayer* player = players; player; player = player->next) {
         if (player->id && localPlayer != player->id) {
-            SendRaw(type, data, size, nextSequence, from, player->id, 0, 0);
+            SendRaw(type, data, size, nextSequence, from, player->id, NULL, 0);
             player->pending->Append(type, nextSequence, data, size, from,
                                                       player->id);
             nextSequence++;
@@ -1084,7 +1084,7 @@ void NetworkInterface::AcknowledgeMessage(short sequence)
 // The host creates the group and joins it.
 int NetworkInterface::CreateGroup(unsigned long player)
 {
-    if (directPlay->CreateGroup(&group, 0, 0, 0, 0))
+    if (directPlay->CreateGroup(&group, NULL, NULL, 0, 0))
         goto failed;
     if (directPlay->AddPlayerToGroup(group, player))
         goto failed;
@@ -1097,10 +1097,10 @@ failed:
 // A client finds the group and its server player.
 int NetworkInterface::FindGroup()
 {
-    if (directPlay->EnumGroups(0, (void*)EnumGroupsCallback, this, 0))
+    if (directPlay->EnumGroups(NULL, (void*)EnumGroupsCallback, this, 0))
         goto failed;
     if (group &&
-        directPlay->EnumGroupPlayers(group, 0, (void*)EnumGroupPlayersCallback, this, 0))
+        directPlay->EnumGroupPlayers(group, NULL, (void*)EnumGroupPlayersCallback, this, 0))
         goto failed;
     return 1;
 failed:
@@ -1234,7 +1234,7 @@ void NetworkInterface::FlushHeldMessages(float)
     for (int i = 0; i < heldMessages.m_count; i++) {
         NetIncomingMessage* message = heldMessages.Get(i);
         SendRaw(message->type, message->data, message->size, 0,
-                              localPlayer, message->to, 0, 0);
+                              localPlayer, message->to, NULL, 0);
         delete message;
     }
     heldMessages.Clear();
@@ -1247,7 +1247,7 @@ int NetworkInterface::QueryPlayerName(int player, NetName** name)
         return 0;
     unsigned long size;
     void* data;
-    if (directPlay->GetPlayerName(player, 0, &size) != DPERR_BUFFERTOOSMALL)
+    if (directPlay->GetPlayerName(player, NULL, &size) != DPERR_BUFFERTOOSMALL)
         goto failed;
     data = DebugMalloc(size, __FILE__, 1999);
     if (!data)
@@ -1303,11 +1303,11 @@ int NetworkInterface::SendRaw(int type, void* data, int size, short sequence,
         memcpy(buffer, data, size);
         memcpy(buffer + size, extra, extraSize);
         result = directPlay->SendEx(from, to, DPSEND_ASYNC | DPSEND_NOSENDCOMPLETEMSG, buffer, total,
-                                    0, 0, 0, 0);
+                                    0, 0, NULL, NULL);
         DebugFree(buffer, __FILE__, 2182);
     } else {
         result = directPlay->SendEx(from, to, DPSEND_ASYNC | DPSEND_NOSENDCOMPLETEMSG, data, size,
-                                    0, 0, 0, 0);
+                                    0, 0, NULL, NULL);
     }
     if (result && result != DPERR_PENDING) {
         ReportDirectPlayError(result, __FILE__, 2264);
@@ -1369,7 +1369,7 @@ int DebugSocket::Connect(const char* address, int port)
             return 1;
     }
     isConnected = 1;
-    lastResult = ioctlsocket(socketHandle, FIONBIO, 0);
+    lastResult = ioctlsocket(socketHandle, FIONBIO, NULL);
     nonBlocking = 1;
     lastResult = ioctlsocket(socketHandle, FIONBIO, &nonBlocking);
     return lastResult == SOCKET_ERROR;
@@ -1606,7 +1606,7 @@ void SessionInfoType::Clear()
     name[0] = 0;
     if (instance) {
         DebugFree(instance, __FILE__, 2472);
-        instance = 0;
+        instance = NULL;
     }
 }
 
@@ -1621,14 +1621,14 @@ void PlayerInfoType::Clear()
 ConnectionInfoType::ConnectionInfoType()
 {
     name[0] = 0;
-    connection = 0;
-    owner = 0;
+    connection = NULL;
+    owner = NULL;
 }
 
 void ConnectionInfoType::Reset(NetworkInterface* networkInterface)
 {
     name[0] = 0;
-    connection = 0;
+    connection = NULL;
     owner = networkInterface;
 }
 
@@ -1651,7 +1651,7 @@ int __stdcall EnumConnectionsCallback(const GUID* provider, void* connection, un
                                     const NetName* name, unsigned long, void* context)
 {
     ConnectionInfoType* connections = (ConnectionInfoType*)context;
-    DirectPlay4A* directPlay = 0;
+    DirectPlay4A* directPlay = NULL;
     long result = 0;
 
     if ((*provider == DPSPGUID_IPX || *provider == DPSPGUID_MODEM ||
@@ -1661,10 +1661,10 @@ int __stdcall EnumConnectionsCallback(const GUID* provider, void* connection, un
         unsigned long addressSize;
         if (!connections->owner)
             goto failed;
-        if (!connections->owner->CreateAddress(*provider, "", "", 0, &address,
+        if (!connections->owner->CreateAddress(*provider, "", "", NULL, &address,
                                                              &addressSize))
             goto failed;
-        result = CoCreateInstance(CLSID_DirectPlay, 0, CLSCTX_INPROC_SERVER, IID_IDirectPlay4A,
+        result = CoCreateInstance(CLSID_DirectPlay, NULL, CLSCTX_INPROC_SERVER, IID_IDirectPlay4A,
                                   (void**)&directPlay);
         if (result)
             goto failed;

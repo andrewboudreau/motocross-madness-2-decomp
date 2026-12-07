@@ -112,9 +112,9 @@ unsigned int ReadClock()
 
 PCGame::PCGame()
 {
-    instanceHandle = 0;
-    windowHandle = 0;
-    CoInitialize(0);
+    instanceHandle = NULL;
+    windowHandle = NULL;
+    CoInitialize(NULL);
     displayProfilesStale = 0;
     osVersion.size = sizeof(osVersion);
     GetVersionExA(&osVersion);
@@ -124,15 +124,15 @@ PCGame::PCGame()
     strcpy(applicationName, "Rainbow Demo");
     strcpy(registryKey, "SOFTWARE\\Rainbow Studios\\Demo");
     GetCurrentDirectoryA(MAX_PATH, workingDirectory);
-    resourceInstance = 0;
+    resourceInstance = NULL;
     imeLibrary = LoadLibraryA("IMM32.DLL");
     inputContext = ImmCreateContext();
     if (inputContext) {
         previousInputContext = ImmAssociateContext(windowHandle, inputContext);
     } else {
-        previousInputContext = 0;
-        inputContext = 0;
-        imeLibrary = 0;
+        previousInputContext = NULL;
+        inputContext = NULL;
+        imeLibrary = NULL;
     }
     memset(&g_FilterKeys, 0, sizeof(g_FilterKeys));
     g_FilterKeys.size = sizeof(g_FilterKeys);
@@ -320,14 +320,14 @@ void PCGame::SetWindowRect(const Win32Rect* rect)
 // reattaches the camera.
 int PCGame::SwitchDisplayMode(int mode)
 {
-    Camera* camera = 0;
+    Camera* camera = NULL;
     if (renderTarget)
         camera = renderTarget->currentCamera;
     if (fullScreen) {
         if (mode != display->currentDisplayMode) {
             if (renderTarget) {
                 delete renderTarget;
-                renderTarget = 0;
+                renderTarget = NULL;
             }
             display->SetFullscreenDisplayMode(mode, bladeRenderer == 0);
             if (!AttachRenderTarget())
@@ -336,7 +336,7 @@ int PCGame::SwitchDisplayMode(int mode)
     } else if (windowRect.bottom - windowRect.top != 480) {
         if (renderTarget) {
             delete renderTarget;
-            renderTarget = 0;
+            renderTarget = NULL;
         }
         display->CreateWindowedSurfaces(640, 480, bladeRenderer == 0);
         if (!AttachRenderTarget())
@@ -476,7 +476,7 @@ RenderTarget* PCGame::CreateRenderTarget()
     RenderTarget* target = (new(__FILE__, 984) PCRenderTarget)
         ->InitializeRenderTarget(display, &deviceGuid, surface, useZBuffer, frames);
     if (!target)
-        return 0;
+        return NULL;
     if (fullScreen) {
         display->textureMemory = display->displayModes[display->currentDisplayMode].textureMemory;
         display->nonLocalTextureMemory = display->displayModes[display->currentDisplayMode].nonLocalTextureMemory;
@@ -643,7 +643,7 @@ int PCGame::ProfileDisplays()
                                 desc.flags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
                                 desc.caps[0] = DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY | DDSCAPS_TEXTURE;
                                 if (g_Displays[i]->directDraw->CreateSurface(
-                                        &desc, &surfaces[count], 0) != 0)
+                                        &desc, &surfaces[count], NULL) != 0)
                                     break;
                             }
                             for (int j = 0; j < count; j++)
@@ -660,8 +660,8 @@ int PCGame::ProfileDisplays()
                                     display = g_Displays[i];
                                     renderTarget = target;
                                     g_Displays[i]->ProbePartialTextureUploads(target);
-                                    display = 0;
-                                    renderTarget = 0;
+                                    display = NULL;
+                                    renderTarget = NULL;
                                     SetRegistryInt(name, g_Displays[i]->partialTextureUploadResult);
                                 }
                                 delete target;
@@ -810,7 +810,7 @@ int PCGame::DeleteDisplayProfiles()
     strcat(path, "\\DriverInfo");
     if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, path, 0, KEY_ALL_ACCESS, &driverInfo) != 0)
         return 1;
-    if (RegQueryInfoKeyA(driverInfo, 0, 0, 0, &count, 0, 0, 0, 0, 0, 0, 0) != 0)
+    if (RegQueryInfoKeyA(driverInfo, NULL, NULL, NULL, &count, NULL, NULL, NULL, NULL, NULL, NULL, NULL) != 0)
         return 1;
     while (count) {
         if (RegEnumKeyA(driverInfo, count - 1, display, sizeof(display)) != 0)
@@ -845,7 +845,7 @@ int PCGame::GetRegistryInt(const char* name, int defaultValue)
     unsigned long type;
     int value;
     if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, path, 0, KEY_READ, &key) != 0 ||
-        RegQueryValueExA(key, name, 0, &type, (unsigned char*)&value, &size) != 0 ||
+        RegQueryValueExA(key, name, NULL, &type, (unsigned char*)&value, &size) != 0 ||
         type != REG_DWORD)
         value = defaultValue;
     RegCloseKey(key);
@@ -862,7 +862,7 @@ float PCGame::GetRegistryFloat(const char* name, float defaultValue)
     unsigned long type;
     float value;
     if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, path, 0, KEY_READ, &key) != 0 ||
-        RegQueryValueExA(key, name, 0, &type, (unsigned char*)&value, &size) != 0 ||
+        RegQueryValueExA(key, name, NULL, &type, (unsigned char*)&value, &size) != 0 ||
         type != REG_DWORD)
         value = defaultValue;
     RegCloseKey(key);
@@ -879,7 +879,7 @@ int PCGame::GetRegistryFlag(const char* name, int defaultValue)
     unsigned long type;
     int value;
     if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, path, 0, KEY_READ, &key) == 0 &&
-        RegQueryValueExA(key, name, 0, &type, (unsigned char*)&value, &size) == 0 &&
+        RegQueryValueExA(key, name, NULL, &type, (unsigned char*)&value, &size) == 0 &&
         type == REG_DWORD)
         value = value != 0;
     else
@@ -898,7 +898,7 @@ int PCGame::GetRegistryString(const char* name, const char* defaultValue, char* 
     unsigned long type;
     int result;
     if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, path, 0, KEY_READ, &key) == 0 &&
-        RegQueryValueExA(key, name, 0, &type, (unsigned char*)buffer, size) == 0 &&
+        RegQueryValueExA(key, name, NULL, &type, (unsigned char*)buffer, size) == 0 &&
         type == REG_SZ) {
         result = 1;
     } else {
@@ -918,7 +918,7 @@ int PCGame::GetRegistryBinary(const char* name, void* data, unsigned long* size)
     unsigned long type;
     int result;
     if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, path, 0, KEY_READ, &key) == 0 &&
-        RegQueryValueExA(key, name, 0, &type, (unsigned char*)data, size) == 0 &&
+        RegQueryValueExA(key, name, NULL, &type, (unsigned char*)data, size) == 0 &&
         type == REG_BINARY)
         result = 1;
     else
@@ -935,7 +935,7 @@ int PCGame::SetRegistryInt(const char* name, int value)
     UNKNOWN_SETTING_PATH(path, name)
     void* key;
     unsigned long disposition;
-    if (RegCreateKeyExA(HKEY_LOCAL_MACHINE, path, 0, "", 0, KEY_ALL_ACCESS, 0,
+    if (RegCreateKeyExA(HKEY_LOCAL_MACHINE, path, 0, "", 0, KEY_ALL_ACCESS, NULL,
                         &key, &disposition) != 0 ||
         RegSetValueExA(key, name, 0, REG_DWORD, (const unsigned char*)&value,
                        sizeof(value)) != 0)
@@ -951,7 +951,7 @@ int PCGame::SetRegistryFloat(const char* name, int value)
     UNKNOWN_SETTING_PATH(path, name)
     void* key;
     unsigned long disposition;
-    if (RegCreateKeyExA(HKEY_LOCAL_MACHINE, path, 0, "", 0, KEY_ALL_ACCESS, 0,
+    if (RegCreateKeyExA(HKEY_LOCAL_MACHINE, path, 0, "", 0, KEY_ALL_ACCESS, NULL,
                         &key, &disposition) != 0 ||
         RegSetValueExA(key, name, 0, REG_DWORD, (const unsigned char*)&value,
                        sizeof(value)) != 0)
@@ -967,7 +967,7 @@ int PCGame::SetRegistryFlag(const char* name, int value)
     UNKNOWN_SETTING_PATH(path, name)
     void* key;
     unsigned long disposition;
-    if (RegCreateKeyExA(HKEY_LOCAL_MACHINE, path, 0, "", 0, KEY_ALL_ACCESS, 0,
+    if (RegCreateKeyExA(HKEY_LOCAL_MACHINE, path, 0, "", 0, KEY_ALL_ACCESS, NULL,
                         &key, &disposition) != 0 ||
         RegSetValueExA(key, name, 0, REG_DWORD, (const unsigned char*)&value,
                        sizeof(value)) != 0)
@@ -984,7 +984,7 @@ int PCGame::SetRegistryString(const char* name, const char* value)
     UNKNOWN_SETTING_PATH(path, name)
     void* key;
     unsigned long disposition;
-    if (RegCreateKeyExA(HKEY_LOCAL_MACHINE, path, 0, "", 0, KEY_ALL_ACCESS, 0,
+    if (RegCreateKeyExA(HKEY_LOCAL_MACHINE, path, 0, "", 0, KEY_ALL_ACCESS, NULL,
                         &key, &disposition) != 0 ||
         RegSetValueExA(key, name, 0, REG_SZ, (const unsigned char*)value,
                        strlen(value) + 1) != 0)
@@ -1001,7 +1001,7 @@ int PCGame::SetRegistryBinary(const char* name, const void* data, unsigned long 
     UNKNOWN_SETTING_PATH(path, name)
     void* key;
     unsigned long disposition;
-    if (RegCreateKeyExA(HKEY_LOCAL_MACHINE, path, 0, "", 0, KEY_ALL_ACCESS, 0,
+    if (RegCreateKeyExA(HKEY_LOCAL_MACHINE, path, 0, "", 0, KEY_ALL_ACCESS, NULL,
                         &key, &disposition) != 0 ||
         RegSetValueExA(key, name, 0, REG_BINARY, (const unsigned char*)data, size) != 0)
         result = 0;

@@ -335,7 +335,7 @@ public:
     SessionInfoType()
     {
         name[0] = 0;
-        instance = 0;
+        instance = NULL;
     }
     virtual void Clear();
 

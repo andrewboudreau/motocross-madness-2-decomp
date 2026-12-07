@@ -47,7 +47,7 @@ unsigned int __stdcall ReceiveThreadProc(void* arg)
     events[0] = net->receiveEvent;
     events[1] = net->keepAliveEvent;
     events[2] = net->quitEvent;
-    s_ReceiveBuffer = 0;
+    s_ReceiveBuffer = NULL;
     DWORD signalled;
     while ((signalled = WaitForMultipleObjects(3, events, FALSE, INFINITE)) != WAIT_OBJECT_0 + 2) {
         switch (signalled) {
@@ -69,7 +69,7 @@ unsigned int __stdcall ReceiveThreadProc(void* arg)
                     s_KeepAliveTime = ReadClock();
                     index = 0;
                     NetPlayer* player;
-                    while ((player = net->NextPlayer(&index)) != 0) {
+                    while ((player = net->NextPlayer(&index)) != NULL) {
                         if (net->localPlayer != player->id
                             && (float)(s_KeepAliveTime - player->lastKeepAliveTime) * 0.001f
                                    > net->keepAliveTimeout) {
@@ -98,7 +98,7 @@ done:
     EnterCriticalSection(NET_LOCK(net->lock));
     if (s_ReceiveBuffer) {
         DebugFree(s_ReceiveBuffer, __FILE__, 162);
-        s_ReceiveBuffer = 0;
+        s_ReceiveBuffer = NULL;
     }
     LeaveCriticalSection(NET_LOCK(net->lock));
     _endthreadex(0);
@@ -233,7 +233,7 @@ void HandleReceivedMessage(unsigned char* data, unsigned int size, int from, int
             ack[1] = *(short*)(data + 2);
             int sender = g_TrackGame->network->localPlayer;
             g_TrackGame->network->SendRaw(
-                kNetAcknowledge, ack, 4, *(short*)(data + 2), sender, from, 0, 0);
+                kNetAcknowledge, ack, 4, *(short*)(data + 2), sender, from, NULL, 0);
         }
         if (type == kNetKeepAlive) {
             unsigned char* message = data;

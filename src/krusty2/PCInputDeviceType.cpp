@@ -22,7 +22,7 @@ PCJoystickDevice::PCJoystickDevice(int index) : JoystickDevice(index)
 {
     joystickIndex = index;
     for (int k = 0; k < 5; k++)
-        effects[k] = 0;
+        effects[k] = NULL;
     for (int i = 0; i < 6; i++) {
         axisMaximums[i] = 0;
         axisValues[i] = 0;
@@ -58,7 +58,7 @@ int PCJoystickDevice::OpenDevice(const DIDeviceInstance* instance)
     int half;
     const Guid& guid = instance->instanceGuid;
     if (g_TrackGame->controlInterface->directInput->CreateDeviceEx(
-            guid, IID_IDirectInputDevice7A, &device, 0) < 0)
+            guid, IID_IDirectInputDevice7A, &device, NULL) < 0)
         goto failed;
     deviceInfo = *instance;
     deviceInfo.size = sizeof(deviceInfo);
@@ -137,7 +137,7 @@ int PCJoystickDevice::OpenDevice(const DIDeviceInstance* instance)
 failed:
     if (device) {
         device->Release();
-        device = 0;
+        device = NULL;
     }
     return 0;
 }
@@ -629,10 +629,10 @@ int PCJoystickDevice::CreateConstantForce(int effect, long magnitude, unsigned l
         params.axisCount = 2;
         params.axes = axes;
         params.direction = direction;
-        params.envelope = 0;
+        params.envelope = NULL;
         params.typeSpecificSize = sizeof(force);
         params.typeSpecific = &force;
-        return device->CreateEffect(GUID_ConstantForce, &params, &effects[effect], 0) >= 0;
+        return device->CreateEffect(GUID_ConstantForce, &params, &effects[effect], NULL) >= 0;
     }
     return 0;
 }
@@ -661,7 +661,7 @@ int PCJoystickDevice::SetDirection(int effect, long* direction)
         DIEffect params = { sizeof(params) };
         params.flags = DIEFF_OBJECTOFFSETS | DIEFF_POLAR;
         params.axisCount = 2;
-        params.axes = 0;
+        params.axes = NULL;
         params.direction = value;
         return effects[effect]->SetParameters(&params, DIEP_DIRECTION) >= 0;
     }
@@ -703,7 +703,7 @@ int PCJoystickDevice::CreateEnvelopedForce(int effect, unsigned long duration, l
         params.envelope = &envelope;
         params.typeSpecificSize = sizeof(force);
         params.typeSpecific = &force;
-        return device->CreateEffect(GUID_ConstantForce, &params, &effects[effect], 0) >= 0;
+        return device->CreateEffect(GUID_ConstantForce, &params, &effects[effect], NULL) >= 0;
     }
     return 0;
 }
@@ -747,7 +747,7 @@ int PCJoystickDevice::CreateSquareWave(int effect, unsigned long duration, unsig
         params.envelope = &envelope;
         params.typeSpecificSize = sizeof(wave);
         params.typeSpecific = &wave;
-        return device->CreateEffect(GUID_Square, &params, &effects[effect], 0) >= 0;
+        return device->CreateEffect(GUID_Square, &params, &effects[effect], NULL) >= 0;
     }
     return 0;
 }
@@ -830,7 +830,7 @@ void PCJoystickDevice::ReleaseEffects()
     for (int i = 0; i < 5; i++) {
         if (effects[i]) {
             effects[i]->Release();
-            effects[i] = 0;
+            effects[i] = NULL;
         }
     }
 }
@@ -867,7 +867,7 @@ PCKeyboardDevice::PCKeyboardDevice() {}
 int PCKeyboardDevice::CreateDevice()
 {
     if (g_TrackGame->controlInterface->directInput->CreateDeviceEx(
-            GUID_SysKeyboard, IID_IDirectInputDevice7A, &device, 0) < 0)
+            GUID_SysKeyboard, IID_IDirectInputDevice7A, &device, NULL) < 0)
         goto failed;
     if (device->SetDataFormat(&c_dfDIKeyboard) < 0)
         goto failed;
@@ -884,7 +884,7 @@ int PCKeyboardDevice::CreateDevice()
 failed:
     if (device) {
         device->Release();
-        device = 0;
+        device = NULL;
     }
     return 0;
 }
@@ -946,13 +946,13 @@ int PCKeyboardDevice::Update(int value)
         keyStates[DIK_NUMLOCK].state = 1;
     else
         keyStates[DIK_NUMLOCK].state = 0;
-    result = device->GetDeviceData(sizeof(DIDeviceObjectData), 0, &count, DIGDD_PEEK);
+    result = device->GetDeviceData(sizeof(DIDeviceObjectData), NULL, &count, DIGDD_PEEK);
     if (result == DIERR_INPUTLOST || result == DIERR_NOTACQUIRED) {
         if (device->Acquire() < 0) {
             ReportDirectInputError(result, __FILE__, 1113);
             return 0;
         }
-        result = device->GetDeviceData(sizeof(DIDeviceObjectData), 0, &count, DIGDD_PEEK);
+        result = device->GetDeviceData(sizeof(DIDeviceObjectData), NULL, &count, DIGDD_PEEK);
     }
     if (result >= 0)
         result = device->GetDeviceData(sizeof(DIDeviceObjectData), events, &count, 0);
@@ -1011,7 +1011,7 @@ int PCMouseDevice::CreateDevice()
 {
     DIDevCaps caps;
     if (g_TrackGame->controlInterface->directInput->CreateDeviceEx(
-            GUID_SysMouse, IID_IDirectInputDevice7A, &device, 0) < 0)
+            GUID_SysMouse, IID_IDirectInputDevice7A, &device, NULL) < 0)
         goto failed;
     caps.size = sizeof(caps);
     if (device->GetCapabilities(&caps) < 0)
@@ -1103,19 +1103,19 @@ int PCMouseDevice::IsControlDown(int control, int modifier, InputButtonState* en
                 return 1;
             break;
         case -16:
-            if (buttonStates[0].state == 1 && IsControlDown(-2, kModifierAny, 0))
+            if (buttonStates[0].state == 1 && IsControlDown(-2, kModifierAny, NULL))
                 return 1;
             break;
         case -17:
-            if (buttonStates[0].state == 1 && IsControlDown(-3, kModifierAny, 0))
+            if (buttonStates[0].state == 1 && IsControlDown(-3, kModifierAny, NULL))
                 return 1;
             break;
         case -18:
-            if (buttonStates[0].state == 1 && IsControlDown(-4, kModifierAny, 0))
+            if (buttonStates[0].state == 1 && IsControlDown(-4, kModifierAny, NULL))
                 return 1;
             break;
         case -19:
-            if (buttonStates[0].state == 1 && IsControlDown(-5, kModifierAny, 0))
+            if (buttonStates[0].state == 1 && IsControlDown(-5, kModifierAny, NULL))
                 return 1;
             break;
         }
@@ -1142,13 +1142,13 @@ int PCMouseDevice::Update(int value)
         return 0;
     count = INFINITE;
     long result;
-    result = device->GetDeviceData(sizeof(DIDeviceObjectData), 0, &count, DIGDD_PEEK);
+    result = device->GetDeviceData(sizeof(DIDeviceObjectData), NULL, &count, DIGDD_PEEK);
     if (result == DIERR_INPUTLOST || result == DIERR_NOTACQUIRED) {
         if (device->Acquire() < 0) {
             ReportDirectInputError(result, __FILE__, 1316);
             return 0;
         }
-        result = device->GetDeviceData(sizeof(DIDeviceObjectData), 0, &count, DIGDD_PEEK);
+        result = device->GetDeviceData(sizeof(DIDeviceObjectData), NULL, &count, DIGDD_PEEK);
     }
     if (result < 0)
         goto failed;

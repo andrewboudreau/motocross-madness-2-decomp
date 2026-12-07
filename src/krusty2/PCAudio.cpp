@@ -82,12 +82,12 @@ stopped:
 
 SoundRefillNotifier::SoundRefillNotifier()
 {
-    ownerSound = 0;
-    notify = 0;
-    firstHalfEvent = 0;
-    secondHalfEvent = 0;
-    stopEvent = 0;
-    refillThread = 0;
+    ownerSound = NULL;
+    notify = NULL;
+    firstHalfEvent = NULL;
+    secondHalfEvent = NULL;
+    stopEvent = NULL;
+    refillThread = NULL;
     skipNotification = 1;
 }
 
@@ -99,10 +99,10 @@ int SoundRefillNotifier::StartRefillThread(Sound* sound)
     unsigned threadId;
 
     ownerSound = sound;
-    firstHalfEvent = CreateEventA(0, FALSE, FALSE, 0);
-    secondHalfEvent = CreateEventA(0, FALSE, FALSE, 0);
-    stopEvent = CreateEventA(0, FALSE, FALSE, 0);
-    refillThread = (HANDLE)_beginthreadex(0, 0, RefillThreadProc, sound, 0, &threadId);
+    firstHalfEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
+    secondHalfEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
+    stopEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
+    refillThread = (HANDLE)_beginthreadex(NULL, 0, RefillThreadProc, sound, 0, &threadId);
     if (!firstHalfEvent || !secondHalfEvent || !stopEvent || !refillThread)
         return 0;
     if (sound->dsBuffer->QueryInterface(IID_IDirectSoundNotify, (void**)&notify) < 0)
@@ -124,24 +124,24 @@ SoundRefillNotifier::~SoundRefillNotifier()
             WaitForSingleObject(refillThread, INFINITE);
             if (refillThread) {
                 CloseHandle(refillThread);
-                refillThread = 0;
+                refillThread = NULL;
             }
         }
         if (stopEvent) {
             CloseHandle(stopEvent);
-            stopEvent = 0;
+            stopEvent = NULL;
         }
         if (firstHalfEvent) {
             CloseHandle(firstHalfEvent);
-            firstHalfEvent = 0;
+            firstHalfEvent = NULL;
         }
         if (secondHalfEvent) {
             CloseHandle(secondHalfEvent);
-            secondHalfEvent = 0;
+            secondHalfEvent = NULL;
         }
         if (notify) {
             notify->Release();
-            notify = 0;
+            notify = NULL;
         }
     }
 }
@@ -156,10 +156,10 @@ Sound* LoadEntrySound(SoundGroup* group, const char* name, int flags, int contro
 {
     ResourceItem* entry = g_ResourceManager->FindItem(name, 0);
     if (!entry)
-        return 0;
+        return NULL;
     Sound* sound = new (__FILE__, 186) Sound(group, 1);
     if (!sound)
-        return 0;
+        return NULL;
     Sound* loaded = (Sound*)entry->object;
     if (loaded) {
         if (loaded->soundFlags & 4) {
@@ -174,7 +174,7 @@ Sound* LoadEntrySound(SoundGroup* group, const char* name, int flags, int contro
         if (!sound->LoadWave(entry->archive, flags, controls, duplicates, streamBytes)) {
 failed:
             delete sound;
-            return 0;
+            return NULL;
         }
         g_ResourceManager->SetItemObject(entry, sound);
     }
@@ -188,18 +188,18 @@ Sound::Sound(SoundGroup* group, int type)
 {
     soundGroup = group;
     group->AddMember(this);
-    dsBuffer = 0;
-    dsBuffer3D = 0;
-    pendingBuffer = 0;
-    pendingBuffer3D = 0;
-    propertySet = 0;
-    duplicateBuffers = 0;
+    dsBuffer = NULL;
+    dsBuffer3D = NULL;
+    pendingBuffer = NULL;
+    pendingBuffer3D = NULL;
+    propertySet = NULL;
+    duplicateBuffers = NULL;
     duplicateCount = 0;
-    duplicateSource = 0;
+    duplicateSource = NULL;
     memset(&fade, 0, sizeof(fade));
     fadeVolume = 0;
-    notifier = 0;
-    sourceStream = 0;
+    notifier = NULL;
+    sourceStream = NULL;
     filledHalf = 0;
     InitializeCriticalSection(&bufferLock);
     strcpy(soundName, "");
@@ -245,11 +245,11 @@ Sound::~Sound()
     DeleteCriticalSection(&bufferLock);
     if (duplicateSource) {
         duplicateSource->Release();
-        duplicateSource = 0;
+        duplicateSource = NULL;
     }
     void* entry = g_ResourceManager->FindItemByObject(this);
     if (entry)
-        g_ResourceManager->SetItemObject(entry, 0);
+        g_ResourceManager->SetItemObject(entry, NULL);
     if (dsBuffer3D)
         SoundSystem()->loaded3DSounds.Remove(this);
     SoundSystem()->loadedSounds.Remove(this);
@@ -375,16 +375,16 @@ failed:
     for (int j = 0; j < duplicateCount; j++) {
         if (duplicateBuffers[j]) {
             duplicateBuffers[j]->Release();
-            duplicateBuffers[j] = 0;
+            duplicateBuffers[j] = NULL;
         }
     }
     if (dsBuffer) {
         dsBuffer->Release();
-        dsBuffer = 0;
+        dsBuffer = NULL;
     }
     if (dsBuffer3D) {
         dsBuffer3D->Release();
-        dsBuffer3D = 0;
+        dsBuffer3D = NULL;
     }
     return 0;
 }
@@ -423,7 +423,7 @@ int Sound::Load(const char* name, FileStream* stream, int flags, int controls, i
 failed:
     if (!stream)
         delete file;
-    sourceStream = 0;
+    sourceStream = NULL;
     return 0;
 }
 
@@ -448,14 +448,14 @@ int Sound::DuplicateFrom(Sound* source)
         return 0;
     ReleaseBuffers();
     strcpy(soundName, "");
-    DirectSoundBuffer* duplicate = 0;
+    DirectSoundBuffer* duplicate = NULL;
     if (!DuplicateBuffer(&duplicate, source))
         return 0;
     dsBuffer = duplicate;
     if (source->dsBuffer3D) {
         if (dsBuffer3D) {
             dsBuffer3D->Release();
-            dsBuffer3D = 0;
+            dsBuffer3D = NULL;
         }
         if (!Query3DBuffer(dsBuffer, &dsBuffer3D))
             return 0;
@@ -589,7 +589,7 @@ int Sound::Stop(int rewind)
         if ((status & DSBSTATUS_PLAYING) == DSBSTATUS_PLAYING) {
             if (notifier)
                 delete notifier;
-            notifier = 0;
+            notifier = NULL;
             if (dsBuffer->Stop() < 0)
                 goto failed;
             if (sourceStream && rewind) {
@@ -807,24 +807,24 @@ void Sound::ReleaseBuffers()
     for (int i = 0; i < duplicateCount; i++) {
         if (duplicateBuffers[i]) {
             duplicateBuffers[i]->Release();
-            duplicateBuffers[i] = 0;
+            duplicateBuffers[i] = NULL;
         }
     }
     if (duplicateBuffers) {
         delete duplicateBuffers;
-        duplicateBuffers = 0;
+        duplicateBuffers = NULL;
     }
     if (propertySet) {
         propertySet->Release();
-        propertySet = 0;
+        propertySet = NULL;
     }
     if (dsBuffer3D) {
         dsBuffer3D->Release();
-        dsBuffer3D = 0;
+        dsBuffer3D = NULL;
     }
     if (dsBuffer) {
         dsBuffer->Release();
-        dsBuffer = 0;
+        dsBuffer = NULL;
     }
     g_MemTagStack->SubtractDirectXBytes(bufferBytes);
     bufferReady = 0;
@@ -838,8 +838,8 @@ int Sound::LockBuffer(unsigned long offset, unsigned long bytes, void** first,
     unsigned long flags)
 {
     if (!dsBuffer) {
-        *first = 0;
-        *second = 0;
+        *first = NULL;
+        *second = NULL;
         return 0;
     }
     return dsBuffer->Lock(offset, bytes, first, firstBytes, second, secondBytes, flags) >= 0;
@@ -989,7 +989,7 @@ int Sound::CreateBuffer(DirectSoundBuffer** buffer, unsigned long bytes, unsigne
         desc.flags |= DSBCAPS_STATIC;
     desc.bufferBytes = bytes;
     desc.format = (WaveFormatEx*)&format;
-    if (SoundSystem()->directSound->CreateSoundBuffer(&desc, buffer, 0) < 0)
+    if (SoundSystem()->directSound->CreateSoundBuffer(&desc, buffer, NULL) < 0)
         return 0;
     g_MemTagStack->AddDirectXBytes(bytes);
     bufferBytes = bytes;
@@ -1021,7 +1021,7 @@ int Sound::QueryPropertySet()
         return 0;
     if (dsBuffer->QueryInterface(IID_IKsPropertySet, (void**)&propertySet) < 0)
         return 0;
-    return propertySet != 0;
+    return propertySet != NULL;
 }
 
 int Sound::Set3DParameters(DS3DBuffer* parameters)
@@ -1190,8 +1190,8 @@ unsigned __stdcall SoundMemoryManager::LoaderThreadProc(void* context)
                     sound->bufferReady = 1;
                     sound->dsBuffer = sound->pendingBuffer;
                     sound->dsBuffer3D = sound->pendingBuffer3D;
-                    sound->pendingBuffer = 0;
-                    sound->pendingBuffer3D = 0;
+                    sound->pendingBuffer = NULL;
+                    sound->pendingBuffer3D = NULL;
                     loaded = 1;
                     if (!sound->isStopped)
                         sound->Play();
@@ -1215,9 +1215,9 @@ stopped:
 
 SoundMemoryManager::SoundMemoryManager()
 {
-    loaderThread = 0;
-    stopEvent = 0;
-    queuedEvent = 0;
+    loaderThread = NULL;
+    stopEvent = NULL;
+    queuedEvent = NULL;
     InitializeCriticalSection(&queueLock);
     loadedBytes = 0;
     byteBudget = 0;
@@ -1231,16 +1231,16 @@ SoundMemoryManager::~SoundMemoryManager()
         WaitForSingleObject(loaderThread, INFINITE);
         if (loaderThread) {
             CloseHandle(loaderThread);
-            loaderThread = 0;
+            loaderThread = NULL;
         }
     }
     if (stopEvent) {
         CloseHandle(stopEvent);
-        stopEvent = 0;
+        stopEvent = NULL;
     }
     if (queuedEvent) {
         CloseHandle(queuedEvent);
-        queuedEvent = 0;
+        queuedEvent = NULL;
     }
     DeleteCriticalSection(&queueLock);
 }
@@ -1251,9 +1251,9 @@ int SoundMemoryManager::StartLoaderThread(int budget)
     unsigned threadId;
 
     byteBudget = budget;
-    queuedEvent = CreateEventA(0, FALSE, FALSE, 0);
-    stopEvent = CreateEventA(0, FALSE, FALSE, 0);
-    loaderThread = (HANDLE)_beginthreadex(0, 0, LoaderThreadProc, this, 0, &threadId);
+    queuedEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
+    stopEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
+    loaderThread = (HANDLE)_beginthreadex(NULL, 0, LoaderThreadProc, this, 0, &threadId);
     if (!queuedEvent || !stopEvent || !loaderThread)
         return 0;
     SetThreadPriority(loaderThread, THREAD_PRIORITY_BELOW_NORMAL);
@@ -1336,8 +1336,8 @@ int SoundDeviceRecord::ProbeSoundDevice(Guid* deviceGuid, const char* text)
         return 0;
     guid = *deviceGuid;
     strncpy(description, text, 0x7f);
-    DirectSound* sound = 0;
-    if (DirectSoundCreate(deviceGuid, &sound, 0) < 0)
+    DirectSound* sound = NULL;
+    if (DirectSoundCreate(deviceGuid, &sound, NULL) < 0)
         goto failed;
     caps.size = sizeof(caps);
     if (sound->GetCaps(&caps) < 0)
@@ -1355,17 +1355,17 @@ PCSoundInterface::PCSoundInterface()
     allowSoundHardware = g_TrackGame->GetRegistryFlag("AllowSoundHardware", 1);
     allowSoundEnumeration = g_TrackGame->GetRegistryFlag("AllowSoundEnumeration", 1);
     soundDeviceCount = 0;
-    selectedSoundDevice = 0;
-    directSound = 0;
-    listener = 0;
-    primaryBuffer = 0;
-    soundMemoryManager = 0;
+    selectedSoundDevice = NULL;
+    directSound = NULL;
+    listener = NULL;
+    primaryBuffer = NULL;
+    soundMemoryManager = NULL;
     startupPrimaryVolume = 0;
     memset(&soundCaps, 0, sizeof(soundCaps));
     eaxAvailable = 0;
     allowEAXExtension = g_TrackGame->GetRegistryFlag("AllowEAXExtension", 0);
-    eaxProbeSound = 0;
-    eaxProbeGroup = 0;
+    eaxProbeSound = NULL;
+    eaxProbeGroup = NULL;
 }
 
 // Releases the helpers and DirectSound objects, restoring the
@@ -1376,25 +1376,25 @@ PCSoundInterface::~PCSoundInterface()
         delete soundMemoryManager;
     if (eaxProbeSound) {
         eaxProbeSound->Release();
-        eaxProbeSound = 0;
+        eaxProbeSound = NULL;
     }
     if (eaxProbeGroup) {
         eaxProbeGroup->Release();
-        eaxProbeGroup = 0;
+        eaxProbeGroup = NULL;
     }
     if (listener) {
         listener->Release();
-        listener = 0;
+        listener = NULL;
     }
     if (primaryBuffer)
         primaryBuffer->SetVolume(startupPrimaryVolume);
     if (primaryBuffer) {
         primaryBuffer->Release();
-        primaryBuffer = 0;
+        primaryBuffer = NULL;
     }
     if (directSound) {
         directSound->Release();
-        directSound = 0;
+        directSound = NULL;
     }
 }
 
@@ -1425,9 +1425,9 @@ long PCSoundInterface::InitializeSound(int rate, int stereo, int bits, int budge
             }
         }
         g_EnumeratedSoundDeviceCount = 0;
-        if ((result = DirectSoundCreate(&selectedSoundDevice->guid, &directSound, 0)) != 0)
+        if ((result = DirectSoundCreate(&selectedSoundDevice->guid, &directSound, NULL)) != 0)
             goto done;
-    } else if ((result = DirectSoundCreate(0, &directSound, 0)) != 0) {
+    } else if ((result = DirectSoundCreate(NULL, &directSound, NULL)) != 0) {
         goto done;
     }
     if ((result = directSound->SetCooperativeLevel(g_TrackGame->windowHandle, DSSCL_PRIORITY)) != 0)
@@ -1467,10 +1467,10 @@ int __stdcall PCSoundInterface::EnumSoundDeviceCallback(Guid* guid, const char* 
 DirectSound3DListener* PCSoundInterface::QueryListener()
 {
     if (!audioStarted && !primaryBuffer)
-        return 0;
-    DirectSound3DListener* listener = 0;
+        return NULL;
+    DirectSound3DListener* listener = NULL;
     long result = primaryBuffer->QueryInterface(IID_IDirectSound3DListener, (void**)&listener);
-    return result < 0 ? 0 : listener;
+    return result < 0 ? NULL : listener;
 }
 
 int PCSoundInterface::RefreshSoundCaps()
@@ -1557,15 +1557,15 @@ void PCSoundInterface::ProbeEAXSupport()
 // Creates the primary buffer (3D and volume control), or 0.
 DirectSoundBuffer* PCSoundInterface::CreatePrimaryBuffer()
 {
-    DirectSoundBuffer* buffer = 0;
+    DirectSoundBuffer* buffer = NULL;
     DirectSoundBufferDesc desc = {0};
 
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
     desc.flags = DSBCAPS_PRIMARYBUFFER | DSBCAPS_CTRL3D | DSBCAPS_CTRLVOLUME;
     desc.bufferBytes = 0;
-    long result = directSound->CreateSoundBuffer(&desc, &buffer, 0);
-    return result < 0 ? 0 : buffer;
+    long result = directSound->CreateSoundBuffer(&desc, &buffer, NULL);
+    return result < 0 ? NULL : buffer;
 }
 
 // The listener settings, deferred (flag 1) until CommitListenerSettings
@@ -1625,7 +1625,7 @@ int PCSoundInterface::SetEAXEnvironment(unsigned long value)
 {
     if (audioStarted && eaxAvailable && eaxProbeSound && allowEAXExtension)
         return eaxProbeSound->SetProperty(&DSPROPSETID_EAX_ListenerProperties, DSPROPERTY_EAX_ENVIRONMENT,
-                                          0, 0, &value, sizeof(value));
+                                          NULL, 0, &value, sizeof(value));
     return 0;
 }
 
@@ -1633,7 +1633,7 @@ int PCSoundInterface::SetEAXEnvironment(unsigned long value)
 int PCSoundInterface::SetEAXListenerParameters(void* parameters)
 {
     if (audioStarted && eaxAvailable && eaxProbeSound && allowEAXExtension)
-        return eaxProbeSound->SetProperty(&DSPROPSETID_EAX_ListenerProperties, DSPROPERTY_EAX_ALL, 0, 0,
+        return eaxProbeSound->SetProperty(&DSPROPSETID_EAX_ListenerProperties, DSPROPERTY_EAX_ALL, NULL, 0,
                                           parameters, 16);
     return 0;
 }

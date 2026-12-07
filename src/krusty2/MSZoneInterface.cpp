@@ -175,11 +175,11 @@ failed:
 // result through the lobby.
 int MSZoneInterface::SubmitScores(unsigned int count, void* a, void* b)
 {
-    ZoneScoreInterface* score = 0;
+    ZoneScoreInterface* score = NULL;
     unsigned int i;
     int flags;
 
-    if (CoCreateInstance(g_ZoneScoreClassGuid, 0, CLSCTX_INPROC_SERVER, g_ZoneScoreInterfaceGuid, (void**)&score) < 0)
+    if (CoCreateInstance(g_ZoneScoreClassGuid, NULL, CLSCTX_INPROC_SERVER, g_ZoneScoreInterfaceGuid, (void**)&score) < 0)
         return 0;
     if (score->Initialize(&g_NetApplicationGuid, count, 0, 0, 0x1000) < 0)
         goto failed;

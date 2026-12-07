@@ -74,7 +74,7 @@ int GetForceFeedbackEffectName(Guid guid, char* name)
 
 PCControlInterface::PCControlInterface()
 {
-    directInput = 0;
+    directInput = NULL;
     devicesAcquired = 1;
 }
 
@@ -84,7 +84,7 @@ PCControlInterface::PCControlInterface()
 int PCControlInterface::CreateDevices()
 {
     if (DirectInputCreateEx(g_TrackGame->instanceHandle, DIRECTINPUT_VERSION, IID_IDirectInput7A,
-                            (void**)&directInput, 0) < 0)
+                            (void**)&directInput, NULL) < 0)
         return 0;
     keyboard = new(__FILE__, 107) PCKeyboardDevice;
     if (!keyboard)
@@ -116,7 +116,7 @@ int __stdcall PCControlInterface::EnumJoystickCallback(const DIDeviceInstance* i
             return DIENUM_STOP;
     } else {
         delete control->joysticks[control->joystickCount];
-        control->joysticks[control->joystickCount] = 0;
+        control->joysticks[control->joystickCount] = NULL;
     }
     return DIENUM_CONTINUE;
 }
@@ -141,16 +141,16 @@ int PCControlInterface::IsDeviceButtonDown(int control, int kind, int modifier, 
     switch (kind) {
     case 0:
         if (keyboard)
-            return keyboard->IsButtonDown(control, modifier, 0);
+            return keyboard->IsButtonDown(control, modifier, NULL);
         return 0;
     case 1:
         if (mouse)
-            return mouse->IsButtonDown(control, modifier, 0);
+            return mouse->IsButtonDown(control, modifier, NULL);
         return 0;
     case 2:
     case 3:
         if (joysticks[device])
-            return joysticks[device]->IsButtonDown(control, modifier, 0);
+            return joysticks[device]->IsButtonDown(control, modifier, NULL);
         return 0;
     }
     return 0;
@@ -159,11 +159,11 @@ int PCControlInterface::IsDeviceButtonDown(int control, int kind, int modifier, 
 // `control` on the keyboard, the active joystick or the mouse.
 int PCControlInterface::IsControlDown(int control, int modifier)
 {
-    if (keyboard && keyboard->IsControlDown(control, modifier, 0))
+    if (keyboard && keyboard->IsControlDown(control, modifier, NULL))
         return 1;
-    if (joysticks[activeJoystickIndex] && joysticks[activeJoystickIndex]->GetControlState(control, modifier, 0))
+    if (joysticks[activeJoystickIndex] && joysticks[activeJoystickIndex]->GetControlState(control, modifier, NULL))
         return 1;
-    if (mouse && mouse->IsControlDown(control, modifier, 0))
+    if (mouse && mouse->IsControlDown(control, modifier, NULL))
         return 1;
     return 0;
 }
@@ -183,7 +183,7 @@ PCControlInterface::~PCControlInterface()
     delete mouse;
     if (directInput) {
         directInput->Release();
-        directInput = 0;
+        directInput = NULL;
     }
 }
 
