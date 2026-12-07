@@ -1,3 +1,8 @@
+// AuralScape.cpp
+//
+// The race's sound scape: sound groups, the emitters placed in the scene,
+// the listeners, and the choice of which emitters get a sound to play.
+
 #include "Terrain.h"
 #include <float.h>
 #include <stdio.h>
@@ -16,18 +21,8 @@
 
 #define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)
 
-// TU extent (strong inference): 0x00401a30..0x00403d4b. Arrow.cpp's
-// initializer is the .CRT$XCU entry 0x00566004; the next five entries
-// (0x00403c10, 0x00403c60, 0x00403cb0, 0x00403d00 and 0x00402050) are this
-// file's, and 0x0056601c is Bike.cpp's. The pooled ContainerList.h literal
-// (0x005666e4) sits between Arrow.cpp's data and this file's __FILE__ and
-// is shared by the SoundGroup code and AuralScape's; the type descriptors
-// in .data and the vtables in .rdata run SoundGroup, SoundInterface,
-// SoundEmitter, SoultreeSoundEmitter, AuralScape, and .bss 0x005776d8..
-// 0x00577737 lies between Arrow.cpp's and BackgroundImage.cpp's globals.
-
-// 0x005776e8, 0x00577710, 0x00577720 and 0x005776d8 (initializers
-// 0x00403c10..0x00403d4b).
+// The zero vector and the three unit axes, the set Math3D.h gives every unit
+// that includes it.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
@@ -131,9 +126,8 @@ SoundInterface::~SoundInterface()
 {
 }
 
-// 0x005776f8 / 0x0057772c: each listener's position and its distance to
-// the emitter being placed (0x00403150). The array's initializer is the
-// empty 0x00402050/0x00402060.
+// Each listener's position and its distance to the emitter being placed
+// (PickEmittersToPlay).
 static Vector3 s_UnknownListenerPositions5776f8[2];
 static float s_UnknownListenerDistances57772c[2];
 
@@ -582,6 +576,7 @@ void AuralScape::SetListener(int index, Vector3* position, Vector3* front, Vecto
 }
 
 // The volume of `emitter` from its nearest listener (pan is always 0).
+//! codegen: an inline helper, for PickEmittersToPlay's inline budget -> AURALSCAPE.md#auralscapepickemitterstoplay
 static inline void ApplyNearestListenerVolume(const int& count, AuralScapeListener** listeners, SoundEmitter* emitter)
 {
     int j;
@@ -612,9 +607,8 @@ static inline void ApplyNearestListenerVolume(const int& count, AuralScapeListen
     emitter->SetPan(pan);
 }
 
-// Inline in 0x00403150. With this helper and ApplyNearestListenerVolume VC6's
-// inline budget for 0x00403150 covers ContainerList::Reserve only in the
-// last Add, as in retail.
+// Each emitter's distance to its nearest listener.
+//! codegen: an inline helper, for PickEmittersToPlay's inline budget -> AURALSCAPE.md#auralscapepickemitterstoplay
 inline void AuralScape::UpdateListenerDistances()
 {
     for (int i = 0; i < allEmitters.m_count; i++)
