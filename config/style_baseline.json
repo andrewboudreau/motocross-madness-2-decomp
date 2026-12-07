@@ -334,7 +334,7 @@
     "src/krusty2/SoultreePhysicsBaseObjectCore.h": {"addr-comment": 45, "offset-comment": 104, "status-comment": 1, "placeholder-name": 2, "include-guard": 1},
     "src/krusty2/SoultreePhysicsCallees.h": {"addr-comment": 4},
     "src/krusty2/SoultreePhysicsCharacter.h": {"include-guard": 1},
-    "src/krusty2/SoultreePhysicsCharacterCore.h": {"addr-comment": 30, "offset-comment": 24, "include-guard": 1},
+    "src/krusty2/SoultreePhysicsCharacterCore.h": {"include-guard": 1},
     "src/krusty2/SoultreePhysicsContact.h": {"placeholder-name": 9},
     "src/krusty2/SoultreePhysicsMethods.cpp": {"addr-comment": 6, "offset-comment": 4, "status-comment": 1},
     "src/krusty2/SoultreePhysicsObject.h": {"addr-comment": 22, "offset-comment": 19},
