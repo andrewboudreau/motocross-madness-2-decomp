@@ -1,29 +1,25 @@
+// ObjectPicker.h
+//
+// ObjectPicker finds what lies under a point of the screen: it casts a ray
+// from the camera through the point, the cursor's by default, and returns
+// the collision object the ray hits.
 #ifndef OBJECT_PICKER_H
 #define OBJECT_PICKER_H
 
 #include "GameObject.h"
 #include "MatrixUtil.h"
 
-// Reconstruction of part of ObjectPicker.cpp (code from 0x004b01c0, after
-// Nulls.cpp; see docs/ORIGINAL_UNITS.md). Evidence and the
-// per-function table are in docs/OBJECTPICKER.md.
-//
-// Confirmed (RTTI): ObjectPicker : GameObject, single non-virtual
-// inheritance; vtable 0x0055550c (COL 0x0055dad0), overriding only slot 0
-// (deleting destructor 0x004b01f0).
-
 class GameCursor;
 class TextureMapManager;
 struct ControlBinding;
 
-// Use the complete shared collision class: size 0xb8, QuadTreeObject at +0,
-// GraphicsTest/GameObject at +0xc. The probe accesses +0x68 and +0x88.
+// The pick ray is a complete CollisionObject.
 #include "CollisionObject.h"
 
 class ObjectPicker : public GameObject {
 public:
     explicit ObjectPicker(int flags);
-    virtual ~ObjectPicker();              // 0x004b0730 (deleting wrapper 0x004b01f0)
+    virtual ~ObjectPicker();
 
     // Picks at the cursor's position (y counted from the bottom
     // of the render target).
