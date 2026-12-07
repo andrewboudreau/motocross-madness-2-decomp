@@ -278,6 +278,13 @@ class MisreadsTests(unittest.TestCase):
         other = insns('xor ecx, ecx', 'mov eax, 1', 'inc eax', 'push eax', 'push ecx', 'call 0x402000', 'ret')
         self.assertEqual(shape(other, insns('xor ecx, ecx', 'mov eax, 2', 'inc eax', 'push eax', 'push ecx',
                                             'call 0x402000', 'ret'))['kind'], 'structural')
+        # a register compared equal to a constant holds the constant: past `cmp eax, esi; je` with
+        # esi 0 both are 0, whichever of the two zero registers retail compares with
+        tail = ('inc eax', 'push esi', 'push edi', 'call 0x402010', 'ret')
+        built = insns('call 0x402000', 'xor esi, esi', 'xor edi, edi', 'cmp eax, esi', 'je 0x401018', *tail)
+        retail = insns('call 0x402000', 'xor esi, esi', 'xor edi, edi', 'cmp eax, edi', 'je 0x401018', *tail)
+        self.assertEqual(shape(built, retail),
+                         {'kind': 'reg-only', 'insns': [10, 10], 'diffs': [1, 1, 0, 0], 'calls': True, 'misreads': 0})
 
     def test_registers_compared_equal_hold_one_value(self):
         # past `cmp eax, ecx; jne`, pushing ecx is pushing eax; past `je` it is not

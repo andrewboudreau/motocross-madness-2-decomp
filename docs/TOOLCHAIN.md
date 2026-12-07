@@ -344,7 +344,8 @@ counterpart's. Any count above zero makes the body `structural`; `misreads` is
 null where the blocks differ, spills aside. An argument's slot is the
 caller's, so reading another argument counts too. A constant is one value
 whichever instruction wrote it (`xor eax, eax` and `mov ecx, 0` both hold 0),
-but not an address, which the two images place apart. Where it cannot follow
+and past `cmp eax, esi; je` with esi 0 eax holds 0 too; an address is no
+such constant, as the two images place it apart. Where it cannot follow
 a value it lets the operands match: a call ends what is known of the frame,
 and a callee-saved register's entry value is unknown.
 

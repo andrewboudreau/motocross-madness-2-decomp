@@ -713,7 +713,10 @@ def _reads(insns, tables: dict) -> list[list[tuple]]:
                     out = flow.copy()           # `cmp a, b` then the jump taken when equal: a is b
                     a, b = equal[n][1]
                     va, vb = flow.reg(a), flow.reg(b)
-                    out.regs[a] = out.regs[b] = None if va is None or vb is None else va | vb
+                    # equal to a constant, both are the constant; else either value
+                    known = [v for v in (va, vb) if v is not None and len(v) == 1 and next(iter(v))[0] == 'k']
+                    out.regs[a] = out.regs[b] = known[0] if known else \
+                        None if va is None or vb is None else va | vb
                 joined = out if s not in entry else entry[s].join(out)
                 if s not in entry or not joined.same(entry[s]):
                     entry[s] = joined.copy()
