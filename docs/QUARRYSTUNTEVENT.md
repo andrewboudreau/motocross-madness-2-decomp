@@ -65,13 +65,14 @@ including BikeRace.h changes the tail duplication of the constructor
 FogOn's `Create` (`0x00486a10`, folded with ToolTip::Create) is defined
 in Fog.cpp.
 
-Strict 5876 of 7952 (was 2044), 2207 instructions against retail's 2209,
-same size. These match:
+Strict 6140 of 7952 (5876 before 2026-12-07, 2044 before 2026-12-04);
+2160 of retail's 2209 instructions align and the body is 7947 bytes
+against 7952. These match:
 - the call sequence;
 - the allocation sizes and `__FILE__` lines (252..1251);
-- the EH states, the error paths and the 0x650 frame;
-- everything before the animation (collision) loop at `+0x1676`, apart
-  from frame-slot displacements and one register in the `needed` sum.
+- the EH states, the error paths, the 0x650 frame and the spill homes;
+- everything up to the car arm's inner loop at `+0x17d8`, apart from one
+  register in the `needed` sum, and from that loop to `+0x1ad6`.
 
 Source forms the bytes single out (2026-12-04):
 - The free video memory reads `((PCRenderTarget*)renderContext)->` for
@@ -90,26 +91,43 @@ Source forms the bytes single out (2026-12-04):
   `add eax, 0x208`, where the local lets VC6 reuse the add's flags.
 - The texture-context fields are chained terrain = sky = model, so the
   model record is stored first, as in retail.
+- The key-framed arm of the animation loop declares the racer `iterator`
+  at its top (after `character`) and sets it to 0 in the inner block
+  (2026-12-07, 5876 -> 6140). An address-taken local declared in the arm
+  makes VC6 reload the entry table through the address it keeps from the
+  loop test at the top of each pass (retail's `mov eax, [eax]` before the
+  arm test) and enter the rotated loop with a jmp; that also gives retail's
+  spill homes and the character in esi, the racer in edi. The same lever
+  as the race-info dialogs' block-scoped buffers ([DIALOGPROCS](DIALOGPROCS.md)).
+  Declared in the inner block (as before) 5876; at the top of the loop
+  body 5862; in the collision-object block 5895; with its `= 0` at the arm
+  top 6093. The car arm's own iterator is inert (in the arm or at its top).
 
 What is left is register allocation:
-- spilled scalars below 0x1c take other homes (retail has step, percent
-  and shadowLight at esp+0x14; forced, flareLight and the loop offset at
-  +0x20; the stream copy and the first iterator at +0x28);
-- the animation loop keeps `&entries[i]` in a register, where retail
-  tests through the table it loaded for the loop condition, reloads the
-  entry table for both arms and enters the rotated loop with a jmp;
-- the key-framed arm gives the character edi and the racer esi (retail
-  has the reverse, as in the car arm); the progress pointer and a few
-  later temporaries follow.
+- one register in the `needed` sum (`add edx, eax` where retail has `add
+  ecx, eax`); the order of its terms is inert;
+- the car arm's inner `j` loop reads through a `SceneAnimation* entry`
+  (`add eax, ebx; test byte [eax], 8`, 4 bytes short of retail's `lea eax,
+  [ecx + ebx]; mov cl, [ecx + ebx]; test cl, 8`). Full paths, as in
+  Scene::SetDetailLevel `0x004eff30`, give retail's shape with its
+  registers one step rotated, and disturb the car arm's racer loop (one
+  store moves past a push) and the registers after the animation loop:
+  6599 strict but 97 instruction diffs against 49, not adopted. A ternary argument gives 7080
+  strict but loses the loop head (101 diffs); the strict gains are
+  positional. An entry reference is the same as the pointer; a full-path
+  test with the entry pointer (`&entries[j]` or `entries + j`) in the arms
+  is the same as full paths, and so is `j` or the arm's iterator declared
+  at the arm's top; a collider local gives 6052;
+- from `+0x1ad6` (the overlays and shadow set-up) registers differ, and
+  the two AddCaster calls load `projectedShadow` after their argument,
+  where retail loads it before.
 
 Inert in the animation loop: `for` against `while`, `i` reused from the
-light loop, the iterator and racer declarations moved, the character or
-car declared before the test, an inline key-framed helper. Spelling the
-inner `j` loop with full paths gives retail's `mov cl, [ecx + ebx];
-test cl, 8` shape there but loses 48 aligned instructions elsewhere.
+light loop, the racer declaration moved, the character or car declared
+before the test, an inline key-framed helper.
 
 `tools/emu_cases/quarry_load_event_objects.py` replays it against retail:
-0 of 600 runs differ.
+0 of 1600 runs differ (2026-12-07, fpcw 0x27f and 0x7f).
 
 Facts the loader establishes:
 - The three 0x18-byte `TextureContext` records hold the

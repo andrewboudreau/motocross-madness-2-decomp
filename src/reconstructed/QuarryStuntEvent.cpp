@@ -152,11 +152,15 @@ extern int g_UnknownGlobal59af10;
 int PreloadEcosystem(TextureMapManager* manager, char* path, FileStream* stream,
                      int format);
 
-// Not exact (5876 of 7952 strict, 2207 instructions against
-// retail's 2209, same size): register allocation only. The spilled scalars
-// below 0x1c take other homes, the animation loop keeps &entries[i] where
-// retail reloads the entry table (its rotated head enters with a jmp), and
-// the character arm swaps esi/edi; docs/QUARRYSTUNTEVENT.md.
+// Not exact (6140 of 7952 strict; 2160 of retail's 2209
+// instructions align, 7947 bytes against 7952). The key-framed arm declares
+// the racer iterator at its top (inferred from the bytes: an address-taken
+// local declared in the arm makes VC6 reload the entry table at the top of
+// each pass, as retail does, and gives retail's spill homes and character
+// register; declared in the inner block, 5876). Left, register allocation:
+// one register in the `needed` sum, the car arm's inner loop (4 bytes short
+// of retail's full-path shape) and rotated registers after the animation
+// loop; docs/QUARRYSTUNTEVENT.md.
 int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
     int terrainBytes;
     int textureBytes;
@@ -568,12 +572,13 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
         for (int i = 0; i < eventScene->animationTable->entryCount; i++) {
             if (eventScene->animationTable->entries[i].keyFramed) {
                 CollisionCharacter* character = eventScene->animationTable->entries[i].character;
+                int iterator;
                 if (character->collisionObject) {
                     character->collisionObject->SnapPlacement();
                     character->collisionObject->SetUseBroadphase(1);
                     character->collisionObject->SetIgnoreListMode(0);
                     if (i != raceView->thirtySecondManEntry && i != raceView->startGateEntry) {
-                        int iterator = 0;
+                        iterator = 0;
                         for (KrustyBike* racer = raceView->NextBike(&iterator);
                              racer; racer = raceView->NextBike(&iterator)) {
                             if (!racer->isRemote) {

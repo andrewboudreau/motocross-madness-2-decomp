@@ -206,7 +206,7 @@ the function were wrong, not a finding that it is.
 | 4 | `0x0040eca0` | SimulateLookAhead | src/krusty2/vehicle/BikeAI.cpp | 1763/17585 (sample form 1542, emu-divergent) | S | med | yes, same file (0.957) | 481 | 17480 B compiled, frame 0x948 vs 0x93c, 132 calls in retail's order except the end site `contact = sideF * frontS + front` (calls 0x5015b0/0x421cb0 where retail inlines it with two ctor calls). The loop-head drag is `accR -= vR * drag` with `float drag = 0.0f` (retail's unfolded zero subtractions at 0x40f5fb) and `up` is set up in the `!side` arm. Left: retail loads up.x/up.z from a copy of the zero temporary (folded in the candidate), a few temporary/store orders, the frame. |
 | 5 | `0x00417ed0` | BikeRace::Create | src/reconstructed/BikeRace.cpp | 6758/6768 strict (was 2805/6756) | R | low, emu 0/800 differ | yes, the unit | 5 | 1818/1819 insns, frame 0x4e8 equal; the two vector-length spills are retail's. Left: one store (girlOffset.z at +0x98d) scheduled after the box offset's fadd where retail has it before. |
 | 6 | `0x004db0d0` | ProjectedShadow::ComputeBounds | src/krusty2/shadow/ProjectedShadow.cpp:448 | 227/2020 | R | low, emu 0/800 differ | yes, same file (0.996) | 452 | Same instruction sequence except the frame size (0xa8 against 0xc0) and one load schedule; the products are now a float[3][3] at retail's homes (131/189 frame accesses at retail's offsets, was 24). Left: retail splits the extent copy by field over three 12-byte regions and gives `hi` and the mode-3 eye their own slots. |
-| 7 | `0x004de590` | BaseQuarryEvent::LoadEventObjects | src/reconstructed/QuarryStuntEvent.cpp | 5876/7952 strict (was 2044) | R | low, emu 0/800 differ | yes, the unit | 138 | 2207 insns against 2209, same size, frame 0x650 equal; all identical up to the animation loop except slot homes. Left: register allocation (spilled-scalar homes below 0x1c, the animation loop's entry-table reloads and rotated entry, esi/edi in the key-framed arm). |
+| 7 | `0x004de590` | BaseQuarryEvent::LoadEventObjects | src/reconstructed/QuarryStuntEvent.cpp | 6140/7952 strict (2026-12-07; was 5876, first 2044) | R | low, emu 0/1600 differ | yes, the unit | 138 | 2160 of 2209 insns align, 7947 bytes, frame 0x650 and spill homes equal; identical up to the car arm's inner loop except one register in the `needed` sum. Left: register allocation (that loop's entry pointer against retail's full-path shape, registers after the animation loop). |
 | 8 | `0x00463a30` | FollowCamera::ProcessCameraInput | src/reconstructed/FollowCamera.cpp | 4058/4058 exact (2026-12-04; was 927/4058) | R | low, emu 0/800 differ (`follow_camera_process_input`, fpcw 0x27f and 0x7f) | yes, same file | 0 | Solved: the eight extra instructions were per-arm `return moved` epilogues (inline `xor al, al` / `mov al, bl` copies) against retail's three joystick reloads. The pov `x`/`y` are declared inside each joystick block, which gives retail's reload after the null test; the arms fall through to one `return moved` and the joystick early exits `goto done`; the override arm restates `moved = false`, without which `moved` loses ebx to the 1.55 clamp constant (status comment). |
 | 9 | `0x00413200` | KrustyBike::SimulateAIFrame | src/krusty2/vehicle/BikeAI.cpp | 4073/4112 (was 2044; 2153 before the frame-layout pass) | R | low, emu kb_ai_step/kb_simulate_frame 0 mismatches | yes, same file (0.991) | 207 | 1121/1120 insns (1115 aligned), frame and slots equal, same size, 6 instruction diffs: ground lean clamp kept on the x87 stack (0x488), scalar-first loads of the angular-velocity cross's y/z scale (0x5a9), the rear lever's x row operand order (0x6e0). |
 | 10 | `0x00425900` | BoxCapsuleOverlap | src/krusty2/bvh/BoundingBoxTreeQuery.cpp:264 | 2450/4321 | R | low | yes, same file (0.995) | 187 | 1301/1300 insns, 8 masked diffs: retail calls DotProduct (0x40ae30) in the seventh normalisation where the candidate expands it (26 vs 27 calls), two fxch, and a permuted frame that accounts for most of the byte gap. |
@@ -401,8 +401,8 @@ would plausibly write, singled out by the bytes).
    find what makes VC6 split a struct temporary by field (a probe outside
    this function), before more source forms here.
 
-7. **0x004de590 BaseQuarryEvent::LoadEventObjects** (5876/7952 strict, was
-   2044; every relocation resolved). Done 2026-12-04: the 2-instruction gap was
+7. **0x004de590 BaseQuarryEvent::LoadEventObjects** (6140/7952 strict, was
+   5876 and first 2044; every relocation resolved). Done 2026-12-04: the 2-instruction gap was
    two places. The free-memory computation reads `((PCRenderTarget*)
    renderContext)->` for each field, as KrustyUI's exact 0x00498cf0 does, so
    retail's `mov eax, esi` CSE copy appears. The sky test reads
@@ -410,12 +410,14 @@ would plausibly write, singled out by the bytes).
    `test eax, eax` appears. Also: the race estimate is called inside the
    `needed` sum, the margin minimum is scaled in the test (`* 1024`, retail's
    late `shl`), and the texture-context chain stores the model record first.
-   The candidate is now retail's size (2207 against 2209 instructions; the
-   loop head accounts for the rest). Left, all register allocation: homes
-   of the spilled scalars below 0x1c, the animation loop (retail tests
-   through the condition's table, reloads the entry table for both arms and
-   enters with a jmp), and esi/edi in the key-framed arm. The loop forms
-   tried are in docs/QUARRYSTUNTEVENT.md. Emu 0 of 800 differ.
+   Done 2026-12-07: the key-framed arm declares its racer iterator at its
+   top. An address-taken local declared in the arm makes VC6 reload the
+   entry table at the top of each pass and enter the loop with a jmp, as
+   retail does, which also gives retail's spill homes and esi/edi there.
+   Left, all register allocation: one register in the `needed` sum, the car
+   arm's inner loop (full paths give retail's shape there but disturb the
+   code after it) and registers after the animation loop. The loop forms
+   tried are in docs/QUARRYSTUNTEVENT.md. Emu 0 of 1600 differ.
 
 8. **0x00463a30 FollowCamera::ProcessCameraInput** (4058/4058 exact,
    2026-12-04; was 927).

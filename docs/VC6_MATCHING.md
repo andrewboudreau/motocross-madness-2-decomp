@@ -399,10 +399,14 @@ Register choice:
   `mov edx, [eax]` in the body), where VC6 reuses the test's load: declare a
   local array the body uses inside the body, or inside the block whose first
   read retail reloads. An array declared in a block makes VC6 reload the
-  field there; the frame does not change. A plain scalar, inline helpers and
-  nested blocks do not; the out-parameter locals above are the same family
-  (SPRaceInfoDlg/MPRaceInfoDlg::HandleEvent `0x004507a0`/`0x004513a0`, 589
-  -> 1668/1668 and 595 -> 2012/2012, [DIALOGPROCS](DIALOGPROCS.md)).
+  field there; the frame does not change. A scalar whose address is not
+  taken, inline helpers and nested blocks do not; the out-parameter locals
+  above are the same family (SPRaceInfoDlg/MPRaceInfoDlg::HandleEvent
+  `0x004507a0`/`0x004513a0`, 589 -> 1668/1668 and 595 -> 2012/2012,
+  [DIALOGPROCS](DIALOGPROCS.md)). An address-taken scalar does it too: the
+  quarry loader's key-framed arm declares the racer iterator it passes to
+  NextBike at the arm's top, and the entry table is reloaded at the top of
+  each pass (`0x004de590`, 5876 -> 6140, [QUARRYSTUNTEVENT](QUARRYSTUNTEVENT.md)).
 - Retail copies a pointer register to another before the first field read
   (`mov eax, esi; mov ecx, [eax + 0x28]`): the source repeats the cast member
   path (`((PCRenderTarget*)renderContext)->field`), and VC6 keeps that CSE in
