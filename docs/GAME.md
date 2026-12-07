@@ -3,9 +3,9 @@
 RTTI: `Game` is a root class; `PCGame : Game` and `TrackGame : PCGame` derive
 from it. Game's functions pass the literal `__FILE__`
 `D:\aardvark\VC\krusty2\Game.cpp`, so the translation unit is named. Canonical
-source is `src/krusty2/Game.h` / `Game.cpp`. Names are provisional, and slot
-signatures not yet reconstructed are placeholders. Game.h's `//!` tags link
-the entries under [Header](#header).
+source is `src/krusty2/Game.h` / `Game.cpp`; the members whose use is unknown
+keep `field_0x` names. Game.h's `//!` tags link the entries under
+[Header](#header).
 
 ## The global object is a Game
 
