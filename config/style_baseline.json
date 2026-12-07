@@ -189,7 +189,7 @@
     "src/krusty2/Terrain.h": {"placeholder-name": 17},
     "src/krusty2/TerrainDrawState.cpp": {"addr-comment": 1},
     "src/krusty2/TerrainShadow.cpp": {"placeholder-name": 3, "reinterpret-cast": 2},
-    "src/krusty2/TerrainShadow.h": {"addr-comment": 8, "offset-comment": 10, "placeholder-name": 1},
+    "src/krusty2/TerrainShadow.h": {"placeholder-name": 1},
     "src/krusty2/TerrainSupport.cpp": {"addr-comment": 6, "offset-comment": 3, "reinterpret-cast": 3},
     "src/krusty2/Texmap.cpp": {"placeholder-name": 1},
     "src/krusty2/TextService.cpp": {"placeholder-name": 1},
