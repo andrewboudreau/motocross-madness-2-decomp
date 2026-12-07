@@ -1,17 +1,14 @@
 # Wheel attachment update
 
-`src/krusty2/VehicleWheelAttachment.cpp` supplies the existing
-`VehicleWheel::UpdateAttachment()` call view used by Bike's per-wheel update.
-Authentic VC6 SP3 `vc6_o2_mt` emits all **195 strict bytes** at `0x00515660`, with
-all four call relocations resolved. No caller changes, forwarding wrapper,
-linker aliases or special compiler flags are involved.
+`src/krusty2/VehicleWheelAttachment.cpp` defines
+`VehicleWheel::UpdateAttachment()`, which Bike's per-wheel update calls. VC6 SP3
+`vc6_o2_mt` emits all **195 strict bytes** at `0x00515660`, with its four call
+relocations resolved.
 
-The existing `Tire::UpdateAttachment()` sample is another source view of the
-same retail body; its body stays in `src/krusty2/Tire.cpp`. Both read the
-attachments as the real `InlineShock` and `RotatingShock` classes
-(`src/krusty2/Suspension.h`). This does not promote the rest of Tire, its
-constructors or its provisional MovingPart declaration. Semantic field/method
-names and original TU/header ownership remain provisional.
+`Tire::UpdateAttachment()` in `src/krusty2/Tire.cpp` is another source of the
+same retail body. Both read the attachments as the `InlineShock` and
+`RotatingShock` classes (`src/krusty2/Suspension.h`). The field and method
+names are provisional, and the file names do not claim original units.
 
 ## Identity, receiver and complete behavior
 
@@ -41,8 +38,8 @@ node. Only when that pointer is null does it inspect `rotatingShock` (`+0x2ac`),
 RotatingShock, compute `length / armLength`, and test whether the quotient is
 finite. A finite quotient restores the node's matrix from the shock's
 MovingPart matrix and then rotates it about `rotationAxis`. Both-null does
-nothing. The decoded reads and writes, including fault order, are retained
-without added validation or cleanup.
+nothing. Its reads and writes come in retail's order, faults included, with
+no added checks.
 
 The fields read are members of the shock classes:
 
@@ -56,53 +53,48 @@ three-float `ShockVec3` axis to `Vec3` at the scene-method boundary. Compiler
 checks protect these offsets, the wheel's `0x2c0` extent and both
 attachment-pointer offsets.
 
-## Real source dependencies
+## Callees
 
 The four direct retail calls are:
 
-| Call site | Target | Complete provider |
+| Call site | Target | Provider |
 | --- | --- | --- |
-| `0x5156b4` | `0x4fc630` | Actual by-value Soultree position setter, 38 strict bytes |
-| `0x5156de` | `0x534d07` | Authentic VC6 `_finite`, 20 bytes identical to retail |
-| `0x5156f1` | `0x4fca30` | Actual SetLocalMatrix, 33 strict bytes |
-| `0x515719` | `0x4fceb0` | Actual Rotate, 465 strict bytes |
+| `0x5156b4` | `0x4fc630` | The by-value SoultreeObject position setter, 38 strict bytes |
+| `0x5156de` | `0x534d07` | VC6's `_finite`, 20 bytes identical to retail |
+| `0x5156f1` | `0x4fca30` | SetLocalMatrix, 33 strict bytes |
+| `0x515719` | `0x4fceb0` | Rotate, 465 strict bytes |
 
-Rotation further executes the actual 684-byte MatrixMultiply and the genuine
-cache methods InvalidateWorldMatrix (45), InvalidateSiblingChain (50) and
-MarkSubtreeDirty (38). All are strict. The native fixture extracts the original
-scene definitions and inline AxisAngleMatrix, plus MatrixMultiply, into private
-validation TUs. Every complete extracted provider independently matches both
-the canonical full-source object and retail bytes/relocations before execution.
-The actual complete SoultreePositionValue.cpp object is linked directly.
+Rotate also runs the 684-byte MatrixMultiply and the cache methods
+InvalidateWorldMatrix (45 bytes), InvalidateSiblingChain (50) and
+MarkSubtreeDirty (38), all strict. The native fixture compiles the scene
+definitions, the inline AxisAngleMatrix and MatrixMultiply into units of its
+own, checks each against the full-source object and against retail's bytes and
+relocations before running, and links SoultreePositionValue.cpp's object
+directly.
 
-The reference executes its own unmodified retail helpers. The source executes
-actual source math and the linked authentic CRT. The test verifies `_finite`
-from the linked executable against all 20 retail bytes. There are no reference
-call patches, scripted helpers, replaced constants or mocked math. Production
-contains no retail mapping or dispatch.
+The reference runs retail's own helpers; the source side runs the source math
+and the linked CRT, whose `_finite` the test checks against retail's 20 bytes.
+No call is patched, scripted or mocked, and no constant is replaced.
 
 ## Whole objects and header initialization
 
-The original Tire aggregate is completely unchanged after the declaration
-extraction: **82 nondebug sections and 441 relocations**, with no symbol joins.
-The already-composed Bike object is also unchanged: **242 sections and 1,089
-relocations**. Every function, partial body, static initializer, storage payload,
-section flag, relocation location/addend and destination remains protected.
-The private same-path comparison is in `work/tire44/`; the retained pins are the
-`wheel_attachment` group of `tests/pins.json`. Only Bike's known complete
-`__FILE__` checkout prefix is normalized for portable retained hashes. Parent
-integration compares actual old production objects without filename exclusions.
+The `wheel_attachment` group of `tests/pins.json` pins the Tire object (82
+nondebug sections, 441 relocations) and the Bike object (242 sections, 1,089
+relocations): every function, partial body, static initializer, storage
+payload, section flag, relocation location and addend, and destination. Bike's
+`__FILE__` checkout prefix is normalized so that the hashes do not depend on
+the checkout.
 
-The new provider's ordinary Vehicle/Math3D includes emit four additional private
-vector objects in 60 bytes of writable zero-filled BSS, including alignment:
-zero at offset0, Z at16, X at32 and Y at48. Its 16-byte `.CRT$XCU` table points to
-four local initialization thunks. All eight complete thunk/body functions equal
-the existing canonical header emissions; the latter are independently strict
-against their retail targets. Tests protect the local symbols/offsets, writable
-flags, complete CRT bytes, relocation entries and initializer destinations.
-This is reconstructed-TU overhead, not evidence of original TU ownership or
-aliases for existing game-global vectors. The new object has twelve nondebug
-sections. Its external dependencies are the three genuine scene methods,
+VehicleWheelAttachment.cpp's Vehicle and Math3D includes give it four private
+vector constants in 60 bytes of writable zero-filled BSS, alignment included:
+zero at offset 0, Z at 16, X at 32 and Y at 48. Its 16-byte `.CRT$XCU` table
+points to their four initialization thunks. The eight thunk and body functions
+equal the header's emissions in the canonical units, which are strict exact
+against their retail targets. Tests protect the local symbols and offsets, the writable flags, the
+CRT bytes, the relocation entries and the initializer destinations. These
+constants are the reconstructed unit's own: they are not evidence of an
+original unit, nor aliases of the game's global vectors. The object has twelve
+nondebug sections; its external dependencies are the three scene methods,
 `_finite` and `__fltused`.
 
 ## Native validation
@@ -110,8 +102,8 @@ sections. Its external dependencies are the three genuine scene methods,
 `tests/test_wheel_attachment.py` and
 `tests/fixtures/wheel_attachment_compare.cpp` pass **49 strict comparisons**,
 two complete-object pins, and **47,006 native scenarios**. The separately
-compiled actual provider object also equals the complete output of the real
-game-build compiler command. The retail image is pinned to SHA-256
+compiled provider object also equals the output of the game build's compiler
+command. The retail image is pinned to SHA-256
 `31fde4cc686a5ee89ef9095b90235325b195596867ecacefe511263e1509b874`.
 
 The scenario count comprises:
@@ -146,12 +138,7 @@ behavior remain outside the finite claim. The fixture invokes the complete
 attachment method and real helpers; the complete Bike caller is protected by
 strict/whole-object evidence rather than executed as part of a running bike.
 
-## Functional source build
-
-The canonical provider supplies the existing wheel call without changing its
-caller or admitting the rest of the Tire sample. The source build now links
-([GAME_BUILD.md](GAME_BUILD.md#current-state)); this slice does not establish
-startup or racing.
+## Reproduce
 
 ```powershell
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path

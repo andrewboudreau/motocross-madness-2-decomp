@@ -33,8 +33,8 @@ position, tagged `//! nonmatching`.
   [Tick](#tick)), so neither is written as a direct call.
 - Confirmed: Bike slot 97 (`0x00409420`) allocates 0x53c bytes and calls the
   constructor `0x0052ff90` with 1, then `0x00530190` with "rider.col"
-  (`src/krusty2/Bike.cpp`, now using the canonical Wrecker class;
-  see [the Bike caller connections](BIKE_WRECKER_CONNECTIONS.md)).
+  (`src/krusty2/Bike.cpp`, through the Wrecker class; see
+  [the Bike caller connections](BIKE_WRECKER_CONNECTIONS.md)).
 - Strong inference (TU extent): the linker placed the objects in name order
   and wrecker.cpp is the last `__FILE__` name. `.CRT$XCU` lists the
   previous TU's initializers (`0x0052fdc0`, `0x0052fe10`, `0x0052fe60`,
@@ -61,8 +61,7 @@ position, tagged `//! nonmatching`.
   `+0x11c` receives Bike's particle manager (`0x004baa50` is
   `ParticleManager::AddParticle` in `src/krusty2`). The scene-node
   calls `0x004fc690`..`0x004fe850` are the SoultreeObject helpers documented
-  in `src/krusty2/SoultreeObject.h`. `UnknownWreckerSkeleton` now aliases
-  that shared class instead of declaring separate methods.
+  in `src/krusty2/SoultreeObject.h`.
 - How Wrecker uses them: its GameObject calls on the collision model (slots
   8 and 11, AppendChild) go through the model's `+0xc` subobject; it reads
   the model's `manualStep` and probes (32-byte ConstraintProbe records) and
@@ -78,39 +77,31 @@ position, tagged `//! nonmatching`.
 
 ## Shared model and motion calls
 
-The rotation-basis reconstruction in `Tick` now uses shared `Vec3` locals,
-its three-float constructor, `CrossProductCall` and `Vec3Normalize`. Existing
-definitions in `Vec3.h`, `src/krusty2/CrossProduct.cpp` and
-`src/krusty2/Math3D.cpp` provide the complete 25/91/150-byte retail
-bodies at `0x00404e60`, `0x00515600` and `0x005087b0`. The constructor is a
-naturally emitted inline COMDAT; the other two providers are existing external
-definitions. No new wrapper, alias implementation or link substitution is used.
+The rotation basis in `Tick` is built with `Vec3` locals, its three-float
+constructor, `CrossProductCall` and `Vec3Normalize`: the 25-, 91- and
+150-byte retail bodies at `0x00404e60`, `0x00515600` and `0x005087b0`,
+defined in `Vec3.h`, `src/krusty2/CrossProduct.cpp` and
+`src/krusty2/Math3D.cpp`. The constructor is an inline COMDAT; the other two
+are external definitions. `tests/test_camera_wrecker_math_connections.py`
+checks those callers, their call relocations, the providers' bytes and the
+vector and matrix layouts. SprayContactParticles and PushProbesOutOfBox build
+their vectors through a constructor of their own, `WreckerVec3Call`
+([Helpers](#helpers)). The math types' names and headers are provisional.
 
-This connects three formerly missing names while preserving the complete
-4178-byte Tick and all 29 Wrecker calibration cases. The focused native check
-`tests/test_camera_wrecker_math_connections.py` verifies those callers, actual
-call relocations, provider bytes and vector/matrix layouts. The two near-miss
-bodies keep their separate constructor call view (`WreckerVec3Call`); their
-1200/1312 comparison remains partial (the spray is now exact). Other vector call views
-remain unresolved, and these connections do not establish a running wreck or
-camera path. Original math type names and header ownership remain provisional.
-
-Wrecker's rider pointer uses the existing `D3DIMSoultreeCharacter` declaration
-through the compatibility alias `UnknownWreckerCharacter`. Its primary
-Character subobject remains at offset zero; the GameObject base stays virtual.
+Wrecker's rider pointer is a `D3DIMSoultreeCharacter`. Its primary Character
+subobject is at offset zero; the GameObject base is virtual.
 The read/write sites agree with `currentMotion` at `+0x18`, `currentFrame` at
 `+0x1c`, `blendActive` at `+0x34`, `poseList` at `+0x190`, and D3DIM's
-`modelNode` at `+0x1a0`. Calls to Character's slot 7 still dispatch through
-the primary vtable at `+0x1c`, with the same float argument bits. No conversion
-to the virtual GameObject base is inserted at these calls.
+`modelNode` at `+0x1a0`. Calls to Character's slot 7 dispatch through the
+primary vtable at `+0x1c`, with the same float argument bits, and convert
+nothing to the virtual GameObject base.
 
-The scene-node pointer is the complete SoultreeObject start. Its actual
-GameObject subobject is at `+0xc`; Wrecker calls its nonvirtual helpers and
-uses the existing flat declaration, so no base-pointer conversion is needed.
-The `firstChild` and `subtreeDirty` accesses stay at `+0x140` and `+0x18c`.
+The scene-node pointer is the complete SoultreeObject start. Its GameObject
+subobject is at `+0xc`; Wrecker calls its nonvirtual helpers through the flat
+declaration, so no base-pointer conversion is needed. The `firstChild` and
+`subtreeDirty` accesses are at `+0x140` and `+0x18c`.
 
-Twelve existing source bodies now satisfy thirteen former decorated aliases
-(the two local GetMatrixIn output types converge on one Matrix4 signature):
+Wrecker's character and scene-node calls go to these shared bodies:
 
 | Retail VA | Bytes | Shared provider |
 |---|---:|---|
@@ -127,32 +118,26 @@ Twelve existing source bodies now satisfy thirteen former decorated aliases
 | `0x004fd660` | 168 | SoultreeObject::LocalToWorldPoint |
 | `0x004fe850` | 74 | SoultreeObject::GetSubtreeBounds |
 
-Two additional aliases name the shared SetMatrixIn (`0x004fb8c0`) and
-WorldToLocalDirection (`0x004fd710`) methods. SetMatrixIn has separate
-[reviewed nonexact functional admission](SOULTREE_TRANSFORMS.md) and remains in
-samples; WorldToLocalDirection is strict exact in `src/krusty2/soultree.cpp`.
-The alias connection itself added no implementation.
-PushProbesOutOfBox
-also calls the shared WorldToLocalPoint declaration.
+It also calls SetMatrixIn (`0x004fb8c0`, tagged `//! nonmatching` in
+`src/krusty2/soultree.cpp`: [SOULTREE.md](SOULTREE.md#setmatrixin)) and
+WorldToLocalDirection (`0x004fd710`, exact in the same file), and
+PushProbesOutOfBox calls WorldToLocalPoint.
 
-Wrecker retains its local Vector3 and row-oriented frame/matrix views.
-Explicit boundary casts preserve the same 12-byte vectors and 64-byte
-matrices, including the hidden result buffer used by vector-returning
-methods. The shared Vec3 declaration is available through the narrow
-`Vec3.h`; its body is unchanged, and Math3D's operators and per-unit
-constants remain in Math3D.h. Wrecker therefore keeps its original four
-Vector3 initializers. Motion arrays and pending-animation fields retain their
-existing integer pointer-bit representation, converted to `Motion*` at the
-Character calls. The narrow frame-count/FPS read view is checked against
-the actual Motion layout; other motion fields are not inferred here.
+Wrecker's frames and matrices are row-oriented, with Vector3 rows. Casts at
+the calls pass the same 12-byte vectors and 64-byte matrices, including the
+hidden result buffer of the vector-returning methods. `Vec3` is declared in
+the narrow `Vec3.h`, apart from Math3D.h's operators and per-unit constants,
+so wrecker.cpp has only its own four Vector3 initializers. The motion arrays
+and the pending animation hold the motions' pointer bits as integers,
+converted to `Motion*` at the Character calls; Tick reads a motion's frame
+count and rate from Motion itself.
 
-`tests/test_wrecker_model_connections.py` compiles the actual Wrecker,
-SoultreeObject and Character source units under VC6 SP3. It verifies all
-29 registered Wrecker cases plus the folded five-byte slot-14 body, the
-twelve complete providers with resolved relocations, actual COFF imports,
-and the relevant field/argument layouts. This covers the 4178-byte update's
-hidden-result calls and the 995-byte body-creation routine. No new method
-body, wrapper, RTTI identity or original source ownership is claimed.
+`tests/test_wrecker_model_connections.py` compiles the Wrecker,
+SoultreeObject and Character source units under VC6 SP3. It checks all 29
+registered Wrecker cases plus the folded five-byte slot-14 body, the twelve
+providers with resolved relocations, the COFF imports and the field and
+argument layouts, which covers the 4178-byte update's hidden-result calls
+and the 995-byte body-creation routine.
 
 ```powershell
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
@@ -428,17 +413,17 @@ or previousSum (117), a component-wise sum (216), `sum = sum + push`
 unchanged. The extent and previous copies have four accesses each in both
 builds (the z extent five in retail), so the per-byte use count does not
 explain retail ranking the extent copies among the vectors.
-Also worse (s17): separate world and local probe vectors (320), assigning
+Also worse: separate world and local probe vectors (320), assigning
 probePositions[i] directly and reading it back (212), previousPush or
 previousSum copied from the other zero vector (208, 85).
-Also unchanged (s18, 1200): `const` by-value clip parameters, a
+Also unchanged (1200): `const` by-value clip parameters, a
 non-static `inline` clip, push and previousPush in one declaration. Worse:
 a `const Vector3& previous = probePositions[i]` alias for the previous
 reads (391).
 
 ## Naming
 
-Field names of the collaborator views follow the canonical krusty2 layouts:
+The collaborators' field names are the canonical krusty2 ones:
 `SoultreeObject.h` (`firstChild`, `subtreeDirty`) and `ParticleManager.h`
 (particle manager and particle). The collision model (`+0x38`), gravity model
 (`+0x3c`) and rigid body (`+0x40`) are the canonical
@@ -457,7 +442,6 @@ mean of the hit probes' positions (`anyProbeHit` set when one hits).
 `contactThisFrame` (+0xb0) is cleared before the frame's physics steps and
 set when the collision model reports contact; `hadContact` (+0xac) is set
 with it and cleared only when the wreck starts or is reset.
-Renaming changed no calibration bytes.
 
 Function names (tier 3, from behaviour): `0x00531da0` `EmitProbeTrail`
 (particles along a probe's movement) and `0x00532580` `RebuildPoseSteps`
@@ -466,10 +450,8 @@ Function names (tier 3, from behaviour): `0x00531da0` `EmitProbeTrail`
 `0x005305b0`..`0x00530680` are `AddContactAnimation`, `AddRandomAnimation`,
 `AddIndexedAnimation` and `AddIgnoredObject`.
 
-Model and motion calls now use the shared declarations listed above.
-Complete caller and provider comparisons establish their retail destinations;
-semantic method names remain provisional. The remaining particle views are
-outside this declaration consolidation.
+Model and motion calls use the shared declarations listed above; complete
+caller and provider comparisons establish their retail destinations.
 
 ## Remaining uncertainty
 
