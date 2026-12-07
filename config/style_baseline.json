@@ -403,7 +403,7 @@
     "src/reconstructed/Tokenizer.h": {"addr-comment": 2, "pragma-once": 1, "include-guard": 1},
     "src/reconstructed/Track.cpp": {"addr-comment": 8, "offset-comment": 5, "status-comment": 7, "placeholder-name": 2},
     "src/reconstructed/Track.h": {"addr-comment": 9, "offset-comment": 5, "placeholder-name": 2, "pragma-once": 1, "include-guard": 1},
-    "src/reconstructed/TrackGame.h": {"addr-comment": 123, "offset-comment": 108, "status-comment": 1, "placeholder-name": 28, "brace-same-line": 1, "pragma-once": 1, "include-guard": 1},
+    "src/reconstructed/TrackGame.h": {"placeholder-name": 28, "brace-same-line": 1, "pragma-once": 1, "include-guard": 1},
     "src/reconstructed/TrackGameGlobal.h": {"addr-comment": 2, "pragma-once": 1, "include-guard": 1},
     "src/reconstructed/TrackOverlay.cpp": {"addr-comment": 12, "offset-comment": 17, "status-comment": 25, "placeholder-name": 1, "reinterpret-cast": 6},
     "src/reconstructed/TrackOverlay.h": {"addr-comment": 41, "offset-comment": 21, "status-comment": 1, "placeholder-name": 1, "pragma-once": 1, "include-guard": 1},

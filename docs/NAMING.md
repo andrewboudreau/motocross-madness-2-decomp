@@ -5850,3 +5850,11 @@ VehicleWheel for Tire is blocked by the vector types: Tire's fields are
 CollisionVec3, which does not fold into Vec3 ("CollisionVec3 fold
 measured"), and Vehicle.cpp would need casts like the ones that cost
 ApplyShockForces its inline expansion.
+
+## Name evidence from source comments
+
+Naming evidence that sat in source comments and that no row above records.
+
+| Owner | Name | Tier | Evidence |
+| --- | --- | --- | --- |
+| TrackGame.h | `DebugSocket`, `g_DebugSocket` | 3 | A WinSock client ([NET](NET.md)) held in a global that TrackGame's destructor deletes. CreateGameObjects connects it to the `debugIP`/`debugPort` registry settings, and SendDebugMessage sends through it. |

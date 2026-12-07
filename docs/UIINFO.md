@@ -21,12 +21,22 @@ TrackGameMode, named by their offset there (the TrackGame offset minus
   at +0x27f8, +0x29e4 and +0x2bd0.
 - **A session-list wrapper** at +0xa98 holding five SessionInfoType
   records. Both constructor unwind funclets call its implicit destructor
-  `0x00522420`.
+  `0x00522420`. The constructor builds the records with the eh vector
+  constructor iterator, and the destructor inlines `0x00522420`: the shape
+  of an implicit destructor of an enclosing class (strong inference).
 - **The racer choice and its saved copy** at +0x1974 and +0x1a3c.
 - **Eight racer slots** at +0x1be4.
+- **The option blocks** (interface 0x374 bytes at +0x6ac, sound 0x2c at
+  +0xa20, graphics 0x1c at +0xa4c, controls 0x30 at +0xa68, and three
+  0x5c-byte garage blocks at +0xfd8, +0x1034 and +0x1090). LoadProfile
+  reads and SaveProfile writes each block whole, which gives their sizes.
 
-The racer-choice struct is strong inference. Adding the session wrapper
-alone made VC6 swap a commutative add in TrackGame slot 1 (`0x00520ab0`).
+The racer-choice struct is strong inference. LoadProfile reads it whole
+(0xc8 bytes), and its layout is the first 0xc8 bytes of RacerSlot:
+SelectGamePicProcs.cpp passes its three names to `0x00521fb0` and copies
+its +0xc4 into a racer slot, and the constructor sets its +0xc0. Adding the
+session wrapper alone made VC6 swap a commutative add in TrackGame slot 1
+(`0x00520ab0`).
 Any further struct definition restored it, so the racer-choice
 definition is a real type, but review it with that in mind.
 
@@ -52,7 +62,8 @@ Their binding keys were renamed in the files that call them.
 
 `0x00522720` clears its last 0x14 bytes (+0x360) with an inline
 `memset`. VC6 advances the pointer and takes a fresh zero register, as
-retail does.
+retail does. `GarageCurveChoice::ClearCurveChoices` (TrackGame.h) clears the
+same five ints and has no caller.
 
 Not exact, in uiinfo.cpp in retail order (forms tried below):
 - the defaults reset `0x00522440` (383 matching positions, 427 bytes): retail keeps 1 in ecx and

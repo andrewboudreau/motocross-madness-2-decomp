@@ -77,3 +77,20 @@ KrustyUI (+0x56c), EventManager (+0x570, previously the placeholder
 calls a base constructor (`0x004676a0`) directly and keeps the allocation
 pointer. That is what an implicit constructor of a derived class produces,
 and its method sits in another TU.
+
+## Header shapes
+
+Three shapes in `TrackGame.h` are there for the bytes. Each has a
+`//! codegen` tag pointing here.
+- `TrackGameViewOwner::ShowOnOffMessage` and `ResetClock` are declared and
+  never called. Removing them reorders instructions in BikeRace's
+  CreateRacers; see
+  [RACE_EVENT_CONNECTIONS](RACE_EVENT_CONNECTIONS.md#receiver-evidence-and-declaration-scope).
+- `TrackGameViewOwner::gateCount` stays an `int`. The tag event keeps a float
+  in the same place (5.0 when the followed racer changes), and
+  `SetFollowedRacer` stores it through a cast. A float member there moves
+  slot 1's register choice and turns StatsOverlay's race panel `%d`
+  (`0x0051a560`) into a float load ([FOLLOWRACER](FOLLOWRACER.md)).
+- `SessionList` wraps TrackGameMode's five session records because retail
+  has its implicit destructor `0x00522420` as a function of its own
+  ([UIINFO](UIINFO.md)).
