@@ -318,9 +318,10 @@ def classify_head(head: str) -> str:
     return 'block'
 
 
-def function_bodies(text: str) -> list[tuple[int, int]]:
-    """(offset of `{`, offset of `}`) of every function body in comment-free, directive-free code."""
-    stack: list[tuple[str, int]] = []
+def function_bodies(text: str) -> list[tuple[int, int, int]]:
+    """(start of the head, offset of `{`, offset of `}`) of every function body in comment-free,
+    directive-free code; the head is the text since the last `;`, `{` or `}` before the body."""
+    stack: list[tuple[str, int, int]] = []
     bodies = []
     head_start = depth = 0
     for m in SCOPE_TOKEN.finditer(text):
@@ -341,53 +342,90 @@ def function_bodies(text: str) -> list[tuple[int, int]]:
                 kind = 'init'
             else:
                 kind = classify_head(text[head_start:pos])
-            stack.append((kind, pos))
+            stack.append((kind, head_start, pos))
             head_start = pos + 1
         else:
             depth = 0
             if stack:
-                kind, start = stack.pop()
+                kind, head, start = stack.pop()
                 if kind == 'function':
-                    bodies.append((start, pos))
+                    bodies.append((head, start, pos))
             head_start = pos + 1
     return bodies
 
 
-def braces_on_signature_line(code: list[str]) -> list[tuple[int, str]]:
-    """(line, signature line) of function bodies that open after code on their line and close later."""
+# Leading whitespace and access specifiers before a signature (`public:` is not part of it).
+HEAD_PREFIX = re.compile(r'(?:\s+|\b(?:public|protected|private)\s*:(?!:))*')
+
+
+@dataclass(frozen=True)
+class SignatureBrace:
+    line: int           # the line of the `{`
+    column: int         # its column
+    head_line: int      # the line the signature starts on
+    signature: str      # the code before the `{` on its line
+
+
+def signature_line_braces(code: list[str]) -> list[SignatureBrace]:
+    """Function bodies that open after code on their line and close on a later line.
+
+    `code` is lex()'s code lines. Directive lines are emptied first, so columns are
+    those of the source line. tools/brace_own_line.py moves exactly these braces."""
     text = without_directives(code)
     starts = [0] + [m.end() for m in re.finditer('\n', text)]
     out = []
-    for open_at, close_at in function_bodies(text):
+    for head_at, open_at, close_at in function_bodies(text):
         line = bisect.bisect_right(starts, open_at)
         before = text[starts[line - 1]:open_at]
         if before.strip() and bisect.bisect_right(starts, close_at) != line:
-            out.append((line, before.strip()))
+            signature_at = HEAD_PREFIX.match(text, head_at, open_at).end()
+            out.append(SignatureBrace(line, open_at - starts[line - 1],
+                                      bisect.bisect_right(starts, signature_at), before.strip()))
     return out
 
 
-WORD_BREAK = re.compile(r'(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])')
+def braces_on_signature_line(code: list[str]) -> list[tuple[int, str]]:
+    """(line, signature line) of function bodies that open after code on their line and close later."""
+    return [(brace.line, brace.signature) for brace in signature_line_braces(code)]
+
+
+# Word breaks in a file name: fooBar, FOOBar, Vec3Ops. A stem the case cannot split
+# (an acronym followed by a lower-case word) is listed in GUARD_WORDS.
+WORD_BREAK = re.compile(r'(?<=[a-z])(?=[A-Z])|(?<=[A-Z0-9])(?=[A-Z][a-z])')
+GUARD_WORDS = {'VCRfile': 'VCR_file'}
 
 
 def guard_name(path: str) -> str:
     """The guard a header's name spells, words split: CameraState.h -> CAMERA_STATE_H."""
-    return re.sub(r'[^A-Za-z0-9]+', '_', WORD_BREAK.sub('_', Path(path).stem)).upper() + '_H'
+    stem = Path(path).stem
+    stem = GUARD_WORDS.get(stem) or WORD_BREAK.sub('_', stem)
+    return re.sub(r'[^A-Za-z0-9]+', '_', stem).upper() + '_H'
 
 
-def guard_problem(path: str, code: list[str]) -> tuple[int, str] | None:
-    """Why a header is not wrapped in an #ifndef NAME_H guard (#pragma once lines aside), or None."""
+@dataclass(frozen=True)
+class Guard:
+    name: str
+    ifndef_line: int
+    define_line: int
+    endif_line: int
+
+
+def find_guard(path: str, code: list[str]) -> tuple[Guard | None, tuple[int, str] | None]:
+    """A header's #ifndef guard (#pragma once lines aside) and why it fails the rule, if it does:
+    (guard, None) passes, (guard, problem) has a name the rule rejects, (None, problem) has none
+    that wraps the file. tools/include_guards.py writes and renames these guards."""
     expected = guard_name(path)
     lines = [(n, text.strip()) for n, text in enumerate(code, 1)
              if text.strip() and not PRAGMA_ONCE.match(text)]
     if not lines:
-        return 1, f'no #ifndef {expected} guard'
+        return None, (1, f'no #ifndef {expected} guard')
     first_line, first = lines[0]
     m = re.fullmatch(r'#\s*ifndef\s+(\w+)', first)
     if not m:
-        return first_line, f'no #ifndef {expected} guard around the file'
+        return None, (first_line, f'no #ifndef {expected} guard around the file')
     name = m.group(1)
     if len(lines) < 2 or not re.fullmatch(r'#\s*define\s+' + re.escape(name), lines[1][1]):
-        return first_line, f'#ifndef {name} is not followed by #define {name}'
+        return None, (first_line, f'#ifndef {name} is not followed by #define {name}')
     depth = 0
     for n, text in lines:
         word = DIRECTIVE.match(text).group(1) if text.startswith('#') else ''
@@ -397,15 +435,21 @@ def guard_problem(path: str, code: list[str]) -> tuple[int, str] | None:
             depth -= 1
             if depth == 0:
                 if n != lines[-1][0]:
-                    return n, f'the #ifndef {name} guard closes before the end of the file'
+                    return None, (n, f'the #ifndef {name} guard closes before the end of the file')
                 break
     else:
-        return first_line, f'the #ifndef {name} guard is not closed'
+        return None, (first_line, f'the #ifndef {name} guard is not closed')
+    guard = Guard(name, first_line, lines[1][0], n)
     # NAME is the file name in capitals; underscores between its words are allowed.
     if not (re.fullmatch(r'[A-Z0-9][A-Z0-9_]*_H', name)
             and name.replace('_', '') == expected.replace('_', '')):
-        return first_line, f'guard {name} does not spell {Path(path).name}; expected {expected}'
-    return None
+        return guard, (first_line, f'guard {name} does not spell {Path(path).name}; expected {expected}')
+    return guard, None
+
+
+def guard_problem(path: str, code: list[str]) -> tuple[int, str] | None:
+    """Why a header is not wrapped in an #ifndef NAME_H guard (#pragma once lines aside), or None."""
+    return find_guard(path, code)[1]
 
 
 TAG_KINDS = ('nonmatching', 'asm', 'retail-quirk', 'codegen', 'order')

@@ -165,6 +165,21 @@ class CodeRuleTests(unittest.TestCase):
                 '}\n')
         self.assertEqual(lines_of('brace-same-line', text), [1, 14, 16, 26, 34])
 
+    def test_signature_line_braces_give_the_brace_and_the_signatures_first_line(self):
+        text = ('class S {\n'
+                'public:\n'
+                '    S()\n'
+                '        : a(0) {\n'                    # the brace on line 4; the signature from line 3
+                '    }\n'
+                '};\n'
+                '#define X 1\n'
+                'void F(int a,\n'
+                '       int b) {  // body\n'
+                '}\n')
+        braces = style_lint.signature_line_braces(style_lint.lex(text).code)
+        self.assertEqual([(b.line, b.column, b.head_line, b.signature) for b in braces],
+                         [(4, 15, 3, ': a(0)'), (9, 14, 8, 'int b)')])
+
     def test_pragma_once(self):
         text = '#pragma once\n#  pragma   once\n// #pragma once\nint a;\n'
         self.assertEqual(lines_of('pragma-once', text), [1, 2])
@@ -196,6 +211,23 @@ class CodeRuleTests(unittest.TestCase):
         self.assertEqual(fired('#pragma once\nint f();\n', 'src/CameraState.h'),
                          {('pragma-once', 1), ('include-guard', 2)})
         self.assertEqual(style_lint.guard_name('src/D3DIMSoultreeCharacter.h'), 'D3DIM_SOULTREE_CHARACTER_H')
+        spelt = {'Math3D.h': 'MATH3D_H', 'Vec3Ops.h': 'VEC3_OPS_H', 'Krusty3DObjects.h': 'KRUSTY3D_OBJECTS_H',
+                 'PCInputDevice.h': 'PC_INPUT_DEVICE_H', 'GR_BitString.h': 'GR_BIT_STRING_H',
+                 'VCRfile.h': 'VCR_FILE_H', 'soultree.h': 'SOULTREE_H'}
+        self.assertEqual({name: style_lint.guard_name('src/' + name) for name in spelt}, spelt)
+
+    def test_find_guard_gives_the_guard_lines(self):
+        code = style_lint.lex('// Math3D.h\n#ifndef MCM2_PHYSICS_COMMON_MATH3D_H\n'
+                              '#define MCM2_PHYSICS_COMMON_MATH3D_H\nint f();\n#endif\n').code
+        guard, problem = style_lint.find_guard('src/Math3D.h', code)
+        self.assertEqual(guard, style_lint.Guard('MCM2_PHYSICS_COMMON_MATH3D_H', 2, 3, 5))
+        self.assertEqual(problem, (2, 'guard MCM2_PHYSICS_COMMON_MATH3D_H does not spell Math3D.h; '
+                                      'expected MATH3D_H'))
+        self.assertEqual(style_lint.find_guard('src/Math3D.h', ['#ifndef MATH3D_H', '#define MATH3D_H',
+                                                                '#endif']),
+                         (style_lint.Guard('MATH3D_H', 1, 2, 3), None))
+        self.assertEqual(style_lint.find_guard('src/Math3D.h', ['#pragma once', 'int f();']),
+                         (None, (2, 'no #ifndef MATH3D_H guard around the file')))
 
     def test_tag_format(self):
         good = ('//! nonmatching: register order -> VC6_MATCHING.md#near-misses\n'
