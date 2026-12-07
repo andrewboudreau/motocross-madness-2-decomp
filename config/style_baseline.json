@@ -157,7 +157,6 @@
     "src/krusty2/Quadtree.cpp": {"placeholder-name": 2},
     "src/krusty2/Quantize.h": {"placeholder-name": 1},
     "src/krusty2/QuarryStuntEvent.cpp": {"placeholder-name": 4, "reinterpret-cast": 1},
-    "src/krusty2/QuatState.cpp": {"addr-comment": 1},
     "src/krusty2/RaceGateEvent.h": {"placeholder-name": 6},
     "src/krusty2/RaceSettings.h": {"placeholder-name": 2},
     "src/krusty2/RaceSound.h": {"placeholder-name": 13},

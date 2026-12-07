@@ -1,7 +1,8 @@
-// Retail 0x006850b0: sixteen loader-zero bytes in writable .data's zero tail.
-// The existing symbol spelling is provisional; it does not imply {1,0,0,0}.
-// The {w, x, y, z} POD is krusty2 Quat.h's.
-// Original translation-unit ownership is unknown. No dynamic initializer.
+// QuatState.cpp
+//
+// The quaternion QuatNormalize returns for a zero quaternion, and the rigid
+// body's reset reads. It starts out as zero bytes; despite its name, nothing is
+// known to set it to the identity.
 #include "Quat.h"
 
 Quat g_QuatIdentity;
