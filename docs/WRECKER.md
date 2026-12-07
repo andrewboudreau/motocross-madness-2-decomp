@@ -240,7 +240,8 @@ its `+0x25` byte (bitfield code: `and cl, 0xfe` and `or cl, bl`).
   component's copy, as retail does
   ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) section 3).
 - `WreckerStep`, `WreckerStepModel`, `WreckerInvertRigid` and
-  `WreckerMatrixProduct` shape Tick's rider carry-over; see [Tick](#tick).
+  `WreckerMatrixProduct` give Tick its frame and its carry-over's term order;
+  see [Tick](#tick).
 
 ### Wrecker
 
