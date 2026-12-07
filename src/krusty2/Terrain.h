@@ -1,15 +1,8 @@
-// Terrain.h -- Terrain (D:\aardvark\VC\krusty2\Terrain.cpp).
+// Terrain.h
 //
-// Evidence (tier 1 unless noted):
-//  * RTTI .?AVTerrain@@ COL 0x0055f338, vtable 0x0055825c (27 slots, object_offset 0), direct bases
-//    GameObject (mdisp 0) and GroundFogableObject (mdisp 44 = 0x2c); no vbptr (pdisp -1).
-//  * Overridden slots (vtable_overrides.json): 0 (deleting dtor 0x005059b0 -> core 0x005079f0),
-//    12 0x00507610, 14 0x00506220, 19 0x00507920, 22 0x004dc4c0 (shared return stub), 23 0x00508850.
-//  * Ctor 0x00505830 (ret 4, one argument forwarded to the GameObject ctor 0x00468ca0), calls
-//    GroundFogableObject ctor 0x004aae20 on this+0x2c (writes a zero dword), then vptr 0x55825c.
-//  * __FILE__ 0x00574720 "D:\aardvark\VC\krusty2\Terrain.cpp"; debug deletes at lines 0x4b3 / 0x4d0.
-//  * Object size >= 0xcc4 (last ctor store at +0xcc0).
-// Member names are field_0xNN (tier 3 semantics documented in the .cpp).
+// The terrain: a height field loaded from a .TRN file and drawn with a base
+// texture and a detail texture. QueryGround and CastSegment answer the game's
+// ground queries.
 #ifndef BROADPHASE_TERRAIN_H
 #define BROADPHASE_TERRAIN_H
 
@@ -22,8 +15,7 @@
 
 #include "GroundFogableObject.h"
 
-// PROVISIONAL: DirectX-style interface at Terrain+0x34; the dtor calls slot 2 with `this`
-// pushed on the stack (`mov ecx,[eax]; push eax; call [ecx+8]`), i.e. an IUnknown::Release.
+// A COM object (the DirectDraw palette) as the terrain uses it.
 class TerrainComObject {
 public:
     virtual long __stdcall QueryInterface(void* iid, void** out);
@@ -31,41 +23,34 @@ public:
     virtual unsigned long __stdcall Release();
 };
 
-// The two cache managers use AgeManager's constructor, destructor and 0x14-byte
-// layout, so the fields use the shared declaration.
+// The texture and mesh caches.
 class AgeManager;
 
-// PROVISIONAL view of the file stream at Terrain+0x3c (FileStream in
-// src/krusty2/TextureMap.h; tier 1 call targets, tier 3 names).
+// The terrain file as Load reads it (a FileStream).
 class TerrainStream {
 public:
-    int Seek(int offset, int origin, int flag);                 // 0x00461340 (ret 0xc)
+    int Seek(int offset, int origin, int flag);
     int Tell();
-    int Read(void* buffer, int size, int count);                // 0x00461640 (ret 0xc)
+    int Read(void* buffer, int size, int count);
     char pad_0x00[0x1c];
     TerrainStream* inner;                                       // inner stream (archive entry)
     char pad_0x20[0x130 - 0x20];
     int innerStart;                                             // start offset in the inner stream
 };
 
-// Boundary views of PCTextureMap and ManagedTexture, created by 0x00505600.  Base ctor 0x004c5f00 (ret 8,
-// forwards to 0x0050a4e0, vptr 0x00555fec, size 0x80), derived ctor 0x00510500 (ret 4, vptr
-// 0x00558430, size 0xbc).  Virtual slot 4 (+0x10) takes seventeen stack arguments (tier 3 role:
-// create the surface).
 class TextureMapManager;
 
-// ABI view of PCTextureMap; canonical identity is established independently.
+// A terrain texture (a PCTextureMap) as the terrain uses it.
 class TerrainSurfaceBase : public BaseObject {
 public:
-    TerrainSurfaceBase(TextureMapManager* manager, int flags);                           // 0x004c5f00
-    // Argument names from PCTextureMap::CreateSurface.
+    TerrainSurfaceBase(TextureMapManager* manager, int flags);
+    // Creates the texture surface.
     virtual int CreateSurface(int bits, int width, int height, int stride, int minimumSize,
                               int sourceFormat, int format, BaseObject* palette, int flags,
                               TerrainComObject* surfacePalette, int checkMemory, int unused,
                               int srcBlend, int destBlend, void* choice, int alphaThreshold,
                               int key);
-    // Slot 5 (+0x14, 15 stack arguments): loads the texture from a stream (TextureMap.h's
-    // LoadSurface; argument roles from there, tier 3).
+    // Loads the texture from a stream.
     virtual int LoadSurface(TerrainStream* stream, int width, int height, int minimumSize,
                             int fileFormat, int dataSize, int format, BaseObject* palette,
                             int flags, TerrainComObject* surfacePalette, int srcBlend,
@@ -73,24 +58,24 @@ public:
     virtual TerrainSurfaceBase* Clone();
     virtual int IsResident();
     virtual int CreateTextureSurface(int upload, int asRenderTarget, int localVideo);
-    virtual int Upload(void* rect, int mode);                   // PCTextureMap.h slot names
+    virtual int Upload(void* rect, int mode);
     virtual void ReleaseTextureSurface();                       // releases the texture surface
-    virtual int SetAsTexture();                                 // sets it as texture stage 0 (Terrain slot 14, detail pass)
+    virtual int SetAsTexture();                                 // sets it as texture stage 0 (the detail pass)
     char pad_0x08[0x3c - 0x08];
-    unsigned int averageColor;  // PCTextureMap stores Pixtrans AverageColor (0x004d24d0) here; Terrain::Load derives its unlit colours from it
+    unsigned int averageColor;  // the texture's average colour; Load derives the unlit colours from it
     char pad_0x40[0x74 - 0x40];
-    void* textureSurface;                                       // PCTextureMap's texture surface (Terrain slot 14 binds it with the device's SetTexture)
+    void* textureSurface;                                       // the surface the device draws with
     char pad_0x78[0x80 - 0x78];
 };
 class TerrainSurface : public TerrainSurfaceBase {
 public:
-    explicit TerrainSurface(TextureMapManager* manager);                             // 0x00510500
+    explicit TerrainSurface(TextureMapManager* manager);
     char pad_0x80[0xbc - 0x80];
 };
-// Boundary view of ManagedTextureGroup: 0x0050c6c0 registers a ManagedTexture.
+// The group the managed textures register with (a ManagedTextureGroup).
 class TerrainSurfaceRegistry {
 public:
-    void Register(TerrainSurface* surface);                 // 0x0050c6c0
+    void Register(TerrainSurface* surface);
 };
 struct TerrainSurfaceDesc {
     TextureMapManager* manager;                                // passed to PCTextureMap/ManagedTexture constructors
@@ -100,45 +85,30 @@ struct TerrainSurfaceDesc {
 
 struct Vec3;
 
-// heightField is the root of the terrain quadtree (Griddraw.h): Load allocates
-// a DrawableGridNodeSharedTextures there. The member is the GridNode base;
-// CastSegment calls IntersectSegment (slot 1) on it with no this conversion,
-// which retail's inlining shows, and the draw calls cast down.
+// The height field's quadtree nodes (Griddraw.h); Load creates the root.
 class GridNode;
 
-// 0x0056df04 / 0x004a2d00 / 0x004a2d90 bracket the Terrain dtor body: MemTagStack in
-// core/MemTag.h.
-
-// 16-dword block copied into +0xc44 from 0x004a1410's return value (a 4x4 matrix, tier 2:
-// 0x40 bytes).  Provisional.
+// The terrain's world matrix.
 struct TerrainMatrix {
     float m[16];
 };
 
-// PROVISIONAL: 16-byte entries of the table at *0x0068a32c indexed by Terrain::qualityIndex
-// (`shl eax,4`, fields at +0, +4, +8, +0xc read by 0x00507960; tier 2 layout, tier 3 use).
+// One detail level of the quality table.
 struct TerrainQualityEntry {
     int drawDistanceSetting;  // SelectQuality passes it to SetField0xbec (the >=0 clamped value stored in Terrain::drawDistance, ctor 1000)
     int closeUpDetailLimit;  // copied to Terrain::qualityParamA; Griddraw draws close-up (detail texcoords, white) when node detail exceeds it
     int perspectiveLimit;  // copied to qualityParamB; Griddraw enables TEXTUREPERSPECTIVE (software) when node detail exceeds it
-    int hasDetailPass;  // copied to g_terrainQualityValue, which gates slot 14's detail-texture pass
+    int hasDetailPass;  // copied to g_terrainQualityValue, which turns the detail pass on
 };
 extern TerrainQualityEntry* g_pTerrainQualityTable;
-extern int g_terrainQualityValue;                               // 0x0057471c (Terrain.cpp .data)
+extern int g_terrainQualityValue;
 
-// GameObject::renderContext points at a host object whose +8 member points at a 0x220-byte
-// camera that 0x00508850 copies to 0x0068a090.
-// Tier 2: retail constructs that global with 0x004bed80 (PCCamera(int), argument 1) and registers
-// the compiler-generated ~PCCamera 0x004624d0 (a tail jump to ~Camera), so it is a PCCamera
-// (0x220 bytes).
 class PCCamera;
 
-// The timer's identity and layout are already reconstructed in PeakHold.h.
-// Keep the local alias for the unknown roles of these ten Terrain timers.
+// The profile page's peak-hold timers.
 typedef PeakHold TerrainPeakHold;
-// PROVISIONAL views for Terrain::Load's palette: PCVideoCard (src/krusty2/PCVideoCard.h) holds
-// the IDirectDraw7-shaped interface at +0x190; slot 5 is CreatePalette (flags 0x44 =
-// DDPCAPS_8BIT | DDPCAPS_ALLOW256, 256 entries, out pointer, outer unknown).
+// The render context as Load and OnControlPress use it: its display's
+// DirectDraw, which creates the terrain's palette, and its camera.
 struct TerrainPaletteEntry {
     unsigned char red, green, blue, flags;                      // PALETTEENTRY layout
 };
@@ -154,144 +124,133 @@ public:
 };
 struct TerrainDisplay {
     char pad_0x00[0x190];
-    TerrainDirectDraw* directDraw;                              // +0x190
+    TerrainDirectDraw* directDraw;
 };
 struct TerrainHost {
     int vtable;
-    TerrainDisplay* display;                                    // +0x04
-    PCCamera* sharedState;            // +0x08 the 0x220-byte camera slot 23 copies to g_terrainSharedState
+    TerrainDisplay* display;
+    PCCamera* sharedState;            // the camera F9 copies into g_terrainSharedState
 };
-extern PCCamera g_terrainSharedState;
+extern PCCamera g_terrainSharedState;  // the visibility camera while F9 has frozen it
 extern int g_terrainToggle314;
 extern int g_terrainToggle718;
 
 #include "Vec3.h"
 
-float TerrainDot(const Vec3& a, const Vec3& b);   // 0x0040ae30 (cdecl, out of line)
-// 0x004a11e0 (cdecl): unit normal of the triangle (a, b, c) written to *out; the fifth
-// argument, when non-null, receives the plane offset (tier 3: the tail is `-dot(n, a)`).
+float TerrainDot(const Vec3& a, const Vec3& b);
+// The unit normal of the triangle (a, b, c) in *out; planeD, when given,
+// receives the plane offset.
 void TerrainTriangleNormal(const Vec3* a, const Vec3* b, const Vec3* c,
                            Vec3* out, float* planeD);
 
-// 0x00507510 / 0x00507590: inline helpers whose out-of-line COMDAT copies retail kept because
-// CastSegment's inline budget ran out (tier 2: cdecl, no ecx, `ret`; the by-value Vec3
-// return is the hidden out pointer in arg 0).  References are ABI-identical to pointers here;
-// they let CastSegment pass the `-dir` temporary straight through (retail `push eax` after the
-// out-of-line operator- at 0x005073a2).
+// CastSegment's clip helpers (Terrain.cpp).
 inline Vec3 TerrainClipRayToPlaneY(Vec3& origin, const Vec3& dir, float y);
 inline Vec3 TerrainClipRayToPlaneZ(Vec3& origin, const Vec3& dir, float z);
 
 class Terrain : public GameObject, public GroundFogableObject {
 public:
-    // 0x00507c10 (thiscall, ret 0x10; 58 callers).  Snaps pos->y to the terrain surface under
-    // (pos->x, pos->z), optionally writes the surface normal and a per-cell surface byte.
-    // The third argument is 0 at nearly every caller and 1 at one (0x004b1567): tier 3 name
-    // "flatShaded" = use the triangle's face normal instead of blending corner normals.
+    // Puts pos on the ground: sets pos->y to the terrain height under (pos->x,
+    // pos->z) and, when asked, writes the ground normal and the surface kind of the
+    // nearest corner. flatShaded gives the triangle's own normal instead of the
+    // blend of its corner normals.
     void QueryGround(Vec3* pos, Vec3* normal, int flatShaded, unsigned char* surface);
-    // 0x00506e90 (thiscall, ret 0x18).  Casts the world segment from->to against the terrain grid:
-    // rescales to grid space (1 / gridCellSize), clips it to the grid box, hands it to
-    // heightField->IntersectSegment, and on a hit returns the world-space hit point in *out.
-    // outNode/outX/outZ pass through to IntersectSegment (each may be null).
+    // Casts the world segment from -> to against the height field; on a hit
+    // returns 1 and the hit point in *out. outNode, outX and outZ, each optional,
+    // go to the height field's segment test.
     int CastSegment(const Vec3* from, const Vec3* to, Vec3* out,
                     GridNode** outNode, int* outX, int* outZ);
-    // GameObject slot overrides (vtable 0x0055825c, tier 1 addresses).
-    // Slot 14 (0x00506220): draws the height field (tier 3 role; see Terrain.cpp).
-    // Slot 12 (0x00507610): per-frame terrain preparation; /QIfist candidate body in
-    // src/krusty2/Terrain.cpp (not byte-matched).
+    // GameObject's per-frame functions: PrepareGeometry readies the height field
+    // for the camera, Render3D draws it.
     virtual int PrepareGeometry();
     virtual int Render3D();
-    virtual int OnInputEvent(int a);                 // 0x00507920 returns 0
+    virtual int OnInputEvent(int a);
     void GetHeightRange(float* outMin, float* outMax);
-    virtual int OnControlRelease(ControlEvent* a, InputButtonState* b);                 // 0x004dc4c0 returns 0 (shared stub)
-    // Slot 23 (0x00508850, ret 8): debug key handler; tier 3 name kept in the comment only
-    // so the override has the base's name.  First argument is the input event.
+    virtual int OnControlRelease(ControlEvent* a, InputButtonState* b);
+    // The debug keys.
     virtual int OnControlPress(ControlEvent* event, InputButtonState* unused);
-    // 0x00507bb0 (plain thiscall, no args): derives four floats from the ints at 0x6c / 0x70
-    // (tier 3: a = appliedDrawDistance, b = cameraFocalLength): 0x74 = a/b, 0x78 = (a*a)/(b*b), 0x7c = 1/0x78,
-    // 0x80 = 1/0x74.
+    // The distance ratios Griddraw scales its detail tests by: appliedDrawDistance
+    // over cameraFocalLength, its square and their inverses.
     void ComputeRatios();
-    // 0x005057d0 (ret 4, tier 3 name): when `object` is in the ownedObjectArray[] array, swaps the last
-    // element into its place, decrements the count at ownedObjectArrayCount and stores `object` in the freed
-    // last slot, i.e. moves it behind the live prefix.
+    // The surface pool: AcquireOwnedObject takes the next free surface, creating
+    // one when there is none; RetireOwnedObject puts one back.
     BaseObject* AcquireOwnedObject();
     void RetireOwnedObject(BaseObject* object);
-    void SetField0xbec(int value);                              // 0x00507930 (ret 4)
-    void SelectQuality(int index);                              // 0x00507960 (ret 4)
-    explicit Terrain(int flags);                                // 0x00505830 (ret 4), forwards flags to GameObject(int)
-    // 0x005059d0 (thiscall, ret 0x20; called from QuarryStuntEvent).  Reads the "TRN" version 5
-    // terrain file from `stream`; returns this, or 0 after Release() on a bad header or a failed
-    // palette.  Name and argument roles are tier 3; the third argument goes to the height
-    // field's constructor (0x0047c880) as its second argument, which ReadNode tests before
-    // reading the child nodes (the quarry loader passes 1).
+    void SetField0xbec(int value);
+    void SelectQuality(int index);
+    explicit Terrain(int flags);
+    // Reads a "TRN" version 5 terrain file from stream. Returns this, or releases
+    // itself and returns 0 when the header is wrong or the palette cannot be made.
+    // loadChildren goes to the height field, which reads the child nodes only when
+    // it is set.
     Terrain* Load(int host, TerrainStream* stream, int loadChildren, TerrainSurfaceDesc* desc,
                   int quality, int field0xc40, const char* textureName, int halfFormat);
-    virtual ~Terrain();                                         // 0x005059b0 -> core 0x005079f0
+    virtual ~Terrain();
 
     BaseObject* colorMapper;  // Load: the ColorMapper (palette source); passed as palette to LoadSurface/CreateSurface
-    TerrainComObject* directDrawPalette;  // Load: IDirectDraw CreatePalette(0x44, 256 entries) out pointer; Release()d by the dtor
-    TerrainSurfaceRegistry* surfaceRegistry;  // Load: desc->registry; when set, surfaces are ManagedTextures Register()ed with it
+    TerrainComObject* directDrawPalette;  // the palette Load creates; released by the destructor
+    TerrainSurfaceRegistry* surfaceRegistry;  // when set, the 256-wide surfaces are managed textures in it
     TerrainStream* stream;                                      // Load's stream argument
-    float gridCellSize;                                           // ctor 1.0f
-    GridNode* heightField;  // root of the height-field quadtree; QueryGround returns early when null; dtor Shutdown(1) then deletes
+    float gridCellSize;                                           // world units per grid unit, from the file
+    GridNode* heightField;  // the height field's root
     Vec3 boundsMin;                                      // Load: FLT_MAX, filled by the height field, scaled by gridCellSize
     Vec3 boundsMax;                                      // Load: -FLT_MAX, filled, x/z + 16, scaled
-    char viewerPosition[0x6c - 0x60];  // GridTerrain viewerX/Y/Z: viewer position Griddraw measures node/vertex distances from
-    int appliedDrawDistance;  // slot 12 (0x507610) compares drawDistance with it, sets a dirty flag when different, then stores drawDistance into it; appliedDrawDistance is also the int a of ComputeRatios
-    int cameraFocalLength;                    // (int) visibilityCamera focalLength, stored by PrepareGeometry 0x00507836 each frame; ComputeRatios divides appliedDrawDistance by it
+    char viewerPosition[0x6c - 0x60];  // the viewer position in grid units; Griddraw measures distances from it
+    int appliedDrawDistance;  // the draw distance PrepareGeometry last applied
+    int cameraFocalLength;                    // the visibility camera's focal length, rounded each frame
     float distanceRatio;  // ComputeRatios: appliedDrawDistance / cameraFocalLength; scales Griddraw's detail values
     float distanceRatioSq;  // ComputeRatios: square of distanceRatio; Griddraw's vertex error limit factor
     float invDistanceRatioSq;  // ComputeRatios: 1 / distanceRatioSq
     float invDistanceRatio;  // ComputeRatios: 1 / distanceRatio
     int runMeshChecks;
-    int indicesDrawn;  // GridTerrain: Griddraw adds each draw's index count; slot 14 zeroes it, then divides by 3
-    int verticesDrawn;  // GridTerrain: Griddraw adds each draw's vertex count; zeroed by slot 14
-    int vertexErrorTests;  // GridTerrain: incremented per vertex error test; slot 14 prints it in "Eval %d[%d]"
+    int indicesDrawn;  // Griddraw adds each draw's index count; Render3D turns it into triangles
+    int verticesDrawn;  // Griddraw adds each draw's vertex count
+    int vertexErrorTests;  // vertex error tests this frame (the profile page's Eval line)
     int field_0x94;
-    int detailUpdates;  // GridTerrain: incremented per node detail update (0x004815e0)
-    int vertexDirectionSets;  // GridTerrain: incremented by DrawableGridNode::SetVertexDirection (0x00482dd0)
-    int vertexChangePropagations;  // GridTerrain: incremented by DrawableGridNode::PropagateVertexChange (0x00482c90)
-    int bufferRebuilds;  // GridTerrain: incremented per node buffer rebuild; slot 14 prints it in "Mesh %d[%d]"
-    int verticesPinned;  // GridTerrain: vertices pinned by RetestChangedVertices (0x00482760)
-    int verticesReleased;  // GridTerrain: vertices released by RetestChangedVertices (0x00482760)
-    int vertexTests;  // GridTerrain: incremented by DrawableGridNode::TestVertex (0x00482a40)
-    int frameCount;                           // incremented by PrepareGeometry 0x00507610 (0x00507861); Griddraw stamps nodes with it
-    char vertexRetestStamps[0x53c - 0xb8];  // GridTerrain: 17x17 ints; RetestChangedVertices stores retestStamp per vertex, 0x00482f00 compares
-    int retestStamp;  // GridTerrain: incremented per RetestChangedVertices call, stored in vertexRetestStamps[]
+    int detailUpdates;  // node detail updates this frame
+    int vertexDirectionSets;  // counted by DrawableGridNode::SetVertexDirection
+    int vertexChangePropagations;  // counted by DrawableGridNode::PropagateVertexChange
+    int bufferRebuilds;  // node buffer rebuilds this frame (the profile page's Mesh line)
+    int verticesPinned;  // vertices pinned by RetestChangedVertices
+    int verticesReleased;  // vertices released by RetestChangedVertices
+    int vertexTests;  // counted by DrawableGridNode::TestVertex
+    int frameCount;                           // PrepareGeometry counts the frames; Griddraw stamps nodes with it
+    char vertexRetestStamps[0x53c - 0xb8];  // 17x17 ints: the retestStamp of each vertex's last retest
+    int retestStamp;  // counts the RetestChangedVertices calls
     int ownedObjectCount;                                            // count of ownedObjects[]
-    BaseObject* ownedObjects[(0xbe8 - 0x544) / 4];               // +0x544 Load: one surface per file record
-    int field_0xbe8;                                            // read by Load (fourth header dword after the palette); all 51 retail .env terrains store 3, so the `== 1` branches in Bike::UpdateCrashState and FollowCamera never run on shipped data
+    BaseObject* ownedObjects[(0xbe8 - 0x544) / 4];               // Load: one surface per file record
+    int field_0xbe8;                                            // read from the file header; every shipped terrain has 3
     int drawDistance;                                            // ctor 1000
     int qualityIndex;  // SelectQuality arg; indexes g_pTerrainQualityTable
     int drawDistanceDirty;  // set to 1 when SetField0xbec changes the value
     int field_0xbf8;
-    int profileEval;  // slot 14 profile page "Eval    %d[%d] %d" value (peak-held by g_terrainEvalPeak)
-    int profileMesh;  // slot 14 profile page "Mesh    %d[%d] %d" value (peak-held by g_terrainMeshPeak)
-    int profileSetup;  // slot 14 profile page "Setup   %d %d" value (peak-held by g_terrainSetupPeak)
+    int profileEval;  // PrepareGeometry's evaluation time (the profile page's Eval line)
+    int profileMesh;  // PrepareGeometry's mesh time (the Mesh line)
+    int profileSetup;  // PrepareGeometry's setup time (the Setup line)
     int field_0xc08;
     int field_0xc0c;
     int blockCount;                                            // count of blocks[]
-    void** blocks;                                         // array of plain-new pointers
+    void** blocks;                                         // the file's grid blocks
     TerrainSurfaceDesc surfaceDesc;  // Load: copy of *desc; its manager/registry create surfaces, its address goes to LoadSurface
     float invGridCellSize;                                          // ctor 1.0f
     int hasLightManager;  // Load: 1 when the lightManager argument is set; Griddraw copies bit 0 to the node flag gating lighting
     int fileStartOffset;  // Load: stream Tell() before the "TRN" tag; Griddraw seeks to it plus child table offsets
-    TerrainSurfaceBase* detailTexture;  // Load: texture named by textureName (testnoise.tga; QuarryStuntEvent passes detailTexture); slot 14 detail pass
-    int lightManager;  // Load argument; Griddraw calls 0x0049e4a0 (LightManager lighting routine) on it with transform
-    TerrainMatrix transform;                                  // copy of the matrix from 0x004a1410
-    AgeManager* textureAgeManager;  // Load: AgeManager; AcquireOwnedObject purges it past 60 pooled surfaces (Grid1Terrain textureAgeManager)
+    TerrainSurfaceBase* detailTexture;  // the detail texture (textureName, by default testnoise.tga)
+    int lightManager;  // Griddraw lights the vertices through it
+    TerrainMatrix transform;                                  // the terrain's world matrix
+    AgeManager* textureAgeManager;  // the texture cache; AcquireOwnedObject trims it while more than 60 surfaces are in use
     AgeManager* meshAgeManager;  // Load: AgeManager; Griddraw registers node buffers (EvictNodeBuffers), TerrainShadow marks cell meshes used
-    int visibilityCamera;  // GridTerrain camera: Griddraw passes it and its +0xec matrix to VisibilityClipper::TestBox
+    int visibilityCamera;  // the Camera the height field is culled and refined for
     unsigned int detailAverageColor;  // Load: detailTexture->averageColor (Pixtrans AverageColor), or -1 without it; source of unlitColor/unlitSpecular
     int field_0xc94;                                            // Load: 5 (the texture's fifth-argument value)
     int field_0xc98;                                            // Load: 6
-    unsigned int unlitColor;  // Load/slot 14: grey from detailAverageColor's alpha; Griddraw copies it into far unlit vertices' colour
-    unsigned int unlitSpecular;  // Load/slot 14: detailAverageColor RGB scaled by alpha; Griddraw copies it into far unlit vertices' specular
+    unsigned int unlitColor;  // grey from detailAverageColor's alpha: the colour of far unlit vertices
+    unsigned int unlitSpecular;  // detailAverageColor scaled by its alpha: the specular of far unlit vertices
     int qualityParamA;  // SelectQuality: table[index].closeUpDetailLimit (or table[9] when lowestQualityOverride)
     int qualityParamB;  // SelectQuality: table[index].perspectiveLimit
-    int canSinglePassDual;  // slot 14: registry CanRenderDualTextureInSinglePass / ValidateDevice probe; printed "CanSinglePassDual"
-    int lowestQualityOverride;  // slot 23 key 2 toggles it; when set qualityParamA comes from table[9]; slot 14 prints it as "SinglePassDual" and then draws the detail texture in stage 1
-    int closeUpStateSet;  // GridTerrain: set when Griddraw applies the close-up stage-1 filters; slot 14 clears it
-    BaseObject** ownedObjectArray;                                   // array; each element slot 2 called
+    int canSinglePassDual;  // the device draws both textures in one pass (registry, or a ValidateDevice probe)
+    int lowestQualityOverride;  // set by the 1 key: the detail texture goes in stage 1, with the last level's close-up limit
+    int closeUpStateSet;  // Griddraw has set the close-up filters of stage 1
+    BaseObject** ownedObjectArray;                                   // the surface pool
     int ownedObjectArrayCount;                                            // count of ownedObjectArray[]
     int createdSurfaceCount;  // incremented by AcquireOwnedObject each time it creates a new surface
 };

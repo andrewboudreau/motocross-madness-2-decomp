@@ -1,4 +1,7 @@
-// Terrain.cpp -- reconstruction of D:\aardvark\VC\krusty2\Terrain.cpp.
+// Terrain.cpp
+//
+// The terrain: loading the .TRN file, preparing and drawing the height field,
+// and the ground queries.
 #include "TrackGameGlobal.h"
 #include "TrackGame.h"
 #include "ControlInterface.h"
@@ -99,17 +102,17 @@ Terrain::Terrain(int flags)
     closeUpStateSet = 0;
 }
 
-// Boundary declarations for Terrain::Load (tier 1 addresses, tier 3 names).
-extern TerrainQualityEntry g_terrainQualityHardware[10];        // 0x00574920 (Terrain.cpp .data)
+// The quality tables and the grid size Load publishes.
+extern TerrainQualityEntry g_terrainQualityHardware[10];
 extern TerrainQualityEntry g_terrainQualitySoftware[10];
-extern int g_gridSize;                                // 0x0067a684 width of the last surface record
-extern int g_gridLevels;                               // 0x0056c200 bit length of that width
-// calloc(count, size, __FILE__, __LINE__) (BikeRace.h's DebugCalloc).
+extern int g_gridSize;                                // the width of the last surface record
+extern int g_gridLevels;                               // the bit length of that width
+// The debug allocator's calloc.
 void* DebugCalloc(unsigned int count, unsigned int size, const char* file, int line);
-// 0x0050a590 (TextureMap.h): shared texture `name` through the manager.
 #include "TextureLoader.h"
 #include "DIKeyCodes.h"
-// In-place scale (an inlined Vec3 operator*=: the factor stays on the x87 stack).
+// Scales v in place.
+//! codegen: the scale expanded in place -> TERRAIN.md#scaleterrainvec3
 static inline void ScaleTerrainVec3(Vec3& v, float s)
 {
     v.x *= s;
@@ -117,18 +120,15 @@ static inline void ScaleTerrainVec3(Vec3& v, float s)
     v.z *= s;
 }
 
-// File data in retail .data order: 0x00574718 is defined before 0x0057471c.
 int g_terrainToggle314;
-// 0x00574718 lives in retail .data and starts at 1 (the executable image holds a 1 there);
-// a zero start makes Terrain slot 14 return before drawing anything.
+// The terrain is updated and drawn while this is set (the 2 key flips it).
 int g_terrainToggle718 = 1;
 
 TerrainQualityEntry* g_pTerrainQualityTable;
-// Retail keeps this in initialised .data (0x0057471c) holding 1: the detail
-// pass starts enabled until SelectQuality copies hasDetailPass
-// (tools/linked_data_accuracy.py, bytes 01 00 00 00).
+// The detail pass is on until SelectQuality sets it from the quality table.
 int g_terrainQualityValue = 1;
 
+//! nonmatching -> TERRAIN.md#load
 Terrain* Terrain::Load(int host, TerrainStream* stream, int loadChildren, TerrainSurfaceDesc* desc,
                        int quality, int field0xc40, const char* textureName, int halfFormat)
 {
@@ -280,9 +280,7 @@ fail:
     return 0;
 }
 
-// Boundary declarations for slot 14 (tier 1 addresses and offsets, tier 3 names).
-// The IDirect3DDevice7-shaped device at the render target's +0x50 (slot 35 SetTexture,
-// slot 38 ValidateDevice).
+// The Direct3D device as Render3D uses it.
 class TerrainDevice {
 public:
     virtual long __stdcall Slot0(); virtual long __stdcall Slot1(); virtual long __stdcall Slot2();
@@ -297,42 +295,41 @@ public:
     virtual long __stdcall Slot27(); virtual long __stdcall Slot28(); virtual long __stdcall Slot29();
     virtual long __stdcall Slot30(); virtual long __stdcall Slot31(); virtual long __stdcall Slot32();
     virtual long __stdcall Slot33(); virtual long __stdcall Slot34();
-    virtual long __stdcall SetTexture(unsigned long stage, void* surface);           // slot 35 (+0x8c)
+    virtual long __stdcall SetTexture(unsigned long stage, void* surface);
     virtual long __stdcall Slot36(); virtual long __stdcall Slot37();
-    virtual long __stdcall ValidateDevice(unsigned long* passes);                    // slot 38 (+0x98)
+    virtual long __stdcall ValidateDevice(unsigned long* passes);
 };
-// The render target at GameObject::renderContext (PCRenderTarget; slot names as in
-// D3DIMSoultreeShadow.cpp).
+// The render target (a PCRenderTarget) as Render3D uses it.
 class TerrainRenderTarget {
 public:
     virtual void Slot0(); virtual void Slot1(); virtual void Slot2(); virtual void Slot3();
     virtual void Slot4(); virtual void Slot5();
-    virtual long GetTextureStageState(int stage, int type, int* value);  // slot 6
-    virtual long SetTextureStageState(int stage, int type, int value);   // slot 7
-    virtual void SetRenderState(int state, int value, int force);        // slot 8
-    virtual long GetRenderState(int state, int* value);                  // slot 9
-    void* display;                                             // +0x04
-    Camera* camera;                                            // +0x08 (slot 30 SetWorldMatrix)
+    virtual long GetTextureStageState(int stage, int type, int* value);
+    virtual long SetTextureStageState(int stage, int type, int value);
+    virtual void SetRenderState(int state, int value, int force);
+    virtual long GetRenderState(int state, int* value);
+    void* display;
+    Camera* camera;
     char pad_0x0c[0x38 - 0x0c];
-    int transformCount;                                        // +0x38 printed as "Total Transforms" (difference over the call)
+    int transformCount;                                        // the profile page's Total Transforms
     char pad_0x3c[0x44 - 0x3c];
-    int triangleCount;                                         // +0x44 printed as "Total Triangles"
+    int triangleCount;                                         // the profile page's Total Triangles
     char pad_0x48[0x50 - 0x48];
-    TerrainDevice* device;                                     // +0x50
+    TerrainDevice* device;
 };
-// Terrain timing / memory counters (tier 3 names, tier 1 addresses; defined outside this file).
-extern int g_terrainAgeTime0;     // 0x0068a308 "AgeTime" first value
-extern int g_terrainAgeTime1;     // 0x0068a30c "AgeTime" second value
-extern int g_terrainCacheCount;     // 0x0068a310 "Cache" count
-extern int g_terrainCacheBytes;     // 0x00689ff4 "Cache" bytes
-extern int g_terrainPrepareGeometryTicks;     // 0x0068a318 "PrepareGeometry" time
-extern int g_terrainRender3DTicks;     // 0x0068a31c "Render3D" time (written here)
-extern int g_terrainTotalTicks;     // 0x0068a320 "Total" time (written here)
-extern int g_terrainDualTextureProbed;     // 0x0068a328 set once slot 14 has decided single-pass dual texturing (its only reader and writer)
-extern int g_gridDrawMemory;          // 0x0068a300 (Griddraw.cpp)
-extern int g_gridDrawMemoryPeak;      // 0x0068a2fc (Griddraw.cpp)
-extern int g_terrainDebugPage;     // 0x00574714 profile page row, -1 until allocated
-extern TerrainPeakHold g_terrainAgeTime0Peak;   // 0x0068a008 (TerrainSupport.cpp)
+// The profile page's timings and counters.
+extern int g_terrainAgeTime0;     // "AgeTime", first value
+extern int g_terrainAgeTime1;     // "AgeTime", second value
+extern int g_terrainCacheCount;     // "Cache" count
+extern int g_terrainCacheBytes;     // "Cache" bytes
+extern int g_terrainPrepareGeometryTicks;     // "PrepareGeometry" time
+extern int g_terrainRender3DTicks;     // "Render3D" time
+extern int g_terrainTotalTicks;     // "Total" time
+extern int g_terrainDualTextureProbed;     // set once Render3D has decided on single-pass dual texturing
+extern int g_gridDrawMemory;          // (Griddraw.cpp)
+extern int g_gridDrawMemoryPeak;      // (Griddraw.cpp)
+extern int g_terrainDebugPage;     // the profile page, -1 until allocated
+extern TerrainPeakHold g_terrainAgeTime0Peak;   // (TerrainSupport.cpp)
 extern TerrainPeakHold g_terrainAgeTime1Peak;
 extern TerrainPeakHold g_terrainSetupPeak;
 extern TerrainPeakHold g_terrainEvalPeak;
@@ -344,18 +341,15 @@ extern TerrainPeakHold g_terrainRender3DPeak;
 extern TerrainPeakHold g_terrainTotalPeak;
 unsigned int ReadClock();
 
-// 0x00506220 (slot 14; tier 3 names).  Once per run, unless software rendering, decides
-// whether the detail texture can be drawn in the same pass as the base texture (registry
-// DriverInfo\<driver>\CanRenderDualTextureInSinglePass and TerrainDetailTextureMethod, or a
-// ValidateDevice probe with both textures bound when the first is unknown).  Then draws the
-// height field with the base texture and, depending on that choice, the detail texture in a
-// second stage or a second blended pass, restores the render states and prints the profile
-// page when the game's debug flag 4 is set.  Retail re-reads renderContext for every call
-// (tier 1); with a cached local, or an inline accessor, VC6 does not share the tail of the
-// single-pass branch with the detail pass.
-// Its two tick loads before the "Total" sum are a scheduling tie-break that depends on the
-// declarations before it (docs/VC6_OPERAND_ORDER.md section 2): it is exact with the
-// destructor defined at its retail position after SelectQuality, not before this function.
+// Draws the height field. Once per run, unless the software renderer is in use,
+// decides whether the detail texture can be drawn in the same pass as the base
+// texture: the registry's DriverInfo entries CanRenderDualTextureInSinglePass and
+// TerrainDetailTextureMethod say so, or a ValidateDevice probe with both textures
+// bound decides when the first is unknown. Then draws the height field with the
+// base texture and the detail texture in a second stage or a second blended
+// pass, restores the render states and, in test mode with the debug overlay,
+// fills the profile page.
+//! codegen: renderContext read at every use -> TERRAIN.md#render3d
 int Terrain::Render3D()
 {
     if (!g_terrainToggle718)
@@ -588,13 +582,9 @@ int Terrain::Render3D()
     return 1;
 }
 
-// 0x00507510 (Y) and 0x00507590 (Z): advance `origin` along `dir` to the plane coordinate
-// `limit` when the ray is heading toward it from the outside, then return the result by value
-// (tier 3 names: t = (limit - origin.c) / dir.c and the other two components step by t*dir).
-// Both are `inline`: retail emits these copies right after CastSegment because some of its call
-// sites were not inlined.  The early `return origin` matters: with a single return after the if, VC6 sinks the
-// `push esi` used by the struct copy into the tail block; with two return statements it
-// stays in the prologue as in retail.
+// Moves origin along dir onto the plane y = limit when the ray heads toward it
+// from outside, and returns it.
+//! codegen: the early return -> TERRAIN.md#terrainclipraytoplaney
 inline Vec3 TerrainClipRayToPlaneY(Vec3& origin, const Vec3& dir, float limit)
 {
     if (!((dir.y > 0.0f && origin.y < limit) || (dir.y < 0.0f && origin.y > limit)))
@@ -606,6 +596,8 @@ inline Vec3 TerrainClipRayToPlaneY(Vec3& origin, const Vec3& dir, float limit)
     return origin;
 }
 
+// The same on z.
+//! codegen: the named numerator and the early return -> TERRAIN.md#terrainclipraytoplaney
 inline Vec3 TerrainClipRayToPlaneZ(Vec3& origin, const Vec3& dir, float limit)
 {
     if (!((dir.z > 0.0f && origin.z < limit) || (dir.z < 0.0f && origin.z > limit)))
@@ -618,9 +610,8 @@ inline Vec3 TerrainClipRayToPlaneZ(Vec3& origin, const Vec3& dir, float limit)
     return origin;
 }
 
-// X-axis sibling of TerrainClipRayToPlaneY/Z (0x00507510 / 0x00507590): retail has no
-// out-of-line copy, every call site in CastSegment is inlined (tier 2: the same disjunction is
-// visible inline at 0x00506f6d..0x00506ffb).  Same shape as Y/Z (tier 3).
+// The same on x. CastSegment expands every call of it.
+//! codegen: the named numerator -> TERRAIN.md#terrainclipraytoplaney
 inline Vec3 TerrainClipRayToPlaneX(Vec3& origin, const Vec3& dir, float limit)
 {
     if (!((dir.x > 0.0f && origin.x < limit) || (dir.x < 0.0f && origin.x > limit)))
@@ -633,23 +624,13 @@ inline Vec3 TerrainClipRayToPlaneX(Vec3& origin, const Vec3& dir, float limit)
     return origin;
 }
 
-// 0x00506e90 (tier 3 names).  Callers: SoultreePhysicsBaseObject slot 21 (0x00502632) and
-// the TerrainShadow / projected-shadow code.  The world segment is divided by gridCellSize into
-// grid space, each axis is clipped so both ends lie inside the box [0, W] x [yLo, yHi] x [0, W]
-// (W = 16 << shift; the start point is advanced along the direction, the end point along the
-// reversed direction), trivially rejected if both ends are on the outside of a face, then y and
-// z are swapped (the grid stores (x, z, height)) and the grid's slot 1 does the actual cast.
-//
-// Inline budget (VC6 SP3 /O2, measured with probes): VC6 expands inline calls breadth-first --
-// every direct call site in source order first (greedy: a callee that does not fit the remaining
-// budget is skipped, later smaller ones may still fit), then the calls inside the inlined bodies
-// (here the Vec3 constructors), and the budget grows with the caller's own code size.
-// Retail inlines ClipX x4, ClipZ for the start point, and every `-dir` but the last; the
-// constructor is inlined only in the two scalings, `end - start` and the first `-dir`.
-// Exact.  The ClipX/ClipZ numerators are named locals (`d = limit - origin.c`).  That makes
-// each expanded clip cost a little more, so the end-point ClipZ no longer fits while the
-// following `-dir` sites still do.  The successful grid cast is the guarded block, which
-// leaves one `return 0` at the end that the reject test also jumps to.
+// Casts the world segment from -> to against the height field. The segment is
+// scaled into grid space, then each end is clipped into the grid's box
+// [0, W] x [yLo, yHi] x [0, W] (W = 16 << shift): the start moves along the
+// direction, the end along the reversed direction. A segment wholly outside one
+// face misses; otherwise y and z are swapped (the grid stores x, z, height) and
+// the height field casts it.
+//! codegen: the hit as the guarded block -> TERRAIN.md#castsegment
 int Terrain::CastSegment(const Vec3* from, const Vec3* to, Vec3* out,
                          GridNode** outNode, int* outX, int* outZ)
 {
@@ -718,33 +699,6 @@ int Terrain::CastSegment(const Vec3* from, const Vec3* to, Vec3* out,
     return 0;
 }
 
-// 0x00507610 (GameObject slot 12): Terrain::PrepareGeometry, after the out-of-line ClipRayToPlane
-// copies.  Not exact (strict 586/783).
-// Flow (tier 1, decoded direct behaviour): skip while the 0x00574718 toggle is 0; push
-// the "Terrain" memory tag; trim the texture and mesh AgeManagers (1 MiB / 0.5 MiB
-// stale limits); select the visibility camera; clear the per-frame counters; publish the
-// viewer position (camera +0x170, divided by gridCellSize) and the focal length (camera
-// +0x198, converted with FISTP under the current rounding mode); ComputeRatios; run the
-// height field's visibility, evaluate, mesh walk passes with ReadClock timings; pop the
-// tag.  Tier 3: 0x00481170 is WalkSlot4FromRoot (Griddraw.h) and runs last.
-//
-// Rounding: retail converts the focal length with its inline-asm fistp helper
-// (`lea eax,[esi+0x70]; mov [ebp-8],eax; fld; fstp [ebp-0x10]; fld [ebp-0x10];
-// mov eax,[ebp-8]; fistp dword ptr [eax]`), which the source calls
-// (FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md).  It rounds under the current
-// rounding mode, and the asm block gives the body its `push ebp; mov ebp,esp` frame (every
-// other Terrain.cpp body matches without one), so neither /QIfist nor a frame pragma is
-// needed.  A focal length in pixels stays far inside int.
-// Matching status (VC6 SP3, vc6_o2_mt, bindings for every call and global): strict 586 of
-// 783 bytes, 193 of retail's 219 instructions align.  The difference is the helper's
-// argument: retail copies the member through the FPU into the frame slot (fld; fstp), VC6
-// homes the inlined parameter with an integer move.  A helper that copies its argument into
-// a local (`float t = value; __asm fld t`) makes this body masked-exact, but costs more in
-// other users (docs/INLINE_ASM_FLOATTOINT.md), so the shared helper keeps the plain form.
-// The rest of the body is exact: start/last clock locals (`last` first), block-scoped
-// stale/t locals, dirty flag before the texture peak-hold, member re-reads of
-// visibilityCamera and heightField at each use, the 12-byte viewer copy as a struct
-// assignment, and y/z divided through the member address rather than a pointer local.
 #include "RenderTarget.h"
 #include "FloatToIntFistp.h"
 
@@ -753,21 +707,24 @@ extern int g_gridBoxTests;
 
 // Grid1.cpp counts the textures a grid node creates for itself; the count is per frame.
 extern int g_grid1OwnTextureCount;
-// 0x0068a088 (cleared per frame) and 0x0068a2f0 / 0x0068a2f4 (peak texture count / peak
-// texture byte estimate) are read only here.
+// A grid counter cleared every frame, and the peaks of the grid texture count and
+// of its byte estimate.
 static int s_gridCounter68a088;
 static int s_gridTextureCountPeak;
 static int s_gridTextureEstimatePeak;
 
-// visibilityCamera is the Camera (Camera.h) whose eyePosition (+0x170), focalLength
-// (+0x198) and screenMatrix (+0xec) this body reads; Terrain.h keeps the member as an
-// int, so it is cast at each use.  The eye position is copied as the Vec3 the
-// viewer position is.
+// visibilityCamera is a Camera; the member is an int, so each use casts it.
 
-// The height field's root is a DrawableGridNode (Griddraw.h); retail re-reads the member
-// at every call, so this is a macro rather than a cached local.
+// The height field's root, a DrawableGridNode (Griddraw.h).
+//! codegen: a macro, so every use reads the member -> TERRAIN.md#preparegeometry
 #define GridRoot() (reinterpret_cast<DrawableGridNode*>(heightField))
 
+// Readies the height field for the frame: trims the texture and mesh caches,
+// picks the visibility camera, clears the frame's counters, publishes the viewer
+// position in grid units and the camera's focal length, then runs the height
+// field's visibility, evaluation and mesh passes, timing each for the profile
+// page.
+//! nonmatching -> TERRAIN.md#preparegeometry
 int Terrain::PrepareGeometry()
 {
     if (!g_terrainToggle718)
@@ -874,7 +831,7 @@ int Terrain::PrepareGeometry()
     return 1;
 }
 
-// Slot 19 (0x00507920) and slot 22 (0x004dc4c0) are the shared "return 0" stubs.
+// The terrain ignores these inputs.
 int Terrain::OnInputEvent(int)
 {
     return 0;
@@ -885,7 +842,7 @@ int Terrain::OnControlRelease(ControlEvent*, InputButtonState*)
     return 0;
 }
 
-// Clamps at zero, marks drawDistanceDirty (a dirty flag, tier 3) when the value changes.
+// Sets drawDistance, at least 0, and marks it dirty when it changes.
 void Terrain::SetField0xbec(int value)
 {
     if (value < 0)
@@ -896,13 +853,13 @@ void Terrain::SetField0xbec(int value)
     }
 }
 
+// Applies detail level 'index' of the quality table.
+//! codegen: an if/else, not a ?: -> TERRAIN.md#selectquality
 void Terrain::SelectQuality(int index)
 {
     qualityIndex = index;
     g_terrainQualityValue = g_pTerrainQualityTable[index].hasDetailPass;
     SetField0xbec(g_pTerrainQualityTable[qualityIndex].drawDistanceSetting);
-    // if/else, not a ?: expression: VC6 merges the two stores but allocates the joined value
-    // to edx only in this form (retail 0x5079a3).
     if (lowestQualityOverride)
         qualityParamA = g_pTerrainQualityTable[9].closeUpDetailLimit;
     else
@@ -961,41 +918,27 @@ void Terrain::ComputeRatios()
     invDistanceRatio = 1.0f / distanceRatio;
 }
 
-// The four per-file vector constants (0x00689ff8, 0x0068a028, 0x0068a058,
-// 0x00689fe8). Their initializers 0x005089a0..0x00508adc follow this file's
-// GetHeightRange (0x00508970). .CRT$XCU lists them just before this file's
-// camera and timer initializers (0x00505480..0x005055e0), their .bss is
-// interleaved with those timers, and this file's code reads the y axis
-// (0x00507f15 onwards: dotted with a face normal to orient it). See
-// docs/INITIALIZERS.md. The original header type is unknown; Vec3 stands in.
+// The zero vector and the unit axes.
 static const Vec3 kVec3Zero = Vec3(0.0f, 0.0f, 0.0f);
 static const Vec3 kVec3XAxis = Vec3(1.0f, 0.0f, 0.0f);
 static const Vec3 kVec3YAxis = Vec3(0.0f, 1.0f, 0.0f);
 static const Vec3 kVec3ZAxis = Vec3(0.0f, 0.0f, 1.0f);
 
-// The grouping is 0x0040ae30's: this body compiled out of line is that function's 29 bytes.
-// Retail expands it for the face normal's y-axis test (fmul [0x0068a05c], [0x0068a058],
-// [0x0068a060]) and calls its out-of-line copy 0x0040ae30 inside every QueryGround
-// expansion of TerrainNormalize, one inline level deeper (budget, docs/VC6_INLINE_BUDGET.md).
+// The dot product, the squared length and the unit vector of QueryGround.
+//! codegen: an inline copy of the out-of-line dot -> TERRAIN.md#terrainnormalize
 static inline float TerrainDotInline(const Vec3& a, const Vec3& b)
 {
     return (a.x * b.x + a.y * b.y) + a.z * b.z;
 }
 
-// |v|^2 through the dot.  The extra inline level is what the bytes single out: with the dot
-// written directly in TerrainNormalize, QueryGround expands it in the first two smooth
-// blends where retail calls 0x0040ae30 in all four inline expansions (strict 1054/2963
-// against 2934).
+//! codegen: one inline level more -> TERRAIN.md#terrainnormalize
 static inline float TerrainLengthSq(const Vec3& v)
 {
     return TerrainDotInline(v, v);
 }
 
-// Out of line this is 0x005087b0 byte for byte (150/150: dot and operator* expanded).
-// Named inv: where QueryGround calls operator* out of line, retail spills the
-// FastInvSqrt result to lenSq's slot first (fstp [ebp+0x10]; mov ecx; push ecx).  The named
-// result r costs a little more inline budget than `return v * inv;`, which is what makes
-// QueryGround's last smooth blend call all three operator/ as retail does (1641 without it).
+// A vector of length 1 comes back as it is.
+//! codegen: the named inverse and result -> TERRAIN.md#terrainnormalize
 static inline Vec3 TerrainNormalize(const Vec3& v)
 {
     float lenSq = TerrainLengthSq(v);
@@ -1006,40 +949,16 @@ static inline Vec3 TerrainNormalize(const Vec3& v)
     return r;
 }
 
-// QueryGround is the helper's only user in this file.  With the other includes at the top,
-// the header's declaration shifts the declaration-count tie-break of Terrain::Render3D
-// (0x00506220 drops to strict 3171/3173; docs/VC6_OPERAND_ORDER.md), so it is included here.
 #include "FloatToIntFistp.h"
 
-// 0x00507c10 (tier 3 names throughout).  x/z are scaled by invGridCellSize (grid units per world
-// unit), rounded after subtracting 0.5 to a cell (ix, iz), and the four corners
-// are fetched with retail's inline-asm fistp helper (FloatToIntFistp.h), which also gives
-// the method its ebp frame. The result follows the active rounding mode, including tie-to-even.  The point's offsets
-// (u, v) inside the cell give a squared distance to each corner (w[0..3]); the smallest picks
-// the surface byte.  The cell is split into two triangles along a diagonal that alternates in a
-// checkerboard ((ix ^ iz) & 1), the nearer-corner test picks the triangle, and the height is
-// linear over it.  The normal is either the triangle's face normal (flatShaded) or the
-// inverse-squared-distance weighted blend of the three corner normals.
-// Retail quirk (tier 1, decoded at 0x0050848c..0x00508512): the smooth normal of triangle
-// (0, 1, 3) blends corners 0, 1 and 2 -- not 3 -- while the dead flat-shaded blend of the same
-// triangle uses 0, 1, 3.  The height is (base + slope_x) + slope_z in that order (retail adds
-// the base right after the first product); VC6 reassociates a single `a + b + c` expression to
-// (b + c) + a, which changes the rounding, so each branch names the partial sum `h`.  Both
-// were found by differential emulation against retail (unicorn, retail helpers, 6000 cases
-// over all x87 rounding and precision modes, bit-identical afterwards).
-// Status: near miss, strict 2934/2963 (candidate 2963 B, every instruction aligned).  Settled
-// from the bytes: one GetCellCorners call per arm (retail's in-place `je; lea; push; jmp;
-// push 0`), each height scaled as its vertex is built, one face vector for all four flat
-// branches (every TriangleNormal output is ebp-0x18), and in each branch the same
-// `if (flatShaded) { ...; if (dot < 0) face = -face; *normal = face; } else *normal = ...;`
-// shape (retail's dead face.x/face.y stores at 0x005086e3, its x/y/z copy registers, and its
-// cross-jumps: the op* tails into the (0, 1, 2) copy-out at 0x0050808c, the (0, 1, 3) flip into
-// the (0, 3, 2) constructor call at 0x005086db; a `return` after the flat copy or a
-// `*normal = face = -face;` flip moves all three).  Left: v and heights trade frame slots
-// (retail heights ebp-0xf0, v ebp-0xe0).  Two more address uses of v (a diagnostic only)
-// give retail's order; no source form tried (one call with a selected normals argument,
-// member stores, separate vertices, v[k].y reads, `v + k` arguments) moves it without
-// changing the code.
+// x and z are converted to cells, less a half, and rounded to a cell (ix, iz)
+// under the current rounding mode. The point's offsets inside the cell give its
+// squared distance to each corner, and the nearest corner gives the surface kind.
+// The cell is split into two triangles along a diagonal that alternates like a
+// checkerboard, the nearer corners pick the triangle, and the height is linear
+// over it. The normal is the triangle's own (flatShaded) or the blend of its
+// corner normals, each weighted by its inverse squared distance.
+//! nonmatching -> TERRAIN.md#queryground
 void Terrain::QueryGround(Vec3* pos, Vec3* normal, int flatShaded,
                           unsigned char* surface)
 {
@@ -1154,15 +1073,13 @@ void Terrain::QueryGround(Vec3* pos, Vec3* normal, int flatShaded,
             if (flatShaded) {
                 TriangleNormal(reinterpret_cast<const Vector3*>(&v[0]), reinterpret_cast<const Vector3*>(&v[1]),
                                reinterpret_cast<const Vector3*>(&v[3]), reinterpret_cast<Vector3*>(&face), 0);
-                // Retail (0x005082f6..0x0050843a) also blends and stores the smooth normal
-                // here, then overwrites it with the face normal below: a dead store in the
-                // original, kept because it is retail's code (no other side effects).
+                // a dead store: the face normal replaces it below
                 *normal = TerrainNormalize(n[0] / w[0] + n[1] / w[1] + n[3] / w[3]);
                 if (TerrainDotInline(face, kVec3YAxis) < 0.0f)
                     face = -face;
                 *normal = face;
             } else {
-                // Corner 2, not 3: retail 0x0050848c reads n[2] (ebp-0x98) with w[2] (ebp-0x50).
+                // corners 0, 1 and 2: not 3
                 *normal = TerrainNormalize(n[0] / w[0] + n[1] / w[1] + n[2] / w[2]);
             }
         } else {
@@ -1184,14 +1101,14 @@ void Terrain::QueryGround(Vec3* pos, Vec3* normal, int flatShaded,
     }
 }
 
-// Slot 23 (0x00508850): debug key handler.  The three TestInputEvent kinds 0x43, 2 and 3
-// each flip one toggle and return 1 (tier 3 semantics).
+// The debug keys: F9 freezes the visibility camera, 1 steps through the detail
+// texture modes and 2 turns the terrain off and on.
 int Terrain::OnControlPress(ControlEvent* event, InputButtonState*)
 {
     if (TestInputEvent(DIK_F9, 0, event, 0x80)) {
         g_terrainToggle314 = 1 - g_terrainToggle314;
         if (g_terrainToggle314)
-            // rep movsd of 0x88 dwords, vptr included: a byte copy of the camera.
+            // a byte copy, vtable pointer included
             memcpy(&g_terrainSharedState, ((TerrainHost*)renderContext)->sharedState, sizeof(PCCamera));
         return 1;
     }

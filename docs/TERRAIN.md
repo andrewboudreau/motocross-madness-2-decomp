@@ -1,0 +1,187 @@
+# Terrain.cpp
+
+`src/krusty2/Terrain.cpp` and `Terrain.h`: the terrain, a height field loaded
+from a .TRN file, drawn with a base texture and a detail texture, and the
+ground queries (QueryGround, CastSegment). The unit's `__FILE__` evidence,
+bracket and bases are in
+[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence), and its
+definition and data order in
+[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#definition-order). Other parts of the
+retail unit sit in `TerrainSupport.cpp` ([TERRAIN_SUPPORT.md](TERRAIN_SUPPORT.md)),
+`TerrainDrawState.cpp` ([TERRAIN_DRAW_STATE.md](TERRAIN_DRAW_STATE.md)) and
+`TerrainQualityState.cpp` ([TERRAIN_QUALITY_STORAGE.md](TERRAIN_QUALITY_STORAGE.md),
+which also has the quality table's layout and selector). The vector set's
+initializers close the unit ([INITIALIZERS.md](INITIALIZERS.md)); their
+header type is unknown, and Vec3 stands in.
+
+Every function is exact but Load, PrepareGeometry and QueryGround
+([NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md)). The `//!` tags in the source
+point at the entries below. Reproduce:
+
+```bash
+python tools/run_physics_samples.py --strict --source src/krusty2/Terrain.cpp \
+  --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
+```
+
+## Class layout
+
+- RTTI, vtables and overrides: `python3 tools/find_class.py Terrain`.
+- `TerrainComObject` is an IUnknown-shaped COM interface (provisional): the
+  destructor releases `directDrawPalette` through slot 2 with `this` pushed
+  (`mov ecx,[eax]; push eax; call [ecx+8]`).
+- The two `AgeManager` members are AgeManagers: they use its constructor,
+  destructor and layout.
+- `TerrainStream` is the file stream (FileStream, TextureMap.h): the call
+  targets are tier 1 (Seek `0x00461340`, Read `0x00461640`), the names tier 3.
+- `TerrainSurfaceBase` and `TerrainSurface` are views of PCTextureMap and
+  ManagedTexture, and `TerrainSurfaceRegistry` of ManagedTextureGroup
+  ([TERRAIN_TEXTURE_CONNECTIONS.md](TERRAIN_TEXTURE_CONNECTIONS.md)).
+  CreateSurface (slot 4) takes seventeen stack arguments and LoadSurface
+  (slot 5) fifteen; their parameter names come from PCTextureMap.h's
+  CreateSurface and TextureMap.h's LoadSurface, the other slot names from
+  PCTextureMap.h (roles tier 3).
+- `heightField` is typed as the GridNode base: CastSegment calls
+  IntersectSegment (slot 1) on it with no `this` conversion, which retail's
+  inlined call shows. The draw calls cast it down to DrawableGridNode; Load
+  creates a DrawableGridNodeSharedTextures.
+- `transform` (at 0xc44) is the 16 floats the constructor copies from
+  IdentityMatrix `0x004a1410` ([MATRIX_UTIL.md](MATRIX_UTIL.md)); Render3D
+  sets it as the world matrix.
+- `TerrainHost` is the render context as Load and OnControlPress read it: its
+  display (PCVideoCard) holds the IDirectDraw7-shaped interface at 0x190,
+  whose slot 5 is CreatePalette (Load passes 0x44, DDPCAPS_8BIT |
+  DDPCAPS_ALLOW256, and 256 entries); its +8 member is the camera that F9
+  copies into the frozen visibility camera
+  ([FROZEN_CAMERA_CONNECTIONS.md](FROZEN_CAMERA_CONNECTIONS.md),
+  [TERRAIN_SUPPORT.md](TERRAIN_SUPPORT.md)).
+- `TerrainDevice` is the IDirect3DDevice7-shaped device at the render target's
+  0x50: slot 35 is SetTexture, slot 38 ValidateDevice. `TerrainRenderTarget`
+  is PCRenderTarget, with the slot names of D3DIMSoultreeShadow.cpp; Render3D
+  prints the differences of its transform and triangle counts over the call.
+- `TerrainPeakHold` is PeakHold (PeakHold.h); the alias keeps the timers'
+  roles open.
+- `field_0xbe8` is the fourth dword of the file header, read after the
+  palette; what is known of its role is in
+  [NAMING.md](NAMING.md#left-for-wave-31).
+- Member names are provisional (tier 3) unless [NAMING.md](NAMING.md) gives
+  another tier. The GridTerrain view in Griddraw.h agrees on the members it
+  shares; the evidence that sat in the source is in
+  [NAMING.md](NAMING.md#name-evidence-from-source-comments).
+
+## Functions
+
+In source order.
+
+### ScaleTerrainVec3
+
+Load's two bound scalings. Retail expands an in-place scale there, with the
+factor kept on the x87 stack; the helper is that scale written out.
+
+### Load
+
+`0x005059d0`. Not exact: 894/2117, 28 differing instructions. VC6 caches 3 in
+ebx where retail caches -1 after the palette branch; the `ownedObjects` slot
+pointer is set before the loop guard, and one colour-key move is in another
+order. About 80 forms were tried (a dead end); they are in the target's notes
+in `src/krusty2/targets.json`. Row 59 of
+[FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) and
+[NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md) hold the triage.
+
+### Render3D
+
+`0x00506220`. Retail reads `renderContext` again at every use. With a cached
+local, or an inline accessor, VC6 does not share the tail of the single-pass
+branch with the detail pass. Its two tick loads before the "Total" sum are a
+scheduling tie-break that depends on the declarations before it
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)): the function is exact with the
+destructor at its retail place after SelectQuality, not before Render3D, and
+with FloatToIntFistp.h included after it
+([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md#second-round-the-other-18-functions)).
+
+### TerrainClipRayToPlaneY
+
+TerrainClipRayToPlaneY, TerrainClipRayToPlaneZ and TerrainClipRayToPlaneX are
+inline. Retail emits out-of-line copies of Y and Z (`0x00507510`,
+`0x00507590`) right after CastSegment, because some of its calls were not
+expanded (cdecl, no `ecx`, `ret`; the Vec3 result goes through the hidden
+pointer in the first argument). X has no copy: every call is expanded, and its
+disjunction shows inline at `0x00506f6d..0x00506ffb` (tier 2; the body has Y's
+and Z's shape, tier 3).
+
+- The early `return origin`: with a single return after the `if`, VC6 sinks the
+  `push esi` of the struct copy into the tail block; with two returns it stays
+  in the prologue, as in retail.
+- The reference parameters are the pointers of the ABI, and let CastSegment pass
+  its `-dir` temporary straight through (retail pushes `eax` after the
+  out-of-line operator- at `0x005073a2`).
+- X and Z name their numerators (`d = limit - origin.c`), which makes each
+  expansion cost a little more; see [CastSegment](#castsegment).
+
+### CastSegment
+
+`0x00506e90`. VC6's inline expansion runs breadth first: every call in the
+body in source order (greedy: a callee that does not fit the remaining budget
+is skipped, and later smaller ones may still fit), then the calls inside the
+expanded bodies (here the Vec3 constructors), and the budget grows with the
+caller's own size ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)). Retail
+expands ClipX four times, ClipZ for the start point and every `-dir` but the
+last; it expands the constructor only in the two scalings, `end - start` and
+the first `-dir`. With the named numerators the end point's ClipZ no longer
+fits while the following `-dir` calls still do. The successful grid cast is
+the guarded block, which leaves one `return 0` at the end that the reject test
+also jumps to.
+
+### PrepareGeometry
+
+`0x00507610`. Not exact: 586/783, 193 of retail's 219 instructions aligned.
+The focal length is rounded with the inline-asm fistp helper (FloatToIntFistp.h),
+under the current rounding mode; the asm block gives the body its
+`push ebp; mov ebp,esp` frame, which no other Terrain.cpp function has, so
+neither /QIfist nor a frame pragma is needed. A focal length in pixels stays far
+inside int. The difference is the helper's argument: retail copies the member
+through the FPU into the frame slot (`fld; fstp`), VC6 homes the inlined
+parameter with an integer move
+([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md#second-round-the-other-18-functions),
+which also has why the shared helper keeps its plain form).
+
+The rest of the body is retail's: the start and last clock locals (`last`
+first), the block-scoped stale and `t` locals, the dirty flag set before the
+texture peak-hold, `visibilityCamera` and `heightField` read again at each use
+(GridRoot is a macro rather than a cached local for that reason), the viewer
+copy as a struct assignment, and y and z divided through the member rather than
+through a pointer local.
+
+### SelectQuality
+
+`0x00507960`. The if/else, not a `?:` expression: VC6 merges the two stores
+either way, but gives the joined value edx, as retail does at `0x005079a3`, only
+in this form.
+
+### TerrainNormalize
+
+TerrainDotInline, TerrainLengthSq and TerrainNormalize are QueryGround's
+helpers. TerrainDotInline's grouping is the out-of-line dot `0x0040ae30`'s own
+(compiled out of line, it is that function's 29 bytes). Retail expands it for
+the face normal's y-axis test and calls `0x0040ae30` inside every QueryGround
+expansion of TerrainNormalize, one inline level deeper: hence TerrainLengthSq.
+With the dot written directly in TerrainNormalize, QueryGround expands it in the
+first two smooth blends (1054 then, against 2934). TerrainNormalize compiled out
+of line is `0x005087b0` byte for byte. Its named `inv` makes retail's spill of
+the FastInvSqrt result to lenSq's slot before each out-of-line operator*
+(`fstp [ebp+0x10]; mov ecx; push ecx`), and the named result costs enough budget
+that QueryGround's last smooth blend calls operator/ three times, as retail does
+(1641 with `return v * inv;`). The forms tried are in
+[FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md).
+
+### QueryGround
+
+`0x00507c10`. Not exact: 2934/2963, every instruction aligned. Left: v and
+heights trade frame slots. The shapes the bytes single out and the forms tried
+are in [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md); the rounding helper is in
+[INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md). Two retail behaviours
+look like slips, and the source keeps both
+([TERRAIN_CELL_CONVERSION.md](TERRAIN_CELL_CONVERSION.md#native-evidence-and-limits)):
+the smooth normal of triangle (0, 1, 3) blends corners 0, 1 and 2, and its
+flat-shaded branch first stores the smooth blend of 0, 1 and 3, then overwrites
+it. Each height is `(base + slope_x) + slope_z`, so each branch names the
+partial sum `h`: VC6 compiles one `a + b + c` expression to `(b + c) + a`.

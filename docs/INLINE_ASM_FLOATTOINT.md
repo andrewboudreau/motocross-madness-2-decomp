@@ -439,14 +439,17 @@ sequence; no other hand-written asm was found in these bodies):
   (`fld; fstp`) where VC6 gives an integer move. The status comment in
   `VisibilityQuadTree.cpp` lists the forms tried.
 
-**Where `Terrain.cpp` includes the helper (open).** `QueryGround` is the
-helper's only user in `Terrain.cpp`, and the include sits just before
-QueryGround's comment block, not with the other includes at the top. With
-the include at the top, the header's one extra declaration shifts VC6's
-declaration-count tie-break ([VC6_OPERAND_ORDER](VC6_OPERAND_ORDER.md)) for
-`Terrain::Render3D` (0x00506220), which drops from strict exact to 3171/3173.
-That is a compiler-state effect, not evidence of where the original included
-the header. Where the original declared the helper, and whether its
+**Where `Terrain.cpp` includes the helper (open).** `PrepareGeometry` and
+`QueryGround` use the helper. The include sits after `Render3D` and
+`CastSegment`, just before PrepareGeometry, not with the other includes at
+the top; a second include before QueryGround, where it stood while
+QueryGround was the only user, is empty under the include guard. With the
+include at the top (measured then), the header's one extra declaration
+shifts VC6's declaration-count tie-break
+([VC6_OPERAND_ORDER](VC6_OPERAND_ORDER.md)) for `Terrain::Render3D`
+(0x00506220), which drops from strict exact to 3171/3173. That is a
+compiler-state effect, not evidence of where the original included the
+header. Where the original declared the helper, and whether its
 `Terrain.cpp` had a different declaration count before `Render3D`, is not
 known.
 
