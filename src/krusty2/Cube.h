@@ -56,7 +56,7 @@ public:
 
     FileStream* textureStream;        // the stream Load read the header from
     int fileFormat;                             // file format (Tgafile.h)
-    short headerFlags;                           // bit 1: textures are 0x800-aligned
+    short headerFlags;                           // bit 1: textures are 0x800-aligned; Load keeps the flags in a local, so this stays 0
     unsigned short field_0x12;
     Vector3 center;                             // world translation (cubedraw.cpp; SkyCube sets it)
     Vector3 field_0x20;

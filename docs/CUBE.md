@@ -103,6 +103,16 @@ out in the order of the arguments' first use, and that order homes `flags`
 in the group slot, the face pointer in the stream slot and the face counter
 in the baseOffset slot ([VC6_FRAME_LAYOUT.md](VC6_FRAME_LAYOUT.md)).
 
+### Cube::LoadTexture
+
+`0x0043d460`, exact, and so is Load. After each texture it skips to the
+next 0x800 boundary when `headerFlags & 2` (`test byte ptr [esi+0x10], 2`
+at `0x0043d5f9`), but nothing sets headerFlags: Load reads the header's
+flags into a stack slot (`lea eax, [esp+0x20]` before the second Read at
+`0x0043d26a`, tested at `[esp+0x1c]` after the pushes) and Reset stores 0.
+So the per-texture skip never runs, while Load's own skip after the header
+(flags bit 1) does. cube.cpp tags it `//! retail-quirk`.
+
 ### DrawableCube::BuildFaceGeometry
 
 `0x0043dc60`, 1104 of 1104 bytes (switch table included), exact. The

@@ -287,3 +287,13 @@ retail does (VC6_SHRINK_WRAP.md). The outline reads its offsets and each
 axis's scale through fresh locals, which VC6 loads as the newer x87 leaf
 (`fld [field]; fmul st(1)`): `width * u` loads `u` and multiplies by
 st(1), and `uScale + pageOffsetU` loads the scale first.
+
+### TextureMapManager::OnControlPress
+
+`0x00510ee0`, exact (663 bytes). In the cache mode, `[` stepping back from
+the first cache sets debugGroupIndex to `groups.m_count`, one past the last
+cache, where `]` wraps forward to 0: retail loads the count at
+`0x00511131` and stores it with no decrement. ContainerList's Get returns 0 for that
+index, so debugGroup becomes 0, and the whole handler is skipped while it
+is (`testKey && debugGroup`): the debug keys stop until CreateGroup selects
+the next cache made. TextureMapManager.cpp tags it `//! retail-quirk`.

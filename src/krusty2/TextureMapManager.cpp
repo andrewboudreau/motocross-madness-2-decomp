@@ -188,6 +188,7 @@ int TextureMapManager::RenderPost3D()
 // the selected cache's repacking, ] and [ step forwards and backwards
 // (through the cache's textures or pages, or through the caches) and Y
 // writes the cache's debug report.
+//! retail-quirk: [ from the first cache selects one past the last, none, and the keys stop -> TEXTUREMAPMANAGER.md#texturemapmanageroncontrolpress
 int TextureMapManager::OnControlPress(ControlEvent* event, InputButtonState* entry)
 {
     int handled = 0;

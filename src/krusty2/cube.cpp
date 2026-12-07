@@ -128,6 +128,7 @@ int Cube::SetVectors(const Vector3* newCenter, const Vector3* b, const Vector3* 
     return 1;
 }
 
+//! retail-quirk: headerFlags is never set (Load reads the flags into a local), so the skip never runs -> CUBE.md#cubeloadtexture
 int Cube::LoadTexture(int face, int index, ColorMapper* palette,
                                 TextureContext* context)
 {
