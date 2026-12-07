@@ -55,7 +55,6 @@ Exact (36):
 
 Source forms needed:
 - Clamped copies use a `sizeof`-based macro.
-- Retail ORs only the low byte of TrackGame+0x1ee8.
 - Inline helpers keep the CircuitNNN.pc search loop unrotated.
 - The race payout (`0x004d8c40`) names the race's winnings, stunt, repairs
   and medical in locals after `paid += winnings` and computes the net from
@@ -92,6 +91,17 @@ before it: `0x004d321a` (gearbox), none (ProCircuit), `0x004d6aba` and
 `0x004d73df`/`0x004d7546` (ProCircuitProcs), and `0x004da591` (ProjectedShadow.cpp,
 which owns the `0x004dc4d0` set; see [INITIALIZERS](INITIALIZERS.md)).
 
+## ProCircuit.cpp functions
+
+ProCircuit.cpp's tagged functions, in retail order.
+
+### AdvanceAfterRace
+
+`0x004d41a0`, exact. When the player ends the Supercross series in the top
+three, it sets bit 0 of TrackGame's `mode.bikeUnlockFlags` (TrackGame+0x1ee8).
+Retail ORs only the low byte of the flags, so the source sets the bit
+through a byte pointer; ProCircuit.cpp tags it `//! codegen`.
+
 ## ProCircuitProcs.h
 
 The header declares the dialogs with their constructors inline. KrustyUI::OpenMenu
@@ -100,7 +110,7 @@ The header declares the dialogs with their constructors inline. KrustyUI::OpenMe
 at `0x004d6125`); `samples/gameui/UIDialogLayoutProbe.cpp` checks the other
 dialogs' sizes.
 
-## Functions
+## ProCircuitProcs.cpp functions
 
 Entries for ProCircuitProcs.cpp's tagged definitions, in retail order; the
 order tags of the two folded OnControl handlers point to

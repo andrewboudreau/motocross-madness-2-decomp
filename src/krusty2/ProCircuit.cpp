@@ -1,3 +1,8 @@
+// ProCircuit.cpp
+//
+// The pro circuit career (ProCircuit.h): it reads the career tables, the
+// racer names and the race schedules, starts, loads and saves a career,
+// advances it after each race and picks the computer racers.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,11 +16,7 @@
 #include "MatrixUtil.h"
 #include "DebugAlloc.h"
 
-// The four vector constants of many retail files (see cube.cpp):
-// 0x00689ac8, 0x00689ad8, 0x00689ae8 and 0x00689ab8, initialised by
-// 0x004d49e0..0x004d4b1b, after this file's last function. The set before
-// the constructor (0x004d3340) closes the gearbox unit (GearRatios.cpp),
-// whose 0x004d31b0 reads its zero vector; this file reads none of its own.
+// The zero vector and the three unit axes; nothing in this file reads them.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
@@ -24,8 +25,8 @@ static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 // A random value in [0, 1).
 #define UNKNOWN_RANDOM_UNIT() (rand() * (1.0f / 32768.0f))
 
-// Copies at most sizeof(destination) - 1 characters of `source` and
-// terminates them.
+// Copies as much of `source` as fits in `destination`, leaving room for
+// the terminator, and terminates it.
 #define UNKNOWN_COPY_TEXT(destination, source)                                          \
     {                                                                                   \
         int length = strlen(source);                                                    \
@@ -266,6 +267,9 @@ int ProCircuit::Save(const char* path)
     return 0;
 }
 
+// Advances the career after a race (to the next series when this one ends)
+// and writes the next race's message.
+//! codegen: the unlock flag set through its low byte -> PROCIRCUIT.md#advanceafterrace
 int ProCircuit::AdvanceAfterRace()
 {
     int id;
@@ -300,7 +304,7 @@ int ProCircuit::AdvanceAfterRace()
             racers[0].money += (int)(racers[0].debts * -1.1f);
             g_TrackGame->LoadResourceString(0x145c, title, 128);
             if (racers[0].totalStats.rank <= 3)
-                *(unsigned char*)&g_TrackGame->mode.bikeUnlockFlags |= 1; // retail ORs the low byte
+                *(unsigned char*)&g_TrackGame->mode.bikeUnlockFlags |= 1;
         }
         break;
     default:
