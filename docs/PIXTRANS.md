@@ -273,6 +273,16 @@ struct and an inline AddPixel1555 helper. 2026-11-28: the first arm as plain
 assignments (`red = ...; count = 1;`) is unchanged (280); the block pointer
 derived from x inside the loop (`top = sourceRow + x * 2`, as the 8888
 halver does) gives 38/503.
+2026-12-07 (strict / aligned of 143; the canonical form is 280/110): the next
+source row in its own variable at the row end, `top` at function scope and a
+count-down y loop give the same code; the row pointers declared in the other
+order 274/110. Advancing the source row at the row head (`top = sourceRow;
+sourceRow += sourceStride * 2;`, with or without a `nextRow` variable) gives
+retail's 456 bytes but 75/115: VC6 then forms the next row at the row head,
+retail at the row end. Both rows advanced at the head 16/115; both rows
+indexed from y 27/114; the source row indexed from y (`source + y *
+sourceStride * 2`) 269/117, with the next row formed by `shl ecx, 2; add ebp,
+ecx` where retail has `lea eax, [eax + esi*4]`.
 
 Halve8 (0x004cee30, 1133 bytes; candidate 1133, 1129 of 1133 strict): the palette-index halver. It has none of the asm markers of Halve555/Halve565: it uses an esp frame (`sub esp, 0x48`, no `push ebp; mov ebp, esp`), and it has no accumulators in memory and no `dec dword ptr` counter. The search for the magenta
 entry, both block loops, the key test and the >= 2 rule match, and nested ifs
