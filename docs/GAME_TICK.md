@@ -19,7 +19,12 @@ GUIManager calibration cases remain strict.
 
 Tick registers `Game::Tick` once, reuses an existing timer or appends a name with
 the retail 31-byte copy, and falls back to timer 49 when full without changing
-the selected-timer field. It accumulates profiling statistics and starts the
+the selected-timer field. The one-time registration is VC6's expansion of a
+function-local static with a dynamic initialiser: a guard byte whose bit 0 is
+tested and then or-ed in, and the timer index. Game.cpp writes the two out as
+the file statics `gameTickTimerRegistered` and `gameTickTimer`, which compile
+to the same code, so that the fixture can reset them between scenarios. It
+accumulates profiling statistics and starts the
 next measurement. Gameplay time comes independently from `ReadClock`, including
 its unsigned 32-bit subtraction. It stores unclamped `frameTime`, overwrites the
 timer peak with that frame duration, and clamps only the callback argument to

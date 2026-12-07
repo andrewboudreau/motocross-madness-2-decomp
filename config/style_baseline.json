@@ -114,7 +114,7 @@
     "src/krusty2/GUIManager.h": {"addr-comment": 18, "offset-comment": 13, "placeholder-name": 3},
     "src/krusty2/GUIManagerCore.h": {"addr-comment": 16, "offset-comment": 14, "placeholder-name": 3},
     "src/krusty2/GUIManagerHooks.cpp": {"addr-comment": 1},
-    "src/krusty2/Game.cpp": {"addr-comment": 11, "offset-comment": 16, "status-comment": 4, "placeholder-name": 6},
+    "src/krusty2/Game.cpp": {"placeholder-name": 6},
     "src/krusty2/Game.h": {"placeholder-name": 6},
     "src/krusty2/GameCursor.h": {"addr-comment": 8, "offset-comment": 4},
     "src/krusty2/GameObject.h": {"placeholder-name": 1, "pragma-once": 1, "include-guard": 1},

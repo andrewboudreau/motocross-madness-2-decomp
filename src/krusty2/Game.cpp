@@ -1,3 +1,8 @@
+// Game.cpp
+//
+// The game's frame loop: it creates the root objects and the interfaces,
+// ticks and renders each frame (with the debug overlay's profile and memory
+// pages), and passes input and network messages down the object tree.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,13 +24,12 @@
 #include "InputModifier.h"
 #include "DIKeyCodes.h"
 
-// A file cleared by the constructor and closed by the
-// destructor (0x00534c3d is the CRT's fclose).
+// A file the constructor clears and the destructor closes.
 static FILE* s_UnknownFile65b4ac;
 
-// 0x0056b334 and 0x0056b350: stored XOR 0x5b and decoded by the constructor
-// ("SOFTWARE\\Rainbow Studios\\" and "TestKey"): CreateObjects opens the
-// first under HKEY_LOCAL_MACHINE and reads the second as a REG_DWORD.
+// "SOFTWARE\\Rainbow Studios\\" and "TestKey", stored XOR 0x5b; the
+// constructor decodes them. CreateObjects opens the first under
+// HKEY_LOCAL_MACHINE and reads the second as a REG_DWORD.
 static char s_rainbowStudiosKey[] =
     "\x08\x14\x1d\x0f\x0c\x1a\x09\x1e\x07\x09\x3a\x32\x35\x39\x34\x2c\x7b\x08\x2f\x2e\x3f\x32\x34\x28\x07";
 static char s_testKeyValueName[] = "\x0f\x3e\x28\x2f\x10\x3e\x22";
@@ -46,7 +50,7 @@ extern "C" __declspec(dllimport) long __stdcall RegCloseKey(void* key);
 #define KEY_READ 0x20019
 #define REG_DWORD 4
 
-// KERNEL32 MEMORYSTATUS and its import (slot 8's memory page).
+// KERNEL32 MEMORYSTATUS and its import (RenderFrame's memory page).
 struct MemoryStatus {
     unsigned long length;
     unsigned long memoryLoad;
@@ -59,8 +63,7 @@ struct MemoryStatus {
 };
 extern "C" __declspec(dllimport) void __stdcall GlobalMemoryStatus(MemoryStatus* status);
 
-// 0x0065b490..0x0065b528: peak-held frame timings for slot 8's profile page,
-// constructed in this order (0x00467860..0x00467980).
+// Peak-held frame timings for RenderFrame's profile page.
 static PeakHold s_NetPeak(5000);
 static PeakHold s_TickPeak(5000);
 static PeakHold s_PrepFramePeak(5000);
@@ -72,15 +75,14 @@ static PeakHold s_Render3DPeak(5000);
 static PeakHold s_RenderPost3DPeak(5000);
 static PeakHold s_ElapsedPeak(5000);
 
-// 0x0065b534..0x0065b540: phase times measured by slot 10, printed on the
-// profile page as "Tick", "PrepFrameTime:", "UpdateScrnTime:" and "Net"
-// (GUIManager's timer page prints the first as "Previous Game Tick");
-// 0x0065b544 is the time of the previous frame.
+// Phase times measured by Tick, printed on the profile page as "Tick",
+// "PrepFrameTime:", "UpdateScrnTime:" and "Net" (GUIManager's timer page
+// prints the first as "Previous Game Tick").
 int g_TickTime;
 int g_PrepFrameTime;
 int g_UpdateScreenTime;
 int g_NetTime;
-static unsigned int s_LastFrameTime;
+static unsigned int s_LastFrameTime;  // the time of the previous frame
 
 static inline void DecodeString(char* text)
 {
@@ -128,7 +130,6 @@ Game::Game()
     DecodeString(s_testKeyValueName);
 }
 
-// 0x00467ae0 (identical code for slots 5 and 6)
 int Game::Startup()
 {
     return 1;
@@ -144,18 +145,19 @@ int Game::OnDeactivate()
     return 1;
 }
 
-// Creates the PC control interface and sets it up (slot 1).
+// Creates the PC control interface and its devices.
 int Game::Initialize()
 {
     controlInterface = new(__FILE__, 187) PCControlInterface;
     return controlInterface->CreateDevices() != 0;
 }
 
-// Builds the two root objects (the second a child of the
-// first), the sound interface and the random seed, reads the "TestKey"
-// value under HKEY_LOCAL_MACHINE\\SOFTWARE\\Rainbow Studios into bit 2 of
-// +0x2d4, then (when slot 32 allows) the texture manager, the debug overlay
-// (only with that bit) and the "AllowFreezeCamera" setting.
+// Builds the two root objects (the second a child of the first), the sound
+// interface and the random seed, and reads the "TestKey" value under
+// HKEY_LOCAL_MACHINE\SOFTWARE\Rainbow Studios into testKey. Once the display
+// is up it adds the texture manager, the debug overlay (only with testKey)
+// and the "AllowFreezeCamera" setting, then opens the resources and creates
+// the game objects.
 int Game::CreateObjects(char*)
 {
     rootObject = new(__FILE__, 222) GameObject(1);
@@ -205,7 +207,7 @@ int Game::CreateObjects(char*)
     return CreateGameObjects() != 0;
 }
 
-// Slot 31's result is kept at +0x10 and handed to the interface.
+// Creates the render target and attaches the object tree to it.
 int Game::AttachRenderTarget()
 {
     renderTarget = CreateRenderTarget();
@@ -216,8 +218,8 @@ int Game::AttachRenderTarget()
     return 1;
 }
 
-// Renders a frame, timing each phase, and with bit 2 of +0x2d4
-// fills the debug overlay's profile and memory pages.
+// Renders a frame, timing each phase, and with testKey fills the debug
+// overlay's profile and memory pages.
 int Game::RenderFrame()
 {
     if (display->lastFlipFailed)
@@ -354,23 +356,13 @@ int Game::PresentFrame()
     return 1;
 }
 
-// 0x004685d0 (slot 10): Game::Tick.  Exact (683/683).  Its two RDTSC reads are inline
-// assembly in the original (docs/GAME_TICK.md, docs/INLINE_ASM.md): VC6 has no RDTSC
-// intrinsic, the function has the ebp frame that an __asm block forces, and the stamps pass
-// through [ebp-0xc]/[ebp-8] stack words.  Simulation time comes from ReadClock, including
-// unsigned wraparound and the 0.2-second clamp; the time-stamp counter feeds only the
-// profiling meter.
-//
-// Retail registers the profiling timer through what is a function-local static
-// with a dynamic initialiser in VC6's expansion: guard byte 0x0065b488 (bit 0
-// tested, then or-ed in) and value 0x0065b4b0. The value is the first timer
-// with the name, else a new entry, else 49 once all 50 are taken; a found or
-// new timer becomes the meter's selected one (+0x38). The guard and value are
-// written out as file statics so tests/fixtures/game_tick_compare.cpp can
-// reset them between scenarios.
+// Tick's profiling timer and the guard that registers it once: a
+// function-local static, written out so the tick test can reset it.
 static unsigned char gameTickTimerRegistered;
 static int gameTickTimer;
 
+// The meter's timer called `name`, added if it is new, or 49 once all 50
+// are taken. A found or added timer becomes the meter's selected one.
 static inline int RegisterHiResTimer(HiResMeter* meter, const char* name)
 {
     int i;
@@ -387,9 +379,9 @@ static inline int RegisterHiResTimer(HiResMeter* meter, const char* name)
     return meter->timerCount - 1;
 }
 
-// Inline profiling helpers. Their arguments (the meter and the timer index)
-// are loaded before the RDTSC, which is how VC6 expands an inline function
-// that contains __asm; the stamp is the raw 64-bit counter.
+// Stop and start a profiling timer. The stamps are the processor's raw
+// 64-bit time-stamp counter.
+//! asm: these two read the time-stamp counter -> GAME_TICK.md#inline-assembly-and-validation
 static inline void StopHiResTimer(HiResMeter* meter, int timer)
 {
     __int64 stamp;
@@ -419,6 +411,12 @@ static inline void StartHiResTimer(HiResMeter* meter, int timer)
     *(__int64*)&meter->timers[timer].startStampLow = stamp;
 }
 
+// One frame: profiles itself, dispatches input and, unless input is
+// suspended, runs the network, the object tree's tick, the render and the
+// present, timing each. The frame time comes from ReadClock (it may wrap)
+// and is clamped to 0.2 seconds for the tick; the time-stamp counter feeds
+// only the profiling meter.
+//! retail-quirk: the frame time overwrites the profiling peak -> GAME_TICK.md#evidence-and-behavior
 int Game::Tick()
 {
     if (!(gameTickTimerRegistered & 1)) {
@@ -434,14 +432,13 @@ int Game::Tick()
     else
         frameClock = ReadClock();
     float delta = (frameClock - previousFrameClock) * 0.001f;
-    // Retail overwrites the profiling peak with the unclamped frame duration.
+    // The unclamped frame time replaces the peak.
     ((HiResMeter*)g_HiResMeter)->timers[gameTickTimer].peakMs = delta * 1000.0f;
     frameTime = delta;
     if (delta > 0.2f)
         delta = 0.2f;
 
-    // ControlInterface's provisional declaration carries an opaque DWORD
-    // argument. The caller passes float bits, not a numeric float-to-int
+    // DispatchInput's argument is a DWORD: it gets the float's bits, not a
     // conversion.
     if (controlInterface)
         controlInterface->DispatchInput(*(int*)&delta);
@@ -494,7 +491,7 @@ int Game::OnInputEvent(int value)
     return rootObject->OnInputEvent(value) != 0;
 }
 
-// Releases go to the interface unless inputSuspended is set.
+// Releases go down the object tree unless input is suspended.
 int Game::OnControlRelease(ControlEvent* event, InputButtonState* entry)
 {
     if (inputSuspended)
@@ -502,10 +499,10 @@ int Game::OnControlRelease(ControlEvent* event, InputButtonState* entry)
     return rootObject->OnControlRelease(event, entry) != 0;
 }
 
-// Presses go to the interface unless inputSuspended is set.
-// Control 0x20 also drives the +0x38 object; with bit 0 of +0x2d4, Ctrl+F
-// (key 0x21 with modifier 0xc) toggles +0x1c4 and E (0x12) clears it,
-// setting +0x1c8.
+// Presses go down the object tree unless input is suspended. With testKey,
+// grave+D shows the debug overlay and steps through its pages; with
+// allowFreezeCamera, Ctrl+F pauses or resumes and E, while paused, runs one
+// frame.
 int Game::OnControlPress(ControlEvent* event, InputButtonState* entry)
 {
     if (inputSuspended)
@@ -535,8 +532,8 @@ Game::~Game()
         fclose(s_UnknownFile65b4ac);
 }
 
-// Tears down the interface, the network object, the owners and
-// the ControlInterface.
+// Releases the object tree and deletes the network, sound and control
+// interfaces, the render target and the displays.
 int Game::Shutdown()
 {
     shuttingDown = 1;
@@ -579,13 +576,13 @@ int Game::CreateNetworkInterface(int value)
     return network != 0;
 }
 
-// Hands a network message to the +0x2f4 object.
+// Hands a network message down the object tree.
 int Game::OnNetworkMessage(int type, void* data, int from, int to, int flags)
 {
     return rootObject->OnNetworkMessage(type, data, from, to, flags) != 0;
 }
 
-// `path` = workingDirectory (+0x1cc), "\\" and `name`.
+// `path` = workingDirectory, "\\" and `name`.
 int Game::FindDataFile(const char* name, char* path)
 {
     strcpy(path, workingDirectory);
@@ -600,7 +597,6 @@ int Game::GetStringResource(int, char* text)
     return 0;
 }
 
-// 0x00468c90 (identical code for slot 4)
 int Game::OpenResources()
 {
     return 1;
