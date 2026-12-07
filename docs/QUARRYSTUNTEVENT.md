@@ -55,10 +55,9 @@ In retail order.
 
 ### LoadEventObjects
 
-The loader `0x004de590` (7952 bytes) moved into the unit in retail order,
-from the bring-up `src/bringup/Group3_QuarryLoad.cpp` (both it and the
-older sample are gone). It is not exact, and QuarryStuntEvent.cpp tags it
-`//! nonmatching`. It allocates and calls the
+The loader `0x004de590` (7952 bytes) is in the unit in retail order, a near
+miss that QuarryStuntEvent.cpp tags `//! nonmatching`. It allocates and
+calls the
 canonical classes directly: BikeRace, KrustyBikeCamera (`SetupFlyby`,
 FollowCamera's `SetSubject`), Fog/FogOff/FogOn, SkyCube, Terrain,
 TerrainShadow, ProjectedShadow, ParticleManager, VisibilityQuadTree,

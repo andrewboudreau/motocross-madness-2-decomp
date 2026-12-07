@@ -97,13 +97,13 @@ Score is the masked linked score from `linked_accuracy.py`. "Emu" means a
 
 No step is missing. In the audit build, bring-up units covered 129 scored
 functions (223,846 B, of which 33,566 B are identical), and 117 non-identical
-functions (135,862 B) came from reviewed near-miss sources outside
-`src/bringup`.
+functions (135,862 B) came from reviewed near-miss sources outside the
+bring-up units.
 
 ## Bring-up review
 
 On 2026-11-16 build `build-kjdvaspt` linked 232 bring-up symbols
-(`src/bringup`, by binding). 159 had a clean differential case or a calibration
+(by binding). 159 had a clean differential case or a calibration
 case. The other 73 were checked:
 
 - **16 bodies with their own logic** are reviewed below: 7 by new differential

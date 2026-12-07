@@ -2,8 +2,8 @@
 
 RTTI: `InputDevice` → `PCInputDevice` → `JoystickDevice` / `KeyboardDevice` /
 `MouseDevice` → `PCJoystickDevice` / `PCKeyboardDevice` / `PCMouseDevice`.
-Canonical source is `src/krusty2/InputDevice`, `PCInputDevice`,
-`ControlInterface`, `KeyboardDevice`, `MouseDevice`, `JoystickDevice`
+Canonical source is InputDevice, PCInputDevice, ControlInterface,
+KeyboardDevice, MouseDevice and JoystickDevice in `src/krusty2/`
 (`.h`/`.cpp` and bindings), the headers `PCJoystickDevice.h`,
 `PCKeyboardDevice.h` and `PCMouseDevice.h`, and the template header
 `ContainerList.h`. The three PC device classes are one retail unit,
@@ -13,7 +13,7 @@ keyboard, mouse (`0x004c2770..0x004c4ed8`). Of the other units only
 ContainerList.h is named by retail, through `__FILE__`. Names are provisional.
 All functions listed are strict exact under the default profile, except the
 two joystick readers `ReadBufferedState` `0x004c3100` and `ReadImmediateState`
-`0x004c3790`, which are not exact.
+`0x004c3790`, near misses tagged `//! nonmatching`.
 
 ## Readable member names
 

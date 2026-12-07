@@ -133,7 +133,7 @@ identical to retail layout, and 13 more that differ only in near-miss bytes.
 3220 of 3244 functions are in retail order.
 
 The counts below are from the sweep of 2026-11-11. It found 226 units
-(`src/bringup` excluded). 42 were not laid out: 35 had no registered function,
+(the bring-up units excluded). 42 were not laid out: 35 had no registered function,
 and 7 `src/krusty2` units had registered functions that were not strict.
 
 | Verdict (2026-11-11) | Units |

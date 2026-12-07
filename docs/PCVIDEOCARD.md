@@ -2,7 +2,8 @@
 
 ## Unit
 
-`src/krusty2/VideoCard.h/.cpp` and `PCVideoCard.h/.cpp`. Evidence:
+`src/krusty2/VideoCard.h`, `VideoCard.cpp`, `PCVideoCard.h` and
+`PCVideoCard.cpp`. Evidence:
 the `__FILE__` literals of both files (PCVideoCard.cpp lines 280, 307,
 381 and 2053–2110, path `0x005714f4`; VideoCard.cpp line 63, xref
 `0x0052d22a`), RTTI `PCVideoCard : VideoCard` (vtables `0x00556df4` and

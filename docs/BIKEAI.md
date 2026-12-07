@@ -41,10 +41,9 @@ and SimulateLookAhead is decoded from the bytes (tier 1).
 
 ## Behaviour before bytes
 
-The four near misses were kept in two copies until now: a matching sample
-(`samples/physics/bikeai/BikeAINearMisses.cpp`) and the game build's linked copy
-(`src/bringup/Group3_KrustyBikeAI.cpp`), whose bodies follow retail behaviour. The unit
-takes the linked copy's forms where the two disagreed in behaviour:
+Where a better-scoring form rounds differently from retail, the unit keeps the
+form that follows retail behaviour. "The sample" below is the earlier
+matching copy of the four near misses, which used the other forms:
 
 * `0x0040eca0`: every dot product is `BikeAILookDot`, retail's `(x + y) + z`
   grouping. The sample's Math3D `DotProduct` sums `(x + z) + y`, which rounds
