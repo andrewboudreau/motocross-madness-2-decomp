@@ -10,7 +10,8 @@ status comment, instead of in `samples/` or `src/bringup/Group*` files.
 - **Confirmed:** retail `__FILE__` strings (`D:\aardvark\VC\krusty2\<unit>.cpp`)
   and the code that loads them (`analysis/source_xrefs.json`). A function that
   loads a `.cpp` path was compiled in that unit; `.h` paths come from inline
-  functions and prove nothing about the unit.
+  functions and prove nothing about the unit. Those few `.h` strings are the
+  only retail header names; every other header name is ours (tier 3).
 - **Strong inference:** LINK lays each object's code out contiguously, so a
   function between two anchors of the same unit belongs to it. Pick-any COMDATs
   (`??_G`/`??_E` destructors, templates, inline methods) are kept by whichever
@@ -68,6 +69,12 @@ behaviour tests use it to link one function of a unit against retail.
 5. Rebuild, rerun `linked_accuracy` and require `accuracy_diff.py` to report
    0 regressions; run the affected tests.
 
+Allocation line numbers are instruction operands (`push 0x7a`), so sources
+pass them as literals (`new(__FILE__, 0x7a)`) and a move leaves them
+unchanged. The `__FILE__` string is reached only through a relocation: the
+masked (diagnostic) comparison ignores it, and strict mode compares it
+through the reviewed `__FILE__:<unit>` binding.
+
 A sample that the game build compiles with unit flags (`extra_flags`, i.e.
 `/QIfist`) stays in `samples/`: `tools/build_game.py` accepts those flags only
 on `samples/` candidates and `src/bringup/` units, and the canonical unit's
@@ -101,7 +108,7 @@ so they can move without it.
 | `trkgame.cpp` | `src/reconstructed/trkgame.cpp` | Renamed from `TrackGame.cpp`; 19 cases exact. |
 | `uiinfo.cpp` | `src/reconstructed/uiinfo.cpp` | `D:\aardvark\VC\krusty2\uiinfo.cpp` (`0x00575780`). ResetDefaults `0x00522440` and FindDataFile `0x005238f0` moved in from their sample, in retail order; not exact. 35 cases exact. The file keeps its class-era spelling until the rename pass. |
 | `wrecker.cpp` | `src/reconstructed/wrecker.cpp` | All 30 retail functions in order (renamed from `Wrecker.cpp`); `SprayContactParticles` and `PushProbesOutOfBox` moved in from `samples/race/WreckerNearMisses.cpp`; `SprayContactParticles` is now exact, `PushProbesOutOfBox` is not. Both agree with retail under `tools/emu_diff.py` (400 runs each). |
-| `ConstraintMethodCollisionModel.cpp` | `src/krusty2/constraint/ConstraintMethodCollisionModel.cpp` | Retail order from the contact callback `0x0043b800`; 19 targets exact. `ApplyContactImpulse` moved in from its sample and is not exact (2515/2619); its forms tried are in the directory README. |
+| `ConstraintMethodCollisionModel.cpp` | `src/krusty2/constraint/ConstraintMethodCollisionModel.cpp` | Retail order from the contact callback `0x0043b800`; 19 targets exact. `ApplyContactImpulse` moved in from its sample and is not exact (2515/2619); its forms tried are in [PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#applycontactimpulse-0x0043bdb0-forms-tried). |
 | `RaceStatus.cpp` | `src/reconstructed/RaceStatus.cpp` | `BuildStatusList` (it loads this unit's `__FILE__`) moved in from its sample and a bring-up copy; now exact. 22 cases exact. |
 | unnamed (`0x00497cb0..0x004987ec`) | `src/reconstructed/KrustyBikeCamera.cpp` | No `__FILE__` anchor; the file is named for its class (provisional). `Tick` moved in from its sample and a bring-up copy and now passes the unit's own y axis; not exact. 24 cases exact. |
 | `SelectGamePicProcs.cpp` | `src/reconstructed/SelectGamePicProcs.cpp` | `SendStartMessage`, `FillBikeRiderLists` and MPBikeRiderDlg `Tick` moved in from their sample and two bring-up copies, in retail order; not exact. MPBikeRiderDlg `ApplyChosenRider` joins the folded bodies at the end. 55 cases exact. |
@@ -138,7 +145,7 @@ so they can move without it.
 | `ResourceManager.cpp` | `src/reconstructed/ResourceManager.cpp` | `D:\aardvark\VC\krusty2\ResourceManager.cpp` (`__FILE__` `0x00572b64`). AddArchive `0x004e9030` moved in from its sample, in retail order; not exact. |
 | `recorder.cpp` | `src/reconstructed/recorder.cpp` | `D:\aardvark\VC\krusty2\recorder.cpp`. The worker thread `0x004e6f80` (first in the unit) and slot 10 `Tick` `0x004e7d60` moved in from their samples, in retail order; not exact. 12 cases exact. The file keeps its old spelling for now. |
 | `BlockAllocator.cpp` | `src/reconstructed/BlockAllocator.cpp` | `D:ardvark\VC\krusty2\BlockAllocator.cpp` (`0x00568264`, loaded by AllocateBlock `0x00424079` and Clear `0x004240d8`; confirmed). The range `0x00423f70..0x0042413b`, between GR_BitString.cpp and bmpfile.cpp's ReadBitmap `0x00424140`, is strong inference. All seven functions are exact in the linked game and in retail order (the destructor `0x00423fb0` moved up after the constructor). |
-| `Particles.cpp` | `src/krusty2/effects/Particles.cpp` | `D:ardvark\VC\krusty2\Particles.cpp` (`0x0056fa00`, loaded twice by Create `0x004ba4d0`; confirmed). ParticleManager `0x004ba390..0x004bb61f`; `Create` moved ahead of `AddParticle` and `Tick`, so the file is in retail order. `Render3D` `0x004bac60` moved in from `samples/physics/effects/ParticleRender.cpp` after `CompareParticleDepth`; not exact. Its function static's atexit stub keeps the name `_$E2` (the unit has no other initialiser), and the `qsort` prototype is the unit's. The three `.bss` symbols now share one object, so their offsets in it differ from both builds before (retail: guard `0x00689154`, `g_particleCellUVs` `0x00689158`, `s_particleWorld` `0x006898f8`); no function byte changed. 7 cases exact. |
+| `Particles.cpp` | `src/krusty2/effects/Particles.cpp` | `D:ardvark\VC\krusty2\Particles.cpp` (`0x0056fa00`, loaded twice by Create `0x004ba4d0`; confirmed). ParticleManager `0x004ba390..0x004bb61f`; `Create` moved ahead of `AddParticle` and `Tick`, so the file is in retail order. `Render3D` `0x004bac60` moved in from `samples/physics/effects/ParticleRender.cpp` after `CompareParticleDepth`; not exact. It rounds with the inline-asm fistp helper at `0x004bb26b` and `0x004bb2a5` ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)). Its function static's atexit stub keeps the name `_$E2` (the unit has no other initialiser), and the `qsort` prototype is the unit's. The three `.bss` symbols now share one object, so their offsets in it differ from both builds before (retail: guard `0x00689154`, `g_particleCellUVs` `0x00689158`, `s_particleWorld` `0x006898f8`); no function byte changed. 7 cases exact. |
 | unnamed (BaseObject, `0x00405120..0x0040518f`) | `src/reconstructed/BaseObject.cpp` | No `__FILE__` anchor; the file is named for its class (provisional). A separate unit by strong inference: the code sits between BackgroundImage.cpp's pick-any COMDATs (`0x00404e60..0x0040511f`) and Bike.cpp's first function `0x00405190`, and the vtable `0x005507c0` (COL `0x0055aa38`) lies between BackgroundImage's and Bike's (`0x0055085c`) in `.rdata`. AddRef and Release fill slots of earlier objects' vtables, so they are not pick-any copies. Already in retail order; `GetRefCount` folds to `0x00401940`. |
 | unnamed (particle emitters, `0x004b8a00..0x004b9f3f`) | `src/reconstructed/ParticleEmitter.cpp` | No `__FILE__` anchor (UNATTRIBUTED.md's `ParticleEmitter.cpp` is provisional). One unit by strong inference: a single kVec3 `_$E` set `0x004b9e00..0x004b9f3f` closes all four classes, which are not in alphabetical order, between Parser.cpp and Particles.cpp. The four class files and `samples/physics/effects/EmitterVec3Constants.cpp` are merged into one file (name provisional), Dust, DirtChunk, DirtSpray, Spark and then the vector constants, in retail order (Dust and Spark `Tick` ahead of `SetPosition`/`SetColor`); every section is byte-identical to the five separate objects, `_$E` names included; the shared `Create` fold `0x004ba040` lies in SteamParticleEmitter's span. 23 cases exact. SteamParticleEmitter (`0x004b9f40..0x004ba382`, 10 cases exact, now in retail order with `Tick` after `Create`) directly precedes ParticleManager with no unit marker; whether it heads Particles.cpp is provisional, so it has no row. |
 | `soultree.cpp` | `src/krusty2/soultree/soultree.cpp` | SetMatrixIn `0x004fb8c0` (1075/1096) and SetAxesIn `0x004fc050` (exact), with the transpose COMDAT `0x004fefb0`, moved in from `samples/physics/helpers/SoultreeMatrix.cpp`; Scale `0x004fd340` (618/630) from `samples/physics/helpers/SoultreeBounds.cpp` and `samples/render/D3DIMScale.cpp`, which held the same body. The sample's MatrixProduct, RotateByRowsTo and TransposeRotation3 were text-identical copies of the unit's helpers and were dropped. |
@@ -150,6 +157,175 @@ so they can move without it.
 | `VisibilityQuadTree.cpp` | `src/krusty2/visibility/VisibilityQuadTree.cpp` | VisibilityClipper::TestBox `0x0052f570` and its file static `s_boxCorners` (`0x0068abc8`) moved in from `samples/physics/visibility/VisibilityTestBox.cpp`, between CullQuad `0x0052f4d0` and CullPolygon `0x0052fac0`; not exact (strict 1000/1358). |
 | `LightEmitter.cpp` | `src/reconstructed/LightEmitter.cpp` | `D:\aardvark\VC\krusty2\LightEmitter.cpp` (`0x0056ddf0`). LightManager::LightVertices `0x0049e4a0` loads it (free and malloc lines 0x13c/0x143), so it is confirmed here; it is strict exact (513/513, now a calibration case). Its private workers LightAny `0x0049e6b0`, LightOne `0x0049f1c0` and LightAmbientPlusOne `0x0049f8d0` lie between it and FindLightOfType `0x004a0190`, around the unit's operator- `0x0049f180` (strong inference); not exact. All four moved in from `samples/render/LightManagerLighting.cpp` after MarkChanged `0x0049e490`, in retail order, with `LightingColorByte` (no retail body: retail expands the cast in the workers) from `samples/render/LightColorByte.cpp`. It stays an out-of-line helper, so no function byte changed. |
 | unnamed (TerrainShadow, `0x00508ae0..0x0050a58f`) | `src/reconstructed/TerrainShadow.cpp` | No `__FILE__` anchor; the file is named for its class (provisional). Slots 27 `0x00508bc0` (2749/3087), 28 `0x005097d0` (exact, now a calibration case) and 30 `0x00509aa0` (296/1788) moved in from `samples/physics/shadow/TerrainShadow.cpp`. They lie between the unit's exact Attach `0x00508b80`, slot 29 `0x005099c0` and Render3D `0x0050a1a0` (strong inference). Their physics rows moved to `src/krusty2/targets.json`. The file is now in retail order, and no function byte changed. |
+
+## Physics unit evidence
+
+The attribution evidence of the units under `src/krusty2/`. Strings and
+xrefs come from `analysis/source_xrefs.json`. A bracket runs from the
+predecessor's last game xref to the successor's first; the EH funclets at
+`0x0054xxxx` are left out. [INITIALIZERS.md](INITIALIZERS.md) has the vector
+sets and [UNATTRIBUTED.md](UNATTRIBUTED.md) the gap rows.
+
+- **Bike.cpp, CollisionObject.cpp, SoulTreePhysics.cpp, Vehicle.cpp**
+  (confirmed). Bike.cpp: string `0x00566e4c`, xrefs
+  `0x00407c3a..0x0040943f`, bracket BackgroundImage.cpp `0x00404150` ..
+  BikeAI.cpp `0x00414847`. CollisionObject.cpp: `0x00568614`,
+  `0x00431dd8..0x0043a124`, bracket CollisionCharacter.cpp `0x00431a12` ..
+  CollisionPoint.cpp `0x0043a347`. SoulTreePhysics.cpp: `0x00574320`,
+  `0x00500d6c..0x00503f88`, bracket SoultreeMaterial.cpp `0x004ff835` ..
+  SoultreeQuadTreeRenderer.cpp `0x00504710`. Vehicle.cpp: `0x00575918`,
+  `0x00525e98..0x00526261`, bracket VCRfile.cpp `0x005252ed` .. vfwdeco.cpp
+  `0x0052d07e`. Each file holds the methods of its class that lie
+  contiguously in its bracket (strong inference). Bike's methods start at
+  `0x00405190`, ahead of the constructor `0x00407700`, which holds the first
+  xref. CollisionObject.cpp's first function, the hull cleanup `0x00431da0`,
+  holds its first xref; the shape setters pass lines `0xd8..0x18a`.
+- **CollisionCharacter.cpp** (confirmed): string `0x00568554`, one xref
+  `0x00431a12`, the debug `new(0xb8, __FILE__, 27)` of the CollisionObject in
+  Load `0x004319c0`. The unit runs from the constructor `0x004318d0`, after
+  CDAudio.cpp and ClipRectangle.cpp, to `0x00431da0`, CollisionObject.cpp's
+  first function. RTTI: `CollisionCharacter : D3DIMSoultreeCharacter`, with
+  GameObject a virtual base at `0x268` behind a vtordisp; primary table
+  `0x0055110c`, GameObject table `0x0055109c`, vbptr table `0x0055113c`. Its
+  functions: the constructor, the destructor core `0x00431980`,
+  Load, slot 10 `0x00431b30`, slot 14 `0x00431cf0`, the vbase deleting
+  destructor `0x00431d20` and the vtordisp thunks `0x00431d10` and
+  `0x00431d60`..`0x00431d90`.
+- **CollisionPoint.cpp** (confirmed): string `0x00568730`, one xref
+  `0x0043a347`, the debug `new(0xc4, __FILE__, 27)` in AddCollisionPoint
+  `0x0043a330`. RTTI `CollisionPoint` (no bases), table `0x005511d8`: slot 0
+  the deleting destructor `0x0043b300`, slot 1 `0x0043b240`. Unit
+  extent `0x0043a1e0..0x0043b320`: CollisionObject.cpp's last function
+  `0x0043a050` precedes it and the pixel blend helpers at `0x0043b320` follow.
+  Nothing ties the two sphere tests `0x0043a1e0`/`0x0043a270` to either
+  neighbour, so whether they open this unit or close CollisionObject.cpp is
+  open (tier 3); they are exact in `src/reconstructed/CollisionQueries.cpp`.
+- **ConstraintMethodCollisionModel.cpp** (confirmed): string `0x00568818`,
+  one xref `0x0043c7f9`, AddProbePoint's DebugRealloc at line 331. RTTI
+  `ConstraintMethodCollisionModel : CollisionObject`; primary table
+  `0x00551260`, GameObject-side table `0x005511f0` at offset 12. Its size is
+  `0x10c` (`new(0x10c, "wrecker.cpp", 0x68)` at `0x005302e8`). Unit
+  extent `0x0043b800..0x0043caa0`, followed by ControlInterface.cpp. It starts
+  with the contact callback `0x0043b800`, which only slot 8 installs. Nothing
+  ties the four pixel blend helpers before it (`0x0043b320..0x0043b7f9`, exact
+  in `src/reconstructed/PixelBlend.cpp`) to this unit. Slot 2 is the bare
+  `ret` `0x0044d710` that six tables share, outside the extent. The
+  out-of-line vector operators `0x0043c890` (`v / s`, between slot 14 and the
+  vector set) and `0x0043ca20` (the 3x3 row-vector rotation after the set,
+  ending `0x0043ca93`) are emitted with this unit, and ApplyContactImpulse
+  calls them. Retail expands their constructor inside them but calls it out
+  of line from ApplyContactImpulse (VC6's inline budget), which would need the
+  original header's inline structure; the unit therefore declares them out of
+  line, and both are exact in `src/reconstructed/CollisionVectorHelpers.cpp`.
+- **D3DIMSoultreeMotnctrl.cpp** (confirmed): string `0x00568b70`, 12 xrefs
+  `0x004456e7..0x00445feb` (lines `0x64`..`0x12d`). Bracket
+  D3DIMSoultreeModifier.cpp `0x0044544a` .. D3DIMSoultreeShadow.cpp
+  `0x00447024`; the D3DIMSoultreeCharacter run `0x00445460..0x004466d8` fills
+  it. RTTI: `D3DIMSoultreeCharacter : Character` and
+  `Character : virtual GameObject`; primary table `0x00551530` (12 slots),
+  GameObject table `0x005514c0` at offset `0x214`, vtordisp at `0x210`. The
+  destructor core receives the GameObject pointer.
+- **D3DIMSoultreeShadow.cpp** (confirmed): string `0x00568cac`, pushed by
+  slot 30 `0x00446f40` at `0x00447023` and `0x00447043`; the other methods are
+  contiguous members of the same class (strong inference). RTTI:
+  `D3DIMSoultreeShadow : ShadowReceiver : GameObject`, tables `0x0055156c`
+  and `0x005515ec` (ShadowReceiver), both at offset zero. The deleting
+  destructor `0x00446890` is an identical-code fold that TerrainShadow
+  shares. The setter `0x00447910` is placed with DebugOverlay.cpp
+  ([DEBUGOVERLAY.md](DEBUGOVERLAY.md)).
+- **KrustyBike.cpp** (confirmed): string `0x0056d3ac`; its xrefs and vector
+  set are in [UNATTRIBUTED.md](UNATTRIBUTED.md). RTTI names the class through three
+  tables, `0x00554548` (offset 0), `0x00554514` (540) and `0x005544a4`
+  (5644). The unit runs from PickTrick `0x0048d780`, after Krusty3DObjects.cpp
+  ends at `0x0048d77c`, to the vtordisp thunks `0x00497c30`/`0x00497ca0`
+  before KrustyBikeCamera `0x00497cb0`.
+- **Motnctrl.cpp** (confirmed): xrefs from `0x004a5659` (the MotionManager
+  initializer, line 9) to `0x004a9a87` (FreeMotion, line `0x5a7`), the line
+  numbers rising with the address; bracket MorphBastardModifier.cpp
+  `0x004a5447` .. MSZoneInterface.cpp `0x004aa36c`. A function that pushes
+  the string carries `// owner: Motnctrl.cpp (__FILE__ 0x56e034)`; one that
+  lies between them without the string carries `// owner: bracket only`.
+- **NormalDistribution.cpp, Nulls.cpp** (confirmed). NormalDistribution.cpp:
+  string `0x0056ece4`, xrefs `0x004affcb` (the constructor's DebugMalloc,
+  line `0x11`) and `0x004b0059` (the destructor's debug free, line `0x1e`);
+  bracket NetThread.cpp `0x004afdea` .. Nulls.cpp `0x004b0109`. The unit is
+  `0x004aff90..0x004b00d4`: the initializer, its atexit wrapper, the
+  constructor, the destructor and `Lookup` `0x004b0070`, which lies in the
+  Nulls.cpp bracket but directly follows the destructor and is a method of
+  the same class. Nulls.cpp: string `0x0056ed14`, one xref `0x004b0109`, the
+  `new(__FILE__, 5)` in the initializer `0x004b00f0` (its thunk is
+  `0x004b00e0`). NullManager's methods `0x004b0160..0x004b01bb` follow, and
+  ObjectPicker.cpp starts at `0x004b01c0`.
+- **PhysicsBody.cpp, PhysicsRigidBody.cpp** (strong inference; the names are
+  ours): RTTI PhysicsBody and PhysicsRigidBody, one Math3D vector set each.
+  PhysicsBody.cpp is `0x004cbc50..0x004cc05c`, closed by the set
+  `0x004cbf20..0x004cc05c` that its constructor reads. PhysicsRigidBody.cpp is
+  `0x004cc060..0x004ccbcc`, closed by the set `0x004cca90..0x004ccbcc`. The
+  PhysicsBody setters `0x004cc060..0x004cc110` (slots 27 and 31-35) between
+  the two sets could also end a third, unknown unit; they stay at the head of
+  PhysicsRigidBody.cpp to keep link order.
+- **ProjectedShadow.cpp** (confirmed): string `0x00571fd8`, xrefs
+  `0x004da745..0x004dacbc` (the destructor's frees at lines `0x5e`..`0x60`,
+  Init's allocations at `0xaa`/`0xcd`, the array growth at `0xfe`/`0x102` and
+  `0x115`/`0x119`, the vertex buffer at `0x131`/`0x134`). It spans
+  `0x004da570..0x004dc610`: ShadowCamera's methods `0x004da520..0x004da560`
+  precede it, and the `or ax, 0xffff` stub `0x004dc610`, slot 0 of seven
+  other tables, follows. RTTI: `ProjectedShadow : GameObject`, vptr at +0,
+  table `0x005575c8`, overriding slots 10, 12, 13 and 23. Slot 23 is the
+  `xor eax, eax; ret 8` stub `0x004dc4c0` between slot 13 and the vector set,
+  an identical-code fold shared with Terrain (slot 22) and StatsOverlay
+  (slot 23) and registered with Terrain.cpp. The vector set
+  `0x004dc4d0..0x004dc60b` closes the file.
+- **Quadtree.cpp** (confirmed): string `0x00572040`, xrefs
+  `0x004dc729..0x004ddce6`; bracket ProjectedShadow.cpp `0x004dacbc` ..
+  Quantize.cpp `0x004dde47`. All QuadTree and QuadTreeNode targets
+  (`0x004dc620..0x004ddd90`) lie inside it.
+- **Shock.cpp** (strong inference; the name is ours): RTTI Shock (vptr +0,
+  non-polymorphic MovingPart base +4), with InlineShock and RotatingShock
+  derived from it. Unit extent `0x004f9a60..0x004fb1d7`, directly after
+  SelectiveGravityModel.cpp's code (`0x004f9760..0x004f9a59`) and before
+  soultree.cpp's first xref `0x004fdb7d`; it pushes no `__FILE__` string.
+  It is a unit of its own because every unit that includes
+  `src/krusty2/math/Math3D.h` builds its own four vectors and the two ranges
+  build two sets: SelectiveGravityModel's
+  `0x00689e08..0x00689e40` (initializers `0x004f9910..0x004f9a4b`) and this
+  family's zero `0x00689e58`, X `0x00689e68`, Y `0x00689e78` and Z
+  `0x00689e48` (XCU 275-278: the `jmp` thunks `0x004fafd0`, `0x004fb020`,
+  `0x004fb070`, `0x004fb0c0` and the bodies `0x004fafe0`, `0x004fb030`,
+  `0x004fb080`, `0x004fb0d0`).
+- **Spheres.cpp, SteeringControl.cpp** (confirmed), linked back to back in
+  `0x00504940..0x005051ec`. Spheres.cpp: string `0x00574568`, one xref
+  `0x00504969`, the `new(__FILE__, 4)` in the initializer `0x00504950`. It
+  owns `0x00504940..0x00504b5c`: the `g_pSphereManager` initializer, the
+  constructor `0x005049c0`, the deleting destructor `0x005049f0`, the
+  destructor body `0x00504a10` and the four vector initializers. RTTI
+  `SphereManager` (COL `0x0055f290`), base GameObject, table `0x005581d8`,
+  size `0x418`. SteeringControl.cpp: string `0x005745ac`, one xref
+  `0x00504bd2`, the `new(__FILE__, 0x17)` in the constructor. It owns
+  `0x00504b60..0x005051ec`: the constructor, the destructor `0x00504c50`,
+  SetAxisFromDirection, SetAngle, AddAngle, SetAxisFromPoints and two sets of
+  the four vectors (XCU 292-299; the unit declares the second as
+  `kSecondVec3*`). SteeringControl has no RTTI.
+- **Terrain.cpp** (confirmed): string `0x00574720`, xrefs
+  `0x0050567c..0x00507b38`, the last two the debug deletes at lines `0x4b3`
+  and `0x4d0`; bracket SteeringControl.cpp `0x00504bd2` .. Texmap.cpp
+  `0x0050a6bc`. The vector set `0x005089a0..0x00508adc` closes the unit.
+  RTTI: GameObject at offset zero and GroundFogableObject, which has no vfptr,
+  at `0x2c`; both bases are kept.
+- **Tire.cpp** (strong inference; the name is ours): RTTI Tire, unit
+  extent `0x00512e30..0x00515dc0`; the unit's vector set (XCU 319-322) is read
+  by the Tire code.
+- **VisibilityQuadTree.cpp** (confirmed): string `0x00575a3c`, one xref
+  `0x0052d4c9`, the node factory's `new(__FILE__, 0x4f)`. Bracket
+  VideoCard.cpp `0x0052d22a` .. wrecker.cpp `0x005300f8`: VideoCard's
+  `0x0052d240` and `0x0052d250` open it and Wrecker's constructor
+  `0x0052ff90` closes it. RTTI: `VisibilityQuadTree : QuadTree` at offset zero
+  (table `0x00558dfc`) and GameObject at `0x874` (table `0x00558d8c`);
+  `VisibilityQuadTreeNode : QuadTreeNode`, table `0x00558e08`. The
+  VisibilityClipper helpers `0x0052f0a0..0x0052fdbf` lie between the unit's
+  second empty static `0x0052f080` and its vector initializers `0x0052fdc0`,
+  which `.CRT$XCU` lists inside the unit's run (entries 340-347), so they are
+  this unit's code (strong inference).
 
 ## Definition order
 

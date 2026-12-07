@@ -23,7 +23,9 @@ The review corrected the persistent collision-tree pointer versus the active
 traversal pointer, NormalDistribution's malloc-style debug allocation call,
 and the two missing slot-8 overrides. Particle update flags now have provisional
 names describing the decoded operations. Readability changes preserve codegen.
-See the effects, motion and visibility READMEs for binding evidence.
+[The binding evidence](#wave-4-binding-evidence) follows the reproduction
+command; the units' attribution is in
+[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence).
 
 Reproduce only the reviewed slice after private-input setup:
 
@@ -36,6 +38,92 @@ python tools/run_physics_samples.py --strict \
   --source src/krusty2/motion/Spheres.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
+
+### Wave-4 binding evidence
+
+The bindings record observed destinations; the semantic names stay
+provisional. Calls to GameObject's constructor, destructor and slot 8, to the
+allocator and to QuadTree's Reset, Init, EndQuery and node lifetime functions
+agree with those functions' own reconstructions.
+
+- NormalDistribution: the initializer and the shutdown wrapper use the same
+  object at `0x006886e8`. The initializer passes resolution 100 to the
+  constructor `0x004affc0`, and atexit registers `0x004affb0`, which jumps to
+  the destructor `0x004b0050`. The constructor's call at `0x004affda` goes to
+  DebugMalloc `0x004a2e20`, not to the placement `operator new` entry
+  `0x004a3010`. The polynomial constants and the source-path literal were
+  checked against their data bytes; `atexit` and `__ftol` are CRT routines.
+- NullManager: the initializer allocates `0x418` bytes, calls the
+  constructor and writes the result at `0x006886f0`. RTTI identifies the table
+  `0x0055549c` and its non-inherited slot 8 `0x00462e30`, a 19-byte body that
+  calls GameObject slot 8 `0x004692f0` and returns the saved `this`. The
+  initializer's EH stub `0x0054c674` loads FuncInfo `0x00562350` (magic
+  `0x19930520`).
+- ParticleManager: RTTI table `0x00555d10`; the destructor's EH stub
+  `0x0054c9a8` loads FuncInfo `0x00562628`. The update reads the context
+  pointer `0x0056e26c` and tests its `+0x1c4` flag before it scales the time
+  step by the `1000.0f` literal at `0x00550f44`. Create fills the quad indices
+  as `indices[i * 6 + k] = i * 4 + c`; a loop over the index position, or a
+  named `v = i * 4`, changes VC6's strength reduction.
+- SphereManager: RTTI identifies the table `0x005581d8` and the same shared
+  slot 8 `0x00462e30`. The initializer allocates `0x418` bytes, passes 1 to
+  the constructor and writes the result at `0x00689f1c`; its EH stub
+  `0x0054e524` loads FuncInfo `0x00563b88` (magic `0x19930520`). The four
+  initializer thunks select the bodies `0x00504a30`, `0x00504a80`,
+  `0x00504ad0` and `0x00504b20`, which write zero, X, Y and Z to `0x00689f30`,
+  `0x00689f40`, `0x00689f50` and `0x00689f20`; those writes tell the unit's
+  constants from same-named constants in other units.
+- VisibilityQuadTree: RTTI/COL records give QuadTree's table `0x0055763c`,
+  VisibilityQuadTree's `0x00558dfc` at offset zero, its GameObject table
+  `0x00558d8c` at `0x874` and the node table `0x00558e08`; the constructor's
+  stores at `0x0052d35f`, `0x0052d37d` and `0x0052d383` keep the subobjects
+  apart, and the secondary deleting thunk adjusts `this` by `0x874`. The
+  constructor stores `this` to `g_collisionQuadTree` `0x0068aba4` at
+  `0x0052d389` and the destructor clears it at `0x0052d425`; Query installs
+  its traversal in the separate `g_pQuadTree` `0x00689b78` at `0x0052d579`.
+  The constructor initializes sixteen `0x20`-byte records from `0x0068a774`
+  (the +8 cursor runs `0x0068a77c..0x0068a97c`). Slot 23 toggles the flags at
+  `0x0068ab9c` and `0x0068aba0` and copies `0x220` bytes to the frozen camera
+  `0x0068a968`; slot 12 reads that copy, stores the elapsed ticks at
+  `0x0068ab88` and updates the timing record `0x0068ab90`. Literals checked:
+  `0x00575a3c` (the source path), `0x0056a544` (`QuadTree`), `0x0056a5ac`
+  (`Memory %d`) and `0x0056a594` (`PrepareGeometry %d %d`). The EH stubs
+  `0x0054f108`, `0x0054f128` and `0x0054f154` load FuncInfo `0x005645d0`,
+  `0x005645f8` and `0x00564620` for the constructor, the destructor and the
+  node factory, then jump to `0x0053471a`. The clock helper `0x004bfa80` calls
+  the imported timer; the statistic helpers `0x004cb6b0`/`0x004cb690` update
+  and read the timing record; the line writers `0x00447fa0`/`0x00447f40` use
+  the log's line indices, and `0x004a2d20` looks up a category string.
+  DebugDraw reads the inverse scale `0x00689b74` and the clipper pointer
+  `0x00575a98` and calls the box test `0x0052f570`; DrawBox uses the vertex
+  pointer `0x0068a768`.
+- VisibilityQuadTree's file statics, in `.CRT$XCU` order (entries 340-347):
+  an empty static (`0x0052d2c0`/`0x0052d2d0`); the frozen camera, built by the
+  PCCamera constructor `0x004bed80` with argument 1 and destroyed at exit by
+  `0x004624d0` (`0x0052d2e0..0x0052d310`); the query timer `0x0068ab90`, a
+  PeakHold of 5000 (`0x0052d320`/`0x0052d330`); the four vectors of
+  `src/krusty2/math/Math3D.h` (`0x0052fdc0..0x0052fefb`); and a second empty static
+  (`0x0052f080`/`0x0052f090`). All 18 initializer functions are exact.
+
+### VisibilityQuadTree matching notes
+
+- Traverse `0x0052d610` (3027 bytes) is exact only inside its unit. Compiled
+  alone, with only `src/krusty2/visibility/VisibilityQuadTree.h` or with the
+  unit's includes, it is
+  3022 bytes (2265 strict): VC6 cross-jumps the recursive-call tails of the
+  near and far child, where retail keeps them apart. What in the rest of the
+  unit prevents that is not bisected. The `VisitChild` helper loads the child
+  into a local before the recursive call, so the object load comes before the
+  argument pushes as in retail. `python tools/emu_diff.py visibility_traverse
+  --compile -n 300` runs it against retail on random trees and cameras (600
+  runs, 0 mismatches).
+- CullQuad `0x0052f4d0` needs the per-component copy of its points; it
+  forwards the unchanged receiver to CullPolygon
+  ([VISIBILITY_CONNECTIONS.md](VISIBILITY_CONNECTIONS.md)). ProjectPoint
+  `0x0052f340` takes the camera first (viewport size at `+0x1a8`/`+0x1ac`) and
+  the matrix second, and needs the 0x20-byte clip-point local
+  (`VisibilityClipPoint`) for retail's frame size; ProjectVertices `0x0052f190`
+  uses the same local.
 
 ## Reviewed wave-5 slice
 
@@ -63,10 +151,31 @@ Across the two reviewed slices there are 89 cases, or 88 unique retail
 address/extent pairs. Full-corpus totals also include older targets and are
 not additive to the calibration progress snapshot.
 
+### D3DIMSoultreeShadow binding evidence
+
+RTTI identifies the primary tables `0x0055156c` (D3DIMSoultreeShadow) and
+`0x005515ec` (ShadowReceiver), both at object offset zero. The constructor
+calls the reconstructed GameObject constructor, installs its table, zeroes
+seven fields and fills 3,000 shorts at `0x005995b8`
+(`mov [eax],cx; add eax,2; inc ecx; cmp eax,0x0059ad28`). Attach calls
+GameObject slot 8 and ProjectedShadow::AddReceiver `0x004daba0`, which grows
+and appends to its receiver list at `+0x128`/`+0x12c` with its own
+ProjectedShadow.cpp allocation. Slot 28 reads the texture size and stores the
+reciprocal texel size at `0x0057efa4`; its `0.5f` and `1.0f` constants were
+checked at `0x005507f4` and `0x00550748`. The deleting wrapper `0x00446890`
+calls the 11-byte generated core `0x00508b70`, which writes the ShadowReceiver
+table and tail-calls GameObject's destructor, the teardown also emitted at
+`0x004477c0`; the RTTI-backed wrapper and the decoded vptr writes and calls
+support that binding, not the shared address. The four initializer thunks
+select the bodies `0x004477e0`, `0x00447830`, `0x00447880` and `0x004478d0`,
+whose writes put zero, X, Y and Z at `0x0057efa8`, `0x0057efb8`, `0x0057efc8`
+and `0x0057ef98`.
+
 ## Wave-6 promoted slice
 
-Four retail TUs moved from `samples/physics/` into `src/krusty2/`. The ownership and
-binding evidence is in `src/krusty2/README.md`. 169 cases pass strict VC6 SP3
+Four retail TUs moved from `samples/physics/` into `src/krusty2/`. The ownership
+evidence is in [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence) and the
+binding evidence below the list. 169 cases pass strict VC6 SP3
 comparison:
 
 - `src/krusty2/collision/CollisionObject.cpp`: 44 of 61 targets.
@@ -80,9 +189,15 @@ comparison:
 
 Three targets are `expect: "masked"` because one called constructor or helper has no
 independent identity yet. The rest are documented `partial` code-generation
-mismatches. `tools/propose_bindings.py` drafted the bindings. It refuses to bind a
-symbol away from its own target address, and that refusal found a case-order error
-that the masked check had accepted (TestHullAgainst/TestModelAgainst).
+mismatches. `tools/propose_bindings.py` drafted the bindings from masked-exact
+targets. A proposal was accepted only on independent evidence: a reviewed binding
+elsewhere, the symbol's own matched target, RTTI tables and vptr writes, decoded
+`__real` and string bytes, `__FILE__` text, relocation-free data bytes, matched `$E`
+initializers, EH FuncInfo magic, imports, or a retail call target named by address
+in the source. A symbol that is itself a target elsewhere is a conflict, never
+fitted. That refusal found a case-order error that the masked check had accepted:
+TestHullAgainst and TestModelAgainst had their capsule (3) and sphere (4) cases in
+the opposite order to retail's jump table.
 
 ```bash
 python tools/run_physics_samples.py --strict \
@@ -109,6 +224,8 @@ Two more sources pass strict comparison:
   - Slot 4 `0x446210` is exact once the field_0x3c enable is read inside
     each branch rather than into a local before the branch.
   - Slot 11 `0x445680` uses the `sltFile` member, not a local, for the .slt reader.
+    Through a local, VC6 keeps the second argument in esi, spills the resource
+    entry and grows the frame from 0x308 to 0x30c.
 
 Of its bindings, the seven that `tools/propose_bindings.py` could not prove
 were checked by hand. One of them is `_strupr` at `0x535d3d`; that CRT
@@ -147,6 +264,44 @@ python tools/run_physics_samples.py --strict \
 
 This run reports `30/31 strict exact` with no required failures.
 
+### ApplyContactImpulse `0x0043bdb0`: forms tried
+
+The status comment at the function says what still differs (2515/2619).
+
+- Seventh pass, none above 2515: ConCrossParen for rB x normal, axisB x rB or
+  wB x rB (2511, flips the dt * damping operand order); a named cross local
+  (2515); wB read before vbLin (745); GetPositionIn before the velocity reads
+  (2417); invMassB computed after termB (1024); plain ConDot for termB (1614);
+  invMassB/termB initialised before invMassA (1068), between invMassA and
+  axisA (1149), swapped (325), chained (337) or in an `if (!other)` else arm
+  (1297); the transform through a `const Matrix4&` local (2515); rotate plus
+  added translation row (1440). Zero to 60 prepended typedefs: 2515 at every
+  count.
+- Session 14: num and termA's dots with every grouping (inert once termB is
+  grouped); every parenthesisation of the six products in vA's cross (64
+  forms; the kept one is best, A=0 has fewer runs (10) but 2495); every
+  parenthesisation of termB's two crosses, wB x rB and axisA x rl (64 forms
+  each, all 2499 or lower).
+- Earlier, without reaching those (about 35 forms): the dot product as a
+  by-reference or by-value helper with every grouping of the three terms
+  ((x+y)+z, flat, z+(x+y), (y+x)+z, x+(y+z), (x+z)+y, y+(x+z)), both argument
+  orders, or written out with a named cross local; termB through a helper
+  function (over the inline budget: the transform is then called out of
+  line); the declaration and initialisation order of invMassB/termB and the
+  denominator grouping; axisB as a declared-then-assigned local or folded into
+  one expression; rA as a separate cA local (wrong frame); vB declared
+  elsewhere; parenthesised products in the cross product (Math3D's form is
+  also over the inline budget: J's scale is then called out of line).
+- Session 12: the cross product's term and operand order and the dot
+  product's grouping and argument order (32 combinations through separate
+  helpers) all compile to the same bytes. VC6 canonicalises them here, so the
+  termB difference is not an operand-order choice. Also identical: termB's
+  transform or either cross computed into float locals before the result is
+  filled (the store-schedule lever of [VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)
+  section 1.3); with both
+  crosses and the transform in that form the inline budget runs out (ConScale
+  is called).
+
 ## CollisionPoint and ProjectedShadow
 
 Both units moved from `samples/physics/` to `src/krusty2/`; every function of their
@@ -179,6 +334,50 @@ python tools/run_physics_samples.py --strict \
 ```
 
 This run reports `37/44 strict exact` with no required failures.
+
+Present `0x004dbd30` stays at 282/1432 strict, 203/474 instructions aligned.
+Retail forms the format-9 nibble masks with byte operations on shadowPixel's
+low byte. Forms tried 2026-12-07 for those constants: the colorKeyLow and
+shadowPixel copies as `unsigned short` (the fields' type) with a
+`sumKey = key * 4` local, with `int`, `unsigned int`, `unsigned short` or
+`short` results, a named low byte, or the shades without the outer byte cast:
+245-246/190; without `sumKey` 236/187; `unsigned int` copies with `sumKey`
+279/190. None is closer.
+
+### CollisionPoint and ProjectedShadow source shapes
+
+These shapes reproduce retail; the original text is unknown (tier 3).
+
+- UpdateRelativeMotion `0x0043a640` uses header-shaped inline helpers: a dot
+  product grouped `z + (x + (y))` at both expanded sites, the cross product
+  with parenthesised products, and operators that return through the
+  three-float constructor. The function exhausts VC6's inline budget, so
+  retail calls the out-of-line constructor `0x00404e60` inside the expanded
+  operators, and the out-of-line dot `0x0040ae30`, length `0x00435ec0` and
+  division `0x0043c890` at its later sites
+  ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)).
+- CollisionPoint slot 1 `0x0043b240` returns its product through an inline
+  three-float constructor (`CollisionPointVec3`); with the member-store
+  `operator*` of `src/krusty2/collision/CollisionTypes.h`, VC6 issues the y
+  copy store before the z `fstp`.
+- CollisionRejectFrom `0x0043b190` sums its dot product as
+  `a.x*b.x + (a.y*b.y) + a.z*b.z`: retail emits y, x, z with `b.y` loaded
+  first.
+- The contact refresh `0x0043ad80` transforms through the canonical
+  `SoultreeObject::LocalToWorldPoint`, its result bound to a const reference.
+- The ProjectedShadow constructor `0x004da570` writes the previous-bounds
+  fields per axis (min x, max x, min y, max y) after `receiverCapacity`;
+  written as the max pair then the min pair, VC6 hoists the `0x7fffffff`
+  stores.
+- SetLight `0x004dae50` takes (position, direction, mode); KrustyUI
+  `0x004998c0` and QuarryStuntEvent `0x004e00e2` push the mode first. The
+  direction goes through an inline Vec3Normalize-shaped helper, and one
+  `mode = newMode` store after the if/else chain keeps `newMode` in ebx as
+  retail does.
+- `0x004dc2b0` walks the casters (`+0x2c`/`+0x30`), not the receivers, hence
+  the name TintCasterVertices. Its `fistp dword ptr [eax]` sites are
+  `0x004dc351` and `0x004dc36c`; RenderShadow's are `0x004dbb5c` and
+  `0x004dbb8b`.
 
 ## Wave-8 promoted slice
 
@@ -639,12 +838,13 @@ Strict exact with the units' existing sources (registration pending):
   capsule's end points go through two transforms (registration notes in
   `src/krusty2/targets.json`).
 - BoundingBoxTreeQuery.cpp: SegmentTreeQuery `0x00429e90`, LeafNodeQuery `0x004269e0` and
-  LeafPairQuery `0x004275f0` (see `src/krusty2/bvh/README.md`).
-- VisibilityQuadTree.cpp: the unit's 18 initializer functions (see its README) and the
+  LeafPairQuery `0x004275f0` (see [BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#exact-forms)).
+- VisibilityQuadTree.cpp: the unit's 18 initializer functions (see the
+  [wave-4 binding evidence](#wave-4-binding-evidence)) and the
   five VisibilityClipper helpers 0x0052f0a0, 0x0052f140, 0x0052f340, 0x0052f4d0,
   0x0052fac0, which are thiscall methods of the object at 0x00575a98.
 - SoultreeQuadTreeRenderer.cpp: slot 23 `0x005048d0` (debug key 0x2d toggles the nodes).
-- SteeringControl.cpp: promoted from samples (see `src/krusty2/motion/README.md`).
+- SteeringControl.cpp: promoted from samples (see [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence)).
 
 ## KrustyBike and Tire with bindings
 

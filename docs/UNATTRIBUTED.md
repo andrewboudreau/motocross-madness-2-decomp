@@ -1,8 +1,8 @@
 # Unattributed .text: gap map and attribution
 
 `.text` is `0x00401000..0x0054f1c6` (1,368,518 bytes). The established
-translation-unit extents (the `docs/*.md` units, the `src/krusty2` READMEs
-and the registered calibration spans) leave 46 gaps. This page splits those
+translation-unit extents (the `docs/*.md` units and the registered
+calibration spans) leave 46 gaps. This page splits those
 gaps at unit boundaries and records, for each range, the function starts,
 the attribution signals and a proposed unit with its evidence tier
 (1 confirmed literal/RTTI, 2 strong inference, 3 provisional). Alignment

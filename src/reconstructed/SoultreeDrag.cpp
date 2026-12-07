@@ -1,7 +1,7 @@
 // Exact primary slot 6 of SoultreePhysicsBaseObject (vtable 0x00557d90, object offset 0).
 // This is a reconstruction grouping, not a claim about original TU ownership: the slot
 // lies in Bike.cpp's address range, most likely an inline member kept from the first TU
-// that emitted it (src/krusty2/README.md).
+// that emitted it (docs/SOULTREE_DRAG.md).
 #include <math.h>
 #include <string.h>
 #include "soultree/SoultreePhysicsBaseObject.h"

@@ -4,7 +4,7 @@
 // "ConstraintMethodCollisionModel.cpp" (__FILE__ xref at 0x0043c7f9). Unit extent
 // 0x0043b800..0x0043ca20 plus the out-of-line vector helpers 0x0043c890 / 0x0043ca20 it calls.
 // Functions are in retail order. ApplyContactImpulse (0x0043bdb0) is not exact; its
-// status comment says what differs, and README.md lists the forms tried.
+// status comment says what differs, and docs/PHYSICS_VALIDATION.md lists the forms tried.
 //
 // SOLVER OVERVIEW (semantic names are tier 3; instruction behaviour is tier 1)
 //   Method: single-contact IMPULSE (velocity-level rigid body response) plus a small

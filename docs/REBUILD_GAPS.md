@@ -161,8 +161,8 @@ units). Sorted by first xref, the 107 units are in case-insensitive
 alphabetical order with **0 inversions** and **no overlapping xref spans**:
 the retail objects were linked alphabetically by original file name.
 
-The extent column is the doc extent (`Extent: \`a..b\`` in `docs/*.md` or a
-`src/krusty2` README, accepted only when it holds this unit's xrefs and no other
+The extent column is the doc extent (`Extent: \`a..b\`` in `docs/*.md`,
+accepted only when it holds this unit's xrefs and no other
 unit's: 20 units) or else the first..last xref span, which is only a lower
 bound. Status: `src` when a `src/` file has the retail name or registers a
 function that contains one of the unit's xrefs; `samples only` likewise under
@@ -380,7 +380,7 @@ misses.
 | `0x004a8bf0` | 81 (to padding) | fistp x1 | scan | strict exact (calibration, src/krusty2/motion/Motnctrl.cpp) | Motnctrl.cpp |
 | `0x004a8c50` | 1011 (to padding) | fistp x2 | scan | unregistered | Motnctrl.cpp |
 | `0x004a9050` | 2138 (registered) | fistp x4 | scan + docs (`docs/UNATTRIBUTED.md`) | registered near miss | Motnctrl.cpp |
-| `0x004bac60` | 2495 (to padding) | fistp x2 | scan + docs (`src/krusty2/effects/README.md`) | unregistered | Particles.cpp |
+| `0x004bac60` | 2495 (to padding) | fistp x2 | scan + docs (`docs/ORIGINAL_UNITS.md`) | unregistered | Particles.cpp |
 | `0x004db8c0` | 1074 (registered) | fistp x2 | scan | registered near miss | ProjectedShadow.cpp |
 | `0x004dc2b0` | 352 (registered) | fistp x2 | scan | registered near miss | Quadtree.cpp |
 | `0x004eab00` | 958 (to padding) | fistp x1 | scan | strict exact (calibration, src/reconstructed/SceneManager.cpp) | SceneManager.cpp |

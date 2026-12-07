@@ -182,6 +182,18 @@ are unchanged; its exact comparison includes the complete emitted extent and
 resolved relocations. The original class name remains unknown. The resource
 manager consumers now share its [canonical declaration](RESOURCEMANAGER.md#existing-provider-connections).
 
+The collision `.col` loaders use the same stream with `g_ResourceManager`
+(`0x00572b44`). CollisionObject's loader `0x00432800` opens it in "rb" mode, and
+the hull reader `0x00439ed0` reads its trees through BoundingBoxTreeBuild's
+ReadTriangleMesh `0x0042e0f0` and ReadPointNode `0x0042e190`. SoulTreePhysics'
+slot 40 loaders `0x00503970` and `0x00503de0` construct the stream, ask the
+scene finder at TrackGame `+0x574` (`SceneArchiveFinder::OpenArchiveFile`
+`0x004e9cd0`) for the `.col` path, delete the stream, then load that path or
+fall back to the node's hull or model. When the file opens outside an archive,
+the finder deletes the stream it was given and allocates a replacement that
+nothing keeps; the source keeps that decoded behaviour. `tests/test_collision_link.py` compiles these callers
+and checks that each import names the real provider.
+
 The parameter-reader stream view is an alias of this shared declaration.
 `ResetTextMode` is now a recursive inline accessor alongside GetTextMode and
 SetTextMode. SelectSection preserves its strict 573-byte body and naturally

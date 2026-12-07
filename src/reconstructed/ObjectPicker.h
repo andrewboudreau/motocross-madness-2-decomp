@@ -4,7 +4,7 @@
 #include "MatrixUtil.h"
 
 // Reconstruction of part of ObjectPicker.cpp (code from 0x004b01c0, after
-// Nulls.cpp; see src/krusty2/effects/README.md). Evidence and the
+// Nulls.cpp; see docs/ORIGINAL_UNITS.md). Evidence and the
 // per-function table are in docs/OBJECTPICKER.md.
 //
 // Confirmed (RTTI): ObjectPicker : GameObject, single non-virtual

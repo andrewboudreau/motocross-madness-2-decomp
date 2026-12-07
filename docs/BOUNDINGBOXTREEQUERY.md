@@ -38,6 +38,29 @@ python tools/run_physics_samples.py --strict \
 
 The run reports `43/48 strict exact`; the five near misses are registered as partial.
 
+## Exact forms
+
+Source shapes that the exact functions need (tier 3: they reproduce retail, the
+original text is unknown):
+
+- SegmentTreeQuery 0x00429e90: `hit = ScaleCtorCall(d, t); hit += p;` (retail adds
+  into the constructor's temporary), and the box recursion as the `else if` arm, so
+  that both failures share one `return 0` tail.
+- LeafNodeQuery 0x004269e0 and LeafPairQuery 0x004275f0: case 1 reaches the second end
+  point as `ends[1]` through a `const Vec3* ends = leaf->end` pointer; LeafNodeQuery
+  copies the half extents before the centre; LeafPairQuery declares case 2's
+  `segment[2]` at function scope, where retail gives it its own slots above case 1's
+  locals (the former 12-byte frame difference).
+- SweptBoxOverlap 0x00424730: the moved centre and the swept centre are block-scoped
+  locals (sibling blocks share one slot, which then ranks below the delta and extent
+  vectors), the centre is read through a pointer for the delta, and the swept centre
+  is added back component by component.
+- BoxOverlap 0x00424ab0 and, among the near misses, BoxTriangleQuery, the inline SAT of
+  TreeTreeQueryNodes and SegmentTriangleQuery get retail's mix of expanded and
+  out-of-line vector helpers from the natural operators and inline helpers (VC6's
+  inline budget). The out-of-line copies are the COMDATs 0x0042a450, 0x0042a510,
+  0x0042a5e0 and 0x005087b0 and the Vec3 operators.
+
 ## Forms tried
 
 Scores are from `tools/run_physics_samples.py` (VC6 SP3, `vc6_o2_ml`).

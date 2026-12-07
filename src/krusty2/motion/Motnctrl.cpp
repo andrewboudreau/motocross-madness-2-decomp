@@ -5,7 +5,7 @@
 // from 0x004a5659 (the manager initialiser, line 9) to 0x004a9a87 (FreeMotion, line 0x5a7) with the
 // line numbers rising with the address.  Character's shape comes from
 // src/krusty2/motion/D3DIMSoultreeCharacter.h, which is included, not redeclared.  See
-// src/krusty2/motion/README.md for the evidence summary.
+// docs/ORIGINAL_UNITS.md for the evidence summary.
 //
 // The unit is 0x004a5630..0x004a9a9f: the manager initialiser (.CRT$XCU 192, line 9) first, the
 // Math3D.h vector set (.CRT$XCU 188-191, 0x004a8940..0x004a8a7b, globals 0x00685120..0x00685158)

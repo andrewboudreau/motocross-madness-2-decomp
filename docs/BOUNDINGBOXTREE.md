@@ -1,8 +1,8 @@
 # BoundingBoxTreeBuild.cpp and GR_BitString
 
 **BoundingBoxTreeBuild.cpp** (`0x0042ad30..0x0042e2a3`,
-`src/reconstructed/BoundingBoxTreeBuild.*`; layouts and evidence in
-`src/krusty2/bvh/README.md`). It moved from `samples/physics/bvh`; the old
+`src/reconstructed/BoundingBoxTreeBuild.*`; [evidence and layouts](#box-tree-builder-evidence-and-layouts)
+below). It moved from `samples/physics/bvh`; the old
 sample copies were removed. Exact: 28 calibration cases. These are the six
 split and bounds helpers, the three split choosers, the triangle, point
 and box node and tree builders, BuildModelPointTree `0x0042d390`, AxisAngleMatrix, the three readers and
@@ -44,6 +44,32 @@ helpers are not exact; see [the shifts](BITSTRING_SHIFTS.md). The complete
 125-byte reader at `0x00423ef0` sits last in the same file and is strict exact
 as inline assembly; see [reader and source LZW validation](BITSTRING_READ.md)
 and [INLINE_ASM.md](INLINE_ASM.md).
+
+## Box-tree builder evidence and layouts
+
+- Its `__FILE__` string is at `0x005682bc` (confirmed). The xrefs
+  `0x0042b75e..0x0042e257` are DebugMalloc and debug-delete calls with lines
+  `0x24d..0x59e`.
+- The partition and bounds helpers `0x0042ad30..0x0042b5eb` open the unit; only
+  this file calls them.
+- No RTTI: the file has no classes, only free functions over plain structs.
+- Layouts (decoded accesses, names tier 3; the `// +0xNN` comments in
+  `src/reconstructed/BoundingBoxTreeBuild.h`): an interior node is 0x24 bytes,
+  `{volume, center, halfExtents, child[2]}`, and `volume >= 0` marks it. Leaves
+  start with the marker -1.0f: triangle 0x1c (`ushort vertex[3]`, normal,
+  planeOffset), box 0x1c, point 0x10. A build record is 0x2c bytes, sorted with
+  `rep movsd` (ecx = 0xb). The render-model LOD, mesh, part and vertex stand-ins
+  have strides 8, 0x38, 0x14 and 0x20, from the model-gathering functions.
+- The four vector `$E` initializers `0x0042d250..0x0042d38b` build zero
+  `0x00579680`, X `0x00579690`, Y `0x005796a0` and Z `0x00579670`. Their line
+  numbers put them in the middle of the file, but GatherModelTriangles uses them
+  earlier, so the header declares them `extern` and the file defines them midway
+  (tier 3; the image does not show linkage).
+- BuildBoxNode `0x0042d9e0` keeps a retail bug: the right half's centres are
+  copied back from `rightCenters[leftCount + i]`.
+- The matrix code matches only through pointer-taking inline helpers
+  (`InvertRigid(&m)`, `TransformPoint(&out, v, &m)`); the same statements on a
+  local matrix make VC6 order the x87 operands differently.
 
 ## GatherModelTriangles `0x0042c260`: forms tried
 

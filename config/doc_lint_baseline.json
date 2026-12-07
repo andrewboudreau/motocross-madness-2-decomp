@@ -43,8 +43,6 @@
     "docs/TEXTSERVICE.md": {"dead-path": 2},
     "docs/TEXTURE_HAS_COLOR.md": {"dead-path": 2},
     "docs/TRACKOVERLAY.md": {"dead-path": 2},
-    "docs/UNIT_LAYOUT.md": {"dead-path": 1},
-    "src/krusty2/shadow/README.md": {"dead-path": 1},
-    "src/krusty2/suspension/README.md": {"dead-path": 1}
+    "docs/UNIT_LAYOUT.md": {"dead-path": 1}
   }
 }

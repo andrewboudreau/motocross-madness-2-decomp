@@ -3,9 +3,9 @@
 `src/krusty2/collision/CollisionObject.cpp` with `CollisionObject.h`: the
 collision object and its shapes, the shape tests, the broad-phase query and the
 debug overlay. The unit's `__FILE__` evidence and bracket are in
-[src/krusty2/README.md](../src/krusty2/README.md#evidence-collisionobjectcpp-vehiclecpp-bikecpp-soultreephysicscpp-wave-6),
-its caller, resource and quadtree connections in the
-[collision README](../src/krusty2/collision/README.md). The definitions follow
+[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence), its `.col`
+loaders' stream and scene-finder connections in
+[FILESTREAM.md](FILESTREAM.md). The definitions follow
 retail order ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#definition-order)).
 
 The `//!` tags in the source point at the entries below, which hold the

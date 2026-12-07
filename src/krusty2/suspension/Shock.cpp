@@ -1,5 +1,5 @@
 // Shock.cpp -- candidate for the unnamed translation unit at 0x004f9a60..0x004fb1d7
-// (Shock, InlineShock, RotatingShock).  Not SelectiveGravityModel.cpp: see README.md.
+// (Shock, InlineShock, RotatingShock).  Not SelectiveGravityModel.cpp: see docs/ORIGINAL_UNITS.md.
 #include "../../reconstructed/Suspension.h"
 #include "core/DebugAlloc.h"
 #include "math/FastMath.h"

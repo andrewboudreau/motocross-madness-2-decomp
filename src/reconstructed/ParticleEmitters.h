@@ -1,6 +1,6 @@
 // ParticleEmitters.h -- the five particle emitter classes that sit in the Particles.cpp bracket.
 //
-// OWNERSHIP IS UNCERTAIN (see README of src/krusty2/effects): none of these functions references a
+// OWNERSHIP IS UNCERTAIN (see docs/ORIGINAL_UNITS.md): none of these functions references a
 // __FILE__ string.  They are contiguous with Particles.cpp's own ParticleManager code, and four
 // $E static initialisers at 0x004b9e00..0x004b9f3f mark a translation unit start inside the run, so the
 // split between Particles.cpp and a neighbour is unproven.  Every class has a GameObject base chain

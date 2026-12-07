@@ -50,8 +50,9 @@ The operation reads both world positions, stores their difference, calculates
 its magnitude, stores that magnitude while forming the reciprocal, normalizes
 the axis, and lowers `minLength` only when the measured magnitude is smaller.
 The existing expression `axis * (1.0f / (axisLength = len))` retains the observed
-store and rounding order. It uses the inline `sqrt` instruction; there is no
-new math wrapper, forced link alias, or copied implementation bytes.
+store and rounding order; as a separate statement VC6 emits `fld [1.0]; fdiv st(1)`
+where retail has `fld st(0); fdivr [1.0]`. It uses the inline `sqrt` instruction;
+there is no new math wrapper, forced link alias, or copied implementation bytes.
 
 `src/krusty2/suspension/Shock.cpp` (promoted from `samples/physics/suspension/`)
 includes the canonical source, and the game build compiles the body only there. All 27
@@ -76,6 +77,23 @@ four-byte read-only `1.0f` constant. The test compares that constant's bytes to
 retail and checks the section flags. There is no BSS, CRT initializer table, or
 additional function in this provider. Moving the declaration does not move the
 sample's four vectors or their startup functions into the game.
+
+## The rest of Shock.cpp
+
+The unit's attribution is in
+[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence). Bike, Vehicle and
+Tire use the Shock, InlineShock and RotatingShock declarations in
+`src/reconstructed/Suspension.h`; [GAME_BUILD.md](GAME_BUILD.md) lists the
+ShockNode and `Shock*Call` link aliases.
+
+- InlineShock::SolveContact `0x004fa400` is exact with the projection written
+  through the inline out-pointer helper `ProjectInto` inside its own block, which
+  lets VC6 reuse the dead slot, and with the final dot as a named local (`load`);
+  written inline in the subtraction, VC6 swaps the x term's operands.
+- RotatingShock::SolveContact `0x004fac60` needs the parenthesised first product
+  of ShockCross: the `fsubp` falls between the load and the store of the copied
+  component. Its 4-entry jump table at `0x004fafc0` follows the code, so its
+  extent is 880 bytes including the table.
 
 ## Native validation
 

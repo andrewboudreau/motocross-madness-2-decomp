@@ -254,7 +254,8 @@ x87 operand and term order:
   that component alone was stored (SoultreeMergeContacts `0x0043aa30`,
   VC6_PATTERN_CORPUS rule 6). A copy's y stored after the z `fstp`: sum
   through a helper that returns through the three-float constructor
-  (SoultreeRefreshContacts `0x0043ad80`, src/krusty2/collision/README.md).
+  (SoultreeRefreshContacts `0x0043ad80`,
+  [PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#collisionpoint-and-projectedshadow-source-shapes)).
 - A term order that follows a count of local definitions: name values the
   function really uses before the expression (PoseRotation `0x004a7fd0`,
   VC6_OPERAND_ORDER 2.4). Locals of an inline helper and of the caller body do

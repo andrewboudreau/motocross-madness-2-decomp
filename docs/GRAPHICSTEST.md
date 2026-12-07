@@ -4,8 +4,8 @@
 the constructor, the destructor, the line, circle, sphere, box and marker
 helpers, the colour setters and the four Math3D.h vector initializers. The
 class name comes from RTTI (tier 1); there is no `__FILE__` literal, so the
-file name is ours (tier 3). The 18 functions listed in
-`src/krusty2/core/targets.json` are exact. `DrawCircle` is the near miss.
+file name is ours (tier 3). The file's 18 functions in
+`src/krusty2/targets.json` are exact. `DrawCircle` is the near miss.
 
 ## DrawCircle `0x0047bd10` (917 bytes)
 
