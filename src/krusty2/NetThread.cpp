@@ -15,14 +15,9 @@
 #include "NetThread.h"
 #include "DirectPlayMessages.h"
 #include "NetMessageType.h"
+#include "SdkCompat.h"
 
 #define NET_LOCK(cs) ((CRITICAL_SECTION*)&(cs))
-// DirectPlay values, named as ReportDirectPlayError (Net.cpp) prints them
-// and valued as in DPLAY.H.
-#define DPERR_INVALIDPARAM       0x80070057
-#define DPERR_BUFFERTOOSMALL     0x8877001e
-#define DPRECEIVE_ALL            0x00000001
-#define DPERR_OUTOFMEMORY        0x8007000e
 
 // Reports a DirectPlay error with its source position (Net.cpp).
 void ReportDirectPlayError(long result, const char* file, int line);
