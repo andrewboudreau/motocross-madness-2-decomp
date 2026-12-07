@@ -56,7 +56,9 @@ agree with those functions' own reconstructions.
 - NullManager: the initializer allocates `0x418` bytes, calls the
   constructor and writes the result at `0x006886f0`. RTTI identifies the table
   `0x0055549c` and its non-inherited slot 8 `0x00462e30`, a 19-byte body that
-  calls GameObject slot 8 `0x004692f0` and returns the saved `this`. The
+  calls GameObject slot 8 `0x004692f0` and returns the saved `this` (the
+  linker keeps one copy for ArrowManager, FogOff, NullManager and
+  SphereManager). The
   initializer's EH stub `0x0054c674` loads FuncInfo `0x00562350` (magic
   `0x19930520`).
 - ParticleManager: RTTI table `0x00555d10`; the destructor's EH stub

@@ -182,7 +182,7 @@
     "src/krusty2/NetProcs.h": {"addr-comment": 23, "offset-comment": 3},
     "src/krusty2/NormalDistribution.cpp": {"addr-comment": 2},
     "src/krusty2/NormalDistribution.h": {"addr-comment": 1},
-    "src/krusty2/Nulls.cpp": {"addr-comment": 9, "offset-comment": 4, "placeholder-name": 3},
+    "src/krusty2/Nulls.cpp": {"placeholder-name": 3},
     "src/krusty2/ObjectPicker.h": {"addr-comment": 4, "offset-comment": 3},
     "src/krusty2/ObjectPlacement.cpp": {"addr-comment": 20, "offset-comment": 2, "status-comment": 8, "placeholder-name": 2},
     "src/krusty2/ObjectPlacement.h": {"addr-comment": 4, "offset-comment": 2},
