@@ -70,6 +70,18 @@ def main() -> None:
         sys.stderr.write(diff)
         fail('docs/DECOMPILATION_PROGRESS.md is stale; run: make progress')
 
+    # The style ratchet: no tracked source may gain decompilation artifacts or
+    # style deviations beyond config/style_baseline.json (docs/STYLE_LINT.md).
+    from tools import style_lint
+    try:
+        lint = style_lint.check(ROOT)
+    except style_lint.InputError as exc:
+        fail(f'style lint: {exc}')
+    if not lint.ok:
+        sys.stderr.write(f'{lint.report}\n{lint.verdict}\n')
+        fail('style counts rose above config/style_baseline.json (docs/STYLE_LINT.md)')
+    print(lint.verdict)
+
     print(f'static-check: PASS ({len(py_files)} Python files, {len(json_files)} JSON files)')
 
 if __name__=='__main__': main()

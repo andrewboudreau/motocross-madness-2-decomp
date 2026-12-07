@@ -158,3 +158,16 @@ are different edition variants.
 [CRT object matching](VC6_CRT_ATLAS.md) corroborates toolchain family and linked
 runtime. [Function matching](VC6_MATCHING.md) constrains compiler profiles;
 original per-file switches are not established by a matching banner.
+
+## Pre-push checks
+
+`make prepush` (`PYTHONPATH=. python tools/prepush.py`) runs the pre-push
+routine in order and stops at the first failure, with one PASS, FAIL or SKIP
+line per step: `tools/static_check.py`, which includes the
+[style ratchet](STYLE_LINT.md); the progress check; build and link
+(`tools/build_game.py -j 3`, which must print `Linked`); the binding audit,
+which must report 0 findings; the sentinels; and the unit tests with
+`VC6_ROOT` and `MCM2_EXE` removed, as CI runs them. A step that needs
+`VC6_ROOT` or `MCM2_EXE` is skipped when it is unset. `--list` prints the steps,
+`--from STEP` resumes at one and `--verbose` streams each step's output; a
+failure prints the end of the step's output and the command that reruns it.

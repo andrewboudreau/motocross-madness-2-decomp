@@ -107,6 +107,10 @@ static-check:
 test:
 	PYTHONPATH=. $(PYTHON) -m unittest discover -s tests -v
 
+.PHONY: prepush
+prepush:
+	PYTHONPATH=. $(PYTHON) tools/prepush.py
+
 .PHONY: provenance provenance-test
 provenance: ensure-work
 	$(PYTHON) tools/build_provenance.py --exe "$(EXE)"
