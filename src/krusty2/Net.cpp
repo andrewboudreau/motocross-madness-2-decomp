@@ -217,7 +217,7 @@ NetPlayer::NetPlayer(int playerId, const char* playerName)
 {
     id = playerId;
     int length = strlen(playerName);
-    int count = length > 15 ? 15 : length;
+    int count = min(15, length);
     strncpy(name, playerName, count);
     name[count] = 0;
     pending = new(__FILE__, 314) NetPendingList;
@@ -291,7 +291,7 @@ void NetFile::BeginReceive(int id, NetFileHeader* header)
 {
     sourceId = id;
     int length = strlen(header->name);
-    int count = length > 0x103 ? 0x103 : length;
+    int count = min(0x103, length);
     strncpy(name, header->name, count);
     name[count] = 0;
     size = header->size;
@@ -1675,7 +1675,7 @@ int __stdcall EnumConnectionsCallback(const GUID* provider, void* connection, un
     {
         ConnectionInfoType* entry;
         int length = strlen(name->shortName);
-        int count = length > 0x103 ? 0x103 : length;
+        int count = min(0x103, length);
         strncpy(connections[g_EnumConnectionCount].name, name->shortName, count);
         connections[g_EnumConnectionCount].name[count] = 0;
         connections[g_EnumConnectionCount].connection = DebugMalloc(size, __FILE__, 2553);
@@ -1731,7 +1731,7 @@ int __stdcall EnumSessionsCallback(const NetSessionDesc* desc, unsigned long*,
         if (!desc->sessionName)
             return 0;
         int length = strlen(desc->sessionName);
-        int count = length > 0x103 ? 0x103 : length;
+        int count = min(0x103, length);
         strncpy(sessions[g_EnumSessionCount].name, desc->sessionName, count);
         sessions[g_EnumSessionCount].name[count] = 0;
         sessions[g_EnumSessionCount].instance = DebugMalloc(sizeof(GUID), __FILE__, 2616);
@@ -1765,7 +1765,7 @@ int __stdcall EnumPlayersCallback(unsigned long id, unsigned long, const NetName
     PlayerInfoType* players = (PlayerInfoType*)context;
     players[g_EnumPlayerCount].id = id;
     int length = strlen(name->shortName);
-    int count = length > 15 ? 15 : length;
+    int count = min(15, length);
     strncpy(players[g_EnumPlayerCount].name, name->shortName, count);
     players[g_EnumPlayerCount].name[count] = 0;
     return ++g_EnumPlayerCount < 7;

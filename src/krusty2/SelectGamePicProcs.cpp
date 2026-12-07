@@ -317,14 +317,14 @@ void MultiPlayerDlg::FillRacerSlots()
         g_TrackGame->mode.racers[i + 1].networkPlayerId = g_LobbyRemotePlayers[i].id;
         g_TrackGame->mode.racers[i + 1].racerIndex = 0;
         int length = strlen(g_LobbyRemotePlayers[i].name);
-        int count = length > 0xf ? 0xf : length;
+        int count = min(0xf, length);
         strncpy(g_TrackGame->mode.racers[i + 1].playerName, g_LobbyRemotePlayers[i].name, count);
         g_TrackGame->mode.racers[i + 1].playerName[count] = 0;
     }
     g_TrackGame->mode.racers[0].networkPlayerId = player;
     {
         int length = strlen(g_TrackGame->mode.profileName);
-        int count = length > 0xf ? 0xf : length;
+        int count = min(0xf, length);
         strncpy(g_TrackGame->mode.racers[0].playerName, g_TrackGame->mode.profileName, count);
         g_TrackGame->mode.racers[0].playerName[count] = 0;
     }
@@ -786,7 +786,7 @@ void MultiPlayerDlg::SendChatLine()
     ChatMessage message;
     UIEditBox* edit = static_cast<UIEditBox*>(FindControl("EditChat", kControlEditBox));
     int length = strlen("");
-    int count = length > 0x49 ? 0x49 : length;
+    int count = min(0x49, length);
     strncpy(message.text, "", count);
     message.text[count] = 0;
     edit->GetEditText(message.text, 0x4a);
@@ -804,7 +804,7 @@ void MultiPlayerDlg::SendSystemChatLine(const char* text)
 {
     ChatMessage message;
     int length = strlen(text);
-    int count = length > 0x49 ? 0x49 : length;
+    int count = min(0x49, length);
     strncpy(message.text, text, count);
     message.text[count] = 0;
     g_TrackGame->network->Send(
@@ -1368,7 +1368,7 @@ void MultiPlayerDlg::ReportReadyCleared(int reason)
     case 2: {
         g_TrackGame->LoadResourceString(0x14d2, text, 0x80);
         int length = strlen(text);
-        int count = length > 0x7f ? 0x7f : length;
+        int count = min(0x7f, length);
         strncpy(message, text, count);
         message[count] = 0;
         break;
@@ -1376,7 +1376,7 @@ void MultiPlayerDlg::ReportReadyCleared(int reason)
     case 3: {
         g_TrackGame->LoadResourceString(0x14da, text, 0x80);
         int length = strlen(text);
-        int count = length > 0x7f ? 0x7f : length;
+        int count = min(0x7f, length);
         strncpy(message, text, count);
         message[count] = 0;
         break;
@@ -1484,14 +1484,14 @@ void MultiPlayerDlg::FollowTrackChange()
         eventPage->ShowTrackPicture();
     {
         int length = strlen(g_TrackGame->mode.raceSettings.trackName);
-        int count = length > 0x103 ? 0x103 : length;
+        int count = min(0x103, length);
         strncpy(builtForTrack, g_TrackGame->mode.raceSettings.trackName, count);
         builtForTrack[count] = 0;
     }
     builtForVariant = g_TrackGame->mode.raceSettings.trackNumber;
     {
         int length = strlen(sceneName);
-        int count = length > 0x7f ? 0x7f : length;
+        int count = min(0x7f, length);
         strncpy(g_TrackGame->mode.trackNames[g_TrackGame->mode.raceSettings.eventType], sceneName, count);
         g_TrackGame->mode.trackNames[g_TrackGame->mode.raceSettings.eventType][count] = 0;
     }
@@ -1665,7 +1665,7 @@ void MPEventDlg::HandleEvent(DialogEvent* event)
             {
                 char* name = g_TrackGame->ui->entries[index].fileName;
                 int length = strlen(name);
-                int count = length > 0xff ? 0xff : length;
+                int count = min(0xff, length);
                 strncpy(settings->trackName, name, count);
                 settings->trackName[count] = 0;
             }
@@ -1858,7 +1858,7 @@ void MPEventDlg::SyncValues(int apply)
         {
             char* name = g_TrackGame->ui->entries[index].fileName;
             int length = strlen(name);
-            int count = length > 0xff ? 0xff : length;
+            int count = min(0xff, length);
             strncpy(settings->trackName, name, count);
             settings->trackName[count] = 0;
         }
@@ -2351,7 +2351,7 @@ void MPBikeRiderDlg::SyncValues(int apply)
         return;
     {
         int length = strlen("");
-        int count = length > 0x3f ? 0x3f : length;
+        int count = min(0x3f, length);
         strncpy(g_TrackGame->mode.racerChoice.bikeModel, "", count);
         g_TrackGame->mode.racerChoice.bikeModel[count] = 0;
     }
@@ -2361,20 +2361,20 @@ void MPBikeRiderDlg::SyncValues(int apply)
         KrustyUIBikeRecord* bikes = g_TrackGame->ui->bikes;
         char* name = g_TrackGame->ui->manufacturers[bikes[bike].manufacturer].modelFile;
         int length = strlen(name);
-        int count = length > 0x3f ? 0x3f : length;
+        int count = min(0x3f, length);
         strncpy(g_TrackGame->mode.racerChoice.bikeModel, name, count);
         g_TrackGame->mode.racerChoice.bikeModel[count] = 0;
     }
     {
         char* name = g_TrackGame->ui->bikes[bike].texture;
         int length = strlen(name);
-        int count = length > 0x3f ? 0x3f : length;
+        int count = min(0x3f, length);
         strncpy(g_TrackGame->mode.racerChoice.bikeName, name, count);
         g_TrackGame->mode.racerChoice.bikeName[count] = 0;
     }
     {
         int length = strlen("");
-        int count = length > 0x3f ? 0x3f : length;
+        int count = min(0x3f, length);
         strncpy(g_TrackGame->mode.racerChoice.riderName, "", count);
         g_TrackGame->mode.racerChoice.riderName[count] = 0;
     }
@@ -2383,7 +2383,7 @@ void MPBikeRiderDlg::SyncValues(int apply)
     {
         char* name = g_TrackGame->ui->riders[rider].modelFile;
         int length = strlen(name);
-        int count = length > 0x3f ? 0x3f : length;
+        int count = min(0x3f, length);
         strncpy(g_TrackGame->mode.racerChoice.riderName, name, count);
         g_TrackGame->mode.racerChoice.riderName[count] = 0;
     }
