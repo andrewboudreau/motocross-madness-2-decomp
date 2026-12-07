@@ -268,6 +268,26 @@ they are source-form differences under the deterministic rules of section 1.
   DrawSelection restores all 15 strict cases, including its full 1834 bytes.
   This uses no padding declarations and leaves control flow, type layouts
   and compiler flags unchanged.
+- The number of files a unit includes is an input too. `src/krusty2/core/`
+  holds three headers that duplicate canonical ones: its `GameObject.h` and
+  `MemTag.h` only include the canonical header, and its `DebugAlloc.h`
+  repeats the canonical one without `DebugCalloc`. Spelling the canonical
+  headers directly instead (the same declarations) swaps two stack loads in
+  PCStartupDlg::AddCircuitRow (`0x004d59a0`, 747 of 756) and changes three
+  test fixtures; done one header at a time, each change also moves
+  BikeRace::CreateRacers (`0x00419970`). The
+  preprocessed text differs only by the forwarder's own lines and file
+  markers. Adding one empty header to ProCircuitProcs.cpp restores
+  AddCircuitRow; two or three empty headers do not. Dropping `DebugCalloc`
+  from the canonical header instead fails to compile the nine units that
+  call it, so the three headers stay (W4 U2).
+- A unit's RTTI COMDAT order (`??_R0` to `??_R4`) also follows the build
+  environment. ProCircuitProcs.cpp from an unchanged tree reorders them
+  when the tree's root path is longer, or when one empty `/I` folder is
+  added, while its code stays identical. objproof reports COMDAT-ORDER. The
+  linked accuracy reports skip RTTI, so their counts do not move. Some
+  `??_R0` descriptors and the data after them in the same object move by a
+  few bytes in the linked `.data`.
 
 ### 2.4 Function-local definitions and x87 term order (period 32)
 
