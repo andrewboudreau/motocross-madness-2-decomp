@@ -28,16 +28,41 @@ Source forms needed:
 
 Near misses (in the unit in retail order, each with a `// Not exact` status
 comment; they moved in from a sample and a bring-up copy): the path evaluation
-`0x00430b10` (299/843). Retail inlines all 14 vector operators, but VC6 runs out of
-inline budget ([VC6_INLINE_BUDGET](VC6_INLINE_BUDGET.md)). Retail's final
-sum evaluates `t1 * time` first, then `t0 * h2`, `h1 * b`, `h0 * a`
-(VC6's right-to-left argument order through the nested `operator+`). The
-budget grows with the caller's tree size, not with empty statements: with
-the operator forms, about 30 extra trivial statements (dead code counts,
-`;` does not) make every site inline, and the first 0x19b bytes then match
-retail (ratio 0.78; the tangent temporaries' slots differ). So the original
-caller was about 15% larger in front-end nodes than the decoded code shows,
-or its helpers cheaper; no padded source is kept. Slot 10 `0x0042fd80` (2909 bytes) is the
+`0x00430b10` (671/843, 257 of 266 instructions aligned; 299 before
+2026-12-07). Retail inlines all 14 vector operators (the chord included),
+but VC6 runs out of inline budget ([VC6_INLINE_BUDGET](VC6_INLINE_BUDGET.md)).
+Retail's final sum evaluates `t1 * time` first, then `t0 * h2`, `h1 * b`,
+`h0 * a` (VC6's right-to-left argument order through the nested
+`operator+`). Inferred from the code (2026-12-07, 299 -> 671):
+- The chord is an inlined `operator-` with reference parameters: retail
+  loads `to.x` from `[edi + edx + 4]`, keeps `lea ecx, [edi + edx + 4]` and
+  reads `to.y`/`to.z` and every later `toKey->position` through it. Within
+  VC6's budget here the same code comes from the chord per component
+  through references (`const Vector3& to = toKey->position`). Per component
+  through `toKey->position.y` keeps the base plus index, which gives that web
+  two more uses and moves `this` from esi to edi.
+- The second tangent's spacing and chord index `pathKeys[next + 1]`: retail
+  computes `inc ebx; shl ebx, 4` for the time, so `next` stays live into that
+  block and `pop ebx` moves to the final block.
+- `operator+` was the constructor form (`return Vector3(a.x + b.x, ...)`, as
+  `operator-` is written): with it the function compiles exact (843/843)
+  once VC6 expands every operator, which takes twelve dead `if (0)
+  field_0x68 = k;` statements with `Vector3 chord = toKey->position -
+  fromKey->position;` (eight are not enough), or two with the chord per
+  component through references. So the original caller was larger in
+  front-end nodes than this source, or its helpers cheaper.
+Natural additions do not get there: expanded compound assignments (`t = t *
+pathSpeed`), a named weight argument, an `else` around `return kVec3Zero`,
+named tangent chords, a separate fourth weight `h3`, and `pathKeys` and
+`pathKeyCount` read in place of `keys` and `count` reach at most 571/844
+(the last `operator+` calls the constructor out of line), alone or
+together; braces on `t += period` and a `(float)` on `fmod` change nothing.
+No padded source is kept. The source keeps the chord per component through
+references and the named `operator+` (671/843 without padding, against
+605/890 with the constructor form, which gives Tick `0x0042fd80` 2 bytes,
+2842/2909). Left (9 instructions): the last `operator+` loads `t1 * time`
+before the other sum for y and z, and the four pops are scheduled into the
+final products instead of after the last stores. Slot 10 `0x0042fd80` (2909 bytes) is the
 other (2840/2909 strict, 2909 bytes compiled, 771 of 782 instructions aligned,
 frame 0xdc and every slot as retail's): the first update sets
 a two-point mesh on the sensor collider and the wheel height; each frame it

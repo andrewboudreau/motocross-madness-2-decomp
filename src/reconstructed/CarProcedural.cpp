@@ -495,8 +495,8 @@ float CarProcedural::FindOffsetAtDistance(float time, float distance)
 // The path position at `time` (wrapped to the path's period):
 // a cubic Hermite segment between the keys around it, whose tangents are
 // the neighbouring chords scaled by the key spacing.
-// Not exact (299 of 843 bytes in place: `this` in edi rather than esi and
-// the slots differ; docs/CARPROCEDURAL.md).
+// Not exact (671 of 843 bytes in place: the last sum's operand order and
+// the pops; docs/CARPROCEDURAL.md).
 Vector3 CarProcedural::PositionAtTime(float time)
 {
     unsigned int count = pathKeyCount;
@@ -523,10 +523,12 @@ Vector3 CarProcedural::PositionAtTime(float time)
 
         CarProceduralKey* fromKey = &pathKeys[currentPathKey];
         CarProceduralKey* toKey = &pathKeys[next];
+        const Vector3& to = toKey->position;
+        const Vector3& from = fromKey->position;
         Vector3 chord;
-        chord.x = toKey->position.x - fromKey->position.x;
-        chord.y = toKey->position.y - fromKey->position.y;
-        chord.z = toKey->position.z - fromKey->position.z;
+        chord.x = to.x - from.x;
+        chord.y = to.y - from.y;
+        chord.z = to.z - from.z;
         Vector3 t0;
         if (currentPathKey == 0) {
             t0 = chord;
@@ -538,8 +540,8 @@ Vector3 CarProcedural::PositionAtTime(float time)
         if (next == pathKeyCount - 1) {
             t1 = chord;
         } else {
-            float spacing = (toKey->time - fromKey->time) / (toKey[1].time - fromKey->time);
-            t1 = ((toKey[1].position - toKey->position) + chord) * spacing;
+            float spacing = (toKey->time - fromKey->time) / (pathKeys[next + 1].time - fromKey->time);
+            t1 = ((pathKeys[next + 1].position - toKey->position) + chord) * spacing;
         }
         return h0 * fromKey->position + h1 * toKey->position + t0 * h2 + t1 * time;
     }

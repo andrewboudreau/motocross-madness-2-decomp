@@ -67,9 +67,15 @@ until it is used up. Measured with a four-statement helper (`I4`: `int b =
 
 - Retail expands more than VC6 does from the reconstruction
   (CarProcedural `0x00430b10`, 14 operators all expanded): the original
-  caller was bigger in tree nodes or its helpers cheaper. About 30 trivial
-  extra statements (roughly 15% of the floor) make VC6 expand everything
-  there and give retail's first 0x19b bytes. Nested operator expressions
+  caller was bigger in tree nodes or its helpers cheaper. With `operator+`
+  in the constructor form the function compiles exact once VC6 expands
+  everything: twelve dead `if (0)` statements with the chord as
+  `operator-` (14 sites; eight are not enough), two with the chord read
+  per component through reference locals (13 sites). Natural additions
+  (a named weight argument, expanded compound assignments, an `else`,
+  members read in place of locals) leave one constructor call out of
+  line, alone or together; it is not the statement count either (three
+  named intermediates do less than two dead `if (0)`). Nested operator expressions
   cost a little more than named intermediates (`(a + b) + a` versus
   `t = a + b; v = t + a`), not enough to explain it alone.
 - Retail expands less (Wrecker `0x005329e0`, `0x00531740`, slot 10): the

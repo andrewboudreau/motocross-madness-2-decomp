@@ -351,6 +351,15 @@ Register choice:
 - A by-value copy of an operand and one inline helper for every use change
   leaf age and the register base together (CollisionObject::HullVsHull
   `0x00436720`, VC6_OPERAND_ORDER).
+- Retail reads a struct member's later fields through one `lea` of its
+  address (`fld [edi + edx + 4]`, `lea ecx, [edi + edx + 4]`, then
+  `[ecx + 4]`): that is an inlined operator with reference parameters.
+  Where VC6 cannot expand one more operator, a reference to the member
+  (`const Vector3& to = key->position;`) gives the same code. Per component
+  through `key->position.y` keeps the base plus index, whose extra uses can
+  move `this` between esi and edi. An index retail rebuilds (`inc ebx; shl
+  ebx, 4`) is `keys[next + 1]`, not `key[1]` (CarProcedural::PositionAtTime
+  `0x00430b10`, 299 -> 671, [CARPROCEDURAL](CARPROCEDURAL.md)).
 - esi/edi swapped around a pointer the loop reassigns: keep the new value in
   its own variable and copy it back (`picked`, then `entry = picked`), the
   register priority split of VC6_OPERAND_ORDER. In Scene::Tick `0x004eab00`
