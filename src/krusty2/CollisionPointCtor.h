@@ -1,5 +1,7 @@
-// CollisionPointCtor.h -- inline CollisionPoint::CollisionPoint(float, int) (retail 0x0043a3c0 region).
-// Shared so other translation units (e.g. Tire) can inline it with the collision globals.
+// CollisionPointCtor.h
+//
+// CollisionPoint's constructor, in a header of its own so that AddCollisionPoint
+// and the tires can expand it with the collision globals.
 #ifndef COLLISION_POINT_CTOR_H
 #define COLLISION_POINT_CTOR_H
 
@@ -21,7 +23,7 @@ inline CollisionPoint::CollisionPoint(float force, int owner)
     spinSpeed = 0;
     field_0xb8 = 1.0f;
     surfaceGrip = 1.0f;
-    penetration = -999.0f;               // 0xc479c000 at 0x0043a48c
+    penetration = -999.0f;
     penetrationThreshold = 0;
     inContact = 0;
     impactPosted = 0;

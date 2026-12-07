@@ -35,7 +35,7 @@
     "src/krusty2/CollisionObject.h": {"placeholder-name": 2},
     "src/krusty2/CollisionPoint.cpp": {"reinterpret-cast": 23},
     "src/krusty2/CollisionPoint.h": {"placeholder-name": 1},
-    "src/krusty2/CollisionPointCtor.h": {"addr-comment": 2, "status-comment": 1, "placeholder-name": 1, "reinterpret-cast": 10},
+    "src/krusty2/CollisionPointCtor.h": {"placeholder-name": 1, "reinterpret-cast": 10},
     "src/krusty2/CollisionQueries.h": {"placeholder-name": 1},
     "src/krusty2/CollisionShapeTests.h": {"placeholder-name": 1},
     "src/krusty2/CollisionTransforms.cpp": {"addr-comment": 1, "status-comment": 2},
