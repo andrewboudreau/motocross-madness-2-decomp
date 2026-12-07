@@ -184,7 +184,7 @@
     "src/krusty2/SteeringControl.h": {"addr-comment": 2, "offset-comment": 2},
     "src/krusty2/SurfaceMap.cpp": {"reinterpret-cast": 3},
     "src/krusty2/SurfaceMap.h": {"addr-comment": 3, "offset-comment": 2, "placeholder-name": 1},
-    "src/krusty2/Suspension.h": {"addr-comment": 28, "offset-comment": 5, "status-comment": 1, "placeholder-name": 1},
+    "src/krusty2/Suspension.h": {"placeholder-name": 1},
     "src/krusty2/Terrain.cpp": {"placeholder-name": 26, "reinterpret-cast": 38},
     "src/krusty2/Terrain.h": {"placeholder-name": 17},
     "src/krusty2/TerrainDrawState.cpp": {"addr-comment": 1},
