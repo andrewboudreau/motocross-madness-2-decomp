@@ -235,7 +235,7 @@ xrefs, else the name match.
 | 62 | `PCAudio.cpp` | `0x004bb8d8..0x004bea3f` (xref) | 8 | src | `krusty2/PCAudio.cpp` |
 | 63 | `PCControl.cpp` | `0x004bf298..0x004bf3db` (xref) | 4 | src | `krusty2/PCControl.cpp` |
 | 64 | `PCGame.cpp` | `0x004c0ad2..0x004c19d5` (xref) | 5 | src | `krusty2/PCGame.cpp` |
-| 65 | `PCInputDeviceType.cpp` | `0x004c3166..0x004c4d51` (xref) | 7 | src | `krusty2/PCJoystickDevice.cpp`, `krusty2/PCKeyboardDevice.cpp` |
+| 65 | `PCInputDeviceType.cpp` | `0x004c3166..0x004c4d51` (xref) | 7 | src | `krusty2/PCInputDeviceType.cpp` |
 | 66 | `PCRenderTarget.cpp` | `0x004c5238..0x004c53a4` (xref) | 4 | src | `krusty2/PCRenderTarget.cpp` |
 | 67 | `PCTexMap.cpp` | `0x004c71fa..0x004c86c0` (xref) | 8 | src | `krusty2/PCTexMap.cpp` |
 | 68 | `PCVideoCard.cpp` | `0x004c94c5..0x004cada4` (xref) | 8 | src | `krusty2/PCVideoCard.cpp` |

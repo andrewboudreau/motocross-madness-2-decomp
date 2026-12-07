@@ -17,7 +17,7 @@ InputDevice with zero-offset, nonvirtual PMDs. The source's inherited helper
 calls therefore use the same primary pointer. This does not establish original
 translation-unit ownership.
 
-The reader sits in [PCJoystickDevice.cpp](../src/krusty2/PCJoystickDevice.cpp)
+The reader sits in [PCInputDeviceType.cpp](../src/krusty2/PCInputDeviceType.cpp)
 after the buffered reader, in retail order (retail `PCInputDeviceType.cpp`).
 Authentic VC6 SP3 `vc6_o2_mt` emits **454 bytes, 453 matching positions**
 against the complete 454-byte reference; it is not exact. The forms tried

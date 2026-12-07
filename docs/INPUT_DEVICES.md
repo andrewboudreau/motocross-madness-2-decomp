@@ -3,16 +3,17 @@
 RTTI: `InputDevice` → `PCInputDevice` → `JoystickDevice` / `KeyboardDevice` /
 `MouseDevice` → `PCJoystickDevice` / `PCKeyboardDevice` / `PCMouseDevice`.
 Canonical source is `src/krusty2/InputDevice`, `PCInputDevice`,
-`ControlInterface`,
-`KeyboardDevice`, `MouseDevice`, `JoystickDevice`, `PCKeyboardDevice`,
-`PCMouseDevice`, `PCJoystickDevice` (`.h`/`.cpp` and bindings)
-and the template header `ContainerList.h`. Translation units are not
-established, apart from ContainerList.h, which retail names through
-`__FILE__`. Names are provisional. All functions listed are strict exact under
-the default profile, except the two readers `ReadBufferedState` `0x004c3100` and
-`ReadImmediateState` `0x004c3790`, which sit in `PCJoystickDevice.cpp` in
-retail order and are not exact. Their `__FILE__` makes that file retail's
-`PCInputDeviceType.cpp`.
+`ControlInterface`, `KeyboardDevice`, `MouseDevice`, `JoystickDevice`
+(`.h`/`.cpp` and bindings), the headers `PCJoystickDevice.h`,
+`PCKeyboardDevice.h` and `PCMouseDevice.h`, and the template header
+`ContainerList.h`. The three PC device classes are one retail unit,
+`PCInputDeviceType.cpp` (`src/krusty2/PCInputDeviceType.cpp`): the joystick,
+keyboard and mouse readers load its `__FILE__`, and its code runs joystick,
+keyboard, mouse (`0x004c2770..0x004c4ed8`). Of the other units only
+ContainerList.h is named by retail, through `__FILE__`. Names are provisional.
+All functions listed are strict exact under the default profile, except the
+two joystick readers `ReadBufferedState` `0x004c3100` and `ReadImmediateState`
+`0x004c3790`, which are not exact.
 
 ## Readable member names
 

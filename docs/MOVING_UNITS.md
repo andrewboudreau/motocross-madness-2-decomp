@@ -136,3 +136,18 @@ from or extra in the manifest, or a name that is not a retail spelling.
   the cases, targets and tests of the old file at the target (a `--list` dry
   run of the old file to any free name lists them), delete the old file, then
   `accuracy_diff` with 0 regressions and `unit_manifest.py --write`.
+  - PCInputDeviceType (done 2026-12-07): `PCJoystickDevice.cpp` renamed with
+    `move_unit.py` (its 29 cases and 2 score pins followed), then
+    `PCKeyboardDevice.cpp` and `PCMouseDevice.cpp` appended after
+    `PauseForceFeedback` in retail order, with their 16 cases and bindings
+    (60 keys to 78). The three old objects' 99 sections are all in the merged
+    one, 98 identical; only the `__FILE__` literal changed (three became one,
+    one byte longer). The census is unchanged and `accuracy_diff` lists 41
+    functions that changed object (47 with the small ones), 0 regressions.
+    Two kinds of reference needed hand edits: test code that builds
+    `src/krusty2/{owner}.cpp` from a class name (the joystick tests' owner
+    stems, the provider table of `test_device_button_query_behavior.py`),
+    and the keyboard and mouse cases, which the rename of the joystick file
+    does not reach. `PCInputDevice.cpp` (`0x004c25f0..0x004c276a`, no
+    `__FILE__` load) sits just before the unit and may belong to it
+    ([UNATTRIBUTED.md](UNATTRIBUTED.md)); the manifest lists it as unnamed.

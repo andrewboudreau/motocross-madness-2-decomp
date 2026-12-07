@@ -16,10 +16,9 @@ from tools.match import compare
 from tools.unit_source import define_lines, standalone_source
 
 ROOT = Path(__file__).resolve().parents[1]
-# The reader lives in src/krusty2/PCJoystickDevice.cpp (retail
-# PCInputDeviceType.cpp); the native oracle links a validation unit holding
-# only its definition (tools/unit_source.py).
-CANONICAL = ROOT / 'src/krusty2/PCJoystickDevice.cpp'
+# The reader lives in src/krusty2/PCInputDeviceType.cpp; the native oracle
+# links a validation unit holding only its definition (tools/unit_source.py).
+CANONICAL = ROOT / 'src/krusty2/PCInputDeviceType.cpp'
 SYMBOL = '?ReadImmediateState@PCJoystickDevice@@QAEHH@Z'
 DIRECT = {0x4c37f2: 0x489c00, 0x4c382c: 0x489c00, 0x4c3854: 0x489c00,
           0x4c3877: 0x489c00, 0x4c389a: 0x489c00, 0x4c38bd: 0x489c00, 0x4c3918: 0x43cea0}
@@ -85,9 +84,9 @@ class JoystickImmediateBehaviorTests(unittest.TestCase):
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number == 0},
                 {'?FeedAxis@JoystickDevice@@QAEXHMM@Z', '?QueueEvent@ControlInterface@@QAEXHHHH@Z', '?g_TrackGame@@3PAVTrackGame@@A', '__fltused'})
             self.assertFalse(any(s.name.startswith(('.CRT', '.text$x', '.xdata')) for s in candidate.sections))
-            report = compare(image, candidate, SYMBOL, 0x4c3790, 454, ROOT / 'src/krusty2/PCJoystickDevice.bindings.json')
+            report = compare(image, candidate, SYMBOL, 0x4c3790, 454, ROOT / 'src/krusty2/PCInputDeviceType.bindings.json')
             self.assertFalse(report['strict_exact'])
-            check_pin(self, pin_key('score', 'src/krusty2/PCJoystickDevice.cpp', 0x4c3790),
+            check_pin(self, pin_key('score', 'src/krusty2/PCInputDeviceType.cpp', 0x4c3790),
                       {'size': candidate.find_symbol(SYMBOL).function_size,
                        'strict': report['strict_match']['matching_positions']})
             _, aggregate = compile_source(CANONICAL, 'aggregate')
@@ -128,9 +127,9 @@ class JoystickImmediateBehaviorTests(unittest.TestCase):
                 for obj, symbol in ((provider, name), (helper, actual)):
                     self.assertEqual(obj.symbol_extent(obj.find_symbol(symbol))[1], size)
                     self.assertTrue(compare(image, obj, symbol, va, size, ROOT / f'src/krusty2/{owner}.bindings.json')['strict_exact'])
-            _, pc = compile_source(ROOT / 'src/krusty2/PCJoystickDevice.cpp', 'pc')
+            _, pc = compile_source(ROOT / 'src/krusty2/PCInputDeviceType.cpp', 'pc')
             self.assertTrue(compare(image, pc, '?Update@PCJoystickDevice@@UAEHH@Z', 0x4c3960, 172,
-                ROOT / 'src/krusty2/PCJoystickDevice.bindings.json')['strict_exact'])
+                ROOT / 'src/krusty2/PCInputDeviceType.bindings.json')['strict_exact'])
             layout = output / 'layout.cpp'
             layout.write_text('#include "PCJoystickDevice.h"\n#include "TrackGame.h"\n#include <stddef.h>\n'
                 'class LayoutProbe:public PCJoystickDevice {public:static void Check();}; void LayoutProbe::Check(){typedef char Fields[(sizeof(PCJoystickDevice)==0x5ec && '

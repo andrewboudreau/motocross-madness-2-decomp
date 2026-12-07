@@ -1379,13 +1379,13 @@
       "tests": ["tests/test_profile_displays_behavior.py"],
       "value": {"size": 1790, "strict": 1776}
     },
-    "score:src/krusty2/PCJoystickDevice.cpp:0x4c3100": {
-      "covers": ["src/krusty2/PCJoystickDevice.cpp"],
+    "score:src/krusty2/PCInputDeviceType.cpp:0x4c3100": {
+      "covers": ["src/krusty2/PCInputDeviceType.cpp"],
       "tests": ["tests/test_joystick_buffered_behavior.py"],
       "value": {"size": 1657, "strict": 754}
     },
-    "score:src/krusty2/PCJoystickDevice.cpp:0x4c3790": {
-      "covers": ["src/krusty2/PCJoystickDevice.cpp"],
+    "score:src/krusty2/PCInputDeviceType.cpp:0x4c3790": {
+      "covers": ["src/krusty2/PCInputDeviceType.cpp"],
       "tests": ["tests/test_joystick_immediate_behavior.py"],
       "value": {"size": 454, "strict": 453}
     },

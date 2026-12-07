@@ -15,6 +15,9 @@ from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
 SYMBOL = '?IsDeviceButtonDown@PCControlInterface@@UAEHHHHH@Z'
+# The unit that defines each provider class's IsButtonDown.
+UNIT = {'PCKeyboardDevice': 'PCInputDeviceType', 'PCMouseDevice': 'PCInputDeviceType',
+        'JoystickDevice': 'JoystickDevice'}
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -95,7 +98,7 @@ class DeviceButtonQueryTests(unittest.TestCase):
                        ('PCMouseDevice','ActualMouse',0x4c4a90,125),('JoystickDevice','ActualJoystick',0x489980,145)]
             for owner,actual,_,_ in providers:
                 helper_source+=f'class {actual}:public {owner} {{public:int Query(int,int,InputButtonState*);}};\n'
-                text=(ROOT/f'src/krusty2/{owner}.cpp').read_text()
+                text=(ROOT/f'src/krusty2/{UNIT[owner]}.cpp').read_text()
                 helper_source+=extract(text,f'int {owner}::IsButtonDown(').replace(f'{owner}::IsButtonDown',f'{actual}::Query')+'\n'
             helper_source+=extract((ROOT/'src/krusty2/KeyboardDevice.cpp').read_text(),'int KeyboardDevice::ModifierHolds(')+'\n'
             helper_file.write_text(helper_source)
@@ -103,14 +106,14 @@ class DeviceButtonQueryTests(unittest.TestCase):
             for owner,actual,va,size in providers:
                 name=f'?IsButtonDown@{owner}@@UAEHHHPAUInputButtonState@@@Z'
                 actual_name=f'?Query@{actual}@@QAEHHHPAUInputButtonState@@@Z'
-                _,canonical=compile_source(ROOT/f'src/krusty2/{owner}.cpp',owner)
+                _,canonical=compile_source(ROOT/f'src/krusty2/{UNIT[owner]}.cpp',owner)
                 vtable=canonical.find_symbol('??_7'+owner+'@@6B@')
                 slot=2 if owner=='JoystickDevice' else 5
                 target=next(r for r in canonical.relocations if r.section_number==vtable.section_number and r.virtual_address==vtable.value+4*slot)
                 self.assertEqual(canonical.symbol_by_index[target.symbol_index].name,name)
                 for obj,symbol in ((canonical,name),(helper,actual_name)):
                     self.assertEqual(obj.symbol_extent(obj.find_symbol(symbol))[1],size)
-                    self.assertTrue(compare(image,obj,symbol,va,size,ROOT/f'src/krusty2/{owner}.bindings.json')['strict_exact'])
+                    self.assertTrue(compare(image,obj,symbol,va,size,ROOT/f'src/krusty2/{UNIT[owner]}.bindings.json')['strict_exact'])
             _,keyboard=compile_source(ROOT/'src/krusty2/KeyboardDevice.cpp','keyboard')
             for obj in (keyboard,helper):
                 symbol='?ModifierHolds@KeyboardDevice@@QAEHH@Z'
