@@ -77,3 +77,11 @@ load in the entry block, VC6 sinks the single-use locals): `if (!..) return
 extra parentheses 26, a w * h local 6, the sum form 16. Retail has one shared
 `return 1` epilogue (the system-surface test jumps back to it); a `return cond ? 1 : 0`
 form gives 22 or 21 and does not share it either.
+2026-12-07 (strict of 124 / aligned of 51; the canonical form is 26/29): retail
+multiplies `width * height` first and keeps it (`mov edi, eax` after the first
+`imul`) for the budget term; VC6 multiplies `bitDepth * height * width`, so the
+budget term recomputes `width * height`, and it loads `bitDepth` and the budget
+after the `hardware` test. A by-value copy of the mode record (with or without
+field locals, or with the budget read first) is a block copy, 2/26 (160 bytes);
+`if (!CreateFlipChain(..)) return 0; return 1;` with the system path after the
+`if` 21/18 (118 bytes); a `required` local beside a budget local is unchanged.
