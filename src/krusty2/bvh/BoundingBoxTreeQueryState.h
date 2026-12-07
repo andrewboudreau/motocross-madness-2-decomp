@@ -6,9 +6,9 @@
 // CollisionObject allocates): the hit fraction along the segment, the segment leaf's first
 // point, the face normal.
 struct QueryHit {
-    float fraction;             // +0x00
-    const Vec3* point;          // +0x04
-    Vec3 normal;                // +0x08
+    float fraction;
+    const Vec3* point;
+    Vec3 normal;
 };
 
 // Shared query state; the existing definitions remain in BoundingBoxTreeQuery.cpp.

@@ -56,8 +56,8 @@ public:
     void ClearRegionRect(int index);
     void MarkAllDirty();                       // marks everything dirty
 
-    PCTextureMap* currentImage;               // +0x2C  SetImage's image (released by the destructor); RenderPost3D draws it full size
-    int imageVisible;                      // +0x30 visible
+    PCTextureMap* currentImage;               // SetImage's image (released by the destructor); RenderPost3D draws it full size
+    int imageVisible;                      // visible
     int imageRegion;                       // the image's region
     int fullRedrawsOwed;                   // full redraws the image still owes
     DirectDrawSurface* offscreenCopy; // off-screen copy
@@ -68,10 +68,10 @@ public:
     BackgroundRegion* regionTable;
     int field_0x54;
     int fullRestoreFrames;                 // frames left to restore fully
-    int drawnBefore;                       // +0x5c  ctor 0; RenderPost3D (0x00403ec0) passes it as DrawImage's `dirty` and then sets it. Tier 3
-    int copyDcNext;                           // +0x60  GetDc with the copy current alternates: set, the next DC is the off-screen copy's, else the back buffer's
-    int lastDcRegion;                         // +0x64  GetDc's last dirty region handed out (-1 after the last)
-    int lastDcRegionCopied;                   // +0x68  GetDc: lastDcRegion's copy DC was handed out after its back-buffer DC
+    int drawnBefore;                       // ctor 0; RenderPost3D (0x00403ec0) passes it as DrawImage's `dirty` and then sets it. Tier 3
+    int copyDcNext;                           // GetDc with the copy current alternates: set, the next DC is the off-screen copy's, else the back buffer's
+    int lastDcRegion;                         // GetDc's last dirty region handed out (-1 after the last)
+    int lastDcRegionCopied;                   // GetDc: lastDcRegion's copy DC was handed out after its back-buffer DC
     DirectDrawSurface* heldDcSurface; // surface whose DC is held
     void* heldDc;                          // the DC
 };

@@ -20,7 +20,7 @@ public:
     // growing by 8. LoadWave adds every sound, and 3D ones to the second too.
     ContainerList<void*> loadedSounds;
     ContainerList<void*> loaded3DSounds;
-    unsigned char audioStarted : 1; // +0x2c bit 0: set once the audio has started
+    unsigned char audioStarted : 1; // bit 0: set once the audio has started
 };
 
 // COM-style DirectSound objects (`this` on the stack). The listener is
@@ -90,7 +90,7 @@ struct DirectSound3DListener {
     virtual long __stdcall CommitDeferredSettings();
 };
 
-// 0x60-byte device capabilities (DSCAPS layout; GetCaps is passed size 0x60,
+// Device capabilities (DSCAPS layout; GetCaps is passed size 0x60,
 // and the field names follow the debug report's format string at 0x0056fac8).
 struct DirectSoundCaps {
     unsigned long size;
@@ -119,7 +119,7 @@ struct DirectSoundCaps {
     unsigned long reserved2;
 };
 
-// 0x24-byte buffer description (the DirectX 7 DSBUFFERDESC size).
+// Buffer description (the DirectX 7 DSBUFFERDESC size).
 struct DirectSoundBufferDesc {
     unsigned long size;
     unsigned long flags;
@@ -150,7 +150,7 @@ extern "C" const Guid IID_IDirectSound3DListener;
 // property set.
 extern "C" const Guid DSPROPSETID_EAX_ListenerProperties;
 
-// 0xf0-byte record of one enumerated sound device.
+// Record of one enumerated sound device.
 struct SoundDeviceRecord {
     SoundDeviceRecord();
     // Records `guid` and `description` and the device's caps;
@@ -198,19 +198,19 @@ public:
     int SetEAXEnvironment(unsigned long value);
     int SetEAXListenerParameters(void* parameters);
 
-    int soundDeviceCount;                      // +0x30: enumerated device count
-    SoundDeviceRecord* selectedSoundDevice;   // +0x34: chosen device
-    SoundDeviceRecord soundDevices[4];        // +0x38
-    long startupPrimaryVolume;                 // +0x3f8: primary volume at start-up
-    DirectSoundCaps soundCaps;                // +0x3fc
-    unsigned char allowSoundHardware : 1;      // +0x45c bit 0: "AllowSoundHardware"
-    unsigned char allowSoundEnumeration : 1;   // +0x45c bit 1: "AllowSoundEnumeration"
-    unsigned char eaxAvailable : 1;            // +0x45c bit 2: EAX listener available
-    unsigned char allowEAXExtension : 1;       // +0x45c bit 3: "AllowEAXExtension"
-    DirectSound* directSound;           // +0x460
-    DirectSound3DListener* listener;            // +0x464
-    DirectSoundBuffer* primaryBuffer;         // +0x468: primary buffer
-    SoundMemoryManager* soundMemoryManager;    // +0x46c
-    SoundGroup* eaxProbeGroup;                 // +0x470
-    Sound* eaxProbeSound;                      // +0x474: EAX probe sound
+    int soundDeviceCount;                      // enumerated device count
+    SoundDeviceRecord* selectedSoundDevice;   // chosen device
+    SoundDeviceRecord soundDevices[4];
+    long startupPrimaryVolume;                 // primary volume at start-up
+    DirectSoundCaps soundCaps;
+    unsigned char allowSoundHardware : 1;      // bit 0: "AllowSoundHardware"
+    unsigned char allowSoundEnumeration : 1;   // bit 1: "AllowSoundEnumeration"
+    unsigned char eaxAvailable : 1;            // bit 2: EAX listener available
+    unsigned char allowEAXExtension : 1;       // bit 3: "AllowEAXExtension"
+    DirectSound* directSound;
+    DirectSound3DListener* listener;
+    DirectSoundBuffer* primaryBuffer;         // primary buffer
+    SoundMemoryManager* soundMemoryManager;
+    SoundGroup* eaxProbeGroup;
+    Sound* eaxProbeSound;                      // EAX probe sound
 };

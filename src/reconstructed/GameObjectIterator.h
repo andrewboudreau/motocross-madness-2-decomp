@@ -14,10 +14,10 @@ public:
     void Stop();                                         // stops early
 
 private:
-    GameObject* rootObject;    // +0x00 root
-    GameObject* currentObject; // +0x04 current object, 0 when done
-    int walkMode;              // +0x08 mode (see GameObject::FindByClassName)
-    char filterText[0x80];     // +0x0c "<filter>,"
-    int filterLength;          // +0x8c compared length (the filter without the comma)
-    int exhausted;             // +0x90 set when the walk ran out (the global was released)
+    GameObject* rootObject;    // root
+    GameObject* currentObject; // current object, 0 when done
+    int walkMode;              // mode (see GameObject::FindByClassName)
+    char filterText[0x80];     // "<filter>,"
+    int filterLength;          // compared length (the filter without the comma)
+    int exhausted;             // set when the walk ran out (the global was released)
 };

@@ -27,5 +27,5 @@ public:
     virtual void ShowSubject();
     virtual bool ShouldFollowSubject();
 
-    Bike* bike; // +0x3b0 the followed bike
+    Bike* bike; // the followed bike
 };

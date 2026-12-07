@@ -177,89 +177,89 @@ public:
     // were tried; VC6 schedules their loads differently (slots 4, 19, 35 and 49 lost
     // bytes, Bike slot 8 lost its exact match), so the casts are written out.
 
-    float forwardSpeed;  // +0x434  velocity along bodyForward (BikeAI dot; UpdateContactPatch out); KrustyBike compares it with 60 mph in ft/s
-    float referenceSpeed;                     // +0x438  LoadVehicle sets 180; Bike slot 59 scales the steer limit by prevSpeed / referenceSpeed; the bike cameras use it in place of 180 (tier 2)
-    float turnRate;  // +0x43c = turnAngle * invStepTime (1/dt) in slot 72: velocity deflection angle per second; reset to 0 whenever no wheel drives it
-    int movingForward;  // +0x440 slot 85 passes +dt when set and -dt when clear to every wheel; slot 74 flips the sign of its result on it; slot 1 resets it to 1
-    int crashState;  // +0x444 nonzero disables input (slots 52/62/64/60 test ==0), switches solver vectors (+0xf0, 0.1 scale, 1,1,1 mask); Bike slot 99 writes it and runs the crash timer 0x454 while set
-    int crashDirection;          // +0x448 Bike slot 99 (0x00409b30) stores small codes (1..5)
-    float impactAccelLimit;                   // +0x44C  LoadVehicle sets 200; Bike slot 99 reports a crash when impulse * invMass > dt * impactAccelLimit (tier 2)
-    float speedGainLimit;  // +0x450 slot 70: true when (linearSpeed - prevSpeed) < dt * speedGainLimit
+    float forwardSpeed;  // velocity along bodyForward (BikeAI dot; UpdateContactPatch out); KrustyBike compares it with 60 mph in ft/s
+    float referenceSpeed;                     // LoadVehicle sets 180; Bike slot 59 scales the steer limit by prevSpeed / referenceSpeed; the bike cameras use it in place of 180 (tier 2)
+    float turnRate;  // = turnAngle * invStepTime (1/dt) in slot 72: velocity deflection angle per second; reset to 0 whenever no wheel drives it
+    int movingForward;  // slot 85 passes +dt when set and -dt when clear to every wheel; slot 74 flips the sign of its result on it; slot 1 resets it to 1
+    int crashState;  // nonzero disables input (slots 52/62/64/60 test ==0), switches solver vectors (+0xf0, 0.1 scale, 1,1,1 mask); Bike slot 99 writes it and runs the crash timer 0x454 while set
+    int crashDirection;          // Bike slot 99 (0x00409b30) stores small codes (1..5)
+    float impactAccelLimit;                   // LoadVehicle sets 200; Bike slot 99 reports a crash when impulse * invMass > dt * impactAccelLimit (tier 2)
+    float speedGainLimit;  // slot 70: true when (linearSpeed - prevSpeed) < dt * speedGainLimit
     // 0x454/0x458: Bike slot 39 (0x0040a1f0) decrements 0x454 by the frame time and
     // compares it with 0.0f/-2.0f, so both are floats (tier 2; slot 69 copies 0x458).
-    float crashTimer;  // +0x454 Bike slot 39 decrements it by the frame time while crashed and compares with 0/-0.1/-2.0; slots 1/67 clear it
-    float crashTimerReload;  // +0x458 slot 69 copies it into crashTimer
-    float crashYaw;  // +0x45C  CheckCrash stores savedYaw here on a crash; VehicleCamera slot 39 returns it
-    int crashReason;  // +0x460 Bike slot 99 stores reason codes (2,4,6,7,8,10,11,13) beside crashDirection
-    int crashedUpsideDown;  // +0x464  CheckCrash stores savedUp.y < 0 on a crash; VehicleCamera slot 39 turns the camera by pi
-    VehicleInputMap* inputMap;  // +0x468 object whose virtual slots 2/3 are queried with action ids 0x0e/0x1d/0x1f/0x2d/0xc8/0xd0 (slots 77-84); slot 39 also uses its key table
-    void* inputDevice;  // +0x46c tested non-null together with throttleAxis before the throttle axis is latched in slot 63 (-1 when absent)
-    float throttleInput;  // +0x470 slot 63 latches axis 0x500 value (dead zone 0.2, else -1 when no device); slot 80 tests it > 0.33
-    float steerInput;  // +0x474 slot 63: = -axis(0x4f8).value; slot 88 classifies it with 0x504.y into 8 stick sectors; slot 64 zeroes it when crashed
-    bool throttleOn;  // +0x478  racesnd.cpp throttle-on flag (RaceView +0x478); Bike's gas gyro acts only while set
-    bool driveDisengaged;                     // +0x479  slot 49: = no crash and (backingUp or slot 81); passed as the gearbox's driveCut, so DriveForce gives no engine torque; Bike's gas gyro and racesnd.cpp's engine channel test it (tier 2)
-    char backingUp;                           // +0x47A  slot 49: = slot 82 (truncated to a byte) (KrustyBike: forwardSpeed < 6 and the back-up input); DriveForce pushes backwards while set; KrustyBike slot 86 ramps that push off the BackUpBottom pose phase +0x664 (tier 2)
+    float crashTimer;  // Bike slot 39 decrements it by the frame time while crashed and compares with 0/-0.1/-2.0; slots 1/67 clear it
+    float crashTimerReload;  // slot 69 copies it into crashTimer
+    float crashYaw;  // CheckCrash stores savedYaw here on a crash; VehicleCamera slot 39 returns it
+    int crashReason;  // Bike slot 99 stores reason codes (2,4,6,7,8,10,11,13) beside crashDirection
+    int crashedUpsideDown;  // CheckCrash stores savedUp.y < 0 on a crash; VehicleCamera slot 39 turns the camera by pi
+    VehicleInputMap* inputMap;  // object whose virtual slots 2/3 are queried with action ids 0x0e/0x1d/0x1f/0x2d/0xc8/0xd0 (slots 77-84); slot 39 also uses its key table
+    void* inputDevice;  // tested non-null together with throttleAxis before the throttle axis is latched in slot 63 (-1 when absent)
+    float throttleInput;  // slot 63 latches axis 0x500 value (dead zone 0.2, else -1 when no device); slot 80 tests it > 0.33
+    float steerInput;  // slot 63: = -axis(0x4f8).value; slot 88 classifies it with 0x504.y into 8 stick sectors; slot 64 zeroes it when crashed
+    bool throttleOn;  // racesnd.cpp throttle-on flag (RaceView +0x478); Bike's gas gyro acts only while set
+    bool driveDisengaged;                     // slot 49: = no crash and (backingUp or slot 81); passed as the gearbox's driveCut, so DriveForce gives no engine torque; Bike's gas gyro and racesnd.cpp's engine channel test it (tier 2)
+    char backingUp;                           // slot 49: = slot 82 (truncated to a byte) (KrustyBike: forwardSpeed < 6 and the back-up input); DriveForce pushes backwards while set; KrustyBike slot 86 ramps that push off the BackUpBottom pose phase +0x664 (tier 2)
     char pad_0x47B[0x1];
-    VehicleSteerState* steerState;  // +0x47c VehicleSteerState*: node plus steer angle; slots 53/60/73/36 use it
-    EngineGearbox* engineState;  // +0x480 the engine gearbox (GearRatios.h, ctor 0x004d2940, 0x1e4 bytes): 6-entry per-gear tables, advanced by UpdateThrottle/AutoShift with throttle/brake flags and speed in slot 49 (provisional)
-    int justLanded;  // +0x484 slot 49 clears it per frame; slot 71 sets it to 1 when the airborne flag 0x108 drops (landing)
-    Vec3 takeoffPosition;  // +0x488 slot 71 copies position position here when the vehicle leaves the ground
-    Vec3 takeoffVelocity;  // +0x494 slot 71 copies velocity velocity here when the vehicle leaves the ground
-    int outOfRace;  // +0x4A0  set to 1 by slot 44; EventManager counts the racer done, KrustyBike's nearest-bike search skips it
-    float driveForceScale;                    // +0x4A4  the constructor sets 1.0; slot 86 (and KrustyBike's) passes it as the gearbox DriveForce scale
-    int wheelsInContact;  // +0x4a8 slot 54 divides the wheel normal sum by it; slot 49: 0x5a8 = (it == wheel count), 0x5a4 = (it != 0); slots 46/7 branch on 0/1/2
-    float leanAngle;  // +0x4ac slot 56 stores asin(...) of the ground normal against the forward axis; slot 57 returns it; Bike rotates the body by it
-    float leanCos;  // +0x4b0 slot 56 stores cos(leanAngle) there
-    float wheelForwardAlignment;              // +0x4B4  slot 49: = slot 75, |dot(mean wheel rollDirection, savedForward)| (1 with no wheels); Bike slot 99 (nose-over test) and slot 92 (lean target) use it (tier 2)
-    float turnAngle;  // +0x4b8 result of slot 74 (signed deflection angle of the velocity), see turnRate
-    float steerRate;  // +0x4bc slot 60: -(steerAxis*maxAngle) - steerAngle divided by (steps*dt+...); slot 53 feeds steerRate*dt to the steer state
-    Vec3 tiltAxisLocal;  // +0x4c0 slot 49: WorldToLocalDirection of the lift axis, used as the RotateAboutPoint axis
-    Vec3 sideAxis;  // +0x4cc slots 34/35: cross product of the two basis vectors bodyForward and bodyUp
-    float suspensionWeightScale;              // +0x4D8  LoadVehicle's float argument after the weight (Bike passes 0.9); slot 0 multiplies baseWeight by it (provisional)
-    float suspensionMass;                     // +0x4DC  slot 0: = (suspensionWeightScale * baseWeight + arg) / 32.2 (weight to slugs); ApplyShockDamping passes it to Shock::ApplyDamping as the mass factor of the critical damping (tier 2)
-    float targetLeanAngle;  // +0x4e0 Bike clamps it to +-maxLeanAngle and subtracts it from the current lean (slot 57)
-    float leanError;        // +0x4e4 Bike slot 92 (0x0040ba30): _finite()/fabs on it (float, tier 2)
-    float scaledTurnRadius; // +0x4e8 DeflectVelocity (0x005281cf): GetTurnRadius(point, dir) * d
-    float wheelBase;  // +0x4ec slot 73 returns wheelBase / sin(steer angle) (bicycle-model turn radius)
-    int spawnProtected;  // +0x4f0 slot 50 stores protect here, slot 51 returns it; slot 33 (respawn) sets it using slot 45 (3.0)
-    float spawnProtectTimer;   // +0x4f4 tier 2: countdown; slot 49 tests > 0 and subtracts stepTime (frame dt), slot 50 stores it
-    VehicleAxis* steerAxis;  // +0x4f8 slot 63 reads its value into steerInput and 0x504.x
-    VehicleAxis* leanAxis;  // +0x4fc slot 63 reads -value into controlInput.y
-    VehicleAxis* throttleAxis;  // +0x500 slot 63 reads its value into throttleInput (dead zone 0.2)
-    Vec3 controlInput;  // +0x504 slot 63 writes x = steer (cubed for axis kinds 2/3), y = -lean axis; slot 64 zeroes it when crashed
-    Vec3 prevControlInput;  // +0x510 slot 49 copies controlInput here before slot 64 refreshes it
-    float forceFeedbackGain;                  // +0x51C  slot 93 sets 0.5; KrustyBike slot 93 sets FeedbackSlider (TrackGame+0xffc) * 0.04; KrustyBike slot 94 scales the pad force smoothedForwardAccel * it * 180
-    int steerPoseState;                       // +0x520  Bike sets 1..5 from controlInput.x (|x| > 0.9 hard, < 0.032 centre, else partial, by side); Bike slot 89 runs its 5-state pose machine on it (provisional)
-    float controlResponse[6];                 // +0x524  KrustyBike slot 96 maps the response sliders (pct * 0.4 + 0.8; [0] steering pct * 0.2 + 0.575): [0] Steering, [1] Pitch, [2] PressThrottle, [3] ReleaseThrottle, [4] PressBrakes, [5] ReleaseBrakes; [2..3] are the gearbox rise/fall rates
-    VehicleWheel** wheelList;  // +0x53c array of VehicleWheel*, iterated up to wheelCount in slots 7/54/72/75/85/86
-    int wheelCapacity;               // +0x540 wheel capacity (AddWheel)
-    int wheelCount;  // +0x544 loop bound over wheelList in every wheel loop
-    VehicleWheel* primaryWheel;  // +0x548 slot 7 (single contact) and slot 58 (single wheel) use it as the lead wheel; slot 46 pairs it with secondaryWheel
-    VehicleWheel* secondaryWheel;  // +0x54c partner of primaryWheel in slot 46 (two-wheel case)
-    int ownedWheelsInContact;  // +0x550 PlaceWheels: wheels in contact whose ownerRef is set (no reader decoded)
-    VehicleTicker** lateTickers;   // +0x554 owned arrays of objects with a virtual slot 0 (RunTickers)
-    int lateTickerCapacity;               // +0x558 capacity of lateTickers
-    int lateTickerCount;               // +0x55c count of lateTickers
-    VehicleTicker** earlyTickers;  // +0x560 array of objects whose virtual slot 0 is called first by RunTickers; AddEarlyTicker appends to it
-    int earlyTickerCapacity;               // +0x564 capacity of earlyTickers
-    int earlyTickerCount;               // +0x568 count of earlyTickers
-    int drivenWheelCount;            // +0x56c wheels added with an engine (AddWheel)
-    int contactTotal;  // +0x570 = touchingPointCount + wheelsInContact (body contacts plus wheels in contact) in slot 7; slot 49 branches on > 0
-    Vec3 crashHeading;     // +0x574 horizontal forward (x, 0, z) stored on a crash (Bike slot 100, Vehicle::CheckCrash) and by the Bike and KrustyBike loaders (no reader decoded)
-    float maxLeanAngle;  // +0x580 Bike clamps the target lean to +-maxLeanAngle
-    float maxLeanRate;  // +0x584 Bike limits the lean error change to maxLeanRate * dt
-    float smoothedVerticalAccel;  // +0x588 slot 49: = verticalAccelSmoother->value, fed with (vy - prev vy) * (1/dt)
-    VehicleSmoother* verticalAccelSmoother;  // +0x58c VehicleSmoother fed in slot 49 with the per-step change of velocity.y
-    float smoothedForwardAccel;  // +0x590 slot 49: = forwardAccelSmoother->value
-    float prevLocalForwardVelocity;  // +0x594 slot 49: stores local velocity z after smoothing (previous-step value for the next difference)
-    VehicleSmoother* forwardAccelSmoother;  // +0x598 VehicleSmoother fed with (local vel z - prevLocalForwardVelocity)/dt
-    int landingLatched;  // +0x59c slot 71: set when landing while not yet latched, cleared in slot 49 while airborne
-    int wheelPointInContact;  // +0x5A0 UpdateWheelsInContact (0x00529a20) sets it when any in-contact wheel's pointInContact (+0x15c) is set
-    int anyWheelInContact;  // +0x5a4 slot 49: = (wheelsInContact != 0)
-    int allWheelsInContact;  // +0x5a8 slot 49: = (wheelsInContact == wheelCount)
-    SparkParticleEmitter* sparkEmitter;  // +0x5AC  SparkParticleEmitter built by LoadVehicle (Vehicle.cpp line 0x1dc); impact handlers cast it to VehicleImpactSink
-    float prevThrottleFraction;               // +0x5B0  slot 21 copies engineState->throttleFraction here; KrustyBike's tests compare it with the current throttle fraction (rising/falling)
-    int prevCrashState;  // +0x5b4 slot 49 stores crashState there at the end of each step; slots 1/67 clear it
+    VehicleSteerState* steerState;  // VehicleSteerState*: node plus steer angle; slots 53/60/73/36 use it
+    EngineGearbox* engineState;  // the engine gearbox (GearRatios.h, ctor 0x004d2940, 0x1e4 bytes): 6-entry per-gear tables, advanced by UpdateThrottle/AutoShift with throttle/brake flags and speed in slot 49 (provisional)
+    int justLanded;  // slot 49 clears it per frame; slot 71 sets it to 1 when the airborne flag 0x108 drops (landing)
+    Vec3 takeoffPosition;  // slot 71 copies position position here when the vehicle leaves the ground
+    Vec3 takeoffVelocity;  // slot 71 copies velocity velocity here when the vehicle leaves the ground
+    int outOfRace;  // set to 1 by slot 44; EventManager counts the racer done, KrustyBike's nearest-bike search skips it
+    float driveForceScale;                    // the constructor sets 1.0; slot 86 (and KrustyBike's) passes it as the gearbox DriveForce scale
+    int wheelsInContact;  // slot 54 divides the wheel normal sum by it; slot 49: 0x5a8 = (it == wheel count), 0x5a4 = (it != 0); slots 46/7 branch on 0/1/2
+    float leanAngle;  // slot 56 stores asin(...) of the ground normal against the forward axis; slot 57 returns it; Bike rotates the body by it
+    float leanCos;  // slot 56 stores cos(leanAngle) there
+    float wheelForwardAlignment;              // slot 49: = slot 75, |dot(mean wheel rollDirection, savedForward)| (1 with no wheels); Bike slot 99 (nose-over test) and slot 92 (lean target) use it (tier 2)
+    float turnAngle;  // result of slot 74 (signed deflection angle of the velocity), see turnRate
+    float steerRate;  // slot 60: -(steerAxis*maxAngle) - steerAngle divided by (steps*dt+...); slot 53 feeds steerRate*dt to the steer state
+    Vec3 tiltAxisLocal;  // slot 49: WorldToLocalDirection of the lift axis, used as the RotateAboutPoint axis
+    Vec3 sideAxis;  // slots 34/35: cross product of the two basis vectors bodyForward and bodyUp
+    float suspensionWeightScale;              // LoadVehicle's float argument after the weight (Bike passes 0.9); slot 0 multiplies baseWeight by it (provisional)
+    float suspensionMass;                     // slot 0: = (suspensionWeightScale * baseWeight + arg) / 32.2 (weight to slugs); ApplyShockDamping passes it to Shock::ApplyDamping as the mass factor of the critical damping (tier 2)
+    float targetLeanAngle;  // Bike clamps it to +-maxLeanAngle and subtracts it from the current lean (slot 57)
+    float leanError;        // Bike slot 92 (0x0040ba30): _finite()/fabs on it (float, tier 2)
+    float scaledTurnRadius; // DeflectVelocity (0x005281cf): GetTurnRadius(point, dir) * d
+    float wheelBase;  // slot 73 returns wheelBase / sin(steer angle) (bicycle-model turn radius)
+    int spawnProtected;  // slot 50 stores protect here, slot 51 returns it; slot 33 (respawn) sets it using slot 45 (3.0)
+    float spawnProtectTimer;   // tier 2: countdown; slot 49 tests > 0 and subtracts stepTime (frame dt), slot 50 stores it
+    VehicleAxis* steerAxis;  // slot 63 reads its value into steerInput and 0x504.x
+    VehicleAxis* leanAxis;  // slot 63 reads -value into controlInput.y
+    VehicleAxis* throttleAxis;  // slot 63 reads its value into throttleInput (dead zone 0.2)
+    Vec3 controlInput;  // slot 63 writes x = steer (cubed for axis kinds 2/3), y = -lean axis; slot 64 zeroes it when crashed
+    Vec3 prevControlInput;  // slot 49 copies controlInput here before slot 64 refreshes it
+    float forceFeedbackGain;                  // slot 93 sets 0.5; KrustyBike slot 93 sets FeedbackSlider (TrackGame+0xffc) * 0.04; KrustyBike slot 94 scales the pad force smoothedForwardAccel * it * 180
+    int steerPoseState;                       // Bike sets 1..5 from controlInput.x (|x| > 0.9 hard, < 0.032 centre, else partial, by side); Bike slot 89 runs its 5-state pose machine on it (provisional)
+    float controlResponse[6];                 // KrustyBike slot 96 maps the response sliders (pct * 0.4 + 0.8; [0] steering pct * 0.2 + 0.575): [0] Steering, [1] Pitch, [2] PressThrottle, [3] ReleaseThrottle, [4] PressBrakes, [5] ReleaseBrakes; [2..3] are the gearbox rise/fall rates
+    VehicleWheel** wheelList;  // array of VehicleWheel*, iterated up to wheelCount in slots 7/54/72/75/85/86
+    int wheelCapacity;               // wheel capacity (AddWheel)
+    int wheelCount;  // loop bound over wheelList in every wheel loop
+    VehicleWheel* primaryWheel;  // slot 7 (single contact) and slot 58 (single wheel) use it as the lead wheel; slot 46 pairs it with secondaryWheel
+    VehicleWheel* secondaryWheel;  // partner of primaryWheel in slot 46 (two-wheel case)
+    int ownedWheelsInContact;  // PlaceWheels: wheels in contact whose ownerRef is set (no reader decoded)
+    VehicleTicker** lateTickers;   // owned arrays of objects with a virtual slot 0 (RunTickers)
+    int lateTickerCapacity;               // capacity of lateTickers
+    int lateTickerCount;               // count of lateTickers
+    VehicleTicker** earlyTickers;  // array of objects whose virtual slot 0 is called first by RunTickers; AddEarlyTicker appends to it
+    int earlyTickerCapacity;               // capacity of earlyTickers
+    int earlyTickerCount;               // count of earlyTickers
+    int drivenWheelCount;            // wheels added with an engine (AddWheel)
+    int contactTotal;  // = touchingPointCount + wheelsInContact (body contacts plus wheels in contact) in slot 7; slot 49 branches on > 0
+    Vec3 crashHeading;     // horizontal forward (x, 0, z) stored on a crash (Bike slot 100, Vehicle::CheckCrash) and by the Bike and KrustyBike loaders (no reader decoded)
+    float maxLeanAngle;  // Bike clamps the target lean to +-maxLeanAngle
+    float maxLeanRate;  // Bike limits the lean error change to maxLeanRate * dt
+    float smoothedVerticalAccel;  // slot 49: = verticalAccelSmoother->value, fed with (vy - prev vy) * (1/dt)
+    VehicleSmoother* verticalAccelSmoother;  // VehicleSmoother fed in slot 49 with the per-step change of velocity.y
+    float smoothedForwardAccel;  // slot 49: = forwardAccelSmoother->value
+    float prevLocalForwardVelocity;  // slot 49: stores local velocity z after smoothing (previous-step value for the next difference)
+    VehicleSmoother* forwardAccelSmoother;  // VehicleSmoother fed with (local vel z - prevLocalForwardVelocity)/dt
+    int landingLatched;  // slot 71: set when landing while not yet latched, cleared in slot 49 while airborne
+    int wheelPointInContact;  // UpdateWheelsInContact (0x00529a20) sets it when any in-contact wheel's pointInContact (+0x15c) is set
+    int anyWheelInContact;  // slot 49: = (wheelsInContact != 0)
+    int allWheelsInContact;  // slot 49: = (wheelsInContact == wheelCount)
+    SparkParticleEmitter* sparkEmitter;  // SparkParticleEmitter built by LoadVehicle (Vehicle.cpp line 0x1dc); impact handlers cast it to VehicleImpactSink
+    float prevThrottleFraction;               // slot 21 copies engineState->throttleFraction here; KrustyBike's tests compare it with the current throttle fraction (rising/falling)
+    int prevCrashState;  // slot 49 stores crashState there at the end of each step; slots 1/67 clear it
     char pad_0x5B8[0x4];      // own data ends at 0x5bc; the compiler places the vtordisp there
 };
 

@@ -41,17 +41,17 @@ struct CharacterPose;   // 0x2c-byte pose record; defined by users that need the
 // Motion (0xc-byte elements of Motion::frames).  frameIndex is the frame number in motion frames
 // (the advance helpers 0x004a56d0/0x004a5750 read it).  Names tier 3.
 struct MotionPoseList {
-    int frameIndex;                           // +0x0  the frame's index in Motion::frames (LoadMot 0x004a5c30 stores i); AdvanceLooping/AdvanceClamped step from it and AdvanceMotion 0x004a6bb0 returns it
-    CharacterPose* poses;        // +0x04 array of 0x2c-byte records
-    int count;                   // +0x08 element count
+    int frameIndex;                           // the frame's index in Motion::frames (LoadMot 0x004a5c30 stores i); AdvanceLooping/AdvanceClamped step from it and AdvanceMotion 0x004a6bb0 returns it
+    CharacterPose* poses;        // array of 0x2c-byte records
+    int count;                   // element count
 };
 
 // One 0x40-byte row of Character's per-node name table (written by FillNodeNames 0x00445460; names tier 3).
 struct NodeNameEntry {
-    char name[0x34];          // +0x00 upper-cased copy of the node name, at most 0x31 chars
-    SoultreeObject* node;     // +0x34 the scene node this row describes
-    int applyTranslation;                     // +0x38  LoadVut clears it, then sets it for a 'T' flag after the node name; D3DIM slots 4/5 write the node position only when it is set
-    int applyRotation;                        // +0x3C  FillNodeNames clears it and LoadVut sets it for each listed node; D3DIM slots 4/5 write the node axes only when it is set
+    char name[0x34];          // upper-cased copy of the node name, at most 0x31 chars
+    SoultreeObject* node;     // the scene node this row describes
+    int applyTranslation;                     // LoadVut clears it, then sets it for a 'T' flag after the node name; D3DIM slots 4/5 write the node position only when it is set
+    int applyRotation;                        // FillNodeNames clears it and LoadVut sets it for each listed node; D3DIM slots 4/5 write the node axes only when it is set
 };
 
 class Character : public virtual GameObject {
@@ -63,11 +63,11 @@ public:
     // --- vtable 0x00555318 (offset 0), slots 0..10, all introduced here ---
     // slot 0: builds the node model (D3DIM loads "Base Character Frame" and the character model)
     virtual void BuildModel();         // 0x00464e90 (ret; shared empty stub)
-    // slot 1: reads the .slt "General info" keys, then slot 0, slot 2, LoadMotions, ApplyRestPose
+    // Reads the .slt "General info" keys, then slot 0, slot 2, LoadMotions, ApplyRestPose
     virtual void LoadFromSlt();
-    // slot 2: stores every node's current pose in poseList (the rest pose)
+    // Stores every node's current pose in poseList (the rest pose)
     virtual void CaptureRestPose();         // 0x00464e90 (ret)
-    // slot 3: CaptureMotion's per-frame call; D3DIM overwrites the frame's records with the live node poses
+    // CaptureMotion's per-frame call; D3DIM overwrites the frame's records with the live node poses
     virtual void CaptureFramePoses(MotionPoseList* frame); // 0x00464e80 (ret 4; shared empty stub)
     // slots 4/5/6: apply one pose record to its node (5 mirrored through mirrorMap; 6 ignores the
     // per-row applyRotation/applyTranslation enables and is the rest-pose path).  A nonzero
@@ -75,13 +75,13 @@ public:
     virtual void ApplyPose(const CharacterPose* pose, const int* rowMask);   // 0x004a6ba0 (ret 8; shared by 4..6)
     virtual void ApplyMirroredPose(const CharacterPose* pose, const int* rowMask);   // 0x004a6ba0
     virtual void ApplyFullPose(const CharacterPose* pose, const int* rowMask);   // 0x004a6ba0
-    // slot 7: per-frame playback with sub-frame interpolation (time added to motionTime, +0x10)
+    // Per-frame playback with sub-frame interpolation (time added to motionTime, +0x10)
     virtual int AdvanceMotionInterpolated(float time, int mirror, const int* rowMask);  // 0x004a70c0 (ret 0xc): fld of the first argument, added to +0x10
-    // slot 8: copies another character's motion state, names and rest pose (calls slot 9)
+    // Copies another character's motion state, names and rest pose (calls slot 9)
     virtual void CopyStateFrom(int other); // 0x004a98b0 (ret 4)
-    // slot 9: D3DIM clones the other character's node model
+    // D3DIM clones the other character's node model
     virtual void CopyModelFrom(int other); // 0x00464e80 (ret 4)
-    // slot 10: D3DIM formats a "Position/Orientation Data" line per node (output stripped)
+    // D3DIM formats a "Position/Orientation Data" line per node (output stripped)
     virtual void DumpNodeTransforms();        // 0x00464e90 (ret)
 
     // Non-virtual helpers.  Owner class is tier 3 (address proximity to Character's
@@ -119,31 +119,31 @@ public:
     // vfptr +0, vbptr +4 (compiler generated); Character's own data up to 0x1a0.
     // Offsets are tier 1 (ctor 0x004a6780 stores, slot 8 0x004a98b0 copies, Motnctrl.cpp users);
     // names are tier 3.  See src/krusty2/motion/Motnctrl.cpp.
-    ParameterBlock* sltFile;               // +0x008 set by D3DIM slot 11 around the slot 1 call; slot 1 reads the "General info" keys through it
-    int motionStopped;              // +0x00c ctor 1; AdvanceMotion sets it when a non-looping motion ends (and then returns 0); SetMotion (0x004a8b40) clears it
-    float motionTime;           // +0x010 the motion clock (src/krusty2/vehicle reads it under this name): AdvanceMotion adds dt and steps the frames by it; slot 7 adds its time argument; copied to blendFromTime by BlendToMotion (0x004a8b80)
-    int motionCount;                // +0x014 "NumberOfMotions" (slot 1); loop bound of LoadMotions and the dtor
-    Motion* currentMotion;          // +0x018 SetMotion stores the motion; cleared by LoadMotions and the dtor
-    MotionPoseList* currentFrame;   // +0x01c SetMotion stores the motion's first frame; cleared by the dtor
-    Motion* blendFromMotion;        // +0x020 BlendToMotion saves currentMotion here before switching
-    MotionPoseList* lastFrame;      // +0x024 AdvanceMotion (0x004a6bb0): the frame applied last; a blend interpolates from it
-    float lastFrameTime;            // +0x028 AdvanceMotion: motionTime when lastFrame was applied; not copied by slot 8
-    float blendFromTime;            // +0x02c BlendToMotion: motionTime at the switch
-    float blendDuration;            // +0x030 BlendToMotion: the transition time argument
-    int blendActive;                // +0x034 BlendToMotion sets 1; SetMotion clears it
-    int chr_field_0x38;             // +0x038 ctor 0; copied by slot 8
-    char sltPath[0x50];             // +0x03c D3DIM slot 11 copies the resource name (at most 0x4f chars)
-    char vutFilename[0x50];         // +0x08c "VUTFilename" (slot 1); read by LoadVUT (0x004a62d0)
-    char mirFilename[0x50];         // +0x0dc "MIRFilename" (slot 1); read by LoadMIR (0x004a6500)
-    char contentDirectory[0x50];    // +0x12c "ContentDirectory" (slot 1); path prefix of the motion and VUT/MIR files
-    int keepMotions;                // +0x17c ctor 1; LoadMotions allocates and fills motions only when set
-    Motion** motions;               // +0x180 motionCount entries (LoadMotions line 0x2d2); released by the dtor
-    int nodeCount;                  // +0x184 rows in nodeNames; slot 10 loops to it, slot 2 sizes the pose array from it
-    NodeNameEntry* nodeNames;       // +0x188 FillNodeNames table; index = pose nodeIndex (slots 2..6, 10)
-    int* mirrorMap;                 // +0x18c slot 5 maps a pose's node index through it
-    MotionPoseList poseList;        // +0x190 rest pose list: slot 2 allocates poses (line 0x12d) and sorts it via 0x004a6b10;
+    ParameterBlock* sltFile;               // set by D3DIM slot 11 around the slot 1 call; slot 1 reads the "General info" keys through it
+    int motionStopped;              // ctor 1; AdvanceMotion sets it when a non-looping motion ends (and then returns 0); SetMotion (0x004a8b40) clears it
+    float motionTime;           // the motion clock (src/krusty2/vehicle reads it under this name): AdvanceMotion adds dt and steps the frames by it; slot 7 adds its time argument; copied to blendFromTime by BlendToMotion (0x004a8b80)
+    int motionCount;                // "NumberOfMotions" (slot 1); loop bound of LoadMotions and the dtor
+    Motion* currentMotion;          // SetMotion stores the motion; cleared by LoadMotions and the dtor
+    MotionPoseList* currentFrame;   // SetMotion stores the motion's first frame; cleared by the dtor
+    Motion* blendFromMotion;        // BlendToMotion saves currentMotion here before switching
+    MotionPoseList* lastFrame;      // AdvanceMotion (0x004a6bb0): the frame applied last; a blend interpolates from it
+    float lastFrameTime;            // AdvanceMotion: motionTime when lastFrame was applied; not copied by slot 8
+    float blendFromTime;            // BlendToMotion: motionTime at the switch
+    float blendDuration;            // BlendToMotion: the transition time argument
+    int blendActive;                // BlendToMotion sets 1; SetMotion clears it
+    int chr_field_0x38;             // ctor 0; copied by slot 8
+    char sltPath[0x50];             // D3DIM slot 11 copies the resource name (at most 0x4f chars)
+    char vutFilename[0x50];         // "VUTFilename" (slot 1); read by LoadVUT (0x004a62d0)
+    char mirFilename[0x50];         // "MIRFilename" (slot 1); read by LoadMIR (0x004a6500)
+    char contentDirectory[0x50];    // "ContentDirectory" (slot 1); path prefix of the motion and VUT/MIR files
+    int keepMotions;                // ctor 1; LoadMotions allocates and fills motions only when set
+    Motion** motions;               // motionCount entries (LoadMotions line 0x2d2); released by the dtor
+    int nodeCount;                  // rows in nodeNames; slot 10 loops to it, slot 2 sizes the pose array from it
+    NodeNameEntry* nodeNames;       // FillNodeNames table; index = pose nodeIndex (slots 2..6, 10)
+    int* mirrorMap;                 // slot 5 maps a pose's node index through it
+    MotionPoseList poseList;        // rest pose list: slot 2 allocates poses (line 0x12d) and sorts it via 0x004a6b10;
                                     // slot 8 copies it by value; 0x004a8b00 applies it through slot 6
-    int vutLoaded;                  // +0x19c tested by LoadVUT; slot 8 sets 1
+    int vutLoaded;                  // tested by LoadVUT; slot 8 sets 1
 };
 
 // The loaders take the scene's LightManager (D3DIMSoultreeCharacter slot 11, D3DIMSoultreeObject
@@ -186,15 +186,15 @@ public:
     // absolute offset 0x3bc (0x21c + 0x1a0); its type is shared with
     // SoultreePhysicsBaseObject::sceneNode in the collision area (tier 3).
     SoultreeObject* modelNode;
-    char sltFileName[0x50];          // +0x1a4 slot 11 reads "SLTFile" (General info) into it; BuildModel appends it to contentDirectory; Scene 0x004eaec0 compares it up to its '.'
-    // +0x1f4: four dwords the constructor and Disable (slot 4) zero in order; no
+    char sltFileName[0x50];          // slot 11 reads "SLTFile" (General info) into it; BuildModel appends it to contentDirectory; Scene 0x004eaec0 compares it up to its '.'
+    // Four dwords the constructor and Disable (slot 4) zero in order; no
     // reader found. One array rather than four ints: both spellings fit the
     // code, and only this one keeps SceneManager.cpp's ReadLight (0x004eb570)
     // exact (VC6's declaration-count tie-break).
     int d3d_field_0x1f4[4];
-    const LightManager* loadLights;     // +0x204 slot 11's lights; BuildModel passes them to both model loads
-    TextureContext* loadTextures;       // +0x208 slot 11's copy of its textures (DebugMalloc line 0x64); freed by the destructor
-    int loadUseOptions;              // +0x20c slot 11's useOptions; BuildModel's second model load gets it
+    const LightManager* loadLights;     // slot 11's lights; BuildModel passes them to both model loads
+    TextureContext* loadTextures;       // slot 11's copy of its textures (DebugMalloc line 0x64); freed by the destructor
+    int loadUseOptions;              // slot 11's useOptions; BuildModel's second model load gets it
 };
 
 #endif

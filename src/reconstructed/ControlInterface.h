@@ -5,7 +5,7 @@ class KeyboardDevice;
 class JoystickDevice;
 class MouseDevice;
 
-// 0x3c-byte binding of a control to an input device (not polymorphic). The
+// Binding of a control to an input device (not polymorphic). The
 // joystick lists at JoystickDevice+0x4fc hold pointers to these, and
 // JoystickDevice::0x00489a20 stores the device at +0x00. Its helpers sit
 // just before ControlInterface's constructor; the TU is not established.
@@ -23,21 +23,21 @@ struct ControlBinding {
     void Adjust(float delta);                                 // adds delta, clamped
     void Unbind();                                            // the device drops this id
 
-    InputDevice* owner;                       // +0x00 owning device
-    int bindingId;                            // +0x04 id the device's slot 0 unbinds by
-    int axisIndex;                            // +0x08 axis or list index; -1 when reset
-    int firstKey;                             // +0x0c -1 when reset
-    int secondKey;                            // +0x10 -1 when reset
-    float firstKeyTimer;                      // +0x14 KeyboardDevice 0x0048a0c0: timer for key +0x0c
-    float secondKeyTimer;                     // +0x18 timer for key +0x10
-    float repeatStep;                         // +0x1c step per repeat
-    float repeatInterval;                     // +0x20 repeat interval
-    float currentValue;                       // +0x24 current value, kept within [min, max]
-    float centerValue;                        // +0x28 centre; used inside the dead zone
-    float minValue;                           // +0x2c minimum
-    float maxValue;                           // +0x30 maximum
-    float deadZoneHigh;                       // +0x34 centre + dead zone
-    float deadZoneLow;                        // +0x38 centre - dead zone
+    InputDevice* owner;                       // owning device
+    int bindingId;                            // id the device's slot 0 unbinds by
+    int axisIndex;                            // axis or list index; -1 when reset
+    int firstKey;                             // -1 when reset
+    int secondKey;                            // -1 when reset
+    float firstKeyTimer;                      // KeyboardDevice 0x0048a0c0: timer for key +0x0c
+    float secondKeyTimer;                     // timer for key +0x10
+    float repeatStep;                         // step per repeat
+    float repeatInterval;                     // repeat interval
+    float currentValue;                       // current value, kept within [min, max]
+    float centerValue;                        // centre; used inside the dead zone
+    float minValue;                           // minimum
+    float maxValue;                           // maximum
+    float deadZoneHigh;                       // centre + dead zone
+    float deadZoneLow;                        // centre - dead zone
 };
 
 // 20-byte input event queued by 0x0043cea0.

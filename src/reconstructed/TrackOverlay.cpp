@@ -42,7 +42,7 @@ extern "C" __declspec(dllimport) void* __stdcall CreateFontA(int height, int wid
                                                              unsigned long pitchAndFamily,
                                                              const char* face);
 extern "C" __declspec(dllimport) int __stdcall DeleteObject(void* object);
-// A GDI LOGFONTA (0x3c bytes).
+// A GDI LOGFONTA.
 struct LogFont {
     long lfHeight;
     long lfWidth;
@@ -310,7 +310,7 @@ NameOverlay* NameOverlay::Create(RenderTarget* target, TextureMap* texture,
     return this;
 }
 
-// 0x00518f30 (slot 10): fades the tag in after Render3D sets becameVisible and
+// Fades the tag in after Render3D sets becameVisible and
 // out after it sets becameHidden, over fadeTime seconds of g_TrackGame's frame
 // time (the argument is unused). The alpha is rounded with retail's inline-asm
 // fistp helper (math/FloatToIntFistp.h; docs/INLINE_ASM_FLOATTOINT.md), which also

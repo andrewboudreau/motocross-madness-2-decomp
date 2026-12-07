@@ -42,11 +42,11 @@ public:
     int SetPosition(Vector3 position);
     int SetVelocity(Vector3 velocity);
 
-    AuralScape* ownerScape;                   // +0x00
-    DirectSound3DListener* soundListener;      // +0x04
+    AuralScape* ownerScape;
+    DirectSound3DListener* soundListener;
 };
 
-// RTTI: SoundEmitter : GameObject (0x1a4 bytes). A named sound placed in
+// RTTI: SoundEmitter : GameObject. A named sound placed in
 // the scene; AuralScape decides which emitters get a Sound.
 class SoundEmitter : public GameObject {
 public:
@@ -73,26 +73,26 @@ public:
     void ReleaseSound();            // releases the sound
     int Play();             // starts playing
 
-    AuralScape* ownerScape;                   // +0x2c
-    SoundGroup* emitterGroup;                 // +0x30
-    Sound* loadedSound;                       // +0x34
-    float oneShotRange;                       // +0x38 one-shot distance
-    float triggerPercent;                     // +0x3c random trigger percent (100)
-    short emitterType;                        // +0x40 type
-    int serialNumber;                         // +0x44 serial number (0x00577734)
-    char fileName[0x104];                     // +0x48 file name
-    unsigned long emitterFlags;               // +0x14c flags: 1 one-shot, 2 3D, 4, 8 loop, 0x10/0x20 buffer kind
-    DS3DBuffer soundParameters; // +0x150
-    Vector3 previousPosition;                 // +0x190 previous position
-    float listenerDistance;                   // +0x19c distance to the nearest listener
-    unsigned char oneShotFired : 1;           // +0x1a0 one-shot fired
-    unsigned char audible : 1;                // +0x1a0 audible
+    AuralScape* ownerScape;
+    SoundGroup* emitterGroup;
+    Sound* loadedSound;
+    float oneShotRange;                       // one-shot distance
+    float triggerPercent;                     // random trigger percent (100)
+    short emitterType;                        // type
+    int serialNumber;                         // serial number (0x00577734)
+    char fileName[0x104];                     // file name
+    unsigned long emitterFlags;               // flags: 1 one-shot, 2 3D, 4, 8 loop, 0x10/0x20 buffer kind
+    DS3DBuffer soundParameters;
+    Vector3 previousPosition;                 // previous position
+    float listenerDistance;                   // distance to the nearest listener
+    unsigned char oneShotFired : 1;           // one-shot fired
+    unsigned char audible : 1;                // audible
     unsigned char field_0x1a0_bit2 : 1;
-    unsigned char forced2D : 1;               // +0x1a0 Create's force2D argument; LoadSound then selects buffer kind 0x20
-    unsigned char started : 1;                // +0x1a0 started
+    unsigned char forced2D : 1;               // Create's force2D argument; LoadSound then selects buffer kind 0x20
+    unsigned char started : 1;                // started
 };
 
-// RTTI: SoultreeSoundEmitter : SoundEmitter (0x1ac bytes): an emitter that
+// RTTI: SoultreeSoundEmitter : SoundEmitter: an emitter that
 // follows a model part.
 class SoultreeSoundEmitter : public SoundEmitter {
 public:
@@ -108,8 +108,8 @@ public:
                                                 unsigned long flags, float oneShotDistance,
                                                 float randomTriggerPercent, int is2D, int force2D);
 
-    SoultreeObject* followedPart;         // +0x1a4
-    SoultreeObject* childPart;            // +0x1a8
+    SoultreeObject* followedPart;
+    SoultreeObject* childPart;
 };
 
 class Scene;  // SceneManager.h
@@ -135,19 +135,19 @@ public:
     int AddEmitter(SoundEmitter* emitter);
     int RemoveEmitter(SoundEmitter* emitter);
 
-    int listenerNumber;                       // +0x2c
-    int soundBudget;                          // +0x30 sound budget
-    int soundsLoaded;                         // +0x34 sounds loaded
-    int listenerCount;                        // +0x38 listener count
-    AuralScapeListener* listeners[2];         // +0x3c
-    ContainerList<SoundEmitter*> allEmitters; // +0x44 all
-    ContainerList<SoundEmitter*> audibleEmitters; // +0x58 audible
-    ContainerList<SoundEmitter*> playingEmitters; // +0x6c playing
-    ContainerList<SoundEmitter*> waitingEmitters; // +0x80 waiting for a sound
-    Scene* reverbOwner;                       // +0x94 the event scene; its environment->enviroID[zone] picks the reverb
-    Terrain* groundSubject;                   // +0x98
-    int debugPage;                            // +0x9c debug page
-    unsigned char reverbEnabled : 1;          // +0xa0 reverb enabled
+    int listenerNumber;
+    int soundBudget;                          // sound budget
+    int soundsLoaded;                         // sounds loaded
+    int listenerCount;                        // listener count
+    AuralScapeListener* listeners[2];
+    ContainerList<SoundEmitter*> allEmitters; // all
+    ContainerList<SoundEmitter*> audibleEmitters; // audible
+    ContainerList<SoundEmitter*> playingEmitters; // playing
+    ContainerList<SoundEmitter*> waitingEmitters; // waiting for a sound
+    Scene* reverbOwner;                       // the event scene; its environment->enviroID[zone] picks the reverb
+    Terrain* groundSubject;
+    int debugPage;                            // debug page
+    unsigned char reverbEnabled : 1;          // reverb enabled
 };
 
 // Volume (and pan, always 0) for a sound `distance` from the

@@ -26,8 +26,8 @@ public:
     virtual void ModifyMesh(D3DIMSoultreeObject* object, SoultreeSurface* mesh,
                             SoultreeSurface** out);
 
-    int appliedState;                          // +0x40 state last applied to a whole level of detail
-    int isTransparent;                         // +0x44 1: transparent
-    unsigned char alpha;                       // +0x48 0x80 by default; ArcadeObject 0x00401310 stores its `alpha`
-    unsigned char surfacesDrawn;               // +0x49 surfaces drawn since isTransparent changed
+    int appliedState;                          // state last applied to a whole level of detail
+    int isTransparent;                         // 1: transparent
+    unsigned char alpha;                       // 0x80 by default; ArcadeObject 0x00401310 stores its `alpha`
+    unsigned char surfacesDrawn;               // surfaces drawn since isTransparent changed
 };

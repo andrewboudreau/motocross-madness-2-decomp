@@ -81,10 +81,10 @@ static const Vec3 g_ConZAxis = Vec3(0.0f, 0.0f, 1.0f);
 // (+0x5c) is the CollisionSweepQuery of CollisionShapeTests.h viewed with a float fraction;
 // tier 3 semantics.
 struct ConContactRecord {
-    Vec3 contactOffset;  // +0x00 passed as ApplyContactImpulse's offset
-    Vec3 contactNormal;  // +0x0c passed as the normal (last argument)
-    Vec3 contact;        // +0x18 passed as the base point
-    float t;                // +0x24 time fraction
+    Vec3 contactOffset;  // passed as ApplyContactImpulse's offset
+    Vec3 contactNormal;  // passed as the normal (last argument)
+    Vec3 contact;        // passed as the base point
+    float t;                // time fraction
 };
 
 void ConstraintContactCallback(CollisionObject* self, CollisionObject* other)

@@ -28,15 +28,15 @@ public:
 
     // Layout from the constructor's stores; array lengths are inferred
     // from the gaps between them (and the 0x103-byte copy into +0x44).
-    FileStream* sceneArchive;       // +0x00 open scene archive
-    char sceneArchiveName[0x40];              // +0x04 its name
-    char sceneDirectory[0x104];               // +0x44 scene directory (SetSceneDirectory)
-    char waypointPath[0x104];                 // +0x148 directory\waypoint file
-    char sceneFile[0x40];                     // +0x24c scene file name
-    char estFile[0x40];                       // +0x28c "%s.est"
-    char trnFile[0x40];                       // +0x2cc "%s.trn"
-    char cubeFile[0x40];  // +0x30C  the scene's "CubeFile" (SceneManager 0x004ebfc0); emptied by SetSceneFileNames
-    char waypointFile[0x40];                  // +0x34c "%s01.wpt"
-    int sceneNamed;                           // +0x38c 0 when SelectScene read "NO NAME"
-    int waypointRaceCount;                    // +0x390 SceneInfo "NumberOfWaypointRaces"
+    FileStream* sceneArchive;       // open scene archive
+    char sceneArchiveName[0x40];              // its name
+    char sceneDirectory[0x104];               // scene directory (SetSceneDirectory)
+    char waypointPath[0x104];                 // directory\waypoint file
+    char sceneFile[0x40];                     // scene file name
+    char estFile[0x40];                       // "%s.est"
+    char trnFile[0x40];                       // "%s.trn"
+    char cubeFile[0x40];  // the scene's "CubeFile" (SceneManager 0x004ebfc0); emptied by SetSceneFileNames
+    char waypointFile[0x40];                  // "%s01.wpt"
+    int sceneNamed;                           // 0 when SelectScene read "NO NAME"
+    int waypointRaceCount;                    // SceneInfo "NumberOfWaypointRaces"
 };

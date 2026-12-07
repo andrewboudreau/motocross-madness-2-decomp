@@ -14,15 +14,15 @@
 // or a stdio FILE, chosen by the constructor's first argument.
 struct VCRFileBlock {
     char data[0x19000];
-    VCRFileBlock* next;          // +0x19000
+    VCRFileBlock* next;
 };
 
 struct VCRFileEntry {
     int isOpen;                         // tested and cleared by 0x00525000; nothing sets it
-    char name[0x104];                   // +0x004
-    char mode[8];                       // +0x108, fopen-style mode string
-    int position;                       // +0x110
-    int size;                           // +0x114
+    char name[0x104];
+    char mode[8];                       // fopen-style mode string
+    int position;
+    int size;
 };
 
 class VCRFile {
@@ -39,9 +39,9 @@ public:
     int Tell(int handle);                                  // tell
     int IsEndOfFile(int handle);                                  // end of file
 
-    int count;                          // +0x000, at most 2
-    VCRFileEntry entries[2];     // +0x004
-    VCRFileBlock* blocks[2];     // +0x234
-    int memory;                         // +0x23c
-    FILE* files[2];                     // +0x240
+    int count;                          // at most 2
+    VCRFileEntry entries[2];
+    VCRFileBlock* blocks[2];
+    int memory;
+    FILE* files[2];
 };

@@ -44,8 +44,8 @@ public:
 
     char textureName[0x40];                   // texture name ("TextureMap")
     TextureMapManager* textureManager;        // loads named textures
-    SurfaceMap* surfaceMap;                   // +0x70 holds the loaded texture (LoadTexture)
-    TextureContext textureOptions;            // +0x74 copied by Attach; passed to the texture loader
+    SurfaceMap* surfaceMap;                   // holds the loaded texture (LoadTexture)
+    TextureContext textureOptions;            // copied by Attach; passed to the texture loader
     int textureFormat;                        // "TextureFormat"
     unsigned int colorKey;                    // colour key, 0x00rrggbb ("ColorKey")
     int sourceBlend;                          // "SourceBlend" (1 ZERO .. 13 BOTHINVSRCALPHA)
@@ -62,6 +62,6 @@ public:
     float materialAlpha;                      // "Alpha" (default 1.0)
     float textureSpeed;                       // "TextureSpeed"
     unsigned short mappingType;                      // "MappingType" (0 STANDARD .. 9 NONE)
-    int texelRatio;                           // +0xcc float bits: the largest edge/UV ratio over the texture height
+    int texelRatio;                           // float bits: the largest edge/UV ratio over the texture height
                                               // (D3DIMSoulTree 0x00440810); SelectLod scales the texture size by it
 };

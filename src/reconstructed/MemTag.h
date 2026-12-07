@@ -20,7 +20,7 @@ public:
     char (*names)[0x80];            // category names
     int* ours;                      // bytes allocated through the tracker
     int* directx;                   // Game slot 8 prints these as "in DirectX"
-    int current;                    // +0x10 current category
+    int current;                    // current category
     int field_0x14;                 // 0 (constructor)
     int field_0x18;                 // -1 (constructor)
 };

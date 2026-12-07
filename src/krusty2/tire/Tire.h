@@ -113,15 +113,15 @@ public:
     virtual float GetDriveShareScale(Tire* wheel);   // grip factor for this wheel
 
     char pad_0x04[0x24 - 0x04];
-    float invMass;                         // +0x24 SoultreePhysicsBaseObject invMass (1 / bodyMass)
+    float invMass;                         // SoultreePhysicsBaseObject invMass (1 / bodyMass)
     char pad_0x28[0x60 - 0x28];
-    float savedCosPitch;                   // +0x60 SoultreePhysicsBaseObject savedCosPitch
+    float savedCosPitch;                   // SoultreePhysicsBaseObject savedCosPitch
     char pad_0x64[0x70 - 0x64];
-    CollisionVec3 acceleration;            // +0x70 SoultreePhysicsBaseObject acceleration; its length drives the factor
+    CollisionVec3 acceleration;            // SoultreePhysicsBaseObject acceleration; its length drives the factor
     char pad_0x7c[0xa4 - 0x7c];
-    float savedForwardY;                   // +0xa4 y of SoultreePhysicsBaseObject savedForward (+0xa0)
+    float savedForwardY;                   // y of SoultreePhysicsBaseObject savedForward (+0xa0)
     char pad_0xa8[0x444 - 0xa8];
-    int crashState;                        // +0x444 Vehicle crashState
+    int crashState;                        // Vehicle crashState
 };
 
 class EngineGearbox;  // reconstructed/GearRatios.h, the object at Tire+0x2a8
@@ -185,48 +185,48 @@ public:
                             float speed, float* outSpeed, int* outForward);
 
     // --- Tire's own data 0x1c8..0x2c0 (MovingPart ends at 0x1c8) ---
-    float invWheelRadius;  // +0x1c8 ctor: 1.0f / extentB.y (wheelRadius is the radius)
-    float sideFriction;  // +0x1cc ctor arg a4; slot 1 uses it times sideFrictionScale times sin of the tangent angle (sideways grip)
-    float rollFrictionScale;  // +0x1d0 ctor arg a8; multiplies rollFriction in the cos term of the slot 1 friction
-    float sideFrictionScale;  // +0x1d4 ctor arg a9; multiplies sideFriction in the sin term
-    float driveTorqueScale;  // +0x1d8 ctor arg a11; ApplyDrive 0x00514170 adds cross(relativePosition, push) * it to the torque
-    float levelRiseRate;  // +0x1dc ctor arg a12; Vehicle 0x00529280: rampLevel += stepTime * it, clamped
-    float levelFallRate;  // +0x1e0 ctor arg a13; Vehicle 0x00529280: rampLevel -= stepTime * it, clamped
-    int hasContactObjectVelocity;  // +0x1e4 HandleContact: set 1 when a vector was captured, 0 for tag 0x65/other
-    CollisionVec3 slipVector;  // +0x1e8 UpdateContactPatch: tangent * tangentSpeed + normalLeverCross, normalised into CollisionPoint::frictionDirection
-    CollisionVec3 contactObjectVelocity;  // +0x1f4 HandleContact: copy of other owner vector at +0x224 (CollisionCharacter::wheelVelocity is its velocity), +0x40 or +0x64
-    CollisionVec3 wheelCenter;  // +0x200 UpdateSuspensionProbe: world position of the scene node (0x004fc9a0); probes are offset from it by the radius
-    CollisionVec3 wheelForwardAxis;  // +0x20c UpdateSuspensionProbe: node-rotated kVec3ZAxis, else the caller's savedForward; rollDirection fallback and frame axis passed to TireBuildFrame
-    CollisionVec3 normalLeverCross;  // +0x218 UpdateContactPatch: cross(n*(axis.n), relativePos) with n = contact normal; fallback tangent source when the projected dot <= 0.001; ctor zero vector
-    CollisionVec3 bodyPosition;  // +0x224 UpdateSuspensionProbe: copy of its position argument (Vehicle passes &position, body +0x0c) at the end; ctor zero vector
-    CollisionVec3 rollDirection;  // +0x230 normalise(cross(normal, side)); slot 1 and UpdateContactPatch dot it with the tangent
-    CollisionVec3 sideAxis;  // +0x23c cross(up, node axis) normalised; the wheel axle direction used for the probes
-    CollisionVec3 driveForce;  // +0x248 force output of the engine's DriveForce (Vehicle); UpdateDriveShare scales it by driveShare
+    float invWheelRadius;  // ctor: 1.0f / extentB.y (wheelRadius is the radius)
+    float sideFriction;  // ctor arg a4; slot 1 uses it times sideFrictionScale times sin of the tangent angle (sideways grip)
+    float rollFrictionScale;  // ctor arg a8; multiplies rollFriction in the cos term of the slot 1 friction
+    float sideFrictionScale;  // ctor arg a9; multiplies sideFriction in the sin term
+    float driveTorqueScale;  // ctor arg a11; ApplyDrive 0x00514170 adds cross(relativePosition, push) * it to the torque
+    float levelRiseRate;  // ctor arg a12; Vehicle 0x00529280: rampLevel += stepTime * it, clamped
+    float levelFallRate;  // ctor arg a13; Vehicle 0x00529280: rampLevel -= stepTime * it, clamped
+    int hasContactObjectVelocity;  // HandleContact: set 1 when a vector was captured, 0 for tag 0x65/other
+    CollisionVec3 slipVector;  // UpdateContactPatch: tangent * tangentSpeed + normalLeverCross, normalised into CollisionPoint::frictionDirection
+    CollisionVec3 contactObjectVelocity;  // HandleContact: copy of other owner vector at +0x224 (CollisionCharacter::wheelVelocity is its velocity), +0x40 or +0x64
+    CollisionVec3 wheelCenter;  // UpdateSuspensionProbe: world position of the scene node (0x004fc9a0); probes are offset from it by the radius
+    CollisionVec3 wheelForwardAxis;  // UpdateSuspensionProbe: node-rotated kVec3ZAxis, else the caller's savedForward; rollDirection fallback and frame axis passed to TireBuildFrame
+    CollisionVec3 normalLeverCross;  // UpdateContactPatch: cross(n*(axis.n), relativePos) with n = contact normal; fallback tangent source when the projected dot <= 0.001; ctor zero vector
+    CollisionVec3 bodyPosition;  // UpdateSuspensionProbe: copy of its position argument (Vehicle passes &position, body +0x0c) at the end; ctor zero vector
+    CollisionVec3 rollDirection;  // normalise(cross(normal, side)); slot 1 and UpdateContactPatch dot it with the tangent
+    CollisionVec3 sideAxis;  // cross(up, node axis) normalised; the wheel axle direction used for the probes
+    CollisionVec3 driveForce;  // force output of the engine's DriveForce (Vehicle); UpdateDriveShare scales it by driveShare
     CollisionVec3 field_0x254;
-    int inContact;  // +0x260 UpdateSuspensionProbe: penetration >= CollisionPoint::penetrationThreshold ? 1 : 0
-    int reportContactOutputs;  // +0x264 UpdateContactPatch writes *outValue and *outSign only when it is nonzero; ctor 0 (tier 3: meaning of the flag)
-    int shockEngaged;  // +0x268 UpdateShock sets it after a shock solve; UpdateSuspensionProbe clears it
-    int shockExtending;  // +0x26c UpdateShock copies the shock's extending flag (+0x54) here
-    float rollFriction;  // +0x270 ctor arg a3; cos term factor in slot 1
-    float wheelRadius;  // +0x274 ctor: y extent of the node; slot 8 builds the 8-point rim polyline with it; probes offset by it
-    float rollAngle;  // +0x278 0x00513560: distance * invWheelRadius; the wheel node's x rotation
-    float slipSpeed;                      // +0x27c written by UpdateContactPatch (float, tier 2)
-    float driveMagnitude;  // +0x280 magnitude output of the engine's DriveForce; UpdateDriveShare: driveMagnitude * invMass - |acceleration|
-    float surfaceScaleB;                      // +0x284 1.0f default or a surface table entry (tier 2)
-    float tangentSin;  // +0x288 slot 1: sqrt(1 - cos^2)
-    float tangentCos;  // +0x28c slot 1: |tangent . rollDirection| clamped to 1
-    float driveDistance;  // +0x290 UpdateRoll: driveShareComplement * driveMagnitude * dt * driveScale
-    float restLoadWeight;  // +0x294 ctor arg a14 (also CollisionPoint::blendWeight)
+    int inContact;  // UpdateSuspensionProbe: penetration >= CollisionPoint::penetrationThreshold ? 1 : 0
+    int reportContactOutputs;  // UpdateContactPatch writes *outValue and *outSign only when it is nonzero; ctor 0 (tier 3: meaning of the flag)
+    int shockEngaged;  // UpdateShock sets it after a shock solve; UpdateSuspensionProbe clears it
+    int shockExtending;  // UpdateShock copies the shock's extending flag (+0x54) here
+    float rollFriction;  // ctor arg a3; cos term factor in slot 1
+    float wheelRadius;  // ctor: y extent of the node; slot 8 builds the 8-point rim polyline with it; probes offset by it
+    float rollAngle;  // 0x00513560: distance * invWheelRadius; the wheel node's x rotation
+    float slipSpeed;                      // written by UpdateContactPatch (float, tier 2)
+    float driveMagnitude;  // magnitude output of the engine's DriveForce; UpdateDriveShare: driveMagnitude * invMass - |acceleration|
+    float surfaceScaleB;                      // 1.0f default or a surface table entry (tier 2)
+    float tangentSin;  // slot 1: sqrt(1 - cos^2)
+    float tangentCos;  // slot 1: |tangent . rollDirection| clamped to 1
+    float driveDistance;  // UpdateRoll: driveShareComplement * driveMagnitude * dt * driveScale
+    float restLoadWeight;  // ctor arg a14 (also CollisionPoint::blendWeight)
     int field_0x298;
-    float rampLevel;  // +0x29c 0x005143d0 unwinds the roll angle by (1 - rampLevel) while set
-    float driveStrength;  // +0x2a0 ctor arg a10; ApplyDrive 0x00514170 scales the push by it
-    float leanCos;  // +0x2a4 1.0 default; Bike stores its leanCos, InlineShock::Retract divides by it
-    EngineGearbox* engine;  // +0x2a8 Vehicle calls EngineGearbox::DriveForce on it, Bike's loader stores engineState; UpdateRoll scales the roll angle by its throttle in (0, 1)
-    RotatingShock* rotatingShock;           // +0x2ac SolveContact 0x004fac60; released by the dtor (0x004fa8a0) when inlineShock is null
-    InlineShock* inlineShock;               // +0x2b0 SolveContact 0x004fa400; released first (dtor 0x004f9f80)
-    float slipThreshold;  // +0x2b4 ctor arg a7; UpdateDriveShare 0x00513f90 compares slipSpeed with it
-    float driveShare;  // +0x2b8 UpdateDriveShare 0x00513f90: drive share (1.0 otherwise)
-    float driveShareComplement;  // +0x2bc UpdateDriveShare: 1 - driveShare; UpdateRoll scales driveDistance by it
+    float rampLevel;  // 0x005143d0 unwinds the roll angle by (1 - rampLevel) while set
+    float driveStrength;  // ctor arg a10; ApplyDrive 0x00514170 scales the push by it
+    float leanCos;  // 1.0 default; Bike stores its leanCos, InlineShock::Retract divides by it
+    EngineGearbox* engine;  // Vehicle calls EngineGearbox::DriveForce on it, Bike's loader stores engineState; UpdateRoll scales the roll angle by its throttle in (0, 1)
+    RotatingShock* rotatingShock;           // SolveContact 0x004fac60; released by the dtor (0x004fa8a0) when inlineShock is null
+    InlineShock* inlineShock;               // SolveContact 0x004fa400; released first (dtor 0x004f9f80)
+    float slipThreshold;  // ctor arg a7; UpdateDriveShare 0x00513f90 compares slipSpeed with it
+    float driveShare;  // UpdateDriveShare 0x00513f90: drive share (1.0 otherwise)
+    float driveShareComplement;  // UpdateDriveShare: 1 - driveShare; UpdateRoll scales driveDistance by it
 };
 
 // Base offsets (CollisionObject @0, CollisionPoint @0xb8 = 184, MovingPart @0x17c) are proven by

@@ -18,8 +18,8 @@ public:
     int Open();                               // MCI_OPEN "cdaudio", TMSF time format
     void Close();                             // restores the volume, MCI_CLOSE
 
-    unsigned int device;                      // +0x00: MCI device id
-    unsigned int auxDevice;                   // +0x04: aux device with AUXCAPS_CDAUDIO
-    int opened;                               // +0x08
-    float savedVolume;                        // +0x0c: volume found by Open, restored by Close
+    unsigned int device;                      // MCI device id
+    unsigned int auxDevice;                   // aux device with AUXCAPS_CDAUDIO
+    int opened;
+    float savedVolume;                        // volume found by Open, restored by Close
 };

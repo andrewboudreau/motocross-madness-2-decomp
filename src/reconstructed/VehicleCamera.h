@@ -99,13 +99,13 @@ public:
         targetCaster = 0;
     }
 
-    CollisionCharacter* targetCharacter;  // +0x384  BikeRace TargetCharacter stores a key-framed scene character; slots 33/41/TargetPoint read its node
-    CarProcedural* targetCar;  // +0x388  BikeRace TargetObject stores a scene procedural object (CarProcedural)
-    SoultreeObject* targetCaster;  // +0x38C  BikeRace view +0x38c shadowCaster (TargetCaster); TargetPoint takes its translation
-    unsigned char vehicleMode;           // +0x390 following the vehicle (BikeRace::NextCameraTarget stores its int argument as a byte)
-    unsigned char targetPointCached;     // +0x391 cachedTargetPoint is valid (cleared on a new target)
-    unsigned char targetHeadingCached;   // +0x392 cachedTargetHeading is valid
-    Vehicle* vehicle;                    // +0x394 the followed vehicle (BikeRace's KrustyBike racers)
-    Vector3 cachedTargetHeading;         // +0x398 slot 33's value
-    Vector3 cachedTargetPoint;           // +0x3a4 TargetPoint's value
+    CollisionCharacter* targetCharacter;  // BikeRace TargetCharacter stores a key-framed scene character; slots 33/41/TargetPoint read its node
+    CarProcedural* targetCar;  // BikeRace TargetObject stores a scene procedural object (CarProcedural)
+    SoultreeObject* targetCaster;  // BikeRace view +0x38c shadowCaster (TargetCaster); TargetPoint takes its translation
+    unsigned char vehicleMode;           // following the vehicle (BikeRace::NextCameraTarget stores its int argument as a byte)
+    unsigned char targetPointCached;     // cachedTargetPoint is valid (cleared on a new target)
+    unsigned char targetHeadingCached;   // cachedTargetHeading is valid
+    Vehicle* vehicle;                    // the followed vehicle (BikeRace's KrustyBike racers)
+    Vector3 cachedTargetHeading;         // slot 33's value
+    Vector3 cachedTargetPoint;           // TargetPoint's value
 };

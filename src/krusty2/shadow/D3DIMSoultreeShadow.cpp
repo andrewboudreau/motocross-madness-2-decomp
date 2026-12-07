@@ -105,7 +105,7 @@ static inline void D3DIMShadowMatrixProduct(D3DIMShadowMatrix4* out, const D3DIM
     out->_44 = a._41 * b._14 + a._42 * b._24 + a._43 * b._34 + a._44 * b._44;
 }
 
-// 0x004468f0 (slot 27): clears inCameraView and inShadowView, then sets inShadowView when the caster's
+// Clears inCameraView and inShadowView, then sets inShadowView when the caster's
 // bounds pass the shadow camera's box test; returns inShadowView.  Slot 29
 // (0x00446c30, the same test with the render target's camera) follows below.
 int D3DIMSoultreeShadow::IsShadowVisible()
@@ -176,7 +176,7 @@ static inline void D3DIMCameraMatrixProduct(D3DIMShadowMatrix4* out, const D3DIM
     out->_44 = a._41 * b._14 + a._42 * b._24 + a._43 * b._34 + a._44 * b._44;
 }
 
-// 0x00446c30 (slot 29): with inShadowView set, the same test against the render target's camera
+// With inShadowView set, the same test against the render target's camera
 // decides inCameraView (the flag slot 14 draws with); returns inCameraView.
 // Not exact (strict 739/771).
 // Slot 29 (0x00446c30, 771 B, 739/771) is slot 27's visibility test (slot 27 0x004468f0 is exact
@@ -242,7 +242,7 @@ static int s_shadowPointCapacity;
 static ShadowVec3* s_shadowPoints;
 int g_d3dimShadowOutcodes[3000];
 
-// 0x00446f40 (slot 30): when the shadow is visible (inShadowView), rasterises the caster's
+// When the shadow is visible (inShadowView), rasterises the caster's
 // triangles that lie in front of the shadow's depth into the shadow texture (update frames
 // only) and turns the others, when inCameraView is set, into textured vertices of the receiver
 // (vertexCount of at most 3000).

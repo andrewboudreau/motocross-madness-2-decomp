@@ -51,16 +51,16 @@ public:
     TextureMap* overlayTexture;               // released by derived destructors
     TextureMap* backingTexture;               // copied back by 0x004b6710; RadarOverlay: the map
     TextureMap* sharedTexture;                // shared 256x256 texture (0x00689110)
-    TextService* textService;          // +0x38 fonts for the overlay (0x0050ae80), or 0
-    OverlayIconService* iconService;          // +0x3c
-    int pixelFormat;                          // +0x40 Attach copies the target's surfacePixelFormat
+    TextService* textService;          // fonts for the overlay (0x0050ae80), or 0
+    OverlayIconService* iconService;
+    int pixelFormat;                          // Attach copies the target's surfacePixelFormat
     TLVertex quadVertices[5];     // cleared by the constructor
-    int scaleRect;                            // +0xe4 ctor 1, Attach's argument: LayOutQuad scales screenRect from 640x480 to the viewport
+    int scaleRect;                            // ctor 1, Attach's argument: LayOutQuad scales screenRect from 640x480 to the viewport
     OverlayRect screenRect;            // screen rectangle
     OverlayRect sourceRect;            // source rectangle
     int hasSourceRect;                        // has a source rectangle
     int overlayAlpha;                         // alpha, 0xff
     int alphaBlended;                         // alpha-blended
     float overlayDepth;                       // depth
-    int layOutOnRender;                       // +0x118  constructor argument; Render3D (0x004b61a0) calls LayOutQuad first when set. Tier 3
+    int layOutOnRender;                       // constructor argument; Render3D (0x004b61a0) calls LayOutQuad first when set. Tier 3
 };

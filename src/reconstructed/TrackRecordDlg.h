@@ -8,7 +8,7 @@
 // An 8-byte list row (0x0051ffe0, TrackRecord.cpp line 535): a strdup'd
 // name and a value.
 struct TrackRecordRow {
-    char* fileName;                           // +0x00 strdup of the high-score file's name; LstTrack's selection passes it to ShowTrackScores
+    char* fileName;                           // strdup of the high-score file's name; LstTrack's selection passes it to ShowTrackScores
     int field_0x04;
 };
 
@@ -31,8 +31,8 @@ public:
     // The high scores of `name` (points for series 0, else lap times).
     void ShowTrackScores(DialogEvent* event, int times, const char* name);
 
-    int selectedSeries;                       // +0x7f58 selected series (0..5)
-    int selectedSubTab;                       // +0x7f5c TabLeft/TabMiddle/TabRight (0..2); mirrors highScores->extensionIndex, LabelTabs selects it
-    TrackRecordRow** rows;             // +0x7f60 the listed tracks (FreeRows)
-    int rowCount;                             // +0x7f64 row count
+    int selectedSeries;                       // selected series (0..5)
+    int selectedSubTab;                       // TabLeft/TabMiddle/TabRight (0..2); mirrors highScores->extensionIndex, LabelTabs selects it
+    TrackRecordRow** rows;             // the listed tracks (FreeRows)
+    int rowCount;                             // row count
 };

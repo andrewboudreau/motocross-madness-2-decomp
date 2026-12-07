@@ -66,38 +66,38 @@ public:
     Shock(const char* name, SoultreeObject* root, float stiffnessMin, float stiffnessMax, float dampingRatio,
           float speedThreshold, float retractScale);                                                   // 0x004f9a60 (ret 0x1c)
     ~Shock();
-    virtual void Reset();            // slot 0, 0x004f9ba0
-    virtual void ClearForces();      // slot 1, 0x004f9c70 (shared by InlineShock/RotatingShock)
+    virtual void Reset();
+    virtual void ClearForces();      // (shared by InlineShock/RotatingShock)
     // 0x004f9d30 (ret 0x10).  Vehicle::ApplyShockDamping passes its float* through as speedOut;
     // the body never reads or writes it.
     void ApplyDamping(float loadWeight, float massFactor, float dt, float* speedOut);
 
-    int atLimit;                     // +0x50
-    int extending;                   // +0x54
-    ShockVec3 spring;                // +0x58
-    ShockVec3 damper;                // +0x64
-    float ratio;                     // +0x70
-    ShockVec3 displacement;          // +0x74
-    ShockVec3 stepDisplacement;      // +0x80 ClampAndStep: displacement * (length - prevLength) / length, zero at length 0;
+    int atLimit;
+    int extending;
+    ShockVec3 spring;
+    ShockVec3 damper;
+    float ratio;
+    ShockVec3 displacement;
+    ShockVec3 stepDisplacement;      // ClampAndStep: displacement * (length - prevLength) / length, zero at length 0;
                                      //       SolveContact's load subtracts its normal component, Tire::UpdateShock adds it to the contact
-    float prevLength;                // +0x8c
-    float clearedLength;             // +0x90 ClearForces copies length here (ctor/Reset 0); RotatingShock::SolveContact measures from it
-    float impulseScale;              // +0x94 zeroed here; Bike slot 65 sets it, Vehicle::ApplyShockForces consumes it
-    float length;                    // +0x98
-    float stiffnessMin;              // +0x9c
-    float stiffnessMax;              // +0xa0
-    float dampingRatio;              // +0xa4
-    float speedThreshold;            // +0xa8
-    float retractScale;              // +0xac Retract divides the retraction by carrier->leanCos * it
-    ShockVec3 velocity;              // +0xb0
-    float speed;                     // +0xbc
+    float prevLength;
+    float clearedLength;             // ClearForces copies length here (ctor/Reset 0); RotatingShock::SolveContact measures from it
+    float impulseScale;              // zeroed here; Bike slot 65 sets it, Vehicle::ApplyShockForces consumes it
+    float length;
+    float stiffnessMin;
+    float stiffnessMax;
+    float dampingRatio;
+    float speedThreshold;
+    float retractScale;              // Retract divides the retraction by carrier->leanCos * it
+    ShockVec3 velocity;
+    float speed;
 };
 
 
 // Object whose float at +0x2a4 scales InlineShock::Retract (caller 0x00528f1c, wrecker.cpp).
 struct ShockCarrier {
     char field_0x00[0x2a4];
-    float leanCos;  // +0x2a4 the wheel's leanCos (Tire.h)
+    float leanCos;  // the wheel's leanCos (Tire.h)
 };
 
 class InlineShock : public Shock {
@@ -114,10 +114,10 @@ public:
                       const ShockVec3* point, const ShockVec3* normal, float limit,
                       float* outLoad, int* outActive);                // 0x004fa400 (ret 0x20)
 
-    ShockVec3 axis;                  // +0xc0
-    float minLength;                 // +0xcc ctor; lowered to the measured length by 0x004f9f90
-    ShockNode* anchorNode;           // +0xd0 ctor; GetPositionIn is called on it in 0x004fa400
-    float axisLength;                // +0xd4 ctor minLength; stores the measured |axis| in 0x004f9f90
+    ShockVec3 axis;
+    float minLength;                 // ctor; lowered to the measured length by 0x004f9f90
+    ShockNode* anchorNode;           // ctor; GetPositionIn is called on it in 0x004fa400
+    float axisLength;                // ctor minLength; stores the measured |axis| in 0x004f9f90
 };
 
 // Projection of v onto 'onto' (zero when 'onto' is the zero vector), cdecl with a
@@ -138,13 +138,13 @@ public:
                       const ShockVec3* offsetB, float limit, float* outLoad,
                       int* outActive);                                // 0x004fac60 (ret 0x28)
 
-    float maxAngle;                  // +0xc0 ctor; the chord below is 2*sin(maxAngle/2)*armLength
-    float chord;                     // +0xc4 ctor 2 * sin(maxAngle * 0.5) * armLength
-    float armLength;                 // +0xc8 ctor
-    float armLengthSq;               // +0xcc ctor armLength * armLength
-    float angle;                     // +0xd0 zeroed in Reset, accumulates the rotation applied by Retract
-    ShockVec3 rotationAxis;          // +0xd4 copy of the ctor's vector, else +/-X or +/-Z picked by axisId
-    int axisId;                      // +0xe0 ctor: 1 = -X, 2 = -Z, 3 = +Z, otherwise +X
+    float maxAngle;                  // ctor; the chord below is 2*sin(maxAngle/2)*armLength
+    float chord;                     // ctor 2 * sin(maxAngle * 0.5) * armLength
+    float armLength;                 // ctor
+    float armLengthSq;               // ctor armLength * armLength
+    float angle;                     // zeroed in Reset, accumulates the rotation applied by Retract
+    ShockVec3 rotationAxis;          // copy of the ctor's vector, else +/-X or +/-Z picked by axisId
+    int axisId;                      // ctor: 1 = -X, 2 = -Z, 3 = +Z, otherwise +X
 };
 
 #endif

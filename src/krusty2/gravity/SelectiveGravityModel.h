@@ -29,15 +29,15 @@ public:
     virtual void Slot27(); virtual void Slot28(); virtual void Slot29(); virtual void Slot30();
     virtual void Slot31(); virtual void Slot32(); virtual void Slot33(); virtual void Slot34();
     virtual void Slot35(); virtual void Slot36();
-    virtual void AddWorldForce(Vec3 force);                     // slot 37
+    virtual void AddWorldForce(Vec3 force);
     char field_0x2c[0x14c];
-    float mass;                                                        // +0x178
+    float mass;
 };
 
 class SelectiveGravityModel : public GameObject {
 public:
     explicit SelectiveGravityModel(int flags);
-    virtual ~SelectiveGravityModel();                          // slot 0, deleting 0x004f9790, core 0x004f97b0
+    virtual ~SelectiveGravityModel();                          // deleting 0x004f9790, core 0x004f97b0
     virtual int Tick(float dt);                                // 0x004f9860
     virtual int Step(float dt);             // 0x004f9890
     virtual void AddBody(GravityBody* body);                   // slot 27, 0x004f9820
@@ -45,10 +45,10 @@ public:
     // object, as VC6 places an inline virtual's out-of-line copy (tier 2).
     virtual void SetGravity(float g) { gravity = g; }
 
-    float gravity;          // +0x2c ctor 32.2f; slot 11 pushes mass * gravity along -Y
-    GravityBody** bodies;   // +0x30 array grown by slot 27 (debug realloc, line 0x18); freed by the dtor (line 0x12)
-    int bodyCount;          // +0x34 slot 27 appends here
-    int manualStep;         // +0x38 ctor 0; slot 10 runs slot 11 itself while it is 0 (Wrecker sets it and steps the model itself)
+    float gravity;          // ctor 32.2f; slot 11 pushes mass * gravity along -Y
+    GravityBody** bodies;   // array grown by slot 27 (debug realloc, line 0x18); freed by the dtor (line 0x12)
+    int bodyCount;          // slot 27 appends here
+    int manualStep;         // ctor 0; slot 10 runs slot 11 itself while it is 0 (Wrecker sets it and steps the model itself)
 };
 
 #endif

@@ -29,8 +29,8 @@ public:
     // out of line and empty (one shared RET; GameplayDefaults.cpp).
     ~MovingPart();
 
-    Matrix4 matrix;          // +0x00 the node's local matrix at construction
-    SoultreeObject* node;    // +0x40
-    int ownerRef;            // +0x44 constructor argument (Tire.h, Suspension.h: ownerRef)
-    int field_0x48;          // +0x48 0
+    Matrix4 matrix;          // the node's local matrix at construction
+    SoultreeObject* node;
+    int ownerRef;            // constructor argument (Tire.h, Suspension.h: ownerRef)
+    int field_0x48;          // 0
 };

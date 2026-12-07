@@ -67,7 +67,7 @@ struct MorphBastardTarget {
     float* lastWeights;               // last weight per delta (line 0xdb)
 };
 
-// One controller channel (0x6c bytes): a controller node and axis that
+// One controller channel: a controller node and axis that
 // drives a list of targets of its morph object.
 struct MorphBastardChannel {
     int axis;                         // axis 0..2
@@ -84,7 +84,7 @@ struct MorphBastardChannel {
     float currentValue2;
 };
 
-// One morph object (0x4c bytes). The empty constructor (from Matrix4's)
+// One morph object. The empty constructor (from Matrix4's)
 // leaves only the count-down of the inlined construction loop at 0x004a34d5.
 struct MorphBastardObject {
     MorphBastardObject() {}

@@ -36,29 +36,29 @@ public:
             shortestFrameTime = lastFrameTime;
     }
 
-    int displayModeCapacity;                   // +0x04
-    int displayModeCount;                      // +0x08: display mode count
-    int currentDisplayMode;                    // +0x0c: current display mode (-1: none)
-    DisplayMode* displayModes;          // +0x10: DebugRealloc'd mode table
-    int textureKindCost[16];                      // +0x14: cost per texture kind (TextureMapManager 0x00511580)
-    int totalVideoMemory;                      // +0x54: "Total VidMem"
-    int textureMemory;                         // +0x58: the mode's texture memory (windowed: MeasureTextureMemory)
-    int nonLocalTextureMemory;                 // +0x5c: non-local (AGP) texture memory (windowed: ProbeNonLocalTextureMemory, else 0)
-    int textureCacheLimit;                     // +0x60: "TextureCacheLimit" (0x7fffffff if unset)
-    int palette;                               // +0x64: GUIManager::SetUp's Palette8* (KrustyUI 0x004988a0)
+    int displayModeCapacity;
+    int displayModeCount;                      // display mode count
+    int currentDisplayMode;                    // current display mode (-1: none)
+    DisplayMode* displayModes;          // DebugRealloc'd mode table
+    int textureKindCost[16];                      // cost per texture kind (TextureMapManager 0x00511580)
+    int totalVideoMemory;                      // "Total VidMem"
+    int textureMemory;                         // the mode's texture memory (windowed: MeasureTextureMemory)
+    int nonLocalTextureMemory;                 // non-local (AGP) texture memory (windowed: ProbeNonLocalTextureMemory, else 0)
+    int textureCacheLimit;                     // "TextureCacheLimit" (0x7fffffff if unset)
+    int palette;                               // GUIManager::SetUp's Palette8* (KrustyUI 0x004988a0)
     int field_0x68;
-    int freezeFrameIndex;                      // +0x6c: freezes RenderTarget's frame index (0x004e8cc0)
-    unsigned char use8BitTextures : 1;         // +0x70 bit 0: "Use8BitTextures"
+    int freezeFrameIndex;                      // freezes RenderTarget's frame index (0x004e8cc0)
+    unsigned char use8BitTextures : 1;         // bit 0: "Use8BitTextures"
     unsigned char field_0x70_bit1 : 1;
-    unsigned char lastFlipFailed : 1;          // +0x70 bit 2: last flip failed; gates slot 4 (Game slot 8)
-    unsigned char useFlipChain : 1;            // +0x70 bit 3: full-screen flipping chain (0x004ca900)
+    unsigned char lastFlipFailed : 1;          // bit 2: last flip failed; gates slot 4 (Game slot 8)
+    unsigned char useFlipChain : 1;            // bit 3: full-screen flipping chain (0x004ca900)
     unsigned char field_0x70_bits : 4;
     unsigned char field_0x71[0x74 - 0x71];
-    int videoMemoryBudget;                     // +0x74: video memory: caps total plus the desktop
-    int frameBufferCount;                      // +0x78: back buffers + 1
-    unsigned int lastPresentTime;              // +0x7c: time stamp of the last present (0x004bfa80)
-    unsigned int lastFrameTime;                // +0x80: last frame time
-    unsigned int shortestFrameTime;            // +0x84: shortest frame time
+    int videoMemoryBudget;                     // video memory: caps total plus the desktop
+    int frameBufferCount;                      // back buffers + 1
+    unsigned int lastPresentTime;              // time stamp of the last present (0x004bfa80)
+    unsigned int lastFrameTime;                // last frame time
+    unsigned int shortestFrameTime;            // shortest frame time
     int field_0x88;
     int field_0x8c;
     int field_0x90[64];

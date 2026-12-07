@@ -76,17 +76,17 @@ public:
     char rowText[0x80];                       // formatted row
     int pageRowCount;                         // rows on the shown page
     int field_0xb0;
-    DebugOverlayRow rows[64];                 // +0xb4 SetRowText / Print rows, drawn by slot 14
+    DebugOverlayRow rows[64];                 // SetRowText / Print rows, drawn by slot 14
     int lineHeight;                           // line height
     int rowsLeft;                             // left of the rows
     int rowsTop;                              // top of the rows
     int nextPage;                             // next page number
-    int shownPage;                            // +0x26c4 page shown; Print/Title only format onto it, 0x004484f0 advances it
+    int shownPage;                            // page shown; Print/Title only format onto it, 0x004484f0 advances it
     int rowLimit;                             // row limit
     float vertexZ;                            // vertex z, 0.001
-    DebugOverlayGlyph glyphs[256];            // +0x26d0 font cells, filled by LoadFont
+    DebugOverlayGlyph glyphs[256];            // font cells, filled by LoadFont
     int fontHeight;                           // font height
-    TextureMapManager* textureManager;        // +0x36d4 Setup's manager; LoadFont creates the font PCTextureMap with it
+    TextureMapManager* textureManager;        // Setup's manager; LoadFont creates the font PCTextureMap with it
     PCTextureMap* fontTexture;                // font texture
-    int drawTime;                             // +0x36dc ReadClock() ticks slot 14 took; Game slot 8: "[this overlay %d]"
+    int drawTime;                             // ReadClock() ticks slot 14 took; Game slot 8: "[this overlay %d]"
 };

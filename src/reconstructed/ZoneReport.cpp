@@ -181,7 +181,7 @@ int MSZoneInterface::ReportRaceToZone()
 // 0x0056db00 (in the unit's .data): bike types per manufacturer.
 static int kBikeTypeCounts[7] = {3, 3, 5, 4, 5, 5, 5};
 
-// One track of an event type: its name and variant (0x14 bytes).
+// One track of an event type: its name and variant.
 struct LobbyTrackEntry {
     char name[16];
     int variant;

@@ -36,10 +36,10 @@ public:
     GameObject* Load(int context, const char* name, const char* colPath, const LightManager* lights,
                      const TextureContext* textures, int useOptions, int unused);
 
-    CollisionObject* collisionObject;   // +0x210 allocated 0xb8 bytes (CollisionObject), created by Load
-    SoultreeObject* sceneNode;      // +0x214 scene node (D3DIM::d3d_field_0x1a0 copy), tier 3
-    Vec3 lastNodePosition;       // +0x218 last node position (updated by slot 10)
-    Vec3 nodeVelocity;        // +0x224 velocity = (position - last position) / dt
+    CollisionObject* collisionObject;   // allocated 0xb8 bytes (CollisionObject), created by Load
+    SoultreeObject* sceneNode;      // scene node (D3DIM::d3d_field_0x1a0 copy), tier 3
+    Vec3 lastNodePosition;       // last node position (updated by slot 10)
+    Vec3 nodeVelocity;        // velocity = (position - last position) / dt
     char field_0x230[0x18];         // not accessed by any target in this file
     Vec3 contactPoint;      // copy of *(Vec3*)(contact record + 0x18)
     Vec3 contactNormal;     // copy of *(Vec3*)(contact record + 0x0c)

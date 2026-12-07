@@ -33,11 +33,11 @@ public:
     ObjectPicker* Create(void* target, TextureMapManager* textures, CollisionCallback callback,
                                         GameCursor* cursor);
 
-    int pickedObject;                         // +0x2c the CollisionObject PickerHitCallback stores; PickAt returns it on a hit
-    CollisionObject* pickRay;                 // +0x30 pick ray
-    GameCursor* pickCursor;                   // +0x34  the caller's cursor or the bound cursor.tga GameCursor; PickAtCursor reads its CursorPosition
-    int lastPickX;                            // +0x38 last picked x
-    int lastPickY;                            // +0x3c last picked y
-    ControlBinding* cursorBindingX;    // +0x40 cursor x binding
-    ControlBinding* cursorBindingY;    // +0x44 cursor y binding
+    int pickedObject;                         // the CollisionObject PickerHitCallback stores; PickAt returns it on a hit
+    CollisionObject* pickRay;                 // pick ray
+    GameCursor* pickCursor;                   // the caller's cursor or the bound cursor.tga GameCursor; PickAtCursor reads its CursorPosition
+    int lastPickX;                            // last picked x
+    int lastPickY;                            // last picked y
+    ControlBinding* cursorBindingX;    // cursor x binding
+    ControlBinding* cursorBindingY;    // cursor y binding
 };

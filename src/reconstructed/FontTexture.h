@@ -23,7 +23,7 @@ public:
     Rectangle2D GetRect() { return rect; }
 
     int code;                                 // character code
-    Rectangle2D rect;                         // +0x08 the cell in texture coordinates (0..1)
+    Rectangle2D rect;                         // the cell in texture coordinates (0..1)
 };
 
 // FontTexture.cpp (literal __FILE__ "D:\aardvark\VC\krusty2\FontTexture.cpp"
@@ -55,5 +55,5 @@ public:
 
     char* fontName;                           // name
     EArray<CharacterCell*>* cells;            // cells
-    TextureMap* texture;                      // +0x0c
+    TextureMap* texture;
 };

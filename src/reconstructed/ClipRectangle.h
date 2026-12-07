@@ -19,8 +19,8 @@ struct ClipPoint {
 };
 
 struct ClipSegment {
-    ClipPoint start;    // +0x00
-    ClipPoint end;      // +0x0c
+    ClipPoint start;
+    ClipPoint end;
 };
 
 class ClipRectangle {
@@ -39,11 +39,11 @@ public:
     // 0x00431680 (ret 0xc)
     int ClipPolygon(ClipPoint* points, ClipPoint* out, int count);
 
-    float left;             // +0x00
-    float bottom;           // +0x04
-    float right;            // +0x08
-    float top;              // +0x0c
-    ClipPoint corners[8];   // +0x10: four corners, repeated at +0x40
+    float left;
+    float bottom;
+    float right;
+    float top;
+    ClipPoint corners[8];   // four corners, repeated at +0x40
 };
 
 extern ClipRectangle* g_clipRectangle;  // 0x0056852c = &0x00579730

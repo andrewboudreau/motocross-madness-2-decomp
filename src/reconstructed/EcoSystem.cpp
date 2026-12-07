@@ -1765,7 +1765,7 @@ static inline float EcoLightIntensity(const EcoSystem* eco, const Vector3* n) {
     return -(n->z * eco->lightDirection.z + (n->x * eco->lightDirection.x + n->y * eco->lightDirection.y));
 }
 
-// Slot 14, the draw. The geometry list is drawn object by
+// The draw. The geometry list is drawn object by
 // object; the billboards are built 120 at a time into the vertex buffer as
 // view-aligned quads (or, when the band lights them, as three lit faces
 // folded towards the camera) and drawn in one call. The timings and counts

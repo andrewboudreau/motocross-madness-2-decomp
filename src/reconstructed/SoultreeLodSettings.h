@@ -11,10 +11,10 @@
 // 0x00574428 holds thresholds 5.5..1.0 with every flag 1; 0x005744c8 holds
 // 7.0..1.0 with the flags turning on only at the coarser levels.
 struct SoultreeLodSetting {
-    float lodThreshold;                        // +0x00 SetLodThreshold
-    int texturePerspective;                    // +0x04 copied to texturePerspective (+0x1b4)
-    int gouraudShading;                        // +0x08 copied to gouraudShading (+0x1b8)
-    int useLighting;                           // +0x0c SetUseLighting
+    float lodThreshold;                        // SetLodThreshold
+    int texturePerspective;                    // copied to texturePerspective (+0x1b4)
+    int gouraudShading;                        // copied to gouraudShading (+0x1b8)
+    int useLighting;                           // SetUseLighting
 };
 
 extern SoultreeLodSetting* g_ActiveLodSettings;

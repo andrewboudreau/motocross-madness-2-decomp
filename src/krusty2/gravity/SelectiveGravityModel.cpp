@@ -23,7 +23,7 @@ SelectiveGravityModel::SelectiveGravityModel(int flags)
     gravity = 32.2f;
 }
 
-// slot 0: scalar deleting 0x004f9790 is compiler generated; this is the core 0x004f97b0.
+// Scalar deleting 0x004f9790 is compiler generated; this is the core 0x004f97b0.
 SelectiveGravityModel::~SelectiveGravityModel()
 {
     if (bodies)

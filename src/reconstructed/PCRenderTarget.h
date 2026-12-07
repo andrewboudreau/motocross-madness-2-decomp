@@ -58,7 +58,7 @@ public:
 
     // The surface: Blt, Lock, GetSurfaceDesc and GetDC go to it (GameUi.cpp and
     // PCVideoCard.cpp use it under this provisional name).
-    DirectDrawSurface* renderSurface;    // +0x48
+    DirectDrawSurface* renderSurface;
     DirectDrawSurface* zbuffer;    // created with DDSCAPS_ZBUFFER and attached to the surface
     Direct3DDevice* device;      // created by the Direct3D object's method 4 (CreateDevice)
     Guid deviceGuid;             // Direct3D device GUID (PCGame +0x2f8); cleared by the constructor
@@ -66,7 +66,7 @@ public:
     // 0x164..0x250: the device description GetCaps fills (D3DDEVICEDESC7
     // layout: dwDevCaps, dpcLineCaps at +0x04, dpcTriCaps at +0x3c).
     // dwDevCaps: 0x4000 SEPARATETEXTUREMEMORIES; KrustyUI and PCGame read it.
-    unsigned int deviceCaps;                   // +0x164
+    unsigned int deviceCaps;
     unsigned char field_0x168[0x1a8 - 0x168];
     unsigned int triRasterCaps;          // dpcTriCaps.dwRasterCaps: dither, fog vertex/table/range, antialias
     unsigned int triZCmpCaps;            // dpcTriCaps.dwZCmpCaps
@@ -74,7 +74,7 @@ public:
     unsigned int triDestBlendCaps;       // dpcTriCaps.dwDestBlendCaps (ProjectedShadow::Init: 1 ZERO, 0x20 INVSRCALPHA, 0x10 SRCALPHA)
     unsigned int triAlphaCmpCaps;        // dpcTriCaps.dwAlphaCmpCaps: GREATER, NOTEQUAL (slot 18)
     unsigned int triShadeCaps;           // dpcTriCaps.dwShadeCaps (ProjectedShadow::Init tests 0x2000 ALPHAFLATSTIPPLED)
-    unsigned int triTextureCaps;         // +0x1c0 dpcTriCaps.dwTextureCaps (0x8 TRANSPARENCY: EcoSystem colour-keys its trees with it)
+    unsigned int triTextureCaps;         // dpcTriCaps.dwTextureCaps (0x8 TRANSPARENCY: EcoSystem colour-keys its trees with it)
     unsigned int triTextureFilterCaps;   // dpcTriCaps.dwTextureFilterCaps (LINEAR, LINEARMIPLINEAR)
     unsigned int triTextureBlendCaps;    // dpcTriCaps.dwTextureBlendCaps (the shadow draws test 4 MODULATE)
     unsigned char field_0x1cc[0x250 - 0x1cc];

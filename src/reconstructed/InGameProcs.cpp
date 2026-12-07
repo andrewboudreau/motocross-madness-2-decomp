@@ -24,8 +24,8 @@
 // The 0x14-byte message 0x89 that a network player sends when it leaves
 // (EventManager slot 24 marks the sender done).
 struct LeaveRaceMessage {
-    int header;                               // +0x00
-    char playerName[16];                      // +0x04
+    int header;
+    char playerName[16];
 };
 
 void ExitDlg::HandleEvent(DialogEvent* event) {

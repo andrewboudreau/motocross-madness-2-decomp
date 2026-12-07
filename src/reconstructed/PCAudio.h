@@ -73,7 +73,7 @@ struct PcmWaveFormat {
     unsigned short bitsPerSample;
 };
 
-// DS3DBUFFER layout (0x40 bytes).
+// DS3DBUFFER layout.
 struct DS3DBuffer {
     unsigned long size;
     Vector3 position;
@@ -134,11 +134,11 @@ public:
     void SetMemberVolume(long volume);  // 0x00401dd0 (racesnd.cpp music volume)
 
     unsigned char playEnabled : 1; // members may play
-    long memberVolume; // +0x30: volume applied to members
-    ContainerList<Sound*> members; // +0x34
+    long memberVolume; // volume applied to members
+    ContainerList<Sound*> members;
 };
 
-// 0x1c-byte notification helper a streaming Sound owns at +0x3c: a thread
+// Notification helper a streaming Sound owns at +0x3c: a thread
 // that refills the buffer's halves when DirectSound signals them.
 class SoundRefillNotifier {
 public:
@@ -147,13 +147,13 @@ public:
     int StartRefillThread(Sound* sound);                // starts the thread
     static unsigned __stdcall RefillThreadProc(void* context);
 
-    Sound* ownerSound;                 // +0x00
-    DirectSoundNotify* notify;        // +0x04
-    HANDLE firstHalfEvent;             // +0x08: first half played
-    HANDLE secondHalfEvent;            // +0x0c: second half played
-    HANDLE stopEvent;                  // +0x10
-    HANDLE refillThread;               // +0x14
-    unsigned char skipNotification : 1; // +0x18 bit 0: set at construction, cleared by the next notification instead of a refill
+    Sound* ownerSound;
+    DirectSoundNotify* notify;
+    HANDLE firstHalfEvent;             // first half played
+    HANDLE secondHalfEvent;            // second half played
+    HANDLE stopEvent;
+    HANDLE refillThread;
+    unsigned char skipNotification : 1; // bit 0: set at construction, cleared by the next notification instead of a refill
 };
 
 // A volume fade: its length in milliseconds, the volume a fade-out stops
@@ -216,52 +216,52 @@ public:
     int Set3DConeOrientation(Vector3 orientation, int force);
     int Set3DConeOutsideVolume(long volume, int force);
 
-    SoundGroup* soundGroup;                      // +0x08
-    DirectSoundBuffer* dsBuffer;             // +0x0c
-    DirectSound3DBuffer* dsBuffer3D;         // +0x10: the buffer's 3D interface
-    KsPropertySet* propertySet;         // +0x14
-    DirectSoundBuffer* pendingBuffer;       // +0x18: buffer being loaded (streaming)
-    DirectSound3DBuffer* pendingBuffer3D;   // +0x1c
-    DirectSoundBuffer** duplicateBuffers;        // +0x20
-    int duplicateCount;                      // +0x24
-    Sound* duplicateSource;                  // +0x28: source of a duplicate
-    SoundFade fade;                   // +0x2c
-    int fadeVolume;                          // +0x38
-    SoundRefillNotifier* notifier;          // +0x3c
-    FileStream* sourceStream;           // +0x40: stream of a streamed sound
-    unsigned long filledHalf;                // +0x44: offset of the half last refilled
-    CRITICAL_SECTION bufferLock;                  // +0x48
-    char soundName[0x104];                       // +0x60
-    int lastPlayTime;                        // +0x164: time last played (0x004bfa80 ms)
-    short soundType;                             // +0x168
-    WaveFileHeader waveHeader;                 // +0x16a
-    unsigned long bufferBytes;               // +0x198
-    unsigned long currentFrequency;                // +0x19c
-    long currentVolume;                            // +0x1a0
-    long currentPan;                               // +0x1a4
-    DS3DBuffer parameters3D;   // +0x1a8
-    unsigned long soundFlags;                    // +0x1e8: 2 static, 4 streamed, 8 3D, 0x10 cone, 0x20 loop
-    unsigned long controlsSet;               // +0x1ec: 0x20 frequency, 0x40 pan, 0x80 volume
-    unsigned long lastPlayFlags;                // +0x1f0
-    unsigned char isPacked : 1;              // +0x1f4 bit 0: packed in an archive
-    unsigned char isDuplicate : 1;           // +0x1f4 bit 1
+    SoundGroup* soundGroup;
+    DirectSoundBuffer* dsBuffer;
+    DirectSound3DBuffer* dsBuffer3D;         // the buffer's 3D interface
+    KsPropertySet* propertySet;
+    DirectSoundBuffer* pendingBuffer;       // buffer being loaded (streaming)
+    DirectSound3DBuffer* pendingBuffer3D;
+    DirectSoundBuffer** duplicateBuffers;
+    int duplicateCount;
+    Sound* duplicateSource;                  // source of a duplicate
+    SoundFade fade;
+    int fadeVolume;
+    SoundRefillNotifier* notifier;
+    FileStream* sourceStream;           // stream of a streamed sound
+    unsigned long filledHalf;                // offset of the half last refilled
+    CRITICAL_SECTION bufferLock;
+    char soundName[0x104];
+    int lastPlayTime;                        // time last played (0x004bfa80 ms)
+    short soundType;
+    WaveFileHeader waveHeader;
+    unsigned long bufferBytes;
+    unsigned long currentFrequency;
+    long currentVolume;
+    long currentPan;
+    DS3DBuffer parameters3D;
+    unsigned long soundFlags;                    // 2 static, 4 streamed, 8 3D, 0x10 cone, 0x20 loop
+    unsigned long controlsSet;               // 0x20 frequency, 0x40 pan, 0x80 volume
+    unsigned long lastPlayFlags;
+    unsigned char isPacked : 1;              // bit 0: packed in an archive
+    unsigned char isDuplicate : 1;           // bit 1
     unsigned char field_0x1f4_bit2 : 1;
-    unsigned char isLooping : 1;             // +0x1f4 bit 3
-    unsigned char pausedWhilePlaying : 1;    // +0x1f4 bit 4
-    unsigned char isFading : 1;              // +0x1f4 bit 5
+    unsigned char isLooping : 1;             // bit 3
+    unsigned char pausedWhilePlaying : 1;    // bit 4
+    unsigned char isFading : 1;              // bit 5
     unsigned char hardwarePreferred : 1;
     unsigned char loadQueued : 1;
-    unsigned char bufferReady : 1;           // +0x1f5 bit 0
-    unsigned char isStopped : 1;             // +0x1f5 bit 1
-    unsigned char isFilling : 1;             // +0x1f5 bit 2: FillBufferFromStream running
-    unsigned char isPaused : 1;              // +0x1f5 bit 3
+    unsigned char bufferReady : 1;           // bit 0
+    unsigned char isStopped : 1;             // bit 1
+    unsigned char isFilling : 1;             // bit 2: FillBufferFromStream running
+    unsigned char isPaused : 1;              // bit 3
 };
 
 // Loads (or finds) a sound by name; not a member.
 Sound* LoadEntrySound(SoundGroup* group, const char* name, int flags, int controls, int duplicates,
                       int streamBytes);
 
-// 0x54-byte sound memory manager PCSoundInterface owns at +0x46c (not
+// Sound memory manager PCSoundInterface owns at +0x46c (not
 // RTTI-typed): streamed sounds are queued for its thread, which creates and
 // fills their buffers, evicting idle sounds to stay within the budget.
 class SoundMemoryManager {
@@ -275,12 +275,12 @@ public:
     void MakeRoomForSound(int bytes);                   // evicts to make room
     void UnloadSound(Sound* sound);                     // unloads a sound
 
-    HANDLE loaderThread;               // +0x00
-    HANDLE stopEvent;                  // +0x04: signalled to stop the thread
-    HANDLE queuedEvent;                // +0x08: signalled when a load is queued
-    CRITICAL_SECTION queueLock;        // +0x0c
-    unsigned long byteBudget;          // +0x24: budget in bytes
-    unsigned long loadedBytes;         // +0x28
-    ContainerList<Sound*> queuedSounds; // +0x2c
-    ContainerList<Sound*> loadedSounds; // +0x40
+    HANDLE loaderThread;
+    HANDLE stopEvent;                  // signalled to stop the thread
+    HANDLE queuedEvent;                // signalled when a load is queued
+    CRITICAL_SECTION queueLock;
+    unsigned long byteBudget;          // budget in bytes
+    unsigned long loadedBytes;
+    ContainerList<Sound*> queuedSounds;
+    ContainerList<Sound*> loadedSounds;
 };

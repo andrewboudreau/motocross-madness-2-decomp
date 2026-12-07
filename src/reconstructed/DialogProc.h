@@ -11,19 +11,19 @@
 // The message a dialog procedure receives. Kind 9 is a notification whose
 // code is +0x00 (UIDialog::NotifyParent).
 struct DialogEvent {
-    int code;                                 // +0x00 notification code
-    const char* controlName;                  // +0x04 the control a command comes from
-    int kind;                                 // +0x08 (DialogEventKind)
-    UIDialog* dialog;                         // +0x0c the dialog the message is for
-    GUIManager* gui;                          // +0x10 (OptionsDlg opens its sub-dialogs on it)
-    UIControl* control;            // +0x14 the sending control (VCRDlg)
-    int param;                                // +0x18 message argument.  kDialogInit: UIDialog slot 28's value
+    int code;                                 // notification code
+    const char* controlName;                  // the control a command comes from
+    int kind;                                 // (DialogEventKind)
+    UIDialog* dialog;                         // the dialog the message is for
+    GUIManager* gui;                          // (OptionsDlg opens its sub-dialogs on it)
+    UIControl* control;            // the sending control (VCRDlg)
+    int param;                                // message argument.  kDialogInit: UIDialog slot 28's value
                                               // (ProfileExistsDlg/RemoveProfileDlg print it as a name, OptionsDlg
                                               // picks a page from it, MainDlg tests 0x63).  Kinds 11/12: the
                                               // control sends 1; a handler that clears it (OptControlsDlg)
                                               // skips the control's default key handling.
-    int key;                                  // +0x1c kind 11: the WM_CHAR character (UIControl::OnChar 0x00472320); kind 12: the WM_KEYDOWN virtual-key code (OnKeyDown 0x004723d0)
-    int handled;                              // +0x20 set to 1 once handled
+    int key;                                  // kind 11: the WM_CHAR character (UIControl::OnChar 0x00472320); kind 12: the WM_KEYDOWN virtual-key code (OnKeyDown 0x004723d0)
+    int handled;                              // set to 1 once handled
 };
 
 // The garage settings at TrackGame+0x1550 (TrackGame.h declares the

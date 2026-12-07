@@ -287,44 +287,44 @@ public:
     // Primary vtable 0x00557c18 (QuadTreeObject's): slots 0/1 inherited, 2..8 introduced.
     // Names tier 3 from the decoded bodies below; D3DIMSoultreeObject's overrides are its
     // corresponding primary virtual methods (slots 2..8).
-    virtual void LoadHierarchy(FileStream* stream);   // slot 2, 0x004fdc00, ret 4: node count, names, matrices, parent indices
-    virtual void LoadHierarchyFromParameters();               // slot 3, 0x004fddc0: the "Object Hierarchy" rows of parameterBlock
-    virtual void CreateNode(SoultreeObject** out);            // slot 4, 0x004fe020, ret 4: *out = new node (the loaders' and clone's factory)
-    virtual void UpdateLocalBounds();                         // slot 5, 0x00464e90 (shared empty body); GetLocalBounds calls it while localBoundsValid is 0
-    virtual void ResetLocalMatrices();                        // slot 6, 0x004fec70: identity local matrices
-    virtual void CloneFrom(SoultreeObject* src);              // slot 7, 0x004feb10, ret 4: clone src's tree into this
-    virtual void CopySubtree(SoultreeObject* src, SoultreeObject* dst); // slot 8, 0x004feb30, ret 8
+    virtual void LoadHierarchy(FileStream* stream);   // ret 4: node count, names, matrices, parent indices
+    virtual void LoadHierarchyFromParameters();               // the "Object Hierarchy" rows of parameterBlock
+    virtual void CreateNode(SoultreeObject** out);            // ret 4: *out = new node (the loaders' and clone's factory)
+    virtual void UpdateLocalBounds();                         // (shared empty body); GetLocalBounds calls it while localBoundsValid is 0
+    virtual void ResetLocalMatrices();                        // identity local matrices
+    virtual void CloneFrom(SoultreeObject* src);              // ret 4: clone src's tree into this
+    virtual void CopySubtree(SoultreeObject* src, SoultreeObject* dst); // ret 8
     // GameObject slot 25 override 0x004fec30: forwards to every node of the sibling chain at
     // +0x140 (GameObject view +0x134) before GameObject's own slot 25 (0x00469720).
     virtual int AttachRenderContext(void* context);
 
     // ---- layout (offsets tier 1 from the constructor/helpers; names tier 3) ----
-    char name[0x80];               // 0x038, compared by FindByName (size unknown)
-    Matrix4 localMatrix;           // 0x0b8, identity after construction
-    Matrix4 worldMatrix;           // 0x0f8, local * parent world
-    int worldValid;                // 0x138, 0 = worldMatrix stale
-    SoultreeObject* parent;        // 0x13c
-    SoultreeObject* firstChild;    // 0x140
-    SoultreeObject* nextSibling;   // 0x144
-    SoultreeObject* prevSibling;   // 0x148, previous sibling (AppendSibling/RemoveChild link it)
+    char name[0x80];               // compared by FindByName (size unknown)
+    Matrix4 localMatrix;           // identity after construction
+    Matrix4 worldMatrix;           // local * parent world
+    int worldValid;                // 0 = worldMatrix stale
+    SoultreeObject* parent;
+    SoultreeObject* firstChild;
+    SoultreeObject* nextSibling;
+    SoultreeObject* prevSibling;   // previous sibling (AppendSibling/RemoveChild link it)
     // 0x14c..0x188 are zeroed by the constructor. The stream load (slot 2,
     // 0x004fdc00) reads 0x14c, 0x154..0x18b in this order; the clone (slot 8)
     // copies 0x14c and clears 0x154 (tier 1 offsets, tier 3 roles).
-    int hidden;                    // 0x14c, set/cleared by 0x004fdb40 / 0x004fdb50; read from
+    int hidden;                    // set/cleared by 0x004fdb40 / 0x004fdb50; read from
                                    // the node record; nonzero skips drawing (provisional name)
-    int boundsFound;               // 0x150, D3DIMSoulTree.h's name; 0x004fe0f0 / 0x004fe2e0 use the local bounds only when set. Tier 2
-    int localBoundsValid;          // 0x154, 0 makes 0x004fe0a0 call slot 5 first
-    Vec3 localBoundsCenter;        // 0x158, returned by 0x004fe0a0
-    Vec3 localBoundsHalfExtent;    // 0x164, half size per axis
-    int subtreeBoundsValid;        // 0x170
-    Vec3 subtreeBoundsCenter;      // 0x174, returned by 0x004fe850 (refreshed when subtreeDirty)
-    Vec3 subtreeBoundsHalfExtent;  // 0x180
-    int subtreeDirty;              // 0x18c, set on self and all ancestors by 0x004fdab0
-    int drawsItself;               // 0x190, 1 after construction; cleared while the quadtree renderer owns the node, D3DIMSoultreeObject slot 12 only prepares it when set. Tier 3
-    int inQuadtree;                // 0x194, nonzero while inserted in the quadtree (0x004fed70 tests and clears it)
-    int quadtreeCell;              // 0x198, quadtree cell code (15 = none) passed to Remove/UpdateRange
-    int loadedNodeCount;           // 0x19c, node count of a loaded hierarchy (slot 2 reads it, slot 3 stores the "Object Hierarchy" count)
-    ParameterBlock* parameterBlock; // 0x1a0, parameter block used by 0x004fdb60/slot 3;
+    int boundsFound;               // D3DIMSoulTree.h's name; 0x004fe0f0 / 0x004fe2e0 use the local bounds only when set. Tier 2
+    int localBoundsValid;          // 0 makes 0x004fe0a0 call slot 5 first
+    Vec3 localBoundsCenter;        // returned by 0x004fe0a0
+    Vec3 localBoundsHalfExtent;    // half size per axis
+    int subtreeBoundsValid;
+    Vec3 subtreeBoundsCenter;      // returned by 0x004fe850 (refreshed when subtreeDirty)
+    Vec3 subtreeBoundsHalfExtent;
+    int subtreeDirty;              // set on self and all ancestors by 0x004fdab0
+    int drawsItself;               // 1 after construction; cleared while the quadtree renderer owns the node, D3DIMSoultreeObject slot 12 only prepares it when set. Tier 3
+    int inQuadtree;                // nonzero while inserted in the quadtree (0x004fed70 tests and clears it)
+    int quadtreeCell;              // quadtree cell code (15 = none) passed to Remove/UpdateRange
+    int loadedNodeCount;           // node count of a loaded hierarchy (slot 2 reads it, slot 3 stores the "Object Hierarchy" count)
+    ParameterBlock* parameterBlock; // parameter block used by 0x004fdb60/slot 3;
                                    // sizeof 0x1a4 from the operator new in
                                    // SoultreePhysicsBaseObject slot 2 (tier 1)
 };

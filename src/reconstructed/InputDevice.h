@@ -21,10 +21,10 @@ public:
     friend class ControlSetup; // reads buttonCount, deviceSubtype (0x00449220)
 
 protected:
-    int axisCount;                  // +0x04
-    int buttonCount;                // +0x08
-    int deviceKind;                 // +0x0c; id passed to the constructor
-    int deviceSubtype;              // +0x10; -1 initially
+    int axisCount;
+    int buttonCount;
+    int deviceKind;                 // id passed to the constructor
+    int deviceSubtype;              // -1 initially
     unsigned char hasXAxis : 1;  // axis present bits (EnumAxisObjectsCallback); JoystickDevice
     unsigned char hasYAxis : 1;  // 0x00489c60 tests one per axis
     unsigned char hasZAxis : 1;

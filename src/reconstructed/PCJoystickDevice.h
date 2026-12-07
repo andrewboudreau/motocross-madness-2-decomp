@@ -2,7 +2,7 @@
 
 #include "JoystickDevice.h"
 
-// 0x38-byte effect parameter block passed to device method 18 and effect
+// Effect parameter block passed to device method 18 and effect
 // method 6; the layout matches DIEFFECT (DirectX 6 size).
 struct DIEffect {
     unsigned long size;
@@ -38,7 +38,7 @@ struct DIPeriodic {
     unsigned long period;
 };
 
-// 0x50-byte immediate joystick state (DIJOYSTATE layout).
+// Immediate joystick state (DIJOYSTATE layout).
 struct DIJoyState {
     long axes[6];
     long sliders[2];
@@ -120,13 +120,13 @@ public:
     void SetJoystickFilter(unsigned char value);    // KrustyUI / OptionProcs pass the "JoystickFilter" registry flag
 
 protected:
-    DirectInputEffect* effects[5];        // +0x578: released by slot 15
-    float axisMaximums[6];                     // +0x58c: axis ranges (flip base for axes 1, 2)
-    float previousRawAxes[6];                  // +0x5a4: previous raw axis values
-    float deadZoneScales[6];                   // +0x5bc: dead-zone scale per axis
-    unsigned char bufferedInput : 1;           // +0x5d4 bit 0
-    unsigned char axisRepeatEnabled : 1;       // +0x5d4 bit 1
-    unsigned char joystickFilter;              // +0x5d5: the "JoystickFilter" registry flag (SetJoystickFilter); FilterAxisSpike drops axis spikes when set. Tier 1
-    int povValues[4];                          // +0x5d8: -1 initially
-    int povCount;                              // +0x5e8
+    DirectInputEffect* effects[5];        // released by slot 15
+    float axisMaximums[6];                     // axis ranges (flip base for axes 1, 2)
+    float previousRawAxes[6];                  // previous raw axis values
+    float deadZoneScales[6];                   // dead-zone scale per axis
+    unsigned char bufferedInput : 1;           // bit 0
+    unsigned char axisRepeatEnabled : 1;       // bit 1
+    unsigned char joystickFilter;              // the "JoystickFilter" registry flag (SetJoystickFilter); FilterAxisSpike drops axis spikes when set. Tier 1
+    int povValues[4];                          // -1 initially
+    int povCount;
 };

@@ -73,15 +73,15 @@ public:
     // Seeks to the texture data and reads every missing texture.
     int LoadMissingTextures(ColorMapper* palette, TextureContext* context);
 
-    FileStream* textureStream;        // +0x08 the stream Load read the header from
+    FileStream* textureStream;        // the stream Load read the header from
     int fileFormat;                             // file format (Tgafile.h)
     short headerFlags;                           // bit 1: textures are 0x800-aligned
     unsigned short field_0x12;
-    Vector3 center;                             // +0x14 world translation (cubedraw.cpp; SkyCube sets it)
+    Vector3 center;                             // world translation (cubedraw.cpp; SkyCube sets it)
     Vector3 field_0x20;
     Vector3 field_0x2c;
-    CubeFace faces[6];                   // +0x38
+    CubeFace faces[6];
     int textureDataOffset;                      // texture data offset in the stream
     int alignmentBase;                          // alignment base
-    ManagedTextureGroup* textureGroup;          // +0x610 Load's group; textures are not managed without one
+    ManagedTextureGroup* textureGroup;          // Load's group; textures are not managed without one
 };

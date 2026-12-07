@@ -53,34 +53,34 @@ struct TrackGameViewOwner : public GameObject {
     // flagging the two it leaves; `racer` is unused.
     void SelectLapGates(int gate, int nextGate, void* racer);
 
-    Scene* eventScene;                  // +0x2C  BaseQuarryEvent::eventScene (0x004df108 stores the Scene that 0x004ea7e0 sets up)
-    unsigned char skyCube[0x34 - 0x30];  // +0x30 BaseQuarryEvent skyCube (bytes kept)
-    BikeRace* raceView;          // +0x34
-    unsigned char visualCue[0x3c - 0x38];  // +0x38 BaseQuarryEvent visualCue (bytes kept)
-    FollowCamera* raceCamera;                 // +0x3c the race camera (InGameProcs.cpp VCRDlg)
+    Scene* eventScene;                  // BaseQuarryEvent::eventScene (0x004df108 stores the Scene that 0x004ea7e0 sets up)
+    unsigned char skyCube[0x34 - 0x30];  // BaseQuarryEvent skyCube (bytes kept)
+    BikeRace* raceView;
+    unsigned char visualCue[0x3c - 0x38];  // BaseQuarryEvent visualCue (bytes kept)
+    FollowCamera* raceCamera;                 // the race camera (InGameProcs.cpp VCRDlg)
     unsigned char field_0x40[0x5c - 0x40];
-    GameObject* statsOverlay;                 // +0x5C  BaseQuarryEvent::statsOverlay (StatsOverlay ctor 0x00519370, stored by 0x004e07c0)
-    GameObject* radarOverlay;                 // +0x60  BaseQuarryEvent::radarOverlay (RadarOverlay ctor 0x0051b690, stored by 0x004e07c0)
-    GameObject* chatOverlay;                  // +0x64  BaseQuarryEvent::chatOverlay (ChatOverlay ctor 0x0051cda0); BikeRace copies it to its chatOverlay
-    GameObject* instrumentOverlay;            // +0x68  BaseQuarryEvent::instrumentOverlay (InstrumentOverlay ctor 0x00518720, stored by 0x004e07c0)
-    TextQueueOverlay* textQueue;              // +0x6c
-    float elapsedMinutes;                     // +0x70 compared with the settings' time limit (EventManager 0x0045eef0)
-    float elapsedSeconds;                     // +0x74 RaceStatus.cpp 0x004e62d0 adds it to 60 times +0x70
+    GameObject* statsOverlay;                 // BaseQuarryEvent::statsOverlay (StatsOverlay ctor 0x00519370, stored by 0x004e07c0)
+    GameObject* radarOverlay;                 // BaseQuarryEvent::radarOverlay (RadarOverlay ctor 0x0051b690, stored by 0x004e07c0)
+    GameObject* chatOverlay;                  // BaseQuarryEvent::chatOverlay (ChatOverlay ctor 0x0051cda0); BikeRace copies it to its chatOverlay
+    GameObject* instrumentOverlay;            // BaseQuarryEvent::instrumentOverlay (InstrumentOverlay ctor 0x00518720, stored by 0x004e07c0)
+    TextQueueOverlay* textQueue;
+    float elapsedMinutes;                     // compared with the settings' time limit (EventManager 0x0045eef0)
+    float elapsedSeconds;                     // RaceStatus.cpp 0x004e62d0 adds it to 60 times +0x70
     unsigned char field_0x78[0x9c - 0x78];
-    GameObject* auralScape;                   // +0x9C  BaseQuarryEvent::auralScape (0x004dee7d stores AuralScape::Create); racesnd.cpp enables it with sound on
+    GameObject* auralScape;                   // BaseQuarryEvent::auralScape (0x004dee7d stores AuralScape::Create); racesnd.cpp enables it with sound on
     unsigned char field_0xa0[0xa8 - 0xa0];
-    KrustyBike* followedRacer;         // +0xa8 the followed racer (0x004a9d20 picks it, 0x004a9e80 switches it)
+    KrustyBike* followedRacer;         // the followed racer (0x004a9d20 picks it, 0x004a9e80 switches it)
     // One struct stands in for the three owners at TrackGame +0x55c/+0x560/
     // +0x568; +0xac is a gate count in the quarry/course owners and a float
     // (stored through a cast: a float member here moves TrackGame slot 1 and
     // TrackOverlay 0x0051a560) in the bike race owner.
     int gateCount;                            // RaceStatus.cpp 0x004e6a50 wraps a racer's next gate by it
-    int lapGate;  // +0xB0  picked gate: bikerace/KrustyBike pass the racer's lapGate (0x00404df0)
-    int nextLapGate;  // +0xB4  picked gate: the racer's nextLapGate = (lapGate + 1) % count (0x00404df0)
+    int lapGate;  // picked gate: bikerace/KrustyBike pass the racer's lapGate (0x00404df0)
+    int nextLapGate;  // picked gate: the racer's nextLapGate = (lapGate + 1) % count (0x00404df0)
     unsigned char field_0xb8[0xdc - 0xb8];
-    TagBall* ball;                     // +0xdc string 0x14b7 "FREE BALL!" while set and no racer "is IT!" (StatsOverlay 0x0051aa40)
+    TagBall* ball;                     // string 0x14b7 "FREE BALL!" while set and no racer "is IT!" (StatsOverlay 0x0051aa40)
     unsigned char field_0xe0[0x420 - 0xe0];
-    RaceGateObject* gates[1];  // +0x420  BikeRace 0x0041d170 builds gateList from the first +0xac entries
+    RaceGateObject* gates[1];  // BikeRace 0x0041d170 builds gateList from the first +0xac entries
 };
 
 // Settings blocks of TrackGameMode, passed to its reset helpers (0x00522720,
@@ -101,89 +101,89 @@ struct GarageCurveChoice {
         curve600cc = 0;
     }
 
-    int curve125cc;                           // +0x00 bike class 0
-    int curve250cc;                           // +0x04 bike class 1
-    int curve400cc;                           // +0x08 bike class 2
-    int curve500cc;                           // +0x0c bike class 3
-    int curve600cc;                           // +0x10 bike class 4
+    int curve125cc;                           // bike class 0
+    int curve250cc;                           // bike class 1
+    int curve400cc;                           // bike class 2
+    int curve500cc;                           // bike class 3
+    int curve600cc;                           // bike class 4
 };
 
 struct TrackGameInterfaceOptions {       // TrackGameMode+0x6ac, 0x374 bytes
-    int instrumentOverlayOn;                  // +0x00 (TrackGameMode +0x6ac)
-    int showRaceStatistics;                   // +0x04 (+0x6b0: TrackOverlay 0x00519980)
-    int chatInputLine;                        // +0x08 (+0x6b4: 1 shows the chat input line)
-    int showNameTags;                         // +0x0c (+0x6b8: TrackOverlay 0x005190e0)
-    int showRiderNames;                       // +0x10 RiderNamesCheckBox (OptionProcs.h)
-    int showRiderPositions;                   // +0x14 RiderPositionCheckBox
-    int showPodiums;                          // +0x18 ChkPodiums
-    int uiAnimations;                         // +0x1c ChkUIAnims
-    int introMovieOn;                         // +0x20 (+0x6cc: Intro1Dlg)
-    int playerIndicator;                      // +0x24 ChkPlayerIndicator
-    int toolTips;                             // +0x28 ChkToolTips
-    int wreckResetOnTrack;                    // +0x2c ChkWreckResetOnTrack
-    int maxAIBikes;                           // +0x30  (TrackGameMode +0x6dc maxAIBikes, EditMaxAIBikes); 0x00522720 resets it to 2
+    int instrumentOverlayOn;                  // (TrackGameMode +0x6ac)
+    int showRaceStatistics;                   // (+0x6b0: TrackOverlay 0x00519980)
+    int chatInputLine;                        // (+0x6b4: 1 shows the chat input line)
+    int showNameTags;                         // (+0x6b8: TrackOverlay 0x005190e0)
+    int showRiderNames;                       // RiderNamesCheckBox (OptionProcs.h)
+    int showRiderPositions;                   // RiderPositionCheckBox
+    int showPodiums;                          // ChkPodiums
+    int uiAnimations;                         // ChkUIAnims
+    int introMovieOn;                         // (+0x6cc: Intro1Dlg)
+    int playerIndicator;                      // ChkPlayerIndicator
+    int toolTips;                             // ChkToolTips
+    int wreckResetOnTrack;                    // ChkWreckResetOnTrack
+    int maxAIBikes;                           // (TrackGameMode +0x6dc maxAIBikes, EditMaxAIBikes); 0x00522720 resets it to 2
     int field_0x34;
     int field_0x38;
     int field_0x3c;
     int field_0x40;
     int field_0x44;
     unsigned char field_0x48[0x360 - 0x48];
-    GarageCurveChoice garageCurveChoice;  // +0x360  TrackGameMode+0xa0c garageCurveChoice[5] (0x6ac + 0x360)
+    GarageCurveChoice garageCurveChoice;  // TrackGameMode+0xa0c garageCurveChoice[5] (0x6ac + 0x360)
 };
 
 struct TrackGameSoundOptions {       // TrackGameMode+0xa20, 0x2c bytes
-    int cdAudioOn;                            // +0x00 (TrackGameMode+0xa20): CD audio on, reset to 0
-    int uiSounds;                             // +0x04 UserInterfaceSoundsCheckBox (OptionProcs.h)
-    int soundOn;                              // +0x08 (TrackGameMode+0xa28): sound on
+    int cdAudioOn;                            // (TrackGameMode+0xa20): CD audio on, reset to 0
+    int uiSounds;                             // UserInterfaceSoundsCheckBox (OptionProcs.h)
+    int soundOn;                              // (TrackGameMode+0xa28): sound on
     int field_0x0c;
-    int soundHardware;                        // +0x10 SoundHardwareCheckBox
-    int eaxEnabled;                           // +0x14 (TrackGameMode+0xa34): LoadProfile passes it to allowEAXExtension
-    int positionSounds;                       // +0x18 (TrackGameMode+0xa38): position sounds on
-    int uiVolume;                             // +0x1c UserInterfaceVolumeSlider
-    int soundVolume;                          // +0x20 (TrackGameMode+0xa40): sound volume
+    int soundHardware;                        // SoundHardwareCheckBox
+    int eaxEnabled;                           // (TrackGameMode+0xa34): LoadProfile passes it to allowEAXExtension
+    int positionSounds;                       // (TrackGameMode+0xa38): position sounds on
+    int uiVolume;                             // UserInterfaceVolumeSlider
+    int soundVolume;                          // (TrackGameMode+0xa40): sound volume
     int field_0x24;
-    int use16BitSound;                        // +0x28 (TrackGameMode+0xa48): 16-bit (else 8-bit) primary format in LoadProfile
+    int use16BitSound;                        // (TrackGameMode+0xa48): 16-bit (else 8-bit) primary format in LoadProfile
 };
 
 struct TrackGameGraphicsOptions {       // TrackGameMode+0xa4c, 0x1c bytes
-    int displayMode;                          // +0x00 (TrackGameMode+0xa4c): display mode index
-    int shadows;                              // +0x04 (TrackGameMode+0xa50): shadows on
-    int particles;                            // +0x08 (TrackGameMode+0xa54): particles on
+    int displayMode;                          // (TrackGameMode+0xa4c): display mode index
+    int shadows;                              // (TrackGameMode+0xa50): shadows on
+    int particles;                            // (TrackGameMode+0xa54): particles on
     int field_0x0c;
-    int skyCube;                              // +0x10 (TrackGameMode+0xa5c): sky cube on
+    int skyCube;                              // (TrackGameMode+0xa5c): sky cube on
     int field_0x14;
-    int detailLevel;                          // +0x18 (TrackGameMode+0xa64): detail level 0..9
+    int detailLevel;                          // (TrackGameMode+0xa64): detail level 0..9
 };
 
 struct TrackGameControlOptions {       // TrackGameMode+0xa68, 0x30 bytes (ResetControlOptions)
-    int responseSliders[7];                   // +0x00 50 each: Steering, Crossup, Pitch, PressThrottle, PressBrakes, ReleaseThrottle, ReleaseBrakes sliders (OptionProcs.h)
-    int feedback;                             // +0x1c FeedbackSlider
-    int joystickOn;                           // +0x20 TrackGameMode+0xa88 joystickOn, reset to 1
-    int gasGyro;                              // +0x24 ChkGasGyro, reset to 0
-    int brakeGyro;                            // +0x28 ChkBrakeGyro, reset to 1
-    int analogAxes;                           // +0x2c ChkAnalogAxes
+    int responseSliders[7];                   // 50 each: Steering, Crossup, Pitch, PressThrottle, PressBrakes, ReleaseThrottle, ReleaseBrakes sliders (OptionProcs.h)
+    int feedback;                             // FeedbackSlider
+    int joystickOn;                           // TrackGameMode+0xa88 joystickOn, reset to 1
+    int gasGyro;                              // ChkGasGyro, reset to 0
+    int brakeGyro;                            // ChkBrakeGyro, reset to 1
+    int analogAxes;                           // ChkAnalogAxes
 };
 
 // TrackGameMode+0xfd8, +0x1034 and +0x1090 (0x5c bytes each).
 struct TrackGameGarageOptions {
-    int engineSize;                           // +0x00
-    int fourStroke;                           // +0x04
-    int weight;                               // +0x08 KrustyUI "Weight" (OptionProcs.h)
-    float suspension[6];                      // +0x0c
-    int eqBands[11];                          // +0x24 from KrustyUI's +0xec table
-    int firstBand;                            // +0x50 KrustyUI "RPMLowerLimit" (OptionProcs.h)
-    int lastBand;                             // +0x54 KrustyUI "RPMUpperLimit"
-    int bandStep;                             // +0x58 a tenth of their range
+    int engineSize;
+    int fourStroke;
+    int weight;                               // KrustyUI "Weight" (OptionProcs.h)
+    float suspension[6];
+    int eqBands[11];                          // from KrustyUI's +0xec table
+    int firstBand;                            // KrustyUI "RPMLowerLimit" (OptionProcs.h)
+    int lastBand;                             // KrustyUI "RPMUpperLimit"
+    int bandStep;                             // a tenth of their range
 };
 
-// The five enumerated network sessions at TrackGameMode+0xa98 (0x53c bytes).
+// The five enumerated network sessions at TrackGameMode+0xa98.
 // The constructor builds them with the eh vector constructor iterator. Their
 // unwind actions (in the constructor's and destructor's handlers) call an
 // out-of-line destroyer (0x00522420, `this` in ecx) that the destructor
 // inlines, which is the shape of an implicit destructor of an enclosing
 // class (strong inference).
 struct SessionList {
-    SessionInfoType entries[5];  // +0x0  NetProcs.cpp enumerates sessions into it and indexes it by selectedSession
+    SessionInfoType entries[5];  // NetProcs.cpp enumerates sessions into it and indexes it by selectedSession
 };
 
 // The player's bike and rider choice at TrackGameMode+0x1974 and its saved
@@ -192,14 +192,14 @@ struct SessionList {
 // passes its three names to 0x00521fb0 and copies +0xc4 into a racer slot,
 // and the constructor sets +0xc0 (strong inference).
 struct RacerChoice {
-    char bikeModel[0x40];                     // +0x00 bike model name (dlgprocs.cpp SPBikeRiderDlg)
-    char bikeName[0x40];                      // +0x40 bike name
-    char riderName[0x40];                     // +0x80 rider name
-    int modelIndex;                           // +0xc0 -1 (constructor)
-    int bikeIndex;                            // +0xc4 SelectGamePicProcs.cpp
+    char bikeModel[0x40];                     // bike model name (dlgprocs.cpp SPBikeRiderDlg)
+    char bikeName[0x40];                      // bike name
+    char riderName[0x40];                     // rider name
+    int modelIndex;                           // -1 (constructor)
+    int bikeIndex;                            // SelectGamePicProcs.cpp
 };
 
-// Per-racer record (0xf8 bytes); TrackGameMode holds eight at +0x1be4, after
+// Per-racer record; TrackGameMode holds eight at +0x1be4, after
 // the count at +0x1be0 (EventManager 0x0045fbd0 copies whole records).
 // TrackGameMode's constructor builds them with 0x00521f30 (no destructor).
 struct RacerSlot {
@@ -208,21 +208,21 @@ struct RacerSlot {
     void SetBikeAndRiderNames(void* modelText, void* bikeText, void* riderText);
     void ClearLeft();                         // 0x00522050 (dlgprocs.cpp LoadingDlg): clears +0xc8
 
-    char bikeModelName[0x40];                 // +0x00 0x00521fb0 copies three names (at most 63 chars)
-    char bikeName[0x40];                      // +0x40
-    char riderName[0x40];                     // +0x80
-    int plateNumber;                          // +0xc0 SelectGamePicProcs.cpp
-    int bikeIndex;                            // +0xc4 SelectGamePicProcs.cpp
-    int hasLeft;                              // +0xc8 set when the player leaves (EventManager slot 24)
-    int isReady;                              // +0xcc ready
-    float lowestMessageDelay;                 // +0xd0 lowest message delay (bikerace.cpp slot 24); FLT_MAX initially
-    int networkPlayerId;                      // +0xd4 network player id
-    int racerIndex;                           // +0xd8 player's racer index (EventManager slot 24)
-    char playerName[0x10];                    // +0xdc player name (SelectGamePicProcs.cpp)
-    int engineSize;                           // +0xec bike record +0x8c (SelectGamePicProcs.cpp 0x004f2340)
-    int fourStroke;                           // +0xf0 bike record +0x90
-    unsigned char hasMprSkin;  // +0xF4  with registry MPR == 123 BikeRace gives the rider "MPR.tga"; 1 (constructor)
-    unsigned char pad_0xf5[0xf8 - 0xf5];      // +0xf5 no retail access; the int members pad the record to 0xf8
+    char bikeModelName[0x40];                 // 0x00521fb0 copies three names (at most 63 chars)
+    char bikeName[0x40];
+    char riderName[0x40];
+    int plateNumber;                          // SelectGamePicProcs.cpp
+    int bikeIndex;                            // SelectGamePicProcs.cpp
+    int hasLeft;                              // set when the player leaves (EventManager slot 24)
+    int isReady;                              // ready
+    float lowestMessageDelay;                 // lowest message delay (bikerace.cpp slot 24); FLT_MAX initially
+    int networkPlayerId;                      // network player id
+    int racerIndex;                           // player's racer index (EventManager slot 24)
+    char playerName[0x10];                    // player name (SelectGamePicProcs.cpp)
+    int engineSize;                           // bike record +0x8c (SelectGamePicProcs.cpp 0x004f2340)
+    int fourStroke;                           // bike record +0x90
+    unsigned char hasMprSkin;  // with registry MPR == 123 BikeRace gives the rider "MPR.tga"; 1 (constructor)
+    unsigned char pad_0xf5[0xf8 - 0xf5];      // no retail access; the int members pad the record to 0xf8
 };
 
 // Object embedded at TrackGame+0x578; KrustyBikeCamera slot 52 reads its
@@ -274,101 +274,101 @@ public:
     // Returns 0 when the file is not found.
     int FindFileDirectory(int subdirectory, char* name, const char* kind, char* path);
 
-    char profileName[16];                     // +0x00 "ui\profile\%s\control.ctl", string 0x1466 "Current Profile:"; slot 4 sets it from the network object
-    char playerName[0x80];                // +0x10: player name (NetProcs.cpp opens sessions with it)
-    int nameTagShade;                         // +0x90 name tag grey step 0..5 (ChatOverlay 0x0051e7c0, 0x0051e910)
-    int difficulty;                           // +0x94 "RadLODEasy" group (PCNewDlg reads the same group as the difficulty)
-    int savedDifficulty;                      // +0x98 saved +0x94 (dlgprocs.cpp SinglePlayerDlg)
-    int showNewbieDialog;                 // +0x9c: cleared by MPBikeRiderDlg (SelectGamePicProcs.cpp); opens NewbieDlg (dlgprocs.cpp)
-    char seriesDirectories[6][0x100];     // +0xa0: directories (TrackRecord.cpp 0x0051f0b0)
-    int currentSeriesDirectory;           // +0x6a0: a directory name pointer for TrackRecord.cpp 0x0051f2c0; EventManager 0x0045cb70 passes it to 0x00523a60
+    char profileName[16];                     // "ui\profile\%s\control.ctl", string 0x1466 "Current Profile:"; slot 4 sets it from the network object
+    char playerName[0x80];                // player name (NetProcs.cpp opens sessions with it)
+    int nameTagShade;                         // name tag grey step 0..5 (ChatOverlay 0x0051e7c0, 0x0051e910)
+    int difficulty;                           // "RadLODEasy" group (PCNewDlg reads the same group as the difficulty)
+    int savedDifficulty;                      // saved +0x94 (dlgprocs.cpp SinglePlayerDlg)
+    int showNewbieDialog;                 // cleared by MPBikeRiderDlg (SelectGamePicProcs.cpp); opens NewbieDlg (dlgprocs.cpp)
+    char seriesDirectories[6][0x100];     // directories (TrackRecord.cpp 0x0051f0b0)
+    int currentSeriesDirectory;           // a directory name pointer for TrackRecord.cpp 0x0051f2c0; EventManager 0x0045cb70 passes it to 0x00523a60
     int field_0x6a4;                          // cleared when a network race fails to load (dlgprocs.cpp LoadingDlg)
-    int visualCuesOn;                         // +0x6a8 visual cue and runway lights on (QuarryStuntEvent.cpp)
-    int instrumentOverlayOn;                  // +0x6ac: instrument overlay on (QuarryStuntEvent.cpp)
-    int showRaceStatistics;                   // +0x6b0 shows the race statistics (TrackOverlay 0x00519980)
-    int chatInputLine;                        // +0x6b4 1 shows the chat input line (QuarryStuntEvent.cpp)
-    int showNameTags;                         // +0x6b8 shows the racers' name tags (TrackOverlay 0x005190e0)
-    int showRiderNames;                       // +0x6bc RiderNamesCheckBox (TrackGame+0xc24's TrackGameInterfaceOptions); TrackOverlay 0x0051e390
-    int showRiderPositions;                   // +0x6c0 RiderPositionCheckBox; TrackOverlay 0x0051e390
-    int showPodiums;                          // +0x6c4 ChkPodiums (TrackGame+0xc24's TrackGameInterfaceOptions +0x18); EventManager 0x0045d480
-    int uiAnimations;                         // +0x6c8 ChkUIAnims; copied to the GUI's +0xec (KrustyUI 0x004988a0)
-    int introMovieOn;                         // +0x6cc: intro movie on (dlgprocs.cpp Intro1Dlg)
-    int playerIndicator;                      // +0x6d0 ChkPlayerIndicator (block +0x24); BikeRace 0x00417ed0
-    int toolTips;                             // +0x6d4 ChkToolTips; copied into GUI layer 0's tool tip (EventManager 0x0045e710)
-    int wreckResetOnTrack;                    // +0x6d8 ChkWreckResetOnTrack (block +0x2c)
-    int maxAIBikes;                           // +0x6dc: most AI bikes ("EditMaxAIBikes", SelectGamePicProcs.cpp)
+    int visualCuesOn;                         // visual cue and runway lights on (QuarryStuntEvent.cpp)
+    int instrumentOverlayOn;                  // instrument overlay on (QuarryStuntEvent.cpp)
+    int showRaceStatistics;                   // shows the race statistics (TrackOverlay 0x00519980)
+    int chatInputLine;                        // 1 shows the chat input line (QuarryStuntEvent.cpp)
+    int showNameTags;                         // shows the racers' name tags (TrackOverlay 0x005190e0)
+    int showRiderNames;                       // RiderNamesCheckBox (TrackGame+0xc24's TrackGameInterfaceOptions); TrackOverlay 0x0051e390
+    int showRiderPositions;                   // RiderPositionCheckBox; TrackOverlay 0x0051e390
+    int showPodiums;                          // ChkPodiums (TrackGame+0xc24's TrackGameInterfaceOptions +0x18); EventManager 0x0045d480
+    int uiAnimations;                         // ChkUIAnims; copied to the GUI's +0xec (KrustyUI 0x004988a0)
+    int introMovieOn;                         // intro movie on (dlgprocs.cpp Intro1Dlg)
+    int playerIndicator;                      // ChkPlayerIndicator (block +0x24); BikeRace 0x00417ed0
+    int toolTips;                             // ChkToolTips; copied into GUI layer 0's tool tip (EventManager 0x0045e710)
+    int wreckResetOnTrack;                    // ChkWreckResetOnTrack (block +0x2c)
+    int maxAIBikes;                           // most AI bikes ("EditMaxAIBikes", SelectGamePicProcs.cpp)
     unsigned char field_0x6e0[0x6f4 - 0x6e0];
-    char trackNames[6][0x80];             // +0x6f4: a track name per game type (SelectGamePicProcs.cpp)
-    int trackIndices[6];                  // +0x9f4: a track index per game type (SelectGamePicProcs.cpp)
-    int garageCurveChoice[5];             // +0xa0c: the garage curve chosen per bike class (OptionProcs.cpp's +0x360)
-    int cdAudioOn;                            // +0xa20 first of the 0x2c-byte sound block; LeaveRaceForMenu 0x0045e710 calls StopCDAudio 0x00521a40 when clear
-    int uiSounds;                             // +0xa24 UserInterfaceSoundsCheckBox (TrackGame+0xf98's TrackGameSoundOptions); selects uiVolume for the GUI's +0x34c (KrustyUI 0x004988a0)
-    int soundOn;                              // +0xa28 sound on (racesnd.cpp)
+    char trackNames[6][0x80];             // a track name per game type (SelectGamePicProcs.cpp)
+    int trackIndices[6];                  // a track index per game type (SelectGamePicProcs.cpp)
+    int garageCurveChoice[5];             // the garage curve chosen per bike class (OptionProcs.cpp's +0x360)
+    int cdAudioOn;                            // first of the 0x2c-byte sound block; LeaveRaceForMenu 0x0045e710 calls StopCDAudio 0x00521a40 when clear
+    int uiSounds;                             // UserInterfaceSoundsCheckBox (TrackGame+0xf98's TrackGameSoundOptions); selects uiVolume for the GUI's +0x34c (KrustyUI 0x004988a0)
+    int soundOn;                              // sound on (racesnd.cpp)
     int field_0xa2c;
-    int soundHardware;                        // +0xa30 SoundHardwareCheckBox (TrackGame+0xf98's TrackGameSoundOptions +0x10)
-    int eaxEnabled;                           // +0xa34 TrackGame slot 4 audio argument
-    int positionSounds;                       // +0xa38 position sounds on (racesnd.cpp 0x004e39b0)
-    int uiVolume;                             // +0xa3c UserInterfaceVolumeSlider
-    int soundVolume;                          // +0xa40 sound volume (racesnd.cpp 0x004e3430)
+    int soundHardware;                        // SoundHardwareCheckBox (TrackGame+0xf98's TrackGameSoundOptions +0x10)
+    int eaxEnabled;                           // TrackGame slot 4 audio argument
+    int positionSounds;                       // position sounds on (racesnd.cpp 0x004e39b0)
+    int uiVolume;                             // UserInterfaceVolumeSlider
+    int soundVolume;                          // sound volume (racesnd.cpp 0x004e3430)
     unsigned char field_0xa44[0xa48 - 0xa44];
-    int use16BitSound;                        // +0xa48 selects 16 (else 8) in TrackGame slot 4
-    int displayModeIndex;                     // +0xa4c: display mode index (EventManager 0x0045e710)
-    int shadowsOn;                            // +0xa50 shadows on (QuarryStuntEvent.cpp)
-    int particlesOn;                          // +0xa54 particles on (QuarryStuntEvent.cpp)
+    int use16BitSound;                        // selects 16 (else 8) in TrackGame slot 4
+    int displayModeIndex;                     // display mode index (EventManager 0x0045e710)
+    int shadowsOn;                            // shadows on (QuarryStuntEvent.cpp)
+    int particlesOn;                          // particles on (QuarryStuntEvent.cpp)
     unsigned char field_0xa58[0xa5c - 0xa58];
-    int skyCubeOn;                            // +0xa5c: sky cube on (QuarryStuntEvent.cpp)
+    int skyCubeOn;                            // sky cube on (QuarryStuntEvent.cpp)
     unsigned char field_0xa60[0xa64 - 0xa60];
-    int detailLevel;                          // +0xa64: detail level 0..9 (QuarryStuntEvent.cpp)
-    int responseSliders[7];                   // +0xa68 Steering, Crossup, Pitch, PressThrottle, PressBrakes, ReleaseThrottle, ReleaseBrakes sliders (TrackGame+0xfe0's TrackGameControlOptions)
-    int feedback;                             // +0xa84 FeedbackSlider
-    int joystickOn;                           // +0xa88 joystick input on (bikerace.cpp slot 16)
-    int gasGyro;                              // +0xa8c toggled by key 0x22, shown as string 0x140d "Gas Gyro" ON/OFF (bikerace.cpp slot 23)
-    int brakeGyro;                            // +0xa90 toggled by key 0x30, shown as string 0x142d "Brake Gyro" ON/OFF (bikerace.cpp slot 23)
-    int analogAxes;                           // +0xa94 ChkAnalogAxes (TrackGame+0xfe0's TrackGameControlOptions +0x2c)
-    SessionList sessions; // +0xa98: enumerated sessions (NetProcs.cpp)
-    int selectedSession;                  // +0xfd4: selected session (NetProcs.cpp)
-    unsigned char garageOptions[0x5c];       // +0xfd8 garage settings (UNKNOWN_GARAGE_SETTINGS); restored from +0x1034 when a replay is left (InGameProcs.cpp)
-    unsigned char optionsBackup[0x5c];        // +0x1034: copy of +0xfd8 (DlgProcs.cpp, InGameProcs.cpp)
-    unsigned char multiplayerGarageOptions[0x10ec - 0x1090]; // +0x1090 garage settings kept for multiplayer: saved when a multiplayer race starts (0x004536e0), restored by MultiPlayerDlg
-    int championshipInProgress;               // +0x10ec: set when a race-mode 2 series starts (points reset); hides the race count
-    int customGarageCurves[5][3][11];     // +0x10f0: custom garage curves per bike class (OptionProcs.cpp)
-    int bonusTrackUnlocked[6];            // +0x1384: a bonus track is listed only when set (SelectGamePicProcs.cpp)
-    char bonusTrackNames[6][0x20];        // +0x139c: each series' BonusTrack from PCSched.pb (LoadBonusTrackNames)
-    char resourceStrings[10][0x80];           // +0x145c string resources 0x1420, 0x1417..0x141f (uiinfo.cpp 0x00522840)
-    int videoSettings[5];                 // +0x195c: video settings: forced video memory, then four detail levels (OptionProcs.cpp)
-    int bikeUnlockFlags;                      // +0x1970 bit 0 unlocks kind 10 bikes (SelectGamePicProcs.cpp)
-    RacerChoice racerChoice;  // +0x1974 the player's bike and rider; restored from +0x1a3c when a replay is left (InGameProcs.cpp)
-    RacerChoice racerChoiceBackup; // +0x1a3c
-    unsigned char multiplayerRacerChoice[0x1bcc - 0x1b04]; // +0x1b04 racerChoice kept for multiplayer (same paths as +0x1090)
-    int plateNumber;                          // +0x1bcc SelectGamePicProcs.cpp
-    int lobbyRank;                            // +0x1bd0: 0x0049c600 WaitForLobbyRank; 1..100 is copied to +0x1bcc
-    int lobbyPresetFlags;                     // +0x1bd4: 0x0049c2f0 ReadLobbyPreset (-1 until read)
-    int maxOpponents;                         // +0x1bd8: largest opponent count (SelectGamePicProcs.cpp)
+    int detailLevel;                          // detail level 0..9 (QuarryStuntEvent.cpp)
+    int responseSliders[7];                   // Steering, Crossup, Pitch, PressThrottle, PressBrakes, ReleaseThrottle, ReleaseBrakes sliders (TrackGame+0xfe0's TrackGameControlOptions)
+    int feedback;                             // FeedbackSlider
+    int joystickOn;                           // joystick input on (bikerace.cpp slot 16)
+    int gasGyro;                              // toggled by key 0x22, shown as string 0x140d "Gas Gyro" ON/OFF (bikerace.cpp slot 23)
+    int brakeGyro;                            // toggled by key 0x30, shown as string 0x142d "Brake Gyro" ON/OFF (bikerace.cpp slot 23)
+    int analogAxes;                           // ChkAnalogAxes (TrackGame+0xfe0's TrackGameControlOptions +0x2c)
+    SessionList sessions; // enumerated sessions (NetProcs.cpp)
+    int selectedSession;                  // selected session (NetProcs.cpp)
+    unsigned char garageOptions[0x5c];       // garage settings (UNKNOWN_GARAGE_SETTINGS); restored from +0x1034 when a replay is left (InGameProcs.cpp)
+    unsigned char optionsBackup[0x5c];        // copy of +0xfd8 (DlgProcs.cpp, InGameProcs.cpp)
+    unsigned char multiplayerGarageOptions[0x10ec - 0x1090]; // garage settings kept for multiplayer: saved when a multiplayer race starts (0x004536e0), restored by MultiPlayerDlg
+    int championshipInProgress;               // set when a race-mode 2 series starts (points reset); hides the race count
+    int customGarageCurves[5][3][11];     // custom garage curves per bike class (OptionProcs.cpp)
+    int bonusTrackUnlocked[6];            // a bonus track is listed only when set (SelectGamePicProcs.cpp)
+    char bonusTrackNames[6][0x20];        // each series' BonusTrack from PCSched.pb (LoadBonusTrackNames)
+    char resourceStrings[10][0x80];           // string resources 0x1420, 0x1417..0x141f (uiinfo.cpp 0x00522840)
+    int videoSettings[5];                 // video settings: forced video memory, then four detail levels (OptionProcs.cpp)
+    int bikeUnlockFlags;                      // bit 0 unlocks kind 10 bikes (SelectGamePicProcs.cpp)
+    RacerChoice racerChoice;  // the player's bike and rider; restored from +0x1a3c when a replay is left (InGameProcs.cpp)
+    RacerChoice racerChoiceBackup;
+    unsigned char multiplayerRacerChoice[0x1bcc - 0x1b04]; // racerChoice kept for multiplayer (same paths as +0x1090)
+    int plateNumber;                          // SelectGamePicProcs.cpp
+    int lobbyRank;                            // 0x0049c600 WaitForLobbyRank; 1..100 is copied to +0x1bcc
+    int lobbyPresetFlags;                     // 0x0049c2f0 ReadLobbyPreset (-1 until read)
+    int maxOpponents;                         // largest opponent count (SelectGamePicProcs.cpp)
     int field_0x1bdc;                         // cleared by TrackGameMode 0x00522440
-    int racerCount;                           // +0x1be0 racer count (EventManager 0x0045e550)
-    RacerSlot racers[8];      // +0x1be4 the race's racer slots
-    int networkGame;                          // +0x23a4 network game (racesnd.cpp 0x004e5780)
-    Guid displayAdapterGuid;       // +0x23a8: display adapter GUID (TrackGameMode 0x00522e20)
-    int savedCameraState;                     // +0x23b8 KrustyBikeCamera state (slots 61, 62); saved in uiinfo
-    float savedCameraDistance;                // +0x23bc KrustyBikeCamera presets (slots 59, 60): follow distance (10.3)
-    float savedCameraPitch;                   // +0x23c0 follow pitch (0.471)
-    float savedCameraYaw;                     // +0x23c4 follow yaw (1.065)
-    float savedCameraFieldOfView;             // +0x23c8 target field of view (85)
-    int installType;                      // +0x23cc: 2 when the game runs without the CD (uiinfo.cpp 0x00523c90)
-    char installDirectory[0x104];         // +0x23d0: installed data directory (uiinfo.cpp 0x00523c90)
-    char cdDataDirectory[0x104];          // +0x24d4: CD data directory (uiinfo.cpp 0x00523bf0)
-    char cdDriveRoot[4];                  // +0x25d8: CD drive root (uiinfo.cpp 0x00523bf0)
-    DriveList* driveList;          // +0x25dc: constructor call 0x005221d2; Rescan call 0x005221e7
-    DirectoryList* highScoreDirectoryList;    // +0x25e0 scanned by TrackRecord.cpp 0x00520390
-    DirectoryList* trackDirectoryList;    // +0x25e4: track directories (SelectGamePicProcs.cpp)
+    int racerCount;                           // racer count (EventManager 0x0045e550)
+    RacerSlot racers[8];      // the race's racer slots
+    int networkGame;                          // network game (racesnd.cpp 0x004e5780)
+    Guid displayAdapterGuid;       // display adapter GUID (TrackGameMode 0x00522e20)
+    int savedCameraState;                     // KrustyBikeCamera state (slots 61, 62); saved in uiinfo
+    float savedCameraDistance;                // KrustyBikeCamera presets (slots 59, 60): follow distance (10.3)
+    float savedCameraPitch;                   // follow pitch (0.471)
+    float savedCameraYaw;                     // follow yaw (1.065)
+    float savedCameraFieldOfView;             // target field of view (85)
+    int installType;                      // 2 when the game runs without the CD (uiinfo.cpp 0x00523c90)
+    char installDirectory[0x104];         // installed data directory (uiinfo.cpp 0x00523c90)
+    char cdDataDirectory[0x104];          // CD data directory (uiinfo.cpp 0x00523bf0)
+    char cdDriveRoot[4];                  // CD drive root (uiinfo.cpp 0x00523bf0)
+    DriveList* driveList;          // constructor call 0x005221d2; Rescan call 0x005221e7
+    DirectoryList* highScoreDirectoryList;    // scanned by TrackRecord.cpp 0x00520390
+    DirectoryList* trackDirectoryList;    // track directories (SelectGamePicProcs.cpp)
     CombinedDirectoryList* field_0x25e8;      // created by 0x00522d00
-    char ghostFile[0x104];                // +0x25ec: the ghost file raced against (dlgprocs.cpp GhostFilesDlg)
-    int saveGhost;                            // +0x26f0 mode 4 saves a ghost (EventManager 0x0045cdc0)
-    char replayFile[0x104];               // +0x26f4: the replay file played (dlgprocs.cpp ReplayFilesDlg)
-    RaceSettings raceSettings; // +0x27f8 current race settings
-    RaceSettings savedSettings; // +0x29e4: saved copy, restored when a replay is left (InGameProcs.cpp)
-    RaceSettings multiplayerSettings; // +0x2bd0 race settings kept for multiplayer (same paths as +0x1090)
-    int saveReplay;                           // +0x2dbc saves a replay (EventManager 0x0045cdc0)
+    char ghostFile[0x104];                // the ghost file raced against (dlgprocs.cpp GhostFilesDlg)
+    int saveGhost;                            // mode 4 saves a ghost (EventManager 0x0045cdc0)
+    char replayFile[0x104];               // the replay file played (dlgprocs.cpp ReplayFilesDlg)
+    RaceSettings raceSettings; // current race settings
+    RaceSettings savedSettings; // saved copy, restored when a replay is left (InGameProcs.cpp)
+    RaceSettings multiplayerSettings; // race settings kept for multiplayer (same paths as +0x1090)
+    int saveReplay;                           // saves a replay (EventManager 0x0045cdc0)
 };
 
 #include "SceneArchiveFinder.h"
@@ -409,37 +409,37 @@ public:
     // Enters `code` for `control` in TrackGame's control mapping.
     int BindButton(int control, int code, int kind);
 
-    int currentDevice;                        // +0x00: input device (OptionProcs.cpp "InputDeviceDDL")
-    ControlAssignment assignments[8][14]; // +0x04: per input device, per control row
+    int currentDevice;                        // input device (OptionProcs.cpp "InputDeviceDDL")
+    ControlAssignment assignments[8][14]; // per input device, per control row
 };
 
-// One player reported by 0x004aa670 (0x48 bytes).
+// One player reported by 0x004aa670.
 struct ZonePlayerRecord {
-    char name[0x40];                          // +0x00
-    unsigned char position;                   // +0x40: 1, other nonzero or zero: flags 2, 4 or 16
-    int score;                                // +0x44
+    char name[0x40];
+    unsigned char position;                   // 1, other nonzero or zero: flags 2, 4 or 16
+    int score;
 };
 
-// One racer's line of the race status (0x10 bytes). The names are the
+// One racer's line of the race status. The names are the
 // labels of 0x0049c770's debug messages.
 struct ZoneRaceRecord {
-    unsigned char bikeManufacturer;           // +0x00: "Bike %d-%d": the bike manufacturer
-    unsigned char bikeType;                   // +0x01: and the bike type
-    unsigned char position;                   // +0x02: "Position"
-    unsigned char pad_0x03;                  // +0x03 never written by 0x0049c770 (bytes +0..+2, then dwords)
-    int fastestLap;                           // +0x04: "FastestLap" (x100)
-    int totalRunningTime;                     // +0x08: "TotalrunningTime" (x100)
-    int largestStuntPoints;                   // +0x0c: "LargestSingleStuntPoints"
+    unsigned char bikeManufacturer;           // "Bike %d-%d": the bike manufacturer
+    unsigned char bikeType;                   // and the bike type
+    unsigned char position;                   // "Position"
+    unsigned char pad_0x03;                  // never written by 0x0049c770 (bytes +0..+2, then dwords)
+    int fastestLap;                           // "FastestLap" (x100)
+    int totalRunningTime;                     // "TotalrunningTime" (x100)
+    int largestStuntPoints;                   // "LargestSingleStuntPoints"
 };
 
 // The race status 0x0049c770 passes to 0x004aa670 with its size (0x88).
 struct ZoneRaceStatus {
-    unsigned char eventType;                  // +0x00: event type index plus one
-    unsigned char trackEntry;                 // +0x01: 0x0049ca60(2): the track's 1-based entry, 0 when not found
-    unsigned char laps;                       // +0x02: laps
-    unsigned char pad_0x03;                  // +0x03 never written by 0x0049c770
-    int longestRunningTime;                   // +0x04: the longest total running time
-    ZoneRaceRecord records[8];         // +0x08
+    unsigned char eventType;                  // event type index plus one
+    unsigned char trackEntry;                 // 0x0049ca60(2): the track's 1-based entry, 0 when not found
+    unsigned char laps;                       // laps
+    unsigned char pad_0x03;                  // never written by 0x0049c770
+    int longestRunningTime;                   // the longest total running time
+    ZoneRaceRecord records[8];
 };
 
 // Base of the +0x3410 object; its constructor sits among
@@ -450,20 +450,20 @@ public:
 
     // The constructor clears +0 and +4; 0x004aa350 sets them
     // (MSZoneInterface.cpp).
-    DirectPlay4A* directPlay;          // +0x00
-    DirectPlayLobby3A* lobby;          // +0x04
-    ZonePlayerRecord players[8];       // +0x08: reported by 0x004aa670
+    DirectPlay4A* directPlay;
+    DirectPlayLobby3A* lobby;
+    ZonePlayerRecord players[8];       // reported by 0x004aa670
     unsigned char field_0x248[0x24c - 0x248];
     // 0x0049c2f0 fills these from the lobby preset: a tag's value minus
     // one, or -1 when the tag is missing.
-    int eventTypeIndex;                       // +0x24c: "EventTypeIndex"
-    int eventTypeLocation;                    // +0x250: "EventTypeLocation"
-    int trackVariant;                         // +0x254: the race settings' +0x34 (a byte there)
-    char trackName[0x40];                     // +0x258: track name copied when +0x250 is set
-    int bikeManufacturer;                     // +0x298: the lobby's bike model (SelectGamePicProcs.cpp); "BikeManufacturer"
-    int bikeType;                             // +0x29c: "BikeType"
-    int bikeIndex;                            // +0x2a0: tested after 0x0049ca60(1)
-    ZoneRaceStatus raceStatus;         // +0x2a4: sent through 0x004aa670 by 0x0049c770
+    int eventTypeIndex;                       // "EventTypeIndex"
+    int eventTypeLocation;                    // "EventTypeLocation"
+    int trackVariant;                         // the race settings' +0x34 (a byte there)
+    char trackName[0x40];                     // track name copied when +0x250 is set
+    int bikeManufacturer;                     // the lobby's bike model (SelectGamePicProcs.cpp); "BikeManufacturer"
+    int bikeType;                             // "BikeType"
+    int bikeIndex;                            // tested after 0x0049ca60(1)
+    ZoneRaceStatus raceStatus;         // sent through 0x004aa670 by 0x0049c770
 };
 
 // Object at TrackGame+0x3410, created for network games. It has no
@@ -503,11 +503,11 @@ public:
     int SendData(const char* data, int length);
     int SendText(const char* text);
 
-    unsigned int socketHandle;                // +0x00 WinSock socket
-    int lastResult;                           // +0x04 last WinSock result
+    unsigned int socketHandle;                // WinSock socket
+    int lastResult;                           // last WinSock result
     int field_0x08;
-    int isConnected;                          // +0x0c connected
-    int socketPort;                           // +0x10 port
+    int isConnected;                          // connected
+    int socketPort;                           // port
 };
 extern DebugSocket* g_DebugSocket;
 
@@ -540,24 +540,24 @@ public:
     // slot 10 (0x00497e20) takes +0x34 of the one for the event type, and
     // the type also picks the series directory (0x005240e0: Quarries, Baja,
     // National, SX, Tag, Enduro). 0x0045cb70 creates types 0 and 2.
-    TrackGameViewOwner* supercrossEvent;      // +0x558 event type 3 (SX)
-    TrackGameViewOwner* quarryEvent;          // +0x55c event type 0 (BaseQuarryEvent)
-    TrackGameViewOwner* bajaEnduroEvent;      // +0x560 event types 1 and 5 (Baja, Enduro)
-    TrackGameViewOwner* nationalEvent;        // +0x564 event type 2 (NationalRace)
-    TrackGameViewOwner* tagEvent;             // +0x568 event type 4 (Tag)
+    TrackGameViewOwner* supercrossEvent;      // event type 3 (SX)
+    TrackGameViewOwner* quarryEvent;          // event type 0 (BaseQuarryEvent)
+    TrackGameViewOwner* bajaEnduroEvent;      // event types 1 and 5 (Baja, Enduro)
+    TrackGameViewOwner* nationalEvent;        // event type 2 (NationalRace)
+    TrackGameViewOwner* tagEvent;             // event type 4 (Tag)
     KrustyUI* ui;
     EventManager* eventManager;
     SceneArchiveFinder* sceneObject;
-    TrackGameMode mode;                       // +0x578..+0x3337
+    TrackGameMode mode;
     DirectoryList* profileDirectory;
     int menuIsOpen;
-    CDAudio* cdAudio;                         // +0x3340
-    ControlBinding steerBinding;  // +0x3344  axis of control rows 0/1 (dead zone 0.04); LoadBike's steer -> Vehicle steerAxis
-    ControlBinding leanBinding;  // +0x3380  axis of control rows 2/3; LoadBike's lean -> Vehicle leanAxis (controlInput.y)
-    ControlBinding throttleBinding;  // +0x33BC  optional 0..1 axis of row 4; LoadBike's throttle -> Vehicle throttleAxis
+    CDAudio* cdAudio;
+    ControlBinding steerBinding;  // axis of control rows 0/1 (dead zone 0.04); LoadBike's steer -> Vehicle steerAxis
+    ControlBinding leanBinding;  // axis of control rows 2/3; LoadBike's lean -> Vehicle leanAxis (controlInput.y)
+    ControlBinding throttleBinding;  // optional 0..1 axis of row 4; LoadBike's throttle -> Vehicle throttleAxis
     ControlMapping* controlMapping;
-    ControlSetup* controlSetup; // +0x33fc control assignments: the profile's "control.ctl", OptControlsDlg InputDeviceDDL
-    TrackRecord* highScores;                  // +0x3400 the high-score table (TrackRecord.cpp)
+    ControlSetup* controlSetup; // control assignments: the profile's "control.ctl", OptControlsDlg InputDeviceDDL
+    TrackRecord* highScores;                  // the high-score table (TrackRecord.cpp)
     char savedDecimalSeparator[8];
     void* languageModule;
     MSZoneInterface* networkGameObject;
@@ -565,16 +565,16 @@ public:
     float shortNetPacketIntervalSeconds;
     float fullRecordPacketIntervalSeconds;
     float shortRecordPacketIntervalSeconds;
-    int networkAiRacerCount;                   // +0x3424 AI racers in a multiplayer race (multiplayerAiRacerCount at the start; racerCount = it + playerCount); EventManager 0x0045fbd0 decrements it for a leaving player whose entry has racer +0x11c0 set (Game+0x18 otherwise)
-    int playingReplay;                        // +0x3428
-    int useReplayTape;                        // +0x342c
+    int networkAiRacerCount;                   // AI racers in a multiplayer race (multiplayerAiRacerCount at the start; racerCount = it + playerCount); EventManager 0x0045fbd0 decrements it for a leaving player whose entry has racer +0x11c0 set (Game+0x18 otherwise)
+    int playingReplay;
+    int useReplayTape;
     int uiInteractionBlocked;
-    float uiBlockedSeconds;                   // +0x3434 seconds UI interaction has been blocked (EventManager slot 10)
-    int podiumFinished;                       // +0x3438 set when the podium ends, is skipped or fails to load; the next EndRace closes the race and clears it
+    float uiBlockedSeconds;                   // seconds UI interaction has been blocked (EventManager slot 10)
+    int podiumFinished;                       // set when the podium ends, is skipped or fails to load; the next EndRace closes the race and clears it
     int openLocalizedWebPageOnExit;
     int openStorePageOnExit;
-    ProCircuit* proCircuit;   // +0x3444 the pro circuit career (ProCircuit.h)
-    char careerFile[0x34c8 - 0x3448];         // +0x3448: the pro circuit career file loaded/saved (ProCircuitProcs.cpp)
+    ProCircuit* proCircuit;   // the pro circuit career (ProCircuit.h)
+    char careerFile[0x34c8 - 0x3448];         // the pro circuit career file loaded/saved (ProCircuitProcs.cpp)
     int screenSaverWasActive;
 };
 

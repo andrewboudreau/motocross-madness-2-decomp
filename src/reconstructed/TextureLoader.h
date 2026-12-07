@@ -10,12 +10,12 @@ class ManagedTextureGroup;
 // 0x0050a590 also takes the manager (+0x00) and the ManagedTextureGroups
 // for textures without (+0x04) and with (+0x08) alpha from it.
 struct TextureContext {
-    TextureMapManager* manager;               // +0x0  the TextureMapManager 0x0050a590 loads with
-    ManagedTextureGroup* opaqueGroup;         // +0x4  group taking ManagedTextures without alpha (0x0050a590)
-    ManagedTextureGroup* alphaGroup;          // +0x8  group taking 4444/8888 ManagedTextures (0x0050a590)
-    int opaqueFormat;                         // +0xC  format picked for a non-alpha request (PCTextureMap slots 4/5)
-    int alphaFormat;                          // +0x10  format picked for a 4444/8888 request (PCTextureMap slots 4/5)
-    int halvings;                             // +0x14  times a texture wider than 32 is halved; the loader sets 0..2 from memory
+    TextureMapManager* manager;               // the TextureMapManager 0x0050a590 loads with
+    ManagedTextureGroup* opaqueGroup;         // group taking ManagedTextures without alpha (0x0050a590)
+    ManagedTextureGroup* alphaGroup;          // group taking 4444/8888 ManagedTextures (0x0050a590)
+    int opaqueFormat;                         // format picked for a non-alpha request (PCTextureMap slots 4/5)
+    int alphaFormat;                          // format picked for a 4444/8888 request (PCTextureMap slots 4/5)
+    int halvings;                             // times a texture wider than 32 is halved; the loader sets 0..2 from memory
 };
 
 // 0x0050a590 (cdecl): the texture `name` (format `format`), shared through

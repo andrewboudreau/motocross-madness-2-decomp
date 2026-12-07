@@ -24,8 +24,8 @@ public:
     int Apply();
     void Select();
 
-    TextureMap* texture;                  // +0x08, reference-counted
-    SurfaceMaterial material;             // +0x0c, through +0x4f
+    TextureMap* texture;                  // reference-counted
+    SurfaceMaterial material;             // through +0x4f
     // SoultreeMaterial::LoadTexture allocates 0x70 bytes at 0x004ff650.
     // The observed SurfaceMap methods do not read or initialize this tail.
     unsigned char field_0x50[0x70 - 0x50];

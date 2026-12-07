@@ -139,48 +139,48 @@ public:
     void Present();
     void TintCasterVertices();
 
-    D3DIMSoultreeObject** casters; // +0x2c pointer array (dtor frees at line 0x5f; AddCaster appends)
-    int casterCount;              // +0x30 number of entries in casters
-    int casterCapacity;           // +0x34 allocated entries of casters
-    ShadowVec3 lightDir;          // +0x38 ctor zero vector; 0x004dae50 stores the normalised direction
-    ShadowVec3 lightVec2;         // +0x44 ctor zero vector; 0x004dae50 (mode 1) copies its 1st argument
-    int field_0x50;               // +0x50 ctor 0
-    PCTextureMap* texture;        // +0x54 created in Init, released by dtor
-    ShadowCamera* camera;         // +0x58 created in Init, released by dtor
-    PCRenderTarget* renderTarget; // +0x5c Init stores its first argument (the render target)
-    DirectDrawSurface* textureSurface; // +0x60 Init copies texture->textureSurface (+0x74)
-    short* heightMap;             // +0x64 ctor 0
-    ShadowRect clipRect;          // +0x68 left/top/right/bottom ints (ctor 0, Init 0,0,size-1,size-1)
-    int prevMinX;                 // +0x78 ctor 0x7fffffff
-    int prevMinY;                 // +0x7c ctor 0x7fffffff
-    int prevMaxX;                 // +0x80 ctor 0x80000000
-    int prevMaxY;                 // +0x84 ctor 0x80000000
-    int sizeShift;                // +0x88 Init adds 6 (log2 of 0x40) to it
-    int mode;                     // +0x8c ctor 1; 0x004dae50 stores its first argument
-    float minDepth;               // +0x90 0x004db8c0 resets it to FLT_MAX, then keeps the smallest projected z
-    short shadowPixel;            // +0x94 texel value RenderShadow rasterises the casters with: SetShadowStrength's quantised alpha (0x8000 outside 4444)
+    D3DIMSoultreeObject** casters; // pointer array (dtor frees at line 0x5f; AddCaster appends)
+    int casterCount;              // number of entries in casters
+    int casterCapacity;           // allocated entries of casters
+    ShadowVec3 lightDir;          // ctor zero vector; 0x004dae50 stores the normalised direction
+    ShadowVec3 lightVec2;         // ctor zero vector; 0x004dae50 (mode 1) copies its 1st argument
+    int field_0x50;               // ctor 0
+    PCTextureMap* texture;        // created in Init, released by dtor
+    ShadowCamera* camera;         // created in Init, released by dtor
+    PCRenderTarget* renderTarget; // Init stores its first argument (the render target)
+    DirectDrawSurface* textureSurface; // Init copies texture->textureSurface (+0x74)
+    short* heightMap;             // ctor 0
+    ShadowRect clipRect;          // left/top/right/bottom ints (ctor 0, Init 0,0,size-1,size-1)
+    int prevMinX;                 // ctor 0x7fffffff
+    int prevMinY;                 // ctor 0x7fffffff
+    int prevMaxX;                 // ctor 0x80000000
+    int prevMaxY;                 // ctor 0x80000000
+    int sizeShift;                // Init adds 6 (log2 of 0x40) to it
+    int mode;                     // ctor 1; 0x004dae50 stores its first argument
+    float minDepth;               // 0x004db8c0 resets it to FLT_MAX, then keeps the smallest projected z
+    short shadowPixel;            // texel value RenderShadow rasterises the casters with: SetShadowStrength's quantised alpha (0x8000 outside 4444)
     char pad_0x96[2];
-    int downsampleOnPresent;      // +0x98 ctor 1, Init clears it for format 0x613; Present (0x004dbd30) only box-filters 2x2 when set, and the receivers then use 0.5 / size texels. Tier 2
-    int formatA;                  // +0x9c Init selects 9/5/1/0xc from the device caps
-    int formatB;                  // +0xa0
-    int vertexCapacity;           // +0xa4 allocated vertex count of the buffer at +0xa8
-    ShadowVec3* vertexBuffer;     // +0xa8 12 bytes per vertex (ResizeVertexBuffer)
-    unsigned int shadowColor;     // +0xac ctor 0xff000000
-    int surfaceFormat;            // +0xb0 Init picks 0x115c or 0x613
-    unsigned short colorKeyLow;           // +0xb4
+    int downsampleOnPresent;      // ctor 1, Init clears it for format 0x613; Present (0x004dbd30) only box-filters 2x2 when set, and the receivers then use 0.5 / size texels. Tier 2
+    int formatA;                  // Init selects 9/5/1/0xc from the device caps
+    int formatB;
+    int vertexCapacity;           // allocated vertex count of the buffer at +0xa8
+    ShadowVec3* vertexBuffer;     // 12 bytes per vertex (ResizeVertexBuffer)
+    unsigned int shadowColor;     // ctor 0xff000000
+    int surfaceFormat;            // Init picks 0x115c or 0x613
+    unsigned short colorKeyLow;
     char pad_0xb6[2];
-    unsigned int colorKeyPair;           // +0xb8
-    float lensScale;              // +0xbc ctor 1.0f
-    ShadowVec3 halfExtents;       // +0xc0 ctor zero vector; 0x004db0d0 stores (max-min)*0.5 of the caster bounds
-    ShadowVec3 center;            // +0xcc ctor zero vector; 0x004db0d0 stores (max+min)*0.5 of the caster bounds
-    ShadowMatrix lightMatrix;     // +0xd8 0x004db0d0 stores ShadowMatrixMultiply(local, camera matrix) via rep movsd
-    int frameCounter;             // +0x118 slot 10 increments it
-    int updateThisFrame;          // +0x11c ctor 1; slot 10 sets 0, then 1 every updatePeriod frames
-    int updatePeriod;             // +0x120 ctor 1
-    int receiverCapacity;         // +0x124
-    int receiverCount;            // +0x128
-    ShadowReceiver** receivers;   // +0x12c
-    int dirtyFlags;               // +0x130 ctor 0
+    unsigned int colorKeyPair;
+    float lensScale;              // ctor 1.0f
+    ShadowVec3 halfExtents;       // ctor zero vector; 0x004db0d0 stores (max-min)*0.5 of the caster bounds
+    ShadowVec3 center;            // ctor zero vector; 0x004db0d0 stores (max+min)*0.5 of the caster bounds
+    ShadowMatrix lightMatrix;     // 0x004db0d0 stores ShadowMatrixMultiply(local, camera matrix) via rep movsd
+    int frameCounter;             // slot 10 increments it
+    int updateThisFrame;          // ctor 1; slot 10 sets 0, then 1 every updatePeriod frames
+    int updatePeriod;             // ctor 1
+    int receiverCapacity;
+    int receiverCount;
+    ShadowReceiver** receivers;
+    int dirtyFlags;               // ctor 0
 };
 
 // The light-space transforms are TransformPoints 0x004a1b00 (D3DIMSoulTree.h; orthographic

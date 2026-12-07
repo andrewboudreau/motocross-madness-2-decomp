@@ -19,10 +19,10 @@ class Terrain;
 // One probe point (32 bytes), see AddProbePoint / Step. A genuine record, not a view:
 // AddProbePoint 0x0043c7f0 DebugReallocs probes (+0x104) by 0x20 per point and stores node, point and hit.
 struct ConstraintProbe {
-    Vec3 localPoint;    // +0x00 point in the owner node's space
-    SoultreeObject* node;  // +0x0c owner node
-    int hit;               // +0x10 set by the last slot 11 query
-    Vec3 normal;        // +0x14 surface normal recorded by that query
+    Vec3 localPoint;    // point in the owner node's space
+    SoultreeObject* node;  // owner node
+    int hit;               // set by the last slot 11 query
+    Vec3 normal;        // surface normal recorded by that query
 };
 
 class ConstraintMethodCollisionModel : public CollisionObject {
@@ -42,25 +42,25 @@ public:
     // Impulse response for a contact; see the header comment in the .cpp.
     void ApplyContactImpulse(PhysicsBody* other, float t, Vec3 offset, Vec3 point, Vec3 normal);
 
-    float restitution;                // +0xb8 restitution e in -(1+e) v.n
+    float restitution;                // restitution e in -(1+e) v.n
     float field_0xbc;                // 0.9f in the constructor
-    float dt;                        // 0xc0, slot 11 argument
-    PhysicsBody* body;               // 0xc4
-    int refreshPending;  // +0xc8 slot 11 0x0043ba70: when set it runs 0x00435fe0 (double refresh) instead of 0x00435fb0 and clears it
-    Vec3 contactPoint;            // 0xcc, world contact point of the last impulse
+    float dt;                        // slot 11 argument
+    PhysicsBody* body;
+    int refreshPending;  // slot 11 0x0043ba70: when set it runs 0x00435fe0 (double refresh) instead of 0x00435fb0 and clears it
+    Vec3 contactPoint;            // world contact point of the last impulse
     int field_0xd8;
     int field_0xdc;
     int field_0xe0;
-    Terrain* terrain;  // +0xe4 the probes' ground (Terrain::QueryGround 0x00507c10); 0 skips them
-    int manualStep;  // +0xe8 slot 10 0x0043ba40 only calls slot 11 itself when this is 0
-    int shapeCollisionEnabled;                  // +0xec 1 after the constructor
-    float damping;                   // 0xf0, velocity *= 1 - dt*damping
-    float impulseLoss;                // +0xf4 impulse *= 1 - impulseLoss
-    float maxImpulse;                // 0xf8, 0 = unlimited
-    float maxSpeed;                  // 0xfc, 0 = unlimited
-    int probeCount;                  // 0x100
-    ConstraintProbe* probes;         // 0x104
-    int applyImpulses;                 // +0x108 1 after the constructor
+    Terrain* terrain;  // the probes' ground (Terrain::QueryGround 0x00507c10); 0 skips them
+    int manualStep;  // slot 10 0x0043ba40 only calls slot 11 itself when this is 0
+    int shapeCollisionEnabled;                  // 1 after the constructor
+    float damping;                   // velocity *= 1 - dt*damping
+    float impulseLoss;                // impulse *= 1 - impulseLoss
+    float maxImpulse;                // 0 = unlimited
+    float maxSpeed;                  // 0 = unlimited
+    int probeCount;
+    ConstraintProbe* probes;
+    int applyImpulses;                 // 1 after the constructor
 };
 
 #endif

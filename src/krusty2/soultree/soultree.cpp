@@ -990,7 +990,7 @@ void SoultreeObject::LoadFromParameters(FileStream* stream, int offset)
         delete parameterBlock;
 }
 
-// Slot 2: reads a whole hierarchy from a binary stream: the node count, then per
+// Reads a whole hierarchy from a binary stream: the node count, then per
 // node its name, local matrix and bounds fields (new nodes come from slot 4; node 0 is this
 // one), then one parent index per node (-1 = none, __FILE__ line 0x370).
 void SoultreeObject::LoadHierarchy(FileStream* stream)
@@ -1026,7 +1026,7 @@ void SoultreeObject::LoadHierarchy(FileStream* stream)
     }
 }
 
-// Slot 3: reads the "Object Hierarchy" section of the parameter block
+// Reads the "Object Hierarchy" section of the parameter block
 // parameterBlock: one row per node with its name, its parent's name and the 3x4 local matrix.
 // Rows whose parent is not "NONE" are attached to the node of that name.
 void SoultreeObject::LoadHierarchyFromParameters()
@@ -1070,7 +1070,7 @@ void SoultreeObject::LoadHierarchyFromParameters()
     parent = savedParent;
 }
 
-// Slot 4: the node factory used by the clone.
+// The node factory used by the clone.
 void SoultreeObject::CreateNode(SoultreeObject** out)
 {
     *out = new(__FILE__, 0x3aa) SoultreeObject(1);
@@ -1256,14 +1256,14 @@ void SoultreeObject::GetWorldBounds(Vec3* lo, Vec3* hi)
     hi->z = ext.z + w.z;
 }
 
-// Slot 7: makes this node a parentless copy of src's subtree.
+// Makes this node a parentless copy of src's subtree.
 void SoultreeObject::CloneFrom(SoultreeObject* src)
 {
     parent = 0;
     CopySubtree(src, this);
 }
 
-// Slot 8: copies src into dst, then clones src's later siblings and children
+// Copies src into dst, then clones src's later siblings and children
 // through the factory (slot 4).
 void SoultreeObject::CopySubtree(SoultreeObject* src, SoultreeObject* dst)
 {
@@ -1297,7 +1297,7 @@ int SoultreeObject::AttachRenderContext(void* context)
     return GameObject::AttachRenderContext(context);
 }
 
-// Slot 6: identity local matrices for this node, its later siblings and its
+// Identity local matrices for this node, its later siblings and its
 // descendants.
 void SoultreeObject::ResetLocalMatrices()
 {

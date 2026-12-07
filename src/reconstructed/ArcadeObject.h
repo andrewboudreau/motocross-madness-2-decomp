@@ -50,30 +50,30 @@ public:
     D3DIMSoultreeObject* arcadeModel;           // model
     int isVisible;                            // visible
     float modelScale;                          // scale, 1 by default
-    float targetPixels;                       // +0x38 0x00401310's `pixels`: the on-screen size the scale aims for
-    float modelSize;                          // +0x3c twice the largest bounds half-extent
+    float targetPixels;                       // 0x00401310's `pixels`: the on-screen size the scale aims for
+    float modelSize;                          // twice the largest bounds half-extent
     Camera* arcadeView;
-    float viewDistance;                       // +0x44 0x00401310's `size`; modelScale = targetPixels * viewDistance / (modelSize * focalLength), and VisualCue places the cue this far in front of the camera
-    float screenX;                            // +0x48 0x00401310's `c`: VisualCue's horizontal screen fraction
-    float screenY;                            // +0x4c 0x00401310's `d`: VisualCue's vertical screen fraction
+    float viewDistance;                       // 0x00401310's `size`; modelScale = targetPixels * viewDistance / (modelSize * focalLength), and VisualCue places the cue this far in front of the camera
+    float screenX;                            // 0x00401310's `c`: VisualCue's horizontal screen fraction
+    float screenY;                            // 0x00401310's `d`: VisualCue's vertical screen fraction
     float modelWidth;                          // model width
-    float modelHeight;                        // +0x54 model height
-    TransparencyMod* transparency;            // +0x58
-    CollisionObject* collisionObject;         // +0x5c
-    int collisionBuilt;                       // +0x60 collision built
-    int lifetimeEnabled;                      // +0x64 lifetime enabled
-    float lifetime;                           // +0x68 lifetime
+    float modelHeight;                        // model height
+    TransparencyMod* transparency;
+    CollisionObject* collisionObject;
+    int collisionBuilt;                       // collision built
+    int lifetimeEnabled;                      // lifetime enabled
+    float lifetime;                           // lifetime
     int field_0x6c;
-    float elapsedLifetime;                    // +0x70 elapsed lifetime
-    int active;                               // +0x74 ctor 1; the delay timer runs only while it is clear and sets it again; gates the spin and slot 14
-    int delayEnabled;                         // +0x78 delay enabled
-    float delay;                              // +0x7c delay
-    float elapsedDelay;                       // +0x80 elapsed delay
-    int repeatLimit;                          // +0x84 repeat limit (999: unlimited)
-    int repeatCount;                          // +0x88 repeats
+    float elapsedLifetime;                    // elapsed lifetime
+    int active;                               // ctor 1; the delay timer runs only while it is clear and sets it again; gates the spin and slot 14
+    int delayEnabled;                         // delay enabled
+    float delay;                              // delay
+    float elapsedDelay;                       // elapsed delay
+    int repeatLimit;                          // repeat limit (999: unlimited)
+    int repeatCount;                          // repeats
     int field_0x8c;
-    int spinning;                             // +0x90 spinning
-    Vector3 spinAxis;                         // +0x94 spin axis
-    float spinAngle;                          // +0xa0 spin angle
-    float spinSpeed;                          // +0xa4 spin speed (radians)
+    int spinning;                             // spinning
+    Vector3 spinAxis;                         // spin axis
+    float spinAngle;                          // spin angle
+    float spinSpeed;                          // spin speed (radians)
 };

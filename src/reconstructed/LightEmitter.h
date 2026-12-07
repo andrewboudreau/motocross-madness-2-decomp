@@ -18,7 +18,7 @@ public:
     void SetPosition(const Vector3* position);
 
     unsigned char field_0x00[0xb8];
-    Vector3 targetPosition;                                    // +0xb8 the emitter's position (SetPosition)
+    Vector3 targetPosition;                                    // the emitter's position (SetPosition)
     unsigned char field_0xc4[0xd0 - 0xc4];
     unsigned int rgbColor;                                     // colour without alpha
 };
@@ -51,24 +51,24 @@ public:
     // type 1..4 picked from the emitter type, default 3 = directional; SetColor
     // copies the diffuse colour into the next two; the constructor's 1, 1, 0, 0
     // and pi / 4, pi / 2 are D3D's falloff, attenuation and spot-cone values).
-    int d3dLightType;                       // +0x30 dltType, default 3
+    int d3dLightType;                       // dltType, default 3
     float colorRGBA[4];                     // colour (r, g, b, a)
-    float specularRGBA[4];                  // +0x44 dcvSpecular
-    float ambientRGBA[4];                   // +0x54 dcvAmbient; SetColor copies the diffuse colour here too
+    float specularRGBA[4];                  // dcvSpecular
+    float ambientRGBA[4];                   // dcvAmbient; SetColor copies the diffuse colour here too
     Vector3 lightPosition;                  // position
     Vector3 lightDirection;                 // direction
     float lightRange;                       // range, sqrt(FLT_MAX) when unbounded
-    float falloff;                          // +0x80 dvFalloff
-    float attenuation0;                     // +0x84 dvAttenuation0
-    float attenuation1;                     // +0x88
-    float attenuation2;                     // +0x8c
-    float spotInnerAngle;                   // +0x90 dvTheta, pi / 4
-    float spotOuterAngle;                   // +0x94 dvPhi, pi / 2
+    float falloff;                          // dvFalloff
+    float attenuation0;                     // dvAttenuation0
+    float attenuation1;
+    float attenuation2;
+    float spotInnerAngle;                   // dvTheta, pi / 4
+    float spotOuterAngle;                   // dvPhi, pi / 2
     D3DIMSoultreeObject* debugSphere;       // "sphere.slt" model
-    UnknownLightEmitterTarget* linkedTarget; // +0x9c ctor 0; SetColor and SetPosition forward the colour and position to it
-    int lightIndex;                         // +0xa0 Create's last argument, -1 by default
+    UnknownLightEmitterTarget* linkedTarget; // ctor 0; SetColor and SetPosition forward the colour and position to it
+    int lightIndex;                         // Create's last argument, -1 by default
     LightManager* manager;                  // owner (set by 0x0049e470)
-    unsigned int lastColor;                 // +0xa8 SetColor returns early when the colour equals it; only the constructor writes it (0)
+    unsigned int lastColor;                 // SetColor returns early when the colour equals it; only the constructor writes it (0)
 };
 
 class LightManager : public GameObject {
@@ -103,7 +103,7 @@ private:
 public:
 
     int lightCount;                         // light count
-    LightEmitter* lights[50];               // +0x30
+    LightEmitter* lights[50];
     int* vertexRed;                         // per-vertex red (one allocation of 3 * capacity)
     int* vertexGreen;                       // green
     int* vertexBlue;                        // blue

@@ -19,7 +19,7 @@ struct ParameterValue {
     };
 };
 
-// One indexed section (0x40c bytes).
+// One indexed section.
 struct ParameterSection {
     int offset;          // stream position after the header line
     int lineCount;       // lines up to the next header
@@ -65,23 +65,23 @@ public:
     int GetSectionNames(char* out, int size);  // section names, '?'-terminated
     void StripBlanks(const char* in, char* out); // strips blanks outside [] and ""
 
-    FileStream* blockStream;      // +0x000 stream
+    FileStream* blockStream;      // stream
     int field_0x004;
-    int isOpen;                               // +0x008 open
+    int isOpen;                               // open
     int field_0x00c;
     char field_0x010[0x104];
     int field_0x114;
-    int sectionCount;                         // +0x118 section count
-    int sectionCapacity;                      // +0x11c section capacity
-    ParameterSection* sectionTable;    // +0x120 sections
-    int fileOffset;                           // +0x124 file offset in the stream
-    int loadedLineCount;                      // +0x128 loaded line count
-    char** loadedLines;                       // +0x12c loaded lines
-    char loadedSectionName[0x400];            // +0x130 loaded section name
-    int readingRows;                          // +0x530 reading rows
+    int sectionCount;                         // section count
+    int sectionCapacity;                      // section capacity
+    ParameterSection* sectionTable;    // sections
+    int fileOffset;                           // file offset in the stream
+    int loadedLineCount;                      // loaded line count
+    char** loadedLines;                       // loaded lines
+    char loadedSectionName[0x400];            // loaded section name
+    int readingRows;                          // reading rows
     int field_0x534;
-    int rowCount;                             // +0x538 row count
-    int rowIndex;                             // +0x53c row index
-    int valueCount;                           // +0x540 value count
-    ParameterValue rowValues[16];      // +0x544
+    int rowCount;                             // row count
+    int rowIndex;                             // row index
+    int valueCount;                           // value count
+    ParameterValue rowValues[16];
 };

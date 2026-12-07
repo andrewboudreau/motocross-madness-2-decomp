@@ -99,7 +99,7 @@ CarProcedural::~CarProcedural()
         delete pathKeys;
 }
 
-// Slot 27 sets the car up from its parameters: the model and
+// Sets the car up from its parameters: the model and
 // its wheels, the two collision objects and the path.
 CarProcedural* CarProcedural::Create(void* renderContext, const char* name, const char* collisionFile,
                                      const LightManager* lights, const TextureContext* textures, void* ground, const char* pathFile,
@@ -301,7 +301,7 @@ static inline float CarMax(float a, float b)
     return a > b ? a : b;
 }
 
-// Slot 10, the per-frame update along the path.
+// The per-frame update along the path.
 // Not exact (2840 of 2909 bytes in place, 2909 compiled, 771 of 782
 // instructions aligned, frame 0xdc as retail). Left: x87 operand order in the
 // `back` normalisation (x*x/y*y, the x product) and blend (the y product)

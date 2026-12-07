@@ -63,32 +63,32 @@ void FillTrackList(int largePictures, const char* picture, const char* listName,
 class D3DIMSoultreeCharacter;
 
 struct KrustyUIModelRecord {                // a KrustyUI manufacturer or rider (bikes.pb/riders.pb)
-    char displayName[0x40];                   // +0x00: "Name"
-    char modelFile[0x40];                     // +0x40: "ModelFile" (a rider's "File")
-    char uiModelFile[0x40];                   // +0x80: "UIModelFile"
-    D3DIMSoultreeCharacter* uiModel;      // +0xc0
-    int availability;                         // +0xc4: "Availability"
+    char displayName[0x40];                   // "Name"
+    char modelFile[0x40];                     // "ModelFile" (a rider's "File")
+    char uiModelFile[0x40];                   // "UIModelFile"
+    D3DIMSoultreeCharacter* uiModel;
+    int availability;                         // "Availability"
 };
 
 #include "BikeNumberPainterCore.h"
 
 struct KrustyUIBikeRecord {
-    int manufacturer;                         // +0x00: index into KrustyUI+0x48 (the manufacturers)
-    char displayName[0x44];                   // +0x04: "BikeName_%02d"
-    char texture[0x40];                       // +0x48: texture ("BikeTexture_%02d")
-    int engineSizeSelectable;                 // +0x88  when set the DDLEngineSize/TxtEngineSize controls pick the engine size; skipped by the random picks
-    int engineSize;                           // +0x8c: "BikeEngineSize_%02d" (cc)
-    int fourStroke;                           // +0x90: four-stroke ("BikeFourStroke_%02d")
+    int manufacturer;                         // index into KrustyUI+0x48 (the manufacturers)
+    char displayName[0x44];                   // "BikeName_%02d"
+    char texture[0x40];                       // texture ("BikeTexture_%02d")
+    int engineSizeSelectable;                 // when set the DDLEngineSize/TxtEngineSize controls pick the engine size; skipped by the random picks
+    int engineSize;                           // "BikeEngineSize_%02d" (cc)
+    int fourStroke;                           // four-stroke ("BikeFourStroke_%02d")
 };
 
 // One lobby slot (MultiPlayerDlg+0x7f68 holds eight).
 struct LobbySlot {
-    int playerId;                             // +0x00: player id (0 when free)
-    int requestedRacers;                      // +0x04: requested racers
-    int grantedRacers;                        // +0x08: granted racers
+    int playerId;                             // player id (0 when free)
+    int requestedRacers;                      // requested racers
+    int grantedRacers;                        // granted racers
 };
 
-// MultiPlayerDlg+0x7f68. Its constructor 0x004f2f00 is out-of-line
+// Its constructor 0x004f2f00 is out-of-line
 // (KrustyUI 0x0049a0c9 and 0x0049a21e call it).
 class LobbySlotTable {
 public:
@@ -102,7 +102,7 @@ public:
 
 // The lobby settings message (type 0xf, 0xb4 bytes) the host sends.
 struct LobbySettingsMessage {
-    int header;                               // +0x00 SendRaw (0x004ad280) writes the type byte here and the sequence at +0x02
+    int header;                               // SendRaw (0x004ad280) writes the type byte here and the sequence at +0x02
     unsigned char minutes : 5;                // TrackGame+0x2eb0
     unsigned char eventType : 3;              // +0x2d74
     unsigned char raceMode : 3;               // +0x2d70
@@ -118,11 +118,11 @@ struct LobbySettingsMessage {
     unsigned char tagBall : 1;                // +0x2eb4
     unsigned char stuntMode : 1;              // +0x2eb8
     unsigned char difficulty : 2;             // +0x60c
-    unsigned char trackNumber;                // +0x09: track number (+0x2da4)
-    int trackFileTime;                        // +0xC  the track scene's st_mtime (TrackGame+0x2ea8 raceSettings.trackFileTime) the host sends
-    int trackFileSize;                        // +0x10  the track scene's st_size (TrackGame+0x2eac raceSettings.trackFileSize)
-    char trackName[0x40];                     // +0x14: track name (+0x2da6)
-    LobbySlot slots[8];                // +0x54: MultiPlayerDlg+0x7f68
+    unsigned char trackNumber;                // track number (+0x2da4)
+    int trackFileTime;                        // the track scene's st_mtime (TrackGame+0x2ea8 raceSettings.trackFileTime) the host sends
+    int trackFileSize;                        // the track scene's st_size (TrackGame+0x2eac raceSettings.trackFileSize)
+    char trackName[0x40];                     // track name (+0x2da6)
+    LobbySlot slots[8];                // MultiPlayerDlg+0x7f68
 };
 
 // RTTI: MPEventDlg : UIDialog (vtable 0x00557a88; 0x7f5c bytes).
@@ -138,7 +138,7 @@ public:
     void ShowTrackPicture();             // shows the track picture
     void LoadTrackPicture(UIControl* picture, const char* directory, const char* name); // loads the track picture
 
-    int selectTrackByName;                    // +0x7f58: 0 at init, 1 after slot 24 handles message 0x101; slot 31 then selects the track by name
+    int selectTrackByName;                    // 0 at init, 1 after slot 24 handles message 0x101; slot 31 then selects the track by name
 };
 
 // RTTI: MPBikeRiderDlg : UIDialog (vtable 0x00557a04; 0x7f9c bytes).
@@ -165,16 +165,16 @@ public:
     void ApplyChosenBike();             // applies the chosen bike
     void ApplyChosenRider();             // 0x004500d0 (in dlgprocs.cpp's code): applies the chosen rider
 
-    Vector3 viewEye;                          // +0x7f58: the bike view's eye
-    Vector3 viewTarget;                       // +0x7f64: and target
-    float viewDistance;                       // +0x7f70: their distance
-    int previewRegion;                        // +0x7f74: background region
-    int previewDragged;                       // +0x7f78: the bike preview was dragged
-    int previewDragging;                      // +0x7f7c: the bike preview is being dragged
-    int idleMotionPlaying;                    // +0x7f80: the rider's idle motion is playing
-    int bikeChanged;                          // +0x7f84: the bike changed
-    int riderChanged;                         // +0x7f88: the rider changed
-    RECT previewArea;                         // +0x7f8c: the bike view
+    Vector3 viewEye;                          // the bike view's eye
+    Vector3 viewTarget;                       // and target
+    float viewDistance;                       // their distance
+    int previewRegion;                        // background region
+    int previewDragged;                       // the bike preview was dragged
+    int previewDragging;                      // the bike preview is being dragged
+    int idleMotionPlaying;                    // the rider's idle motion is playing
+    int bikeChanged;                          // the bike changed
+    int riderChanged;                         // the rider changed
+    RECT previewArea;                         // the bike view
 };
 
 // RTTI: MPRaceInfoDlg : UIDialog (vtable 0x00557980; 0x7f58 bytes; its
@@ -190,7 +190,7 @@ class MPOptionsDlg : public UIDialog {
 public:
     MPOptionsDlg() : UIDialog(1, "MPOpt.dtm") {}
     virtual int OnNetworkMessage(int type, void* data, int from, int to, int flags);
-    // Slot 31: the shared empty `ret 4` body 0x00464e80 (no syncProc call).
+    // The shared empty `ret 4` body 0x00464e80 (no syncProc call).
     virtual void SyncValues(int apply);
     void HandleEvent(DialogEvent* event);
     void RefreshValues();             // UpdateBoundValues(0)
@@ -218,12 +218,12 @@ public:
     void ShowPage(int page);     // shows page `page`
     void FollowTrackChange();             // follows a track change
 
-    MPEventDlg* eventPage;                    // +0x7f58: MPEventDlg page
-    MPBikeRiderDlg* bikeRiderPage;            // +0x7f5c: MPBikeRiderDlg page
-    MPRaceInfoDlg* raceInfoPage;              // +0x7f60: MPRaceInfoDlg page
-    MPOptionsDlg* optionsPage;                // +0x7f64: MPOptionsDlg page
-    LobbySlotTable lobbySlots;         // +0x7f68
-    char builtForTrack[0x104];                // +0x7fc8: track name the page was built for
-    int builtForVariant;                      // +0x80cc: track variant the page was built for
-    char sceneName[0x40];                     // +0x80d0: scene name ("no name": resource 0x143b)
+    MPEventDlg* eventPage;                    // MPEventDlg page
+    MPBikeRiderDlg* bikeRiderPage;            // MPBikeRiderDlg page
+    MPRaceInfoDlg* raceInfoPage;              // MPRaceInfoDlg page
+    MPOptionsDlg* optionsPage;                // MPOptionsDlg page
+    LobbySlotTable lobbySlots;
+    char builtForTrack[0x104];                // track name the page was built for
+    int builtForVariant;                      // track variant the page was built for
+    char sceneName[0x40];                     // scene name ("no name": resource 0x143b)
 };

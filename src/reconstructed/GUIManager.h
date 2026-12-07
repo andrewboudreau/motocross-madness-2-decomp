@@ -95,13 +95,13 @@ struct GuiDirectDrawSurface {
 // members FogVertices reads are declared.
 struct GroundFog {
     unsigned char field_0x00[0x18];
-    RenderTarget* renderContext;              // +0x18 GameObject+0x18
+    RenderTarget* renderContext;              // GameObject+0x18
     unsigned char field_0x1c[0x30 - 0x1c];
-    float planeHeight;                        // +0x30: fog plane height (compared with each vertex's y)
-    float depthLimit;                         // +0x34
-    int alphaLimit;                           // +0x38
+    float planeHeight;                        // fog plane height (compared with each vertex's y)
+    float depthLimit;
+    int alphaLimit;
     unsigned char field_0x3c[0x40 - 0x3c];
-    float density;                            // +0x40
+    float density;
 };
 
 // A 0x20-byte lit vertex (D3DLVERTEX layout): position, colour, specular.
@@ -125,7 +125,7 @@ public:
     virtual int RenderPost3D();
     void SetAnimation(UIAnim* animation);
 
-    UIAnim* cursorAnimation;  // +0x5c: SetAnimation; advanced by slot 15
+    UIAnim* cursorAnimation;  // SetAnimation; advanced by slot 15
 };
 
 // RTTI: UIDlgContainer : GameObject (vtable 0x00553fb0; 0x2c bytes, the
@@ -150,15 +150,15 @@ public:
     // Shows `text` near `position` for `time` seconds.
     void ShowText(const char* text, int* position, float time);
 
-    GUIManager* tipGui;                       // +0x2c
-    PCTextureMap* textTexture;                // +0x30: the rendered text
-    int backgroundRegion;                     // +0x34: background region, -1 when none
-    int restoreFrames;                        // +0x38: frames left to restore
-    CameraRect screenArea;                    // +0x3c
-    RECT textArea;                            // +0x4c: text area
-    int enabled;                              // +0x5c: enabled
-    float showDelay;                          // +0x60: seconds left before showing
-    int shown;                                // +0x64
+    GUIManager* tipGui;
+    PCTextureMap* textTexture;                // the rendered text
+    int backgroundRegion;                     // background region, -1 when none
+    int restoreFrames;                        // frames left to restore
+    CameraRect screenArea;
+    RECT textArea;                            // text area
+    int enabled;                              // enabled
+    float showDelay;                          // seconds left before showing
+    int shown;
 };
 
 // RTTI: GUIInputDevice : GameObject (vtable 0x00554090; 0xc4 bytes).
@@ -177,15 +177,15 @@ public:
                          float minY, float maxY);
     void Rebind();             // rebinds at the current position
 
-    ControlBinding bindingX;           // +0x2c: x
-    ControlBinding bindingY;           // +0x68: y
-    POINT pointerPosition;                    // +0xa4: position
-    InputDevice* inputDevice;                 // +0xac
-    float rangeMinX;                          // +0xb0: minimum x
-    float rangeMaxX;                          // +0xb4: maximum x
-    float rangeMinY;                          // +0xb8: minimum y
-    float rangeMaxY;                          // +0xbc: maximum y
-    GUIUser* ownerUser;                       // +0xc0: owning user
+    ControlBinding bindingX;           // x
+    ControlBinding bindingY;           // y
+    POINT pointerPosition;                    // position
+    InputDevice* inputDevice;
+    float rangeMinX;                          // minimum x
+    float rangeMaxX;                          // maximum x
+    float rangeMinY;                          // minimum y
+    float rangeMaxY;                          // maximum y
+    GUIUser* ownerUser;                       // owning user
 };
 
 #include "GUIManagerCore.h"

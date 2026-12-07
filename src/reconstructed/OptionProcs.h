@@ -108,10 +108,10 @@ public:
     void MapMovedInput();             // maps a moved axis or mouse direction
     void EndInputWait();             // ends the wait for input
 
-    float axisValuesAtWait[6];                // +0x7f58: joystick axis values when the wait began
-    int waitingForInput;                      // +0x7f70: waiting for input to map
-    int inputWaitPending;                     // +0x7f74: the 250 ms timer before the input wait runs
-    int joystickIsKind3;                      // +0x7f78: the active joystick has device kind 3
+    float axisValuesAtWait[6];                // joystick axis values when the wait began
+    int waitingForInput;                      // waiting for input to map
+    int inputWaitPending;                     // the 250 ms timer before the input wait runs
+    int joystickIsKind3;                      // the active joystick has device kind 3
 };
 
 // RTTI: OptGarageDlg : UIDialog (vtable 0x00555688; 0x7f5c bytes).
@@ -124,7 +124,7 @@ public:
     void EqSliderMoved(UIControl* slider); // an SldEQ slider moved
     void ShowCurve();             // shows the curve
 
-    int curveSum;                             // +0x7f58: sum of the curve values shown
+    int curveSum;                             // sum of the curve values shown
 };
 
 // RTTI: OptMessagesDlg : UIDialog (vtable 0x0055570c; 0x7f58 bytes; slot
@@ -153,12 +153,12 @@ public:
     // Slot 31 inherits UIDialog::SyncValues (0x00470050).
     void OpenPage(int page);     // opens page `page` (0..5)
 
-    OptGameSettingsDlg* gameSettingsPage;     // +0x7f58
-    OptGraphicsDlg* graphicsPage;             // +0x7f5c
-    OptSoundDlg* soundPage;                   // +0x7f60
-    OptControlsDlg* controlsPage;             // +0x7f64
-    OptMessagesDlg* messagesPage;             // +0x7f68
-    OptGarageDlg* garagePage;                 // +0x7f6c
+    OptGameSettingsDlg* gameSettingsPage;
+    OptGraphicsDlg* graphicsPage;
+    OptSoundDlg* soundPage;
+    OptControlsDlg* controlsPage;
+    OptMessagesDlg* messagesPage;
+    OptGarageDlg* garagePage;
 };
 
 // RTTI: GlobalSettingsDlg : UIDialog (vtable 0x00555604; 0x7f58 bytes):

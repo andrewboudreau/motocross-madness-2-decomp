@@ -23,12 +23,12 @@ public:
     int LoadMot(Character* character, const char* path, Motion* motion);
     int LoadVue(Character* character, const char* path, Motion* motion);
     Motion* Find(const char* name, int unused);
-    int count;                   // +0x00 entries in motions
-    int totalBytes;              // +0x04 Load adds sizeof(Motion)
-    int field_0x08;              // +0x08 ctor 0
-    int field_0x0c;              // +0x0c ctor 0
-    int keepLoaded;              // +0x10 Release never frees a motion while set
-    Motion** motions;            // +0x14 count entries (DebugMalloc/DebugRealloc, lines 0x18c/0x18e/0x12a)
+    int count;                   // entries in motions
+    int totalBytes;              // Load adds sizeof(Motion)
+    int field_0x08;              // ctor 0
+    int field_0x0c;              // ctor 0
+    int keepLoaded;              // Release never frees a motion while set
+    Motion** motions;            // count entries (DebugMalloc/DebugRealloc, lines 0x18c/0x18e/0x12a)
 };
 
 void FreeMotion(Motion* motion);

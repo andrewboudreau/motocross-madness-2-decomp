@@ -18,7 +18,7 @@ public:
     // 0x00468ca0 (gameobj.cpp); only the low bit of the argument is used.
     explicit GameObject(int flags);
     virtual ~GameObject(); // destructor core 0x00468d60
-    virtual int Release(); // slot 2 override, 0x004696c0
+    virtual int Release(); // override, 0x004696c0
 
     // Slot names come from the callers (tier 2), slot numbers and bodies are
     // retail (vtable 0x00552a2c):
@@ -134,16 +134,16 @@ protected:
     // Offsets and widths are evidenced by the reconstructed methods; names are
     // placeholders. Children are reached through firstChild and chained through
     // their nextSibling (traversal by slots 6, 7, 12-18 and 26).
-    GameObject* prevSibling;                  // +0x08 previous sibling
-    GameObject* nextSibling;                  // +0x0c next sibling
-    GameObject* firstChild;                   // +0x10 first child
+    GameObject* prevSibling;                  // previous sibling
+    GameObject* nextSibling;                  // next sibling
+    GameObject* firstChild;                   // first child
 public:
     // Shared hierarchy readers access the ancestor link; original access is unknown.
-    GameObject* parent;                       // +0x14 parent
+    GameObject* parent;                       // parent
 protected:
-    void* renderContext;                      // +0x18 set by SetRenderContext and AttachRenderContext (slots 8, 25); the render target the object draws with (cast to RenderTarget/PCRenderTarget by its users)
-    int ownFlags;                             // +0x1c flags this object adds to its parent's childFlags (0x004690c0, 0x00469100)
-    unsigned int childFlags;                  // +0x20 OR of the children's ownFlags and childFlags; gates slots 12-18 (0x00469100)
+    void* renderContext;                      // set by SetRenderContext and AttachRenderContext (slots 8, 25); the render target the object draws with (cast to RenderTarget/PCRenderTarget by its users)
+    int ownFlags;                             // flags this object adds to its parent's childFlags (0x004690c0, 0x00469100)
+    unsigned int childFlags;                  // OR of the children's ownFlags and childFlags; gates slots 12-18 (0x00469100)
     unsigned char field_0x24;
     // Byte +0x25 is a bitfield: the constructor's single merged store of all
     // four low bits is VC6's bitfield code shape. Bit 0 enables the gated child
@@ -151,10 +151,10 @@ protected:
     // and also excludes a child from slots 9 and 10.
 public:
     // Read directly by non-member collision queries; original access is unknown.
-    unsigned char isEnabled : 1;              // +0x25 bit 0: cleared by Disable (slot 4), set by Enable (slot 5)
+    unsigned char isEnabled : 1;              // bit 0: cleared by Disable (slot 4), set by Enable (slot 5)
 protected:
-    unsigned char receivesNetworkMessages : 1; // +0x25 bit 1: set and cleared with bit 0; gates OnNetworkMessage (slot 24)
-    unsigned char isPaused : 1;               // +0x25 bit 2: stored by SetPaused (slot 16)
-    unsigned char pendingRelease : 1;         // +0x25 bit 3: set by MarkPendingRelease (slot 26); ReleaseDetached releases the marked children
-    char* classNames;                         // +0x28 DebugMalloc'd string, starts empty; see 0x00469ce0
+    unsigned char receivesNetworkMessages : 1; // bit 1: set and cleared with bit 0; gates OnNetworkMessage (slot 24)
+    unsigned char isPaused : 1;               // bit 2: stored by SetPaused (slot 16)
+    unsigned char pendingRelease : 1;         // bit 3: set by MarkPendingRelease (slot 26); ReleaseDetached releases the marked children
+    char* classNames;                         // DebugMalloc'd string, starts empty; see 0x00469ce0
 };

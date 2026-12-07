@@ -14,10 +14,10 @@ public:
     TextQueueMessage(const char* text, float duration);
     TextQueueMessage(const TextQueueMessage& other);
 
-    char line[0x80];                          // +0x00 text
-    float showSeconds;                        // +0x80 seconds to show it
-    float shownSeconds;                       // +0x84 seconds shown so far
-    TextQueueMessage* next;                     // +0x88 next queued line
+    char line[0x80];                          // text
+    float showSeconds;                        // seconds to show it
+    float shownSeconds;                       // seconds shown so far
+    TextQueueMessage* next;                     // next queued line
 };
 
 // RTTI: TextQueueOverlay : GameObject (vtable 0x00558760), 0x58 bytes
@@ -38,11 +38,11 @@ public:
     void AppendMessage(TextQueueMessage* message); // appends
     void DropHeadMessage();             // drops the head
 
-    void* textFont;                           // +0x2c font (DeleteObject)
-    OverlayRect textRect;              // +0x30 text rectangle (+0x40 less one)
-    OverlayRect shadowRect;            // +0x40 shadow rectangle
-    TextQueueMessage* queueHead;                // +0x50 queue head
-    unsigned int textColor;                   // +0x54 text colour, 0xff00
+    void* textFont;                           // font (DeleteObject)
+    OverlayRect textRect;              // text rectangle (+0x40 less one)
+    OverlayRect shadowRect;            // shadow rectangle
+    TextQueueMessage* queueHead;                // queue head
+    unsigned int textColor;                   // text colour, 0xff00
 };
 
 class KrustyBike;
@@ -54,23 +54,23 @@ class D3DIMSoultreeCharacter;
 class Wrecker;
 class SoultreeObject;
 
-// 0x54-byte race status node (RaceStatus.cpp, DebugCalloc'd): one per
+// Race status node (RaceStatus.cpp, DebugCalloc'd): one per
 // racer, chained through +0x50; the racer points back at it from +0x744.
 // +0x1c/+0x28 are the racer's previous and current (leading) positions and
 // +0x34 the next gate (a view's +0xc8 list, BikeRace.h) they are tested
 // against; +0x38/+0x44 are track positions.
 struct RaceStatusNode {
-    int creationOrder;                        // +0x00 1-based order of creation
-    KrustyBike* racer;                 // +0x04 racer
-    float goalDistance;                       // +0x08 progressPos to the finish probe (track races) or to the next gate's centre (gate races), 0x004e6a50
-    float gateDistance;                       // +0x0c distance to the next gate (sort key)
-    float progressStep;                       // +0x10 progressPos..placedPos distance this frame (0x004e6a50)
-    float progressTotal;                      // +0x14 sum of accepted progress steps (gate races: of gate approach)
-    int lapOffset;                            // +0x18 added to the lap count when ordering (0x004e5f40): -1 when the placedPos..progressPos distance passes the probe gate
-    Vector3 previousPosition;                 // +0x1c previous position
-    Vector3 currentPosition;                  // +0x28 current position
-    RaceGate* nextGate;                       // +0x34 next gate
-    TrackPos placedPos;                       // +0x38 Track::PlaceNear's (or ClosestPointOnTrack's) placement of previousPosition
-    TrackPos progressPos;                     // +0x44 PlaceNear's search start; advances only forward to placedPos (0x004e6a50)
-    RaceStatusNode* next;              // +0x50 next
+    int creationOrder;                        // 1-based order of creation
+    KrustyBike* racer;                 // racer
+    float goalDistance;                       // progressPos to the finish probe (track races) or to the next gate's centre (gate races), 0x004e6a50
+    float gateDistance;                       // distance to the next gate (sort key)
+    float progressStep;                       // progressPos..placedPos distance this frame (0x004e6a50)
+    float progressTotal;                      // sum of accepted progress steps (gate races: of gate approach)
+    int lapOffset;                            // added to the lap count when ordering (0x004e5f40): -1 when the placedPos..progressPos distance passes the probe gate
+    Vector3 previousPosition;                 // previous position
+    Vector3 currentPosition;                  // current position
+    RaceGate* nextGate;                       // next gate
+    TrackPos placedPos;                       // Track::PlaceNear's (or ClosestPointOnTrack's) placement of previousPosition
+    TrackPos progressPos;                     // PlaceNear's search start; advances only forward to placedPos (0x004e6a50)
+    RaceStatusNode* next;              // next
 };

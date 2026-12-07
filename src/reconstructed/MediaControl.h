@@ -26,19 +26,19 @@
 
 class UIDialog;
 
-// The DDSURFACEDESC layout (0x6c bytes), as IDirectDrawMediaStream::GetFormat
+// The DDSURFACEDESC layout, as IDirectDrawMediaStream::GetFormat
 // fills it.
 struct DDSurfaceDesc {
     unsigned long size;
     unsigned long flags;
     unsigned long height;
     unsigned long width;
-    long pitch;                               // +0x10 lPitch (a union with dwLinearSize)
-    unsigned long backBufferCount;            // +0x14 dwBackBufferCount
-    unsigned long mipMapCount;                // +0x18 dwMipMapCount (a union with the z-buffer depth and refresh rate)
-    unsigned long alphaBitDepth;              // +0x1c dwAlphaBitDepth
-    unsigned long reserved;                   // +0x20 dwReserved
-    void* surface;                            // +0x24 lpSurface
+    long pitch;                               // lPitch (a union with dwLinearSize)
+    unsigned long backBufferCount;            // dwBackBufferCount
+    unsigned long mipMapCount;                // dwMipMapCount (a union with the z-buffer depth and refresh rate)
+    unsigned long alphaBitDepth;              // dwAlphaBitDepth
+    unsigned long reserved;                   // dwReserved
+    void* surface;                            // lpSurface
     unsigned char field_0x28[0x6c - 0x28];    // the four DDCOLORKEYs, ddpfPixelFormat (+0x48), ddsCaps (+0x68)
 };
 
@@ -128,26 +128,26 @@ public:
     // Blits the frame into `destination`.
     long BlitFrame(DirectDrawSurface* destination, void* destinationRect, void* sourceRect, int flags);
 
-    DirectDrawSurface* frameSurface;    // +0x2c: the frame's surface (the display's DirectDraw)
-    int frameWidth;                           // +0x30: the video format's width
-    int frameHeight;                          // +0x34: and height
-    DirectDrawSurface* sampleSurface;   // +0x38: the sample's surface (IDirectDrawSurface4)
-    int frameRect[4];                         // +0x3c: the frame rectangle
+    DirectDrawSurface* frameSurface;    // the frame's surface (the display's DirectDraw)
+    int frameWidth;                           // the video format's width
+    int frameHeight;                          // and height
+    DirectDrawSurface* sampleSurface;   // the sample's surface (IDirectDrawSurface4)
+    int frameRect[4];                         // the frame rectangle
     DirectDrawSurface* field_0x4c;      // released by the destructor only
-    AMMultiMediaStream* multiMediaStream; // +0x50: IAMMultiMediaStream
-    DirectDraw* directDraw;   // +0x54: IDirectDraw of the display's DirectDraw
-    DirectDraw* displayDirectDraw; // +0x58: the display's DirectDraw (not released)
-    DirectDrawMediaStream* videoStream; // +0x5c: the primary video stream
-    DirectDrawMediaStream* videoDrawStream; // +0x60: its IDirectDrawMediaStream
-    DirectDrawStreamSample* videoSample; // +0x64: the stream sample
+    AMMultiMediaStream* multiMediaStream; // IAMMultiMediaStream
+    DirectDraw* directDraw;   // IDirectDraw of the display's DirectDraw
+    DirectDraw* displayDirectDraw; // the display's DirectDraw (not released)
+    DirectDrawMediaStream* videoStream; // the primary video stream
+    DirectDrawMediaStream* videoDrawStream; // its IDirectDrawMediaStream
+    DirectDrawStreamSample* videoSample; // the stream sample
     union {
-        __int64 pausedTime;                   // +0x68: time saved by slot 16
+        __int64 pausedTime;                   // time saved by slot 16
         struct {
             unsigned long pausedTimeLow;
             long pausedTimeHigh;
         };
     };
-    void (*doneCallback)(UIDialog* dialog);   // +0x70: called with doneOwner at the movie's end
-    UIDialog* doneOwner;                      // +0x74
-    unsigned char resumeAfterPause : 1;       // +0x78 bit 0: was running when slot 16 paused it
+    void (*doneCallback)(UIDialog* dialog);   // called with doneOwner at the movie's end
+    UIDialog* doneOwner;
+    unsigned char resumeAfterPause : 1;       // bit 0: was running when slot 16 paused it
 };

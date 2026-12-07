@@ -11,7 +11,7 @@ struct Win32Rect {
     long bottom;
 };
 
-struct OSVersionInfo {               // OSVERSIONINFOA (0x94 bytes)
+struct OSVersionInfo {               // OSVERSIONINFOA
     unsigned long size;
     unsigned long majorVersion;
     unsigned long minorVersion;
@@ -73,19 +73,19 @@ public:
     int LoadDisplayProfile(PCVideoCard* display);     // loads its profile
 
     Guid deviceGuid;                   // Direct3D device GUID ("Renderer" setting)
-    Win32Rect windowRect;                    // +0x308: window rectangle (slot 32)
-    void* instanceHandle;                      // +0x318: instance handle
-    void* windowHandle;                        // +0x31c: window handle
+    Win32Rect windowRect;                    // window rectangle (slot 32)
+    void* instanceHandle;                      // instance handle
+    void* windowHandle;                        // window handle
     char companyName[0x80];                   // "Rainbow Studios"
-    char applicationName[0x80];                // +0x3a0: "Rainbow Demo"
-    void* resourceInstance;                    // +0x420: string resource instance (defaults to +0x318)
-    OSVersionInfo osVersion;            // +0x424
-    char registryKey[0x80];                    // +0x4b8: "SOFTWARE\\Rainbow Studios\\Demo"
-    void* imeLibrary;                          // +0x538: IMM32.DLL
-    void* inputContext;                        // +0x53c: created input context
-    void* previousInputContext;                // +0x540: previous input context (ImmAssociateContext result)
-    int bladeLoaded;                          // +0x544 GetDXVersion's third result: "Blade.dll" loaded; disables the 0x004ccd60 first argument. Tier 2
-    unsigned char displayProfilesStale : 1;    // +0x548 bit 0
+    char applicationName[0x80];                // "Rainbow Demo"
+    void* resourceInstance;                    // string resource instance (defaults to +0x318)
+    OSVersionInfo osVersion;
+    char registryKey[0x80];                    // "SOFTWARE\\Rainbow Studios\\Demo"
+    void* imeLibrary;                          // IMM32.DLL
+    void* inputContext;                        // created input context
+    void* previousInputContext;                // previous input context (ImmAssociateContext result)
+    int bladeLoaded;                          // GetDXVersion's third result: "Blade.dll" loaded; disables the 0x004ccd60 first argument. Tier 2
+    unsigned char displayProfilesStale : 1;    // bit 0
     int magFilter;                            // texture stage 0 D3DTSS_MAGFILTER (slot 7)
     int minFilter;                            // D3DTSS_MINFILTER
     int mipFilter;                            // D3DTSS_MIPFILTER

@@ -11,8 +11,8 @@ public:
     ~NormalDistribution();
     float Lookup(float mean, float value, float sigma);
 
-    float* table;   // +0x00 allocated in the ctor (DebugMalloc(count*4, __FILE__, 0x11)), freed by the dtor (line 0x1e)
-    int count;      // +0x04 resolution + 1: table length, loop bound and scale in Lookup
+    float* table;   // allocated in the ctor (DebugMalloc(count*4, __FILE__, 0x11)), freed by the dtor (line 0x1e)
+    int count;      // resolution + 1: table length, loop bound and scale in Lookup
 };
 
 // Points at the file's static object (0x006886e8); EcoSystem weighs slope and

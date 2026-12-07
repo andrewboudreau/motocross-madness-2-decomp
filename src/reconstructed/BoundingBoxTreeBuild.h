@@ -77,39 +77,39 @@ inline void InvertRigid(TreeMatrix4* m)
 
 // Interior node, 0x24 bytes (DebugMalloc(0x24) at lines 0x24f/0x255/0x4cc/0x4d2/0x52c/0x582).
 struct BoxTreeNode {
-    float volume;               // +0x00 box volume (output of the bounds helpers); >= 0 = interior
-    TreeVec3 center;            // +0x04 box centre
-    TreeVec3 halfExtents;       // +0x10 box half size
-    BoxTreeNode* child[2];      // +0x1c, +0x20
+    float volume;               // box volume (output of the bounds helpers); >= 0 = interior
+    TreeVec3 center;            // box centre
+    TreeVec3 halfExtents;       // box half size
+    BoxTreeNode* child[2];
 };
 
 // Triangle leaf, 0x1c bytes (DebugMalloc(0x1c) at lines 0x24d/0x253/0x548).
 struct BoxTreeTriangleLeaf {
-    float marker;               // +0x00 -1.0f
-    unsigned short vertex[3];   // +0x04 vertex indices (narrowed from the build records' ints)
-    TreeVec3 normal;            // +0x0c face normal (copied from the build record's +0x0c)
-    float planeOffset;          // +0x18 copied from the build record's planeOffset (+0x28)
+    float marker;               // -1.0f
+    unsigned short vertex[3];   // vertex indices (narrowed from the build records' ints)
+    TreeVec3 normal;            // face normal (copied from the build record's +0x0c)
+    float planeOffset;          // copied from the build record's planeOffset (+0x28)
 };
 
 // Box leaf of a model tree, 0x1c bytes (DebugMalloc(0x1c) at lines 0x4ca/0x4d0).
 struct BoxTreeBoxLeaf {
-    float marker;               // +0x00 -1.0f
-    TreeVec3 corner[2];         // +0x04, +0x10 the two corners of the element box
+    float marker;               // -1.0f
+    TreeVec3 corner[2];         // the two corners of the element box
 };
 
 // Point leaf, 0x10 bytes (DebugMalloc(0x10) at line 0x59e).
 struct BoxTreePointLeaf {
-    float marker;               // +0x00 -1.0f
-    TreeVec3 point;             // +0x04
+    float marker;               // -1.0f
+    TreeVec3 point;
 };
 
 // Triangle record the builder sorts, 0x2c bytes (rep movsd ecx=0xb).
 struct TreeBuildTriangle {
-    int vertex[3];              // +0x00 indices into the vertex array
-    TreeVec3 normal;            // +0x0c copied into the leaf
-    TreeVec3 centroid;          // +0x18 the split tests compare it with the split plane
+    int vertex[3];              // indices into the vertex array
+    TreeVec3 normal;            // copied into the leaf
+    TreeVec3 centroid;          // the split tests compare it with the split plane
     int field_0x24;
-    float planeOffset;          // +0x28 TriangleNormal's fifth (plane offset) output in
+    float planeOffset;          // TriangleNormal's fifth (plane offset) output in
                                 // BuildTriangleMeshTree (0x0042cc60); copied into the leaf
 };
 
@@ -126,54 +126,54 @@ void TriangleNormal(const TreeVec3* a, const TreeVec3* b, const TreeVec3* c, Tre
 // Vertex of a render mesh, 0x20 bytes (D3DVERTEX-sized: part ranges are byte offsets divided by
 // sizeof); only the position is read here.
 struct TreeModelVertex {
-    TreeVec3 position;          // +0x00 copied into the point list by 0x0042d390
+    TreeVec3 position;          // copied into the point list by 0x0042d390
     float field_0x0c[5];
 };
 
 // Vertex range of a mesh that belongs to one frame, 0x14 bytes (stride in 0x0042d390).
 struct TreeModelPart {
-    SoultreeObject* frame;      // +0x00 compared with the frame argument of 0x0042d390/0x0042c260
-    int vertexCount;            // +0x04 length of the range
-    TreeModelVertex* firstVertex;  // +0x08 start of the range inside the mesh's vertices
+    SoultreeObject* frame;      // compared with the frame argument of 0x0042d390/0x0042c260
+    int vertexCount;            // length of the range
+    TreeModelVertex* firstVertex;  // start of the range inside the mesh's vertices
     int localVertices;
     int normals;
 };
 
 // Triangle of a render mesh: three 16-bit vertex indices, 6 bytes (stride in 0x0042c260).
 struct TreeModelTriangle {
-    unsigned short vertex[3];   // +0x00 indices into the mesh's vertices
+    unsigned short vertex[3];   // indices into the mesh's vertices
 };
 
 // Mesh of a render model LOD, 0x38 bytes (stride in 0x0042d390 and 0x0042c260).
 struct TreeModelMesh {
-    int partCount;              // +0x00 entries in parts
-    TreeModelPart* parts;       // +0x04
-    int vertexCount;            // +0x08 summed for the point list size; loop bound over vertices
-    int triangleCount;          // +0x0c summed by 0x0042c260; loop bound over triangles
-    TreeModelVertex* vertices;  // +0x10 base of the parts' firstVertex ranges
-    TreeModelVertex* localVertices;  // +0x14 0x0042c260 reads node-space positions from here
+    int partCount;              // entries in parts
+    TreeModelPart* parts;
+    int vertexCount;            // summed for the point list size; loop bound over vertices
+    int triangleCount;          // summed by 0x0042c260; loop bound over triangles
+    TreeModelVertex* vertices;  // base of the parts' firstVertex ranges
+    TreeModelVertex* localVertices;  // 0x0042c260 reads node-space positions from here
                                      // instead of +0x10 when it gathers a single frame's triangles
     int normals;
-    TreeModelTriangle* triangles;  // +0x1c read by 0x0042c260
+    TreeModelTriangle* triangles;  // read by 0x0042c260
     char pad_0x20[0x38 - 0x20];
 };
 
 // LOD entry of a render model, 8 bytes: the meshes of that level.
 struct TreeModelLod {
-    int meshCount;              // +0x00
-    TreeModelMesh* meshes;      // +0x04
+    int meshCount;
+    TreeModelMesh* meshes;
 };
 
 // Render model: the D3DIMSoultreeObject (D3DIMSoulTree.CPP) seen from this file.  The scene node
 // part is the real SoultreeObject (0x1a4 bytes); the LOD tables are the views above.
 class TreeModelSource : public SoultreeObject {
 public:
-    int useLighting;            // +0x1a4 saved, cleared around TransformVertexGroups(-1) and restored by
+    int useLighting;            // saved, cleared around TransformVertexGroups(-1) and restored by
                                 // 0x0042c260
     char pad_0x1a8[0x27c - 0x1a8];
-    int currentLod;             // +0x27c index into lods (0x00440d40 stores its argument here)
+    int currentLod;             // index into lods (0x00440d40 stores its argument here)
     char pad_0x280[0x28c - 0x280];
-    TreeModelLod* lods;         // +0x28c indexed by currentLod
+    TreeModelLod* lods;         // indexed by currentLod
 };
 
 // Vector constants defined midway through BoundingBoxTreeBuild.cpp (0x00579680 zero,

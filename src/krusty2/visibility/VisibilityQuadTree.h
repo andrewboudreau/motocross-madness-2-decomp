@@ -30,7 +30,7 @@ class RenderTarget;
 
 struct VisibilityResultList {
     QuadTreeResultLink* head;
-    QuadTreeResultLink* item;  // +0x04 overlays QuadTreeResultLink::item: Query passes the list as a link; never accessed
+    QuadTreeResultLink* item;  // overlays QuadTreeResultLink::item: Query passes the list as a link; never accessed
 };
 
 // The query timer uses the same 12-byte peak holder as Game's profile page.
@@ -49,7 +49,7 @@ struct VisibilityClipPoint {
     float x, y, z, w;
     float field_0x10[4];
 };
-// 0x10-byte view-space point of CullPolygon: position and its outcode.
+// View-space point of CullPolygon: position and its outcode.
 struct VisibilityCullPoint {
     float x, y, z;
     unsigned int code;
@@ -123,7 +123,7 @@ public:
 
 // The debug box strip DrawBox fills and draws (FVF 0x1e2, the D3DLVERTEX layout); the ctor
 // resets every vertex's colour so the lines come out 0x2000ffff.
-struct VisibilityBoxVertex {   // 0x20 bytes, 16 of them at 0x0068a768
+struct VisibilityBoxVertex {   // 16 of them at 0x0068a768
     float x, y, z;
     int reserved;
     int color;

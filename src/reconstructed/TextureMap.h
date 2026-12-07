@@ -57,23 +57,23 @@ public:
     // alpha texture; 0 for other formats.
     int SetBlendModes(int srcBlend, int destBlend);
 
-    TextureMap* nextTexture;                  // +0x08 next in the manager's list
-    TextureMap* previousTexture;              // +0x0c previous in the manager's list
-    TextureMapManager* ownerManager;          // +0x10 manager (constructor argument)
-    int textureWidth;                         // +0x14 width
-    int textureHeight;                        // +0x18 height
-    int minimumMipSize;                       // +0x1C  CreateSurface's minimum size: the load argument, or the width without mips
-    int mapFormat;                            // +0x20 pixel format
-    int mipCount;                             // +0x24 mip level count
-    BaseObject* sourcePalette;                // +0x28 released by the destructor
-    ColorMapper* colorMapper;       // +0x2c CreateSurface's palette; handed to the Pixtrans converters
-    int usesColorKey;                         // +0x30 has a colour key
-    int colorKeyValue;                        // +0x34 colour key (DDCOLORKEY low; high +0x38)
+    TextureMap* nextTexture;                  // next in the manager's list
+    TextureMap* previousTexture;              // previous in the manager's list
+    TextureMapManager* ownerManager;          // manager (constructor argument)
+    int textureWidth;                         // width
+    int textureHeight;                        // height
+    int minimumMipSize;                       // CreateSurface's minimum size: the load argument, or the width without mips
+    int mapFormat;                            // pixel format
+    int mipCount;                             // mip level count
+    BaseObject* sourcePalette;                // released by the destructor
+    ColorMapper* colorMapper;       // CreateSurface's palette; handed to the Pixtrans converters
+    int usesColorKey;                         // has a colour key
+    int colorKeyValue;                        // colour key (DDCOLORKEY low; high +0x38)
     int colorKeyHighValue;
-    int averageColor;                         // +0x3C  Pixtrans AverageColor 0x004d24d0 (slot 4); Terrain.h's name
+    int averageColor;                         // Pixtrans AverageColor 0x004d24d0 (slot 4); Terrain.h's name
     int field_0x40;
-    int statePairCount;                       // +0x44 render-state pair count
-    TextureRenderState statePairs[4];     // +0x48 applied by slot 19 (length not established)
-    int mapFlags;                             // +0x68 bit 0: a ManagedTexture
-    int halvings;                             // +0x6C  the format choice's halvings (slot 5)
+    int statePairCount;                       // render-state pair count
+    TextureRenderState statePairs[4];     // applied by slot 19 (length not established)
+    int mapFlags;                             // bit 0: a ManagedTexture
+    int halvings;                             // the format choice's halvings (slot 5)
 };

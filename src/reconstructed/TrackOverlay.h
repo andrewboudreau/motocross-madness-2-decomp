@@ -23,8 +23,8 @@ struct TrackOverlayRect : public OverlayRect {
 
 // A dial needle (InstrumentOverlay+0x11c), 0x28 bytes.
 struct GaugeNeedle {
-    int originX;  // +0x0  InstrumentOverlay: rect.left scaled to the target; centerX = origin + 64 scaled
-    int originY;  // +0x4  InstrumentOverlay: rect.top scaled to the target; centerY = origin + 85 scaled
+    int originX;  // InstrumentOverlay: rect.left scaled to the target; centerX = origin + 64 scaled
+    int originY;  // InstrumentOverlay: rect.top scaled to the target; centerY = origin + 85 scaled
     int centerX;                              // centre x
     int centerY;                              // centre y
     float length;                             // needle length
@@ -76,21 +76,21 @@ public:
 
     KrustyBike* trackedRacer;
     int sourceWidth;                          // source width
-    int drawWidth;                            // +0x124 drawn width (screen rectangle; ChatOverlay sets it)
+    int drawWidth;                            // drawn width (screen rectangle; ChatOverlay sets it)
     int sourceHeight;                         // source height
-    BikeRace* world;                          // +0x12c the race; only its raceTerrain is read
+    BikeRace* world;                          // the race; only its raceTerrain is read
     int testPhase;                            // phase of the every-fourth-frame test
     int frameCounter;                         // frame counter, 0..3
     int lastVisible;                          // last visibility result
-    int becameHidden;                         // +0x13c set when the head goes out of sight
-    int becameVisible;                        // +0x140 set when it comes back into sight
+    int becameHidden;                         // set when the head goes out of sight
+    int becameVisible;                        // set when it comes back into sight
     float fadeTime;                           // fade time, 0.25
-    float fadeElapsed;                        // +0x148 time into the fade (0..fadeTime)
-    int wasHidden;                            // +0x14c the head was out of sight last frame
-    Vector3 fixedPosition;                    // +0x150 where the tag of no racer is drawn (SetFixedPosition)
-    Vector3 radarAnchor;                      // +0x15c screen anchor from the radar, (-1, -1): none
-    int drawLeftOfAnchor;                     // +0x168 the tag ends at the anchor
-    int anchorOutsideMap;                     // +0x16c the racer is off the map: drawn at alpha 0xb4
+    float fadeElapsed;                        // time into the fade (0..fadeTime)
+    int wasHidden;                            // the head was out of sight last frame
+    Vector3 fixedPosition;                    // where the tag of no racer is drawn (SetFixedPosition)
+    Vector3 radarAnchor;                      // screen anchor from the radar, (-1, -1): none
+    int drawLeftOfAnchor;                     // the tag ends at the anchor
+    int anchorOutsideMap;                     // the racer is off the map: drawn at alpha 0xb4
     int field_0x170;
 };
 
@@ -110,7 +110,7 @@ public:
     virtual int Tick(float frameTime);
     virtual int RenderPre3D();
     virtual int Render3D();
-    // Slot 23: 0x004dc4c0, the shared "return 0" body.
+    // 0x004dc4c0, the shared "return 0" body.
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
 
     // 0x005194b0 (QuarryStuntEvent.cpp 0x004e0a9c): loads the panel for the
@@ -129,13 +129,13 @@ public:
     int DrawRacePanel();
     int DrawTagStandings();
 
-    void* largeFont;                          // +0x11c 16-high font, rows 0-1 (0x005194b0; DeleteObject)
-    void* smallFont;                          // +0x120 12-high font, the other rows (DeleteObject)
+    void* largeFont;                          // 16-high font, rows 0-1 (0x005194b0; DeleteObject)
+    void* smallFont;                          // 12-high font, the other rows (DeleteObject)
     BikeRace* statsSource;                    // SetStatsSource (0x00519880); read when TrackGame+0x3428 is set
     KrustyBikeCamera* instrumentSource;
     float timeSinceRedraw;                    // seconds since the last redraw
     TrackOverlayRect rowRects[8];
-    char drawnRowText[8][0x80];               // +0x1b0 the rows last drawn; a row is redrawn when its text changes
+    char drawnRowText[8][0x80];               // the rows last drawn; a row is redrawn when its text changes
     char rowText[8][0x80];                    // the text drawn into rowRects[i]
     Win32Size rowExtent;              // extent of the first row (GetTextExtentPoint32A)
 };
@@ -164,11 +164,11 @@ public:
                            const char* text);
 
     void* textFont;                           // font (DeleteObject)
-    float elapsedTime;                        // +0x30 1.0; slot 10 adds the frame time while visible
+    float elapsedTime;                        // 1.0; slot 10 adds the frame time while visible
     int visible;                              // shown
-    float dropSeconds;                        // +0x38 Setup; Tick drops the text elapsedTime/dropSeconds screen heights and hides it below the bottom
+    float dropSeconds;                        // Setup; Tick drops the text elapsedTime/dropSeconds screen heights and hides it below the bottom
     int textX;                                // text x
-    int textYOffset;                          // +0x40 slot 10 adds it to the dropped y
+    int textYOffset;                          // slot 10 adds it to the dropped y
     int textY;                                // text y
     char caption[0x80];                       // text
 };
@@ -227,28 +227,28 @@ public:
     int racerCount;                           // racer count
     int showFrameRate;                        // shows the frame rate
     int readoutCount;                         // readouts so far
-    int cueIndex;  // +0x16C  QuarryStuntEvent stores VisualCue::NextCueIndex(); DrawRacers names that racer via SetCueRacer
-    int followedIndex;                        // +0x170: index of the followed racer (DrawRacers)
-    int cueShown;  // +0x174  QuarryStuntEvent stores VisualCue::CanCycleCues() (as ChatOverlay::ShowCueTag); gates the cue racer
+    int cueIndex;  // QuarryStuntEvent stores VisualCue::NextCueIndex(); DrawRacers names that racer via SetCueRacer
+    int followedIndex;                        // index of the followed racer (DrawRacers)
+    int cueShown;  // QuarryStuntEvent stores VisualCue::CanCycleCues() (as ChatOverlay::ShowCueTag); gates the cue racer
     int largeMap;                             // uses the 256-pixel map
-    Vector3 mapOrigin;                        // +0x17c
-    float mapAngle;                           // +0x188
-    float heldMapAngle;                       // +0x18c
-    float mapAngleCos;                        // +0x190
-    float mapAngleSin;                        // +0x194
+    Vector3 mapOrigin;
+    float mapAngle;
+    float heldMapAngle;
+    float mapAngleCos;
+    float mapAngleSin;
     float mapScale;                           // map scale
     float mapRadius;                          // map radius, pixels
     int mapCenterX;                           // map centre
     int mapCenterY;
     OverlayRect frameRateRect;         // frame-rate text rectangle
-    TLVertex lineStart;           // +0x1b8
-    TLVertex lineEnd;             // +0x1d8
+    TLVertex lineStart;
+    TLVertex lineEnd;
     OverlayRect mapRect;               // map rectangle
 };
 
 #include "RaceGateEvent.h"  // the gates RadarOverlay draws
 
-// One chat history line (0x5c bytes).
+// One chat history line.
 struct ChatHistoryEntry {
     int value;
     char text[0x58];
@@ -257,7 +257,7 @@ struct ChatHistoryEntry {
 // Network message 0x85 (0x4e bytes sent): a chat line. Its first field is
 // set by the sender (0x0051da30) only through SendRaw.
 struct ChatMessage {
-    int header;                               // +0x00 SendRaw (0x004ad280) writes the type byte here and the sequence at +0x02
+    int header;                               // SendRaw (0x004ad280) writes the type byte here and the sequence at +0x02
     char text[0x4a];
 };
 
@@ -280,7 +280,7 @@ public:
     char typedLine[0x4c];                     // the line being typed
     ChatHistoryEntry history[4];
     int typedLength;                          // length of typedLine
-    int historyCount;                         // +0x1c0 used history lines (0x0051eb40 adds while below 3)
+    int historyCount;                         // used history lines (0x0051eb40 adds while below 3)
 };
 
 // RTTI: ChatOverlay : Overlay (vtable 0x00558854), 0x3e0 bytes (the
@@ -318,9 +318,9 @@ public:
     void RedrawNameLine();                    // redraws the name line
     void RedrawNameTags(int index);    // redraws one name tag, or all (-1)
 
-    void* pen;                                // +0x11c CreatePen(0, 3, 0xc0c0c0) in 0x0051cf80 (DeleteObject)
-    void* chatFont;                           // +0x120 9-high font, selected by RedrawChat (DeleteObject)
-    void* nameTagFont;                        // +0x124 10-high font, selected by DrawNameTag (DeleteObject)
+    void* pen;                                // CreatePen(0, 3, 0xc0c0c0) in 0x0051cf80 (DeleteObject)
+    void* chatFont;                           // 9-high font, selected by RedrawChat (DeleteObject)
+    void* nameTagFont;                        // 10-high font, selected by DrawNameTag (DeleteObject)
     KrustyBikeCamera* chatCamera;
     BikeRace* chatView;
     float timeSum;                            // time summed
@@ -329,17 +329,17 @@ public:
     ChatInput* chatInput;
     OverlayRect chatRect;              // chat rectangle (set by 0x0051cf80)
     OverlayRect cueRect;               // cue rectangle; left/top place the extra name tag (0x0051d730)
-    int nameLineRight;                        // +0x160 right edge of the drawn cue line (0x0051e800)
-    int cueTagShown;                          // +0x164 ShowCueTag's flag
+    int nameLineRight;                        // right edge of the drawn cue line (0x0051e800)
+    int cueTagShown;                          // ShowCueTag's flag
     int nameChanged;                          // name changed
     KrustyBike* racers[11];
-    int racerCount;                           // +0x198 entries in racers; also the extra name tag's index
+    int racerCount;                           // entries in racers; also the extra name tag's index
     int lastRacerValues[11];                  // racers[i]->finishPosition last seen
-    Overlay* leftPanel;                       // +0x1c8 side panel left of chatRect on wide screens (0x0051cf80)
-    Overlay* rightPanel;                      // +0x1cc side panel right of chatRect
-    float cueSquaredDistance;                 // +0x1d0 drawn as its square root (0x0051e800)
-    char cueRacerName[0x104];                 // +0x1d4 SetCueRacer's name
+    Overlay* leftPanel;                       // side panel left of chatRect on wide screens (0x0051cf80)
+    Overlay* rightPanel;                      // side panel right of chatRect
+    float cueSquaredDistance;                 // drawn as its square root (0x0051e800)
+    char cueRacerName[0x104];                 // SetCueRacer's name
     NameOverlay* nameTags[13];
     TrackOverlayRect nameTagRects[13];
-    int typingEnabled;                        // +0x3dc typed keys go to the input line; Enter clears it
+    int typingEnabled;                        // typed keys go to the input line; Enter clears it
 };

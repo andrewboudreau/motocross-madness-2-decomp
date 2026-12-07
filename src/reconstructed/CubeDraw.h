@@ -35,7 +35,7 @@ class RenderTarget;
 class FileStream;
 struct TextureContext;
 
-// 0x20-byte lit vertex (FVF 0x1e2: position, reserved, diffuse, specular,
+// Lit vertex (FVF 0x1e2: position, reserved, diffuse, specular,
 // one texture coordinate pair), the D3DLVERTEX layout.
 struct CubeLitVertex {
     Vector3 position;
@@ -75,7 +75,7 @@ public:
 
     RenderTarget* Target() const { return (RenderTarget*)renderContext; }
 
-    Cube* cubeObject;                         // +0x2c the loaded cube (cubedraw.cpp line 0x6d)
+    Cube* cubeObject;                         // the loaded cube (cubedraw.cpp line 0x6d)
     ColorMapper* loadPalette;                 // palette while loading
     ManagedTextureGroup* textureGroup;        // the context's group
     int field_0x38;

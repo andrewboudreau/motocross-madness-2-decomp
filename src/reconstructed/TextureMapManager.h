@@ -65,43 +65,43 @@ public:
     // `target`; 0 unless this is the manager's selected group.
     int DrawSelection(PCRenderTarget* target);
 
-    unsigned char noRepacking;                // +0x08 toggled by debug key 0x21; set: no repacking
-    int groupFormat;                          // +0x0c pixel format
-    int groupSrcBlend;                       // +0x10 D3DRENDERSTATE_SRCBLEND value
-    int groupDestBlend;                      // +0x14 D3DRENDERSTATE_DESTBLEND value
-    int pagesByLevel[9];                      // +0x18 region slots per size level kept by the last partial-blit repack
-    int pageMemory;                           // +0x3c pages' memory
-    TextureMapManager* groupManager;          // +0x40
-    TextureMapList managedTextures;    // +0x44 ManagedTextures, stepped through by +0x1c8
-    TextureMapList cachePages;         // +0x54 CacheTexture pages, stepped through by +0x1c4
+    unsigned char noRepacking;                // toggled by debug key 0x21; set: no repacking
+    int groupFormat;                          // pixel format
+    int groupSrcBlend;                       // D3DRENDERSTATE_SRCBLEND value
+    int groupDestBlend;                      // D3DRENDERSTATE_DESTBLEND value
+    int pagesByLevel[9];                      // region slots per size level kept by the last partial-blit repack
+    int pageMemory;                           // pages' memory
+    TextureMapManager* groupManager;
+    TextureMapList managedTextures;    // ManagedTextures, stepped through by +0x1c8
+    TextureMapList cachePages;         // CacheTexture pages, stepped through by +0x1c4
     TextureMapList field_0x64;
-    int blitBudget;                           // +0x74 ctor 0x10000; the partial-blit repack lowers mip levels while more texels than this are queued
-    int maxEmptiedPages;                      // +0x78 6 / bytes per pixel; the whole-page repack empties at most this many pages once every unplaced texture fits
-    ContainerList<ManagedTexture*> usedTextures;     // +0x7c textures used since the last repack, at their planned level
-    ContainerList<ManagedTexture*> unusedByLevel[9]; // +0x90 unused textures that still hold a region, by allocated level
-    ContainerList<ManagedTexture*> blitTextures;     // +0x144 textures whose mip levels the partial-blit repack copies
-    ContainerList<ManagedTexture*> unplacedTextures; // +0x158 textures without a region, placed into the emptied pages
-    ContainerList<ManagedTexture*> growingTextures;  // +0x16c textures allocated below their planned level
-    ContainerList<ManagedTexture*> pageTextures;     // +0x180 scratch: one page's textures while its wantedTexels is summed
-    ContainerList<ManagedTexture*> evictedTextures;  // +0x194 scratch: the textures of a page being emptied
-    ContainerList<ManagedTexture*> dumpTextures;     // +0x1a8 scratch: one page's textures for the debug page dump
-    void* groupPalette;                       // +0x1bc palette of 8-bit groups
-    PCTextureMap* surfaceTexture;             // +0x1c0 256x256 texture whose system surface the pages share
-    int pageCursor;                           // +0x1c4 debug key cursor (pages)
-    int textureCursor;                        // +0x1c8 debug key cursor (textures)
-    int placePasses;                          // +0x1cc PlaceTextures calls in the last repack
-    int texelsBlitted;                        // +0x1d0 "TexMem Blted" (x bytes/pixel); CacheTexture adds each blit rect's area
-    PeakHold texelsBlittedHistory;            // +0x1d4 peak of +0x1d0 (5000 hold); "TexMem Blted"'s peak
-    PeakHold blitTimeHistory;                 // +0x1e0 peak of now - +0x250; "BltTime"'s (%d)
-    PeakHold texturesBlittedHistory;          // +0x1ec peak of the blitted count; "Textures Blted %d (%d)"
-    void* gdiObject;                          // +0x1f8 GDI object (DeleteObject)
-    int requestedBySize[9];                   // +0x1fc per size level; "Size Requested Granted" column 1
-    int grantedBySize[9];                     // +0x220 per planned level; "Size Requested Granted" column 2
-    int texelsRequested;                      // +0x244 "TexMemRequested"; sum of the requested levels' areas
-    int texelsGranted;                        // +0x248 "TexMemGranted"; sum of the planned levels' areas
-    int texelsManaged;                        // +0x24c "TexMemManaged"; sum of the textures' full-size areas
-    int blitStartTime;                        // +0x250 clock before the blits; "BltTime" prints now minus it
-    int debugPage;                            // +0x254 debug overlay page (-1 until NewPage), titled "TextureManager ..."
+    int blitBudget;                           // ctor 0x10000; the partial-blit repack lowers mip levels while more texels than this are queued
+    int maxEmptiedPages;                      // 6 / bytes per pixel; the whole-page repack empties at most this many pages once every unplaced texture fits
+    ContainerList<ManagedTexture*> usedTextures;     // textures used since the last repack, at their planned level
+    ContainerList<ManagedTexture*> unusedByLevel[9]; // unused textures that still hold a region, by allocated level
+    ContainerList<ManagedTexture*> blitTextures;     // textures whose mip levels the partial-blit repack copies
+    ContainerList<ManagedTexture*> unplacedTextures; // textures without a region, placed into the emptied pages
+    ContainerList<ManagedTexture*> growingTextures;  // textures allocated below their planned level
+    ContainerList<ManagedTexture*> pageTextures;     // scratch: one page's textures while its wantedTexels is summed
+    ContainerList<ManagedTexture*> evictedTextures;  // scratch: the textures of a page being emptied
+    ContainerList<ManagedTexture*> dumpTextures;     // scratch: one page's textures for the debug page dump
+    void* groupPalette;                       // palette of 8-bit groups
+    PCTextureMap* surfaceTexture;             // 256x256 texture whose system surface the pages share
+    int pageCursor;                           // debug key cursor (pages)
+    int textureCursor;                        // debug key cursor (textures)
+    int placePasses;                          // PlaceTextures calls in the last repack
+    int texelsBlitted;                        // "TexMem Blted" (x bytes/pixel); CacheTexture adds each blit rect's area
+    PeakHold texelsBlittedHistory;            // peak of +0x1d0 (5000 hold); "TexMem Blted"'s peak
+    PeakHold blitTimeHistory;                 // peak of now - +0x250; "BltTime"'s (%d)
+    PeakHold texturesBlittedHistory;          // peak of the blitted count; "Textures Blted %d (%d)"
+    void* gdiObject;                          // GDI object (DeleteObject)
+    int requestedBySize[9];                   // per size level; "Size Requested Granted" column 1
+    int grantedBySize[9];                     // per planned level; "Size Requested Granted" column 2
+    int texelsRequested;                      // "TexMemRequested"; sum of the requested levels' areas
+    int texelsGranted;                        // "TexMemGranted"; sum of the planned levels' areas
+    int texelsManaged;                        // "TexMemManaged"; sum of the textures' full-size areas
+    int blitStartTime;                        // clock before the blits; "BltTime" prints now minus it
+    int debugPage;                            // debug overlay page (-1 until NewPage), titled "TextureManager ..."
 };
 
 // RTTI: TextureMapManager : GameObject (vtable 0x0055848c; 0x7c bytes, the
@@ -132,17 +132,17 @@ public:
     void* GrowScratchBuffer(unsigned int bytes);
     void* GrowSecondScratchBuffer(unsigned int bytes);
 
-    TextureMapList allTextures;        // +0x2c every registered texture
-    ManagedTextureGroup* debugGroup;          // +0x3c cache selected by the debug keys
-    int debugGroupIndex;                      // +0x40 its index in +0x44
-    ContainerList<ManagedTextureGroup*> groups; // +0x44  ManagedTextureGroups: CreateGroup adds, the group destructor removes, ShareCacheLimit and the debug keys walk them
-    int debugKeyMode;                         // +0x58 debug key mode (0-2)
-    void* scratchBuffer;                      // +0x5c scratch buffer (0x00511310)
-    void* secondScratchBuffer;                // +0x60 scratch buffer (0x00511370)
-    unsigned int scratchBufferSize;           // +0x64 +0x5c's size
-    unsigned int secondScratchBufferSize;     // +0x68 +0x60's size
+    TextureMapList allTextures;        // every registered texture
+    ManagedTextureGroup* debugGroup;          // cache selected by the debug keys
+    int debugGroupIndex;                      // its index in +0x44
+    ContainerList<ManagedTextureGroup*> groups; // ManagedTextureGroups: CreateGroup adds, the group destructor removes, ShareCacheLimit and the debug keys walk them
+    int debugKeyMode;                         // debug key mode (0-2)
+    void* scratchBuffer;                      // scratch buffer (0x00511310)
+    void* secondScratchBuffer;                // scratch buffer (0x00511370)
+    unsigned int scratchBufferSize;           // +0x5c's size
+    unsigned int secondScratchBufferSize;     // +0x60's size
     int field_0x6c;
-    BlockAllocator* regionAllocator;          // +0x70 0x30-byte region blocks
-    int frameCount;                           // +0x74 frame count (slot 10)
+    BlockAllocator* regionAllocator;          // 0x30-byte region blocks
+    int frameCount;                           // frame count (slot 10)
     int field_0x78;
 };

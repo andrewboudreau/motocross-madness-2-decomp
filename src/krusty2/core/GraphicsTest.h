@@ -27,7 +27,7 @@ struct Matrix4;
 class GraphicsTest : public GameObject {
 public:
     explicit GraphicsTest(int flags);           // 0x0047bc70, forwards flags to GameObject(int)
-    virtual ~GraphicsTest();                    // slot 0: deleting 0x0047bce0, core 0x0047bd00
+    virtual ~GraphicsTest();                    // deleting 0x0047bce0, core 0x0047bd00
 
     // Non-virtual GraphicsTest methods used by CollisionObject::Render3D.
     // 0x0047c6c0 (ret 0x10): drawColor = a<<24 | r<<16 | g<<8 | b (decoded); SetDrawColor with alpha.
@@ -50,8 +50,8 @@ public:
     void DrawLine(const Vec3* from, const Vec3* to);
     void DrawMarker(const Vec3* p, float size);
 
-    int drawColor;                   // +0x2c packed draw color (SetDrawColor)
-    int specularColor;                // +0x30 zeroed by the ctor; the debug lines copy it into each vertex's specular
+    int drawColor;                   // packed draw color (SetDrawColor)
+    int specularColor;                // zeroed by the ctor; the debug lines copy it into each vertex's specular
 };
 
 typedef char graphics_test_assert_sizeof[(sizeof(GraphicsTest) == 0x34) ? 1 : -1];

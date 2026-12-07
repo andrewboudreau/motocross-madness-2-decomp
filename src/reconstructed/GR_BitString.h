@@ -25,14 +25,14 @@ public:
     GR_BitString(const void* buffer, int bits, int flag);
     // 0x00423dd0 (slot 4's scalar deleting destructor 0x00423d30 calls it).
     virtual ~GR_BitString();
-    // Slot 0 (0x00423e70): reverses the bit order, then drops the padding.
+    // Reverses the bit order, then drops the padding.
     virtual void Reverse();
-    // Slot 1 (0x00423df0): reverses the bytes and their bits; *value
+    // Reverses the bytes and their bits; *value
     // receives minus the padding bits (0..7) now at the front.
     virtual void ReverseBytes(int* value);
-    // Slot 2 (0x00423e90): shifts toward the front (value < 0) or the back.
+    // Shifts toward the front (value < 0) or the back.
     virtual void Shift(int value);
-    // Slot 3 (0x00423ec0): inverts every 32-bit word.
+    // Inverts every 32-bit word.
     virtual void Invert();
     // 0x004238c0 / 0x00423940: shift by `count` bits toward the front / the
     // back, whole words first, then 0x004239c0 / 0x00423b70 for the rest.
@@ -43,11 +43,11 @@ public:
     // Reads the next `count` bits, most significant first.
     unsigned int ReadBits(int count);
 
-    int bitCount;                                   // +0x04
-    void* data;                                     // +0x08 the words
-    void* field_0x0c;                               // +0x0c buffer (constructor)
-    unsigned char field_0x10;                       // +0x10 0x80 (constructor)
-    int field_0x14;                                 // +0x14 0 (constructor)
-    int fillWord;                                   // +0x18 0 or -1: shifted in by the shifts
-    int borrowedBuffer;                             // +0x1c the destructor frees data when 0
+    int bitCount;
+    void* data;                                     // the words
+    void* field_0x0c;                               // buffer (constructor)
+    unsigned char field_0x10;                       // 0x80 (constructor)
+    int field_0x14;                                 // 0 (constructor)
+    int fillWord;                                   // 0 or -1: shifted in by the shifts
+    int borrowedBuffer;                             // the destructor frees data when 0
 };

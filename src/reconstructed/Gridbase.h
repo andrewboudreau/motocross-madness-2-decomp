@@ -9,8 +9,8 @@ class FileStream;
 // 0x0047de90 reads the halfword at +2 and the signed bytes at +4..+6 of
 // sample i; the names are tier 3.
 struct GridBaseCell {
-    unsigned char surface;  // +0x0  copied to GetCellCorners' bytes; Terrain::QueryGround returns the nearest corner's surface byte
-    unsigned char errorIndex;  // +0x1  index into g_gridBaseCurve: CanDropVertex's vertex error; compared with the error limits' curve index
+    unsigned char surface;  // copied to GetCellCorners' bytes; Terrain::QueryGround returns the nearest corner's surface byte
+    unsigned char errorIndex;  // index into g_gridBaseCurve: CanDropVertex's vertex error; compared with the error limits' curve index
     unsigned short height;                   // +2 (relative to the block's +0xd4c)
     signed char normal[3];                   // +4..+6 (scaled by 1/127)
     unsigned char flipDiagonal : 1;          // +7 bit 0 (Griddraw's 0x0047fe70)
@@ -25,10 +25,10 @@ class GridBaseBlock {
 public:
     GridBaseBlock(FileStream* stream);   // 0x0047dc20 (ret 4)
 
-    GridBaseCell cells[17 * 17];             // +0x000 (0x908 bytes)
-    short firstVertexByError[0x100];  // +0x908  first verticesByError position per curve value (0x00482760 walks the bands)
-    short verticesByError[0x244 / 2];  // +0xB08  vertex indices sorted by curve error (0x00482760)
-    int baseHeight;  // +0xD4C  height = ((cell.height - base) * reliefScale + base) * heightScale (0x00483910)
+    GridBaseCell cells[17 * 17];
+    short firstVertexByError[0x100];  // first verticesByError position per curve value (0x00482760 walks the bands)
+    short verticesByError[0x244 / 2];  // vertex indices sorted by curve error (0x00482760)
+    int baseHeight;  // height = ((cell.height - base) * reliefScale + base) * heightScale (0x00483910)
 };
 
 // Builds the two lookup tables once (tier 3 name).

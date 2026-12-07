@@ -17,7 +17,7 @@ public:
     virtual GameObject* SetRenderContext(void* context);
 
     char field_0x2c[0x414 - 0x2c];
-    int field_0x414;    // +0x414 zeroed by the ctor 0x004b0160; no other access seen in the bracket
+    int field_0x414;    // zeroed by the ctor 0x004b0160; no other access seen in the bracket
 };
 
 NullManager::NullManager(int flags) : GameObject(flags)

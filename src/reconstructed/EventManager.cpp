@@ -61,21 +61,21 @@ static Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 // dwType, dwPlayerType and dpId. Name kept: one view over several DirectPlay
 // message types.
 struct UnknownEventPlayerMessage {
-    int header;                                    // +0x00: type (DPMSG dwType for system messages)
-    int player;                                    // +0x04: player (types 0xcc and 0x8e)
-    int dpId;                                      // +0x08: DPSYS_DESTROYPLAYERORGROUP
+    int header;                                    // type (DPMSG dwType for system messages)
+    int player;                                    // player (types 0xcc and 0x8e)
+    int dpId;                                      // DPSYS_DESTROYPLAYERORGROUP
 };
 struct RacerResultsMessage {                  // type 0x86
-    int header;                                    // +0x00: type byte and sequence
-    char racerIndex;                               // +0x04: the sender's racer index
-    char finished;                                 // +0x05: racer +0x7a4
-    float score;                                   // +0x08: racer +0x768
-    float totalRunningTime;                        // +0x0c: racer +0x754
-    float fastestLap;                              // +0x10: racer +0x750
-    int largestStuntPoints;                        // +0x14: racer +0x788
-    float totalTrickTime;                          // +0x18: racer +0x758
-    float bestTagRun;                              // +0x1c: racer bestTagRun
-    float totalTagRun;                             // +0x20: racer totalTagRun
+    int header;                                    // type byte and sequence
+    char racerIndex;                               // the sender's racer index
+    char finished;                                 // racer +0x7a4
+    float score;                                   // racer +0x768
+    float totalRunningTime;                        // racer +0x754
+    float fastestLap;                              // racer +0x750
+    int largestStuntPoints;                        // racer +0x788
+    float totalTrickTime;                          // racer +0x758
+    float bestTagRun;                              // racer bestTagRun
+    float totalTagRun;                             // racer totalTagRun
 };
 
 RacerResult::RacerResult() {

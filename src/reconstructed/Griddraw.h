@@ -52,7 +52,7 @@ public:
                                      unsigned short* indices, int indexCount, int flags) = 0;
 
     void* targetDisplay;
-    Camera* camera;                            // +0x08 the camera the box test takes (0x00481de0)
+    Camera* camera;                            // the camera the box test takes (0x00481de0)
 };
 
 #include "../krusty2/visibility/VisibilityClipperGlobal.h"   // 0x00575a98
@@ -61,117 +61,117 @@ public:
 // src/krusty2/broadphase/Terrain.h). Only the members this file touches.
 struct GridTerrain {
     unsigned char field_0x000[0x18];
-    GridRenderDevice* renderer;                // +0x18
+    GridRenderDevice* renderer;
     unsigned char field_0x01c[0x2c - 0x1c];
-    GroundFogableObject groundFogable;         // +0x2c Terrain's second base (0x00484f10 fogs unlit vertices)
-    void* colorMapper;                         // +0x30 Terrain colorMapper
-    void* directDrawPalette;                   // +0x34 Terrain directDrawPalette
-    int updateTextureCoordinates;              // +0x38 enables texture coordinate updates
-    void* stream;                               // +0x3c Terrain stream (a TerrainStream*)
-    float gridCellSize;                        // +0x40
-    void* heightField;                         // +0x44 Terrain heightField
-    float boundsMin[3];                        // +0x48 Terrain boundsMin
-    float boundsMax[3];                        // +0x54 Terrain boundsMax
+    GroundFogableObject groundFogable;         // Terrain's second base (0x00484f10 fogs unlit vertices)
+    void* colorMapper;                         // Terrain colorMapper
+    void* directDrawPalette;                   // Terrain directDrawPalette
+    int updateTextureCoordinates;              // enables texture coordinate updates
+    void* stream;                               // Terrain stream (a TerrainStream*)
+    float gridCellSize;
+    void* heightField;                         // Terrain heightField
+    float boundsMin[3];                        // Terrain boundsMin
+    float boundsMax[3];                        // Terrain boundsMax
     float viewerX;                             // +0x60..+0x68 viewer position (0x00481cc0)
     float viewerY;
     float viewerZ;
-    int appliedDrawDistance;                  // +0x6c (Terrain.h name)
-    int cameraFocalLength;                    // +0x70  Terrain cameraFocalLength (0x00507836)
-    float drawDistanceRatio;  // +0x74  Terrain 0x00507bb0: appliedDrawDistance / cameraFocalLength; scales the error limits (0x004815e0)
-    float drawDistanceRatioSquared;  // +0x78  Terrain 0x00507bb0: square of +0x74; CanDropVertex's limit factor (0x00481cc0)
-    float invDistanceRatioSq;                   // +0x7c Terrain invDistanceRatioSq
-    float invDistanceRatio;                     // +0x80 Terrain invDistanceRatio
-    int runMeshChecks;                          // +0x84 Terrain runMeshChecks
-    int indicesDrawn;                          // +0x88 indices drawn
-    int verticesDrawn;                         // +0x8c vertices drawn
-    int vertexErrorTests;                     // +0x90 incremented per vertex error test
+    int appliedDrawDistance;                  // (Terrain.h name)
+    int cameraFocalLength;                    // Terrain cameraFocalLength (0x00507836)
+    float drawDistanceRatio;  // Terrain 0x00507bb0: appliedDrawDistance / cameraFocalLength; scales the error limits (0x004815e0)
+    float drawDistanceRatioSquared;  // Terrain 0x00507bb0: square of +0x74; CanDropVertex's limit factor (0x00481cc0)
+    float invDistanceRatioSq;                   // Terrain invDistanceRatioSq
+    float invDistanceRatio;                     // Terrain invDistanceRatio
+    int runMeshChecks;                          // Terrain runMeshChecks
+    int indicesDrawn;                          // indices drawn
+    int verticesDrawn;                         // vertices drawn
+    int vertexErrorTests;                     // incremented per vertex error test
     int field_0x94;
-    int detailUpdates;                        // +0x98 incremented per detail update (0x004815e0)
-    int vertexDirectionSets;  // +0x9C  incremented per SetVertexDirection call (0x00482dd0)
-    int vertexChangePropagations;  // +0xA0  incremented per PropagateVertexChange call (0x00482c90)
-    int bufferRebuilds;                       // +0xa4 incremented per buffer rebuild (0x0047f840)
-    int verticesPinned;                        // +0xa8 vertices pinned by 0x00482760
-    int verticesReleased;                      // +0xac vertices released by 0x00482760
-    int vertexTests;                          // +0xb0 incremented per vertex test (0x00482a40)
-    int frameCount;                           // +0xB4  Terrain +0xb4, incremented by PrepareGeometry 0x00507610 (0x00507861) after the visibility walk
-    int vertexRetestStamps[17 * 17];  // +0xB8  per vertex: set to retestStamp by 0x00482760, compared by 0x00482f00; cleared by the first node
-    int retestStamp;  // +0x53C  incremented per RetestChangedVertices (0x00482760); stamps vertexRetestStamps
-    int ownedObjectCount;                       // +0x540 Terrain ownedObjectCount
+    int detailUpdates;                        // incremented per detail update (0x004815e0)
+    int vertexDirectionSets;  // incremented per SetVertexDirection call (0x00482dd0)
+    int vertexChangePropagations;  // incremented per PropagateVertexChange call (0x00482c90)
+    int bufferRebuilds;                       // incremented per buffer rebuild (0x0047f840)
+    int verticesPinned;                        // vertices pinned by 0x00482760
+    int verticesReleased;                      // vertices released by 0x00482760
+    int vertexTests;                          // incremented per vertex test (0x00482a40)
+    int frameCount;                           // Terrain +0xb4, incremented by PrepareGeometry 0x00507610 (0x00507861) after the visibility walk
+    int vertexRetestStamps[17 * 17];  // per vertex: set to retestStamp by 0x00482760, compared by 0x00482f00; cleared by the first node
+    int retestStamp;  // incremented per RetestChangedVertices (0x00482760); stamps vertexRetestStamps
+    int ownedObjectCount;                       // Terrain ownedObjectCount
     void* ownedObjects[(0xbe8 - 0x544) / 4];    // +0x544 Terrain ownedObjects (BaseObject*)
     unsigned char field_0xbe8[0xbec - 0xbe8];
-    int drawDistance;                           // +0xbec Terrain drawDistance
-    int qualityIndex;                           // +0xbf0 Terrain qualityIndex
-    int drawDistanceDirty;                      // +0xbf4 Terrain drawDistanceDirty
+    int drawDistance;                           // Terrain drawDistance
+    int qualityIndex;                           // Terrain qualityIndex
+    int drawDistanceDirty;                      // Terrain drawDistanceDirty
     unsigned char field_0xbf8[0xbfc - 0xbf8];
-    int profileEval;                            // +0xbfc Terrain profileEval
-    int profileMesh;                            // +0xc00 Terrain profileMesh
-    int profileSetup;                           // +0xc04 Terrain profileSetup
+    int profileEval;                            // Terrain profileEval
+    int profileMesh;                            // Terrain profileMesh
+    int profileSetup;                           // Terrain profileSetup
     unsigned char field_0xc08[0xc10 - 0xc08];
-    int blockCount;                             // +0xc10 Terrain blockCount
-    GridBaseBlock** blocks;                    // +0xc14
-    unsigned char surfaceDesc[0xc30 - 0xc18];   // +0xc18 Terrain surfaceDesc (a TerrainSurfaceDesc; bytes kept)
-    float invGridCellSize;                      // +0xc30 Terrain invGridCellSize
-    unsigned char useVertexNormals;  // +0xC34  Terrain::Load sets it with the +0xc40 sink; bit 0 -> node b2 (normals written, sink called)
+    int blockCount;                             // Terrain blockCount
+    GridBaseBlock** blocks;
+    unsigned char surfaceDesc[0xc30 - 0xc18];   // Terrain surfaceDesc (a TerrainSurfaceDesc; bytes kept)
+    float invGridCellSize;                      // Terrain invGridCellSize
+    unsigned char useVertexNormals;  // Terrain::Load sets it with the +0xc40 sink; bit 0 -> node b2 (normals written, sink called)
     unsigned char field_0xc35[3];
-    int childTableOffset;                     // +0xc38 stream offset of the child tables
-    int detailTexture;  // +0xC3C  Terrain::Load's 0x0050a590 texture (testnoise.tga); set -> 0x00480c90 writes detail coordinates
-    LightManager* vertexSink;                  // +0xc40 LightVertices 0x0049e4a0 gets (&transform, count, buffer + 0xc, buffer, 0x20, 0)
+    int childTableOffset;                     // stream offset of the child tables
+    int detailTexture;  // Terrain::Load's 0x0050a590 texture (testnoise.tga); set -> 0x00480c90 writes detail coordinates
+    LightManager* vertexSink;                  // LightVertices 0x0049e4a0 gets (&transform, count, buffer + 0xc, buffer, 0x20, 0)
                                                // after a node rebuilds its vertex buffer
-    float transform[16];                       // +0xc44 transform
-    int textureAgeManager;  // +0xC84  Grid1.h's Grid1Terrain view: the node texture AgeManager
-    AgeManager* ageManager;                    // +0xc88
-    Camera* camera;                            // +0xc8c its screenMatrix[0] (+0xec) goes to the box test
-    unsigned int detailAverageColor;            // +0xc90 Terrain detailAverageColor
+    float transform[16];                       // transform
+    int textureAgeManager;  // Grid1.h's Grid1Terrain view: the node texture AgeManager
+    AgeManager* ageManager;
+    Camera* camera;                            // its screenMatrix[0] (+0xec) goes to the box test
+    unsigned int detailAverageColor;            // Terrain detailAverageColor
     unsigned char field_0xc94[0xc9c - 0xc94];
     union {
-        float field_0xc9c;                     // +0xc9c
+        float field_0xc9c;
         int unlitColor;                        // copied into unlit vertices (0x00480c90)
     };
     union {
-        float field_0xca0;                     // +0xca0
+        float field_0xca0;
         int unlitSpecular;
     };
-    int qualityParamA;                         // +0xca4 detail limit for the close-up stage state
+    int qualityParamA;                         // detail limit for the close-up stage state
     int qualityParamB;
-    int canSinglePassDual;                    // +0xcac Terrain slot 14 prints it as "CanSinglePassDual"
-    int lowestQualityOverride;                 // +0xcb0
-    int closeUpStateSet;                      // +0xcb4 close-up stage state set
+    int canSinglePassDual;                    // Terrain slot 14 prints it as "CanSinglePassDual"
+    int lowestQualityOverride;
+    int closeUpStateSet;                      // close-up stage state set
 };
 
 // Per-node draw data (DebugCalloc'd 0x1c0 or 0x540 bytes by 0x0047e600;
 // freed with plain delete by the destructor). Offsets tier 2.
 struct GridNodeDrawData {
-    unsigned char vertexFlags[17 * 17];        // +0x000 per-vertex bytes, row g_gridRow17[z] + x (bit 7 tested)
-    unsigned char b0 : 1;                      // +0x121 bit 0
-    unsigned char b1 : 1;                      // +0x121 bit 1
-    unsigned char b2 : 1;                      // +0x121 bit 2
-    unsigned char b3 : 1;                      // +0x121 bit 3
-    unsigned short lowerErrorLimit;  // +0x122  0x004815e0 from the nearest distance; vertices with curve error below it drop (0x00482f00)
-    unsigned short upperErrorLimit;  // +0x124  0x004815e0 from the farthest distance; vertices with curve error above it stay (0x00482f00)
-    unsigned short previousLowerErrorLimit;  // +0x126  copy of +0x122 before 0x004815e0 recomputes it (0x00482760 retests the band)
-    unsigned short previousUpperErrorLimit;  // +0x128  copy of +0x124 before 0x004815e0 recomputes it (0x00482760 retests the band)
-    short triangleCount;                       // +0x12a triangles in this node's index list
-    short childTriangleCount;                  // +0x12c children's +0x12a/+0x12c summed into the parent
-    short pad_0x12e;                          // +0x12e no retail access
-    int testFrame;                            // +0x130  GridTerrain::frameCount when 0x004826d0/0x00482760 last tested the node; 0x00482f00 then runs the full drop test
-    void* vertexBuffer;                        // +0x134 32-byte vertices (DebugFree'd, line 0x330/0x35a)
-    void* indexBuffer;                         // +0x138 16-bit indices (line 0x337/0x361)
-    short vertexCount;                         // +0x13c
-    short indexCount;                          // +0x13e three per triangle
-    short vertexBufferBytes;                   // +0x140 size charged to g_gridDrawMemory for +0x134
-    short indexBufferBytes;                    // +0x142 size charged for +0x138
-    AgeEntry ageEntry;                         // +0x144
-    float texOriginU;  // +0x158  vertex cache u = ((x - origin) * texStep + texOriginU) * 0.9375 + 1/32 (0x0047de90)
-    float texOriginV;  // +0x15C  vertex cache v origin (0x0047de90), as texOriginU
-    float texStep;  // +0x160  texture coordinate step per grid sample (0x0047de90); x4 per 4x4 block build
-    float gridMinX;  // +0x164  gridX << shift (0x0047e600); box and distance bounds in grid units
-    float gridMinZ;  // +0x168  gridZ << shift (0x0047e600)
-    float gridMaxX;  // +0x16C  gridMinX + (16 << shift) (0x0047e600)
-    float gridMaxZ;  // +0x170  gridMinZ + (16 << shift) (0x0047e600)
-    float inverseErrorScale;  // +0x174  abs(1 / (heightScale * reliefScale)) (0x0047e600); scales the error limits
-    short visibleBlockMask;  // +0x178  bit n set when 4x4 block n passes the frustum test (0x00481a20)
-    short pad_0x17a;                          // +0x17a no retail access
-    void* blockRanges;  // +0x17C  sixteen GridBlockRange records (data + 0x180) or null (0x0047e600)
+    unsigned char vertexFlags[17 * 17];        // per-vertex bytes, row g_gridRow17[z] + x (bit 7 tested)
+    unsigned char b0 : 1;                      // bit 0
+    unsigned char b1 : 1;                      // bit 1
+    unsigned char b2 : 1;                      // bit 2
+    unsigned char b3 : 1;                      // bit 3
+    unsigned short lowerErrorLimit;  // 0x004815e0 from the nearest distance; vertices with curve error below it drop (0x00482f00)
+    unsigned short upperErrorLimit;  // 0x004815e0 from the farthest distance; vertices with curve error above it stay (0x00482f00)
+    unsigned short previousLowerErrorLimit;  // copy of +0x122 before 0x004815e0 recomputes it (0x00482760 retests the band)
+    unsigned short previousUpperErrorLimit;  // copy of +0x124 before 0x004815e0 recomputes it (0x00482760 retests the band)
+    short triangleCount;                       // triangles in this node's index list
+    short childTriangleCount;                  // children's +0x12a/+0x12c summed into the parent
+    short pad_0x12e;                          // no retail access
+    int testFrame;                            // GridTerrain::frameCount when 0x004826d0/0x00482760 last tested the node; 0x00482f00 then runs the full drop test
+    void* vertexBuffer;                        // 32-byte vertices (DebugFree'd, line 0x330/0x35a)
+    void* indexBuffer;                         // 16-bit indices (line 0x337/0x361)
+    short vertexCount;
+    short indexCount;                          // three per triangle
+    short vertexBufferBytes;                   // size charged to g_gridDrawMemory for +0x134
+    short indexBufferBytes;                    // size charged for +0x138
+    AgeEntry ageEntry;
+    float texOriginU;  // vertex cache u = ((x - origin) * texStep + texOriginU) * 0.9375 + 1/32 (0x0047de90)
+    float texOriginV;  // vertex cache v origin (0x0047de90), as texOriginU
+    float texStep;  // texture coordinate step per grid sample (0x0047de90); x4 per 4x4 block build
+    float gridMinX;  // gridX << shift (0x0047e600); box and distance bounds in grid units
+    float gridMinZ;  // gridZ << shift (0x0047e600)
+    float gridMaxX;  // gridMinX + (16 << shift) (0x0047e600)
+    float gridMaxZ;  // gridMinZ + (16 << shift) (0x0047e600)
+    float inverseErrorScale;  // abs(1 / (heightScale * reliefScale)) (0x0047e600); scales the error limits
+    short visibleBlockMask;  // bit n set when 4x4 block n passes the frustum test (0x00481a20)
+    short pad_0x17a;                          // no retail access
+    void* blockRanges;  // sixteen GridBlockRange records (data + 0x180) or null (0x0047e600)
 };
 
 // Three floats (math/Vec3.h); the constructor builds a temporary that is
@@ -198,61 +198,61 @@ public:
     // with heights 0, normals (0,1,0) and bytes 0 when no leaf exists.
     int GetCellCorners(int x, int z, float* heights, Vec3* normals, unsigned char* bytes);
 
-    GridNode** children;                       // +0x04 256 entries (0x400 bytes)
-    GridNode* parent;                          // +0x08
-    GridBaseBlock* block;                      // +0x0c
-    float reliefScale;  // +0x10  from the stream; scales height - baseHeight (and flips normals when negative)
-    float heightScale;  // +0x14  from the stream; scales the whole cell height (0x00483910, 0x00481cc0)
-    float minHeight;  // +0x18  from the stream; widens boundsMin.y, box bottom; segment test skips children below
-    float maxHeight;  // +0x1C  from the stream; widens boundsMax.y, box top; segment test skips children above
-    unsigned short maxError;  // +0x20  from the stream; <= lowerErrorLimit makes the node coarse, releasing children (0x004824c0)
-    unsigned short blockIndex;                 // +0x22 index into Terrain::blocks
-    unsigned short gridX;                      // +0x24 position in units of 16 << shift
-    unsigned short gridZ;                      // +0x26
-    unsigned char level;                       // +0x28
-    unsigned char shift;                       // +0x29
-    unsigned char childIndex;                  // +0x2a slot in the parent's children: x low nibble, z high nibble
+    GridNode** children;                       // 256 entries (0x400 bytes)
+    GridNode* parent;
+    GridBaseBlock* block;
+    float reliefScale;  // from the stream; scales height - baseHeight (and flips normals when negative)
+    float heightScale;  // from the stream; scales the whole cell height (0x00483910, 0x00481cc0)
+    float minHeight;  // from the stream; widens boundsMin.y, box bottom; segment test skips children below
+    float maxHeight;  // from the stream; widens boundsMax.y, box top; segment test skips children above
+    unsigned short maxError;  // from the stream; <= lowerErrorLimit makes the node coarse, releasing children (0x004824c0)
+    unsigned short blockIndex;                 // index into Terrain::blocks
+    unsigned short gridX;                      // position in units of 16 << shift
+    unsigned short gridZ;
+    unsigned char level;
+    unsigned char shift;
+    unsigned char childIndex;                  // slot in the parent's children: x low nibble, z high nibble
     unsigned char field_0x2b;
-    int childListOffset;  // +0x2C  from the stream; childOffsets read at terrain childTableOffset + it; 0: no children
-    int* childOffsets;                        // +0x30 child stream offsets (0x400 bytes)
+    int childListOffset;  // from the stream; childOffsets read at terrain childTableOffset + it; 0: no children
+    int* childOffsets;                        // child stream offsets (0x400 bytes)
 };
 
-// 0x2c-byte records at GridNodeExtra::blockRecords (one per 4 x 4 block);
+// Records at GridNodeExtra::blockRecords (one per 4 x 4 block);
 // +0 comes from the node's stream header, +4 starts at 0.
 struct GridBlockRecord {
-    int textureReference;  // +0x0  stream header word; Grid1BlockTexture packs own bit and table index (0xfffe/0xffff: none)
-    int texture;  // +0x4 Grid1BlockTexture texture (Grid1.h)
-    unsigned char ageEntry[0x1c - 0x08]; // +0x08: Grid1.h AgeEntry ageEntry (bytes kept)
-    float mappingScale;  // +0x1C  RemapTexCoordsIfMoved scale; 1.0 after a rebuild (0x0047f210)
-    float mappingOffsetU;  // +0x20  RemapTexCoordsIfMoved offsetU; 0 after a rebuild
-    float mappingOffsetV;  // +0x24  RemapTexCoordsIfMoved offsetV; 0 after a rebuild
-    float detail;                              // +0x28 detail of the block
+    int textureReference;  // stream header word; Grid1BlockTexture packs own bit and table index (0xfffe/0xffff: none)
+    int texture;  // Grid1BlockTexture texture (Grid1.h)
+    unsigned char ageEntry[0x1c - 0x08]; // Grid1.h AgeEntry ageEntry (bytes kept)
+    float mappingScale;  // RemapTexCoordsIfMoved scale; 1.0 after a rebuild (0x0047f210)
+    float mappingOffsetU;  // RemapTexCoordsIfMoved offsetU; 0 after a rebuild
+    float mappingOffsetV;  // RemapTexCoordsIfMoved offsetV; 0 after a rebuild
+    float detail;                              // detail of the block
 };
 
 // Block at DrawableGridNode+0x3c (inside the draw data at +0x180, or +0x240
 // for nodes with per-block ranges). Offsets tier 2.
 struct GridNodeExtra {
-    int byteCount;                             // +0x00 byte count read from the stream
-    void* data;                                // +0x04 DebugMalloc'd, byteCount bytes
-    ManagedTexture* texture;                   // +0x08 tested before slot 4(-1); TextureMap+0x68 bit 0 enables the coordinate remap (0x00510910)
-    int textureReference;  // +0xC  stream header; Grid1NodeExtra packs own bit and texture table index
-    int builtTexture;                          // +0x10 Grid1.h's builtTexture: the node texture BuildNodeTexture takes from Terrain's pool
-    unsigned char ageEntry[0x28 - 0x14]; // +0x14: Grid1.h AgeEntry ageEntry (bytes kept)
-    float mappingScale;  // +0x28  RemapTexCoordsIfMoved scale; 1.0 after a rebuild
-    float mappingOffsetU;  // +0x2C  RemapTexCoordsIfMoved offsetU; 0 after a rebuild
-    float mappingOffsetV;  // +0x30  RemapTexCoordsIfMoved offsetV; 0 after a rebuild
-    float detail;                              // +0x34 detail of the whole node
-    GridBlockRecord* blockRecords;             // +0x38 sixteen records or null
-    unsigned char textureFlags[4]; // +0x3c: Grid1.h textureFlags (bytes kept)
+    int byteCount;                             // byte count read from the stream
+    void* data;                                // DebugMalloc'd, byteCount bytes
+    ManagedTexture* texture;                   // tested before slot 4(-1); TextureMap+0x68 bit 0 enables the coordinate remap (0x00510910)
+    int textureReference;  // stream header; Grid1NodeExtra packs own bit and texture table index
+    int builtTexture;                          // Grid1.h's builtTexture: the node texture BuildNodeTexture takes from Terrain's pool
+    unsigned char ageEntry[0x28 - 0x14]; // Grid1.h AgeEntry ageEntry (bytes kept)
+    float mappingScale;  // RemapTexCoordsIfMoved scale; 1.0 after a rebuild
+    float mappingOffsetU;  // RemapTexCoordsIfMoved offsetU; 0 after a rebuild
+    float mappingOffsetV;  // RemapTexCoordsIfMoved offsetV; 0 after a rebuild
+    float detail;                              // detail of the whole node
+    GridBlockRecord* blockRecords;             // sixteen records or null
+    unsigned char textureFlags[4]; // Grid1.h textureFlags (bytes kept)
 };
 
 // Twelve-byte entries at GridNodeDrawData::blockRanges, one per 4 x 4 block
 // in Z order; +0 is the running end of the block's index range.
 struct GridBlockRange {
-    short end;                                 // +0x00 running end of the vertex range
-    short indexEnd;                            // +0x02 running end of the index range
-    float centerY;                             // +0x04 box centre height (0x00481a20)
-    float extentY;                             // +0x08 box half height
+    short end;                                 // running end of the vertex range
+    short indexEnd;                            // running end of the index range
+    float centerY;                             // box centre height (0x00481a20)
+    float extentY;                             // box half height
 };
 
 class DrawableGridNode : public GridNode {
@@ -328,12 +328,12 @@ public:
                                GridBaseCell* cell);             // 0x004835c0 (ret 0x18)
     void OnMaskCleared();                               // 0x00464e90 (shared empty body)
 
-    GridTerrain* terrain;                      // +0x34
-    GridNodeDrawData* data;                    // +0x38
-    GridNodeExtra* extra;                      // +0x3c points into data
-    int childMask;                             // +0x40 bit 1..4: 8-cell quadrants, 5..: 4-cell
-    Vec3 center;                           // +0x44 bounding box centre (world units)
-    Vec3 extent;                           // +0x50 half extents
+    GridTerrain* terrain;
+    GridNodeDrawData* data;
+    GridNodeExtra* extra;                      // points into data
+    int childMask;                             // bit 1..4: 8-cell quadrants, 5..: 4-cell
+    Vec3 center;                           // bounding box centre (world units)
+    Vec3 extent;                           // half extents
 };
 
 // AgeManager eviction callback for a node's vertex buffers.
@@ -348,8 +348,8 @@ struct GridEdge {
     int z0;
     int x1;
     int z1;
-    int dir0;                                   // +0x18 direction bit passed with (x0, z0)
-    int dir1;                                   // +0x1c direction bit passed with (x1, z1)
+    int dir0;                                   // direction bit passed with (x0, z0)
+    int dir1;                                   // direction bit passed with (x1, z1)
 };
 extern GridEdge g_gridEdges[17 * 17];
 
@@ -368,11 +368,11 @@ struct GridVertex {
         int packed;                            // otherwise 0 or (dx << 16) + dz
     };
     union {
-        float ny;  // +0x10  normal y (data b2 set) or a second coordinate pair (0x0047de90)
+        float ny;  // normal y (data b2 set) or a second coordinate pair (0x0047de90)
         int color;                             // diffuse colour for unlit draws (0x00480c90)
     };
     union {
-        float nz;  // +0x14  normal z (data b2 set) or a second coordinate pair (0x0047de90)
+        float nz;  // normal z (data b2 set) or a second coordinate pair (0x0047de90)
         int specular;                          // specular colour for unlit draws
     };
     float u;
@@ -394,25 +394,25 @@ public:
     void Reset(DrawableGridNode* node);        // 0x0047de20 (ret 4)
     int GetVertex(int x, int z);               // 0x0047de90 (ret 8)
 
-    DrawableGridNode* node;                    // +0x0000
-    unsigned int stamp;                        // +0x0004
-    GridVertexSlot slots[17 * 17];             // +0x0008
-    GridVertex vertices[17 * 17];              // +0x0910
-    int count;                                 // +0x2d30
-    int originX;                               // +0x2d34
-    int originZ;                               // +0x2d38
-    int shift;                                 // +0x2d3c
-    GridBaseCell* cells;                       // +0x2d40
-    float reliefScale;  // +0x2D44  the node's reliefScale, latched by the first vertex (0x0047de90)
-    float texOriginV;  // +0x2D48  the draw data's texOriginV (0x0047de90)
-    float texOriginU;  // +0x2D4C  the draw data's texOriginU (0x0047de90)
-    float texStep;  // +0x2D50  the draw data's texStep (0x0047de90)
+    DrawableGridNode* node;
+    unsigned int stamp;
+    GridVertexSlot slots[17 * 17];
+    GridVertex vertices[17 * 17];
+    int count;
+    int originX;
+    int originZ;
+    int shift;
+    GridBaseCell* cells;
+    float reliefScale;  // the node's reliefScale, latched by the first vertex (0x0047de90)
+    float texOriginV;  // the draw data's texOriginV (0x0047de90)
+    float texOriginU;  // the draw data's texOriginU (0x0047de90)
+    float texStep;  // the draw data's texStep (0x0047de90)
     int field_0x2d54;
-    float scale;                               // +0x2d58
-    float minY;                                // +0x2d5c
-    float maxY;                                // +0x2d60
-    int lowestQualityOverride;  // +0x2D64  the terrain's lowestQualityOverride; selects the detail coordinate pair (0x0047de90)
-    float unlitColor;  // +0x2D68  the terrain's unlitColor bits, copied into unlit vertices (0x0047de90)
-    float unlitSpecular;  // +0x2D6C  the terrain's unlitSpecular bits, copied into unlit vertices (0x0047de90)
-    float detailTexScale;  // +0x2D70  g_gridDrawNormalScale (x16 at level 1): step of the detail coordinate pair
+    float scale;
+    float minY;
+    float maxY;
+    int lowestQualityOverride;  // the terrain's lowestQualityOverride; selects the detail coordinate pair (0x0047de90)
+    float unlitColor;  // the terrain's unlitColor bits, copied into unlit vertices (0x0047de90)
+    float unlitSpecular;  // the terrain's unlitSpecular bits, copied into unlit vertices (0x0047de90)
+    float detailTexScale;  // g_gridDrawNormalScale (x16 at level 1): step of the detail coordinate pair
 };

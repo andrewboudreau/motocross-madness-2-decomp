@@ -65,32 +65,32 @@ struct BikeBodyObj {
     virtual void S40(); virtual void S41(); virtual void S42();
     virtual Vec3* GetWorldAngularVelocity(Vec3* out);
     char pad_0x004[0x150];
-    Vec3 currentPoint;          // +0x154
+    Vec3 currentPoint;
     char pad_0x160[0x0c];
-    Vec3 angularVelocity;       // +0x16c, slot 38's otherAngVel
-    float mass;                 // +0x178 PhysicsBody mass
-    float invMass;              // +0x17c
+    Vec3 angularVelocity;       // slot 38's otherAngVel
+    float mass;                 // PhysicsBody mass
+    float invMass;
     char pad_0x180[0x50];
-    float invInertiaXX;         // +0x1d0: the inverse inertia diagonal, 0x14 apart
+    float invInertiaXX;         // the inverse inertia diagonal, 0x14 apart
     char pad_0x1d4[0x10];
-    float invInertiaYY;         // +0x1e4
+    float invInertiaYY;
     char pad_0x1e8[0x10];
-    float invInertiaZZ;         // +0x1f8
+    float invInertiaZZ;
     char pad_0x1fc[0x2c];
-    Vec3 localCenter;           // +0x228, mapped through node for the contact arm
-    SoultreeObject* node;       // +0x234
+    Vec3 localCenter;           // mapped through node for the contact arm
+    SoultreeObject* node;
     char pad_0x238[4];
-    Vec3 previousPoint;         // +0x23c
+    Vec3 previousPoint;
 };
 struct BikeKindInfo {           // reached through the other party's +0x5c
     char pad_0x00[0x24];
-    float fraction;             // +0x24 CollisionSweepQuery fraction (the contact record)
+    float fraction;             // CollisionSweepQuery fraction (the contact record)
 };
 struct BikeKindParty {          // other party of kind 0x3ea
     char pad_0x00[0x5c];
-    BikeKindInfo* kind;         // +0x5c
+    BikeKindInfo* kind;
     char pad_0x60[0x64];
-    BikeBodyObj* body;          // +0xc4
+    BikeBodyObj* body;
 };
 
 void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
@@ -988,9 +988,9 @@ static inline float BikeDistanceAcc(const Vec3& a, const Vec3& b)
 // +0xc (Tire.h base offsets).  Only used to convert the new wheel.
 struct BikeQuadTreeHead {
     virtual void ComputeSortKey();  // QuadTreeObject slot 0 (Tire's +0 vtable 0x00558578 holds 0x004dc610)
-    short queryStamp;          // +0x04 QuadTreeObject queryStamp
-    short sortKey;              // +0x06 QuadTreeObject sortKey
-    int objectTypeId;           // +0x08 QuadTreeObject objectTypeId (a char there)
+    short queryStamp;          // QuadTreeObject queryStamp
+    short sortKey;              // QuadTreeObject sortKey
+    int objectTypeId;           // QuadTreeObject objectTypeId (a char there)
 };
 struct BikeTireObject : BikeQuadTreeHead, GameObject {
 };
@@ -1392,7 +1392,7 @@ Bike::~Bike()
                              rearWheel, &collisionPointCount);
 }
 
-// Slot 99: crash test.  Classifies the current impact/attitude and, if the
+// Crash test.  Classifies the current impact/attitude and, if the
 // rider is thrown, records the crash direction (crashDirection: 1..5) and the
 // reason code (crashReason) and returns 1.
 int Bike::EvaluateCrash(float dt, float noseOverLimit, int impact, float impulse)
@@ -1853,7 +1853,7 @@ void Bike::ClampSubStepsOnCrash(int* steps, float frame)
     }
 }
 
-// Slot 91: per-step drive/lateral force.  Builds a force from throttle and
+// Per-step drive/lateral force.  Builds a force from throttle and
 // wheel state, turns the velocity toward the heading, applies the force
 // through the transform, then decays the accumulated lean terms.
 void Bike::ApplyAirControl()
@@ -1947,7 +1947,7 @@ static inline Vec3 BikeOolHalf(const Vec3& v)
     return Vec3(v.x * 0.5f, v.y * 0.5f, v.z * 0.5f);
 }
 
-// Slot 46: focus/anchor point of the bike in local space.  Airborne or flagged
+// Focus/anchor point of the bike in local space.  Airborne or flagged
 // bikes return the stored anchor (rotationPivot); otherwise it is the front
 // wheel position (slideAngle != 0) or a blend toward the rear wheel, relative to the
 // body, mapped through the transform.
@@ -2019,7 +2019,7 @@ static inline Vec3 BikeScale92(const Vec3& v, float k)
     return r;
 }
 
-// Slot 92: steering-torque limiter.  Derives a target steering angle from
+// Steering-torque limiter.  Derives a target steering angle from
 // speed/lean terms, clamps it (rider lean, maxLeanAngle), computes the residual
 // vs the current angle (slot 57) and applies a corrective force through the
 // transform, then bleeds off the accumulated lean impulses.
@@ -2383,7 +2383,7 @@ float Bike::ApplySteerRate()
     return 1.0f - IntegrateSteerTorque();
 }
 
-// Slot 93: 0x00464e90, the shared empty body.
+// 0x00464e90, the shared empty body.
 void Bike::InitForceFeedback()
 {
 }

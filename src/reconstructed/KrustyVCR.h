@@ -37,8 +37,8 @@ public:
                                char* bikeName, char* riderName, int* engineSize, int* fourStroke,
                                int* value);
 
-    float replayLength;                       // +0x0d8 SetReplayLength (BikeRace slot 10 each frame)
-    // +0xdc..+0xf8c: the header 0x0049bf10 and 0x0049c010 hand to the
+    float replayLength;                       // SetReplayLength (BikeRace slot 10 each frame)
+    // The header 0x0049bf10 and 0x0049c010 hand to the
     // recorder as one 0xeb0-byte block.
-    KrustyVCRHeader header;                   // +0x0dc
+    KrustyVCRHeader header;
 };

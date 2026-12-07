@@ -29,13 +29,13 @@ inline CollisionVec3 operator-(const CollisionVec3& a, const CollisionVec3& b)
 class CollisionObject {
 public:
     char field_0x00[8];
-    unsigned char objectTypeId;       // +0x08 QuadTreeObject type id
+    unsigned char objectTypeId;       // QuadTreeObject type id
     char field_0x09[0x64 - 0x09];
-    int ownerType;                    // +0x64
+    int ownerType;
     char field_0x68[0x74 - 0x68];
-    int ignoreListMode;               // +0x74 0: the list includes, else it excludes
-    CollisionObject** ignoreList;     // +0x78
-    int ignoreCount;                  // +0x7c
+    int ignoreListMode;               // 0: the list includes, else it excludes
+    CollisionObject** ignoreList;
+    int ignoreCount;
 };
 
 // 0x004394f0 (CollisionObject.cpp): whether the sphere touches the object.

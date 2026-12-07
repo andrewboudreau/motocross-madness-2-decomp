@@ -23,14 +23,14 @@ class BaseObject;
 // the texture reference, +4 the texture, +8 its AgeManager entry (0x0047d370
 // passes record+8 and tests record+0x18, the entry's size).
 struct Grid1BlockTexture {
-    unsigned int own : 1;                      // +0x00 bit 0: texture at +4, else Terrain's table
-    int index : 15;                            // +0x00 bits 1..15: table index (-1: none)
-    ManagedTexture* texture;                   // +0x04
-    AgeEntry ageEntry;                         // +0x08
-    float mappingScale;                        // +0x1c Griddraw.h's GridBlockRecord names (RemapTexCoordsIfMoved)
-    float mappingOffsetU;                      // +0x20
-    float mappingOffsetV;                      // +0x24
-    float detail;                              // +0x28 (0x0047d160)
+    unsigned int own : 1;                      // bit 0: texture at +4, else Terrain's table
+    int index : 15;                            // bits 1..15: table index (-1: none)
+    ManagedTexture* texture;
+    AgeEntry ageEntry;
+    float mappingScale;                        // Griddraw.h's GridBlockRecord names (RemapTexCoordsIfMoved)
+    float mappingOffsetU;
+    float mappingOffsetV;
+    float detail;                              // (0x0047d160)
 };
 
 // Grid1.cpp's view of GridNodeExtra (DrawableGridNode+0x3c): the node-wide
@@ -38,19 +38,19 @@ struct Grid1BlockTexture {
 // +0x10, its AgeManager entry at +0x14 and texture flags at +0x3c (bit 16:
 // whole node, bit n: block n).
 struct Grid1NodeExtra {
-    int byteCount;                             // +0x00 Griddraw.h's GridNodeExtra names
-    void* data;                                // +0x04 the run-length texture indices BuildNodeTexture reads
-    ManagedTexture* texture;                   // +0x08
-    unsigned int own : 1;                      // +0x0c packed like Grid1BlockTexture
+    int byteCount;                             // Griddraw.h's GridNodeExtra names
+    void* data;                                // the run-length texture indices BuildNodeTexture reads
+    ManagedTexture* texture;
+    unsigned int own : 1;                      // packed like Grid1BlockTexture
     int index : 15;
-    BaseObject* builtTexture;                 // +0x10  the node's own texture from Terrain's pool, built by BuildNodeTexture; EvictNodeTexture 0x0047ca00 hands it back
-    AgeEntry ageEntry;                         // +0x14
-    float mappingScale;                        // +0x28 slot 3 resets these to 1, 0, 0 on a texture change
-    float mappingOffsetU;                      // +0x2c
-    float mappingOffsetV;                      // +0x30
-    float detail;                              // +0x34
-    Grid1BlockTexture* blocks;                 // +0x38 sixteen records or null
-    int textureFlags;                          // +0x3c
+    BaseObject* builtTexture;                 // the node's own texture from Terrain's pool, built by BuildNodeTexture; EvictNodeTexture 0x0047ca00 hands it back
+    AgeEntry ageEntry;
+    float mappingScale;                        // slot 3 resets these to 1, 0, 0 on a texture change
+    float mappingOffsetU;
+    float mappingOffsetV;
+    float detail;
+    Grid1BlockTexture* blocks;                 // sixteen records or null
+    int textureFlags;
 };
 
 // Grid1.cpp's view of Terrain (src/krusty2/broadphase/Terrain.h). The
@@ -61,15 +61,15 @@ struct Grid1Terrain {
     ManagedTexture* AcquireOwnedObject();        // 0x00505600 (Terrain.h's name)
 
     unsigned char field_0x000[0x18];
-    GridRenderDevice* renderer;                // +0x18
+    GridRenderDevice* renderer;
     unsigned char field_0x01c[0x70 - 0x1c];
-    int cameraFocalLength;                    // +0x70  Terrain cameraFocalLength; the block detail is a projected size
+    int cameraFocalLength;                    // Terrain cameraFocalLength; the block detail is a projected size
     unsigned char field_0x074[0x544 - 0x74];
     ManagedTexture* textures[(0xbec - 0x544) / 4];  // +0x544
     unsigned char field_0xbec[0xc24 - 0xbec];
-    int nodeTextureFormat;                     // +0xc24 pixel format of the node textures
+    int nodeTextureFormat;                     // pixel format of the node textures
     unsigned char field_0xc28[0xc84 - 0xc28];
-    AgeManager* textureAgeManager;             // +0xc84 texture AgeManager
+    AgeManager* textureAgeManager;             // texture AgeManager
 };
 
 // Grid1.cpp's view of the host object at Terrain+0x18 (Terrain.h: its +8

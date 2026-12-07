@@ -21,13 +21,13 @@
 // One edge of the triangle, stepped a row at a time with an integer error term
 // (0x1c bytes, three on the fill's stack).
 struct ShadowEdge {
-    int x;              // +0x00
-    int xStep;          // +0x04 floor(dx / dy)
-    int numerator;      // +0x08 dx mod dy
-    int denominator;    // +0x0c dy
-    int errorTerm;      // +0x10
-    int y;              // +0x14 first row
-    int height;         // +0x18 rows
+    int x;
+    int xStep;          // floor(dx / dy)
+    int numerator;      // dx mod dy
+    int denominator;    // dy
+    int errorTerm;
+    int y;              // first row
+    int height;         // rows
 
     ShadowEdge(const int* points, int top, int bottom);
     void Step();

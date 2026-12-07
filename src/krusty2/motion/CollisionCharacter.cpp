@@ -98,7 +98,7 @@ int CollisionCharacter::Tick(float dt)
     return GameObject::Tick(dt);
 }
 
-// Slot 14 (0x00431cf0): tail call to the base implementation (0x00469360).
+// Tail call to the base implementation (0x00469360).
 int CollisionCharacter::Render3D()
 {
     return GameObject::Render3D();

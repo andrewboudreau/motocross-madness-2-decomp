@@ -126,7 +126,7 @@ void PhysicsRigidBody::AddLocalTorque(Vec3 t)
     torque += t;
 }
 
-// slot 44, 0x004cc500. The derivative history is cleared with memset. The VC6
+// The derivative history is cleared with memset. The VC6
 // intrinsic gives the retail 'xor esi,esi' plus three dword stores per vector;
 // Vec3(0,0,0) would build hoisted stack temporaries instead.
 void PhysicsRigidBody::ResetState()
@@ -152,7 +152,7 @@ int PhysicsRigidBody::Tick(float dt)
     return GraphicsTest::Tick(dt);
 }
 
-// slot 11, 0x004cc630: one rigid-body integration step of length dt.
+// One rigid-body integration step of length dt.
 // State: centre-of-mass world position, world velocity, orientation quaternion,
 // and body angular velocity. Derivatives: velocity, force/m, 0.5*q*(0,w), and
 // Euler's equations I^-1 (tau - w x Iw). Each pair goes through the integrator

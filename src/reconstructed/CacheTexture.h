@@ -19,15 +19,15 @@ struct CacheTextureRegion {
             quarters[i] = 0;
     }
 
-    CacheTextureRegion* quarters[4];          // +0x00 quarters, all 0 for a leaf
-    CacheTextureRegion* parentRegion;         // +0x10 parent
-    ManagedTexture* occupant;                 // +0x14 occupant
-    int sizeLevel;                            // +0x18 level (side 2 << (level - 1))
-    float left;                               // +0x1c left (u)
-    float top;                                // +0x20 top (v)
-    float right;                              // +0x24 right (u)
-    float bottom;                             // +0x28 bottom (v)
-    int reserved;                             // +0x2c reserved (listed in +0xd0)
+    CacheTextureRegion* quarters[4];          // quarters, all 0 for a leaf
+    CacheTextureRegion* parentRegion;         // parent
+    ManagedTexture* occupant;                 // occupant
+    int sizeLevel;                            // level (side 2 << (level - 1))
+    float left;                               // left (u)
+    float top;                                // top (v)
+    float right;                              // right (u)
+    float bottom;                             // bottom (v)
+    int reserved;                             // reserved (listed in +0xd0)
 };
 
 // RTTI: CacheTexture : PCTextureMap (vtable 0x005583d8, overriding only the
@@ -71,12 +71,12 @@ public:
     // `region`'s part of the page surface.
     int CopyMipLevels(CacheTextureRegion* region, int level);
 
-    ManagedTextureGroup* ownerGroup;          // +0x80
-    CacheTextureRegion* rootRegion;           // +0x84 the whole page
-    int freeLeafCounts[9];                    // +0x88 free leaves per level
-    int reservedLeafCounts[9];                // +0xac reserved leaves per level
-    ContainerList<CacheTextureRegion*> reservedLeaves[9]; // +0xd0 reserved leaves per level
-    int texelCount;                           // +0x184 texels
+    ManagedTextureGroup* ownerGroup;
+    CacheTextureRegion* rootRegion;           // the whole page
+    int freeLeafCounts[9];                    // free leaves per level
+    int reservedLeafCounts[9];                // reserved leaves per level
+    ContainerList<CacheTextureRegion*> reservedLeaves[9]; // reserved leaves per level
+    int texelCount;                           // texels
     int field_0x188;                          // a blit happened without the display's +0x5bc
-    int wantedTexels;                         // +0x18c texels wanted on the page less its size (repacking; LeastWantedPage picks the lowest)
+    int wantedTexels;                         // texels wanted on the page less its size (repacking; LeastWantedPage picks the lowest)
 };

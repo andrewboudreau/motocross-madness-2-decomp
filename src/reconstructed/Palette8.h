@@ -29,10 +29,10 @@ public:
     // through the resource manager (AddRef on reuse); 0 if there is none.
     static Palette8* LoadShared(const char* name);
 
-    unsigned char rgbEntries[256][3];         // +0x008 RGB entries from the stream
-    PaletteEntry paletteEntries[256];  // +0x308 the DirectDraw palette's entries
-    ColorMapper* colorMapper;                 // +0x708 the mapper named in the stream
-    DirectDrawPalette* ddPalette;       // +0x70c from DirectDraw CreatePalette
-    int firstEntry;                           // +0x710 first entry; 10 keeps the system colours
-    int entryCount;                           // +0x714 number of entries
+    unsigned char rgbEntries[256][3];         // RGB entries from the stream
+    PaletteEntry paletteEntries[256];  // the DirectDraw palette's entries
+    ColorMapper* colorMapper;                 // the mapper named in the stream
+    DirectDrawPalette* ddPalette;       // from DirectDraw CreatePalette
+    int firstEntry;                           // first entry; 10 keeps the system colours
+    int entryCount;                           // number of entries
 };

@@ -25,25 +25,25 @@ class KrustyBikeCamera;
 struct EngineSoundChannel {
     KrustyBike* channelRacer;        // racer
     Sound* channelSound;
-    int voiceIndex;                        // +0x08, -1 when reset
-    int engine;                            // +0x0c, engine (125/250/400 section) indexing the sample sets
-    int sampleKind;                        // +0x10, sample playing: 1 idle, 2 low/mid/high torque, 3 power band,
+    int voiceIndex;                        // -1 when reset
+    int engine;                            // engine (125/250/400 section) indexing the sample sets
+    int sampleKind;                        // sample playing: 1 idle, 2 low/mid/high torque, 3 power band,
                                            // 4 sputter, 5 decel, 6 rev
-    int sampleBytes;                       // +0x14, bytes in streamSample
-    int sampleOffset;                      // +0x18, bytes of streamSample consumed
-    int fillHalf;                          // +0x1c, half being filled (1 or 2)
-    int nextSampleKind;                    // +0x20, kind to stream after this one (0: loop it)
-    int wasThrottleOn;                     // +0x24, racer throttle last frame (written by slot 10)
-    int wasDriveEngaged;                   // +0x28, driveEngaged last frame (a throttle after the drive drops out plays a rev)
-    int wasAirborne;                       // +0x2c, racer +0x108 last frame (the LandHard cue)
-    int airRevArmed;                       // +0x30, throttle released after 0.2 s airborne: the next throttle plays a rev
-    int groundRevArmed;                    // +0x34, throttle released on the ground: the next throttle plays a rev (when driveEngaged is clear)
+    int sampleBytes;                       // bytes in streamSample
+    int sampleOffset;                      // bytes of streamSample consumed
+    int fillHalf;                          // half being filled (1 or 2)
+    int nextSampleKind;                    // kind to stream after this one (0: loop it)
+    int wasThrottleOn;                     // racer throttle last frame (written by slot 10)
+    int wasDriveEngaged;                   // driveEngaged last frame (a throttle after the drive drops out plays a rev)
+    int wasAirborne;                       // racer +0x108 last frame (the LandHard cue)
+    int airRevArmed;                       // throttle released after 0.2 s airborne: the next throttle plays a rev
+    int groundRevArmed;                    // throttle released on the ground: the next throttle plays a rev (when driveEngaged is clear)
     void* streamSample;                     // sample being streamed
     float airborneTime;                     // seconds airborne
     int field_0x40;
-    int speed;                             // +0x44, racer +0xb8 * 0.68182 against the *MaxSpeed limits
-    int driveEngaged;                      // +0x48, 1 unless the racer's driveDisengaged is set (UpdateRacerSounds, every frame)
-    int cameraDistance;                    // +0x4c, GroundDistance from the camera; 1000000 when reset
+    int speed;                             // racer +0xb8 * 0.68182 against the *MaxSpeed limits
+    int driveEngaged;                      // 1 unless the racer's driveDisengaged is set (UpdateRacerSounds, every frame)
+    int cameraDistance;                    // GroundDistance from the camera; 1000000 when reset
     void* sampleBuffer;                     // 44100-byte buffer
 };
 
@@ -102,9 +102,9 @@ public:
     int field_0x30;
     BikeRace* raceView;
     KrustyBikeCamera* listenerCamera;
-    SoundGroup* engineGroup;               // +0x3c, engine voices and LandHard01
+    SoundGroup* engineGroup;               // engine voices and LandHard01
     SoundGroup* field_0x40;
-    SoundGroup* effectsGroup;              // +0x44, launch, bonus, wreck/fall and waypoint sounds, racer +0xb8 * 0.68182 against the *MaxSpeed limits
+    SoundGroup* effectsGroup;              // launch, bonus, wreck/fall and waypoint sounds, racer +0xb8 * 0.68182 against the *MaxSpeed limits
     SoundGroup* field_0x48;
     SoundGroup* crowdSounds;               // crowd sounds (network games); slot 23 sets its volume
     long musicVolume;                      // music volume: 0, -500 or -10000
@@ -124,67 +124,67 @@ public:
     // chosen by racer +0x738/+0x737),
     // the divisor applied to each engine's sample counts, the listener's
     // engine and the number of engines present (0x004e23f0).
-    int enginePresent[3];                  // +0x45c
-    int sampleDivisor[3];                  // +0x468
-    int listenerEngine;                    // +0x474
-    int engineCount;                       // +0x478
+    int enginePresent[3];
+    int sampleDivisor[3];
+    int listenerEngine;
+    int engineCount;
     // Engine speeds that select the next sample set, per engine.
-    int lowTorqueMaxSpeed[3];              // +0x47c, "LowTorqueMaxSpeed" (20)
-    int midTorqueMaxSpeed[3];              // +0x488, "MidTorqueMaxSpeed" (55)
-    int highTorqueMaxSpeed[3];             // +0x494, "HighTorqueMaxSpeed" (100)
+    int lowTorqueMaxSpeed[3];              // "LowTorqueMaxSpeed" (20)
+    int midTorqueMaxSpeed[3];              // "MidTorqueMaxSpeed" (55)
+    int highTorqueMaxSpeed[3];             // "HighTorqueMaxSpeed" (100)
     unsigned char field_0x4a0[0x83c - 0x4a0];
-    Sound* landHardSound;                   // +0x83c, "LandHard01.wav" (played on landing)
+    Sound* landHardSound;                   // "LandHard01.wav" (played on landing)
     // Eight sample sets of three engines by ten samples (data, then byte
     // counts, then the number loaded per engine).
-    void* idleSamples[3][10];              // +0x840, "idle_%d"
-    void* lowTorqueSamples[3][10];         // +0x8b8, "LowTorque_%d"
-    void* midTorqueSamples[3][10];         // +0x930, "MidTorque_%d"
-    void* highTorqueSamples[3][10];        // +0x9a8, "HighTorque_%d"
-    void* powerBandSamples[3][10];         // +0xa20, "PowerBand_%d"
-    void* decelSamples[3][10];             // +0xa98, "Decel_%d"
-    void* sputterSamples[3][10];           // +0xb10, "Sputter_%d"
-    void* revSamples[3][10];               // +0xb88, "Rev_%d"
-    int idleSampleBytes[3][10];            // +0xc00
-    int lowTorqueSampleBytes[3][10];       // +0xc78
-    int midTorqueSampleBytes[3][10];       // +0xcf0
-    int highTorqueSampleBytes[3][10];      // +0xd68
-    int powerBandSampleBytes[3][10];       // +0xde0
-    int decelSampleBytes[3][10];           // +0xe58
-    int sputterSampleBytes[3][10];         // +0xed0
-    int revSampleBytes[3][10];             // +0xf48
+    void* idleSamples[3][10];              // "idle_%d"
+    void* lowTorqueSamples[3][10];         // "LowTorque_%d"
+    void* midTorqueSamples[3][10];         // "MidTorque_%d"
+    void* highTorqueSamples[3][10];        // "HighTorque_%d"
+    void* powerBandSamples[3][10];         // "PowerBand_%d"
+    void* decelSamples[3][10];             // "Decel_%d"
+    void* sputterSamples[3][10];           // "Sputter_%d"
+    void* revSamples[3][10];               // "Rev_%d"
+    int idleSampleBytes[3][10];
+    int lowTorqueSampleBytes[3][10];
+    int midTorqueSampleBytes[3][10];
+    int highTorqueSampleBytes[3][10];
+    int powerBandSampleBytes[3][10];
+    int decelSampleBytes[3][10];
+    int sputterSampleBytes[3][10];
+    int revSampleBytes[3][10];
     unsigned char field_0xfc0[0x1128 - 0xfc0];
-    int idleCount[3];                      // +0x1128, "TotalIdle" / divisor
-    int lowTorqueCount[3];                 // +0x1134, "TotalLowTorque"
-    int midTorqueCount[3];                 // +0x1140, "TotalMidTorque"
-    int highTorqueCount[3];                // +0x114c, "TotalHighTorque"
-    int powerBandCount[3];                 // +0x1158, "TotalPowerBand"
-    int decelCount[3];                     // +0x1164, "TotalDecel"
-    int sputterCount[3];                   // +0x1170, "TotalSputter"
-    int revCount[3];                       // +0x117c, "TotalRev"
+    int idleCount[3];                      // "TotalIdle" / divisor
+    int lowTorqueCount[3];                 // "TotalLowTorque"
+    int midTorqueCount[3];                 // "TotalMidTorque"
+    int highTorqueCount[3];                // "TotalHighTorque"
+    int powerBandCount[3];                 // "TotalPowerBand"
+    int decelCount[3];                     // "TotalDecel"
+    int sputterCount[3];                   // "TotalSputter"
+    int revCount[3];                       // "TotalRev"
     unsigned char field_0x1188[0x11ac - 0x1188];
-    Sound* bonusSound;                     // +0x11ac, "bonus.wav"
-    Sound* itSound;                        // +0x11b0, "It.wav"
-    Sound* launchSound;                    // +0x11b4, "launch.wav"
-    Sound* wreckSounds[6];                 // +0x11b8, "wreck01.wav".."wreck06.wav"
-    Sound* fallSounds[6];                  // +0x11d0, "fall01.wav".."fall06.wav"
-    Sound* crowdLoop;                      // +0x11e8, "CrowdLoop.wav" (network games)
-    Sound* applause1;                      // +0x11ec, "applause01.wav"
-    Sound* applause2;                      // +0x11f0, "applause02.wav"
-    Sound* applause3;                      // +0x11f4, "applause03.wav"
-    Sound* booSound;                       // +0x11f8, "boo_01.wav"
-    Sound* ohSound;                        // +0x11fc, "oh_01.wav"
+    Sound* bonusSound;                     // "bonus.wav"
+    Sound* itSound;                        // "It.wav"
+    Sound* launchSound;                    // "launch.wav"
+    Sound* wreckSounds[6];                 // "wreck01.wav".."wreck06.wav"
+    Sound* fallSounds[6];                  // "fall01.wav".."fall06.wav"
+    Sound* crowdLoop;                      // "CrowdLoop.wav" (network games)
+    Sound* applause1;                      // "applause01.wav"
+    Sound* applause2;                      // "applause02.wav"
+    Sound* applause3;                      // "applause03.wav"
+    Sound* booSound;                       // "boo_01.wav"
+    Sound* ohSound;                        // "oh_01.wav"
     int field_0x1200;
-    Sound* waypointSound;                  // +0x1204, "Waypoint.wav"
-    int assignChannelsPending;            // +0x1208 set by the constructor; slot 10 assigns the channels and clears it
-    int crashHandled[11];                     // +0x120c, set once a racer's crash (+0x444) sounds started
-    int racerWreckSound[11];                  // +0x1238
-    int racerFallSound[11];                   // +0x1264
-    int lastListenerLap;                  // +0x1290 listener's lap count last frame (the waypoint cue)
-    int lastListenerGate;                 // +0x1294 listener's gate (racer +0x7b8) last frame
-    int bytesPerSample;                    // +0x1298, 2 with audio_16.ini, 1 with audio_08.ini
-    int lastListenerPosition;                 // +0x129c, listener's last position (99 initially)
-    KrustyBike* lastListenerRacer;     // +0x12a0, listener's racer last frame
-    float ohClock;                            // +0x12a4, seconds since oh_01.wav
-    float applauseClock;                      // +0x12a8, seconds since applause01/02
-    float stuntApplauseClock;                 // +0x12ac, seconds since 0x004e57d0's applause
+    Sound* waypointSound;                  // "Waypoint.wav"
+    int assignChannelsPending;            // set by the constructor; slot 10 assigns the channels and clears it
+    int crashHandled[11];                     // set once a racer's crash (+0x444) sounds started
+    int racerWreckSound[11];
+    int racerFallSound[11];
+    int lastListenerLap;                  // listener's lap count last frame (the waypoint cue)
+    int lastListenerGate;                 // listener's gate (racer +0x7b8) last frame
+    int bytesPerSample;                    // 2 with audio_16.ini, 1 with audio_08.ini
+    int lastListenerPosition;                 // listener's last position (99 initially)
+    KrustyBike* lastListenerRacer;     // listener's racer last frame
+    float ohClock;                            // seconds since oh_01.wav
+    float applauseClock;                      // seconds since applause01/02
+    float stuntApplauseClock;                 // seconds since 0x004e57d0's applause
 };

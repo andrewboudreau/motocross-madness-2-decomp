@@ -97,7 +97,7 @@ refactors need. Each tool gets tests.
 | `make prepush` | static_check, progress check, build-and-link, audit, sentinels, input-free tests in one command |
 
 Status 2026-12-07: sentinels, tests_for, objproof, token_equiv, style_lint
-(16,774 flagged lines after S1, `docs/STYLE_LINT.md`) and `make prepush` are
+(13,547 flagged lines after S2, `docs/STYLE_LINT.md`) and `make prepush` are
 in. nonexact_proof is built and its first full run is in progress; the pin
 registry is open.
 
@@ -201,7 +201,7 @@ tag per definition:
 | Batch | Work | Proof |
 |---|---|---|
 | S1 | Done 2026-12-07: address comments where a binding or calibration case holds the address (4,940 comments in 340 files) | token_equiv; objproof 222 IDENTICAL |
-| S2 | Offset and slot annotations; keep the descriptive text | token_equiv plus a kept-text check |
+| S2 | Done 2026-12-07: offset, slot and size annotations the compiler's layout confirms (4,003 comments in 185 files) | token_equiv 185 files; objproof 198 units IDENTICAL; kept-text check |
 | S3 | Prose to unit docs, file headers rewritten, tags added, worst files first (GameUi, TrackGame.h, CollisionObject, KrustyBike, Griddraw.h) | token_equiv per commit |
 | S4 | Function braces on their own line; `#ifndef NAME_H` guards | token_equiv; preprocessor diff for guards |
 | S5 | Decimal line numbers, `NULL`, SDK spellings in one compat header, `min`/`max` | token_equiv `--values`, then objproof IDENTICAL |
@@ -223,6 +223,19 @@ that mentions an address, annotations such as `(ret 4)`, and 842 distinct
 code addresses that no bindings file or calibration case holds (ranges, call
 sites, instruction addresses and functions without a binding). S3 moves the
 prose; a function's address leaves the source once a binding holds it.
+
+S2 (done 2026-12-07). `tools/layout_report.py` compiles every unit with /Z7
+and reads VC6's own CodeView types: 908 class records, and 7,769 vtable slots
+that all agree with the `??_7` tables the objects define. `--check` compares
+the 4,498 annotations in 4,240 comments with those layouts: 4,300 agree, 20
+disagree and 178 cannot be verified. `tools/strip_offset_comments.py` removed
+an annotation only where every annotation in its comment agrees, and kept the
+descriptive text (a word-by-word check): 3,435 comments lost the annotation,
+566 went entirely and 2 whole lines went. `token_equiv` finds the 185 files
+equivalent and `objproof` the 198 affected units IDENTICAL. The `offset-comment` count fell from 6,445 lines to 3,370; most of
+the rest are offsets inside sentences, which S3 rewords. The 20 disagreements
+are comments about another object (18 message fields that name their source's
+offsets, FollowCamera.h:139, Recorder.h:20); S3 rewrites them.
 
 ### W6. Types and names (L)
 

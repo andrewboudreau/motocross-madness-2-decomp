@@ -42,14 +42,14 @@ struct Matrix4;
 // Sizes come from the allocation sizes in the shape setup functions; member names
 // are provisional (tier 3).
 struct CollisionHullShape {                // type 0, 0x198 bytes (0x004328b0, 0x00432720)
-    int swept;  // +0x00 same payload as CollisionHullBody: HullVsHull 0x00436720 forwards to HullVsHullSwept when nonzero
-    int sceneNode;  // +0x04 scene node whose world position 0x004fc9a0 reads (CollisionHullBody view)
+    int swept;  // same payload as CollisionHullBody: HullVsHull 0x00436720 forwards to HullVsHullSwept when nonzero
+    int sceneNode;  // scene node whose world position 0x004fc9a0 reads (CollisionHullBody view)
     char field_0x08[0x80];
     char field_0x88[0xc0];                 // filled by 0x0042cc60 / 0x0042c8c0
-    CollisionMatrix4 relativeFrame;          // +0x148 copy of the matrix returned by 0x004a1410
-    void* triangleTree;                     // +0x188 freed with 0x0042a160
-    void* pointTree;                     // +0x18c freed with 0x0042a160
-    CollisionVec3* vertices;            // +0x190 vertex array (0x24-byte tagged block)
+    CollisionMatrix4 relativeFrame;          // copy of the matrix returned by 0x004a1410
+    void* triangleTree;                     // freed with 0x0042a160
+    void* pointTree;                     // freed with 0x0042a160
+    CollisionVec3* vertices;            // vertex array (0x24-byte tagged block)
 };
 
 struct CollisionCapsuleShape {             // type 3, 0x68 bytes (0x00432a20)
@@ -57,18 +57,18 @@ struct CollisionCapsuleShape {             // type 3, 0x68 bytes (0x00432a20)
     CollisionVec3 p1;                      // arguments 3..5
     float radius;                          // argument 6
     float radiusSquared;
-    float radiusScale;                      // +0x20 1.0f
-    float endpointScale;                      // +0x24 1.0f
-    CollisionMatrix4 transform;           // +0x28 identity
+    float radiusScale;                      // 1.0f
+    float endpointScale;                      // 1.0f
+    CollisionMatrix4 transform;           // identity
 };
 
 struct CollisionSphereShape {              // type 4, 0x5c bytes (0x004329a0)
     CollisionVec3 center;
     float radius;
     float radiusSquared;
-    float radiusScale;                      // +0x14 1.0f
-    float centerScale;                      // +0x18 1.0f
-    CollisionMatrix4 transform;           // +0x1c identity
+    float radiusScale;                      // 1.0f
+    float centerScale;                      // 1.0f
+    CollisionMatrix4 transform;           // identity
 };
 
 // Code pointers at CollisionObject+0x88/+0x8c (tier 1: 0x0043b9a0 stores the addresses
@@ -80,7 +80,7 @@ typedef void (*CollisionCallback)(CollisionObject* self, CollisionObject* other)
 class CollisionObject : public QuadTreeObject, public GraphicsTest {
 public:
     CollisionObject(int flags);
-    virtual ~CollisionObject();                 // slot 0 @12: 0x00431fd0 -> core 0x00432000
+    virtual ~CollisionObject();                 // 0x00431fd0 -> core 0x00432000
     virtual int Tick(float dt);
     virtual int Render3D();            // 0x00434540 (draw, then returns GameObject slot 14; ConstraintMethodCollisionModel overrides it again)
     virtual int OnControlPress(ControlEvent* a, InputButtonState* b);  // 0x00434970 (ret 8, returns GameObject slot 23)
@@ -177,33 +177,33 @@ public:
     void DrawHull(CollisionHullBody* hull, int depth, int mode);
     void DrawModel(CollisionModelBody* model, int depth, int mode);
 
-    // +0x40 world bounding-sphere centre, written by SetTransform 0x00435830
+    // World bounding-sphere centre, written by SetTransform 0x00435830
     // and read by BoundingSpheresOverlap 0x0043a270. It belongs to this class.
     CollisionVec3 boundCenter;
     float boundRadius;                           // bounding-sphere radius (fstp [this+0x4c] in 0x00435830)
-    int shapeType;                             // +0x50 shape type 0..4
-    void* shape;                           // +0x54 shape payload (see shape structs)
-    int hasContact;  // +0x58 cleared at entry of 0x00434a10 and 0x00438e70, set to 1 right after a successful TestAgainst (0x00438f6d), returned by 0x00438e70 and tested by ObjectPlacement and ConstraintMethodCollisionModel slot 11
-    void* contactRecord;                           // +0x5c contact record pointer (constraint solver)
-    void* ownerObject;                           // +0x60 owner: SoulTreePhysics slot 40 loaders store their `this`,
+    int shapeType;                             // shape type 0..4
+    void* shape;                           // shape payload (see shape structs)
+    int hasContact;  // cleared at entry of 0x00434a10 and 0x00438e70, set to 1 right after a successful TestAgainst (0x00438f6d), returned by 0x00438e70 and tested by ObjectPlacement and ConstraintMethodCollisionModel slot 11
+    void* contactRecord;                           // contact record pointer (constraint solver)
+    void* ownerObject;                           // owner: SoulTreePhysics slot 40 loaders store their `this`,
                                                 // ConstraintMethodCollisionModel stores itself (tier 2)
-    int ownerType;                             // +0x64 type tag; 0x3ea (1002) = has a body at +0xc4
-    int ignoreVegetation;  // +0x68 0x00438fef: the branch for a candidate whose objectTypeId == Vegetation (0x568611) is taken only when this is 0; ObjectPlacement temp object and the tire collision character set it to 1
-    int collisionEnabled;  // +0x6c 0x00438e8b: when 0, 0x00438e70 clears hasContact and returns 0 without querying; Configure stores its 3rd argument here; ctor sets 1
-    int collidable;  // +0x70 TestAgainst 0x00436430 rejects other when other+0x70 == 0; Configure stores its 4th argument; ctor sets 1
-    int ignoreListMode;  // +0x74 TestAgainst: with a listed partner mode 1 rejects, with an unlisted partner mode 0 rejects (exclusion vs inclusion list); SetIgnoreListMode 0x00439400 writes it; ctor sets 1
-    int ignoreList;  // +0x78 growable pointer array searched by TestAgainst; AddIgnoredOwner 0x00439410 appends (realloc through 0x004a2ec0)
-    int ignoreCount;  // +0x7c element count of the array at +0x78 (loop bound in TestAgainst and AddIgnoredOwner)
-    int useBroadphase;  // +0x80 0x00435fb0 (-> 0x00436080) and 0x00438e70 only touch the global quadtree 0x68aba4 when it is nonzero, otherwise 0x00438e70 takes the non-quadtree path; Configure stores its 2nd argument
-    int quadtreeCell;  // +0x84 0x00436080: cell code from the world bounds (0x4dc8c0); when it differs from this field the object is removed from the old cell (0x4dcf20) and reinserted (0x4dcac0), then the new code is stored; ctor sets 15
-    CollisionCallback onHitCallback;               // +0x88 0x0043b9a0 stores 0x0043b800
-    CollisionCallback onHitByCallback;               // +0x8c 0x0043b9a0 stores 0x00464e90 (empty function)
-    int debugTreeDepth;  // +0x90 slot 23 (0x00434970) decrements it (clamped at 0) on key 10 and increments it on key 11; slot 14 (0x00434540) passes it as the depth argument of DrawHull 0x00432d30 / DrawModel 0x00432b30 and DrawBoxTree
-    int debugDrawMode;  // +0x94 slot 23 (0x00434970) increments it on key 0x2e and wraps to 0 above 7; slot 14 (0x00434540) passes it as the mode argument of DrawHull / DrawModel
-    int queryTouched;  // +0x98 0x00438e70 sets it on this object and on each broad-phase candidate, the BikeAI obstacle query on each object it visits; the ctor and slot 14 (after the debug draw) clear it; no reader decoded yet (tier 3)
-    CollisionObject* hitObject;  // +0x9c 0x00438e70 stores each broad-phase candidate here before TestAgainst(candidate) and then passes it to the callbacks
-    CollisionVec3 hitPoint;  // +0xa0 0x00434bb0 fills it from the contact record +0x18, 0x00438e70 copies it into the hit object +0xa0; SoultreePhysics slots 28/38 read it as contact point
-    CollisionVec3 hitNormal;  // +0xac 0x00434bb0 fills it from the normalised accumulated scratch points; 0x00438e70 copies it into the hit object +0xac; read as contact normal by SoultreePhysics
+    int ownerType;                             // type tag; 0x3ea (1002) = has a body at +0xc4
+    int ignoreVegetation;  // 0x00438fef: the branch for a candidate whose objectTypeId == Vegetation (0x568611) is taken only when this is 0; ObjectPlacement temp object and the tire collision character set it to 1
+    int collisionEnabled;  // 0x00438e8b: when 0, 0x00438e70 clears hasContact and returns 0 without querying; Configure stores its 3rd argument here; ctor sets 1
+    int collidable;  // TestAgainst 0x00436430 rejects other when other+0x70 == 0; Configure stores its 4th argument; ctor sets 1
+    int ignoreListMode;  // TestAgainst: with a listed partner mode 1 rejects, with an unlisted partner mode 0 rejects (exclusion vs inclusion list); SetIgnoreListMode 0x00439400 writes it; ctor sets 1
+    int ignoreList;  // growable pointer array searched by TestAgainst; AddIgnoredOwner 0x00439410 appends (realloc through 0x004a2ec0)
+    int ignoreCount;  // element count of the array at +0x78 (loop bound in TestAgainst and AddIgnoredOwner)
+    int useBroadphase;  // 0x00435fb0 (-> 0x00436080) and 0x00438e70 only touch the global quadtree 0x68aba4 when it is nonzero, otherwise 0x00438e70 takes the non-quadtree path; Configure stores its 2nd argument
+    int quadtreeCell;  // 0x00436080: cell code from the world bounds (0x4dc8c0); when it differs from this field the object is removed from the old cell (0x4dcf20) and reinserted (0x4dcac0), then the new code is stored; ctor sets 15
+    CollisionCallback onHitCallback;               // 0x0043b9a0 stores 0x0043b800
+    CollisionCallback onHitByCallback;               // 0x0043b9a0 stores 0x00464e90 (empty function)
+    int debugTreeDepth;  // slot 23 (0x00434970) decrements it (clamped at 0) on key 10 and increments it on key 11; slot 14 (0x00434540) passes it as the depth argument of DrawHull 0x00432d30 / DrawModel 0x00432b30 and DrawBoxTree
+    int debugDrawMode;  // slot 23 (0x00434970) increments it on key 0x2e and wraps to 0 above 7; slot 14 (0x00434540) passes it as the mode argument of DrawHull / DrawModel
+    int queryTouched;  // 0x00438e70 sets it on this object and on each broad-phase candidate, the BikeAI obstacle query on each object it visits; the ctor and slot 14 (after the debug draw) clear it; no reader decoded yet (tier 3)
+    CollisionObject* hitObject;  // 0x00438e70 stores each broad-phase candidate here before TestAgainst(candidate) and then passes it to the callbacks
+    CollisionVec3 hitPoint;  // 0x00434bb0 fills it from the contact record +0x18, 0x00438e70 copies it into the hit object +0xa0; SoultreePhysics slots 28/38 read it as contact point
+    CollisionVec3 hitNormal;  // 0x00434bb0 fills it from the normalised accumulated scratch points; 0x00438e70 copies it into the hit object +0xac; read as contact normal by SoultreePhysics
 };
 
 typedef char collision_object_assert_sizeof[(sizeof(CollisionObject) == 0xb8) ? 1 : -1];

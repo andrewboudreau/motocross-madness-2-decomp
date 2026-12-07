@@ -278,7 +278,7 @@ void KrustyBike::StartWreck()
     SwitchToBikeCollision();
 }
 
-// Slot 28 (0x0048da50): per-frame hook.  In mode 4 (tier 3: a spectator/replay mode) it
+// Per-frame hook.  In mode 4 (tier 3: a spectator/replay mode) it
 // re-targets the session's player record onto this bike, then runs the base update and,
 // while airborne (crashState set, prevCrashState clear), jitters the two 0x7ac/0x7b0
 // accumulators with random noise (0.15 scale for an aiKind bike, 0.667 otherwise).
@@ -416,7 +416,7 @@ int KrustyBike::ClassifyOutOfBounds(int grounded)
     return 0;
 }
 
-// Slot 43: reset of the per-bike state (runs the Vehicle reset, then clears the 0x74c..0x7c0
+// Reset of the per-bike state (runs the Vehicle reset, then clears the 0x74c..0x7c0
 // block, the statusNode record and a few late fields).  The record's 0x44 vector is taken from
 // the race context (0xf8..0x100, or from the object at +0x48 when no 0x144 object exists).
 void KrustyBike::SnapshotRespawnPose()
@@ -1647,7 +1647,7 @@ GameObject* KrustyBike::Load(void* context, const char* engineName, const char* 
     return this;
 }
 
-// Slot 97: after the Bike set-up, registers the rider's animation clips (by name) with the
+// After the Bike set-up, registers the rider's animation clips (by name) with the
 // wrecker object, binds both wheels and attaches the scene node (tier 3 semantics).
 void KrustyBike::CreateWrecker()
 {
@@ -1701,7 +1701,7 @@ int KrustyBike::QueryControlInput(int control, int modifier)
     return 0;
 }
 
-// Slot 99 (0x004916a0): tier 3 -- out-of-bounds / off-track recovery.  When slot 12 reports
+// Tier 3 -- out-of-bounds / off-track recovery.  When slot 12 reports
 // the bike outside the track box it aims scratchVector at the track centre (20 units up),
 // sets velocity to a 0.055 fraction of the offset, and gives a small random kick to
 // angularVelocity; otherwise it may enter recovery states 2 (both wheels loaded past -3.5)
@@ -1745,7 +1745,7 @@ int KrustyBike::EvaluateCrash(float dt, float noseOverLimit, int impact, float i
     return Bike::EvaluateCrash(dt, noseOverLimit, impact, impulse);
 }
 
-// Slot 70: threshold test against a per-mode table; a[] and b[][] are static-init'd locals.
+// Threshold test against a per-mode table; a[] and b[][] are static-init'd locals.
 // Same bytes (151/230): level/row int locals, a flat
 // (&b[0][0])[row * 3 + level - 1] index, swapped products, an else arm. A TrackGame*
 // local for both arms drops to 22.
@@ -1808,7 +1808,7 @@ int KrustyBike::ApplyPendingRespawn(float dt)
     return Bike::ApplyPendingRespawn(dt);
 }
 
-// Slot 86: per-frame wheel-contact update (provisional semantics).  When the race context
+// Per-frame wheel-contact update (provisional semantics).  When the race context
 // flag (race+0x18a) is set, a lookup ramp derived from backUpPhase (0.12..0.4762,
 // scaled by 360 / 0.3562 = 1010.66815f, the float retail holds, so 360 at 0.12) feeds the
 // wheel's helper object, and in one game mode the wheel's two force accumulators are
@@ -3129,7 +3129,7 @@ int KrustyBike::IsRiderPoseLocked()
     return hasFinished != 0 && hasFinished < 3;
 }
 
-// Slot 96: control responses derived from the Options sliders (TrackGame 0xfe0..0xff8).
+// Control responses derived from the Options sliders (TrackGame 0xfe0..0xff8).
 void KrustyBike::InitControlResponses()
 {
     if (aiKind)
@@ -3206,7 +3206,7 @@ void KrustyBike::RemoveFromRace()
     Bike::RemoveFromRace();
 }
 
-// Slot 15: worldTorque into the body frame, scaled per axis as in slot 16, then 0x4CB6E0
+// worldTorque into the body frame, scaled per axis as in slot 16, then 0x4CB6E0
 // (which looks like a clamp/settle step on angularVelocity) with angularAccel.
 void KrustyBike::ApplyWorldTorque(const Vec3* worldTorque, Vec3* angularAccel)
 {
@@ -3224,7 +3224,7 @@ void KrustyBike::ApplyWorldTorque(const Vec3* worldTorque, Vec3* angularAccel)
     AddAccelerationWithoutReversal(&angularVelocity.x, &angularAccel->x, &localAccel.x, stepTime, 0);
 }
 
-// Slot 16: localTorque scaled per axis by invInertia, or by shapeInvInertia while crashed.
+// localTorque scaled per axis by invInertia, or by shapeInvInertia while crashed.
 Vec3 KrustyBike::LocalTorqueToAngularAcceleration(const Vec3* localTorque)
 {
     Vec3 accel;
@@ -3254,7 +3254,7 @@ int KrustyBike::ShouldEmitMovingEffects()
     return 0;
 }
 
-// Slot 29: refresh the previous/current orientation angles (0x48..0x60 from 0x2c..0x44).
+// Refresh the previous/current orientation angles (0x48..0x60 from 0x2c..0x44).
 // Normally they are recomputed from the node's world axes; while neither crossoverPose nor
 // motionActive is set the old values are just copied.  Then the bike's matrix is mirrored
 // onto the 0x5c4 node when the wrecker's mode is 0 or 1, and the 0x141c timer is advanced.
@@ -3364,7 +3364,7 @@ float KrustyBike::AwardTrickScore()
     return 0.0f;
 }
 
-// Slot 93: when the joystick (input map +0x0c) is of kind 3, recreates constant-force effects
+// When the joystick (input map +0x0c) is of kind 3, recreates constant-force effects
 // 1 (magnitude 10000, infinite) and 0 (scaled by FeedbackSlider, 70 s), then derives
 // forceFeedbackGain from the same FeedbackSlider value.
 void KrustyBike::InitForceFeedback()
@@ -3378,7 +3378,7 @@ void KrustyBike::InitForceFeedback()
     }
 }
 
-// Slot 94: force-feedback update; effect 1's magnitude is smoothedForwardAccel *
+// Force-feedback update; effect 1's magnitude is smoothedForwardAccel *
 // forceFeedbackGain * 180 clamped to [-10000, 10000] while not in state 1, and the effect is
 // started or stopped on slot 80's result; effect 0 restarts on landing.
 void KrustyBike::UpdateForceFeedback()
@@ -3410,7 +3410,7 @@ void KrustyBike::UpdateForceFeedback()
     }
 }
 
-// Slot 48: position update from the (velocity*3 - prevVelocity) * 0.5 * dt step.
+// Position update from the (velocity*3 - prevVelocity) * 0.5 * dt step.
 void KrustyBike::AdvancePosition()
 {
     if (race->isRacing) {
@@ -3446,7 +3446,7 @@ void KrustyBike::IntegrateMotion(Vec3* force, const Vec3* localTorque, const Vec
     linearSpeed = KbLength(velocity);
 }
 
-// Slot 49: per-frame update.  Keeps the 0x154c "pinned" copy of the placement in sync, posts
+// Per-frame update.  Keeps the 0x154c "pinned" copy of the placement in sync, posts
 // on-screen messages to the local player (string ids 0x1481.. / 0x14d6 / 0x14d7 / 0x14e1; tier 3
 // semantics), advances the 0x7a4 state, and runs the Bike update unless the race context
 // takes over.
@@ -3744,7 +3744,7 @@ void KrustyBike::RestoreCollisionsWith(KrustyBike* other)
     wrecker->collisionModel->RemoveIgnoredOwner(other->wrecker->collisionModel);
 }
 
-// Slot 50: switch spawn protection (and the ghost modifier) on or off.  The base slot only
+// Switch spawn protection (and the ghost modifier) on or off.  The base slot only
 // runs for the forced case; otherwise the state is latched here with duration stored as
 // spawnProtectTimer.
 void KrustyBike::SetSpawnProtection(int protect, float duration, int forced)

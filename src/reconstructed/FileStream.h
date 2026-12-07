@@ -75,22 +75,22 @@ public:
         return feof(fileHandle);
     }
 
-    char headerByte1;                         // +0x00 'A', second byte of the "FAOE" header
-    char textMode;                            // +0x01 text mode; the running key of an encoded file
-    char headerByte0;                         // +0x02 'F', first header byte
-    char nameKey;                             // +0x03 key derived from the file name (0x00461b90)
-    int sliceLength;                          // +0x04 length within the inner stream (0: to its end)
-    int fileEncoded;                          // +0x08 1: the file is encoded
-    int keyStartOffset;                       // +0x0c offset where Seek last restarted the key (0x00461340)
-    int headerSize;                           // +0x10 header size before the data (4 when encoded)
-    FILE* fileHandle;                         // +0x14 the open file
-    char headerByte3;                         // +0x18 'E', fourth header byte
+    char headerByte1;                         // 'A', second byte of the "FAOE" header
+    char textMode;                            // text mode; the running key of an encoded file
+    char headerByte0;                         // 'F', first header byte
+    char nameKey;                             // key derived from the file name (0x00461b90)
+    int sliceLength;                          // length within the inner stream (0: to its end)
+    int fileEncoded;                          // 1: the file is encoded
+    int keyStartOffset;                       // offset where Seek last restarted the key (0x00461340)
+    int headerSize;                           // header size before the data (4 when encoded)
+    FILE* fileHandle;                         // the open file
+    char headerByte3;                         // 'E', fourth header byte
     unsigned char field_0x019[0x1c - 0x19];
-    FileStream* innerStream;        // +0x1c inner stream
-    char headerByte2;                         // +0x20 'O', third header byte
-    char readBuffer[0x124 - 0x21];            // +0x21 read buffer
-    char* bufferPos;                          // +0x124 buffer position
-    char* bufferEnd;                          // +0x128 buffer end
-    ResourceManager* archives;         // +0x12c the archives (constructor argument)
-    int sliceOffset;                          // +0x130 start offset in the inner stream
+    FileStream* innerStream;        // inner stream
+    char headerByte2;                         // 'O', third header byte
+    char readBuffer[0x124 - 0x21];            // read buffer
+    char* bufferPos;                          // buffer position
+    char* bufferEnd;                          // buffer end
+    ResourceManager* archives;         // the archives (constructor argument)
+    int sliceOffset;                          // start offset in the inner stream
 };

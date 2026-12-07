@@ -28,20 +28,20 @@ class UIProgressBar;
 
 // A 0x38-byte list box row; +0x14 is its text (OptionProcs.cpp 0x004b4e70).
 struct UIListBoxRow {
-    int kind;                                 // +0x00: 1 a text row, 2 an image row
-    int flags;                                // +0x04
-    int width;                                // +0x08
-    int height;                               // +0x0c
-    int sortIndex;                            // +0x10
-    char* text;                               // +0x14
-    char* imageFile;                          // +0x18
-    int data;                                 // +0x1c: the caller's data
-    UIAnim* image;                            // +0x20
-    char* textLines;                          // +0x24
-    unsigned int textColor;                   // +0x28
+    int kind;                                 // 1 a text row, 2 an image row
+    int flags;
+    int width;
+    int height;
+    int sortIndex;
+    char* text;
+    char* imageFile;
+    int data;                                 // the caller's data
+    UIAnim* image;
+    char* textLines;
+    unsigned int textColor;
     int field_0x2c;
     int field_0x30;
-    void* brush;                              // +0x34: background brush (HBRUSH, "ItemBoxColor")
+    void* brush;                              // background brush (HBRUSH, "ItemBoxColor")
 };
 
 // RTTI: UIFrame : BaseObject (vtable 0x00552cb8; 0x24 bytes, new'd at
@@ -56,13 +56,13 @@ public:
     // Loads the image at `offset` of `stream`; 0 when it fails.
     int LoadFromStream(void* stream, int offset, void* palette);
 
-    int isSound;                              // +0x08: 1: a sound, not an image
-    int frameWidth;                           // +0x0c
-    int frameHeight;                          // +0x10
-    Sound* frameSound;                        // +0x14
-    TextureMap* frameTexture;                 // +0x18
-    int ownsSound;                            // +0x1c: owns +0x14
-    int frameTextures;                        // +0x20: the TextureMapManager the texture is made in
+    int isSound;                              // 1: a sound, not an image
+    int frameWidth;
+    int frameHeight;
+    Sound* frameSound;
+    TextureMap* frameTexture;
+    int ownsSound;                            // owns +0x14
+    int frameTextures;                        // the TextureMapManager the texture is made in
 };
 
 // RTTI: UIAnim : BaseObject (vtable 0x00552ccc; 0xf8 bytes, new'd at
@@ -86,17 +86,17 @@ public:
     void LoadFile(const char* file, void* palette);
     void LoadFromModule(void* module, int id, int soundGroup, void* palette);
 
-    int currentFrame;                         // +0x08
-    int playForwards;                         // +0x0c: 1: playing forwards
-    int frameCount;                           // +0x10
-    int passesLeft;                           // +0x14: passes left (0x7fff: forever)
-    int passCountdown;                        // +0x18: counts passesLeft down (Advance)
-    int frameDelay;                           // +0x1c
-    int lastStepTime;                         // +0x20
-    int playBackwards;                        // +0x24: 1: plays backwards
-    UIFrame* frameList[50];                   // +0x28
-    void* animTextures;                       // +0xf0
-    void* animPalette;                        // +0xf4
+    int currentFrame;
+    int playForwards;                         // 1: playing forwards
+    int frameCount;
+    int passesLeft;                           // passes left (0x7fff: forever)
+    int passCountdown;                        // counts passesLeft down (Advance)
+    int frameDelay;
+    int lastStepTime;
+    int playBackwards;                        // 1: plays backwards
+    UIFrame* frameList[50];
+    void* animTextures;
+    void* animPalette;
 };
 
 class UIControl;
@@ -113,10 +113,10 @@ public:
     }
     virtual ~UITimer();                       // 0x0046fe30 (deleting wrapper 0x0046fe10)
 
-    int timerId;                              // +0x08
-    int elapsedTime;                          // +0x0c
-    int periodTime;                           // +0x10
-    UIControl* targetControl;      // +0x14: the control told
+    int timerId;
+    int elapsedTime;
+    int periodTime;
+    UIControl* targetControl;      // the control told
 };
 
 // RTTI: UICtlContainer : GameObject (vtable 0x00552b20; 0x2c bytes): the
@@ -132,13 +132,13 @@ public:
 // One state of a UIMultiState (32 bytes; the slots 34-37 overrides read
 // it the way UIControl's read its own +0xc0..+0xe4).
 struct UIMultiStateEntry {
-    UIAnim* image;                            // +0x00
-    UIAnim* focusImage;                       // +0x04
-    char* text;                               // +0x08
-    int textLength;                           // +0x0c: strlen(text) (slot 35 returns it)
-    int selectable;                           // +0x10
-    int textExtent[2];                        // +0x14: the text's length and width
-    char* textLines;                          // +0x1c
+    UIAnim* image;
+    UIAnim* focusImage;
+    char* text;
+    int textLength;                           // strlen(text) (slot 35 returns it)
+    int selectable;
+    int textExtent[2];                        // the text's length and width
+    char* textLines;
 };
 
 // A control found by name. Every control a dialog finds is a UIControl
@@ -159,58 +159,58 @@ public:
     virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
 
-    virtual void AdvanceImages(); // slot 27, 0x00471070: advances the state image and the FX animation
-    virtual int ContainsPoint(tagPOINT point, int state); // slot 28, 0x00470990: whether `point` is inside
-    virtual void SetState(int state); // slot 29, 0x00470970: sets the state
-    // Slot 30: whether the pointer can hover it (EnterHover, slot 51 hits);
+    virtual void AdvanceImages(); // advances the state image and the FX animation
+    virtual int ContainsPoint(tagPOINT point, int state); // whether `point` is inside
+    virtual void SetState(int state); // sets the state
+    // Whether the pointer can hover it (EnterHover, slot 51 hits);
     // UIStatic's returns 0.
     virtual int IsInteractive(); // 0x00467ae0 (shared body: returns 1)
-    // Slot 31 (0x004725b0): the pointer moved over it (guiUser +0x1d8, the
+    // The pointer moved over it (guiUser +0x1d8, the
     // hovered control, is not yet this): state 1, sound 1, the tool tip.
     virtual int EnterHover();
-    virtual void LeaveHover(int next); // slot 32, 0x00472630: state 0 if enabled, hides the tool tip
-    // Slot 33: GUIUser calls it on the focused control with the control taking
+    virtual void LeaveHover(int next); // state 0 if enabled, hides the tool tip
+    // GUIUser calls it on the focused control with the control taking
     // the focus (or 0); the edit box reports kDialogEditDone.
     virtual void KillFocus(int next); // 0x00464e80 (shared empty body)
-    virtual int GetControlText(); // slot 34, 0x004703c0: controlText
-    virtual int GetTextLength(); // slot 35, 0x004703d0: controlTextLength
-    virtual int GetTextLines(); // slot 36, 0x004703e0: textLines
-    virtual void* GetTextExtent(); // slot 37, 0x004703f0: textExtent
-    virtual void UpdateNeedsRedraw(); // slot 38, 0x004710c0: sets needsRedraw
-    // Slot 39 (0x00470f10): screenArea = bounds scaled, offset by the anchor or
+    virtual int GetControlText(); // controlText
+    virtual int GetTextLength(); // controlTextLength
+    virtual int GetTextLines(); // textLines
+    virtual void* GetTextExtent(); // textExtent
+    virtual void UpdateNeedsRedraw(); // sets needsRedraw
+    // screenArea = bounds scaled, offset by the anchor or
     // the dialog; visibleArea is the part on the render target.
     virtual void ScaleArea();
-    virtual int Draw();                   // slot 40, 0x00471240: draws
-    virtual int GrowStep(); // slot 41, 0x004715d0: "GROW", type 100
-    virtual int SlideLeftStep(); // slot 42, 0x00471850: "LSLIDE", 101
-    virtual int SlideRightStep(); // slot 43, 0x00471b30: "RSLIDE", 102
-    virtual int SlideTopStep(); // slot 44, 0x004719c0: "TSLIDE", 103
-    virtual int SlideBottomStep(); // slot 45, 0x00471c90: "BSLIDE", 104
-    virtual int AnimInStep(); // slot 46, 0x00471df0: "ANIM", 106, showing
-    virtual int AnimOutStep(); // slot 47, 0x00471eb0: "ANIM", hiding
-    virtual TextureMap* GetStateTexture(int state); // slot 48, 0x00471fa0: the state's texture
-    virtual void SetEnabled(int enable); // slot 49, 0x004705d0 (NetProcs.cpp, InGameProcs.cpp)
-    virtual void RequestRedraw();         // slot 50, 0x00470640: needsRedraw = 0, redrawFrames = 3
-    virtual int HitTest(tagPOINT point); // slot 51, 0x004709f0: the area, or ContainsPoint with ShapeBounds
-    virtual void SetAttachId(int id); // slot 52, 0x00470400: stores attachId
-    virtual int CreateControlIterator();      // slot 53, 0x004726b0: a GameObjectIterator over the owner's "UIControl"s
-    virtual void BindValue(int* value); // slot 54, 0x00470a70: stores boundValue (NetProcs.cpp)
+    virtual int Draw();                   // draws
+    virtual int GrowStep(); // "GROW", type 100
+    virtual int SlideLeftStep(); // "LSLIDE", 101
+    virtual int SlideRightStep(); // "RSLIDE", 102
+    virtual int SlideTopStep(); // "TSLIDE", 103
+    virtual int SlideBottomStep(); // "BSLIDE", 104
+    virtual int AnimInStep(); // "ANIM", 106, showing
+    virtual int AnimOutStep(); // "ANIM", hiding
+    virtual TextureMap* GetStateTexture(int state); // the state's texture
+    virtual void SetEnabled(int enable); // (NetProcs.cpp, InGameProcs.cpp)
+    virtual void RequestRedraw();         // needsRedraw = 0, redrawFrames = 3
+    virtual int HitTest(tagPOINT point); // the area, or ContainsPoint with ShapeBounds
+    virtual void SetAttachId(int id); // stores attachId
+    virtual int CreateControlIterator();      // a GameObjectIterator over the owner's "UIControl"s
+    virtual void BindValue(int* value); // stores boundValue (NetProcs.cpp)
     // Slots 55-57: slot 23 calls 55 with the pressed button (and the pointer
     // position), slot 22 calls 56 on release, and slot 10 calls 57 each frame
     // while heldButton is set (a KeyBind press calls 55 then 56).
-    virtual int ButtonDown(int button, int position); // slot 55, 0x004721b0: state 2, sound 2
-    virtual int ButtonUp(int button, int* position); // slot 56, 0x00472250: state 3, sound 3
-    virtual void ButtonHeld(int button, int* position); // slot 57, 0x004722b0: drags a Moveable control
-    virtual void PlayControlSound(int index, int unused); // slot 58, 0x00472670: plays sound `index`
-    // Slot 59: `value` != 0 stores the control's value through boundValue
+    virtual int ButtonDown(int button, int position); // state 2, sound 2
+    virtual int ButtonUp(int button, int* position); // state 3, sound 3
+    virtual void ButtonHeld(int button, int* position); // drags a Moveable control
+    virtual void PlayControlSound(int index, int unused); // plays sound `index`
+    // `value` != 0 stores the control's value through boundValue
     // (BindValue), 0 loads it (SelectGamePicProcs.cpp "ChkRecordRace").
     virtual void SyncBoundValue(int value);
-    virtual void HandleTimer(int value); // slot 60, 0x00464e80: `value` is the UITimer
-    virtual int GetWidth();               // slot 61, 0x00470410: screenArea width
-    virtual int GetHeight();              // slot 62, 0x00470420: screenArea height
-    // Slot 63 (0x00472860): `in`, sized to the drawn texture with SourceBlit.
+    virtual void HandleTimer(int value); // `value` is the UITimer
+    virtual int GetWidth();               // screenArea width
+    virtual int GetHeight();              // screenArea height
+    // `in`, sized to the drawn texture with SourceBlit.
     virtual void GetImageRect(CameraRect* in, CameraRect* out);
-    // Slot 64 (0x004728e0): `in` inset by the text margins, moved one pixel
+    // `in` inset by the text margins, moved one pixel
     // down and right in state 2 (pressed).
     virtual void GetTextRect(CameraRect* in, CameraRect* out);
 
@@ -248,9 +248,9 @@ public:
     // first, then hovers this one if it is hit and interactive (provisional).
     int UpdateHoverAt(int* position);
 
-    int screenArea[4];                        // +0x2c: screen area (scaled +0x3c)
+    int screenArea[4];                        // screen area (scaled +0x3c)
     union {
-        int bounds[4];                        // +0x3c: the control's area, a CameraRect (dlgprocs.cpp LoadingDlg)
+        int bounds[4];                        // the control's area, a CameraRect (dlgprocs.cpp LoadingDlg)
         struct {
             int left;
             int top;
@@ -258,81 +258,81 @@ public:
             int bottom;
         } boundsRect;
     };
-    int visibleArea[4];                       // +0x4c: the visible part: left and top clipped, width, height
+    int visibleArea[4];                       // the visible part: left and top clipped, width, height
     // Member names follow the .dtm keys the dialog loader (UIDialog slot 27)
     // stores in them ("GroupId", "AttachId", "TextColor", ...).
-    int controlType;                          // +0x5c: 5 static, 7/8 scroll bar, 11 edit box, 12 static text (FindControl's filter)
-    int currentState;                         // +0x60: state (image index)
-    int savedState;                           // +0x64: state before disabling
-    int transitionState;                      // +0x68: 0 idle, 1 showing, 2 hiding (Show, RunTransition;
+    int controlType;                          // 5 static, 7/8 scroll bar, 11 edit box, 12 static text (FindControl's filter)
+    int currentState;                         // state (image index)
+    int savedState;                           // state before disabling
+    int transitionState;                      // 0 idle, 1 showing, 2 hiding (Show, RunTransition;
                                               // MainDlg slot 10 waits for its menu animation to clear it)
-    int enabled;                              // +0x6c: "Enable" (slot 49)
-    int shown;                                // +0x70: Show's flag; drawing and hit tests skip hidden controls
-    int eventCode;                            // +0x74
-    int groupId;                              // +0x78: "GroupId" (UIDialog::EnableGroup, ShowGroup)
-    int attachId;                             // +0x7c: "AttachId" (slot 52; lists and their scroll bars share it)
-    float slideX;                             // +0x80: sliding position (x)
-    float slideY;                             // +0x84: sliding position (y)
-    float zoomWidth;                          // +0x88: zooming width
-    float zoomHeight;                         // +0x8c: zooming height
-    float slideStepX;                         // +0x90: x step per frame
-    float slideStepY;                         // +0x94: y step per frame
-    float zoomStepWidth;                      // +0x98: width step per frame
-    float zoomStepHeight;                     // +0x9c: height step per frame
-    int shapeBounds;                          // +0xa0: "ShapeBounds"
-    int sourceBlit;                           // +0xa4: "SourceBlit"
-    unsigned int transitionTime;              // +0xa8
-    unsigned int transitionDelay;             // +0xac: "FXDelay"
-    int transitionFrameCount;                 // +0xb0: StartTransition's frames (< 0: the step's default)
-    int transitionType;                       // +0xb4: StartTransition's type (0x6a picks slots 46/47)
-    UIDialog* ownerDialog;         // +0xb8
-    GUIManager* ownerGui;                     // +0xbc
-    char* controlText;                        // +0xc0: "Text" (SetText)
-    unsigned int textColor;                   // +0xc4: "TextColor"
-    int dropColor;                            // +0xc8: "DropColor"
-    unsigned int currentTextColor;            // +0xcc
-    int controlTextLength;                    // +0xd0: strlen(controlText)
-    int textDrop;                             // +0xd4: "TextDrop"
-    int textAlign;                            // +0xd8: "TextAlign"/"TextAlignV" bits
-    int textExtent[2];                        // +0xdc: the text's length and width
-    char* textLines;                          // +0xe4: UIDialog::SplitTextLines' result, 0 for one line
-    int textLeftMargin;                       // +0xe8: "TextLMargin"
-    int textTopMargin;                        // +0xec: "TextTMargin"
-    char* toolTipText;                        // +0xf0: "ToolTipText" / "LocalToolTipId"
-    char controlName[0x32];                   // +0xf4: the .dtm section name (FindControl)
-    unsigned char pad_0x126[0x128 - 0x126];   // +0x126 controlName ends here; the int at +0x128 is 4-aligned
-    int fontHandle;                           // +0x128: its own HFONT ("FontName", "FontHeight")
-    int ownsFont;                             // +0x12c
-    char fontFace[0x158 - 0x130];             // +0x130
-    int bold;                                 // +0x158
-    int italic;                               // +0x15c
-    int fontHeight;                           // +0x160
-    int transitionFrame;                      // +0x164: the transition step's frame (or ANIM phase)
-    int moveable;                             // +0x168: "Moveable"
-    UIAnim* stateImages[5];                   // +0x16c: "AnimNorm", "AnimFocus", "AnimPush", ...
-    UIAnim* mouseAnim;                        // +0x180: "MouseAnim", the cursor over the control
-    UIAnim* fxAnimIn;                         // +0x184: "FXAnimIn"
-    UIAnim* fxAnimOut;                        // +0x188: "FXAnimOut"
-    UIControl* anchorControl;      // +0x18c: "Anchor"
-    int relAnchor;                            // +0x190: "RelAnchor"
-    Sound* sounds[5];                         // +0x194: "SoundNorm", "SoundFocus", "SoundPush", "SoundClick"
-    Sound* slideSound;                        // +0x1a8
-    Sound* fxSoundIn;                         // +0x1ac: "FXSoundIn"
-    Sound* fxSoundOut;                        // +0x1b0: "FXSoundOut"
-    int* boundValue;                          // +0x1b4: BindValue; written back by SyncBoundValue
-    int backgroundRegion;                     // +0x1b8
-    int redrawFrames;                         // +0x1bc: frames to redraw
-    int needsRedraw;                          // +0x1c0
-    void* tabStops;                           // +0x1c4: int table for the "|x" text codes (SplitTextLines)
+    int enabled;                              // "Enable" (slot 49)
+    int shown;                                // Show's flag; drawing and hit tests skip hidden controls
+    int eventCode;
+    int groupId;                              // "GroupId" (UIDialog::EnableGroup, ShowGroup)
+    int attachId;                             // "AttachId" (slot 52; lists and their scroll bars share it)
+    float slideX;                             // sliding position (x)
+    float slideY;                             // sliding position (y)
+    float zoomWidth;                          // zooming width
+    float zoomHeight;                         // zooming height
+    float slideStepX;                         // x step per frame
+    float slideStepY;                         // y step per frame
+    float zoomStepWidth;                      // width step per frame
+    float zoomStepHeight;                     // height step per frame
+    int shapeBounds;                          // "ShapeBounds"
+    int sourceBlit;                           // "SourceBlit"
+    unsigned int transitionTime;
+    unsigned int transitionDelay;             // "FXDelay"
+    int transitionFrameCount;                 // StartTransition's frames (< 0: the step's default)
+    int transitionType;                       // StartTransition's type (0x6a picks slots 46/47)
+    UIDialog* ownerDialog;
+    GUIManager* ownerGui;
+    char* controlText;                        // "Text" (SetText)
+    unsigned int textColor;                   // "TextColor"
+    int dropColor;                            // "DropColor"
+    unsigned int currentTextColor;
+    int controlTextLength;                    // strlen(controlText)
+    int textDrop;                             // "TextDrop"
+    int textAlign;                            // "TextAlign"/"TextAlignV" bits
+    int textExtent[2];                        // the text's length and width
+    char* textLines;                          // UIDialog::SplitTextLines' result, 0 for one line
+    int textLeftMargin;                       // "TextLMargin"
+    int textTopMargin;                        // "TextTMargin"
+    char* toolTipText;                        // "ToolTipText" / "LocalToolTipId"
+    char controlName[0x32];                   // the .dtm section name (FindControl)
+    unsigned char pad_0x126[0x128 - 0x126];   // controlName ends here; the int at +0x128 is 4-aligned
+    int fontHandle;                           // its own HFONT ("FontName", "FontHeight")
+    int ownsFont;
+    char fontFace[0x158 - 0x130];
+    int bold;
+    int italic;
+    int fontHeight;
+    int transitionFrame;                      // the transition step's frame (or ANIM phase)
+    int moveable;                             // "Moveable"
+    UIAnim* stateImages[5];                   // "AnimNorm", "AnimFocus", "AnimPush", ...
+    UIAnim* mouseAnim;                        // "MouseAnim", the cursor over the control
+    UIAnim* fxAnimIn;                         // "FXAnimIn"
+    UIAnim* fxAnimOut;                        // "FXAnimOut"
+    UIControl* anchorControl;      // "Anchor"
+    int relAnchor;                            // "RelAnchor"
+    Sound* sounds[5];                         // "SoundNorm", "SoundFocus", "SoundPush", "SoundClick"
+    Sound* slideSound;
+    Sound* fxSoundIn;                         // "FXSoundIn"
+    Sound* fxSoundOut;                        // "FXSoundOut"
+    int* boundValue;                          // BindValue; written back by SyncBoundValue
+    int backgroundRegion;
+    int redrawFrames;                         // frames to redraw
+    int needsRedraw;
+    void* tabStops;                           // int table for the "|x" text codes (SplitTextLines)
     int field_0x1c8;
-    TextureMap* drawnTexture;                 // +0x1cc: the texture drawn
-    int (UIControl::*transitionStep)(); // +0x1d0: the running transition (slots 41-47)
-    int heldButton;                           // +0x1d4: the button ButtonDown stored (-1: none)
-    int keyBind;                              // +0x1d8: "KeyBind"
-    int post3D;                               // +0x1dc: "Pre3D" == 0
-    int permanent;                            // +0x1e0: "Permanent"
+    TextureMap* drawnTexture;                 // the texture drawn
+    int (UIControl::*transitionStep)(); // the running transition (slots 41-47)
+    int heldButton;                           // the button ButtonDown stored (-1: none)
+    int keyBind;                              // "KeyBind"
+    int post3D;                               // "Pre3D" == 0
+    int permanent;                            // "Permanent"
     unsigned char field_0x1e4[0x1e8 - 0x1e4];
-    int wordWrap;                             // +0x1e8: Draw uses DrawTextA DT_WORDBREAK when set
+    int wordWrap;                             // Draw uses DrawTextA DT_WORDBREAK when set
 };
 
 // RTTI: UIButton : UIControl (vtable 0x00552ce0; 0x1f0 bytes: gameui.cpp's
@@ -341,9 +341,9 @@ class UIButton : public UIControl {
 public:
     UIButton(int id, CameraRect* area, UIDialog* owner);
     virtual ~UIButton();                      // 0x004732c0 (deleting wrapper 0x004732a0)
-    virtual int ContainsPoint(tagPOINT point, int state); // slot 28, 0x004734c0
-    virtual void SetEnabled(int enable); // slot 49, 0x004733a0
-    virtual int ButtonUp(int button, int* position); // slot 56, 0x00473410
+    virtual int ContainsPoint(tagPOINT point, int state);
+    virtual void SetEnabled(int enable);
+    virtual int ButtonUp(int button, int* position);
 
     // The images for the up, over, down, disabled and focus states.
     void SetStateImages(UIAnim* up, UIAnim* over, UIAnim* down, UIAnim* disabled);
@@ -353,7 +353,7 @@ public:
     void SetDisabledImage(UIAnim* image);
     void SetSortList(UIListBox* list); // links a column button to its list (ProCircuitProcs.cpp)
 
-    UIListBox* sortList;                      // +0x1ec: the list a column button sorts (slot 56 sorts it)
+    UIListBox* sortList;                      // the list a column button sorts (slot 56 sorts it)
 };
 
 // RTTI: UIStatic : UIControl (vtable 0x00553318; 0x1ec bytes, `new` at
@@ -362,9 +362,9 @@ class UIStatic : public UIControl {
 public:
     UIStatic(int id, CameraRect* area, UIDialog* owner);
     virtual ~UIStatic();                      // 0x00478fb0 (deleting wrapper 0x00478f90)
-    virtual int IsInteractive(); // slot 30, 0x00478fe0
-    virtual TextureMap* GetStateTexture(int state); // slot 48, 0x00478fc0
-    virtual int ButtonDown(int button, int position); // slot 55, 0x00479190 (shared with UIStaticText)
+    virtual int IsInteractive();
+    virtual TextureMap* GetStateTexture(int state);
+    virtual int ButtonDown(int button, int position); // (shared with UIStaticText)
 };
 
 // RTTI: UIEditBox : UIControl (vtable 0x00552de8; 0x230 bytes, `new` at
@@ -376,12 +376,12 @@ public:
     virtual ~UIEditBox();                     // 0x00473770 (deleting wrapper 0x00473750)
     virtual int OnChar(int character);
     virtual int OnKeyDown(int key);
-    virtual void KillFocus(int next); // slot 33, 0x004740b0
-    virtual void UpdateNeedsRedraw(); // slot 38, 0x00479100 (shared with UIStaticText)
-    virtual int Draw();                   // slot 40, 0x004738a0
-    virtual int ButtonDown(int button, int position); // slot 55, 0x00474120
-    virtual int ButtonUp(int button, int* position); // slot 56, 0x00474b10 (shared with UIScrollCtl)
-    virtual void SyncBoundValue(int value); // slot 59, 0x00473840: writes the text back
+    virtual void KillFocus(int next);
+    virtual void UpdateNeedsRedraw(); // (shared with UIStaticText)
+    virtual int Draw();
+    virtual int ButtonDown(int button, int position);
+    virtual int ButtonUp(int button, int* position); // (shared with UIScrollCtl)
+    virtual void SyncBoundValue(int value); // writes the text back
 
     void SetClickSound(int value);
     void SetFullSound(int value);
@@ -393,26 +393,26 @@ public:
     char FilterCharacter(char c);       // `c` if accepted (either case)
     void SetBackgroundColor(unsigned long color); // the background brush
 
-    int textLength;                           // +0x1ec
-    int textCapacity;                         // +0x1f0
+    int textLength;
+    int textCapacity;
     int field_0x1f4;
     int field_0x1f8;
-    int textWidth;                            // +0x1fc
-    int textScrollX;                          // +0x200: the text's x offset in the box (Draw, by textAlign)
+    int textWidth;
+    int textScrollX;                          // the text's x offset in the box (Draw, by textAlign)
     union {
         int field_0x204;
-        Sound* clickSound;                    // +0x204: the key click
+        Sound* clickSound;                    // the key click
     };
     union {
         int field_0x208;
-        Sound* fullSound;                     // +0x208: the "full" sound
+        Sound* fullSound;                     // the "full" sound
     };
-    void* backgroundBrush;                    // +0x20c: the background brush (HBRUSH)
-    void* acceptedCharacters;                 // +0x210
-    int caretRect[4];                         // +0x214: the caret's CameraRect (Draw); the IME composition position
-    int boundBufferSize;                      // +0x224: the bound buffer's size (0x00473820)
-    int leadBytePending;                      // +0x228: a DBCS lead byte was typed; the next key is its trail
-    int dropTrailByte;                        // +0x22c: no room for the pending lead byte's trail
+    void* backgroundBrush;                    // the background brush (HBRUSH)
+    void* acceptedCharacters;
+    int caretRect[4];                         // the caret's CameraRect (Draw); the IME composition position
+    int boundBufferSize;                      // the bound buffer's size (0x00473820)
+    int leadBytePending;                      // a DBCS lead byte was typed; the next key is its trail
+    int dropTrailByte;                        // no room for the pending lead byte's trail
 };
 
 // RTTI: UIScrollCtl : UIButton (vtable 0x00552ef0; 0x1f0 bytes, `new` at
@@ -422,9 +422,9 @@ class UIScrollCtl : public UIButton {
 public:
     UIScrollCtl(int type, int id, CameraRect* area, UIDialog* owner);
     virtual ~UIScrollCtl();                   // 0x00474870 (deleting wrapper 0x00474850)
-    virtual int ButtonDown(int button, int position); // slot 55, 0x00474880
-    virtual int ButtonUp(int button, int* position); // slot 56, 0x00474b10
-    virtual void HandleTimer(int value); // slot 60, 0x004749f0
+    virtual int ButtonDown(int button, int position);
+    virtual int ButtonUp(int button, int* position);
+    virtual void HandleTimer(int value);
 };
 
 // RTTI: UIScrollBar : UIControl (vtable 0x00552ff8; 0x220 bytes, `new` at
@@ -434,11 +434,11 @@ public:
     UIScrollBar(int type, int id, CameraRect* area, UIDialog* owner);
     virtual ~UIScrollBar();                   // 0x00474c50 (deleting wrapper 0x00474c30)
     virtual int Tick(float frameTime);
-    virtual int Draw();                   // slot 40, 0x00474ed0
-    virtual int ButtonDown(int button, int position); // slot 55, 0x004755d0
-    virtual int ButtonUp(int button, int* position); // slot 56, 0x00475880
-    virtual void ButtonHeld(int button, int* position); // slot 57, 0x00475970
-    virtual void SyncBoundValue(int value); // slot 59, 0x00474cb0
+    virtual int Draw();
+    virtual int ButtonDown(int button, int position);
+    virtual int ButtonUp(int button, int* position);
+    virtual void ButtonHeld(int button, int* position);
+    virtual void SyncBoundValue(int value);
 
     void SetThumbSizeFromState(int state);    // the thumb size from a state image
     void SetScrollRange(int range);           // stores scrollRange and redraws
@@ -452,27 +452,27 @@ public:
 
     union {
         int field_0x1ec;
-        float thumbOffset;                    // +0x1ec: the thumb's offset along the track (pixels; clamped to
+        float thumbOffset;                    // the thumb's offset along the track (pixels; clamped to
                                               // the track length less the thumb, added to screenArea)
     };
-    int snapSteps;                            // +0x1f0: the last step when the thumb snaps to steps (0 = free)
-    int thumbWidth;                           // +0x1f4
-    int thumbHeight;                          // +0x1f8
-    int followedRow;                          // +0x1fc: the followed list's first shown row (FollowList)
-    int scrollRange;                          // +0x200
+    int snapSteps;                            // the last step when the thumb snaps to steps (0 = free)
+    int thumbWidth;
+    int thumbHeight;
+    int followedRow;                          // the followed list's first shown row (FollowList)
+    int scrollRange;
     union {
         int field_0x204;
-        UIAnim* trackImage;                   // +0x204: the track image
+        UIAnim* trackImage;                   // the track image
     };
-    int dragging;                             // +0x208: drag event 0xf sent; ButtonUp sends 0x10 and clears it
-    int dragX;                                // +0x20c: the last drag position (x)
-    int dragY;                                // +0x210: (y)
-    float holdDelay;                          // +0x214: 0.2 s; held that long in place, it sends event 0x11
+    int dragging;                             // drag event 0xf sent; ButtonUp sends 0x10 and clears it
+    int dragX;                                // the last drag position (x)
+    int dragY;                                // (y)
+    float holdDelay;                          // 0.2 s; held that long in place, it sends event 0x11
     union {
         int field_0x218;
-        float holdTime;                       // +0x218: time held at one position
+        float holdTime;                       // time held at one position
     };
-    int reversed;                             // +0x21c: the thumb counts from the far end (set on the
+    int reversed;                             // the thumb counts from the far end (set on the
                                               // SldEQ sliders, OptionProcs.cpp)
 };
 
@@ -485,19 +485,19 @@ public:
     UIListBox(int id, int rows, CameraRect* area, UIDialog* owner);
     virtual ~UIListBox();                     // 0x00475e20 (deleting wrapper 0x00475e00)
     virtual int Tick(float frameTime);                 // joystick selection and the row under the cursor
-    virtual int Draw();                   // slot 40, 0x004761f0: draws the rows
-    virtual void AdvanceImages(); // slot 27, 0x00475fa0
-    virtual void SetState(int state); // slot 29, 0x00479220
-    virtual void RequestRedraw();         // slot 50, 0x00477ce0
+    virtual int Draw();                   // draws the rows
+    virtual void AdvanceImages();
+    virtual void SetState(int state);
+    virtual void RequestRedraw();
     virtual int OnKeyDown(int key);
-    virtual int ButtonDown(int button, int position); // slot 55, 0x00477e90
-    virtual int ButtonUp(int button, int* position); // slot 56, 0x00477ff0
-    virtual void ButtonHeld(int button, int* position); // slot 57, 0x00478190
-    virtual void SyncBoundValue(int value); // slot 59, 0x00475fe0
+    virtual int ButtonDown(int button, int position);
+    virtual int ButtonUp(int button, int* position);
+    virtual void ButtonHeld(int button, int* position);
+    virtual void SyncBoundValue(int value);
     // Slots 65 and 66 are UIListBox's own (UIControl's vtable has 65 slots,
     // UIListBox's and UIDDLListBox's 67).
-    virtual int SetSelectedRow(int row); // slot 65, 0x004769e0: selects `row`
-    virtual void ReportClick(int* handled); // slot 66, 0x00477d30: reports a click (and a double click)
+    virtual int SetSelectedRow(int row); // selects `row`
+    virtual void ReportClick(int* handled); // reports a click (and a double click)
 
     int GetFirstVisibleRow();              // 0x004755c0 (folded with UIScrollBar's): the first row shown
     int ScrollToRow(int row, int updateScrollBars);
@@ -532,34 +532,34 @@ public:
     void ScrollBy(int delta);
     void SetAllowWScroll(int value);          // "AllowWScroll"
 
-    int rowCount;                             // +0x1ec
-    int firstVisibleRow;                      // +0x1f0
-    int selectedRow;                          // +0x1f4
+    int rowCount;
+    int firstVisibleRow;
+    int selectedRow;
     int field_0x1f8;
-    int rowCapacity;                          // +0x1fc
-    int visibleRowCount;                      // +0x200
-    int lastPageRowCount;                     // +0x204
-    int selectColor;                          // +0x208: "SelectColor"
-    void* itemBrush;                          // +0x20c: "ItemBoxColor" brush (HBRUSH)
-    void* selectBrush;                        // +0x210: "SelectBoxColor" brush
-    UIListBoxRow* rowTable;                   // +0x214: the rows (OptionProcs.cpp)
+    int rowCapacity;
+    int visibleRowCount;
+    int lastPageRowCount;
+    int selectColor;                          // "SelectColor"
+    void* itemBrush;                          // "ItemBoxColor" brush (HBRUSH)
+    void* selectBrush;                        // "SelectBoxColor" brush
+    UIListBoxRow* rowTable;                   // the rows (OptionProcs.cpp)
     union {
         int field_0x218;
-        UIListBox* selfList;                  // +0x218: the list itself (constructor); CompareSortedRows reads it
+        UIListBox* selfList;                  // the list itself (constructor); CompareSortedRows reads it
     };
-    int autoSort;                             // +0x21c: "AutoSort"
-    int sorting;                              // +0x220: 1 while Sort runs
-    int selectable;                           // +0x224: "Selectable"
-    int allowWScroll;                         // +0x228: "AllowWScroll"
-    int dragStartX;                           // +0x22c: x where the AllowWScroll drag began (ButtonDown)
-    int scrollOffsetX;                        // +0x230: the rows' horizontal offset (<= 0)
-    int dragOffsetX;                          // +0x234: the drag in progress, added to +0x230 on ButtonUp
-    int lastClickRow;                         // +0x238: for the double click (slot 66)
-    int lastClickTime;                        // +0x23c
-    int partialRows;                          // +0x240: a clipped last row is drawn and counted (provisional)
-    int wrapScroll;                           // +0x244: ScrollBy wraps around the rows (1 by default)
-    int hoverRow;                             // +0x248: the row under the cursor, framed (-1: none; slot 10)
-    int (*sortCompare)(const void* a, const void* b); // +0x24c: the rows' sort order (SetSortCompare)
+    int autoSort;                             // "AutoSort"
+    int sorting;                              // 1 while Sort runs
+    int selectable;                           // "Selectable"
+    int allowWScroll;                         // "AllowWScroll"
+    int dragStartX;                           // x where the AllowWScroll drag began (ButtonDown)
+    int scrollOffsetX;                        // the rows' horizontal offset (<= 0)
+    int dragOffsetX;                          // the drag in progress, added to +0x230 on ButtonUp
+    int lastClickRow;                         // for the double click (slot 66)
+    int lastClickTime;
+    int partialRows;                          // a clipped last row is drawn and counted (provisional)
+    int wrapScroll;                           // ScrollBy wraps around the rows (1 by default)
+    int hoverRow;                             // the row under the cursor, framed (-1: none; slot 10)
+    int (*sortCompare)(const void* a, const void* b); // the rows' sort order (SetSortCompare)
 };
 
 // RTTI: UIMultiState : UIControl (vtable 0x00553210; 0x1f8 bytes, `new` at
@@ -568,18 +568,18 @@ class UIMultiState : public UIControl {
 public:
     UIMultiState(int id, CameraRect* area, UIDialog* owner);
     virtual ~UIMultiState();                  // 0x00478300 (deleting wrapper 0x004782e0)
-    virtual void AdvanceImages(); // slot 27, 0x004784e0
-    // Slot 28 (0x00478e10): whether `point` is on an opaque pixel.
+    virtual void AdvanceImages();
+    // Whether `point` is on an opaque pixel.
     virtual int ContainsPoint(tagPOINT point, int state);
-    virtual int Draw();                   // slot 40, 0x00478570: draws
-    virtual void SetState(int state); // slot 29, 0x00478520
-    virtual int GetControlText(); // slot 34, 0x00478260: the selected state's text
-    virtual int GetTextLength(); // slot 35, 0x00478280
-    virtual int GetTextLines(); // slot 36, 0x004782a0
-    virtual void* GetTextExtent(); // slot 37, 0x004782c0
-    virtual void UpdateNeedsRedraw(); // slot 38, 0x00478450
-    virtual TextureMap* GetStateTexture(int state); // slot 48, 0x00478810
-    virtual void SyncBoundValue(int value); // slot 59, 0x00478540
+    virtual int Draw();                   // draws
+    virtual void SetState(int state);
+    virtual int GetControlText(); // the selected state's text
+    virtual int GetTextLength();
+    virtual int GetTextLines();
+    virtual void* GetTextExtent();
+    virtual void UpdateNeedsRedraw();
+    virtual TextureMap* GetStateTexture(int state);
+    virtual void SyncBoundValue(int value);
 
     int GetSelectedState();              // 0x004755c0 (folded with UIScrollBar's): the current state
     int SetStateCount(int count);     // number of states
@@ -588,11 +588,11 @@ public:
     void SetStateText(int index, const char* text);    // a state's text
     void SetCurrentState(int value);    // sets the current state
     void SelectNextState();             // the next selectable state
-    virtual int ButtonDown(int button, int position); // slot 55, 0x00478d70
+    virtual int ButtonDown(int button, int position);
 
-    int stateCount;                           // +0x1ec
-    int selectedState;                        // +0x1f0
-    UIMultiStateEntry* stateTable;           // +0x1f4: the states
+    int stateCount;
+    int selectedState;
+    UIMultiStateEntry* stateTable;           // the states
 };
 
 // RTTI: UIStaticText : UIControl (vtable 0x00553420; 0x1ec bytes, `new` at
@@ -602,11 +602,11 @@ public:
     UIStaticText(int id, CameraRect* area, UIDialog* owner, const char* text,
                  unsigned int color);
     virtual ~UIStaticText();                  // 0x004790f0 (deleting wrapper 0x004790d0)
-    virtual void SetState(int state); // slot 29, 0x00479220 (shared with UIListBox)
-    virtual int IsInteractive(); // slot 30, 0x00478fe0 (shared with UIStatic)
-    virtual void UpdateNeedsRedraw(); // slot 38, 0x00479100
-    virtual int Draw();                   // slot 40, 0x00479170
-    virtual int ButtonDown(int button, int position); // slot 55, 0x00479190 (shared with UIStatic)
+    virtual void SetState(int state); // (shared with UIListBox)
+    virtual int IsInteractive(); // (shared with UIStatic)
+    virtual void UpdateNeedsRedraw();
+    virtual int Draw();
+    virtual int ButtonDown(int button, int position); // (shared with UIStatic)
 };
 
 // RTTI: UIRadioButton : UIMultiState (vtable 0x00553528; 0x1f8 bytes, `new`
@@ -615,9 +615,9 @@ class UIRadioButton : public UIMultiState {
 public:
     UIRadioButton(int id, CameraRect* area, UIDialog* owner);
     virtual ~UIRadioButton();                 // 0x004792d0 (deleting wrapper 0x004792b0)
-    virtual int CreateControlIterator();      // slot 53, 0x004795c0: iterates the "UIRadioButton"s
-    virtual int ButtonDown(int button, int position); // slot 55, 0x004794c0
-    virtual void SyncBoundValue(int value); // slot 59, 0x004792e0
+    virtual int CreateControlIterator();      // iterates the "UIRadioButton"s
+    virtual int ButtonDown(int button, int position);
+    virtual void SyncBoundValue(int value);
 
     int SelectInGroup(int index);     // selects radio button `index` (1-based) of the group
     int GetGroupSelection();              // the group's selected button (1-based), 0 when none
@@ -630,11 +630,11 @@ class UIDDLScrollBar : public UIScrollBar {
 public:
     UIDDLScrollBar(int type, int id, CameraRect* area, UIDialog* owner,
                    UIDropDownList* list);
-    virtual void KillFocus(int next); // slot 33, 0x004796e0
-    virtual int ButtonDown(int button, int position); // slot 55, 0x00479a00
-    virtual void ButtonHeld(int button, int* position); // slot 57, 0x00479710
+    virtual void KillFocus(int next);
+    virtual int ButtonDown(int button, int position);
+    virtual void ButtonHeld(int button, int* position);
 
-    UIDropDownList* ownerList;                // +0x220
+    UIDropDownList* ownerList;
 };
 
 // RTTI: UIDDLStatic : UIStatic (vtable 0x00553738; 0x1f0 bytes, new'd three
@@ -643,9 +643,9 @@ public:
 class UIDDLStatic : public UIStatic {
 public:
     UIDDLStatic(int id, CameraRect* area, UIDialog* owner, UIDropDownList* list);
-    virtual void KillFocus(int next); // slot 33, 0x00479bc0
+    virtual void KillFocus(int next);
 
-    UIDropDownList* ownerList;                // +0x1ec
+    UIDropDownList* ownerList;
 };
 
 // RTTI: UIDDLButton : UIButton (vtable 0x00553840; 0x1f4 bytes, `new` at
@@ -653,10 +653,10 @@ public:
 class UIDDLButton : public UIButton {
 public:
     UIDDLButton(int id, CameraRect* area, UIDialog* owner, UIDropDownList* list);
-    virtual void KillFocus(int next); // slot 33, 0x00479ce0
-    virtual int ButtonDown(int button, int position); // slot 55, 0x00479c90
+    virtual void KillFocus(int next);
+    virtual int ButtonDown(int button, int position);
 
-    UIDropDownList* ownerList;                // +0x1f0
+    UIDropDownList* ownerList;
 };
 
 // RTTI: UIDDLListBox : UIListBox (vtable 0x00553948; 0x254 bytes, `new` at
@@ -665,11 +665,11 @@ class UIDDLListBox : public UIListBox {
 public:
     UIDDLListBox(int id, int rows, CameraRect* area, UIDialog* owner,
                  UIDropDownList* list);
-    virtual void KillFocus(int next); // slot 33, 0x00479e70
-    virtual int SetSelectedRow(int row); // slot 65, 0x00479db0
-    virtual void ReportClick(int* handled); // slot 66, 0x00479df0
+    virtual void KillFocus(int next);
+    virtual int SetSelectedRow(int row);
+    virtual void ReportClick(int* handled);
 
-    UIDropDownList* ownerList;                // +0x250
+    UIDropDownList* ownerList;
 };
 
 // RTTI: UIDropDownList : UIStaticText (vtable 0x00553a58; 0x21c bytes, `new`
@@ -679,13 +679,13 @@ public:
     // Creates the parts (button, list box, scroll bar and three statics).
     UIDropDownList(int id, CameraRect* area, UIDialog* owner, const char* text, unsigned int color);
     virtual ~UIDropDownList();                // 0x0047a1f0 (deleting wrapper 0x0047a1d0)
-    virtual int IsInteractive(); // slot 30, 0x00467ae0 (shared body: returns 1)
-    virtual void KillFocus(int next); // slot 33, 0x0047a7d0
-    virtual void SetAttachId(int id); // slot 52, 0x0047a290
-    virtual int ButtonDown(int button, int position); // slot 55, 0x0047add0
-    virtual void SyncBoundValue(int value); // slot 59, 0x0047ad80
-    virtual int GetWidth();               // slot 61, 0x0047a850
-    virtual int GetHeight();              // slot 62, 0x0047a870
+    virtual int IsInteractive(); // (shared body: returns 1)
+    virtual void KillFocus(int next);
+    virtual void SetAttachId(int id);
+    virtual int ButtonDown(int button, int position);
+    virtual void SyncBoundValue(int value);
+    virtual int GetWidth();
+    virtual int GetHeight();
 
     void SetOpen(int open);     // opens or closes the list
     void LayoutParts();             // names and lays out the parts
@@ -700,15 +700,15 @@ public:
     // class (an in-class body flips ProCircuitProcs.cpp's 0x004d59a0).
     UIDDLButton* GetButtonPart();
 
-    UIDDLButton* buttonPart;                  // +0x1ec
-    UIDDLStatic* staticPart0;                 // +0x1f0: the static parts
-    UIDDLStatic* staticPart1;                 // +0x1f4
-    UIDDLStatic* staticPart2;                 // +0x1f8
-    UIDDLListBox* listPart;                   // +0x1fc: the list box (OptionProcs.cpp)
-    UIDDLScrollBar* scrollBarPart;            // +0x200
-    int rowHeight;                            // +0x204
-    int isOpen;                               // +0x208
-    int openArea[4];                          // +0x20c: the dropped-down CameraRect, button to list bottom (LayoutParts)
+    UIDDLButton* buttonPart;
+    UIDDLStatic* staticPart0;                 // the static parts
+    UIDDLStatic* staticPart1;
+    UIDDLStatic* staticPart2;
+    UIDDLListBox* listPart;                   // the list box (OptionProcs.cpp)
+    UIDDLScrollBar* scrollBarPart;
+    int rowHeight;
+    int isOpen;
+    int openArea[4];                          // the dropped-down CameraRect, button to list bottom (LayoutParts)
 };
 
 inline UIDDLButton* UIDropDownList::GetButtonPart() { return buttonPart; }
@@ -724,12 +724,12 @@ class UIVideoStatic : public UIStatic {
 public:
     UIVideoStatic(int flags, CameraRect* area, UIDialog* owner);
     virtual int Tick(float frameTime);
-    virtual int Draw();                   // slot 40, 0x0047afa0: copies the movie's frame
+    virtual int Draw();                   // copies the movie's frame
     // Plays `file`; `done` is called with `owner` at its end.
     int PlayMovie(const char* file, int restart, void (*done)(UIDialog* dialog), UIDialog* owner);
 
-    MediaControl* moviePlayer;                // +0x1ec: the player
-    int frameRect[4];                         // +0x1f0: the frame's source rectangle
+    MediaControl* moviePlayer;                // the player
+    int frameRect[4];                         // the frame's source rectangle
 };
 
 // RTTI: UIProgressBar : UIStatic (vtable 0x00553c68; 0x204 bytes, new'd by
@@ -738,15 +738,15 @@ class UIProgressBar : public UIStatic {
 public:
     UIProgressBar(int flags, CameraRect* area, UIDialog* owner);
     virtual ~UIProgressBar();                 // 0x0047b090 (deleting wrapper 0x0047b070)
-    virtual int Draw();                   // slot 40, 0x0047b110: draws the bar and its percentage
-    virtual TextureMap* GetStateTexture(int state); // slot 48, 0x0047b100
+    virtual int Draw();                   // draws the bar and its percentage
+    virtual TextureMap* GetStateTexture(int state);
     void StepProgress(int redraw);            // one step on
     void SetBarTexture(int texture, int owned); // the bar's texture (a TextureMap*)
 
-    float progressFraction;                   // +0x1ec: the part done (0..1)
-    int stepCount;                            // +0x1f0: steps (LoadingDlg sets 20)
-    int stepsDone;                            // +0x1f4: steps done (0x0047b370)
-    TextureMap* barTexture;                   // +0x1f8
-    int showPercentage;                       // +0x1fc
-    int ownsBarTexture;                       // +0x200: owns +0x1f8
+    float progressFraction;                   // the part done (0..1)
+    int stepCount;                            // steps (LoadingDlg sets 20)
+    int stepsDone;                            // steps done (0x0047b370)
+    TextureMap* barTexture;
+    int showPercentage;
+    int ownsBarTexture;                       // owns +0x1f8
 };

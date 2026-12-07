@@ -19,12 +19,12 @@ public:
     virtual ~ResourceItem();              // 0x004e8e10 (deleting 0x004e8dc0)
     void Reset();         // empty name, no archive
 
-    char* name;                           // +0x08 name (DebugMalloc'd)
-    int nameSize;                         // +0x0c name size including the NUL
-    void* object;                         // +0x10 object loaded from the entry
-    FileStream* archive;            // +0x14 archive holding the file
-    int offset;                               // +0x18 offset of the file in it
-    int size;                                 // +0x1c size of the file (FileStream copies it to the stream's end limit)
+    char* name;                           // name (DebugMalloc'd)
+    int nameSize;                         // name size including the NUL
+    void* object;                         // object loaded from the entry
+    FileStream* archive;            // archive holding the file
+    int offset;                               // offset of the file in it
+    int size;                                 // size of the file (FileStream copies it to the stream's end limit)
 };
 
 // The 0x18-byte object at 0x00689c78 (g_GlobalResourceManager; the pointer
@@ -65,12 +65,12 @@ public:
         return 0;
     }
 
-    int itemCapacity;                     // +0x00 items capacity
-    int archiveCapacity;                  // +0x04 archives capacity
-    int itemCount;                        // +0x08 items count
-    int archiveCount;                     // +0x0c archives count
-    FileStream** archives;      // +0x10 archives
-    ResourceItem** items;                 // +0x14 items
+    int itemCapacity;                     // items capacity
+    int archiveCapacity;                  // archives capacity
+    int itemCount;                        // items count
+    int archiveCount;                     // archives count
+    FileStream** archives;      // archives
+    ResourceItem** items;                 // items
 };
 
 extern ResourceManager g_GlobalResourceManager;

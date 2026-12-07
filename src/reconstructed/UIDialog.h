@@ -26,9 +26,9 @@ struct DialogEvent;
 // its name and the control, image or sound built for it
 // (UIDialog::FindSectionObject).
 struct DialogSection {
-    char sectionName[0x34];                   // +0x00
-    Sound* sectionObject;                     // +0x34 (typed as the sound case)
-    int sectionKind;                          // +0x38  0 Set_Info, 1 Set_Anim, 2 Set_Sound, 3 Set_Default, 4 Set_Control (the ReadDialogResource passes switch on it). Tier 2
+    char sectionName[0x34];
+    Sound* sectionObject;                     // (typed as the sound case)
+    int sectionKind;                          // 0 Set_Info, 1 Set_Anim, 2 Set_Sound, 3 Set_Default, 4 Set_Control (the ReadDialogResource passes switch on it). Tier 2
 };
 
 class UIDialog : public GameObject {
@@ -57,9 +57,9 @@ public:
                                            const char* font, int fontSize, GUIManager* gui,
                                            GUIUser* user, const char* name);
     virtual void SendInitEvent(int initParam); // a kDialogInit event carrying it
-    virtual void HandleEvent(DialogEvent* event); // slot 29, 0x00470020: the dialog's procedure (controls report events here)
+    virtual void HandleEvent(DialogEvent* event); // the dialog's procedure (controls report events here)
     virtual void UnknownVirtualSlot30();
-    // Slot 31, 0x00470050: UpdateBoundValues calls it after the controls'
+    // UpdateBoundValues calls it after the controls'
     // SyncBoundValue; 1 stores the dialog's settings, 0 shows them.
     virtual void SyncValues(int value);
 
@@ -120,72 +120,72 @@ public:
     // The render target (GameObject +0x18) as the controls read it.
     void* GetRenderContext() { return renderContext; }
 
-    UIDialog* parentDialog;                   // +0x2c: parent dialog
-    GUIManager* guiManager;                   // +0x30
-    GUIUser* guiUser;                         // +0x34
-    char resourceName[0x80];                  // +0x38: the dialog resource's name
-    FileStream* resourceArchive;    // +0xb8: its archive (slot 27)
-    int isShown;                              // +0xbc
+    UIDialog* parentDialog;                   // parent dialog
+    GUIManager* guiManager;
+    GUIUser* guiUser;
+    char resourceName[0x80];                  // the dialog resource's name
+    FileStream* resourceArchive;    // its archive (slot 27)
+    int isShown;
     int field_0xc0;
-    int openingMenu;                          // +0xc4: the menu id it was shown for (GUIManager::ShowDialog's `menu`)
-    int animatesControls;                     // +0xc8: animates its controls
-    void (*eventProc)(DialogEvent* event); // +0xcc: the procedure HandleEvent calls
-    void (*syncProc)(UIDialog* dialog, int value); // +0xd0: called by SyncValues
+    int openingMenu;                          // the menu id it was shown for (GUIManager::ShowDialog's `menu`)
+    int animatesControls;                     // animates its controls
+    void (*eventProc)(DialogEvent* event); // the procedure HandleEvent calls
+    void (*syncProc)(UIDialog* dialog, int value); // called by SyncValues
     void (*field_0xd4)();                     // slot 30
-    void* dialogFont;                         // +0xd8
-    int dialogFontHeight;                     // +0xdc
-    char dialogFontFace[0x108 - 0xe0];        // +0xe0
-    int dialogFontBold;                       // +0x108: FW_BOLD for the dialog font (GUIManager.cpp)
-    int dialogFontItalic;                     // +0x10c: the dialog font's italic flag (0x0046a920)
-    BackgroundImage* dialogBackground;        // +0x110
-    SoundGroup* soundGroup;                   // +0x114
-    unsigned int textColors[10];              // +0x118: the text colors "~0".."~9" select
-    void* dialogPalette;                      // +0x140
-    int showFlags;                            // +0x144  GUIManager::ShowDialog 0x00485a70 stores its flags (2/4 modal, 8 dim, 0x10 grab the screen) after a successful load; 1 makes AttachDialog add it beside the parent's controls
-    int isModal;                              // +0x148 flags & 6: takes the input first (GUIManager 0x00485df0)
-    int previousModalDialog;                  // +0x14c GUIManager::SwapModalDialog's previous value, restored on close
+    void* dialogFont;
+    int dialogFontHeight;
+    char dialogFontFace[0x108 - 0xe0];
+    int dialogFontBold;                       // FW_BOLD for the dialog font (GUIManager.cpp)
+    int dialogFontItalic;                     // the dialog font's italic flag (0x0046a920)
+    BackgroundImage* dialogBackground;
+    SoundGroup* soundGroup;
+    unsigned int textColors[10];              // the text colors "~0".."~9" select
+    void* dialogPalette;
+    int showFlags;                            // GUIManager::ShowDialog 0x00485a70 stores its flags (2/4 modal, 8 dim, 0x10 grab the screen) after a successful load; 1 makes AttachDialog add it beside the parent's controls
+    int isModal;                              // flags & 6: takes the input first (GUIManager 0x00485df0)
+    int previousModalDialog;                  // GUIManager::SwapModalDialog's previous value, restored on close
     int field_0x150;
-    int notifyParentOnClose;                  // +0x154 the destructor notifies the parent (AbortWithoutNotify clears it)
-    int scaleToScreen;                        // +0x158: scales to the screen (not "NoScale")
-    int isPopup;                              // +0x15c: "Popup"
-    CameraRect screenArea;                    // +0x160
-    int popupAlignment;                       // +0x170: a popup's alignment ("DlgAlignV" | "DlgAlignH"); 9 otherwise
-    int screenWidth;                          // +0x174: "ScreenWidth"; where controls slide in from (x)
-    int screenHeight;                         // +0x178: "ScreenHeight"; (y)
-    int dialogResult;                         // +0x17c
+    int notifyParentOnClose;                  // the destructor notifies the parent (AbortWithoutNotify clears it)
+    int scaleToScreen;                        // scales to the screen (not "NoScale")
+    int isPopup;                              // "Popup"
+    CameraRect screenArea;
+    int popupAlignment;                       // a popup's alignment ("DlgAlignV" | "DlgAlignH"); 9 otherwise
+    int screenWidth;                          // "ScreenWidth"; where controls slide in from (x)
+    int screenHeight;                         // "ScreenHeight"; (y)
+    int dialogResult;
     int field_0x180;                          // 7 by default
     int field_0x184;
     int field_0x188;
-    UIAnim* imageTable[500];                  // +0x18c: the "Set_Anim" sections' images
-    UIAnim* cursorAnimation;  // +0x95c: the cursor over it
-    Sound* soundTable[20];                    // +0x960: the "Set_Sound" sections' sounds
-    int imageCount;                           // +0x9b0
-    int soundCount;                           // +0x9b4
-    PCTextureMap* parentBackground;           // +0x9b8: the parent's background image ("BackgroundFile")
-    UIListBox* sortingList;                   // +0x9bc: the list box being sorted
-    float lastFrameTime;                      // +0x9c0
-    float scaleX;                             // +0x9c4: horizontal scale
-    float scaleY;                             // +0x9c8: vertical scale
-    DialogSection sectionTable[500];   // +0x9cc
-    int sectionCount;                         // +0x7efc
-    void* drawClipRegion;                     // +0x7f00: the clip region of a control draw
-    void* previousFont;                       // +0x7f04: the font a control draw replaced
+    UIAnim* imageTable[500];                  // the "Set_Anim" sections' images
+    UIAnim* cursorAnimation;  // the cursor over it
+    Sound* soundTable[20];                    // the "Set_Sound" sections' sounds
+    int imageCount;
+    int soundCount;
+    PCTextureMap* parentBackground;           // the parent's background image ("BackgroundFile")
+    UIListBox* sortingList;                   // the list box being sorted
+    float lastFrameTime;
+    float scaleX;                             // horizontal scale
+    float scaleY;                             // vertical scale
+    DialogSection sectionTable[500];
+    int sectionCount;
+    void* drawClipRegion;                     // the clip region of a control draw
+    void* previousFont;                       // the font a control draw replaced
     int field_0x7f08;
-    int ownsPalette;                          // +0x7f0c: owns the palette +0x140
-    int ownsBackground;                       // +0x7f10: has its own background image
+    int ownsPalette;                          // owns the palette +0x140
+    int ownsBackground;                       // has its own background image
     int field_0x7f14;
-    int controlsPost3D;                       // +0x7f18: 1 by default; copied to the controls' post3D
-    int joystickCentred;                      // +0x7f1c: the joystick is centred
-    void* dialogTextures;                     // +0x7f20
-    ContainerList<UITimer*> timerList;        // +0x7f24 (0x14 bytes)
+    int controlsPost3D;                       // 1 by default; copied to the controls' post3D
+    int joystickCentred;                      // the joystick is centred
+    void* dialogTextures;
+    ContainerList<UITimer*> timerList;
     int field_0x7f38;
-    GameObject* controlContainer;             // +0x7f3c: the controls' container (a UICtlContainer)
-    int sendFrameEvent;                       // +0x7f40: sends kind 0x12 on the next frame
-    PCTextureMap* screenGrab;                 // +0x7f44: the screen behind it
-    int grabRegion;                           // +0x7f48: -1 by default
-    int grabCopyFrames;                       // +0x7f4c: the screen grab's full-copy frames left (BackgroundImage::DrawImage `frames`)
-    int isClosing;                            // +0x7f50
-    int closeFrame;                           // +0x7f54: the frame it closed on
+    GameObject* controlContainer;             // the controls' container (a UICtlContainer)
+    int sendFrameEvent;                       // sends kind 0x12 on the next frame
+    PCTextureMap* screenGrab;                 // the screen behind it
+    int grabRegion;                           // -1 by default
+    int grabCopyFrames;                       // the screen grab's full-copy frames left (BackgroundImage::DrawImage `frames`)
+    int isClosing;
+    int closeFrame;                           // the frame it closed on
 };
 
 // RTTI: TransDlg : UIDialog (vtable 0x00552624; 0x7f64 bytes, the size
@@ -197,9 +197,9 @@ public:
     void HandleEvent(DialogEvent* event); // 0x00455b60 (dlgprocs.cpp)
     virtual int Tick(float frameTime);                    // 0x00455bd0 (dlgprocs.cpp)
 
-    int framesShown;                          // +0x7f58: frames shown (dlgprocs.cpp)
-    float secondsShown;                       // +0x7f5c: seconds shown (dlgprocs.cpp)
-    int nextMenu;                             // +0x7f60: the menu to open next
+    int framesShown;                          // frames shown (dlgprocs.cpp)
+    float secondsShown;                       // seconds shown (dlgprocs.cpp)
+    int nextMenu;                             // the menu to open next
 };
 
 // RTTI: Intro1Dlg : UIDialog (vtable 0x005548fc; 0x7f5c bytes, the size
@@ -211,7 +211,7 @@ public:
     virtual int Tick(float frameTime);                    // 0x004533d0 (dlgprocs.cpp)
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);       // 0x00453420 (dlgprocs.cpp)
 
-    int framesShown;                          // +0x7f58: frames shown (dlgprocs.cpp)
+    int framesShown;                          // frames shown (dlgprocs.cpp)
 };
 
 // RTTI: Exit1Dlg : UIDialog (vtable 0x0055503c; 0x7f68 bytes, the size
@@ -223,8 +223,8 @@ public:
     virtual int Tick(float frameTime);                    // 0x00455d00 (dlgprocs.cpp)
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);       // 0x00455d70 (dlgprocs.cpp)
 
-    int framesShown;                          // +0x7f58: frames shown (dlgprocs.cpp)
-    float secondsShown;                       // +0x7f5c: seconds shown (dlgprocs.cpp)
-    int frameRan;                             // +0x7f60: set once a frame has run (dlgprocs.cpp)
-    int closeRequested;                       // +0x7f64: a key or the "GoLink" button asks to close (dlgprocs.cpp)
+    int framesShown;                          // frames shown (dlgprocs.cpp)
+    float secondsShown;                       // seconds shown (dlgprocs.cpp)
+    int frameRan;                             // set once a frame has run (dlgprocs.cpp)
+    int closeRequested;                       // a key or the "GoLink" button asks to close (dlgprocs.cpp)
 };

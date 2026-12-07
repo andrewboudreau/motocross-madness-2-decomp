@@ -85,8 +85,8 @@ public:
     int CreateSystemSurface(DDSurfaceDesc2* desc, int flags, int* formats);
     void WriteLevel(DDSurfaceDesc2* desc, const char* name);            // writes a level
 
-    DirectDrawSurface* systemSurface;    // +0x70: system-memory surface (counted in DirectX memory)
-    DirectDrawSurface* textureSurface;   // +0x74: texture surface
-    void* texturePalette;                      // +0x78: palette for 8-bit textures
+    DirectDrawSurface* systemSurface;    // system-memory surface (counted in DirectX memory)
+    DirectDrawSurface* textureSurface;   // texture surface
+    void* texturePalette;                      // palette for 8-bit textures
     VfwDecompressor* videoDecoder;
 };

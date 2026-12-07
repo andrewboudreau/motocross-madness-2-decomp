@@ -574,13 +574,13 @@ inline Vec3 BikeAINormalizeScaleCall(const Vec3& v)
 // Offsets tier 1 (0x00415db6, 0x00416732), roles tier 3.
 struct BikeAISegmentObstacle {
     char pad_0x00[0x0c];
-    Vec3 start;          // +0x0c
+    Vec3 start;
     char pad_0x18[0x4c];
-    Vec3 dir;            // +0x64
+    Vec3 dir;
 };
 struct BikeAIDirectionObstacle {
     char pad_0x00[0x40];
-    Vec3 dir;            // +0x40
+    Vec3 dir;
 };
 
 // Cached type ids (.data, initialised to 0xff), compared as unsigned bytes.

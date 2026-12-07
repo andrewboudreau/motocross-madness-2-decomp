@@ -30,11 +30,11 @@ public:
     // Inline at bikerace.cpp's `new` (0x00420650, line 0x1073).
     VCRDlg(int flags, const char* resource) : UIDialog(flags, resource) {}
     virtual int Tick(float frameTime);
-    // Slot 23: 0x00532890, folded with Wrecker::OnControlPress. It skips
+    // 0x00532890, folded with Wrecker::OnControlPress. It skips
     // UIDialog's version and goes straight to GameObject's.
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
     void HandleEvent(DialogEvent* event);
     void ShowReplayMode();             // shows the replay mode on the toggles
 
-    int leftForMenu;                          // +0x7f58  set when the replay is left for kMenuMain; kDialogClose then keeps the cursors shown. Tier 2
+    int leftForMenu;                          // set when the replay is left for kMenuMain; kDialogClose then keeps the cursors shown. Tier 2
 };

@@ -52,8 +52,8 @@ public:
     void SetRacer(KrustyBike* racer);      // sets +0x30
 
     float blinkTimer;                          // blink timer
-    KrustyBike* trackedRacer;                 // +0x30 the lights stand on its track (SetRacer; NationalRace passes its race's localRacer)
-    Terrain* groundTerrain;                 // +0x34 grounds the lights (SetupLights)
+    KrustyBike* trackedRacer;                 // the lights stand on its track (SetRacer; NationalRace passes its race's localRacer)
+    Terrain* groundTerrain;                 // grounds the lights (SetupLights)
     ArcadeObject* lightModels[5];
 };
 
@@ -83,12 +83,12 @@ public:
     // The placement block slot 10 repeats in each mode.
     void PlaceCue();
 
-    BikeRace* cueView;                        // +0xa8 the race the cue follows (LoadVisualCue, CollectRacers)
-    Terrain* groundTerrain;            // +0xAC  LoadVisualCue's terrain argument; slot 10 drops the cue target onto it with QueryGround
+    BikeRace* cueView;                        // the race the cue follows (LoadVisualCue, CollectRacers)
+    Terrain* groundTerrain;            // LoadVisualCue's terrain argument; slot 10 drops the cue target onto it with QueryGround
     float builtFieldOfView;                          // field of view the offsets were built for
     float screenOffsetX;                          // screen offset along the camera's x axis
     float screenOffsetY;                          // screen offset along the camera's y axis
-    int cycleCues;                             // +0xbc toggled by control 0x14 (racing, chat closed, two or more cue racers); keeps the cue shown off the own racer's camera and lets event type 0 cycle racers (CanCycleCues)
+    int cycleCues;                             // toggled by control 0x14 (racing, chat closed, two or more cue racers); keeps the cue shown off the own racer's camera and lets event type 0 cycle racers (CanCycleCues)
     int currentRacer;                            // current racer
     int reportedRacer;                            // last reported racer
     int skippedRacer;                            // racer to skip
@@ -107,21 +107,21 @@ public:
     NumberObjectManager* SetupDigits(void* context, const TextureContext* textures, BikeRace* racer, int pixels,
                                      Camera* camera, float size);
 
-    BikeRace* countdownRacer;                 // +0x2c whose count-down the digits show
-    int drawEnabled;                          // +0x30 slot 14 draws only when set (1 from the constructor and slot 10)
-    Camera* digitCamera;         // +0x34 the digits show only through this camera
-    ArcadeObject* digitModels[5];             // +0x38 "one.slt" .. "five.slt"
+    BikeRace* countdownRacer;                 // whose count-down the digits show
+    int drawEnabled;                          // slot 14 draws only when set (1 from the constructor and slot 10)
+    Camera* digitCamera;         // the digits show only through this camera
+    ArcadeObject* digitModels[5];             // "one.slt" .. "five.slt"
 };
 
 // One 0x30-byte key of the bonus animation table at 0x0056c820 (seven
 // keys); plain floats, as the table is static data.
 struct BonusAnimationKey {
-    int frame;                                // +0x00
-    float time;                               // +0x04
-    float scale[3];  // +0x8  NextKey interpolates keyScale from it (table: uniform 2.09, 1.99, ...)
-    float position[3];  // +0x14  NextKey interpolates keyPosition from it
-    float rotationAxis[3];  // +0x20  NextKey interpolates keyAxis from it; paired with rotationAngle
-    float rotationAngle;                      // +0x2c
+    int frame;
+    float time;
+    float scale[3];  // NextKey interpolates keyScale from it (table: uniform 2.09, 1.99, ...)
+    float position[3];  // NextKey interpolates keyPosition from it
+    float rotationAxis[3];  // NextKey interpolates keyAxis from it; paired with rotationAngle
+    float rotationAngle;
 };
 
 // "Base Bonus Frame" and its digit models.
@@ -143,10 +143,10 @@ public:
     void ShowValue(float value, float fraction); // 0x0048d1e0 (ret 8): shows a value
     void HideDigits();              // hides the shown digits
 
-    BikeRace* raceView;                       // +0x2c the race (BikeRace passes this)
+    BikeRace* raceView;                       // the race (BikeRace passes this)
     int currentKey;                            // current key, -1 when idle
     float elapsed;                          // time since the start
-    Camera* camera;               // +0x38 the race camera, then the current camera
+    Camera* camera;               // the race camera, then the current camera
     D3DIMSoultreeObject* baseFrame;           // "Base Bonus Frame"
     D3DIMSoultreeObject* digitModels[10][5];    // digit models by digit and place
     int shownDigits[5];                        // shown digit per place, -1 when none
@@ -157,17 +157,17 @@ public:
     float keyDuration;                         // key duration
     float keyAngle;                         // angle
     float keyAngleChange;                         // angle change over the key
-    Vector3 eyeToFrame;  // +0x188  slot 10: frame position minus the camera eyePosition; its xz direction orients the frame
+    Vector3 eyeToFrame;  // slot 10: frame position minus the camera eyePosition; its xz direction orients the frame
     Vector3 keyPosition;                       // position
     Vector3 keyPositionChange;                       // position change
     Vector3 keyScale;                       // scale
     Vector3 keyScaleChange;                       // scale change
     Vector3 keyAxis;                       // axis
     Vector3 keyAxisChange;                       // axis change
-    float placedFieldOfView;                   // +0x1dc the camera's fieldOfView (+0x16c) when last placed
-    float targetScreenWidth;  // +0x1E0  ctor 60.0f; sizeFactor = cameraDistance * it / (focalLength * frameWidth)
-    float frameWidth;  // +0x1E4  CreateFrameNode: twice the base frame's local half extent x
+    float placedFieldOfView;                   // the camera's fieldOfView (+0x16c) when last placed
+    float targetScreenWidth;  // ctor 60.0f; sizeFactor = cameraDistance * it / (focalLength * frameWidth)
+    float frameWidth;  // CreateFrameNode: twice the base frame's local half extent x
     float sizeFactor;                         // size factor
-    float cameraDistance;  // +0x1EC  slot 10: Length(position - camera eyePosition) when the frame is re-sized
-    int isResizePending;  // +0x1F0  slot 10 recomputes sizeFactor when set (then clears it); ctor 0
+    float cameraDistance;  // slot 10: Length(position - camera eyePosition) when the frame is re-sized
+    int isResizePending;  // slot 10 recomputes sizeFactor when set (then clears it); ctor 0
 };

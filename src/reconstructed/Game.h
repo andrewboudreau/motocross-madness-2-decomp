@@ -27,7 +27,7 @@ struct InputButtonState;
 class GameHiResMeterView : public GameObject {
 public:
 
-    unsigned char counterUsable;              // +0x2c: HiResMeter::counterUsable
+    unsigned char counterUsable;              // HiResMeter::counterUsable
 };
 extern GameHiResMeterView* g_HiResMeter;
 
@@ -113,7 +113,7 @@ public:
     PCVideoCard* display;                  // video card and modes (slot 8's profile page)
     RenderTarget* renderTarget;               // a PCRenderTarget (PCGame slot 31)
     ControlInterface* controlInterface;       // a PCControlInterface (slot 2)
-    int playerCount;                          // +0x18 1 initially; KrustyBikeCamera slot 42 tests > 1
+    int playerCount;                          // 1 initially; KrustyBikeCamera slot 42 tests > 1
     // +0x1c..+0x30: a texture context block laid out like
     // TextureContext (TextureMap.h): the manager, two groups, two
     // formats and the halvings. The UI painters and ReplaceMaterialTexture
@@ -121,37 +121,37 @@ public:
     // one TextureContext member moves TrackGame::Startup and
     // ManagedTextureGroup::DrawSelection (both exact) out of their
     // declaration-count windows (VC6_OPERAND_ORDER.md).
-    TextureMapManager* textureContext;        // +0x1c
-    int textureOpaqueGroup;                   // +0x20  texture context opaqueGroup (TextureContext +0x04); 0 after initialisation
-    int textureAlphaGroup;                    // +0x24  texture context alphaGroup (+0x08); 0 after initialisation
-    int textureOpaqueFormat;                  // +0x28  texture context opaqueFormat (+0x0c): the render target's pixel format
-    int textureAlphaFormat;                   // +0x2C  texture context alphaFormat (+0x10): 0x115c, i.e. 4444
-    int textureHalvings;                      // +0x30  texture context halvings (+0x14); 0 after initialisation
-    GameObject* childRoot;                    // +0x34 second root object (initialiser 0x00467b70)
+    TextureMapManager* textureContext;
+    int textureOpaqueGroup;                   // texture context opaqueGroup (TextureContext +0x04); 0 after initialisation
+    int textureAlphaGroup;                    // texture context alphaGroup (+0x08); 0 after initialisation
+    int textureOpaqueFormat;                  // texture context opaqueFormat (+0x0c): the render target's pixel format
+    int textureAlphaFormat;                   // texture context alphaFormat (+0x10): 0x115c, i.e. 4444
+    int textureHalvings;                      // texture context halvings (+0x14); 0 after initialisation
+    GameObject* childRoot;                    // second root object (initialiser 0x00467b70)
     DebugOverlay* debugOverlay;               // created with the "DebugOverlay" registry flag
-    TextureMapManager* textureManager;        // +0x3c
+    TextureMapManager* textureManager;
     char field_0x40[0x1c4 - 0x40];            // empty string initially
-    int paused;                               // +0x1c4: Ctrl+F toggles it (debug keys); BikeRace mirrors its replay pause here
-    int stepOneFrame;                         // +0x1c8: set by E while paused and by the replay ButFrame
-    char workingDirectory[0x2d0 - 0x1cc];     // +0x1cc the current directory at startup (PCGame slot 30, WinMain); slot 18 builds paths under it
-    int bladeRenderer;                        // +0x2d0 the "Renderer" setting is "Blade" (PCGame 0x004bfc50), or ChooseDisplay picked one; selects g_BladeDeviceGuid, software paths test it
-    unsigned char allowFreezeCamera : 1;      // +0x2d4 bit 0: registry "AllowFreezeCamera"; FollowCamera slot 23 key handling
-    unsigned char fullScreen : 1;             // +0x2d4 bit 1: registry "FullScreen" (1 initially)
-    unsigned char testKey : 1;                // +0x2d4 bit 2: registry "TestKey" (debug input, overlay)
-    unsigned char allowDither : 1;            // +0x2d4 bit 3: "DriverInfo\<guid>\AllowDither" (D3DRENDERSTATE_DITHERENABLE)
-    unsigned char allowMipMapping : 1;        // +0x2d4 bit 4: "AllowMipMapping" (mip filter)
-    unsigned char allowBilinear : 1;          // +0x2d4 bit 5: "AllowBiLinear" (linear mag/min filters)
-    unsigned char allowSortIndependentAntialiasing : 1; // +0x2d4 bit 6: "AllowSortIndependantAntiAliasing"
-    unsigned char allowTrilinear : 1;         // +0x2d4 bit 7: "AllowTriLinear" (linear mip filter)
-    unsigned char inputSuspended : 1;         // +0x2d5 bit 0: set by slot 11; slots 13/14 and PCGame 35/36 then ignore input
-    unsigned char shuttingDown : 1;           // +0x2d5 bit 1: set by the teardown (slot 15, 0x00468a30); dialogs then skip releasing their resources
-    unsigned char texturesCached : 1;         // +0x2d5 bit 2: debug overlay label "TexturesCached"; set by the constructor, cleared by the quarry loader when texture memory suffices
-    unsigned char useZBuffer : 1;             // +0x2d5 bit 3: set by the constructor; Z enable/write and the render target's z-buffer
+    int paused;                               // Ctrl+F toggles it (debug keys); BikeRace mirrors its replay pause here
+    int stepOneFrame;                         // set by E while paused and by the replay ButFrame
+    char workingDirectory[0x2d0 - 0x1cc];     // the current directory at startup (PCGame slot 30, WinMain); slot 18 builds paths under it
+    int bladeRenderer;                        // the "Renderer" setting is "Blade" (PCGame 0x004bfc50), or ChooseDisplay picked one; selects g_BladeDeviceGuid, software paths test it
+    unsigned char allowFreezeCamera : 1;      // bit 0: registry "AllowFreezeCamera"; FollowCamera slot 23 key handling
+    unsigned char fullScreen : 1;             // bit 1: registry "FullScreen" (1 initially)
+    unsigned char testKey : 1;                // bit 2: registry "TestKey" (debug input, overlay)
+    unsigned char allowDither : 1;            // bit 3: "DriverInfo\<guid>\AllowDither" (D3DRENDERSTATE_DITHERENABLE)
+    unsigned char allowMipMapping : 1;        // bit 4: "AllowMipMapping" (mip filter)
+    unsigned char allowBilinear : 1;          // bit 5: "AllowBiLinear" (linear mag/min filters)
+    unsigned char allowSortIndependentAntialiasing : 1; // bit 6: "AllowSortIndependantAntiAliasing"
+    unsigned char allowTrilinear : 1;         // bit 7: "AllowTriLinear" (linear mip filter)
+    unsigned char inputSuspended : 1;         // bit 0: set by slot 11; slots 13/14 and PCGame 35/36 then ignore input
+    unsigned char shuttingDown : 1;           // bit 1: set by the teardown (slot 15, 0x00468a30); dialogs then skip releasing their resources
+    unsigned char texturesCached : 1;         // bit 2: debug overlay label "TexturesCached"; set by the constructor, cleared by the quarry loader when texture memory suffices
+    unsigned char useZBuffer : 1;             // bit 3: set by the constructor; Z enable/write and the render target's z-buffer
     unsigned char field_0x2d5_bits : 4;
     unsigned char field_0x02d6[2];
-    unsigned int frameClock;                  // +0x2d8 ReadClock ms at the start of this frame's slot-10 tick; ResetClock sets both stamps
-    unsigned int previousFrameClock;          // +0x2dc frameClock of the previous tick (0 until the first one); frameTime is the difference
-    float replaySpeed;                        // +0x2e0: 1.0 normal; the replay dialog sets 2/8 for TogFF/TogFFF, 0 reversing, 30 for ButEnd; scales replay time
+    unsigned int frameClock;                  // ReadClock ms at the start of this frame's slot-10 tick; ResetClock sets both stamps
+    unsigned int previousFrameClock;          // frameClock of the previous tick (0 until the first one); frameTime is the difference
+    float replaySpeed;                        // 1.0 normal; the replay dialog sets 2/8 for TogFF/TogFFF, 0 reversing, 30 for ButEnd; scales replay time
     float field_0x2e4;
     float field_0x2e8;
     float field_0x2ec;

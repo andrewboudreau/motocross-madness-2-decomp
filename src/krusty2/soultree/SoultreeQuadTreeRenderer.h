@@ -22,7 +22,7 @@
 class SoultreeQuadTreeRenderer : public GraphicsTest {
 public:
     explicit SoultreeQuadTreeRenderer(int flags);
-    virtual ~SoultreeQuadTreeRenderer();                              // slot 0: deleting 0x00504500, core 0x00504520
+    virtual ~SoultreeQuadTreeRenderer();                              // deleting 0x00504500, core 0x00504520
     virtual GameObject* SetRenderContext(void* context);              // 0x004452e0 (shared body)
     virtual int Tick(float dt);                                       // 0x00504690
     virtual int PrepareGeometry();                                    // 0x00504620
@@ -32,11 +32,11 @@ public:
     void InsertNodesInQuadtree();    // owner: SoultreeQuadTreeRenderer.cpp (__FILE__ line 0x63)
     void RemoveNodesFromQuadtree();    // owner: SoultreeQuadTreeRenderer.cpp (__FILE__ line 0x7f)
 
-    int sceneObjectCount;            // +0x34 count of nodes 0x5046e0 switched on ("Total Objects in scene")
-    int statsId;                      // +0x38 -1 until slot 14 takes an id from the stats table
-    int visibleCount;                 // +0x3c slot 12 counts the nodes it flagged ("Objects Visible")
+    int sceneObjectCount;            // count of nodes 0x5046e0 switched on ("Total Objects in scene")
+    int statsId;                      // -1 until slot 14 takes an id from the stats table
+    int visibleCount;                 // slot 12 counts the nodes it flagged ("Objects Visible")
     int field_0x40;                   // zeroed by the ctor
-    char nodeTypeId;                  // +0x44 FindTypeId("SoultreeObject")
+    char nodeTypeId;                  // FindTypeId("SoultreeObject")
 };
 
 typedef char renderer_assert_offset[(sizeof(SoultreeQuadTreeRenderer) >= 0x45) ? 1 : -1];

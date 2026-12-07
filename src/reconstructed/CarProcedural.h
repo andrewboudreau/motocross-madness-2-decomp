@@ -32,9 +32,9 @@ class D3DIMSoultreeObject;
 
 // Rigid body reached through CarProceduralCollision::shape.
 struct CarProceduralBody {
-    int swept;                                // +0x0  hull payload +0x00; HullVsHull forwards to HullVsHullSwept when nonzero
+    int swept;                                // hull payload +0x00; HullVsHull forwards to HullVsHullSwept when nonzero
     unsigned char field_0x04[0xf8 - 0x04];
-    Vector3 position;                         // +0xF8  hull payload translation row of its current transform (CollisionObject::GetShapePosition 0x00436000 reads hull +0xf8); slot 10 pushes it out by the contact offset
+    Vector3 position;                         // hull payload translation row of its current transform (CollisionObject::GetShapePosition 0x00436000 reads hull +0xf8); slot 10 pushes it out by the contact offset
 };
 
 // Contact record reached through CarProceduralCollision::contactRecord (the
@@ -43,9 +43,9 @@ struct CarProceduralBody {
 // off the body hull's position), and from the sensor collider the float at +0
 // and the normal at +0x08 (tier 3 roles).
 struct CarProceduralContact {
-    Vector3 contactOffset;                    // +0x0  CollisionSweepQuery +0x00, the push-out the body collider subtracts
-    Vector3 contactNormal;                    // +0xC  CollisionSweepQuery::contactNormal
-    Vector3 contactPoint;                     // +0x18  CollisionSweepQuery::contact
+    Vector3 contactOffset;                    // CollisionSweepQuery +0x00, the push-out the body collider subtracts
+    Vector3 contactNormal;                    // CollisionSweepQuery::contactNormal
+    Vector3 contactPoint;                     // CollisionSweepQuery::contact
 };
 
 
@@ -80,47 +80,47 @@ public:
     // 0x00430e60 (ret 0x14): the four cubic Hermite basis weights of t.
     void HermiteWeights(float t, float* h0, float* h1, float* h2, float* h3);
 
-    D3DIMSoultreeObject* carModel;            // +0x34 the car model (slot 27)
-    CarProceduralCollision* sensorCollider;   // +0x38 two-point mesh collider that finds the ground (slot 10)
-    CarProceduralCollision* bodyCollider;     // +0x3c the body's hull collider (slot 27's collision file)
-    Vector3 pathVelocity;                     // +0x40 flat path direction times velocityScale
-    float groundSpeed;                        // +0x4c |pathVelocity|
-    int steersFrontWheels;                    // +0x50 wheels 0 and 1 steer (slot 27's steerFront)
-    int started;                              // +0x54 set once slot 10 has run its first update
+    D3DIMSoultreeObject* carModel;            // the car model (slot 27)
+    CarProceduralCollision* sensorCollider;   // two-point mesh collider that finds the ground (slot 10)
+    CarProceduralCollision* bodyCollider;     // the body's hull collider (slot 27's collision file)
+    Vector3 pathVelocity;                     // flat path direction times velocityScale
+    float groundSpeed;                        // |pathVelocity|
+    int steersFrontWheels;                    // wheels 0 and 1 steer (slot 27's steerFront)
+    int started;                              // set once slot 10 has run its first update
     int field_0x58;
-    int skipSmoothing;                        // +0x5C  provisional: while set slot 10 takes the raw back direction and ground normal; the constructor sets it and Scene::RestartEntry (0x004eb040) rewrites it (0 when the restart time was clamped)
-    unsigned int numWheels;                   // +0x60 wheel count
-    unsigned int currentPathKey;              // +0x64 current path key
+    int skipSmoothing;                        // provisional: while set slot 10 takes the raw back direction and ground normal; the constructor sets it and Scene::RestartEntry (0x004eb040) rewrites it (0 when the restart time was clamped)
+    unsigned int numWheels;                   // wheel count
+    unsigned int currentPathKey;              // current path key
     int field_0x68;
-    unsigned int pathKeyCount;                // +0x6c path key count
-    char carName[0x100];                      // +0x70 name (at most 0xff characters)
-    float pathSpeed;                          // +0x170 speed
-    float inversePathSpeed;                   // +0x174 1 / speed
+    unsigned int pathKeyCount;                // path key count
+    char carName[0x100];                      // name (at most 0xff characters)
+    float pathSpeed;                          // speed
+    float inversePathSpeed;                   // 1 / speed
     float field_0x178;
     float field_0x17c;
     float field_0x180;
-    float inverseWheelRadius;                 // +0x184 1 / wheel radius
-    float sensorHalfHeight;                   // +0x188 5: the sensor mesh's half height
-    float wheelSpinAngle;                     // +0x18c radians, wrapped at 2 pi
-    float steeringAngle;                      // +0x190 clamped to +-30 degrees
-    float pathTime;                           // +0x194 seconds, wrapped at the path's period
-    float frontWheelZ;                        // +0x198 z of a wheel ahead of the origin (first update)
-    float trailDistance;                      // +0x19c slot 27's trail: distance behind pathTime
-    float trailTimeOffset;                    // +0x1a0 the time offset for trailDistance
-    float lookAheadTime;                      // +0x1a4 0.1
-    float velocityScale;                      // +0x1a8 10
-    float backBlend;                          // +0x1ac 0.8: weight of the previous smoothedBack
-    float normalBlend;                        // +0x1b0 0.5: weight of the previous smoothedNormal
-    CarProceduralKey* pathKeys;               // +0x1b4 path keys
+    float inverseWheelRadius;                 // 1 / wheel radius
+    float sensorHalfHeight;                   // 5: the sensor mesh's half height
+    float wheelSpinAngle;                     // radians, wrapped at 2 pi
+    float steeringAngle;                      // clamped to +-30 degrees
+    float pathTime;                           // seconds, wrapped at the path's period
+    float frontWheelZ;                        // z of a wheel ahead of the origin (first update)
+    float trailDistance;                      // slot 27's trail: distance behind pathTime
+    float trailTimeOffset;                    // the time offset for trailDistance
+    float lookAheadTime;                      // 0.1
+    float velocityScale;                      // 10
+    float backBlend;                          // 0.8: weight of the previous smoothedBack
+    float normalBlend;                        // 0.5: weight of the previous smoothedNormal
+    CarProceduralKey* pathKeys;               // path keys
     Vector3 field_0x1b8;
-    Vector3 pathPosition;                     // +0x1c4 path position at pathTime less the trail
-    Vector3 pathOffset;                       // +0x1d0 slot 27's offset, added to the path position
-    Vector3 bodyOffset;                       // +0x1dc the "Body" node's position
+    Vector3 pathPosition;                     // path position at pathTime less the trail
+    Vector3 pathOffset;                       // slot 27's offset, added to the path position
+    Vector3 bodyOffset;                       // the "Body" node's position
     Vector3 field_0x1e8;
-    Vector3 smoothedBack;                     // +0x1f4 smoothed direction to the path behind
-    Vector3 smoothedNormal;                   // +0x200 smoothed ground normal
-    void* groundProvider;                     // +0x20c the Terrain whose ground QueryGround 0x00507c10 reads (slot 10)
-    SoultreeObject** wheelNodes;              // +0x210 wheels
-    Vector3 bodyContactPoint;                 // +0x214  slot 10 copies the body collider's contact record +0x18 (not read in this unit)
-    Vector3 bodyContactNormal;                // +0x220  slot 10 copies the body collider's contact record +0x0c (not read in this unit)
+    Vector3 smoothedBack;                     // smoothed direction to the path behind
+    Vector3 smoothedNormal;                   // smoothed ground normal
+    void* groundProvider;                     // the Terrain whose ground QueryGround 0x00507c10 reads (slot 10)
+    SoultreeObject** wheelNodes;              // wheels
+    Vector3 bodyContactPoint;                 // slot 10 copies the body collider's contact record +0x18 (not read in this unit)
+    Vector3 bodyContactNormal;                // slot 10 copies the body collider's contact record +0x0c (not read in this unit)
 };

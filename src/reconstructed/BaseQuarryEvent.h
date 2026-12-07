@@ -39,7 +39,7 @@ public:
     virtual ~BaseQuarryEvent();               // 0x004e1f10 (deleting wrapper 0x004de390)
     virtual int Tick(float frameTime);
     virtual int PrepareGeometry();            // the "Atmosphere" debug page
-    // Slot 14, 0x004de400: `jmp GameObject slot 14` (folded with the same
+    // `jmp GameObject slot 14` (folded with the same
     // body of other classes).
     virtual int Render3D();
     virtual int OnActivate();                 // 0x00499af0 (folded with KrustyUI's)
@@ -48,10 +48,10 @@ public:
     // Slots 27-35 are introduced here (NationalRace overrides 27, 29 and 30).
     virtual int Create3DObjects(const TextureContext* textures); // creates the visual cue
     virtual void UnknownVirtualSlot28();      // 0x00464e90 (shared empty body)
-    // Slot 29 (0x004e07c0): creates the instrument, chat, radar, stats and
+    // Creates the instrument, chat, radar, stats and
     // text-queue overlays; LoadEventObjects calls it (0x004df036).
     virtual void CreateOverlays();
-    // Slot 30 (0x004e0be0): appends those overlays as children.
+    // Appends those overlays as children.
     virtual void AttachOverlays();
     // provisional names (31-33, 35), call-site role only: the bodies are shared stubs. The
     // loader calls 35 under "3DObjects" before BikeRace, 31 under "Collision", 32 with the race
@@ -90,10 +90,10 @@ public:
     VisualCue* visualCue;
     KrustyBikeCamera* raceCamera;
     Terrain* eventTerrain;                          // src/krusty2/broadphase/Terrain.h
-    FileStream* terrainStream;        // +0x44 opened on the env's terrain file and handed to the terrain loader; the destructor deletes it
+    FileStream* terrainStream;        // opened on the env's terrain file and handed to the terrain loader; the destructor deletes it
     EcoSystem* ecoSystem;
     void* field_0x4c;
-    int loaded;                                 // +0x50 0 in the constructor, 1 when LoadEventObjects completes (no reader found here)
+    int loaded;                                 // 0 in the constructor, 1 when LoadEventObjects completes (no reader found here)
     void* terrainShadow;                         // TerrainShadow
     void* projectedShadow;                         // ProjectedShadow
     StatsOverlay* statsOverlay;
@@ -109,8 +109,8 @@ public:
     LightEmitter* ambientLight;                 // ambient
     Fog* eventFog;
     unsigned char field_0x8c[0x94 - 0x8c];
-    GameObject* opaqueTextureGroup;             // +0x94 textureManager CreateGroup(surface format) when texturesCached; the texture contexts' opaqueGroup
-    GameObject* alphaTextureGroup;              // +0x98 CreateGroup(0x115c); the texture contexts' alphaGroup
+    GameObject* opaqueTextureGroup;             // textureManager CreateGroup(surface format) when texturesCached; the texture contexts' opaqueGroup
+    GameObject* alphaTextureGroup;              // CreateGroup(0x115c); the texture contexts' alphaGroup
     AuralScape* auralScape;
     int auralScapeListener;                           // AuralScape listener
 };

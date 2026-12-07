@@ -86,7 +86,7 @@ struct DIPropDword {
     unsigned long data;
 };
 
-// 0x244-byte device description at PCInputDevice+0x18. Its size and the
+// Device description at PCInputDevice+0x18. Its size and the
 // offsets used (type at +0x24, product name at +0x12c) match DIDEVICEINSTANCEA.
 struct DIDeviceInstance {
     unsigned long size;
@@ -105,7 +105,7 @@ struct DIDeviceInstance {
 // the byte and then mask it again, as retail does.
 #define DEVICE_SUBTYPE(type) ((unsigned char)(((unsigned short)(type) >> 8) & 0xff))
 
-// 0x124-byte effect description filled by interface method 19's callback; the
+// Effect description filled by interface method 19's callback; the
 // layout matches DIEFFECTINFOA.
 struct DIEffectInfo {
     unsigned long size;
@@ -165,7 +165,7 @@ struct DIDataFormat {
     const void* objects;
 };
 
-// 0x2c-byte device capabilities (DIDEVCAPS layout).
+// Device capabilities (DIDEVCAPS layout).
 struct DIDevCaps {
     unsigned long size;
     unsigned long flags;
@@ -201,7 +201,7 @@ struct DIDeviceObjectData {
     unsigned long sequence;
 };
 
-// 0x13c-byte object description (DIDEVICEOBJECTINSTANCEA layout).
+// Object description (DIDEVICEOBJECTINSTANCEA layout).
 struct DIDeviceObjectInstance {
     unsigned long size;
     Guid guidType;
@@ -250,6 +250,6 @@ public:
     friend int ChooseJoystick(int useLast);                                           // PickDevice.cpp
 
 protected:
-    DIDeviceInstance deviceInfo;          // +0x18; cleared by the constructor
-    DirectInputDevice* device;             // +0x25c
+    DIDeviceInstance deviceInfo;          // cleared by the constructor
+    DirectInputDevice* device;
 };

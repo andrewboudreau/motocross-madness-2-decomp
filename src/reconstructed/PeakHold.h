@@ -9,7 +9,7 @@ public:
     int Peak();                                   // the peak, 0 once stale
     void Record(int value);                       // raise, or restart when stale
 
-    unsigned int peakTime;                        // +0x00: time stamp of the peak
-    int peak;                                     // +0x04: the largest value since peakTime
-    unsigned int holdTime;                        // +0x08: how long the peak is held
+    unsigned int peakTime;                        // time stamp of the peak
+    int peak;                                     // the largest value since peakTime
+    unsigned int holdTime;                        // how long the peak is held
 };

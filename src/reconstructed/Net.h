@@ -124,7 +124,7 @@ struct DirectPlayLobby3A {
                                                  void* address, unsigned long* addressSize);
 };
 
-// DPNAME (0x10 bytes).
+// DPNAME.
 struct NetName {
     unsigned long size;
     unsigned long flags;
@@ -132,7 +132,7 @@ struct NetName {
     char* longName;
 };
 
-// DPCAPS (0x28 bytes).
+// DPCAPS.
 struct NetCaps {
     unsigned long size;
     unsigned long flags;
@@ -146,7 +146,7 @@ struct NetCaps {
     unsigned long timeout;
 };
 
-// DPSESSIONDESC2 (0x50 bytes).
+// DPSESSIONDESC2.
 struct NetSessionDesc {
     unsigned long size;
     unsigned long flags;
@@ -164,7 +164,7 @@ struct NetSessionDesc {
     unsigned long user4;
 };
 
-// DPLCONNECTION (0x28 bytes).
+// DPLCONNECTION.
 struct NetConnection {
     unsigned long size;
     unsigned long flags;                                // 2: create the session
@@ -175,7 +175,7 @@ struct NetConnection {
     unsigned long addressSize;
 };
 
-// Win32 CRITICAL_SECTION layout (0x18 bytes); Net.cpp casts it.
+// Win32 CRITICAL_SECTION layout; Net.cpp casts it.
 struct NetCriticalSection {
     void* debugInfo;
     long lockCount;
@@ -187,7 +187,7 @@ struct NetCriticalSection {
 
 #define NET_MAX_GENERIC_MSG_SIZE 0x8de
 
-// A received or queued message (0x8f4 bytes). Field use is decoded from
+// A received or queued message. Field use is decoded from
 // 0x004aacc0; for a DirectPlay system message (from == 0) the type is the
 // first dword of the data, otherwise its first byte.
 class NetMessage {
@@ -211,7 +211,7 @@ public:
     void SetReceived(void* source, unsigned int length, int sender, int receiver);
 };
 
-// A guaranteed message awaiting acknowledgement (0x904 bytes): data[2..3]
+// A guaranteed message awaiting acknowledgement: data[2..3]
 // carry the sequence number that 0x004aafe0 matches.
 class NetPendingMessage : public NetMessage {
 public:
@@ -255,7 +255,7 @@ public:
 
 // The 0x8dc-byte file chunk message (type 0xcf).
 struct NetFileChunk {
-    int header;                                       // +0x00 SendRaw (0x004ad280) writes the type byte (0xcf) here
+    int header;                                       // SendRaw (0x004ad280) writes the type byte (0xcf) here
     char data[0x8ce];
     int byteCount;                                    // byte count
     int index;                                    // chunk index
@@ -263,12 +263,12 @@ struct NetFileChunk {
 
 // The file announcement NetFile::BeginReceive reads.
 struct NetFileHeader {
-    int messageHeader;                                // +0x00 the message type byte (0xcd) and sequence
+    int messageHeader;                                // the message type byte (0xcd) and sequence
     char name[0x104];                             // file name
     int size;                                    // size
 };
 
-// A file transferred in 0x8ce-byte chunks (0x12c bytes).
+// A file transferred in 0x8ce-byte chunks.
 class NetFile {
 public:
     NetFile();
@@ -305,7 +305,7 @@ public:
     virtual void Clear() {}
 };
 
-// 0x18 bytes; NetworkInterface::Initialize builds seven of them.
+// NetworkInterface::Initialize builds seven of them.
 class PlayerInfoType : public InfoType {
 public:
     PlayerInfoType() {
@@ -320,7 +320,6 @@ public:
     char name[16];                                // name
 };
 
-// 0x120 bytes.
 class ConnectionInfoType : public InfoType {
 public:
     ConnectionInfoType();
@@ -333,7 +332,7 @@ public:
     NetworkInterface* owner;                      // owner
 };
 
-// 0x10c bytes; its constructor (0x00523b94) is emitted by another TU.
+// Its constructor (0x00523b94) is emitted by another TU.
 class SessionInfoType : public InfoType {
 public:
     SessionInfoType() {
@@ -413,8 +412,8 @@ public:
     void* keepAliveEvent;
     NetPlayer* players;
     NetMessage* messages;                             // 0x100 received messages
-    int ringFull;                             // +0x38  QueueMessage sets it when the ring wraps or has no free slot; DispatchMessages clears it; the receive thread then takes slot 0xff as the last
-    int wrappedMessages;                      // +0x3C  0x100 once QueueMessage's index wraps (DispatchMessages then starts at nextMessage); 0 after dispatch
+    int ringFull;                             // QueueMessage sets it when the ring wraps or has no free slot; DispatchMessages clears it; the receive thread then takes slot 0xff as the last
+    int wrappedMessages;                      // 0x100 once QueueMessage's index wraps (DispatchMessages then starts at nextMessage); 0 after dispatch
     int nextMessage;
     unsigned short nextSequence;                          // guaranteed-message sequence
     NetCriticalSection lock;

@@ -29,7 +29,7 @@ public:
     // 0x004a5290 (ret 4): makes meshCopy a copy of `mesh`.
     void CopyMesh(SoultreeSurface* mesh);
 
-    SoultreeSurface* meshCopy;  // +0x40  CopyMesh (0x004a5290) allocates it as a copy of the mesh slot 27 receives
+    SoultreeSurface* meshCopy;  // CopyMesh (0x004a5290) allocates it as a copy of the mesh slot 27 receives
     int objectCount;                  // morph object count
     MorphBastardObject* morphObjects; // line 0x57
     Vector3* deltaSums;               // summed deltas per vertex (lines 0x21d..0x21f)

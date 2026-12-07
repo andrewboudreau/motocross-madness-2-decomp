@@ -186,7 +186,7 @@ void ContactSolveImpulse(float restitution, const Vec3* n, float invMassA, Soult
     }
 }
 
-// slot 0 (0x005008d0): totalWeight = extraWeight + baseWeight (+0x150), then the weight force and mass.
+// totalWeight = extraWeight + baseWeight (+0x150), then the weight force and mass.
 void SoultreePhysicsBaseObject::UpdateMass(float extraWeight)
 {
     totalWeight = extraWeight + baseWeight;
@@ -195,7 +195,7 @@ void SoultreePhysicsBaseObject::UpdateMass(float extraWeight)
     invMass = 1.0f / bodyMass;
 }
 
-// slot 1 (0x00500910): reset dynamic state.
+// Reset dynamic state.
 void SoultreePhysicsBaseObject::ResetDynamicState(float extraWeight)
 {
     UpdateMass(extraWeight);
@@ -810,7 +810,7 @@ void SoultreePhysicsBaseObject::AccumulateContactForces(Vec3* force, Vec3* local
     }
 }
 
-// slot 14 (0x00502080): integrates the accumulated force/torque estimates.
+// Integrates the accumulated force/torque estimates.
 void SoultreePhysicsBaseObject::IntegrateMotion(Vec3* force, const Vec3* localTorque,
                                                      const Vec3* worldTorque)
 {
@@ -922,8 +922,8 @@ struct SoultreeLight {        // entries of the list above; tier 3: a light (kin
     char pad_0x00[0x2c];
     int kind;                      // 2 or 4 qualify as the tracked object (tier 3)
     char pad_0x30[0x34];
-    Vec3 lightPosition;  // +0x64 slot 21 probes toward it for kind 4 (positional)
-    float lightDirX, lightDirY, lightDirZ;  // +0x78 slot 21, kind 2: probe target z = origin.z + lightDirZ * -3000
+    Vec3 lightPosition;  // slot 21 probes toward it for kind 4 (positional)
+    float lightDirX, lightDirY, lightDirZ;  // slot 21, kind 2: probe target z = origin.z + lightDirZ * -3000
 };
 struct SoultreePadObject {         // attachment slideEmitter / scrapeEmitter targets: only +0x60 is written
     char pad_0x00[0x60];
@@ -931,8 +931,8 @@ struct SoultreePadObject {         // attachment slideEmitter / scrapeEmitter ta
 };
 struct SoultreeSinkObject {        // attachment pointEmitter target (type 4)
     char pad_0x00[0x48];
-    Vec3 currentPosition;  // +0x48 set by 0x004ba2c0 in slot 21; copied to previousPosition on a trail reset
-    Vec3 previousPosition;  // +0x54 slot 21: previousPosition = currentPosition when the attachment's resetTrail is set
+    Vec3 currentPosition;  // set by 0x004ba2c0 in slot 21; copied to previousPosition on a trail reset
+    Vec3 previousPosition;  // slot 21: previousPosition = currentPosition when the attachment's resetTrail is set
     // SteamParticleEmitter's setters (src/reconstructed/ParticleEmitters.h); the decoded
     // stores agree. Restart/Burst are that sample's provisional names.
     void SetPosition(Vec3 v);  // 0x004ba2c0 thiscall, callee pops 0xc: previousPosition = +0x48, then +0x48 = v
@@ -1562,7 +1562,7 @@ GameObject* SoultreePhysicsCharacter::LoadPhysicsModel(int renderContext, int cr
 // SoultreePhysicsCharacter small virtuals.  SoultreePhysicsBaseObject::collisionObject is the
 // CollisionObject that slot 2 creates (`new` of 0xb8 bytes, ctor 0x00431e70, tier 1).
 
-// slot 1 (0x005040c0): base slot 1 then clears four flag bytes.
+// Base slot 1 then clears four flag bytes.
 void SoultreePhysicsCharacter::ResetDynamicState(float extraWeight)
 {
     SoultreePhysicsBaseObject::ResetDynamicState(extraWeight);

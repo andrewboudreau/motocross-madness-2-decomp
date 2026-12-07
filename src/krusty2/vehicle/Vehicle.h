@@ -95,25 +95,25 @@ struct VehicleInputMap {             // ControlInterface
     virtual int  IsControlDown(int control, int modifier);  // IsControlDown
     virtual int  IsDeviceButtonDown(int control, int kind, int modifier, int device);  // IsDeviceButtonDown
     char pad_0x04[0x8];
-    VehicleValueSource* valueSource;  // +0x0c float query used by slot 77
+    VehicleValueSource* valueSource;  // float query used by slot 77
     char pad_0x10[0x24];
-    VehicleKeyTable* keyTable;  // +0x34 slot 39 asks it to accept the code from slot 68
+    VehicleKeyTable* keyTable;  // slot 39 asks it to accept the code from slot 68
 };
 
 struct VehicleContact {              // elements of Vehicle+0x12c
     char pad_0x00[4];
-    int  ownerNode;                    // +0x04 CollisionPoint::ownerNode (null for unowned points)
+    int  ownerNode;                    // CollisionPoint::ownerNode (null for unowned points)
     char pad_0x08[0xC];
-    Vec3 contactPosition;              // +0x14 contact position (distance source in slot 7)
-    Vec3 impactPosition;              // +0x20 second contact point (impact position in slot 18)
+    Vec3 contactPosition;              // contact position (distance source in slot 7)
+    Vec3 impactPosition;              // second contact point (impact position in slot 18)
     char pad_0x2C[0x18];
-    Vec3 appliedShare;              // +0x44 per-contact share of the applied vector
+    Vec3 appliedShare;              // per-contact share of the applied vector
     char pad_0x50[0x50];
-    float blendWeight;                // +0xa0 blend weight
-    int  contactActive;                 // +0xa4 contact active flag
-    int  impactPosted;                 // +0xa8 impact-handled flag (slot 18)
+    float blendWeight;                // blend weight
+    int  contactActive;                 // contact active flag
+    int  impactPosted;                 // impact-handled flag (slot 18)
     char pad_0xAC[0x10];
-    unsigned char surfaceMaterial;        // +0xbc surface material id
+    unsigned char surfaceMaterial;        // surface material id
 };
 // Object at Vehicle+0x1f0, viewed as the Scene (SceneManager.h): environment points at the
 // "Environment" section, whose generateDust/generateDirt bytes are indexed by material id.
@@ -124,22 +124,22 @@ struct VehicleMaterialSet {
 // Sink at VehicleImpactEvent+0x04 (provisional): fields 0x44/0x50/0x60 are touched by slot 18.
 struct VehicleImpactSink {
     char pad_0x00[0x44];
-    Vec3 currentVector;  // +0x44 slots 18-20 commit copies it to previousVector
-    Vec3 previousVector;  // +0x50 latched copy made by VehCommitImpact
+    Vec3 currentVector;  // slots 18-20 commit copies it to previousVector
+    Vec3 previousVector;  // latched copy made by VehCommitImpact
     char pad_0x5C[4];
-    int updatePending;  // +0x60 set to 1 by VehCommitImpact
+    int updatePending;  // set to 1 by VehCommitImpact
     char pad_0x64[0x10];
-    Vec3 scrapeVector;  // +0x74 slots 19/20 write the clamped scrape vector
+    Vec3 scrapeVector;  // slots 19/20 write the clamped scrape vector
     void SetPosition(Vec3 pos, float intensity);   // 0x004b8d90, emitter position setter (src/reconstructed/ParticleEmitters.h)
     void SetPosition(Vec3 pos);                    // 0x004b9dc0, the other emitter class's position setter (ParticleEmitters.h)
 };
 struct VehicleImpactEvent {          // argument of slots 18..20 (provisional)
     char pad_0x00[4];
-    VehicleImpactSink* impactSink;  // +0x04 slot 18 target
-    VehicleImpactSink* slideSink;  // +0x08 slot 19 target
-    VehicleImpactSink* scrapeSink;  // +0x0c slot 20 target
+    VehicleImpactSink* impactSink;  // slot 18 target
+    VehicleImpactSink* slideSink;  // slot 19 target
+    VehicleImpactSink* scrapeSink;  // slot 20 target
     char pad_0x10[0x14];
-    char resetTrail;                // +0x24 SoultreeAttachment::resetTrail: VehCommitImpact latches the vector, then clears it
+    char resetTrail;                // SoultreeAttachment::resetTrail: VehCommitImpact latches the vector, then clears it
 };
 // Vehicle+0x480 holds the engine gearbox (EngineGearbox, declared in reconstructed/GearRatios.h;
 // VehicleCore.h forward-declares it).
@@ -170,11 +170,11 @@ struct VehicleSmoother {
             blendFactor = 1.0f;
         }
     }
-    float smoothedValue;  // +0x00 slot 49 VehSmooth: x += (target-x)*blend
-    float timeConstant;                // +0x04 time constant / cap
-    float blendFactor;                // +0x08 last blend factor
-    float minValue;                   // +0x0c FLT_MAX at construction
-    float maxValue;                   // +0x10 -FLT_MAX at construction
+    float smoothedValue;  // slot 49 VehSmooth: x += (target-x)*blend
+    float timeConstant;                // time constant / cap
+    float blendFactor;                // last blend factor
+    float minValue;                   // FLT_MAX at construction
+    float maxValue;                   // -FLT_MAX at construction
 };
 struct VehicleContactSet;            // object at SoultreePhysicsCharacter+0x128
 // Vehicle+0x47c owns the SteeringControl allocated at 0x00504b60 (0x18 bytes).
@@ -184,12 +184,12 @@ struct VehicleContactSet;            // object at SoultreePhysicsCharacter+0x128
 typedef SteeringControl VehicleSteerState;
 struct VehicleAxisSource {           // object at VehicleAxis+0x00 (provisional)
     char pad_0x00[0xC];
-    int kindCode;                  // +0x0c kind code (2 and 3 are tested by slot 63)
+    int kindCode;                  // kind code (2 and 3 are tested by slot 63)
 };
 struct VehicleAxis {                 // objects at Vehicle+0x4f8/0x4fc/0x500 (provisional)
-    VehicleAxisSource* axisSource;  // +0x00 VehicleAxisSource queried in slot 63
+    VehicleAxisSource* axisSource;  // VehicleAxisSource queried in slot 63
     char pad_0x04[0x20];
-    float axisValue;                // +0x24 axis value (slot 63 reads it)
+    float axisValue;                // axis value (slot 63 reads it)
 };
 struct VehicleTicker {               // elements of Vehicle+0x554/+0x560: the bike adds its two Shock objects
     virtual void Reset();            // Shock slot 0 (0x004f9ba0); only this slot is called
@@ -229,73 +229,73 @@ struct VehicleWheel {
                  float driveTorqueScale_, float levelRiseRate_, float levelFallRate_, float blendWeight_,
                  Scene* track);
     char pad_0x00[0xB8];
-    VehicleContactPoint contactPoint;  // +0xb8 AddWheel registers it in collisionPoints
+    VehicleContactPoint contactPoint;  // AddWheel registers it in collisionPoints
     char pad_0xBC[0x10];
-    Vec3 wheelPosition;              // +0xcc wheel contact position (slot 7 distance source)
-    Vec3 groundPoint;              // +0xd8 (y at +0xdc is read as a height by slot 58)
-    Vec3 groundNormal;              // +0xe4 contact normal (averaged by GetAverageGroundNormal)
-    Vec3 relativePosition;  // +0xF0 CollisionPoint+0x38 relativePosition (base at +0xb8); crossed with the friction force for the torque
-    Vec3 appliedShare;              // +0xfc per-wheel share of the applied vector
-    Vec3 frictionDirection;  // +0x108 CollisionPoint+0x50 frictionDirection (base at +0xb8)
-    Vec3 rotationalVelocity;  // +0x114 CollisionPoint+0x5c rotationalVelocity (base at +0xb8); UpdateContactPatch writes it, UpdateShock hands it to the shock solve
-    Vec3 normalLoadVector;                    // +0x120  CollisionPoint+0x68 (base at +0xb8); ApplyWheelDriveAndFriction: = groundNormal * normalLoad, zero when appliedShare points away from the ground
-    float normalLoad;                         // +0x12C  CollisionPoint+0x74 (named frictionCoefficient in the base); = -(appliedShare . groundNormal) when negative, else 0 (ApplyWheelDriveAndFriction, before the contact point's slot 1)
-    Vec3 frictionForce;  // +0x130 CollisionPoint+0x78 frictionForce (base at +0xb8)
-    float frictionMagnitude;                  // +0x13C  CollisionPoint+0x84 frictionMagnitude (base at +0xb8); ApplyWheelDriveAndFriction limits the friction impulse by it
+    Vec3 wheelPosition;              // wheel contact position (slot 7 distance source)
+    Vec3 groundPoint;              // (y at +0xdc is read as a height by slot 58)
+    Vec3 groundNormal;              // contact normal (averaged by GetAverageGroundNormal)
+    Vec3 relativePosition;  // CollisionPoint+0x38 relativePosition (base at +0xb8); crossed with the friction force for the torque
+    Vec3 appliedShare;              // per-wheel share of the applied vector
+    Vec3 frictionDirection;  // CollisionPoint+0x50 frictionDirection (base at +0xb8)
+    Vec3 rotationalVelocity;  // CollisionPoint+0x5c rotationalVelocity (base at +0xb8); UpdateContactPatch writes it, UpdateShock hands it to the shock solve
+    Vec3 normalLoadVector;                    // CollisionPoint+0x68 (base at +0xb8); ApplyWheelDriveAndFriction: = groundNormal * normalLoad, zero when appliedShare points away from the ground
+    float normalLoad;                         // CollisionPoint+0x74 (named frictionCoefficient in the base); = -(appliedShare . groundNormal) when negative, else 0 (ApplyWheelDriveAndFriction, before the contact point's slot 1)
+    Vec3 frictionForce;  // CollisionPoint+0x78 frictionForce (base at +0xb8)
+    float frictionMagnitude;                  // CollisionPoint+0x84 frictionMagnitude (base at +0xb8); ApplyWheelDriveAndFriction limits the friction impulse by it
     char pad_0x140[4];
-    float contactLoad;  // +0x144 slot 72 accumulates it over wheels and averages by the contact count
-    float tangentSpeed;  // +0x148 CollisionPoint+0x90 tangentSpeed (base at +0xb8); ApplyWheelDriveAndFriction adds it to spinSpeed for the available load
-    float spinSpeed;  // +0x14C CollisionPoint+0x94 spinSpeed (base at +0xb8)
-    float penetration;  // +0x150 CollisionPoint+0x98 penetration (base at +0xb8); reset to -999
+    float contactLoad;  // slot 72 accumulates it over wheels and averages by the contact count
+    float tangentSpeed;  // CollisionPoint+0x90 tangentSpeed (base at +0xb8); ApplyWheelDriveAndFriction adds it to spinSpeed for the available load
+    float spinSpeed;  // CollisionPoint+0x94 spinSpeed (base at +0xb8)
+    float penetration;  // CollisionPoint+0x98 penetration (base at +0xb8); reset to -999
     char pad_0x154[4];
-    float loadWeight;               // +0x158 blend weight
-    int pointInContact;  // +0x15C CollisionPoint+0xa4 inContact (base at +0xb8); Tire's own inContact is +0x260
-    int impactPosted;                 // +0x160 impact-handled flag (slot 18)
-    int slidePosted;                 // +0x164 impact-handled flag (slot 19)
-    int scrapePosted;                 // +0x168 impact-handled flag (slot 20)
-    int contactState;  // +0x16C CollisionPoint+0xb4 contactState (base at +0xb8); AccumulateWheelContacts scales the torque and clears it when it is 2
+    float loadWeight;               // blend weight
+    int pointInContact;  // CollisionPoint+0xa4 inContact (base at +0xb8); Tire's own inContact is +0x260
+    int impactPosted;                 // impact-handled flag (slot 18)
+    int slidePosted;                 // impact-handled flag (slot 19)
+    int scrapePosted;                 // impact-handled flag (slot 20)
+    int contactState;  // CollisionPoint+0xb4 contactState (base at +0xb8); AccumulateWheelContacts scales the torque and clears it when it is 2
     char pad_0x170[4];
-    unsigned char surfaceMaterial;       // +0x174 surface material id
+    unsigned char surfaceMaterial;       // surface material id
     char pad_0x175[0x47];
-    SoultreeObject* sceneNode;     // +0x1bc wheel scene node (slot 33 reads its position)
-    int ownerRef;  // +0x1C0 MovingPart+0x44 ownerRef (Tire ctor arg c; sceneNode +0x1bc is MovingPart+0x40)
+    SoultreeObject* sceneNode;     // wheel scene node (slot 33 reads its position)
+    int ownerRef;  // MovingPart+0x44 ownerRef (Tire ctor arg c; sceneNode +0x1bc is MovingPart+0x40)
     char pad_0x1C4[0x18];
-    float levelRiseRate;               // +0x1dc +0x29c ramp-up rate (UpdateWheelRampLevels)
-    float levelFallRate;               // +0x1e0 +0x29c ramp-down rate
+    float levelRiseRate;               // +0x29c ramp-up rate (UpdateWheelRampLevels)
+    float levelFallRate;               // +0x29c ramp-down rate
     char pad_0x1E4[4];
-    Vec3 slipVector;                 // +0x1e8 Tire.h slipVector (UpdateContactPatch)
+    Vec3 slipVector;                 // Tire.h slipVector (UpdateContactPatch)
     char pad_0x1F4[0xC];
-    Vec3 wheelCenter;                 // +0x200 Tire.h wheelCenter: world position of the wheel node (slot 33, UpdateSuspensionProbe)
+    Vec3 wheelCenter;                 // Tire.h wheelCenter: world position of the wheel node (slot 33, UpdateSuspensionProbe)
     char pad_0x20C[0x1C];
-    float bodyPositionY;  // +0x228 y of Tire.h bodyPosition (+0x224, UpdateSuspensionProbe's position argument); SettleBodyToWheels measures the body height from it
+    float bodyPositionY;  // y of Tire.h bodyPosition (+0x224, UpdateSuspensionProbe's position argument); SettleBodyToWheels measures the body height from it
     char pad_0x22C[4];
-    Vec3 rollDirection;              // +0x230 Tire.h: normalise(cross(normal, side))
-    Vec3 sideAxis;                   // +0x23c Tire.h: wheel axle direction
-    Vec3 driveForce;                          // +0x248  DriveForce's force output (slot 86); AccumulateWheelContacts adds it and its moment; ResetWheelContacts clears it
+    Vec3 rollDirection;              // Tire.h: normalise(cross(normal, side))
+    Vec3 sideAxis;                   // Tire.h: wheel axle direction
+    Vec3 driveForce;                          // DriveForce's force output (slot 86); AccumulateWheelContacts adds it and its moment; ResetWheelContacts clears it
     Vec3 field_0x254;
-    int inContact;  // +0x260 selects wheels touching the ground (slots 7, 54, 72, 75-86); count equals Vehicle::wheelsInContact
-    int reportContactOutputs;  // +0x264 (Tire.h name) PlaceWheels sets it on the first in-contact wheel without ownerRef (else on wheel 0)
-    int shockEngaged;                         // +0x268  Tire 0x00513c70 sets it after a shock solve; ApplyShockDamping damps and ApplyShockForces applies the spring only while set
-    int shockExtending;                       // +0x26C  Tire 0x00513c70 copies the shock's extending flag here (Tire.h); ResetWheelContacts clears it
+    int inContact;  // selects wheels touching the ground (slots 7, 54, 72, 75-86); count equals Vehicle::wheelsInContact
+    int reportContactOutputs;  // (Tire.h name) PlaceWheels sets it on the first in-contact wheel without ownerRef (else on wheel 0)
+    int shockEngaged;                         // Tire 0x00513c70 sets it after a shock solve; ApplyShockDamping damps and ApplyShockForces applies the spring only while set
+    int shockExtending;                       // Tire 0x00513c70 copies the shock's extending flag here (Tire.h); ResetWheelContacts clears it
     char pad_0x270[8];
-    int rollAngle;  // +0x278 Tire.h rollAngle (float there; only cleared here)
-    int slipSpeed;  // +0x27C Tire.h slipSpeed (float there; only cleared here)
-    float driveMagnitude;          // +0x280 DriveForce's magnitude output (slot 86; Tire.h driveMagnitude)
-    float surfaceScaleB;           // +0x284 Tire.h surfaceScaleB
-    float tangentSin;              // +0x288 Tire.h: sqrt(1 - tangentCos^2); slots 19/20 scale the slide vector by it
-    float tangentCos;              // +0x28c Tire.h: |tangent . rollDirection| clamped to 1
-    float driveDistance;                      // +0x290  Tire 0x005143d0: driveShareComplement * drive magnitude * dt * scale; slots 19/20 turn it into a speed with invStepTime
-    float restLoadWeight;                     // +0x294  Tire ctor argument a14; Bike's loader stores the static weight split (rear = share / wheelBase, front = 1 - rear); loadWeight is reset to it
+    int rollAngle;  // Tire.h rollAngle (float there; only cleared here)
+    int slipSpeed;  // Tire.h slipSpeed (float there; only cleared here)
+    float driveMagnitude;          // DriveForce's magnitude output (slot 86; Tire.h driveMagnitude)
+    float surfaceScaleB;           // Tire.h surfaceScaleB
+    float tangentSin;              // Tire.h: sqrt(1 - tangentCos^2); slots 19/20 scale the slide vector by it
+    float tangentCos;              // Tire.h: |tangent . rollDirection| clamped to 1
+    float driveDistance;                      // Tire 0x005143d0: driveShareComplement * drive magnitude * dt * scale; slots 19/20 turn it into a speed with invStepTime
+    float restLoadWeight;                     // Tire ctor argument a14; Bike's loader stores the static weight split (rear = share / wheelBase, front = 1 - rear); loadWeight is reset to it
     char pad_0x298[0x4];
-    float rampLevel;               // +0x29c 0 selects a flag passed to slot 77 (slot 83)
-    float driveStrength;           // +0x2a0 Tire.h ctor arg a10, read by 0x00514170; ApplyWheelDriveAndFriction counts the in-contact wheels where it is nonzero
-    float leanCos;                 // +0x2a4 Tire.h leanCos
-    EngineGearbox* engine;         // +0x2a8 Tire.h engine; set only on driven wheels
-    RotatingShock* rotatingShock;  // +0x2ac Tire.h rotatingShock; used when inlineShock is null
-    InlineShock* inlineShock;      // +0x2b0 Tire.h inlineShock; AddWheel stores it, the shock passes are tried on it first
+    float rampLevel;               // 0 selects a flag passed to slot 77 (slot 83)
+    float driveStrength;           // Tire.h ctor arg a10, read by 0x00514170; ApplyWheelDriveAndFriction counts the in-contact wheels where it is nonzero
+    float leanCos;                 // Tire.h leanCos
+    EngineGearbox* engine;         // Tire.h engine; set only on driven wheels
+    RotatingShock* rotatingShock;  // Tire.h rotatingShock; used when inlineShock is null
+    InlineShock* inlineShock;      // Tire.h inlineShock; AddWheel stores it, the shock passes are tried on it first
     char pad_0x2B4[0x4];
-    float driveShare;  // +0x2B8 UpdateDriveShare (0x00513f90) stores the drive share here (fst [esi+0x2b8]; 1.0 on the other path)
-    float driveShareComplement;  // +0x2BC UpdateDriveShare (0x00513f90) stores 1 - driveShare here (0 on the other path)
+    float driveShare;  // UpdateDriveShare (0x00513f90) stores the drive share here (fst [esi+0x2b8]; 1.0 on the other path)
+    float driveShareComplement;  // UpdateDriveShare (0x00513f90) stores 1 - driveShare here (0 on the other path)
     // UpdateContactPatch 0x005135f0 and UpdateSuspensionProbe 0x00514550 are called on the
     // real Tire (Vehicle.cpp casts the wheel); the members below are link aliases of the
     // strict-exact Tire members at the same addresses (config/game_build.json).

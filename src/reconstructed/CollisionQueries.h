@@ -8,8 +8,8 @@
 // (this is the same location CollisionObject keeps its bounds; tier 3 layout).
 struct CollisionBoundingSphere {
     char field_0x00[0x40];
-    Vec3 center;      // +0x40
-    float radius;     // +0x4c
+    Vec3 center;
+    float radius;
 };
 
 // 0x0043a1e0 (cdecl): does the circle in the XZ plane of radius (r + sphere.radius)

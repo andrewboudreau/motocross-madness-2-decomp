@@ -46,16 +46,16 @@ public:
     // +0x2c/+0x30.
     CursorPixelPosition CursorPosition();
 
-    int hotSpotX;                             // +0x2c hot spot offset
-    int hotSpotY;                             // +0x30
-    PCTextureMap* cursorTexture;              // +0x34 image
-    int currentFrame;                         // +0x38 current frame (a PCTextureMap*), 0: the image
-    ControlBinding* bindingX;          // +0x3c x
-    ControlBinding* bindingY;          // +0x40 y
-    BackgroundImage* backgroundImage;         // +0x44
-    int backgroundRegion;                     // +0x48 background region, -1 when none
+    int hotSpotX;                             // hot spot offset
+    int hotSpotY;
+    PCTextureMap* cursorTexture;              // image
+    int currentFrame;                         // current frame (a PCTextureMap*), 0: the image
+    ControlBinding* bindingX;          // x
+    ControlBinding* bindingY;          // y
+    BackgroundImage* backgroundImage;
+    int backgroundRegion;                     // background region, -1 when none
     int redrawFrames;
-    float drawScale;                          // +0x50 scale of the destination's far corner (1.0)
-    int cursorX;                              // +0x54 position, clamped to the target
-    int cursorY;                              // +0x58
+    float drawScale;                          // scale of the destination's far corner (1.0)
+    int cursorX;                              // position, clamped to the target
+    int cursorY;
 };

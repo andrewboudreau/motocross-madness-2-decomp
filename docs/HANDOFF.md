@@ -20,7 +20,7 @@ chronology. Replace this file when the state changes; don't append to it.
 | `tools/audit_bindings.py` | 227 files, 14449 bindings, 0 findings |
 | Full pytest suite (with private inputs) | 792 passed, 11 skipped, about 40 min (2026-12-07, 510fc421) |
 | `make test` (no private inputs) | 804 tests OK, 214 skipped |
-| Style lint `python tools/style_lint.py --summary` | 16,771 flagged lines in 452 of 465 files; static_check fails on any rise above `config/style_baseline.json` ([STYLE_LINT.md](STYLE_LINT.md)) |
+| Style lint `python tools/style_lint.py --summary` | 13,547 flagged lines in 452 of 465 files; static_check fails on any rise above `config/style_baseline.json` ([STYLE_LINT.md](STYLE_LINT.md)) |
 
 Every linked nonexact body but six has a differential emulation case in
 `tools/emu_cases/`. The linked-build census in FAR_MISS_TRIAGE.md found no

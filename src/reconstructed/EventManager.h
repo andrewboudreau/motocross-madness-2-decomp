@@ -68,36 +68,36 @@ struct RacerResult {
     // +0x4a0 set it clears them instead and sets position 99.
     void CopyFromRacer(KrustyBike* racer);
 
-    int playerId;                                  // +0x00: network player id (racer +0x11bc)
-    int position;                                  // +0x04: finishing position (99 when racer +0x4a0 is set)
-    float fastestLap;                              // +0x08: racer +0x750 (ZoneReport "FastestLap"); TrackRecord.cpp 0x0051f3c0 loads it as a float
-    int largestStuntPoints;                        // +0x0c: racer +0x788 (ZoneReport "LargestSingleStuntPoints")
-    float totalTrickTime;                     // +0x10  racer +0x758 totalTrickTime (copied, never converted)
-    float totalRunningTime;                        // +0x14: racer +0x754 (ZoneReport "TotalrunningTime")
-    float bestTagRun;                              // +0x18: racer +0x760 bestTagRun
-    float totalTagRun;                             // +0x1c: racer +0x764 totalTagRun
-    int finished;                                  // +0x20: racer +0x7a4 (1 when TrackGame+0x2d74 is 0 or 4)
-    int outOfRace;                            // +0x24 racer +0x4a0
-    int points;                                    // +0x28: championship points (AddChampionshipPoints)
-    float score;                                   // +0x2c: racer +0x768 (score)
-    unsigned char aiIndex;                    // +0x30 racer +0x11c0; counted in TrackGame+0x3424 (else Game+0x18)
+    int playerId;                                  // network player id (racer +0x11bc)
+    int position;                                  // finishing position (99 when racer +0x4a0 is set)
+    float fastestLap;                              // racer +0x750 (ZoneReport "FastestLap"); TrackRecord.cpp 0x0051f3c0 loads it as a float
+    int largestStuntPoints;                        // racer +0x788 (ZoneReport "LargestSingleStuntPoints")
+    float totalTrickTime;                     // racer +0x758 totalTrickTime (copied, never converted)
+    float totalRunningTime;                        // racer +0x754 (ZoneReport "TotalrunningTime")
+    float bestTagRun;                              // racer +0x760 bestTagRun
+    float totalTagRun;                             // racer +0x764 totalTagRun
+    int finished;                                  // racer +0x7a4 (1 when TrackGame+0x2d74 is 0 or 4)
+    int outOfRace;                            // racer +0x4a0
+    int points;                                    // championship points (AddChampionshipPoints)
+    float score;                                   // racer +0x768 (score)
+    unsigned char aiIndex;                    // racer +0x11c0; counted in TrackGame+0x3424 (else Game+0x18)
     unsigned char field_0x31[0x34 - 0x31];
-    float repairDamage;                       // +0x34 racer +0x7ac; PayOutRace 0x004d8c40 charges it x 500 as repairs
-    float injuryDamage;                       // +0x38 racer +0x7b0; charged x 250 as medical costs
-    float stuntEarnings;                      // +0x3c racer +0x7b4; paid x 400 as stunt winnings
-    char name[16];                                 // +0x40: racer name (racer +0x5e0)
+    float repairDamage;                       // racer +0x7ac; PayOutRace 0x004d8c40 charges it x 500 as repairs
+    float injuryDamage;                       // racer +0x7b0; charged x 250 as medical costs
+    float stuntEarnings;                      // racer +0x7b4; paid x 400 as stunt winnings
+    char name[16];                                 // racer name (racer +0x5e0)
 };
 
-// EventManager+0x444: one 0xcc-byte record per AI racer, kept through a
+// One 0xcc-byte record per AI racer, kept through a
 // series (mode 2) and reused while EventManager+0x48 is set. BikeRace::
 // CreateRacers reads and fills them; eleven fill the object to 0xd08.
 struct EventAiRacerRecord {
-    char riderTexture[0x40];                  // +0x00 rider texture name
-    char bikeTexture[0x40];                   // +0x40 bike texture name
-    char bikeModelPath[0x40];                 // +0x80 bike model path
-    int engineSize;                           // +0xc0 engine size
-    int fourStroke;                           // +0xc4 four-stroke flag (KrustyUI "BikeFourStroke_%02d")
-    float skill;                              // +0xc8 skill
+    char riderTexture[0x40];                  // rider texture name
+    char bikeTexture[0x40];                   // bike texture name
+    char bikeModelPath[0x40];                 // bike model path
+    int engineSize;                           // engine size
+    int fourStroke;                           // four-stroke flag (KrustyUI "BikeFourStroke_%02d")
+    float skill;                              // skill
 };
 
 // RTTI: EventManager : GameObject (vtable 0x0055259c; 0xd08 bytes, the size
@@ -158,19 +158,19 @@ public:
     // Sleeps +0x80 * 1000 ms between keep-alive (0x4b) sends.
     float keepAliveTimeout;                        // "KeepAliveTimeout" (slot 8), default 20
     float keepAliveInterval;                       // 1.0
-    int waitingForRacers;                          // +0x34: 0x0045e550 runs each frame (set once the keep-alive starts)
-    int keepAliveStarted;                          // +0x38: NetworkInterface StartKeepAlive was called
-    int endNetworkGamePending;                     // +0x3c: slot 10 calls EndNetworkGame once
-    int anyRacerFinished;                          // +0x40: a racer has +0x7a4 set (0x0045eef0)
-    int allRacersFinished;                         // +0x44: every racer has +0x7a4 or +0x4a0 set (0x0045eef0)
-    unsigned char racesRun;                        // +0x48: RankRacers counts mode-2 races; dialogs show it as "%d/%d"
-    int resultCount;                               // +0x4c: entries filled by 0x0045e9d0
-    RacerResult results[11];                 // +0x50: one per racer, copied by RankRacers
-    float endTimer;                                // +0x3c0: seconds since a racer finished (0x0045eef0); the "End Timer" debug row (TrackOverlay.cpp)
-    Vector3 podiumPosition;                        // +0x3c4: where 0x0045d480 places the podium; characters stand at offsets from it
+    int waitingForRacers;                          // 0x0045e550 runs each frame (set once the keep-alive starts)
+    int keepAliveStarted;                          // NetworkInterface StartKeepAlive was called
+    int endNetworkGamePending;                     // slot 10 calls EndNetworkGame once
+    int anyRacerFinished;                          // a racer has +0x7a4 set (0x0045eef0)
+    int allRacersFinished;                         // every racer has +0x7a4 or +0x4a0 set (0x0045eef0)
+    unsigned char racesRun;                        // RankRacers counts mode-2 races; dialogs show it as "%d/%d"
+    int resultCount;                               // entries filled by 0x0045e9d0
+    RacerResult results[11];                 // one per racer, copied by RankRacers
+    float endTimer;                                // seconds since a racer finished (0x0045eef0); the "End Timer" debug row (TrackOverlay.cpp)
+    Vector3 podiumPosition;                        // where 0x0045d480 places the podium; characters stand at offsets from it
     ArcadeObject* podiumObject;                     // the podium (0x0045d480)
     Camera* podiumCamera;                           // a PCCamera (0x0045d480; constructor 0x004bed80)
-    Vector3 podiumFocus;                           // +0x3d8: podiumPosition + (0, 6, 0), or + (0, 6, -6) in the other layout; 0x0045d480 and slot 10 aim podiumCamera (slot 29) at it
+    Vector3 podiumFocus;                           // podiumPosition + (0, 6, 0), or + (0, 6, -6) in the other layout; 0x0045d480 and slot 10 aim podiumCamera (slot 29) at it
     Vector3 podiumCameraPosition;                           // podium camera position (0x0045d480)
     Vector3 podiumCameraTarget;                           // its look target
     unsigned char field_0x3fc[0x414 - 0x3fc];
@@ -179,6 +179,6 @@ public:
     D3DIMSoultreeCharacter* podiumCharacters[3];
     Motion* podiumMotions[3];                      // "Podium3/4/5_%02d", one per character
     int field_0x43c;
-    int resumeArmed;                               // +0x440: armed by slot 23, consumed by slot 22
-    EventAiRacerRecord aiRacers[11];              // +0x444: one per racer slot, as results
+    int resumeArmed;                               // armed by slot 23, consumed by slot 22
+    EventAiRacerRecord aiRacers[11];              // one per racer slot, as results
 };

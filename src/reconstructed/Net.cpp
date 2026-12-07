@@ -129,7 +129,7 @@ extern "C" const GUID DPAID_Phone;
 extern "C" const GUID DPAID_INetPort;
 extern "C" const GUID DPAID_ComPort;
 
-// DPCOMPOUNDADDRESSELEMENT (0x18 bytes).
+// DPCOMPOUNDADDRESSELEMENT.
 struct NetAddressElement {
     GUID type;
     unsigned long size;
@@ -1313,7 +1313,7 @@ void NetworkInterface::DispatchMessages(float elapsed)
     ringFull = 0;
 }
 
-// 0x004ad050 (slot 0): sends the held messages to the group.
+// Sends the held messages to the group.
 void NetworkInterface::FlushHeldMessages(float)
 {
     for (int i = 0; i < heldMessages.m_count; i++) {

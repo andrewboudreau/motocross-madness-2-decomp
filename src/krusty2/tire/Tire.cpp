@@ -184,8 +184,8 @@ float TireDot(const CollisionVec3* a, const CollisionVec3* b);
 // Record behind CollisionPoint::surfaceOwner (offset 0xa4 -> per-surface-kind tables).
 struct TireSurfaceTables {
     char pad[0x3a0];
-    float gripScale[16];       // 0x3a0
-    float secondScale[16];     // 0x3e0
+    float gripScale[16];
+    float secondScale[16];
 };
 
 // Bounds record behind CollisionObject::contactRecord: scale at +0, box pointer at +4 (min[3], max[3]),

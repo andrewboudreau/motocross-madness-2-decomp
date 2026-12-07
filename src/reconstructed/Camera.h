@@ -84,45 +84,45 @@ public:
 
     // Provisional Direct3D semantics: PCCamera submits these with transform
     // kinds 1 (world), 3 (projection), and 2 (view), respectively.
-    Matrix4 worldMatrix;       // +0x2c, set by slot 30
-    Matrix4 projectionMatrix;  // +0x6c, set by slot 32
-    Matrix4 viewMatrix;        // +0xac, set by slot 31
+    Matrix4 worldMatrix;       // set by slot 30
+    Matrix4 projectionMatrix;  // set by slot 32
+    Matrix4 viewMatrix;        // set by slot 31
     // Rebuilt by slot 28: [1] (+0x12c) is the projection times the viewport
     // scale (0.5, -0.5, offset 0.5), [0] (+0xec) that times the view matrix.
-    Matrix4 screenMatrix[2];                  // +0xec
-    float fieldOfView;                        // +0x16c degrees, 77.0f (keys 0xc7/0xcf step it)
-    Vector3 eyePosition;                      // +0x170 (0, 0, 0); copied to previousEyePosition
-    Vector3 viewDirection;                    // +0x17c (0, 0, 1); copied to previousViewDirection
-    Vector3 upDirection;                      // +0x188 (0, 1, 0)
-    float roll;                               // +0x194 roll, passed to the view matrix by slot 28
-    float focalLength;                        // +0x198 half viewport width / tan(fov / 2) (slot 28)
-    float displayAspect;                      // +0x19c display-mode width/height (0x0042e550)
-    // +0x1a0 x, y, width, height, then min/max depth as floats (owner slot 14;
+    Matrix4 screenMatrix[2];
+    float fieldOfView;                        // degrees, 77.0f (keys 0xc7/0xcf step it)
+    Vector3 eyePosition;                      // (0, 0, 0); copied to previousEyePosition
+    Vector3 viewDirection;                    // (0, 0, 1); copied to previousViewDirection
+    Vector3 upDirection;                      // (0, 1, 0)
+    float roll;                               // roll, passed to the view matrix by slot 28
+    float focalLength;                        // half viewport width / tan(fov / 2) (slot 28)
+    float displayAspect;                      // display-mode width/height (0x0042e550)
+    // x, y, width, height, then min/max depth as floats (owner slot 14;
     // the D3DVIEWPORT7 layout, whose first four members are DWORDs). Every
     // reader converts, divides and compares the first four unsigned (fild
     // with a zero high dword, shr, ja/jb); VisibilityClipper::TestBox
     // 0x0052f570 alone clamps against the size with signed compares.
     unsigned int viewport[6];
-    float heightWidthRatio;                   // +0x1b8 height/width ratio (0x0042f0e0)
-    float nearPlane;                          // +0x1bc g_DefaultNearPlane (1.0f); slot 28 passes it to 0x004a1460
-    float farPlane;                           // +0x1c0 g_DefaultFarPlane (100000.0f); likewise
-    int targetWidth;                          // +0x1c4 owner width (0x0042e550)
-    int targetHeight;                         // +0x1c8 owner height (0x0042e550)
-    int viewportClearFrames;                  // +0x1cc frames left in which slot 13 clears the viewport (owner slot 12)
-    int projectionChangeFrames;               // +0x1d0 owner buffer count when the view changes, counted down by slot 10
-    int fovKeysEnabled;                       // +0x1d4 field-of-view keys 0xc7/0xcf (slot 10)
-    int widthKeysEnabled;                     // +0x1d8 viewport width keys 0xd2/0xd3 (slot 10)
-    float maxFieldOfView;                     // +0x1dc 109.0f
-    float minFieldOfView;                     // +0x1e0 10.0f
-    _iobuf* file;                             // +0x1e4 FILE*, closed by the destructor
+    float heightWidthRatio;                   // height/width ratio (0x0042f0e0)
+    float nearPlane;                          // g_DefaultNearPlane (1.0f); slot 28 passes it to 0x004a1460
+    float farPlane;                           // g_DefaultFarPlane (100000.0f); likewise
+    int targetWidth;                          // owner width (0x0042e550)
+    int targetHeight;                         // owner height (0x0042e550)
+    int viewportClearFrames;                  // frames left in which slot 13 clears the viewport (owner slot 12)
+    int projectionChangeFrames;               // owner buffer count when the view changes, counted down by slot 10
+    int fovKeysEnabled;                       // field-of-view keys 0xc7/0xcf (slot 10)
+    int widthKeysEnabled;                     // viewport width keys 0xd2/0xd3 (slot 10)
+    float maxFieldOfView;                     // 109.0f
+    float minFieldOfView;                     // 10.0f
+    _iobuf* file;                             // FILE*, closed by the destructor
     int field_0x1e8;
     int field_0x1ec;
     int field_0x1f0;
     int field_0x1f4;
     int field_0x1f8;
     int field_0x1fc;
-    float lastMoveDistance;                   // +0x200 distance moved last frame (slot 10)
-    float lastTurnAngle;                      // +0x204 angle turned last frame (slot 10)
-    Vector3 previousEyePosition;              // +0x208 eyePosition last frame (slot 10)
-    Vector3 previousViewDirection;            // +0x214 viewDirection last frame (slot 10)
+    float lastMoveDistance;                   // distance moved last frame (slot 10)
+    float lastTurnAngle;                      // angle turned last frame (slot 10)
+    Vector3 previousEyePosition;              // eyePosition last frame (slot 10)
+    Vector3 previousViewDirection;            // viewDirection last frame (slot 10)
 };

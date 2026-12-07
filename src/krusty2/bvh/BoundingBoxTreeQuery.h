@@ -16,23 +16,23 @@
 
 // Interior node, 0x24 bytes.  volume >= 0 marks an interior node; a leaf stores -1.0f there.
 struct QueryTreeNode {
-    float volume;               // +0x00
-    Vec3 center;                // +0x04 box centre
-    Vec3 halfExtents;           // +0x10 box half size
-    QueryTreeNode* child[2];    // +0x1c, +0x20
+    float volume;
+    Vec3 center;                // box centre
+    Vec3 halfExtents;           // box half size
+    QueryTreeNode* child[2];
 };
 
 // Triangle of a triangle leaf (the leaf from +0x04): what the triangle helpers receive.
 struct QueryTriangle {
-    unsigned short vertex[3];   // +0x00 indices into the query's vertex array (0x00578f4c)
-    Vec3 normal;                // +0x08 face normal
-    float planeOffset;          // +0x14
+    unsigned short vertex[3];   // indices into the query's vertex array (0x00578f4c)
+    Vec3 normal;                // face normal
+    float planeOffset;
 };
 
 // Triangle leaf, 0x1c bytes.
 struct QueryTriangleLeaf {
-    float marker;               // +0x00 -1.0f
-    QueryTriangle tri;          // +0x04
+    float marker;               // -1.0f
+    QueryTriangle tri;
 };
 
 // Point leaf, 0x10 bytes.
@@ -44,8 +44,8 @@ struct QueryPointLeaf {
 // Segment leaf of a model tree, 0x1c bytes (BoundingBoxTreeBuild.h's box leaf: two corners,
 // used by the leaf tests as the two ends of a segment).
 struct QuerySegmentLeaf {
-    float marker;               // +0x00 -1.0f
-    Vec3 end[2];                // +0x04, +0x10
+    float marker;               // -1.0f
+    Vec3 end[2];
 };
 
 #include "BoundingBoxTreeQueryState.h"

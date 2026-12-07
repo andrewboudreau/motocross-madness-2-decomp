@@ -17,24 +17,24 @@ struct TrackSegment;
 // A track node (calloc(1, 0x18), Track.cpp line 108): a run of segments
 // plus links to the nodes that follow it.
 struct TrackNode {
-    unsigned char flags;                      // +0x00 bit 0: read from the file (chunk 6); bit 2: visited
+    unsigned char flags;                      // bit 0: read from the file (chunk 6); bit 2: visited
     unsigned char field_0x01[3];
-    float pathLength;                         // +0x04 length used by the path search (0x005179f0)
-    TrackSegment* firstSegment;               // +0x08
-    TrackSegment* lastSegment;                // +0x0c
-    int linkCount;                            // +0x10
-    TrackNode** links;                        // +0x14 links (indices while loading)
+    float pathLength;                         // length used by the path search (0x005179f0)
+    TrackSegment* firstSegment;
+    TrackSegment* lastSegment;
+    int linkCount;
+    TrackNode** links;                        // links (indices while loading)
 };
 
 // A segment point (calloc(1, 0x30), Track.cpp line 141), kept in a doubly
 // linked list per node.
 struct TrackSegment {
-    Vec3 point;                               // +0x00 the centre point
-    Vec3 edgeA;                               // +0x0c the first strip edge point (mode 10)
-    Vec3 edgeB;                               // +0x18 the second strip edge point (mode 11)
-    float horizontalLength;                   // +0x24 horizontal distance to the next point
-    TrackSegment* previous;                   // +0x28
-    TrackSegment* next;                       // +0x2c
+    Vec3 point;                               // the centre point
+    Vec3 edgeA;                               // the first strip edge point (mode 10)
+    Vec3 edgeB;                               // the second strip edge point (mode 11)
+    float horizontalLength;                   // horizontal distance to the next point
+    TrackSegment* previous;
+    TrackSegment* next;
 };
 
 // A position on the track, passed by value (12 bytes).
@@ -47,11 +47,11 @@ struct TrackPos {
 // Work-list entry of the graph walks (calloc(1, 0x10)); only +0x00, +0x04 and
 // +0x0c are used.
 struct TrackListItem {
-    unsigned char flags;                      // +0x00 bit 1: walked in reverse (0x00517ea0)
+    unsigned char flags;                      // bit 1: walked in reverse (0x00517ea0)
     unsigned char field_0x01[3];
-    TrackNode* node;                          // +0x04
-    TrackListItem* previous;                  // +0x08 the item MoveAlongPath steps to instead of next when walking with flag 2
-    TrackListItem* next;                      // +0xC  next item: the walks push items on the list head and step through it
+    TrackNode* node;
+    TrackListItem* previous;                  // the item MoveAlongPath steps to instead of next when walking with flag 2
+    TrackListItem* next;                      // next item: the walks push items on the list head and step through it
 };
 
 
@@ -99,8 +99,8 @@ public:
     int SegmentDirection(TrackSegment* segment, Vec3* out);
     int DistanceToStripEdge(Vec3 p, TrackSegment* segment, float* out, int mode);
 
-    TrackNode* startNode;                     // +0x00
-    float lapLength;                          // +0x04
+    TrackNode* startNode;
+    float lapLength;
 };
 
 // Formats whole seconds as "mm:ss".

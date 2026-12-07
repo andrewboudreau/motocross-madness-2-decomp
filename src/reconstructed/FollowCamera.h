@@ -75,12 +75,12 @@ struct FollowCameraEase {
 // leaves a dead loop counter in 0x00463140's `new[]`.
 struct FollowCameraPoint {
     Vector3 position;
-    float distanceRate;  // +0xC  slot 38: followDistance += dt * it for an off-screen point
-    float raiseRate;  // +0x10  slot 38 code 4: followHeight += dt * it
-    float lowerRate;  // +0x14  slot 38 code 8: followHeight -= dt * it
-    float tiltRate;  // +0x18  slot 38 code 4: followPitch tilted by dt * it
-    float yawRate;  // +0x1C  slot 38 codes 1/2: followYaw turned by -/+ dt * it
-    Vector3 screenPoint;  // +0x20  slot 38: ProjectPoint writes the screen point; nearest two by z go to slot 73
+    float distanceRate;  // slot 38: followDistance += dt * it for an off-screen point
+    float raiseRate;  // slot 38 code 4: followHeight += dt * it
+    float lowerRate;  // slot 38 code 8: followHeight -= dt * it
+    float tiltRate;  // slot 38 code 4: followPitch tilted by dt * it
+    float yawRate;  // slot 38 codes 1/2: followYaw turned by -/+ dt * it
+    Vector3 screenPoint;  // slot 38: ProjectPoint writes the screen point; nearest two by z go to slot 73
 };
 
 // FollowCamera+0x240 is the Terrain (Terrain.h): SetSubject copies its
@@ -224,71 +224,71 @@ public:
     // The camera data is public: BikeRace, the quarry loader, the overlays,
     // the race sound and VCRDlg (InGameProcs.cpp) read and write it directly.
     // Layout from the constructor (0x00462ee0) and destructor (0x00463350).
-    float followDistance;                     // +0x220 distance behind the target (slot 49 scales the direction by -it); presets in slots 63-67
-    float initialDistance;                    // +0x224 copy of followDistance (constructor)
-    float lookAheadDistance;  // +0x228  27.0 / SetupFollowCamera value228; slot 10 aims at followHeading * it + targetPoint
-    float followPitch;                        // +0x22c pitch slot 49 rotates the view direction by; presets in slots 63-67
-    float initialPitch;                       // +0x230 copy of followPitch
-    float followYaw;                          // +0x234 yaw slot 49 adds to +0x308 / +0x23c; presets in slots 63-67
-    float initialYaw;                         // +0x238 copy of followYaw
-    float worldYaw;  // +0x23C  slot 49 non-orbit: rotates world Z by followYaw + it; re-based from the orbit yaw, slot 39 added
-    Terrain* subject;      // +0x240 (0x00463600 SetSubject)
-    int cameraState;                 // +0x244, current state (slots 70-72, 75)
-    int savedCameraState;            // +0x248, saved state (slot 70)
-    float savedFieldOfView;          // +0x24c, saved targetFieldOfView (slot 70)
-    int resumeState;                 // +0x250 state to return to when state 7 ends (slot 10)
-    float resumeFieldOfView;         // +0x254 targetFieldOfView on entering state 7
-    float targetFieldOfView;         // +0x258 eased into fieldOfView through +0x294 (slot 10); clamped to [10, 70] by slot 68
-    Vector3 resumeEyePosition;       // +0x25c eyePosition on entering state 7
-    int overrideActive;              // +0x268, slot 70 input byte
-    int isMovingTarget;  // +0x26C  slot 23 toggles it (control 0x10) in override; slot 45 then moves cachedTarget with the keys
-    float recordsPerSecond;  // +0x270  15.0; slot 47 playback: record index = frameTime * it, period = frameCount * it
-    bool isSettled;  // +0x274  slot 10 stores slot 36's settled result; when set the eased position is skipped (smoothed = position)
-    unsigned char isPlaced;  // +0x275  slot 10 places the camera once (SetFrame from the target) while clear, then sets it
-    unsigned char isCrashView;  // +0x276  set by slot 10 when slot 74 (vehicle crashState) holds; Bike/KrustyBike slot 34 follow the wrecker then
-    bool settleChecked;  // +0x277  slot 36 sets it when it ran with enable (the existing 'records that the check ran')
-    unsigned char wasWide;  // +0x278  slot 10 stores `wide` (
-    unsigned char isBlending;  // +0x279  set when the yaw turns wide; slot 10 blends position by blendClock until done, then clears it
+    float followDistance;                     // distance behind the target (slot 49 scales the direction by -it); presets in slots 63-67
+    float initialDistance;                    // copy of followDistance (constructor)
+    float lookAheadDistance;  // 27.0 / SetupFollowCamera value228; slot 10 aims at followHeading * it + targetPoint
+    float followPitch;                        // pitch slot 49 rotates the view direction by; presets in slots 63-67
+    float initialPitch;                       // copy of followPitch
+    float followYaw;                          // yaw slot 49 adds to +0x308 / +0x23c; presets in slots 63-67
+    float initialYaw;                         // copy of followYaw
+    float worldYaw;  // slot 49 non-orbit: rotates world Z by followYaw + it; re-based from the orbit yaw, slot 39 added
+    Terrain* subject;      // (0x00463600 SetSubject)
+    int cameraState;                 // current state (slots 70-72, 75)
+    int savedCameraState;            // saved state (slot 70)
+    float savedFieldOfView;          // saved targetFieldOfView (slot 70)
+    int resumeState;                 // state to return to when state 7 ends (slot 10)
+    float resumeFieldOfView;         // targetFieldOfView on entering state 7
+    float targetFieldOfView;         // eased into fieldOfView through +0x294 (slot 10); clamped to [10, 70] by slot 68
+    Vector3 resumeEyePosition;       // eyePosition on entering state 7
+    int overrideActive;              // slot 70 input byte
+    int isMovingTarget;  // slot 23 toggles it (control 0x10) in override; slot 45 then moves cachedTarget with the keys
+    float recordsPerSecond;  // 15.0; slot 47 playback: record index = frameTime * it, period = frameCount * it
+    bool isSettled;  // slot 10 stores slot 36's settled result; when set the eased position is skipped (smoothed = position)
+    unsigned char isPlaced;  // slot 10 places the camera once (SetFrame from the target) while clear, then sets it
+    unsigned char isCrashView;  // set by slot 10 when slot 74 (vehicle crashState) holds; Bike/KrustyBike slot 34 follow the wrecker then
+    bool settleChecked;  // slot 36 sets it when it ran with enable (the existing 'records that the check ran')
+    unsigned char wasWide;  // slot 10 stores `wide` (
+    unsigned char isBlending;  // set when the yaw turns wide; slot 10 blends position by blendClock until done, then clears it
     // Owned easing values (allocated by 0x00463140 and slot 10, deleted by the destructor).
-    FollowCameraEase* targetEaseX;    // +0x27c target x
-    FollowCameraEase* targetEaseY;    // +0x280 target y
-    FollowCameraEase* targetEaseZ;    // +0x284 target z
-    FollowCameraEase* positionEaseX;  // +0x288 position x
-    FollowCameraEase* positionEaseY;  // +0x28c position y
-    FollowCameraEase* positionEaseZ;  // +0x290 position z
-    FollowCameraEase* fieldOfViewEase; // +0x294 targetFieldOfView
-    FollowCameraEase* distanceEase;   // +0x298 followDistance
-    Vector3 followHeading;  // +0x29C  slot 10 stores slot 41's result ('the heading the camera follows', VehicleCamera.cpp)
-    Vector3 cachedTarget;             // +0x2a8, cached slot 57 result (slot 69)
-    Vector3 targetPoint;              // +0x2b4, target point (slots 34, 37, 68)
-    float targetDistance;                     // +0x2C0  state 5 sets FastSqrt(dz*dz + dx*dx + dy) from eye to targetPoint (dy unsquared as in retail); slot 45 needs it above 0 or 6.5 to move closer; maps to the FOV
-    float savedDistance;                      // +0x2c4 snapshot of followDistance (slots 49 and 71)
-    float savedPitch;                         // +0x2c8 snapshot of followPitch
-    float savedYaw;                           // +0x2cc snapshot of followYaw
-    float defaultFollowHeight;  // +0x2d0 set with followHeight by 0x00463140; restored when the view resets
-    float followHeight;         // +0x2d4 7.0f; height above the target the camera sits (points 4/8 raise and lower it)
-    float lift;                      // +0x2d8, lift eased by VehicleCamera slot 35
-    int pointCapacity;               // +0x2dc, capacity of points (0x00463140)
-    int pointCount;                  // +0x2e0, number of entries in points
-    FollowCameraPoint* points; // +0x2e4, owned table
-    float yawOffset;                 // +0x2e8, yaw offset (0x00463140, slot 49)
-    float subjectCellSize;                    // +0x2EC  ctor 3.0f; SetSubject copies the Terrain's gridCellSize here. No reader found in retail
-    float state4FieldOfView;         // +0x2f0 state-4 saved targetFieldOfView (slot 71)
+    FollowCameraEase* targetEaseX;    // target x
+    FollowCameraEase* targetEaseY;    // target y
+    FollowCameraEase* targetEaseZ;    // target z
+    FollowCameraEase* positionEaseX;  // position x
+    FollowCameraEase* positionEaseY;  // position y
+    FollowCameraEase* positionEaseZ;  // position z
+    FollowCameraEase* fieldOfViewEase; // targetFieldOfView
+    FollowCameraEase* distanceEase;   // followDistance
+    Vector3 followHeading;  // slot 10 stores slot 41's result ('the heading the camera follows', VehicleCamera.cpp)
+    Vector3 cachedTarget;             // cached slot 57 result (slot 69)
+    Vector3 targetPoint;              // target point (slots 34, 37, 68)
+    float targetDistance;                     // state 5 sets FastSqrt(dz*dz + dx*dx + dy) from eye to targetPoint (dy unsquared as in retail); slot 45 needs it above 0 or 6.5 to move closer; maps to the FOV
+    float savedDistance;                      // snapshot of followDistance (slots 49 and 71)
+    float savedPitch;                         // snapshot of followPitch
+    float savedYaw;                           // snapshot of followYaw
+    float defaultFollowHeight;  // set with followHeight by 0x00463140; restored when the view resets
+    float followHeight;         // 7.0f; height above the target the camera sits (points 4/8 raise and lower it)
+    float lift;                      // lift eased by VehicleCamera slot 35
+    int pointCapacity;               // capacity of points (0x00463140)
+    int pointCount;                  // number of entries in points
+    FollowCameraPoint* points; // owned table
+    float yawOffset;                 // yaw offset (0x00463140, slot 49)
+    float subjectCellSize;                    // ctor 3.0f; SetSubject copies the Terrain's gridCellSize here. No reader found in retail
+    float state4FieldOfView;         // state-4 saved targetFieldOfView (slot 71)
     // State 5 maps targetDistance (+0x2c0) linearly from +0x300 .. +0x2f8 onto
     // +0x2fc .. +0x2f4: the FOV narrows to 10 at distance 280 and widens to 70
     // at distance 20, clamped to that range.
-    float distanceFovMinimum;          // +0x2f4 10.0f
-    float distanceForMinimumFov;       // +0x2f8 280.0f
-    float distanceFovMaximum;          // +0x2fc 70.0f
-    float distanceForMaximumFov;       // +0x300 20.0f
-    float blendClock;                // +0x304, blend clock, advanced by slot 10 up to 1
-    float turnYaw;  // +0x308  slot 42 = fov ratio * vehicle turnRate * k; slot 49 adds it to followYaw
-    int stateIndex;                  // +0x30c, cyclic index into states (slot 72)
-    int stateCount;                  // +0x310, number of entries in states
-    int states[8];                   // +0x314, state table (slot 72); only 0-4 are kept
-    unsigned int frameCount;         // +0x334, CAMERA records loaded by 0x004650e0
-    Matrix4* frames;                 // +0x338, one matrix per record (FollowCam.cpp line 0x3e1)
-    float* field_0x33c;              // +0x33c, one value per record (line 0x3e2)
-    float frameTime;                 // +0x340, playback clock (slot 47)
-    Matrix4 orientation;             // +0x344, orientation built by slot 46
+    float distanceFovMinimum;          // 10.0f
+    float distanceForMinimumFov;       // 280.0f
+    float distanceFovMaximum;          // 70.0f
+    float distanceForMaximumFov;       // 20.0f
+    float blendClock;                // blend clock, advanced by slot 10 up to 1
+    float turnYaw;  // slot 42 = fov ratio * vehicle turnRate * k; slot 49 adds it to followYaw
+    int stateIndex;                  // cyclic index into states (slot 72)
+    int stateCount;                  // number of entries in states
+    int states[8];                   // state table (slot 72); only 0-4 are kept
+    unsigned int frameCount;         // CAMERA records loaded by 0x004650e0
+    Matrix4* frames;                 // one matrix per record (FollowCam.cpp line 0x3e1)
+    float* field_0x33c;              // one value per record (line 0x3e2)
+    float frameTime;                 // playback clock (slot 47)
+    Matrix4 orientation;             // orientation built by slot 46
 };

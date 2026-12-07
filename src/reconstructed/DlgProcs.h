@@ -41,16 +41,16 @@ public:
     void FillProfileList();             // fills "LstProfiles"
     void ShowCurrentProfile();             // shows the current profile
 
-    UIVideoStatic* movieControl;              // +0x7f58: the movie control
+    UIVideoStatic* movieControl;              // the movie control
     unsigned char field_0x7f5c[0x7f60 - 0x7f5c];
-    UIControl* menuSingleAnimation; // +0x7f60: "MenuSingleAnimation"
-    UIControl* menuMultiAnimation; // +0x7f64: "MenuMultiAnimation"
-    UIControl* menuUserAnimation;  // +0x7f68: "MenuUserAnimation"
-    int singleMenuOpen;                       // +0x7f6c: "MenuSingle" toggles it and MenuSingleAnimation
-    int multiMenuOpen;                        // +0x7f70: "MenuMulti" toggles it and MenuMultiAnimation
-    int userMenuOpen;                         // +0x7f74: "MenuUserProfile" toggles it and MenuUserAnimation
-    int movieRestartPending;                  // +0x7f78: restart the movie once the delay passes
-    float movieRestartTime;                   // +0x7f7c: seconds counted towards the 4 s restart delay
+    UIControl* menuSingleAnimation; // "MenuSingleAnimation"
+    UIControl* menuMultiAnimation; // "MenuMultiAnimation"
+    UIControl* menuUserAnimation;  // "MenuUserAnimation"
+    int singleMenuOpen;                       // "MenuSingle" toggles it and MenuSingleAnimation
+    int multiMenuOpen;                        // "MenuMulti" toggles it and MenuMultiAnimation
+    int userMenuOpen;                         // "MenuUserProfile" toggles it and MenuUserAnimation
+    int movieRestartPending;                  // restart the movie once the delay passes
+    float movieRestartTime;                   // seconds counted towards the 4 s restart delay
 };
 
 // RTTI: ChooseTCPMethodDlg : UIDialog (vtable 0x00551884).
@@ -87,9 +87,9 @@ public:
     void HandleEvent(DialogEvent* event);
     void OpenPage(int page);     // opens page `page` (0..2)
 
-    SPEventDlg* eventPage;                    // +0x7f58: SPEventDlg page
-    SPBikeRiderDlg* bikeRiderPage;            // +0x7f5c: SPBikeRiderDlg page
-    SPRaceInfoDlg* raceInfoPage;              // +0x7f60: SPRaceInfoDlg page
+    SPEventDlg* eventPage;                    // SPEventDlg page
+    SPBikeRiderDlg* bikeRiderPage;            // SPBikeRiderDlg page
+    SPRaceInfoDlg* raceInfoPage;              // SPRaceInfoDlg page
 };
 
 
@@ -105,10 +105,10 @@ public:
     int AddGhost(const char* path); // adds a ghost; 0 when unusable
     void ForgetGhosts();             // forgets the ghosts
 
-    KrustyVCRHeader* ghostHeaders;    // +0x7f58: the ghost files' headers
-    int ghostHeaderCount;                     // +0x7f5c: their count
-    char** ghostPaths;                        // +0x7f60: the ghost files' paths
-    int ghostPathCount;                       // +0x7f64: their count
+    KrustyVCRHeader* ghostHeaders;    // the ghost files' headers
+    int ghostHeaderCount;                     // their count
+    char** ghostPaths;                        // the ghost files' paths
+    int ghostPathCount;                       // their count
 };
 
 // RTTI: SPBikeRiderDlg : UIDialog (vtable 0x00551db8; 0x7f9c bytes).
@@ -123,7 +123,7 @@ public:
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
     virtual int Tick(float frameTime);                 // turns the bike view
     virtual int RenderPre3D();                // names the chosen bike's and rider's textures
-    // Slot 26: 0x004d72a0, folded with PCCentralBikeRiderDlg::MarkPendingRelease.
+    // 0x004d72a0, folded with PCCentralBikeRiderDlg::MarkPendingRelease.
     virtual void MarkPendingRelease();
     void SyncValues(int apply);     // stores the chosen bike and rider
     void FillBikeRiderLists();             // fills the bike and rider lists (a near miss)
@@ -132,16 +132,16 @@ public:
     void ApplyChosenRider();
     void ApplyChosenBike();                   // shows the chosen bike and loads its class's garage defaults
 
-    Vector3 viewEye;                          // +0x7f58: the bike view's eye
-    Vector3 viewTarget;                       // +0x7f64: and target
-    float viewDistance;                       // +0x7f70: their distance
-    int previewRegion;                        // +0x7f74: background region
-    int previewDragged;                       // +0x7f78: the bike preview was dragged
-    int previewDragging;                      // +0x7f7c: the bike preview is being dragged
-    int idleMotionPlaying;                    // +0x7f80: the rider's idle motion is playing
-    int bikeChanged;                          // +0x7f84: the bike changed
-    int riderChanged;                         // +0x7f88: the rider changed
-    CameraRect previewArea;                   // +0x7f8c: the bike preview's area
+    Vector3 viewEye;                          // the bike view's eye
+    Vector3 viewTarget;                       // and target
+    float viewDistance;                       // their distance
+    int previewRegion;                        // background region
+    int previewDragged;                       // the bike preview was dragged
+    int previewDragging;                      // the bike preview is being dragged
+    int idleMotionPlaying;                    // the rider's idle motion is playing
+    int bikeChanged;                          // the bike changed
+    int riderChanged;                         // the rider changed
+    CameraRect previewArea;                   // the bike preview's area
 };
 
 // RTTI: SPRaceInfoDlg : UIDialog (vtable 0x00551e3c; 0x7f58 bytes).
@@ -157,7 +157,7 @@ public:
     CreditsVidDlg() : UIDialog(1, "credits.dtm") {}
     void HandleEvent(DialogEvent* event);
 
-    UIVideoStatic* movieControl;              // +0x7f58: the credits movie
+    UIVideoStatic* movieControl;              // the credits movie
 };
 
 // Set when the player skips the intro (any control press in
@@ -174,9 +174,9 @@ public:
     virtual int Tick(float frameTime);
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
 
-    int framesShown;                          // +0x7f58: frames shown
-    float secondsShown;                       // +0x7f5c: seconds shown
-    int frameRan;                             // +0x7f60: set once a frame has run
+    int framesShown;                          // frames shown
+    float secondsShown;                       // seconds shown
+    int frameRan;                             // set once a frame has run
 };
 
 // RTTI: Intro3Dlg : UIDialog (vtable 0x005522e4; 0x7f60 bytes).
@@ -187,8 +187,8 @@ public:
     virtual int Tick(float frameTime);
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
 
-    float secondsShown;                       // +0x7f58: seconds shown
-    int frameRan;                             // +0x7f5c: set once a frame has run
+    float secondsShown;                       // seconds shown
+    int frameRan;                             // set once a frame has run
 };
 
 // RTTI: EditBoxDlg : UIDialog (vtable 0x00552470; 0x7f60 bytes).
@@ -202,8 +202,8 @@ public:
     void EditWithResources(const char* title, int titleId, const char* prompt, int promptId, char* buffer,
                            int size);
 
-    char* editBuffer;                         // +0x7f58: the edited text
-    int editBufferSize;                       // +0x7f5c: its size
+    char* editBuffer;                         // the edited text
+    int editBufferSize;                       // its size
 };
 
 // RTTI: DemoDlg : UIDialog (vtable 0x00550e18; 0x7f58 bytes): the overlay
@@ -235,8 +235,8 @@ extern int g_UnknownGlobal59ae88;
 // The 8-byte message 0xcc a network player sends when its race fails to
 // load.
 struct LoadFailedMessage {
-    int header;                               // +0x00 SendRaw (0x004ad280) writes the type byte here and the sequence at +0x02
-    int playerId;                             // +0x04: the sender's player id
+    int header;                               // SendRaw (0x004ad280) writes the type byte here and the sequence at +0x02
+    int playerId;                             // the sender's player id
 };
 
 // RTTI: LoadingDlg : UIDialog (vtable 0x00554f34; 0x7f5c bytes): loads the
@@ -247,7 +247,7 @@ public:
     void HandleEvent(DialogEvent* event);
     virtual int Tick(float frameTime);
 
-    int framesShown;                          // +0x7f58: frames shown
+    int framesShown;                          // frames shown
 };
 
 // The loading screens per event type; each only names its own resource.
@@ -282,11 +282,11 @@ public:
 // BuildComPortAddress (0x004ae410, between Net.cpp and NetProcs.cpp) fills
 // it from SerialPopupDlg's selections before CreateAddress(DPSPGUID_SERIAL).
 struct NetComPortAddress {
-    int port;                                 // +0x00: port
-    int baudRate;                             // +0x04: baud rate
-    int stopBits;                             // +0x08: stop bits
-    int parity;                               // +0x0c: parity
-    int flowControl;                          // +0x10: flow control
+    int port;                                 // port
+    int baudRate;                             // baud rate
+    int stopBits;                             // stop bits
+    int parity;                               // parity
+    int flowControl;                          // flow control
 };
 void BuildComPortAddress(struct SerialSettings* settings, NetComPortAddress* address);
 
@@ -330,8 +330,8 @@ public:
     void HandleEvent(DialogEvent* event);
     void OpenPage(int page);     // opens page `page` (0 ghosts, 1 replays)
 
-    GhostFilesDlg* ghostPage;                 // +0x7f58: GhostFilesDlg page
-    ReplayFilesDlg* replayPage;               // +0x7f5c: ReplayFilesDlg page
+    GhostFilesDlg* ghostPage;                 // GhostFilesDlg page
+    ReplayFilesDlg* replayPage;               // ReplayFilesDlg page
 };
 
 // RTTI: GhostFilesDlg : UIDialog (vtable 0x00552368; 0x7f88 bytes).
@@ -343,11 +343,11 @@ public:
     int AddGhostFile(const char* path); // adds a ghost file; 0 when unusable
     void RaceSelectedGhost();             // races the selected ghost
 
-    KrustyVCRHeader* fileHeaders;     // +0x7f58: the files' headers
-    int fileHeaderCount;                      // +0x7f5c: their count
-    char** filePaths;                         // +0x7f60: the files' paths
-    int filePathCount;                        // +0x7f64: their count
-    char editedDescription[0x20];             // +0x7f68: the description being edited
+    KrustyVCRHeader* fileHeaders;     // the files' headers
+    int fileHeaderCount;                      // their count
+    char** filePaths;                         // the files' paths
+    int filePathCount;                        // their count
+    char editedDescription[0x20];             // the description being edited
 };
 
 // RTTI: ReplayFilesDlg : UIDialog (vtable 0x005523ec; 0x7f88 bytes).
@@ -359,9 +359,9 @@ public:
     int AddReplayFile(const char* path); // adds a replay file; 0 when unusable
     void PlaySelectedReplay();             // plays the selected replay
 
-    KrustyVCRHeader* fileHeaders;     // +0x7f58: the files' headers
-    int fileHeaderCount;                      // +0x7f5c: their count
-    char** filePaths;                         // +0x7f60: the files' paths
-    int filePathCount;                        // +0x7f64: their count
-    char editedDescription[0x20];             // +0x7f68: the description being edited
+    KrustyVCRHeader* fileHeaders;     // the files' headers
+    int fileHeaderCount;                      // their count
+    char** filePaths;                         // the files' paths
+    int filePathCount;                        // their count
+    char editedDescription[0x20];             // the description being edited
 };

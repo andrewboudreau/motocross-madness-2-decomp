@@ -10,8 +10,8 @@
 
 // Shift window for one gear (+0x30 + 8 * gear).
 struct GearShiftRange {
-    float lowerRpm;                           // +0x00 lower rpm
-    float upperRpm;                           // +0x04 upper rpm
+    float lowerRpm;                           // lower rpm
+    float upperRpm;                           // upper rpm
 };
 
 class EngineGearbox {
@@ -58,35 +58,35 @@ public:
         return (currentRpm - curveRpm[i]) * powerSlope[i] + curvePower[i];
     }
 
-    float throttleFraction;                   // +0x00 throttle fraction, clamped to [0, 1]
-    float currentRpm;                         // +0x04 current rpm
-    int driveCut;                             // +0x8  set off the throttle and on a shift; else UpdateThrottle's third argument (Vehicle slot 49 passes its driveDisengaged flag +0x479); DriveForce gives no engine torque while set
-    float shiftTimer;                         // +0x0c shift timer
-    unsigned char currentGear;                // +0x10 current gear
+    float throttleFraction;                   // throttle fraction, clamped to [0, 1]
+    float currentRpm;                         // current rpm
+    int driveCut;                             // set off the throttle and on a shift; else UpdateThrottle's third argument (Vehicle slot 49 passes its driveDisengaged flag +0x479); DriveForce gives no engine torque while set
+    float shiftTimer;                         // shift timer
+    unsigned char currentGear;                // current gear
     char pad_0x11[3];
-    float gearRatios[7];                      // +0x14 gear ratios; a negative entry ends the list
-    GearShiftRange shiftRanges[6];            // +0x30
-    float shiftWindowWidths[5];               // +0x60 shift window widths
+    float gearRatios[7];                      // gear ratios; a negative entry ends the list
+    GearShiftRange shiftRanges[6];
+    float shiftWindowWidths[5];               // shift window widths
     int field_0x74;
-    float upShiftRpm;                         // +0x78 randomised up-shift rpm
-    float downShiftRpm;                       // +0x7c down-shift rpm
+    float upShiftRpm;                         // randomised up-shift rpm
+    float downShiftRpm;                       // down-shift rpm
     float field_0x80;
-    float lastUpdateRpm;                      // +0x84 rpm at the last update
-    float shiftTime;                          // +0x88 shift time
-    float throttleTimeScale;                  // +0x8c ctor 1.0; UpdateThrottle raises the throttle by dt / it * throttleRiseRate
-    int gearCount;                            // +0x90 gear count
-    int curvePointCount;                      // +0x94 curve point count
-    float curveRpm[15];                       // +0x98 curve rpm
-    float curveTorque[15];                    // +0xd4 curve torque
-    float torqueSlope[15];                    // +0x110 torque slope
+    float lastUpdateRpm;                      // rpm at the last update
+    float shiftTime;                          // shift time
+    float throttleTimeScale;                  // ctor 1.0; UpdateThrottle raises the throttle by dt / it * throttleRiseRate
+    int gearCount;                            // gear count
+    int curvePointCount;                      // curve point count
+    float curveRpm[15];                       // curve rpm
+    float curveTorque[15];                    // curve torque
+    float torqueSlope[15];                    // torque slope
     float field_0x14c;
-    float rpmLowLimit;                        // +0x150 rpm low limit
-    float rpmHighLimit;                       // +0x154 rpm high limit
-    float peakPower;                          // +0x158 peak power
-    int peakPowerPoint;                       // +0x15c peak power point
-    float curvePower[15];                     // +0x160 power
-    float powerSlope[15];                     // +0x19c power slope
+    float rpmLowLimit;                        // rpm low limit
+    float rpmHighLimit;                       // rpm high limit
+    float peakPower;                          // peak power
+    int peakPowerPoint;                       // peak power point
+    float curvePower[15];                     // power
+    float powerSlope[15];                     // power slope
     int field_0x1d8;
-    float throttleRiseRate;                   // +0x1dc ctor riseRate
-    float throttleFallRate;                   // +0x1e0 ctor fallRate; off the throttle it falls by dt * it * 0.6 (0.2 while shifting)
+    float throttleRiseRate;                   // ctor riseRate
+    float throttleFallRate;                   // ctor fallRate; off the throttle it falls by dt * it * 0.6 (0.2 while shifting)
 };

@@ -31,19 +31,19 @@ public:
     int SizeLevel();              // log2 of the width
     float Unhappiness();                      // +0xa4 less +0xac; WriteDebugReport's "unhappy=%.2f"
 
-    CacheTexture* page;                       // +0x80 page it is placed on
-    float pageScale;                          // +0x84 scale within the page
-    float pageOffsetU;                        // +0x88 u offset within the page
-    float pageOffsetV;                        // +0x8c v offset within the page
-    ManagedTextureGroup* group;               // +0x90
-    CacheTextureRegion* region;               // +0x94
-    int copiedSkipLevels;                     // +0x98 top mip levels its last page copy left out (CopyMipLevels' level); nonzero makes the repack blit it again
-    int blitSkipLevels;                       // +0x9c top mip levels the partial-blit repack leaves out to keep under blitBudget
-    int useCount;                             // +0xa0 uses (0x00510820)
-    float largestUse;                         // +0xa4 largest recorded value (0x00510820)
-    int allocatedLevel;                       // +0xa8 size level of its page region (+0x18), -1 when unplaced; WriteDebugReport's "Allocd=%d"
-    int plannedLevel;                         // +0xac planned level (repacking)
-    int wantedLevel;                          // +0xb0 wanted level
+    CacheTexture* page;                       // page it is placed on
+    float pageScale;                          // scale within the page
+    float pageOffsetU;                        // u offset within the page
+    float pageOffsetV;                        // v offset within the page
+    ManagedTextureGroup* group;
+    CacheTextureRegion* region;
+    int copiedSkipLevels;                     // top mip levels its last page copy left out (CopyMipLevels' level); nonzero makes the repack blit it again
+    int blitSkipLevels;                       // top mip levels the partial-blit repack leaves out to keep under blitBudget
+    int useCount;                             // uses (0x00510820)
+    float largestUse;                         // largest recorded value (0x00510820)
+    int allocatedLevel;                       // size level of its page region (+0x18), -1 when unplaced; WriteDebugReport's "Allocd=%d"
+    int plannedLevel;                         // planned level (repacking)
+    int wantedLevel;                          // wanted level
     int field_0xb4;
-    int lastUseFrame;                         // +0xb8 manager frame of the last use
+    int lastUseFrame;                         // manager frame of the last use
 };

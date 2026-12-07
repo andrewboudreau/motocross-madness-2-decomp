@@ -94,7 +94,7 @@ struct EcoLitVertex {
 // the six bytes as they are).
 #include "EcoCoordinates.h"
 
-// One "CollisionObject%i" entry of a definition (0x24 bytes).
+// One "CollisionObject%i" entry of a definition.
 struct VegetationCollisionDefinition {
     int type;                                 // 0 GEOMETRY, 1 CYLINDER, 2 SPHERE, 3 RADIUSEDLINE
     Vector3 start;                            // centre / start
@@ -142,7 +142,7 @@ public:
     float vTop;                               // VTop
     float modelHeightScale;                   // model height scale
     float modelRadiusScale;                   // model radius scale
-    float normalizedMinY;                     // +0x1D4  the model's lowest y over its height (modelHeightScale * minY); the billboards start that far below the object
+    float normalizedMinY;                     // the model's lowest y over its height (modelHeightScale * minY); the billboards start that far below the object
     int lodCount;                             // NumberOfLOD (at most kMaxLods)
     unsigned int keyColor;                    // key colour
     TextureMap* billboardTexture;             // billboard texture
@@ -177,7 +177,7 @@ int ReadXorDecoded(unsigned char* data, int size, int count, FILE* file, unsigne
 unsigned int ReadClock();
 int TestInputEvent(int control, int kind, const ControlEvent* event, int modifier);
 
-// A detail band (0x20 bytes) of the two tables 0x0056a600 / 0x0056a740.
+// A detail band of the two tables 0x0056a600 / 0x0056a740.
 struct EcoDetailLevel {
     int geometryDistance;                     // 3D distance
     int fadeStartDistance;                    // fade start distance

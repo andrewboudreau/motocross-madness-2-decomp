@@ -5,7 +5,7 @@
 // table are in docs/DIRLIST.md. Field roles follow the Win32 calls that fill
 // them; method names are provisional.
 
-// One logical drive (0x10c bytes): its root ("%c:\\"), GetDriveTypeA's
+// One logical drive: its root ("%c:\\"), GetDriveTypeA's
 // result and, for fixed (3) and CD-ROM (5) drives, GetVolumeInformationA's
 // volume name.
 struct DriveEntry {
@@ -33,7 +33,7 @@ public:
     int count;
 };
 
-// One directory entry (0x10c bytes): the found file's name and attributes
+// One directory entry: the found file's name and attributes
 // (FILE_ATTRIBUTE_NORMAL until set) and a tag CombinedDirectoryList uses.
 struct DirectoryEntry {
     DirectoryEntry() {
@@ -94,6 +94,6 @@ public:
     virtual int Scan();
     void SetDirectories(const char* first, const char* second);
 
-    char firstDirectory[0x104];                            // +0x21c listed first
-    char secondDirectory[0x104];                           // +0x320 merged into the first
+    char firstDirectory[0x104];                            // listed first
+    char secondDirectory[0x104];                           // merged into the first
 };

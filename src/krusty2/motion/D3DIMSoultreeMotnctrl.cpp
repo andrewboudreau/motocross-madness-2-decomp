@@ -171,18 +171,18 @@ public:
     // 0x0043f4b0, ret 0x14: loads the model; slot 0 passes (field_0x18, name, descriptor words, 1).
     virtual void Load(void* owner, const char* name, const LightManager* lights, const TextureContext* textures, int useOptions);
     char pad_0x38[0x240 - 0x38];
-    int textureManager;                          // +0x240 D3DIMSoulTree.h names: copied by CopyFrom, passed to SoultreeMaterial::Attach
-    int textureFormat;                           // +0x244 copied by CopyFrom, passed to SoultreeMaterial::Attach
-    TextureContext textureOptions;               // +0x248 passed by address to SoultreeMaterial::Attach
-    char pad_0x260[0x274 - 0x260];               // +0x260 the modifier lists
-    int lodCount;                                // +0x274 moved from the temporary model in slot 0
+    int textureManager;                          // D3DIMSoulTree.h names: copied by CopyFrom, passed to SoultreeMaterial::Attach
+    int textureFormat;                           // copied by CopyFrom, passed to SoultreeMaterial::Attach
+    TextureContext textureOptions;               // passed by address to SoultreeMaterial::Attach
+    char pad_0x260[0x274 - 0x260];               // the modifier lists
+    int lodCount;                                // moved from the temporary model in slot 0
     char pad_0x278[0x280 - 0x278];
-    int autoLodDistances;                        // +0x280 moved (and cleared in the source) in slot 0
+    int autoLodDistances;                        // moved (and cleared in the source) in slot 0
     int pad_0x284;
-    int useAutoLod;                              // +0x288 moved in slot 0
-    int lodTable;                                // +0x28c moved (and cleared in the source) in slot 0
-    SceneItem** items;                           // +0x290 array of itemCount SceneItem pointers (D3DIMSoulTree.h materialTable)
-    int itemCount;                               // +0x294
+    int useAutoLod;                              // moved in slot 0
+    int lodTable;                                // moved (and cleared in the source) in slot 0
+    SceneItem** items;                           // array of itemCount SceneItem pointers (D3DIMSoulTree.h materialTable)
+    int itemCount;
     char pad_0x298[0x2d8 - 0x298];
 };
 

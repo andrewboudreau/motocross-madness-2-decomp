@@ -21,8 +21,8 @@ public:
     explicit SphereManager(int flags);
     virtual ~SphereManager();
     virtual GameObject* SetRenderContext(void* context);
-    char field_0x2c[0x3e8];  // +0x2c..0x413 not accessed in this TU
-    int field_0x414;  // +0x414 zeroed by the ctor, nothing else seen yet
+    char field_0x2c[0x3e8];  // not accessed in this TU
+    int field_0x414;  // zeroed by the ctor, nothing else seen yet
 };
 
 SphereManager::SphereManager(int flags)

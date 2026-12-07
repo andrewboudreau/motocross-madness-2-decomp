@@ -1405,7 +1405,7 @@ HiResMeter::HiResMeter(int flags) : GameObject(flags) {
 HiResMeter::~HiResMeter() {
 }
 
-// 0x00488440 (slot 8): waits one second of QueryPerformanceCounter time (the accumulated
+// Waits one second of QueryPerformanceCounter time (the accumulated
 // interval is compared signed against the frequency) and scales the time-stamp counter
 // cycles that passed meanwhile to milliseconds per cycle.  Both RDTSC reads are inline
 // assembly, as in retail (docs/GAME_TICK.md).

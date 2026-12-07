@@ -87,26 +87,26 @@ public:
     virtual Vec3 GetWorldAngularVelocity();
 
     int field_0x34;                   // PhysicsRigidBody constructor clears it
-    char name[256];                   // 0x038, SetName clamps to 255 + NUL
-    int active;                       // 0x138, 1 after construction; the rigid-body
+    char name[256];                   // SetName clamps to 255 + NUL
+    int active;                       // 1 after construction; the rigid-body
                                       //        step integrates only while nonzero
-    Vec3 initialVelocity;             // 0x13c, copied to velocity by ResetState
-    Vec3 initialAngularVelocity;      // 0x148, copied to angularVelocity by ResetState
-    Vec3 velocity;                    // 0x154, world; integrated with force*invMass
-    Vec3 prevVelocity;                // 0x160, velocity saved at the start of a step
-    Vec3 angularVelocity;             // 0x16c, body frame; feeds QuatDerivative and
+    Vec3 initialVelocity;             // copied to velocity by ResetState
+    Vec3 initialAngularVelocity;      // copied to angularVelocity by ResetState
+    Vec3 velocity;                    // world; integrated with force*invMass
+    Vec3 prevVelocity;                // velocity saved at the start of a step
+    Vec3 angularVelocity;             // body frame; feeds QuatDerivative and
                                       //        Euler's equations w x (I w)
-    float mass;                       // 0x178
-    float invMass;                    // 0x17c, 1/mass (SetMass)
-    int field_0x180;                  // 0x180
-    Vec3 field_0x184;                 // 0x184
-    Matrix4 inertia;                  // 0x190, body-frame inertia tensor (I w in the step)
-    Matrix4 invInertia;               // 0x1d0, MatrixInverse(inertia) (SetInertia)
-    Vec3 force;                       // 0x210, world-frame force accumulator
-    Vec3 torque;                      // 0x21c, body-frame torque accumulator
-    Vec3 centerOfMass;                // 0x228, node-local; torque arm r = p - centerOfMass
-    SoultreeObject* node;             // 0x234, scene-graph node carrying the transform
-    IntegrateFn integrate;            // 0x238, IntegrateAdamsBashforth2 by default
+    float mass;
+    float invMass;                    // 1/mass (SetMass)
+    int field_0x180;
+    Vec3 field_0x184;
+    Matrix4 inertia;                  // body-frame inertia tensor (I w in the step)
+    Matrix4 invInertia;               // MatrixInverse(inertia) (SetInertia)
+    Vec3 force;                       // world-frame force accumulator
+    Vec3 torque;                      // body-frame torque accumulator
+    Vec3 centerOfMass;                // node-local; torque arm r = p - centerOfMass
+    SoultreeObject* node;             // scene-graph node carrying the transform
+    IntegrateFn integrate;            // IntegrateAdamsBashforth2 by default
 };
 
 // ---------------------------------------------------------------------------
@@ -130,15 +130,15 @@ public:
     virtual void AddLocalForce(Vec3 force);                           // 0x004cc390
     virtual void AddLocalTorque(Vec3 torque);                         // 0x004cc4c0
 
-    // slot 44, 0x004cc500: clears the accumulators and derivative history, and
+    // Clears the accumulators and derivative history, and
     // restores the initial velocities.
     virtual void ResetState();
 
-    Vec3 dPosition[2];                // 0x23c, d(position)/dt = velocity
-    Vec3 dVelocity[2];                // 0x254, d(velocity)/dt = force * invMass
-    Quat dOrientation[2];             // 0x26c, QuatDerivative(orientation, angularVelocity)
-    Vec3 dAngularVelocity[2];         // 0x28c, invInertia * (torque - w x (I w))
-    int stepDisabled;                  // 0x2a4, nonzero: slot 10 skips the step
+    Vec3 dPosition[2];                // d(position)/dt = velocity
+    Vec3 dVelocity[2];                // d(velocity)/dt = force * invMass
+    Quat dOrientation[2];             // QuatDerivative(orientation, angularVelocity)
+    Vec3 dAngularVelocity[2];         // invInertia * (torque - w x (I w))
+    int stepDisabled;                  // nonzero: slot 10 skips the step
 };
 
 #endif

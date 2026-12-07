@@ -86,10 +86,10 @@ class TextureMapManager;
 // the members after z follow D3DTLVERTEX); slot 27 writes only x, y, z.
 struct ParticleCornerVertex {
     float x, y, z;
-    float rhw;                    // +0x0c
-    unsigned int color;           // +0x10 diffuse (slot 14 keeps only its rgb after lighting)
-    unsigned int specular;        // +0x14
-    float tu, tv;                 // +0x18
+    float rhw;
+    unsigned int color;           // diffuse (slot 14 keeps only its rgb after lighting)
+    unsigned int specular;
+    float tu, tv;
 };
 
 // Four sprite-cell texture-coordinate corners (u, v) in the global table at 0x00689158
@@ -132,17 +132,17 @@ struct Particle {
         ApplyGravity = 0x10
     };
 
-    ParticleVec3 position;   // +0x00 copied from AddParticle's vector argument; integrated by velocity (flag 4)
-    int color;               // +0x0c AddParticle's last argument (emitters pass 0xffffff or a packed rgb)
-    int frame;               // +0x10 AddParticle's third argument (an emitter's cycling sprite index)
-    float age;               // +0x14 slot 10 adds dt*1000 each tick
-    float lifetime;          // +0x18 slot 10 recycles the particle once age > lifetime
-    float size;              // +0x1c grows by dt*growth every tick while flag 8 is set
-    float growth;            // +0x20 see size
-    ParticleScreenRect screenRect;  // +0x24..+0x30 written by Render (the projected square)
-    unsigned int flags;      // +0x34 bit 8: size grows, bit 4: velocity moves it, bit 0x10: gravity applies
-    ParticleVec3 velocity;   // +0x38 added to position * dt (flag 4); gravity is added to it (flag 0x10)
-    ParticleVertex* vertex;  // +0x44 Render points it into the locked vertex buffer (0x20 bytes per particle); the depth sort reads vertex->z
+    ParticleVec3 position;   // copied from AddParticle's vector argument; integrated by velocity (flag 4)
+    int color;               // AddParticle's last argument (emitters pass 0xffffff or a packed rgb)
+    int frame;               // AddParticle's third argument (an emitter's cycling sprite index)
+    float age;               // slot 10 adds dt*1000 each tick
+    float lifetime;          // slot 10 recycles the particle once age > lifetime
+    float size;              // grows by dt*growth every tick while flag 8 is set
+    float growth;            // see size
+    ParticleScreenRect screenRect;  // written by Render (the projected square)
+    unsigned int flags;      // bit 8: size grows, bit 4: velocity moves it, bit 0x10: gravity applies
+    ParticleVec3 velocity;   // added to position * dt (flag 4); gravity is added to it (flag 0x10)
+    ParticleVertex* vertex;  // Render points it into the locked vertex buffer (0x20 bytes per particle); the depth sort reads vertex->z
 };
 
 // qsort comparator used by slot 14 (0x004bac20, cdecl): nearer vertices (larger z) first.
@@ -164,21 +164,21 @@ public:
     int AddParticle(float age, const ParticleVec3* position, int frame, float size,
                     float lifetime, float growth, unsigned int flags, int color);
 
-    int activeCount;                    // +0x2c number of live particles at the head of particles[]; slot 10 swaps dead ones past it
-    int visibleCount;                   // +0x30 slot 14 counts the particles it will draw this frame
+    int activeCount;                    // number of live particles at the head of particles[]; slot 10 swaps dead ones past it
+    int visibleCount;                   // slot 14 counts the particles it will draw this frame
     char field_0x34[0x40 - 0x34];
-    Particle* particles[1000];          // +0x40 0x3e8 pointers, zeroed by the ctor, filled in slot 27, freed by the dtor
-    Particle* visible[1000];            // +0xfe0 slot 14 collects the drawable particles here and qsorts them by depth
-    ParticleTexture* texture;           // +0x1f80 slot 27 loads it (0x0050a590); released through BaseObject slot 2 by the dtor
-    ParticleVertexBuffer* vertexBuffer;              // +0x1f84 FVF 0x1c4, 1500 vertices (slot 27); released by the dtor
-    ParticleVertexBuffer* indexBufferObject;         // +0x1f88 FVF 0x1e2, 1500 vertices (slot 27); locked by slot 14; released by the dtor
-    ParticleVertexBuffer* quadVertexBuffer;          // +0x1f8c FVF 0x1c4, 4000 vertices; slot 27 locks it and zeroes 0x1f400 bytes; slot 14 writes 4 vertices per visible particle and draws it indexed. Tier 2
-    int field_0x1f90;                   // +0x1f90 set to 1 by the ctor and again by slot 27
-    unsigned short* indices;            // +0x1f94 delete'd by the dtor; slot 27 fills 0x2ee0 bytes of quad indices
-    ParticleVec3 gravity;               // +0x1f98 ctor stores (0, -64, 0); slot 10 adds dt*gravity to flagged particle velocity
-    ParticleCornerVertex corners[4];    // +0x1fa4 slot 27: (1,1,0), (-1,1,0), (1,-1,0), (-1,-1,0)
-    ParticleVec3 cornerNormals[4];      // +0x2024 slot 27: (+-1, +-1, 0.25) scaled by FastInvSqrt(2.0625)
-    LightManager* lightManager;         // +0x2054 slot 27's last argument; slot 14 lights the corner normals through it (LightManager::LightVertices). Tier 2
+    Particle* particles[1000];          // 0x3e8 pointers, zeroed by the ctor, filled in slot 27, freed by the dtor
+    Particle* visible[1000];            // slot 14 collects the drawable particles here and qsorts them by depth
+    ParticleTexture* texture;           // slot 27 loads it (0x0050a590); released through BaseObject slot 2 by the dtor
+    ParticleVertexBuffer* vertexBuffer;              // FVF 0x1c4, 1500 vertices (slot 27); released by the dtor
+    ParticleVertexBuffer* indexBufferObject;         // FVF 0x1e2, 1500 vertices (slot 27); locked by slot 14; released by the dtor
+    ParticleVertexBuffer* quadVertexBuffer;          // FVF 0x1c4, 4000 vertices; slot 27 locks it and zeroes 0x1f400 bytes; slot 14 writes 4 vertices per visible particle and draws it indexed. Tier 2
+    int field_0x1f90;                   // set to 1 by the ctor and again by slot 27
+    unsigned short* indices;            // delete'd by the dtor; slot 27 fills 0x2ee0 bytes of quad indices
+    ParticleVec3 gravity;               // ctor stores (0, -64, 0); slot 10 adds dt*gravity to flagged particle velocity
+    ParticleCornerVertex corners[4];    // slot 27: (1,1,0), (-1,1,0), (1,-1,0), (-1,-1,0)
+    ParticleVec3 cornerNormals[4];      // slot 27: (+-1, +-1, 0.25) scaled by FastInvSqrt(2.0625)
+    LightManager* lightManager;         // slot 27's last argument; slot 14 lights the corner normals through it (LightManager::LightVertices). Tier 2
 };
 
 #endif

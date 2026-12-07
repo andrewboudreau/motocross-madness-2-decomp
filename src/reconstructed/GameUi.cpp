@@ -1573,14 +1573,14 @@ void UIDialog::DrawShadowText(void* dc, int x, int y, const char* text, int leng
     TextOutA((HDC)dc, x, y, text, length);
 }
 
-// A colored run of dialog text (0x18 bytes).
+// A colored run of dialog text.
 struct UITextRun {
-    const char* text;                         // +0x00
-    int kind;                                 // +0x04: 1 sets the color, 2 the position
-    int length;                               // +0x08
-    unsigned int color;                       // +0x0c: "~N" picks textColors[N]
-    int width;                                // +0x10: GetTextExtentPoint32A cx
-    int position;                             // +0x14: "|x" picks the tab-stop table entry x
+    const char* text;
+    int kind;                                 // 1 sets the color, 2 the position
+    int length;
+    unsigned int color;                       // "~N" picks textColors[N]
+    int width;                                // GetTextExtentPoint32A cx
+    int position;                             // "|x" picks the tab-stop table entry x
 };
 
 // File-scope scratch of the text drawing functions below (.bss
@@ -2086,7 +2086,7 @@ UIControl::~UIControl() {
         DebugFree(tabStops, __FILE__, 0xba9);
 }
 
-// Slot 49. Enabling restores the saved state and text colour;
+// Enabling restores the saved state and text colour;
 // disabling shows the disabled image (state 4) when there is one and greys
 // the text. The two `enable` tests are separate statements: VC6 threads the
 // second into the first, and only this form gives retail's registers (one
@@ -3345,7 +3345,7 @@ void UIButton::SetSortList(UIListBox* list) {
     sortList = list;
 }
 
-// Slot 49, as UIControl's (0x004705d0) but enabling returns to
+// As UIControl's (0x004705d0) but enabling returns to
 // state 0; the same two `enable` tests.
 void UIButton::SetEnabled(int enable) {
     if (enabled == enable)
@@ -3384,7 +3384,7 @@ int UIButton::ButtonUp(int button, int* position) {
     return UIControl::ButtonUp(button, position);
 }
 
-// 0x004734c0 (slot 28): whether `point` is on an opaque pixel of the image.
+// Whether `point` is on an opaque pixel of the image.
 // See docs/CONTROL_HIT_TEST.md.
 // 0x004734c0 UIButton slot 28 (256 positions, retail 354/candidate 328)
 //   and 0x00478e10 UIMultiState slot 28 (231 positions, retail 329/candidate
@@ -3602,7 +3602,7 @@ void UIEditBox::SyncBoundValue(int value) {
     }
 }
 
-// 0x004738a0 (slot 40): draws the image, the text scrolled to keep the caret
+// Draws the image, the text scrolled to keep the caret
 // in view, and the caret. See docs/EDIT_BOX_DRAW.md.
 // 0x004738a0 UIEditBox slot 40 (76/968): retail keeps the width and the
 //   redraw count in memory. Retail reloads width into edi at the loop top
@@ -3861,7 +3861,7 @@ int UIEditBox::ButtonDown(int button, int position) {
     return 0;
 }
 
-// 0x00474150 (slot 20): typed characters: Backspace, Enter (kind 10) and
+// Typed characters: Backspace, Enter (kind 10) and
 // inserted characters, double-byte ones in two steps; then measures the text
 // and sends kind 0x13. See docs/EDIT_BOX_ON_CHAR.md.
 // 1018 of 1044. Two places differ, both in the scratch register after a value in eax:
@@ -5510,7 +5510,7 @@ void UIListBox::SetPartialRows(int value) {
         visibleRowCount = 1;
 }
 
-// 0x00477e90 (slot 55): mouse selection of a row. See
+// Mouse selection of a row. See
 // docs/LIST_BOX_BUTTON_DOWN.md.
 // 320 matching positions, full retail and candidate both 342 bytes. The old
 //   322-position form read point.x before point.y and faulted at address1
@@ -5728,7 +5728,7 @@ void UIMultiState::SyncBoundValue(int value) {
         SetCurrentState(*boundValue);
 }
 
-// 0x00478570 (slot 40): draws the state's image, then its text. See
+// Draws the state's image, then its text. See
 // docs/MULTI_STATE_DRAW.md for the actual-helper validation.
 // Strict exact (672 bytes). The text rectangle adds the frame width and the
 // margin as two `+=` statements and adjusts the fields in CameraRect order

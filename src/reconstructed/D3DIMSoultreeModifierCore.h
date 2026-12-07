@@ -27,5 +27,5 @@ public:
 
     D3DIMSoultreeObject** modifiedObjects;            // objects
     int objectCount;                                  // object count
-    int onFirstModifierList;                          // +0x3c  1 by default, MorphBastardModifier clears it; DetachFromAll removes from the first (+0x264) list when set, else the second (+0x26c). Tier 2
+    int onFirstModifierList;                          // 1 by default, MorphBastardModifier clears it; DetachFromAll removes from the first (+0x264) list when set, else the second (+0x26c). Tier 2
 };

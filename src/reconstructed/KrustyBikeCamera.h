@@ -44,6 +44,6 @@ public:
     // model again and hiding the new one's (KrustyBikeCameraFollow.h).
     void StartFollowing(KrustyBike* racer);
 
-    KrustyBike* krustyBike;          // +0x3b4 the followed racer
-    BikeRace* raceView;     // +0x3b8
+    KrustyBike* krustyBike;          // the followed racer
+    BikeRace* raceView;
 };

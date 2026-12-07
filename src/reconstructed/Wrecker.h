@@ -37,13 +37,13 @@ extern QuadTree* g_collisionQuadTree;
 // copies a Vector3 struct (a Matrix4 element-wise copy would use the FPU).
 struct WreckerPoseFrame {
     Vector3 right;
-    float rightW;                             // +0xC  fourth column of the right row (the 4x4's _14)
+    float rightW;                             // fourth column of the right row (the 4x4's _14)
     Vector3 up;
-    float upW;                                // +0x1C  _24
+    float upW;                                // _24
     Vector3 forward;
-    float forwardW;                           // +0x2C  _34
+    float forwardW;                           // _34
     Vector3 position;
-    float positionW;                          // +0x3C  _44
+    float positionW;                          // _44
 };
 
 // A 4x4 transform with D3DMATRIX element names (row-vector convention,
@@ -101,7 +101,7 @@ public:
     // Slot 10, 0x005306e0 (4178 bytes): the per-frame wreck update
     // (wrecker.cpp).
     virtual int Tick(float frameTime);
-    // Slot 14, 0x004de400: `jmp GameObject slot 14`. The linker folded
+    // `jmp GameObject slot 14`. The linker folded
     // this body with identical ones of other classes, so the copy that
     // survives lies outside wrecker.cpp's code.
     virtual int Render3D();
@@ -127,46 +127,46 @@ public:
     void ContinueAsTumble();          // state 1 -> 2 halfway through the animation (slot 10)
     void RebuildPoseSteps();
 
-    D3DIMSoultreeCharacter* character; // +0x34
-    ConstraintMethodCollisionModel* collisionModel; // +0x38
-    SelectiveGravityModel* gravityModel; // +0x3c
-    PhysicsRigidBody* rigidBody; // +0x40
-    int wreckState;            // +0x44 wreck state (0 idle, 1..3)
-    int* indexedAnimations;    // +0x48
-    int indexedAnimationCount; // +0x4c
-    int* randomAnimations;     // +0x50
-    int randomAnimationCount;  // +0x54
-    int* contactAnimations;    // +0x58
-    int contactAnimationCount; // +0x5c
-    CollisionObject** ignoreObjects; // +0x60
-    int ignoreObjectCount;     // +0x64
-    float inertiaFactor;       // +0x68
-    WreckerPoseFrame lastPose; // +0x6c last pose of poseNode
-    int hadContact;                           // +0xac
-    int contactThisFrame;                     // +0xb0
-    int carryRiderPose;        // +0xb4 slot 10 carries the rider's root over by poseNode's motion
-    SoultreeObject* poseNode; // +0xb8
-    Vector3 linearStep;        // +0xbc
-    Vector3 angularStep;       // +0xc8
-    int pendingAnimation;      // +0xd4
-    int anyProbeHit;           // +0xd8
-    Vector3 hitCenter;         // +0xdc
-    Vector3 boxCenter;         // +0xe8
-    Vector3 boxHalfExtents;    // +0xf4
-    SoultreeObject* boxFrame; // +0x100 space of the box boxCenter/boxHalfExtents
-    Vector3* probePositions;   // +0x104 one per collision-model probe
-    int* probeHits;            // +0x108 one per collision-model probe
-    Vector3 pushImpulse;       // +0x10c
-    float pushScale;           // +0x118
-    ParticleManager* particles; // +0x11c
-    int trailFrame;            // +0x120 particle frame, cycles 0..12
-    int sprayFrame;            // +0x124
-    float randomTable[256];    // +0x128 random values in [0, 1)
-    int randomIndex;           // +0x528
-    int skipProbeEffects;      // +0x52c set by EndWreck: slot 10 skips one EmitProbeEffects
-    int blendStarted;          // +0x530 a wreck blend is under way; slot 10 sets carryRiderPose once the character's blend ends
-    int poseStepsPending;      // +0x534 slot 10 rebuilds the pose steps once carryRiderPose is set
-    int tumbleStarted;         // +0x538 set by StartTumble; cleared when a second blend starts
+    D3DIMSoultreeCharacter* character;
+    ConstraintMethodCollisionModel* collisionModel;
+    SelectiveGravityModel* gravityModel;
+    PhysicsRigidBody* rigidBody;
+    int wreckState;            // wreck state (0 idle, 1..3)
+    int* indexedAnimations;
+    int indexedAnimationCount;
+    int* randomAnimations;
+    int randomAnimationCount;
+    int* contactAnimations;
+    int contactAnimationCount;
+    CollisionObject** ignoreObjects;
+    int ignoreObjectCount;
+    float inertiaFactor;
+    WreckerPoseFrame lastPose; // last pose of poseNode
+    int hadContact;
+    int contactThisFrame;
+    int carryRiderPose;        // slot 10 carries the rider's root over by poseNode's motion
+    SoultreeObject* poseNode;
+    Vector3 linearStep;
+    Vector3 angularStep;
+    int pendingAnimation;
+    int anyProbeHit;
+    Vector3 hitCenter;
+    Vector3 boxCenter;
+    Vector3 boxHalfExtents;
+    SoultreeObject* boxFrame; // space of the box boxCenter/boxHalfExtents
+    Vector3* probePositions;   // one per collision-model probe
+    int* probeHits;            // one per collision-model probe
+    Vector3 pushImpulse;
+    float pushScale;
+    ParticleManager* particles;
+    int trailFrame;            // particle frame, cycles 0..12
+    int sprayFrame;
+    float randomTable[256];    // random values in [0, 1)
+    int randomIndex;
+    int skipProbeEffects;      // set by EndWreck: slot 10 skips one EmitProbeEffects
+    int blendStarted;          // a wreck blend is under way; slot 10 sets carryRiderPose once the character's blend ends
+    int poseStepsPending;      // slot 10 rebuilds the pose steps once carryRiderPose is set
+    int tumbleStarted;         // set by StartTumble; cleared when a second blend starts
 };
 
 typedef char wrecker_assert_sizeof[(sizeof(Wrecker) == 0x53c) ? 1 : -1];

@@ -488,7 +488,7 @@ static inline Vec3 VehCrossCtor(const Vec3& a, const Vec3& b)
     return Vec3((a.y * b.z) - (a.z * b.y), (a.z * b.x) - (a.x * b.z), (a.x * b.y) - (a.y * b.x));
 }
 
-// Slot 4: builds each body's velocity at its contact arm (velA + worldAngVelA x armA, likewise
+// Builds each body's velocity at its contact arm (velA + worldAngVelA x armA, likewise
 // for B), each scaled by `scale`, and hands them with the frame data to ContactSolveImpulse
 // 0x5004a0.  Afterwards it caches |*velA| in linearSpeed and worldAngularVelocity = the frame
 // transform of angularVelocity (tier 3).  The offsets are Math3D operator
@@ -890,7 +890,7 @@ void Vehicle::SelectRiderPose(float frame)
     IsRiderPoseLocked();
 }
 
-// Slot 46: the point the follow/aim logic looks at, relative to the vehicle position: toward the
+// The point the follow/aim logic looks at, relative to the vehicle position: toward the
 // lead wheel (or the midpoint of two wheels when only the aux one is not yet fully settled),
 // rotated by the frame transform; falls back to rotationPivot when disabled or > 2 wheels.
 // Each branch converts through its own WorldToLocalDirection call (retail has three) and VC6

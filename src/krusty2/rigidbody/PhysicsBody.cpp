@@ -74,7 +74,6 @@ Vec3 PhysicsBody::GetWorldAngularVelocity()
     return node->LocalToWorldDirection(angularVelocity);
 }
 
-// slot 14, 0x004cbf10.
 int PhysicsBody::Render3D()
 {
     GraphicsTest::Render3D();

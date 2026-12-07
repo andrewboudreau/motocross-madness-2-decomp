@@ -44,35 +44,35 @@ struct KbNetBike {
 // KbBikeDeltaMessage's motion/flag and pose bytes).
 #pragma pack(push, 1)
 struct KbNetDelta {
-    char type;                   // +0x00 the message type byte (SendRaw 0x004ad280 writes it)
-    signed char position[3];     // +0x01 x 15/64 -> KrustyBike+0x1364 deltaBasePosition
-    unsigned char step;          // +0x04 bit 0: units of 8, bits 1-7: count
-    signed char angles[3];       // +0x05 roll, pitch, yaw x pi/64 -> +0x137c..+0x1384
-    signed char angularVelocity[3];  // +0x08 x pi/64 -> +0x1370 deltaBaseAngularVelocity
-    signed char velocity[3];     // +0x0b x 15/64 -> +0x1358 deltaBaseVelocity
-    int motionFlags;             // +0x0e motion, crash and flag bits (KbBikeDeltaMessage +0x0e..+0x11)
-    int poseBytes;               // +0x12 pose index/state, param, blend, lean blend (+0x12..+0x15)
+    char type;                   // the message type byte (SendRaw 0x004ad280 writes it)
+    signed char position[3];     // x 15/64 -> KrustyBike+0x1364 deltaBasePosition
+    unsigned char step;          // bit 0: units of 8, bits 1-7: count
+    signed char angles[3];       // roll, pitch, yaw x pi/64 -> +0x137c..+0x1384
+    signed char angularVelocity[3];  // x pi/64 -> +0x1370 deltaBaseAngularVelocity
+    signed char velocity[3];     // x 15/64 -> +0x1358 deltaBaseVelocity
+    int motionFlags;             // motion, crash and flag bits (KbBikeDeltaMessage +0x0e..+0x11)
+    int poseBytes;               // pose index/state, param, blend, lean blend (+0x12..+0x15)
 };
 #pragma pack(pop)
 
 // The state a message is decoded into (BikeRace.h's RacerStateMessage; the names
 // follow that view and the KrustyBike delta bases 0x004933e0 copies in).
 struct KbNetState {
-    char type;                   // +0x00 KbBikeMessage type (the message's type byte)
-    unsigned char finishPosition;  // +0x01 KbBikeMessage finishPosition
-    unsigned short step;         // +0x02
-    short lapCount;              // +0x04 KbBikeMessage lapCount
-    short gatesPassed;           // +0x06 KbBikeMessage gatesPassed
-    Vec3 position;               // +0x08 KrustyBike+0x1364 deltaBasePosition
-    float roll;                  // +0x14 +0x137c deltaBaseRoll
-    float pitch;                 // +0x18 +0x1380 deltaBasePitch
-    float yaw;                   // +0x1c +0x1384 deltaBaseYaw
+    char type;                   // KbBikeMessage type (the message's type byte)
+    unsigned char finishPosition;  // KbBikeMessage finishPosition
+    unsigned short step;
+    short lapCount;              // KbBikeMessage lapCount
+    short gatesPassed;           // KbBikeMessage gatesPassed
+    Vec3 position;               // KrustyBike+0x1364 deltaBasePosition
+    float roll;                  // +0x137c deltaBaseRoll
+    float pitch;                 // +0x1380 deltaBasePitch
+    float yaw;                   // +0x1384 deltaBaseYaw
     char pad_0x20[0x10];
-    Vec3 angularVelocity;        // +0x30 +0x1370 deltaBaseAngularVelocity
-    Vec3 velocity;               // +0x3c +0x1358 deltaBaseVelocity
-    int poseBytes;               // +0x48 KbBikeMessage +0x48 pose bytes (KbNetDelta::poseBytes)
-    int time;                    // +0x4c running step total (+0x1388 deltaBaseTime)
-    int motionFlags;             // +0x50 KbBikeMessage +0x50 motion/flag bits (KbNetDelta::motionFlags)
+    Vec3 angularVelocity;        // +0x1370 deltaBaseAngularVelocity
+    Vec3 velocity;               // +0x1358 deltaBaseVelocity
+    int poseBytes;               // KbBikeMessage +0x48 pose bytes (KbNetDelta::poseBytes)
+    int time;                    // running step total (+0x1388 deltaBaseTime)
+    int motionFlags;             // KbBikeMessage +0x50 motion/flag bits (KbNetDelta::motionFlags)
 };
 
 // Message type 1 (0x58 bytes) that 0x00492670 sends or records: this bike's motion state,
@@ -82,10 +82,10 @@ struct KbNetState {
 
 // Message type 10 (8 bytes): the bike's +0x11c0 flag and +0x768.
 struct KbBikePing {
-    char type;                   // +0x00 SendRaw (0x004ad280) writes the type byte here
-    unsigned char loaderKind;            // +0x01 KrustyBike::loaderKind (+0x11c0)
+    char type;                   // SendRaw (0x004ad280) writes the type byte here
+    unsigned char loaderKind;            // KrustyBike::loaderKind (+0x11c0)
     char pad_0x02[2];
-    float score;                 // +0x04 KrustyBike::score (+0x768)
+    float score;                 // KrustyBike::score (+0x768)
 };
 // The state 0x00492670 keeps of the last message (caller-owned; tier 3).
 
@@ -94,30 +94,30 @@ struct KbBikePing {
 // and message 1's pose and flag bytes.
 #pragma pack(push, 1)
 struct KbBikeDeltaMessage {
-    char type;                           // +0x00 SendRaw (0x004ad280) writes the type byte here
-    signed char position[3];             // +0x01 x 64/15
-    unsigned char coarse : 1;            // +0x04 the count is in units of 8 ms
+    char type;                           // SendRaw (0x004ad280) writes the type byte here
+    signed char position[3];             // x 64/15
+    unsigned char coarse : 1;            // the count is in units of 8 ms
     unsigned char count : 7;             //       ms since the last state
-    signed char roll, pitch, yaw;        // +0x05 x 64/pi
-    signed char angularVelocity[3];      // +0x08 x 64/pi
-    signed char velocity[3];             // +0x0b x 64/15
-    unsigned char motion : 6;            // +0x0e
+    signed char roll, pitch, yaw;        // x 64/pi
+    signed char angularVelocity[3];      // x 64/pi
+    signed char velocity[3];             // x 64/15
+    unsigned char motion : 6;
     unsigned char pad_0x0e : 2;
-    unsigned char crashDirection : 3;    // +0x0f
+    unsigned char crashDirection : 3;
     unsigned char crashed : 1;
     unsigned char spawnProtected : 1;
     unsigned char finished : 1;
     unsigned char onTrack : 1;
     unsigned char throttleOn : 1;
-    unsigned char driveDisengaged : 1;   // +0x10
+    unsigned char driveDisengaged : 1;
     unsigned char trickPoseHeld : 1;
-    unsigned char lapGate;               // +0x11 lapGate (lapCount in event types 2 and 3)
-    unsigned char poseIndex : 4;         // +0x12
+    unsigned char lapGate;               // lapGate (lapCount in event types 2 and 3)
+    unsigned char poseIndex : 4;
     unsigned char poseState : 4;
-    unsigned char poseParam;             // +0x13 x 100
-    unsigned char poseBlend;             // +0x14 x 100
-    unsigned char poseLeanBlend;         // +0x15 x 100
-    unsigned char loaderKind;            // +0x16 +0x11c0
+    unsigned char poseParam;             // x 100
+    unsigned char poseBlend;             // x 100
+    unsigned char poseLeanBlend;         // x 100
+    unsigned char loaderKind;            // +0x11c0
 };
 #pragma pack(pop)
 
@@ -152,12 +152,12 @@ extern float g_kbStallHoldSec;       // 0x0056CB68  length of that hold
 #pragma pack(push, 1)
 struct KbBonusTable {
     char pad_0x0000[0x40];
-    int index;                   // +0x40 selects base[]
+    int index;                   // selects base[]
     char pad_0x0044[0x1229 - 0x44];
-    int base[6];                 // +0x1229
-    float baseScale;             // +0x1241
+    int base[6];
+    float baseScale;
     char pad_0x1245[0x124d - 0x1245];
-    float limitScale;            // +0x124d
+    float limitScale;
 };
 #pragma pack(pop)
 
@@ -170,9 +170,9 @@ struct KbSink {                    // view of the wheel Shock (Suspension.h; vta
 // Element of the array at Bike+0x12c (count at +0x130).
 struct KbChild {
     int pad_0[1];
-    int ownerNode;   // +0x04 CollisionPoint ownerNode
+    int ownerNode;   // CollisionPoint ownerNode
     char pad_8[0x9c];
-    int inContact;   // +0xa4 CollisionPoint inContact
+    int inContact;   // CollisionPoint inContact
 };
 // Opaque storage view of the ghost modifier; allocation/calls use GhostMod1.
 struct KbObj128 {
@@ -200,7 +200,7 @@ struct KbPad {
     virtual void StopEffect(int effect);
     virtual void StartEffect(int effect, int iterations, int flags);
     char pad_0x04[0x8];
-    int deviceKind;  // +0x0c; 3 when force feedback is driven
+    int deviceKind;  // 3 when force feedback is driven
 };
 extern int g_kbPadActive;
 
@@ -218,22 +218,22 @@ struct KbBody { int TestMeshBounds(KbBody* other); };
 // layout is the garage settings record (TrackGame.h's TrackGameGarageOptions, 0x5c bytes,
 // TrackGame+0x1550) and the names follow it (tier 2; the slider literals are tier 1 there).
 struct KbBikeSetup {
-    int engineSize;              // +0x00 -> KrustyBike::engineSize
-    char fourStroke;             // +0x04 -> KrustyBike::fourStroke
+    int engineSize;              // -> KrustyBike::engineSize
+    char fourStroke;             // -> KrustyBike::fourStroke
     char pad_0x05[0x3];
-    int weight;                  // +0x08 KrustyUI "Weight"; LoadBike's weight (as float)
+    int weight;                  // KrustyUI "Weight"; LoadBike's weight (as float)
     // Floats: the loader's `setup ? setup->f : 0` arguments zero their temporaries with
     // immediates (not the zero register) and VC6 threads their branches as one group.
-    float frontComp;             // +0x0c SldFrontComp   -> LoadBike frontSpring
-    float frontDecomp;           // +0x10 SldFrontDecomp -> frontDamper
-    float rearComp;              // +0x14 SldRearComp    -> rearSpring
-    float rearDecomp;            // +0x18 SldRearDecomp  -> rearDamper
-    float frontDamp;             // +0x1c SldFrontDamp   -> frontRatio
-    float rearDamp;              // +0x20 SldRearDamp    -> rearRatio
-    int eqBands[11];             // +0x24 SldEQ1..11; passed by address as LoadBike's torqueTable
-    int firstBand;               // +0x50 -> LoadBike rpmLow
-    int lastBand;                // +0x54 KrustyUI "RPMUpperLimit" -> rpmHigh
-    int bandStep;                // +0x58 -> rpmStep
+    float frontComp;             // SldFrontComp   -> LoadBike frontSpring
+    float frontDecomp;           // SldFrontDecomp -> frontDamper
+    float rearComp;              // SldRearComp    -> rearSpring
+    float rearDecomp;            // SldRearDecomp  -> rearDamper
+    float frontDamp;             // SldFrontDamp   -> frontRatio
+    float rearDamp;              // SldRearDamp    -> rearRatio
+    int eqBands[11];             // SldEQ1..11; passed by address as LoadBike's torqueTable
+    int firstBand;               // -> LoadBike rpmLow
+    int lastBand;                // KrustyUI "RPMUpperLimit" -> rpmHigh
+    int bandStep;                // -> rpmStep
 };
 // 0x004a2fc0 (cdecl): zeroed debug-heap allocation of count x size bytes tagged with the source line.
 void* DebugCalloc(unsigned int count, unsigned int size, const char* file, int line);

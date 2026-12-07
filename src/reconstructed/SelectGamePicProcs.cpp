@@ -106,46 +106,46 @@ int g_LobbyReadyBlockReason;
 
 // A player's state (type 2).
 struct PlayerStateMessage {
-    unsigned char type;                       // +0x00 SendRaw (0x004ad280) writes the type byte here
-    unsigned char ready;                      // +0x01: ready
-    char bikeName[0x40];                      // +0x02: bike name (racer slot +0x40)
-    char bikeModelName[0x40];                 // +0x42: bike model name (racer slot +0x00)
-    char riderName[0x40];                     // +0x82: rider name (racer slot +0x80)
-    unsigned char bikeIndex;                  // +0xc2: racer slot +0xc4
-    unsigned char requestedRacers;            // +0xc3: requested racers
-    int sendTime;                             // +0xc4: send time
-    int engineSize;                           // +0xc8: engine size (racer slot +0xec)
-    unsigned char fourStroke;                 // +0xcc: four-stroke (racer slot +0xf0)
-    unsigned char hasMprSkin;                 // +0xcd: racer slot +0xf4
-    int plateNumber;                          // +0xd0: racer slot +0xc0
+    unsigned char type;                       // SendRaw (0x004ad280) writes the type byte here
+    unsigned char ready;                      // ready
+    char bikeName[0x40];                      // bike name (racer slot +0x40)
+    char bikeModelName[0x40];                 // bike model name (racer slot +0x00)
+    char riderName[0x40];                     // rider name (racer slot +0x80)
+    unsigned char bikeIndex;                  // racer slot +0xc4
+    unsigned char requestedRacers;            // requested racers
+    int sendTime;                             // send time
+    int engineSize;                           // engine size (racer slot +0xec)
+    unsigned char fourStroke;                 // four-stroke (racer slot +0xf0)
+    unsigned char hasMprSkin;                 // racer slot +0xf4
+    int plateNumber;                          // racer slot +0xc0
 };
 
 // The player removal message (type 0x8e).
 struct RemovePlayerMessage {
-    int header;                               // +0x00 SendRaw (0x004ad280) writes the type byte here and the sequence at +0x02
-    int playerId;                             // +0x04: player id
+    int header;                               // SendRaw (0x004ad280) writes the type byte here and the sequence at +0x02
+    int playerId;                             // player id
 };
 
 // A racer's random grid key (12 bytes; 0x004f2340 sorts them).
 struct GridDrawKey {
-    int playerId;                             // +0x00: player id
-    float key;                                // +0x04: random key
-    char racerIndex;                          // +0x08: racer index
+    int playerId;                             // player id
+    float key;                                // random key
+    char racerIndex;                          // racer index
 };
 
 // The lobby start message (type 0x83, 0x8d8 bytes).
 struct LobbyStartMessage {
-    int header;                               // +0x00 SendRaw (0x004ad280) writes the type byte here and the sequence at +0x02
-    short start;                              // +0x04: start
-    RaceSettings raceSettings; // +0x08: TrackGame+0x2d70
-    int difficulty;                           // +0x1f4: TrackGame+0x60c (mode.difficulty)
-    int plateNumbers[8];                      // +0x1f8: racer slot +0xc0 (plate number)
-    char playerNames[8][0x10];                // +0x218: racer slot +0xdc (name)
-    char bikeModelNames[8][0x40];             // +0x298: racer slot +0x00 (bike model name)
-    char bikeNames[8][0x40];                  // +0x498: racer slot +0x40 (bike name)
-    char riderNames[8][0x40];                 // +0x698: racer slot +0x80 (rider name)
-    int engineSizes[8];                       // +0x898: racer slot +0xec (engine size)
-    int fourStrokes[8];                       // +0x8b8: racer slot +0xf0 (four-stroke)
+    int header;                               // SendRaw (0x004ad280) writes the type byte here and the sequence at +0x02
+    short start;                              // start
+    RaceSettings raceSettings; // TrackGame+0x2d70
+    int difficulty;                           // TrackGame+0x60c (mode.difficulty)
+    int plateNumbers[8];                      // racer slot +0xc0 (plate number)
+    char playerNames[8][0x10];                // racer slot +0xdc (name)
+    char bikeModelNames[8][0x40];             // racer slot +0x00 (bike model name)
+    char bikeNames[8][0x40];                  // racer slot +0x40 (bike name)
+    char riderNames[8][0x40];                 // racer slot +0x80 (rider name)
+    int engineSizes[8];                       // racer slot +0xec (engine size)
+    int fourStrokes[8];                       // racer slot +0xf0 (four-stroke)
 };
 
 int FillFileList(DirectoryList* directories, const char* directory, const char* pattern, const char* kind,

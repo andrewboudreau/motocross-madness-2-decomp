@@ -15,9 +15,9 @@ public:
     BOOL MatchesKey(const char* key);                      // case-insensitive tag match
     void Clear();                                          // clears the node
 
-    char tagText[0x200];              // +0x000
-    char valueText[0x200];            // +0x200
-    ParserNode* next;          // +0x400
+    char tagText[0x200];
+    char valueText[0x200];
+    ParserNode* next;
 };
 
 // The list head; a parser holds it at +4.
@@ -30,7 +30,7 @@ public:
     HRESULT GetNumber(const char* key, unsigned long* out);               // decimal value
     HRESULT GetText(const char* key, char* out, unsigned int size);       // text value
 
-    ParserNode* head;          // +0x00: first node
+    ParserNode* head;          // first node
 };
 
 class Parser {
@@ -41,6 +41,6 @@ public:
     HRESULT GetText(const char* key, char* out, unsigned int size);
     HRESULT GetNumber(const char* key, unsigned long* out);
 
-    int pairCount;                    // +0x00: pairs parsed
-    ParserList pairs;          // +0x04
+    int pairCount;                    // pairs parsed
+    ParserList pairs;
 };

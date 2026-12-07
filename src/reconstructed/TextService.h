@@ -75,6 +75,6 @@ public:
     EArray<FontTexture*>* fonts;              // fonts
     float field_0x08;                         // 0.2
     float vertexDepth;                        // 0.001: vertex depth
-    Rectangle2D bounds;                       // +0x10 (x, y)-(x + width, y + height) from the constructor
-    TLVertex vertices[24 * 6];                // +0x2c LayoutText fills and returns them
+    Rectangle2D bounds;                       // (x, y)-(x + width, y + height) from the constructor
+    TLVertex vertices[24 * 6];                // LayoutText fills and returns them
 };

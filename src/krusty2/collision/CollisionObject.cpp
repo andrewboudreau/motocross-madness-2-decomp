@@ -60,7 +60,7 @@ struct CollisionModelShapeData {   // type 1: count + array of CollisionHullShap
 };
 struct CollisionMeshShapeData {    // type 2
     int sceneNode;
-    void* boxTree;                 // +0x04 tree root (see CollisionMeshShapeBlock)
+    void* boxTree;                 // tree root (see CollisionMeshShapeBlock)
 };
 void CollisionModelShape_Free(void* s);
 void CollisionMeshShape_Free(void* s);
@@ -290,7 +290,7 @@ struct TreeVec3;
 class CollisionSourceNode {
 public:
     char field_0x00[0x13c];
-    CollisionSourceNode* parent;   // +0x13c 0x0043a050 climbs it to the root before collecting
+    CollisionSourceNode* parent;   // 0x0043a050 climbs it to the root before collecting
 };
 
 // 0x004324b0 (ret 0x14): model shape = one hull per accepted node of the scene subtree.
@@ -453,8 +453,8 @@ void CollisionObject::SetCapsuleShape(CollisionVec3 p0, CollisionVec3 p1, float 
 
 struct CollisionMeshShapeBlock {                 // type 2, 0x48 bytes
     int sceneNode;
-    void* boxTree;                               // +0x04 0x24-byte root, filled by 0x0042dc90
-    CollisionMatrix4 bodyTransform;              // +0x08 identity; CollisionMeshBody's view
+    void* boxTree;                               // 0x24-byte root, filled by 0x0042dc90
+    CollisionMatrix4 bodyTransform;              // identity; CollisionMeshBody's view
 };
 
 void CollisionObject::SetMeshShape(int count, void* points)
@@ -501,9 +501,9 @@ void CollisionObject::SetMeshShape(int count, void* points)
 // Tree node.  Names are tier 3; offsets are tier 1 (see above).
 struct CollisionTreeNode {
     float volume;                  // >= 0: interior node (box valid); < 0: leaf (BoxTreeNode)
-    Vec3 center;                   // +0x04 box center (a point leaf: the point)
-    Vec3 halfExtents;              // +0x10
-    CollisionTreeNode* child[2];   // +0x1c, +0x20
+    Vec3 center;                   // box center (a point leaf: the point)
+    Vec3 halfExtents;
+    CollisionTreeNode* child[2];
 };
 
 // 0x00432b30 (ret 0xc).  Draws a model's bounds in green, then each element hull.  Mode 1
@@ -614,8 +614,8 @@ void CollisionObject::DrawHull(CollisionHullBody* hull, int depth, int mode)
 // Triangle leaf view of the same node (volume < 0).
 struct CollisionTreeTriangle {
     float marker;                  // -1.0f (BoxTreeTriangleLeaf)
-    unsigned short vertex[3];      // +0x04, indices into the vertex array
-    Vec3 normal;                   // +0x0c
+    unsigned short vertex[3];      // indices into the vertex array
+    Vec3 normal;
 };
 
 // v * M + translation row.  This has the same signature and result as the out-of-line
@@ -2335,9 +2335,9 @@ public:
     float GetRadius();
     int GetObjectCount();                     // 0x00457080
     CollisionObject* GetObject(int index);    // 0x004570a0 (ret 4)
-    unsigned short cellX;                     // +0x0c
+    unsigned short cellX;
     unsigned short cellY;
-    unsigned short cellZ;                     // +0x10
+    unsigned short cellZ;
 };
 struct CollisionVegetationGrid {   // object at *0x0059aebc (tier 3): a view of EcoSystem (g_EcoSystem)
     char field_0x00[0x5a8];

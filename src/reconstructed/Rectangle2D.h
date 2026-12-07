@@ -35,8 +35,8 @@ public:
         bottomRight.y = y2;
     }
 
-    Point2D topLeft;                             // +0x04 (x1, y1): the glyph origin TextService scales
-    Point2D bottomRight;                         // +0x10 (x2, y2): minus topLeft, the extent
+    Point2D topLeft;                             // (x1, y1): the glyph origin TextService scales
+    Point2D bottomRight;                         // (x2, y2): minus topLeft, the extent
 };
 
 // Globals holding 0 (0x0057972c, .bss), 1 (0x00568468), 2 (0x0056846c) and

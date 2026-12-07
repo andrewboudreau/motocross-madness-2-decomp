@@ -19,7 +19,7 @@ struct BitmapFileHeader {
 };
 #pragma pack(pop)
 
-// BITMAPINFOHEADER-shaped (0x28 bytes).
+// BITMAPINFOHEADER-shaped.
 struct BitmapInfoHeader {
     unsigned long size;
     long width;
@@ -35,11 +35,11 @@ struct BitmapInfoHeader {
 };
 
 struct BitmapFile {
-    BitmapFileHeader fileHeader;       // +0x000
-    BitmapInfoHeader infoHeader;       // +0x010
-    unsigned char palette[256][4];            // +0x038, blue/green/red/0
-    void* bits;                               // +0x438, width x height bytes
-    char name[0x80];                          // +0x43c, the file it was read from
+    BitmapFileHeader fileHeader;
+    BitmapInfoHeader infoHeader;
+    unsigned char palette[256][4];            // blue/green/red/0
+    void* bits;                               // width x height bytes
+    char name[0x80];                          // the file it was read from
 };
 
 // Reads the 8-bit bitmap `name` into `bitmap` (a new record when

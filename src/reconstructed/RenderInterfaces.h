@@ -129,7 +129,7 @@ struct DDSCaps2 {
     unsigned long caps4;
 };
 
-// 0x20-byte pixel format (the DDPIXELFORMAT layout).
+// Pixel format (the DDPIXELFORMAT layout).
 struct DDPixelFormat {
     unsigned long size;
     unsigned long flags;
@@ -153,7 +153,7 @@ struct RgbPixel {
     unsigned char blue;
 };
 
-// 0x7c-byte surface description (the DDSURFACEDESC2 layout).
+// Surface description (the DDSURFACEDESC2 layout).
 struct DDSurfaceDesc2 {
     unsigned long size;
     unsigned long flags;
@@ -171,7 +171,7 @@ struct DDSurfaceDesc2 {
     unsigned char field_0x1c[0x24 - 0x1c];
     void* surface;                                // the locked bits
     unsigned char field_0x28[0x40 - 0x28];
-    unsigned long srcBltColorKey[2];              // +0x40 ddckCKSrcBlt
+    unsigned long srcBltColorKey[2];              // ddckCKSrcBlt
     DDPixelFormat pixelFormat;
     unsigned long caps[4];
     unsigned long textureStage;

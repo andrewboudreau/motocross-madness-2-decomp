@@ -23,6 +23,6 @@ public:
     // fits the plate surfaces' texture coordinates to its digit count.
     void PaintNumber(D3DIMSoultreeObject* model, int number);
 
-    PCTextureMap* sheet;  // +0x00: BikeNumbers128.tga
-    int digitWidths[10];  // +0x04
+    PCTextureMap* sheet;  // BikeNumbers128.tga
+    int digitWidths[10];
 };

@@ -9,6 +9,6 @@ public:
     Tokenizer(char* text);
     char* NextToken(const char* delimiters);   // next token
 
-    char* token;        // +0x00 current token
-    char* rest;         // +0x04 rest of the text, 0 at the end
+    char* token;        // current token
+    char* rest;         // rest of the text, 0 at the end
 };

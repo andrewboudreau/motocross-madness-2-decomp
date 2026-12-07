@@ -23,5 +23,5 @@ public:
     static int __stdcall EnumJoystickCallback(const DIDeviceInstance* instance,
         void* context);
 
-    int devicesAcquired;                       // +0xcc4: acquired; 1 initially
+    int devicesAcquired;                       // acquired; 1 initially
 };
