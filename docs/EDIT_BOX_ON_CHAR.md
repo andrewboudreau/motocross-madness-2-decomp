@@ -26,7 +26,7 @@ all 11 direct calls, all 12 indirect calls, tables, returns, and boundaries.
 
 ## Source and dependency evidence
 
-The body is at its retail position in gameui.cpp, marked `Not exact` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest).
+The body is at its retail position in gameui.cpp, tagged `//! nonmatching` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest).
 Earlier, when `GameUiNearMisses.cpp` first included the standalone body, a fresh
 same-path before/after comparison preserved **all 733 nondebug sections and
 3,912 relocations**, including every other complete strict/partial body,
@@ -168,3 +168,67 @@ $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_edit_box_on_char.py -v
 ```
+
+## Forms tried
+
+Two places differ, both in the scratch register after a value in eax:
+
+- Backspace. Retail loads the cursor into eax after `test eax, eax` on the
+  lead-byte result and the text pointer into edx; the candidate loads the
+  cursor into edx before the test and the text into eax. Retail's sequence
+  is `mov ecx, [length]; test eax, eax; mov eax, [cursor]; je`, then in
+  each arm `mov edx, [text]; sub ecx, eax; inc ecx; add edx, eax; push ecx;
+  push edx`: it loads both fields before the branch and keeps them in
+  ecx/eax across it, where the source reads the length and the cursor into
+  locals after the lead-byte test. The cursor read is therefore an in-arm
+  read that VC6 hoists between the test and the branch, as the 1004 form
+  does; that form then builds the count before it loads the text
+  (`sub; inc; push ecx; mov ecx, [text]; add eax, ecx; push eax`).
+- Enter. Retail loads eventCode into eax and sets ecx for GetName before the
+  two stores; the candidate loads it into ecx and sets ecx after them. The
+  register follows the Backspace block: with the length read in the arms
+  (339), one arm or an empty block, Enter's eventCode is in eax as in
+  retail; the 1018 and 1004 forms give ecx. The edit-change event at the
+  end, written the same way, matches.
+
+Forms tried (strict positions of 1,044):
+
+- 2026-10-11: BOOL/char/unsigned locals and function-scope locals were
+  tried; other declaration orders and the locals before the call are worse.
+  Also worse: only one of the two locals (1004 with `length`, 351 with
+  `cursor`), neither (339), the call as the if condition, and the two
+  decrements in the other order (1002). At most 1008 (about 60 forms): a
+  `char* text` local, `cursor + controlText`, a `count` local,
+  `&controlText[cursor]` with `length + 1 - cursor`, length-first stores,
+  an Enter-case reorder and all 6 declaration orders x 3 lead-test forms x
+  3 decrement forms.
+- One memmove per arm followed by a second `if (lead)` for the decrements,
+  with only the `length` local, loads both fields before the branch as
+  retail does (strict 1024) but gives the text pointer ebx (9 differing
+  instructions against 8); with both locals it saves ebp (236), one shared
+  memmove or a `step` local drops a call (75-98), and a `text` or `end`
+  pointer local is worse (99-338).
+- Inline helpers (the lever that fixed KrustyUI::Create) are inert here: a
+  memmove wrapper taking (to, text, cursor, length), an inline
+  `TextAt(text, cursor)`, a length-shrinking or two-value setter after the
+  memmove, and a whole remove helper given the loaded locals all give 1018;
+  the helper that loads both fields itself, or takes them as direct member
+  arguments, gives 339.
+- 2026-11-13, unchanged at 1018 (about 600 variants): the lead/length/cursor
+  declaration order, `&controlText[cursor]`, `cursor + controlText`, lead as
+  BOOL/bool/`!= 0`/`? 1 : 0`, `if (lead != 0)`, a (BYTE) cast, a dead or
+  text-pointer local between length and cursor, declaration then
+  assignment, the switch on an int key local, the Enter event's kind/code
+  store order and the dialog/gui store order. Worse: cursor declared in
+  each arm (1004), length in each arm (339, 1048 bytes), no length local
+  (351), no locals (339), the call as the condition (1002 or worse), a
+  `length -= cursor` statement (314), GetName before the code store (1005,
+  7 instructions).
+- 2026-11-14 (about 450 more variants; every one lands on 1018, 1004, 351
+  or 339): length/cursor/text/source/count locals placed outside, in the
+  arms or absent in every combination and order (with the lead local or the
+  call as the condition), function-scope length/cursor declarations shared
+  with the insert branch (834-848, 1036 bytes), inline member accessors, a
+  memmove wrapper, inline RemoveBefore helpers (with and without the byte
+  count, the decrements and a length parameter), comma and ternary
+  conditions and a negated test.

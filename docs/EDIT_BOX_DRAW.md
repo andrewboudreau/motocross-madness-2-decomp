@@ -4,7 +4,7 @@
 edit-box drawing operation at **0x004738a0**. It draws the optional background
 image, positions text and the caret, requests redraws, and updates the IME
 composition position when the display's freeze-frame flag is set. It sits at
-its retail position, marked `Not exact` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest).
+its retail position, tagged `//! nonmatching` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest).
 
 The method remains **nonexact: 968 candidate bytes versus 973 retail bytes,
 76 matching positions after relocation resolution**. The texture block stores
@@ -212,3 +212,12 @@ arm. The positional gain is coincidence, so the single store stays. A
 block-local width copy for the alignment arms (propagated away),
 `COMPOSITIONFORM` at function scope, and the caret limit's operand order
 or a `CameraRect` cast all leave 76 / 206.
+
+Retail reads the width slot (`[esp+0x14]`) for the caret limit, and its
+Blit and no-texture arms share one `redrawFrames = redraw` store (the
+DrawImage arm has the other). It stores the caret rectangle through the
+member (`lea ebx, [esi + 0x214]`), as the candidate does. Also swept with
+the single store (the `work/tpl` EditBoxDraw template): the
+width/frames/redraw and dc/more/rect declaration orders, an inverted
+`if (!dialogBackground)` arm order and per-field caret stores; none beat
+aligned 215.

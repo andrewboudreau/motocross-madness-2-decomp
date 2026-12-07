@@ -38,7 +38,7 @@ Unlock, so a callback can change the release receiver.
 ## Functional build review
 
 `src/krusty2/gameui.cpp` contains the two unchanged complete readable
-candidates, at their retail positions and marked `Not exact` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest). VC6 SP3 `/O2 /GR /GX /MT` emits **328 bytes with 256 matching
+candidates, at their retail positions and tagged `//! nonmatching` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest). VC6 SP3 `/O2 /GR /GX /MT` emits **328 bytes with 256 matching
 positions** for UIButton and **303 bytes with 231 matching positions** for
 UIMultiState, against the full 354/329-byte retail bodies. Neither is strict.
 Register allocation and return-block placement differ. Their gameui.cpp
@@ -127,3 +127,142 @@ $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
 $env:PYTHONPATH = '.'
 python -m unittest discover -s tests -p test_control_hit_test_behavior.py -v
 ```
+
+## Forms tried
+
+Retail keeps the 8-bit result in edi and the 16-bit one in memory, tests
+Unlock's result and returns separately when Lock fails. UIMultiState tests
+its own area in place, without UIButton's RECT copy, which gives retail's
+0x84 frame and head; the rest of its differences are UIButton's. Scores are
+UIButton's strict positions (of 354) unless they name UIMultiState (of 329).
+
+- Ternary, separate-result and goto forms keep the result in memory; an
+  early return on Lock failure, an empty `if (Unlock)` and an inline
+  unlock-and-return helper compile the same, and an Unlock and return in
+  each format branch (cross-jumped) puts the result in ebp (76/323). A
+  `result = opaque` copy before Unlock (returned once or from both arms of
+  the Unlock test, or as `Unlock ? opaque : opaque`) is propagated away.
+- 256 or worse in a 20-form sweep: an explicit `else opaque = 0` in the 8-bit
+  test (246), `opaque = byte != key`, `else if` and `format == 8 &&` chains,
+  crossed with a `result` copy, an ignored Unlock result and an
+  `Unlock(0) != 0` test. Also 256: a shared `goto failed` for Lock and
+  Unlock, an `int result = opaque` copy, Unlock without the if,
+  `Unlock() == 0` with two returns, `if (!Unlock) return`,
+  `return Unlock ? opaque : opaque`, a `format == 8 &&` pair, an empty
+  then-arm and a second `if (format != 8)` test instead of the else (the same
+  code). The inverted `format != 8` test and a switch on format give 245, a
+  ternary condition 249 and Unlock and return inside the 8-bit arm 219; none
+  gives retail's two result homes. Neither does an inline pixel-test helper
+  taking `opaque` by reference or by pointer (256, the same code: the
+  Lock-failure return still folds to 0). A further 28 tail forms (result
+  copies, every if-Unlock variant, an else-if body) all compile to the same
+  256-position object.
+- `result = 1` and a jump to the unlock in the 8-bit branch (`goto unlock`;
+  the 16-bit branch keeps `opaque = 1` and falls into `result = opaque;`)
+  give retail's prologue and `mov edi, 1; jmp` (266/354, 332 bytes; 240/303
+  at 307 bytes for UIMultiState), but VC6 still sets edi for the 16-bit hit
+  instead of writing the memory result, drops retail's dead `test eax, eax`
+  after Unlock and folds the Lock-failure return into `xor eax, eax`: retail
+  never treats `opaque` as a known constant. Not kept (a goto for a partial
+  gain).
+
+Measured on UIMultiState (231 before):
+
+- What keeps the copy in edi is a conversion between `opaque` and the
+  returned value, which VC6 does not copy-propagate.
+  `unsigned char result = opaque;` before
+  `if (Unlock(0)) return result; return result;` gives retail's whole body:
+  `mov edi, 1; jmp` for the 8-bit hit, the memory store and
+  `mov edi, [esp + 0x10]` for the 16-bit one and the dead `test eax, eax`
+  (288/329, 7 instruction diffs), leaving an `and eax, 0xff` at the return
+  and the Lock-failure return folded into `xor eax, eax`. `short opaque`
+  with `int result = opaque; if (Unlock(0)) return opaque; return result;`
+  gives the same body with `movsx eax, di` (284). No 4-byte pair blocks the
+  propagation: unsigned, long, unsigned long, an enum, void*/char* with
+  casts, `(short)opaque` and `bool result = opaque != 0` stay at 231-235.
+  Not kept: the type is unproven and the match is partial. The
+  `unsigned char result` form scores 288 unchanged with PtInRect as an early
+  return, as an if/else, or with the Lock-failure return first.
+- An inline pixel test taking `int& opaque` that returns 1 for the 8-bit hit
+  and sets `opaque` for the 16-bit one gives `mov edi, 1; jmp` too (241);
+  with `if (!Unlock(0)) return result;` falling into the outer
+  `return opaque` it keeps the memory store, the test and the separate
+  Lock-failure return (286/331), but branches on the test and returns the
+  memory copy when Unlock fails, which retail does not (edi). By value the
+  helper loses the 0x84 frame (54-59). Early returns for PtInRect or Lock
+  (72-96) and a single `return opaque` exit (241-250) are worse.
+- VC6 scalarises `opaque` whether it is an `int[1]`, a member of a one- or
+  two-field local struct, written through an `int*` or bound to an `int&`
+  (all 231, the same object as the plain int, with every tail form). Only an
+  aggregate that also holds the surface description keeps it in memory:
+  `struct { int opaque; DDSurfaceDesc2 desc; }` gives retail's unfolded
+  `mov eax, [opaque]` for the Lock failure and a real `result` copy in edi,
+  but puts the pair after `format` in the frame, stores 1 for the 8-bit hit
+  too (no `mov edi, 1`), drops the dead test and orders the two failure
+  returns the other way (200-220/329); with `format` in the aggregate as well
+  134. `volatile` gives 190.
+
+### The exposed flag
+
+Retail's `opaque` is a lone int whose address escapes. Two probes reproduce
+all 354 bytes of UIButton::ContainsPoint; neither is applied, because both
+need a statement with no evidence behind it:
+
+- (a) `int opaque; RECT rect; if (0) PtInRect((RECT*)&opaque, point);` (any
+  never-executed call that is handed `&opaque`; `(void)&opaque`, an unused
+  `int* p = &opaque` and an empty inline function taking the flag's address
+  or a reference do not expose it), or
+- (b) `struct { int opaque; RECT rect; } s;` (the PtInRect argument exposes
+  the whole aggregate),
+
+each with this body, the opaque flag cleared after the rect copy:
+
+```cpp
+rect = *(RECT*)screenArea;
+opaque = 0;
+if (PtInRect(&rect, point)) {
+    ...
+    if (!texture->systemSurface->Lock(0, &desc, 1, 0)) {
+        int offset = ...;
+        int result;
+        if (format == 8) {
+            if (<8-bit pixel differs>) result = 1; else result = opaque;
+        } else {
+            if (<16-bit pixel differs>) opaque = 1;
+            result = opaque;
+        }
+        if (texture->systemSurface->Unlock(0))
+            return result;
+        opaque = result;
+    }
+} else
+    opaque = 0;
+return opaque;
+```
+
+What each part buys (struct form, strict of 354): the exposed flag alone
+with the old body 221; the separate `result` with the 8-bit hit assigned
+directly (or a `goto unlock` past `result = opaque`) 280: the memory store
+for the 16-bit hit only, `mov edi, 1; jmp` for the 8-bit one and the
+unfolded `mov eax, [opaque]` when Lock fails; the clear after the rect copy
+315 (before it the store is scheduled first);
+`if (Unlock(0)) return result; opaque = result;` falling into the shared
+`return opaque` 331 (the dead `test eax, eax`; `return result` twice, a
+ternary, an empty if or a plain call all fold it away); `else opaque = 0;`
+with one final `return opaque` 354 (`return 0` after the block or in an else
+puts the Lock-failure return ahead of the zero return). Early returns on
+PtInRect 62-97. The else store is redundant (the flag is already 0) and
+nothing shows what took the flag's address, so the source keeps the plain
+form.
+
+UIMultiState::ContainsPoint with form (a) and
+`int format = ...; int opaque = 0;` reaches 318/329, one difference: retail
+stores the flag's 0 and then the spilled format (`[esp + 0x1c]`,
+`[esp + 0x20]`); the flag first in the source schedules the 0 store ahead of
+the renderTarget load (301), and a TrackGame* local or the probe between the
+two declarations changes nothing. Its frame (the flag at 0, the format spill
+at 4, the description at 8) rules out an aggregate there:
+`struct { int opaque; DDSurfaceDesc2 desc; }` puts the spill below the pair
+(315), and with `format` as a member VC6 reloads it through eax (173-174, or
+250-284 with the local read before the Lock). A union, a one-member struct,
+a constructor-initialised wrapper and `volatile` (148-151) do not expose it.

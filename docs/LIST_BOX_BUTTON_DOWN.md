@@ -23,7 +23,7 @@ the complete decoded body, and both emitted and retail slot destinations.
 ## Functional build review
 
 The complete candidate is in `src/krusty2/gameui.cpp` at its retail
-position, marked `Not exact` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest); the native test compiles an extract of it. It remains **nonexact: 342 bytes, 320 matching positions** under
+position, tagged `//! nonmatching` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest); the native test compiles an extract of it. It remains **nonexact: 342 bytes, 320 matching positions** under
 VC6 SP3 `/O2 /GR /GX /MT`. The original candidate had the same size and
 322 matching positions, but a demonstrated observable behavior difference.
 
@@ -142,3 +142,21 @@ Before the game linked, the admitted real link `work/game-build/build-33hph3xk`
 compiled 231 translation units and removed exactly `UIListBox::ButtonDown`:
 **316 to 315 unresolved symbols**, with no newly missing names. This does not
 establish startup, integrated menus or racing.
+
+## Forms tried
+
+320 of 342. Left: retail forms &rect last (`lea ecx` after both point
+loads); VC6 here forms it first, which moves the scratch registers of the
+pushes and of the two loads after the call. The row's bottom has no height
+local: retail adds the top to the call's result in eax.
+
+Ruled out (2026-11-13): `PtInRect(&rect, *point)` with no height local is
+retail's instruction sequence with ebx and ebp swapped (point in ebp, row
+offset in ebx: 155, 344 bytes); 0..7 dead initialised locals, 0..63
+prepended typedefs, `(POINT*)position` at every use, a POINT reference, the
+base call given `(int)point`, an inline by-value/pointer/reference PtInRect
+wrapper, a `const RECT*` local and an `inside` result local keep that swap.
+A `height` local (also as an embedded assignment) gives point ebx but reads
+x first (322/319). The copies in y, x order (319), `POINT hitPoint = {..}`,
+an (x, y) inline wrapper and the copies ahead of the bottom store (117 or
+less) are not better.
