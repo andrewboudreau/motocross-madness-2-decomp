@@ -13,7 +13,6 @@
     "src/krusty2/Bike.cpp": {"placeholder-name": 19, "reinterpret-cast": 18},
     "src/krusty2/BikeAI.cpp": {"placeholder-name": 3, "reinterpret-cast": 4},
     "src/krusty2/BikeCamera.cpp": {"reinterpret-cast": 6},
-    "src/krusty2/BikeClassData.cpp": {"addr-comment": 1},
     "src/krusty2/BikeCore.h": {"placeholder-name": 3},
     "src/krusty2/BikeRace.h": {"placeholder-name": 11},
     "src/krusty2/BikeRaceCore.h": {"placeholder-name": 3},
