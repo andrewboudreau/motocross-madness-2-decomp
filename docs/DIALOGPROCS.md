@@ -237,6 +237,19 @@ line 0x2ff, see [BIKERACE.md](BIKERACE.md)). Besides VCRDlg, FormatTime's
 callers are dlgprocs.cpp's GhostFilesDlg::AddGhostFile (`0x00454919`) and
 ReplayFilesDlg::AddReplayFile (`0x00455427`).
 
+## NetProcs.h
+
+The header declares NetProcs.cpp's dialogs with their constructors inline,
+as retail has them: KrustyUI::OpenMenu (`0x00499b20`) constructs
+HostJoinDlg, SerialPopupDlg, TCPAddressDlg, WaitOrCallDlg, ConnectErrorDlg
+and PlayerRemovedDlg in place.
+
+HostJoinDlg tests its openingMenu (+0xc4) for kMenuHostJoin85d (0x85d):
+then Join stays enabled and asks for a TCP/IP address (kMenuTCPAddress);
+otherwise Join is greyed out and a one-second timer refreshes the session
+list, where a double click joins. Which connection each id stands for is
+not established.
+
 ## Loading-progress dialog connection
 
 `KrustyUI::progressDialog` at +0x490 now has type `UIDialog*`. LoadingDlg's

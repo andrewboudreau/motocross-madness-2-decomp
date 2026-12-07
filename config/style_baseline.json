@@ -155,7 +155,6 @@
     "src/krusty2/NationalRace.cpp": {"addr-comment": 4, "offset-comment": 2},
     "src/krusty2/Net.cpp": {"placeholder-name": 2},
     "src/krusty2/Net.h": {"placeholder-name": 2},
-    "src/krusty2/NetProcs.h": {"addr-comment": 23, "offset-comment": 3},
     "src/krusty2/NormalDistribution.cpp": {"addr-comment": 2},
     "src/krusty2/NormalDistribution.h": {"addr-comment": 1},
     "src/krusty2/Nulls.cpp": {"placeholder-name": 3},
