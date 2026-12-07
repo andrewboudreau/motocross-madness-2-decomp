@@ -125,8 +125,8 @@ rider connections preserve complete caller bytes under the two documented
 symbol substitutions. The blend
 method at `0x4a8c50` ([CHARACTER_MOTION_BLEND](CHARACTER_MOTION_BLEND.md)) and
 the four-pose method at `0x4a9050`
-([GAME_BUILD](GAME_BUILD.md#four-pose-motion-blend)) are separate candidates. Linking,
-startup, full animation and racing remain separate validation gates.
+([GAME_BUILD](GAME_BUILD.md#four-pose-motion-blend)) are separate candidates.
+Startup, full animation and racing remain separate validation gates.
 
 ```powershell
 $env:PYTHONPATH='.;tests'

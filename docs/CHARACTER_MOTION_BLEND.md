@@ -104,14 +104,14 @@ destinations. The new 17-section/54-relocation object equals the reviewed
 private candidate. All source/header hashes, configuration and compiler flags
 are checked in `work/game-build/round60-blend-link-proof.json`.
 
-Calibration remains 3,023/3,034 strict and physics 1,086/1,162 strict, with all
-prior scores and full extents unchanged. Existing Vehicle records in the two
-shared fixture files are preserved; only reviewed Bike records are combined.
-Three additional pins in the newer Vehicle/Soultree tests were reproduced from
-actual link and test objects before their sole name transition. Six combined
-affected tests pass at the actual checkout path. This is separate from the
-private ten-suite proof above. The game still does not link; bounded native
-proof does not establish complete startup, integrated animation or racing.
+At this slice, calibration remained 3,023/3,034 strict and physics 1,086/1,162
+strict, with all prior scores and full extents unchanged. Existing Vehicle
+records in the two shared fixture files are preserved; only reviewed Bike
+records are combined. Three additional pins in the newer Vehicle/Soultree tests
+were reproduced from actual link and test objects before their sole name
+transition. Six combined affected tests pass at the actual checkout path. This
+is separate from the private ten-suite proof above. Bounded native proof does
+not establish complete startup, integrated animation or racing.
 
 ```powershell
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path

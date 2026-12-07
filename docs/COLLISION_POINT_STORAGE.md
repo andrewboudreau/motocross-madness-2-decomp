@@ -90,10 +90,10 @@ The normalizer's validation-only ABI binding remains explicit in the consumer
 fixture; this storage change neither supplies that production import nor expands
 native coverage to an entire physics frame or game session.
 
-The final combined source build `work/game-build/build-jduiaxj0` compiles all
-240 units and reduces unresolved names from 284 to 282 for this isolated
-storage step. The game still does not link; startup, menus and racing remain
-separate completion requirements.
+Before the game linked, the final combined source build
+`work/game-build/build-jduiaxj0` compiled all 240 units and reduced unresolved
+names from 284 to 282 for this isolated storage step. This does not establish
+startup, menus or racing.
 
 ## Reproduce
 

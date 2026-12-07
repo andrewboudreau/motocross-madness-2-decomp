@@ -62,9 +62,10 @@ previous production objects retain their 10,447 sections and 45,217 relocations
 under the fourteen verified external renames. This is before/after preservation,
 not proof that every production object matches retail.
 
-The isolated real link compiled 210/210 translation units and reduced unresolved
-names from 447 to 439, removing exactly these eight with no additions. Live
-terrain loading, rendering and racing await a linked source-built game.
+Before the game linked, the isolated real link compiled 210/210 translation
+units and reduced unresolved names from 447 to 439, removing exactly these eight
+with no additions. This does not establish live terrain loading, rendering or
+racing.
 
 ```powershell
 $env:PYTHONPATH='.'

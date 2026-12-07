@@ -136,8 +136,8 @@ removes only the obsolete method spelling, reducing unresolved symbols from
 222 to 221. All 260 pre-round objects preserve 10,693 nondebug sections and
 45,776 relocations under this mapping.
 
-The ProCircuit isolated build `build-hblrwy96` compiles 261/261 translation
-units, reducing 221 to 220 unresolved symbols by removing only its obsolete
-method spelling, with no additions. All 261 prior objects preserve 10,695
-nondebug sections and 45,776 relocations under the ProCircuit mapping. Linking
-still fails; startup, menus and racing remain unverified.
+Before the game linked, the ProCircuit isolated build `build-hblrwy96`
+compiled 261/261 translation units, reducing 221 to 220 unresolved symbols by
+removing only its obsolete method spelling, with no additions. All 261 prior
+objects preserved 10,695 nondebug sections and 45,776 relocations under the
+ProCircuit mapping. This does not establish startup, menus or racing.

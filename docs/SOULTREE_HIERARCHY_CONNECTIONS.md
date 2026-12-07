@@ -59,11 +59,10 @@ physics views produce identical dispatch code for all five slots and preserve
 the `+0xc` GameObject conversion. Two complete nonexact rendering sample bodies
 retain their independently captured resolved fingerprints.
 
-The isolated real build `build-jkbvgguc` compiles **214/214** translation units
-and removes exactly six unresolved names, reducing **393 to 387**, without
-adding new unresolved names. This establishes source linkage connections.
-Integrated scene loading, menus and racing still require a linked executable
-and runtime tests.
+Before the game linked, the isolated real build `build-jkbvgguc` compiled
+**214/214** translation units and removed exactly six unresolved names, reducing
+**393 to 387**, without adding new unresolved names. This establishes source
+linkage connections, not integrated scene loading, menus or racing.
 
 ```powershell
 $env:PYTHONPATH='.'

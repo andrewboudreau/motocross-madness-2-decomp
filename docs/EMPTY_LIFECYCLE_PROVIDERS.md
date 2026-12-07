@@ -65,6 +65,6 @@ all GUIManager, GameUi, TrackGame and SceneManager calibration entries, and the
 existing scene-finder constructor. No identity of other functions sharing the
 same `RET` address is claimed.
 
-The fresh source build compiled **200/200** translation units and reduced
-unresolved names **524 to 522**, exactly these two names with none added. It
-still does not link; startup, menus and racing remain unverified.
+Before the game linked, the fresh source build compiled **200/200**
+translation units and reduced unresolved names **524 to 522**, exactly these two
+names with none added. This does not establish startup, menus or racing.

@@ -80,11 +80,11 @@ the correction script verifies the current source against the original baseline.
 ## Functional build review
 
 The standalone is admitted as `reviewed-nonexact` in `config/game_build.json`.
-The isolated authentic source link in `build-w50v7g1v` compiles 217/217
-translation units and reduces unresolved names from 373 to 372: the picker
-name disappears with no new missing symbol. All 216 previously included
-production objects preserve their bytes and relocation destinations under the
-separate contact/event connections. The game still does not link.
+Before the game linked, the isolated authentic source link in `build-w50v7g1v`
+compiled 217/217 translation units and reduced unresolved names from 373 to 372:
+the picker name disappeared with no new missing symbol. All 216 previously
+included production objects preserved their bytes and relocation destinations
+under the separate contact/event connections.
 
 The source remains a **nonexact sample**. The native differential test compares
 the complete separately compiled `/O2` candidate against the complete pinned

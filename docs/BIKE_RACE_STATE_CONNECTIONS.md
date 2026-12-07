@@ -15,9 +15,8 @@ and recorded frames. Create's ghost-VCR call went through the bring-up
 `BikeRaceKrustyBikeView::SetNetRecorder` forwarder until BikeRace.cpp moved to
 direct canonical calls; it now calls KrustyBike's method like the other three. Each provider is present in the actual production COFF
 object and matches its complete retail extent with resolved relocations.
-The isolated source build removed precisely these three missing names
-(314 to 311 after the separate Bike placement connection); it still does not
-link a complete game.
+Before the game linked, the isolated source build removed precisely these
+three missing names (314 to 311 after the separate Bike placement connection).
 
 ## Receiver and argument boundaries
 

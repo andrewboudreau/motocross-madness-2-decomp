@@ -106,9 +106,9 @@ and texture constructors, `InitializeRenderTarget`, `TestPartialTextureUpload`,
 debug allocation, the HAL GUID and `g_TrackGame`. Its virtual texture operations
 use the existing canonical declarations. `TestPartialTextureUpload` itself
 depends on the separate channel-difference candidate; validating this probe
-does not validate that dependency. The complete probe is explicitly admitted
-as nonexact in `config/game_build.json`; its real link removes its missing name
-without introducing another. The final executable link remains incomplete.
+does not validate that dependency. The complete probe was first admitted as
+nonexact in `config/game_build.json`; before the game linked, its real link
+removed its missing name without introducing another.
 
 Reproduce with private inputs in PowerShell:
 

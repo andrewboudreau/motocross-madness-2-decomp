@@ -93,10 +93,11 @@ payload behavior is not established. The [worker operation](RECORDER_WORKER.md#f
 finite behavioral evidence; integrated worker/playback operation and other
 link gaps remain unverified.
 
-The isolated real build `build-jfyngil3` compiles **205/205 translation units**.
-Compared with `build-pclfp8jr`, unresolved names decrease from **484 to 483**:
-only `VCRInterface::Tick(float)` disappears, with no new missing names. The
-game still does not link; startup and live replay playback remain unverified.
+Before the game linked, the isolated real build `build-jfyngil3` compiled
+**205/205 translation units**. Compared with `build-pclfp8jr`, unresolved names
+decreased from **484 to 483**: only `VCRInterface::Tick(float)` disappeared,
+with no new missing names. This does not establish startup or live replay
+playback.
 
 ```powershell
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path

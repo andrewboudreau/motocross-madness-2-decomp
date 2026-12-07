@@ -26,13 +26,13 @@ cleanup funclet, CRT initializer or additional public function in this object.
 
 ## Functional build review
 
-The functional build explicitly admits this standalone source as
-`reviewed-nonexact`. Fresh build `build-8xuilhwf` compiles **214/214** source
-units and reduces unresolved names from **405 to 404** against `build-_oyof5cf`:
-only `PCTextureMap::CreateSurface` is removed, with no new missing names.
-The paired data provider supplies the debug flag this body references.
-The game still does not link or run. The isolated
-comparison is recorded in `work/game-build/texture-create-link-delta.json`.
+The functional build first admitted this standalone source as
+`reviewed-nonexact`. Before the game linked, fresh build `build-8xuilhwf`
+compiled **214/214** source units and reduced unresolved names from **405 to
+404** against `build-_oyof5cf`: only `PCTextureMap::CreateSurface` was removed,
+with no new missing names. The paired data provider supplies the debug flag this
+body references. The isolated comparison is recorded in
+`work/game-build/texture-create-link-delta.json`.
 
 The function records dimensions, palettes and requested format, applies an
 optional format choice, and prepares either a single surface or mip chain.

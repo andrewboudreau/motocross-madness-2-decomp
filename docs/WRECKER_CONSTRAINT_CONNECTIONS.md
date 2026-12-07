@@ -97,15 +97,15 @@ python -m unittest test_wrecker_constraint_connections -v
 
 ## Actual game integration
 
-Build `work/game-build/build-taq3kk_h` compiles 273/273 translation units and
-removes exactly these three unresolved symbols: **183 -> 180**, none added.
-Every old production object preserves its complete bytes and relocation
-destinations under those three names: 10,866 nondebug sections and 46,268
-relocations, with no filename exclusions. The shared header resolves its
-collision include relative to its own directory.
+Before the game linked, build `work/game-build/build-taq3kk_h` compiled 273/273
+translation units and removed exactly these three unresolved symbols:
+**183 -> 180**, none added. Every old production object preserved its complete
+bytes and relocation destinations under those three names: 10,866 nondebug
+sections and 46,268 relocations, with no filename exclusions.
+The shared header resolves its collision include relative to its own directory.
 Both Wrecker units also compile without project include paths in the retained
 test, preserving the standalone calibration route. This include-path repair
 preserves all production objects without symbol mappings or exclusions. Build
 configuration and compiler flags remain unchanged. The retained test passes at
-the actual source path. Startup, integrated menus and racing remain unverified
-because the game still does not link.
+the actual source path. This does not establish startup, integrated menus or
+racing.

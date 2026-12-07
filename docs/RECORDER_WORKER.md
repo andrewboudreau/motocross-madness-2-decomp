@@ -109,12 +109,12 @@ record/playback integration. Test exceptions do not claim a faithful CRT
 thread teardown. These limits remain separate from the strict provider
 proofs and from functional source-build admission.
 
-The reviewed candidate is explicitly admitted as **reviewed-nonexact** in
-`config/game_build.json`. The isolated real build `build-pl4kpvmo` compiles
-**209/209 translation units**. Relative to `build-l99te5t5`, unresolved names
-decrease **462 to 461**: only `RecorderWorkerThread` disappears and no new
-missing name appears. The game still does not link; startup, live menus,
-racing and integrated replay behavior remain unverified.
+The reviewed candidate was first admitted as **reviewed-nonexact** in
+`config/game_build.json`. Before the game linked, the isolated real build
+`build-pl4kpvmo` compiled **209/209 translation units**. Relative to
+`build-l99te5t5`, unresolved names decreased **462 to 461**: only
+`RecorderWorkerThread` disappeared and no new missing name appeared. This does
+not establish startup, live menus, racing or integrated replay behavior.
 
 ```powershell
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path

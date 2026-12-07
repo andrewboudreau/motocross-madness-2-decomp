@@ -166,10 +166,9 @@ character-pose playback; those callers have complete strict and whole-object
 proofs. Original source grouping and whole-game functionality remain separate
 questions.
 
-The existing two unresolved call-view names gain actual providers. Final real
-link counts and full composition checks are recorded by integration in
-[GAME_BUILD.md](GAME_BUILD.md); rejected declaration experiments are not the
-admitted path. Linking, startup and gameplay remain incomplete.
+Before the game linked, this slice gave the two then-unresolved call-view
+names actual providers. Rejected declaration experiments are not the admitted
+path. These checks do not establish startup or gameplay.
 
 ```powershell
 $env:PYTHONPATH='.;tests'

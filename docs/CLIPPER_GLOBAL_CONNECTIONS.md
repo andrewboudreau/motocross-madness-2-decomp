@@ -106,11 +106,10 @@ Those finite method tests execute the actual clipper helpers, including
 slice adds no new native simulation, global constructor or integrated renderer
 claim.
 
-The isolated real source build compiles all 251 translation units and reduces
-the unresolved-name count from **256 to 250**, removing exactly the six obsolete
-pointer names with no additions. The subsequent rectangle index storage slice
-is separate. Linking and running the game, including supplying the real clipper
-storage and remaining methods, are still unfinished.
+Before the game linked, the isolated real source build compiled all 251
+translation units and reduced the unresolved-name count from **256 to 250**,
+removing exactly the six obsolete pointer names with no additions. The
+subsequent rectangle index storage slice is separate.
 
 ```powershell
 $env:PYTHONPATH='.;tests'

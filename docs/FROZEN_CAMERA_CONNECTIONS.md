@@ -88,9 +88,9 @@ The independent Terrain camera at `0x0068a090` is unchanged. Its proposed header
 connection altered strict relocation ordering in Terrain's draw method and was
 not included here.
 
-The isolated game build compiled all 258 translation units and reduced unresolved
-names from 230 to 228, removing exactly the two visibility camera lifecycle names
-with no additions. Startup, menus and racing still require the remaining providers.
+Before the game linked, the isolated game build compiled all 258 translation
+units and reduced unresolved names from 230 to 228, removing exactly the two
+visibility camera lifecycle names with no additions.
 
 ```powershell
 $env:PYTHONPATH='.;tests'

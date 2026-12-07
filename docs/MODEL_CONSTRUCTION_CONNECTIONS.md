@@ -77,9 +77,9 @@ The isolated real-build objects also preserve all 211 pre-existing objects,
 10,449 nondebug sections and 45,229 relocations under those same six renames,
 covering every compiled header consumer.
 
-The isolated real build compiles 211/211 translation units and reduces missing
-symbols from 429 to 423, exactly six removed and none added. A functional game
-still requires completing the link and testing startup, menus and racing.
+Before the game linked, the isolated real build compiled 211/211 translation
+units and reduced missing symbols from 429 to 423, exactly six removed and none
+added. This does not establish startup, menus or racing.
 
 ```powershell
 $env:PYTHONPATH='.'

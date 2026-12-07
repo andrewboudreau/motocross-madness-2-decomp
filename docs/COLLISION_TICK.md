@@ -45,10 +45,10 @@ forwarder preserves these bits because it performs no floating-point work.
 These are forwarding and exception-propagation checks; they do not establish
 integrated collision scheduling or a running race.
 
-The isolated real link `work/game-build/build-07vzkgwm/report.json` compiles
-233 translation units and reduces unresolved names from **310 to 309**.
-Only `?Tick@CollisionObject@@UAEHM@Z` disappears; no new missing name appears.
-The game still does not link.
+Before the game linked, the isolated real link
+`work/game-build/build-07vzkgwm/report.json` compiled 233 translation units and
+reduced unresolved names from **310 to 309**. Only
+`?Tick@CollisionObject@@UAEHM@Z` disappeared; no new missing name appeared.
 
 ```powershell
 $env:PYTHONPATH='.'

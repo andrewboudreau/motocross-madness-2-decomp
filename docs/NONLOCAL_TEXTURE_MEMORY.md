@@ -117,9 +117,9 @@ Existing source providers for the direct dependencies are
 The CRT supplies exception dispatch. This test scripts these boundaries and
 therefore does not itself establish their integrated driver behavior.
 
-The complete standalone candidate is explicitly admitted as nonexact in
-`config/game_build.json`. The real link removes its missing name without
-introducing another; it still fails on other game-owned providers.
+The complete standalone candidate was first admitted as nonexact in
+`config/game_build.json`. Before the game linked, the real link removed its
+missing name without introducing another.
 
 ```powershell
 $env:PYTHONPATH='.'

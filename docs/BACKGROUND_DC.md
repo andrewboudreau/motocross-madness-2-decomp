@@ -136,7 +136,7 @@ $env:PYTHONPATH = '.'
 python -m unittest discover -s tests -p test_background_dc_behavior.py -v
 ```
 
-The admitted real link `work/game-build/build-r6snk7xp` compiles 232 translation
-units and removes exactly `BackgroundImage::GetDc`: **311 to 310 unresolved
-symbols**, with no newly missing names. The game still does not link; integrated
-startup, menus and racing remain unverified.
+Before the game linked, the admitted real link `work/game-build/build-r6snk7xp`
+compiled 232 translation units and removed exactly `BackgroundImage::GetDc`:
+**311 to 310 unresolved symbols**, with no newly missing names. This does not
+establish integrated startup, menus or racing.

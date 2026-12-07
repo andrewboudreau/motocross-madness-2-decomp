@@ -116,10 +116,10 @@ do not exercise a real DirectDraw surface, actual GUI lifetime, concurrent
 mutation, complete menu navigation or physical display/input behavior. No
 cleanup or bounds validation is added to production to make these cases pass.
 
-The isolated real link `work/game-build/build-rl5ao1p1` compiles all 227
-translation units and removes exactly these two missing names: 337 to 335,
-with no added unresolved symbols. Source, header and configuration hashes
-bind the report to this composition; the game still does not link or run.
+Before the game linked, the isolated real link `work/game-build/build-rl5ao1p1`
+compiled all 227 translation units and removed exactly these two missing names:
+337 to 335, with no added unresolved symbols. Source, header and configuration
+hashes bind the report to this composition.
 
 ```powershell
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path

@@ -94,11 +94,12 @@ the resolved fingerprint, extent and matching score are unchanged. The private
 `gearbox-fingerprint-review.json` records both raw-name digests and the sole
 renamed relocation.
 
-The integrated real build `build-3jal2tv5` compiles all **235** source units and
-reduces unresolved names **307 to 304**, removing precisely those three imports
-and adding none. Its complete old-object comparison preserves **10,582
-nondebug sections and 45,548 relocations** under the same three substitutions.
-That is source/link evidence; the game still does not link or run.
+Before the game linked, the integrated real build `build-3jal2tv5` compiled
+all **235** source units and reduced unresolved names **307 to 304**, removing
+precisely those three imports and adding none. Its complete old-object
+comparison preserved **10,582 nondebug sections and 45,548 relocations** under
+the same three substitutions. That is source/link evidence, not runtime
+evidence.
 
 Private reproducible evidence resides in `work/contact-connections38/`:
 `renames.json`, `objects.json`, `live-objects.json`, `focused-functions.json`,

@@ -38,8 +38,9 @@ $env:PYTHONPATH = '.;tests'
 python tests/test_stats_overlay_default.py -v
 ```
 
-Set `VC6_ROOT` and `MCM2_EXE` to the verified private inputs. The isolated real
-build `build-0s5uw7qd` compiles 261/261 translation units and removes only this
-method, reducing unresolved symbols from 223 to 222. All 260 preceding game
-objects retain 10,693 nondebug sections and 45,776 relocations, without filename
-exclusions. Linking still fails; startup, menus and racing remain unverified.
+Set `VC6_ROOT` and `MCM2_EXE` to the verified private inputs. Before the game
+linked, the isolated real build `build-0s5uw7qd` compiled 261/261 translation
+units and removed only this method, reducing unresolved symbols from 223 to 222.
+All 260 preceding game objects retained 10,693 nondebug sections and 45,776
+relocations, without filename exclusions. This does not establish startup, menus
+or racing.

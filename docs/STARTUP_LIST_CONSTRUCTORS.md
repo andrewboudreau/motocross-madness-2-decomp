@@ -95,5 +95,5 @@ other source views already target these shared bodies; their class identities
 remain separate. Physics retains 1,086/1,162 strict results, with no lost strict
 matches or partial-score decreases in either matrix.
 
-The game still does not link. These constructor definitions do not establish
-successful startup, integrated menus, drive enumeration, lobby processing or racing.
+These constructor definitions do not establish successful startup, integrated
+menus, drive enumeration, lobby processing or racing.

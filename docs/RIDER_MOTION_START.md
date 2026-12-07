@@ -67,9 +67,9 @@ helper. The finite domains, scripted pose callback and exception-context limits
 in its own document still apply. These tests do not execute a whole bike loader,
 rider animation session or race.
 
-The isolated real build `work/game-build/build-adso_zrp` compiles 240 translation
-units and removes exactly two unresolved names, **282 to 280**, with none added.
-The game still does not link. Private comparison evidence is in
+Before the game linked, the isolated real build `work/game-build/build-adso_zrp`
+compiled 240 translation units and removed exactly two unresolved names, **282
+to 280**, with none added. Private comparison evidence is in
 `work/connections42/rider/proof.json` and `gearbox-pin-proof.json`.
 
 ```powershell

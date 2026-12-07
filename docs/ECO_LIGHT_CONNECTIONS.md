@@ -132,5 +132,4 @@ header, configuration, compiler-profile and per-source flag hashes are checked.
 Every old calibration and physics row retains its full extent and resolved
 matching-position count.
 
-The game still does not link. Startup, integrated menus and racing remain
-unverified; the method fixtures do not establish those runtime milestones.
+The method fixtures do not establish startup, integrated menus or racing.

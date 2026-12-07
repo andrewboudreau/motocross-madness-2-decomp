@@ -94,12 +94,12 @@ Run with authentic VC6 and the hash-pinned private image:
 python -m unittest test_race_detail_connections -v
 ```
 
-Build `work/game-build/build-vnogj0uu` compiles 274/274 translation units and
-removes exactly the provisional detail method spelling: **178 -> 177**, none
-added. All 274 production objects preserve their complete 10,868 nondebug
-sections and 46,268 relocations under this single name replacement, without
-filename exclusions. Source/header hashes and compiler inputs are checked;
-no translation unit, layout or dependency is added. Every prior calibration
-and physics score, full extent and strict result remains unchanged. Actual-path
-race-detail, Eco light and race-event tests pass. The game still does not link;
-startup, menus and racing remain unverified.
+Before the game linked, build `work/game-build/build-vnogj0uu` compiled 274/274
+translation units and removed exactly the provisional detail method spelling:
+**178 -> 177**, none added. All 274 production objects preserved their complete
+10,868 nondebug sections and 46,268 relocations under this single name
+replacement, without filename exclusions. Source/header hashes and compiler
+inputs were checked; no translation unit, layout or dependency was added. Every
+prior calibration and physics score, full extent and strict result remained
+unchanged. Actual-path race-detail, Eco light and race-event tests passed. This
+does not establish startup, menus or racing.

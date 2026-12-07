@@ -95,9 +95,9 @@ unmasked FP traps, transient x87 register-stack context, arbitrary invalid
 indices or all malformed asset behavior. It does not execute the complete
 animation reader or replace the remaining scene/runtime dependencies.
 
-The isolated real build `work/game-build/build-eoo9_oaw` compiles all 240
-translation units and removes exactly the two obsolete names, **280 to 278**,
-with no added unresolved symbols. The game still does not link.
+Before the game linked, the isolated real build `work/game-build/build-eoo9_oaw`
+compiled all 240 translation units and removed exactly the two obsolete names,
+**280 to 278**, with no added unresolved symbols.
 
 ```powershell
 $env:PYTHONPATH='.;tests'

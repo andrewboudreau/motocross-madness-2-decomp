@@ -138,7 +138,7 @@ $env:PYTHONPATH = '.'
 python -m unittest discover -s tests -p test_list_box_button_down_behavior.py -v
 ```
 
-The admitted real link `work/game-build/build-33hph3xk` compiles 231 translation
-units and removes exactly `UIListBox::ButtonDown`: **316 to 315 unresolved
-symbols**, with no newly missing names. Startup, integrated menus and racing
-remain unverified because the source-built executable still does not link.
+Before the game linked, the admitted real link `work/game-build/build-33hph3xk`
+compiled 231 translation units and removed exactly `UIListBox::ButtonDown`:
+**316 to 315 unresolved symbols**, with no newly missing names. This does not
+establish startup, integrated menus or racing.

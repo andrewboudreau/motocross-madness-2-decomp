@@ -98,6 +98,6 @@ Retail loads a slot before testing whether the advanced cursor exceeds the
 limit; the fixture allocates valid storage for these sentinel reads. It does
 not claim that arbitrary invalid cursor or array pointers are safe.
 
-The isolated real source build compiled **195/195** translation units and
-reduced unresolved names **558 to 554**, exactly the four names above, with
-none added. Link, startup, menus and racing remain unfinished.
+Before the game linked, the isolated real source build compiled **195/195**
+translation units and reduced unresolved names **558 to 554**, exactly the four
+names above, with none added. This does not establish startup, menus or racing.

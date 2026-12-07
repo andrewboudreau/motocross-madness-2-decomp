@@ -60,4 +60,4 @@ The later Character blend connection requires one Bike fingerprint transition
 in this suite. The old value was reproduced from the actual Soultree link
 object, and the replacement is proved by its sole rider-call name change.
 All other fixture records remain unchanged. Both retained suites pass in the
-combined build; the game still does not link or have runtime verification.
+combined build. This is not runtime verification.

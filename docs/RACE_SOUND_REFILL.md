@@ -125,12 +125,12 @@ cleanup to run when a boundary exception propagates.
 The reference image SHA-256 is
 `31fde4cc686a5ee89ef9095b90235325b195596867ecacefe511263e1509b874`.
 
-The isolated actual source build `work/game-build/build-puygm1gk` compiled all
-241 translation units and reduced unresolved symbols from 278 to 277. Only
-`RaceSound::RefillStream` was removed; no new unresolved names appeared. The
-240 prior production objects preserve all 10,603 nondebug sections and 45,556
-relocations under the four separately reviewed motion-name connections. This
-addition closes the refill provider; the game still does not link.
+Before the game linked, the isolated actual source build
+`work/game-build/build-puygm1gk` compiled all 241 translation units and reduced
+unresolved symbols from 278 to 277. Only `RaceSound::RefillStream` was removed;
+no new unresolved names appeared. The 240 prior production objects preserved all
+10,603 nondebug sections and 45,556 relocations under the four separately
+reviewed motion-name connections. This addition closed the refill provider.
 
 ### Limits
 

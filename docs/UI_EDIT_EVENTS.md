@@ -52,10 +52,10 @@ Calls use prepared storage with actual headers and explicit layout assertions;
 this does not establish a constructed control lifecycle, real dialog behavior,
 audio or rendered menus. No retail code is executed by the production source.
 
-The isolated real build `work/game-build/build-_6pth9ao/report.json` compiles
-225 translation units and removes exactly these two missing names,
-**346 → 344**, without new unresolved symbols. Existing source objects are
-unchanged by adding the separate provider. Overall linkage remains incomplete.
+Before the game linked, the isolated real build
+`work/game-build/build-_6pth9ao/report.json` compiled 225 translation units and
+removed exactly these two missing names, **346 → 344**, without new unresolved
+symbols. Existing source objects were unchanged by adding the separate provider.
 
 ```powershell
 $env:PYTHONPATH='.'

@@ -619,7 +619,7 @@ or relocation-byte fitting is used to make a candidate pass.
 
 `make progress` regenerates the public source inventory and the separately
 reviewed calibration snapshot. It does not compile or count this physics suite.
-A complete linked game remains unverified.
+This suite does not run the linked game.
 
 ## Per-unit vector initializers and collision callbacks
 

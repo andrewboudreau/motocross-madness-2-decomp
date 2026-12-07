@@ -97,8 +97,8 @@ indices stay within their allocated device storage. No index clamping is added,
 and this does not validate arbitrary out-of-bounds array access. Prepared raw
 storage and scripted vtables do not establish a constructed-device lifecycle,
 real DirectInput polling, concurrent callbacks or working gameplay. No cleanup
-is invented for thrown callbacks or faults. The overall game still needs its
-remaining providers and runtime validation.
+is invented for thrown callbacks or faults. The game itself still needs
+runtime validation.
 
 The functional build compiles the body as part of PCControl.cpp; the former
 `samples/control` candidate and its aggregate were removed.

@@ -78,10 +78,10 @@ ten direct call sites, retail CollisionObject RTTI, the compiler's `+0xc`
 GameObject conversion and separately compiled actual scene/query layout views.
 The fixture includes the real local CollisionSourceNode declaration.
 
-The isolated real build `build-3fd68y1r` compiles 212/212 translation units and
-removes exactly five unresolved names, reducing 420 to 415 without additions.
-This establishes source connections; integrated shape loading, collision and
-racing still require a linked executable and runtime tests.
+Before the game linked, the isolated real build `build-3fd68y1r` compiled
+212/212 translation units and removed exactly five unresolved names, reducing
+420 to 415 without additions. This establishes source connections, not
+integrated shape loading, collision or racing.
 
 ```powershell
 $env:PYTHONPATH='.'

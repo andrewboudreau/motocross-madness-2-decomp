@@ -57,10 +57,8 @@ checks 405 complete calibration cases with relocation resolution, all six
 provider extents above, real COFF definitions/imports, and independently parsed
 retail RTTI. It additionally compiles the partial SceneManager sample to check
 its `CreateFollowing` relocation without claiming its bodies exact. No provider
-body, object lifetime or runtime fallback is added. This removes six missing
-link names. The [current combined source build](GAME_BUILD.md) also includes
-the scene-profiler connections and reviewed transform candidates; the game
-does not yet link or run from source.
+body, object lifetime or runtime fallback is added. Before the game linked,
+this removed six missing link names.
 
 ```powershell
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path

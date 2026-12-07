@@ -86,11 +86,11 @@ preserved all 132 nondebug sections and 610 relocations, including their
 complete partial bodies. Reports remain under ignored
 `work/game-build/shadow-round21/`.
 
-The isolated real build compiled 207/207 translation units and reduced
-unresolved symbols from 471 to 464, removing exactly the seven garage names
-and introducing none. `ProjectedShadow::Init` is still a partial sample,
-other shadow rendering providers are missing, and this does not establish
-working garage rendering or complete game startup.
+Before the game linked, the isolated real build compiled 207/207 translation
+units and reduced unresolved symbols from 471 to 464, removing exactly the seven
+garage names and introducing none. `ProjectedShadow::Init` was then a partial
+sample and other shadow rendering providers were missing. This does not
+establish working garage rendering or complete game startup.
 
 Reproduce the focused test with private `VC6_ROOT` and `MCM2_EXE` configured:
 

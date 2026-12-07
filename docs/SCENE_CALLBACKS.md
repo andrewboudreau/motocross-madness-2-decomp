@@ -71,10 +71,9 @@ The full retail matches establish each return instruction's behavior; native
 execution checks the actual source-defined calling boundaries. Other unresolved
 scene/game dependencies remain outside this slice.
 
-The isolated real build `build-l12kgew3` compiles 240 translation units and
-removes exactly these six unresolved names, **290 to 284**, with none added.
-The subsequent combined build and complete-object comparison are recorded in
-[GAME_BUILD.md](GAME_BUILD.md). The source-built game still does not link.
+Before the game linked, the isolated real build `build-l12kgew3` compiled 240
+translation units and removed exactly these six unresolved names, **290 to
+284**, with none added.
 
 ```powershell
 $env:PYTHONPATH = '.;tests'

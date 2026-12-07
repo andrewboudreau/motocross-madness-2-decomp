@@ -64,11 +64,11 @@ relocation fingerprint changes only to reflect the canonical provider names.
 Private evidence is in `work/game-build/texture-round18-preservation.json`,
 `texture-renames.json` and `check_texture_objects.py`.
 
-The isolated real build `build-pcc4h93e` compiles all 202 translation units
-and removes exactly these three unresolved names: **503 → 500**, with none
-added. The link still fails. These checks establish the narrow construction
-and registration connections; actual DirectDraw surfaces, resource lifetime
-and rendered terrain await the source-built game's runtime tests.
+Before the game linked, the isolated real build `build-pcc4h93e` compiled all
+202 translation units and removed exactly these three unresolved names:
+**503 → 500**, with none added. These checks establish the narrow construction
+and registration connections, not actual DirectDraw surfaces, resource lifetime
+or rendered terrain.
 
 ```powershell
 $env:PYTHONPATH = '.'

@@ -167,12 +167,13 @@ body; that change is not included. Scale's body is still a partial sample.
 actual COFF imports/definitions, RTTI offsets, native layouts, and all 125
 calibration cases from D3DIMSoulTree, ArcadeObject, Krusty3DObjects and
 LightEmitter. Together with the vehicle-model regression, 477 focused cases
-remain strict. The affected partial D3DIMSoulTree, Krusty3DObjects and
-SceneManager sample bodies retain their previous sizes and matching-position
-counts; they remain samples. The combined build with the separate Bike query
-connections removes six unresolved names. With the separately reviewed
-Character playback/VUE candidate and camera/Wrecker math connections, the
-current build compiles 184/184 units and has 582 unresolved names.
+remain strict. At this slice the affected partial D3DIMSoulTree,
+Krusty3DObjects and SceneManager sample bodies kept their previous sizes and
+matching-position counts and stayed samples. Before the game linked, the
+combined build with the separate Bike query connections removed six unresolved
+names. With the separately reviewed Character playback/VUE candidate and
+camera/Wrecker math connections, that build compiled 184/184 units and had 582
+unresolved names.
 
 ```powershell
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path

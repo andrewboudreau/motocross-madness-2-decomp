@@ -63,6 +63,6 @@ must reference the same two memory counters. The focused gate also checks all
 79 existing complete strict functions (57 Griddraw and 22 Terrain). The two
 existing partial Terrain functions remain outside strict acceptance.
 
-The isolated real build compiled 198/198 translation units and reduced missing
-symbols from 539 to 527: exactly these twelve definitions resolved existing
-imports, with no new unresolved names. The source-built game still does not link.
+Before the game linked, the isolated real build compiled 198/198 translation
+units and reduced missing symbols from 539 to 527: exactly these twelve
+definitions resolved existing imports, with no new unresolved names.

@@ -91,6 +91,6 @@ visibility clipper `TestBox`, and the unfinished shadow update methods remain
 unresolved or nonadmitted. These two connections do not establish complete
 shadow rendering, menus or racing.
 
-The isolated real link in `work/game-build/build-_0ekrczz` compiles 226
-translation units and removes exactly these two missing names: 341 to 339,
-with no new unresolved symbols. The game still does not link.
+Before the game linked, the isolated real link in
+`work/game-build/build-_0ekrczz` compiled 226 translation units and removed
+exactly these two missing names: 341 to 339, with no new unresolved symbols.

@@ -2,8 +2,9 @@
 
 Notes for running a rebuilt MCM2 on current Windows, Linux and Steam Deck.
 Nothing here is built yet. The matching build stays VC6 SP3 against the
-retail imports; a port is a separate build target on top of reconstructed
-source, and needs far more of the game reconstructed than exists today.
+retail imports; a port is a separate build target on top of the reconstructed
+source, which already compiles and links into `mcm2.exe` under VC6
+([GAME_BUILD.md](../docs/GAME_BUILD.md)).
 
 ## What the retail executable links
 

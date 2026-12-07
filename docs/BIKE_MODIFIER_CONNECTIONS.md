@@ -71,9 +71,9 @@ nondebug sections** and their raw bytes, flags and relocation destinations under
 the six external renames. This includes all caller bodies, exception metadata,
 initializer storage and provider bodies; no function extent is trimmed.
 
-The isolated real source build compiled **210/210** translation units and reduced
-unresolved names from **453 to 447**, exactly the six names above, with no additions.
-The source-built game still does not link.
+Before the game linked, the isolated real source build compiled **210/210**
+translation units and reduced unresolved names from **453 to 447**, exactly the
+six names above, with no additions.
 
 ```powershell
 $env:PYTHONPATH='.'

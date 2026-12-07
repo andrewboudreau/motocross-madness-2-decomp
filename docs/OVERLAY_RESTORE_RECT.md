@@ -191,13 +191,13 @@ No floating-point arithmetic occurs in this method.
 
 ### Functional build review
 
-The candidate remains explicitly reviewed nonexact source. The isolated build
-`work/game-build/build-jd7lf5es` compiled **254/254** translation units and
-changed **244 to 243** unresolved names, removing only
+The candidate remains explicitly reviewed nonexact source. Before the game
+linked, the isolated build `work/game-build/build-jd7lf5es` compiled **254/254**
+translation units and changed **244 to 243** unresolved names, removing only
 `?RestoreRect@Overlay@@QAEHPBUOverlayRect@@@Z`, with no new names. The
-independent recompilation confirms that the actual candidate object's two
-sections and three relocations match the retained compile. This supplies the missing method;
-the game still does not link, and this is not a working-menu or runtime claim.
+independent recompilation confirmed that the actual candidate object's two
+sections and three relocations matched the retained compile. This supplied the
+missing method; it is not a working-menu or runtime claim.
 
 Reproduce the retained test with private inputs:
 

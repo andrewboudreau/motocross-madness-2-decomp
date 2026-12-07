@@ -73,9 +73,9 @@ limitation remains: node-cache dependencies are scripted and shared retail math
 is privately executed for both sides; this is not a whole scene-graph or racing
 integration test.
 
-The isolated real source build compiled **200/200** translation units and
-reduced unresolved names **519 to 516**, exactly these three names, with none
-added. The game still does not link.
+Before the game linked, the isolated real source build compiled **200/200**
+translation units and reduced unresolved names **519 to 516**, exactly these
+three names, with none added.
 
 ## Deferred candidates
 

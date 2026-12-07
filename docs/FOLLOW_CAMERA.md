@@ -458,8 +458,8 @@ the same rotation-row stores. The complete 576-byte caller and 91-byte provider
 remain strict exact; this removes one missing link name without adding an alias
 body. The type names and original math-header ownership remain provisional.
 `tests/test_camera_wrecker_math_connections.py` checks the native layouts, real
-call relocation and all 38 FollowCamera calibration cases. The dot and scale
-call views in the normalisation path remain separate unresolved dependencies.
+call relocation and all 38 FollowCamera calibration cases. This slice did not
+connect the dot and scale call views in the normalisation path.
 
 Slot 47 (`0x00465720`, 1267 bytes) is exact. It plays the recorded path:
 the record matrix times +0x344 becomes the view, and rows 2, 1 and 3 become

@@ -46,12 +46,12 @@ edits or filename-storage exceptions. Private reproduction/evidence:
 ## Functional build review
 
 The functional build first admitted the standalone source as
-`reviewed-nonexact`; it now compiles from `src/` and is strict exact. Fresh build `build-kioe61ys` compiles **211/211** source
-units and reduces unresolved names from **439 to 438** against
-`build-hbhhwx9h`: only `MediaControl::Open` is removed, with no new missing
-names. The game still does not link or run; this closes the movie-opening
-provider without claiming integrated playback. The isolated comparison is
-recorded in `work/game-build/media-open-link-delta.json`.
+`reviewed-nonexact`; it now compiles from `src/` and is strict exact. Before the
+game linked, fresh build `build-kioe61ys` compiled **211/211** source units and
+reduced unresolved names from **439 to 438** against `build-hbhhwx9h`: only
+`MediaControl::Open` was removed, with no new missing names. This closed the
+movie-opening provider without claiming integrated playback. The isolated
+comparison is recorded in `work/game-build/media-open-link-delta.json`.
 
 Open assigns the render context, checks DirectShow availability, creates a
 multimedia stream, initializes it, adds video and optional audio, converts

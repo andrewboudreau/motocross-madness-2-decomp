@@ -80,10 +80,10 @@ preserves all 199 nondebug sections and 1,044 relocations across CollisionObject
 BoundingBoxTreeBuild and MatrixUtil under the five verified external renames.
 No bytes or relocation addends are normalized, and no extent is shortened.
 
-The isolated real build compiles 211/211 translation units and reduces missing
-symbols from 434 to 429, removing exactly these five names with no additions.
-This supplies the real collision constructors' dependencies; scene loading and
-racing still require a linked source-built executable and runtime testing.
+Before the game linked, the isolated real build compiled 211/211 translation
+units and reduced missing symbols from 434 to 429, removing exactly these five
+names with no additions. This supplied the real collision constructors'
+dependencies; it does not establish scene loading or racing.
 
 ```powershell
 $env:PYTHONPATH='.'

@@ -179,13 +179,13 @@ heap-reuse/low-memory evidence; allocation failure is not tested. The fixture
 does not validate every possible string, signed-overflow input, asynchronous
 callback, repeated API scheduling, or exception-context resumption.
 
-The individually reviewed candidate is explicitly admitted by the source-game
-configuration. The isolated actual build `work/game-build/build-rc6bus6k`
-compiled **253/253 translation units** and reduced unresolved names from
-**246 to 245**, removing only `UIEditBox::Draw` and adding none. All 251 prior
-production objects remained identical under the separately reviewed composition
-changes. This is provider admission and link progress; the game still does not
-link, and startup, integrated menus and racing remain unverified.
+The individually reviewed candidate was first admitted by the source-game
+configuration. Before the game linked, the isolated actual build
+`work/game-build/build-rc6bus6k` compiled **253/253 translation units** and
+reduced unresolved names from **246 to 245**, removing only `UIEditBox::Draw`
+and adding none. All 251 prior production objects remained identical under the
+separately reviewed composition changes. This was provider admission and link
+progress; it does not establish startup, integrated menus or racing.
 
 Reproduce from the repository root:
 

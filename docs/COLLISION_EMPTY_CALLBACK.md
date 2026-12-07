@@ -39,10 +39,10 @@ $env:PYTHONPATH = '.;tests'
 python tests/test_collision_empty_callback.py -v
 ```
 
-Set `VC6_ROOT` and `MCM2_EXE` to the verified private inputs. The isolated real
-build `build-4h522ikm` compiles 260/260 translation units and reduces unresolved
-symbols from 224 to 223, removing only this callback with no additions.
-All 259 preceding production objects preserve 10,691 nondebug sections and
-45,776 relocations under the separately verified two UIAnim call-name changes,
-without filename exclusions. Linking still fails; startup, menus and racing
-remain unverified.
+Set `VC6_ROOT` and `MCM2_EXE` to the verified private inputs. Before the game
+linked, the isolated real build `build-4h522ikm` compiled 260/260 translation
+units and reduced unresolved symbols from 224 to 223, removing only this
+callback with no additions. All 259 preceding production objects preserved
+10,691 nondebug sections and 45,776 relocations under the separately verified
+two UIAnim call-name changes, without filename exclusions. This does not
+establish startup, menus or racing.

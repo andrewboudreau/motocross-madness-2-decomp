@@ -77,7 +77,6 @@ $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
 python -m unittest test_bike_race_debug_state -v
 ```
 
-The isolated real link `work/game-build/build-meo57h1y` compiles 228 translation
-units and reduces unresolved symbols from **335 to 323**, removing exactly the
-twelve data names with no new missing names. The source-built game still does
-not link or run.
+Before the game linked, the isolated real link `work/game-build/build-meo57h1y`
+compiled 228 translation units and reduced unresolved symbols from **335 to
+323**, removing exactly the twelve data names with no new missing names.

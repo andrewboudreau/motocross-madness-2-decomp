@@ -38,8 +38,8 @@ provisional. Other partial views and class ownership claims are unchanged.
 constructor bytes, native layouts, all 23 retail call destinations and COFF
 imports, and **289 strict caller comparisons**. It also pins the complete
 3,255-byte QueryGround candidate and its named relocations. That provider
-remains nonexact and still has unresolved helper dependencies; this connection
-does not establish correct terrain behavior or a functioning source-built game.
+remains nonexact; this connection does not establish correct terrain behavior
+or a functioning source-built game.
 The original connection-only slice preserved a 3,321-byte provider with a
 truncating cell conversion. A separate [conversion repair](TERRAIN_CELL_CONVERSION.md)
 now passes 278,411 native cases through the first cell request and refreshes
@@ -58,10 +58,10 @@ to `$L4895` at relocation offset 3. Its target section and offset, and every
 instruction byte, remain unchanged. The named fingerprint was refreshed only
 after the complete object comparison verified that identity.
 
-The isolated real build `build-pyjmj3h2` compiles **204/204 translation units**
-and removes exactly those five unresolved names: **492 to 487**, with none
-added. Actual terrain loading, normals/materials and camera/audio/placement
-integration await a linked executable and runtime tests.
+Before the game linked, the isolated real build `build-pyjmj3h2` compiled
+**204/204 translation units** and removed exactly those five unresolved names:
+**492 to 487**, with none added. This does not establish actual terrain loading,
+normals/materials or camera/audio/placement integration.
 
 ```powershell
 $env:PYTHONPATH = '.'

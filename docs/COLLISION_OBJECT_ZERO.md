@@ -43,9 +43,9 @@ it does not execute the entire CollisionObject constructor or prove integrated
 collision behavior. The unused legacy declaration in `CollisionTypes.h` remains
 outside this narrow change. Its obsolete canonical binding is removed.
 
-The real game link compiles all 258 translation units and removes exactly the
-zero-vector import, reducing unresolved names from 228 to 227 with none added.
-The source-built game still requires further providers before runtime testing.
+Before the game linked, a real link attempt compiled all 258 translation units
+and removed exactly the zero-vector import, reducing unresolved names from 228
+to 227 with none added.
 
 ```powershell
 $env:PYTHONPATH='.;tests'

@@ -144,6 +144,6 @@ compiler flag or existing calibration row changes. Evidence is in
 `work/game-build/round63-quaternion-link-proof.json` and
 `connections-round63-quaternion-preservation.json`.
 
-The game still does not link; startup, menus and racing remain unverified.
+These checks do not establish startup, menus or racing.
 The existing symbol spelling and the absence of a discovered initializer must
 not be restated as a conventional identity value or global immutability.

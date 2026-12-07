@@ -38,11 +38,11 @@ writes. Actual headers establish the fields and sizes (UIControl/UIStaticText
 not a constructed-control lifecycle or rendered-menu test. Vtable target
 selection is checked separately in the actual production object.
 
-The isolated real build `work/game-build/build-9rgsrslk/report.json` compiles
-223 translation units and removes exactly these seven missing definitions,
-**355 → 348**, without new unresolved names. Existing production objects are
-unchanged by adding this source file. Startup, menus and racing remain
-unverified while the overall link is incomplete.
+Before the game linked, the isolated real build
+`work/game-build/build-9rgsrslk/report.json` compiled 223 translation units and
+removed exactly these seven missing definitions, **355 → 348**, without new
+unresolved names. Existing production objects were unchanged by adding this
+source file. This does not establish startup, menus or racing.
 
 ```powershell
 $env:PYTHONPATH='.'

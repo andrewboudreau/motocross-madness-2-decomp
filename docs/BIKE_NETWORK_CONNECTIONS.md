@@ -12,10 +12,10 @@ linker alias, alternate object or replacement storage was added.
 | `KbRecorder::QueueRecord` | `VCRInterface::QueueRecord` | `0x004e8720` / 240 bytes |
 | `KbSession::FindRaceMode` | `EventManager::FindRaceMode` | `0x0045d2b0` / 53 bytes |
 
-All three providers are complete strict VC6 SP3 matches. The isolated source
-link compiled 219 translation units and removed these three missing names,
-changing 370 unresolved names to 367 without new unresolved names. The game
-still does not link; this does not establish network play or replay playback.
+All three providers are complete strict VC6 SP3 matches. Before the game
+linked, the isolated source link compiled 219 translation units and removed
+these three missing names, changing 370 unresolved names to 367 without new
+unresolved names. This does not establish network play or replay playback.
 
 ## Pointer provenance and argument meaning
 

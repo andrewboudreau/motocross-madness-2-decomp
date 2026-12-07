@@ -126,7 +126,7 @@ $env:PYTHONPATH = '.'
 python -m unittest discover -s tests -p test_texture_has_color_behavior.py -v
 ```
 
-The isolated real link `work/game-build/build-cx_80xxq` compiles 229 translation
-units and removes exactly `TextureHasColor`: **321 to 320 unresolved symbols**,
-with no new missing names. Source, header and configuration hashes bind this
-result to the reviewed composition. The source-built game still does not link.
+Before the game linked, the isolated real link `work/game-build/build-cx_80xxq`
+compiled 229 translation units and removed exactly `TextureHasColor`: **321 to
+320 unresolved symbols**, with no new missing names. Source, header and
+configuration hashes bind this result to the reviewed composition.

@@ -80,12 +80,12 @@ python -m unittest test_terrain_quality_state -v
 
 ## Actual game integration
 
-Build `work/game-build/build-862og0cf` compiles 274/274 translation units and
-removes exactly the two table symbols: **180 -> 178**, none added. All 273
-previous objects preserve 10,866 nondebug sections and 46,268 relocations
-without any mappings or filename exclusions. The new two-section data object
-has no functions, imports or runtime relocations. All source, header,
-configuration and compiler inputs are checked. Global calibration and physics
-retain every prior strict result, full extent and matching-position score.
-The retained native test also passes at the actual source path. The game still
-does not link; startup, menus and racing remain unverified.
+Before the game linked, build `work/game-build/build-862og0cf` compiled 274/274
+translation units and removed exactly the two table symbols: **180 -> 178**,
+none added. All 273 previous objects preserved 10,866 nondebug sections and
+46,268 relocations without any mappings or filename exclusions. The new
+two-section data object has no functions, imports or runtime relocations. All
+source, header, configuration and compiler inputs were checked. Global
+calibration and physics retained every prior strict result, full extent and
+matching-position score. The retained native test also passes at the actual
+source path. This does not establish startup, menus or racing.

@@ -171,7 +171,8 @@ python -m unittest discover -s tests -p test_joystick_buffered_behavior.py -v
 This is a bounded review of the buffered input operation. It does not establish
 complete controller startup, a linked game or a tested race.
 
-The real build `work/game-build/build-1vwzypi6/report.json` compiles all 224
-translation units. Adding the reader removes exactly its missing definition,
-**347 → 346** unresolved names, without adding any new ones. The full-source
-link still fails, so startup, menus and racing remain unverified.
+Before the game linked, the real build
+`work/game-build/build-1vwzypi6/report.json` compiled all 224 translation units.
+Adding the reader removed exactly its missing definition, **347 → 346**
+unresolved names, without adding any new ones. This does not establish startup,
+menus or racing.

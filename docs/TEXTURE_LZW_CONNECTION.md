@@ -36,9 +36,9 @@ call relocations, the primary slot-5 destination, all 27 strict canonical
 texture cases and all 11 strict LZW cases. Portable fingerprints normalize only
 the two exact source filenames; the private same-path proof excludes nothing.
 
-The isolated real build `build-otes7syr` compiles all 250 translation units and
-removes only this obsolete decoder symbol: **263 to 262 unresolved names**.
-It still fails to link. This connection does not establish integrated texture
+Before the game linked, the isolated real build `build-otes7syr` compiled all
+250 translation units and removed only this obsolete decoder symbol: **263 to
+262 unresolved names**. This connection does not establish integrated texture
 loading, DirectDraw surfaces or game startup. The separately reviewed
 [bit reader](BITSTRING_READ.md) supplies native reader and source-only LZW
 decoding evidence within its stated input and allocation limits.

@@ -149,9 +149,9 @@ strict/whole-object evidence rather than executed as part of a running bike.
 ## Functional source build
 
 The canonical provider supplies the existing wheel call without changing its
-caller or admitting the rest of the Tire sample. The source build's actual link
-result is recorded by parent integration. Complete game linkage, startup and
-racing remain separate unmet gates.
+caller or admitting the rest of the Tire sample. The source build now links
+([GAME_BUILD.md](GAME_BUILD.md#current-state)); this slice does not establish
+startup or racing.
 
 ```powershell
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path

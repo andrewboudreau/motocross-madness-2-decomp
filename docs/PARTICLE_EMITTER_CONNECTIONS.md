@@ -153,10 +153,11 @@ objects retain all 101 reviewed sections and 256 relocations.
 
 All nine affected actual-checkout retained tests pass, including the legacy
 vector-add fingerprint. Old fingerprints were reproduced before updating only
-the verified symbol names. Both global matrices preserve every previous strict
-result, full extent and partial score after explicit source-path migration:
-3,023/3,034 calibration and 1,086/1,162 physics comparisons are strict. The game
-still does not link; [current build status](GAME_BUILD.md) tracks runtime gates.
+the verified symbol names. At this slice both global matrices preserved every
+previous strict result, full extent and partial score after explicit source-path
+migration: 3,023/3,034 calibration and 1,086/1,162 physics comparisons were
+strict. [Current build status](GAME_BUILD.md#source-built-run-status) tracks
+runtime gates.
 
 ```powershell
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path

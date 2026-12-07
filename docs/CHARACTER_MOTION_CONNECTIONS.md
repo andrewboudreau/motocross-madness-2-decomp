@@ -98,11 +98,11 @@ their contents and referenced identities are unchanged. BikeRace also contains
 the separately validated Terrain query rename in this composed comparison.
 No instruction changes are hidden by those external-name substitutions.
 
-The isolated real build `build-pclfp8jr` compiles **204/204 translation units**
-and removes exactly these three unresolved names: **487 to 484**, with none
-added. The game still does not link. Character's other missing pose methods,
-the remaining rider render-view connections and actual animated gameplay are
-outside this slice.
+Before the game linked, the isolated real build `build-pclfp8jr` compiled
+**204/204 translation units** and removed exactly these three unresolved names:
+**487 to 484**, with none added. Character's other pose methods, the remaining
+rider render-view connections and actual animated gameplay are outside this
+slice.
 
 ```powershell
 $env:PYTHONPATH = '.'

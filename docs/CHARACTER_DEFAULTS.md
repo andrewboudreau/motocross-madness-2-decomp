@@ -65,10 +65,9 @@ virtual-base-table reads. The runtime test proves their no-read/default behavior
 while separate raw and compiled table checks establish dispatch identity. It
 does not construct a Character, execute its full lifecycle or test racing.
 
-The isolated real build `build-iqbfly5u` compiles 239 translation units and removes
-exactly these five unresolved names, **295 to 290**. Subsequent composition/link
-and whole-object preservation are recorded in [GAME_BUILD.md](GAME_BUILD.md).
-This is source-link progress, not a completed executable.
+Before the game linked, the isolated real build `build-iqbfly5u` compiled 239
+translation units and removed exactly these five unresolved names, **295 to
+290**. This was source-link progress, not a completed executable.
 
 ```powershell
 $env:PYTHONPATH='.'

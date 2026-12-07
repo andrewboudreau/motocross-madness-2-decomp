@@ -78,14 +78,12 @@ unmodified, uncompilable old sample. The four bodies remain nonexact; they
 now build in DlgProcs.cpp with the same resolved hashes.
 
 These connections resolve declaration mismatches; they do not establish
-working race restarts, replay files, network play or game startup. The game
-still requires other missing providers before a complete link and runtime
-validation.
+working race restarts, replay files, network play or game startup.
 
-The isolated authentic source build `build-wjtz79k7` compiles all 201
-translation units. Compared with `build-ev5772um`, unresolved symbols fall
-from 509 to 504: exactly the five provisional methods above disappear,
-with no added unresolved names. The link still fails.
+Before the game linked, the isolated authentic source build `build-wjtz79k7`
+compiled all 201 translation units. Compared with `build-ev5772um`, unresolved
+symbols fell from 509 to 504: exactly the five provisional methods above
+disappeared, with no added unresolved names.
 
 ```powershell
 $env:PYTHONPATH = '.'

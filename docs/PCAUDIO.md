@@ -27,10 +27,11 @@ copies all 16 algorithm bytes when constructing a 3D buffer; ProbeEAXSupport,
 SetEAXEnvironment and SetEAXListenerParameters pass the property-set address.
 Their complete 342/301/61/61-byte bodies remain strict exact.
 `tests/test_directx_guids.py` checks the actual native data symbols, complete
-readonly storage and all six audio/network consumers. The four added constants
-reduce the real build from 438 to 434 unresolved names, with no additions and
-211/211 units compiled. This supplies data dependencies; hardware EAX support,
-live network services and a linked game remain unestablished.
+readonly storage and all six audio/network consumers. Before the game linked,
+the four added constants reduced the real build from 438 to 434 unresolved
+names, with no additions and 211/211 units compiled. This supplies data
+dependencies; hardware EAX support and live network services remain
+unestablished.
 
 The same naming convention covers Sound's playback, buffer, streaming and
 3D helpers (`Play`, `LoadWave`, `LockBuffer`, `Set3DDistanceRange`) and the

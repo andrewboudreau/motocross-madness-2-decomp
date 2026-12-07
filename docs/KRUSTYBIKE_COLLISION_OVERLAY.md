@@ -1,9 +1,9 @@
 # KrustyBike collision and debug-overlay connections
 
 KrustyBike's frame and collision consumers now call three existing canonical
-providers. This supplies no replacement algorithms, storage or wrappers. The
-real game link removes the three obsolete names (267 to 264 unresolved in the
-isolated integration build); linkage and a running game remain incomplete.
+providers. This supplies no replacement algorithms, storage or wrappers.
+Before the game linked, the isolated integration build's link removed the three
+obsolete names (267 to 264 unresolved).
 
 | Retired call view | Existing provider | Retail extent | Actual sites |
 | --- | --- | --- | --- |

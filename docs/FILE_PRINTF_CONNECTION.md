@@ -87,9 +87,9 @@ the two complete callers, every format or error, a texture-debug session, or
 EcoSystem asset export. It neither promotes WriteListing nor establishes
 integrated game behavior.
 
-The isolated real source build compiles **253/253** translation units and
-reduces unresolved names **245 -> 244**, removing only the obsolete void-return
-spelling and adding none. Linking and running the game remain unfinished.
+Before the game linked, the isolated real source build compiled **253/253**
+translation units and reduced unresolved names **245 -> 244**, removing only the
+obsolete void-return spelling and adding none.
 
 ```powershell
 $env:PYTHONPATH='.;tests'

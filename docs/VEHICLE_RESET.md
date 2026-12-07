@@ -57,7 +57,7 @@ fixture does not execute their scene/matrix/steering closure. It establishes
 reset state and call behavior for the prepared cases, not object construction,
 full helper integration, arbitrary invalid pointers or complete vehicle physics.
 
-The isolated real link `work/game-build/build-pbb3dlst` compiles 230 translation
-units and removes exactly this missing method: **317 to 316 unresolved symbols**,
-with no new missing names. Startup, menus and racing still require a successful
-source build and runtime validation.
+Before the game linked, the isolated real link `work/game-build/build-pbb3dlst`
+compiled 230 translation units and removed exactly this missing method: **317 to
+316 unresolved symbols**, with no new missing names. This does not establish
+startup, menus or racing.

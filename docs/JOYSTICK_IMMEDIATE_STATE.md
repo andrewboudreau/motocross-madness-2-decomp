@@ -199,10 +199,11 @@ separate [buffered reader](JOYSTICK_BUFFERED_STATE.md) has its own reviewed
 nonexact implementation. This review establishes only the immediate-input
 operation; complete device startup remains unverified.
 
-The real build `work/game-build/build-x_vk5ibp/report.json` compiles all 222
-translation units. Adding this reader removes exactly its missing definition,
-reducing unresolved symbols from 359 to 358 without adding any. Startup,
-menus and racing remain unverified while linkage is incomplete.
+Before the game linked, the real build
+`work/game-build/build-x_vk5ibp/report.json` compiled all 222 translation units.
+Adding this reader removed exactly its missing definition, reducing unresolved
+symbols from 359 to 358 without adding any. This does not establish startup,
+menus or racing.
 
 ## Extraction preservation and reproduction
 

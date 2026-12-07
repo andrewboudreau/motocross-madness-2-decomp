@@ -184,13 +184,13 @@ and direct-call redirects exist only in the private validation executable.
 ### Functional build review
 
 This complete candidate was individually reviewed and admitted as nonexact
-source. The isolated `work/game-build/build-v5nqn0ru` compiled **256/256**
-translation units and reduced unresolved names **240 to 239**, removing only
-`?Draw@UIMultiState@@UAEHXZ` and adding none. Independent recompilation reproduces
-the actual new object (two sections/eight relocations) using its game command.
-All 254 prior objects are preserved under exactly the two separately reviewed
-palette getter name mappings, with no filename exclusions. The full game still does not
-link; startup and menu execution remain separate completion requirements.
+source. Before the game linked, the isolated `work/game-build/build-v5nqn0ru`
+compiled **256/256** translation units and reduced unresolved names **240 to
+239**, removing only `?Draw@UIMultiState@@UAEHXZ` and adding none. Independent
+recompilation reproduced the actual new object (two sections/eight relocations)
+using its game command. All 254 prior objects were preserved under exactly the
+two separately reviewed palette getter name mappings, with no filename
+exclusions. This does not establish startup or menu execution.
 
 ```powershell
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path

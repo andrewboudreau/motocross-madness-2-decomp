@@ -83,5 +83,6 @@ python -m unittest discover -s tests -p test_vehicle_gearbox_connections.py -v
 python tools/build_game.py -j6
 ```
 
-The isolated link report is `work/game-build/build-jujsjh2x/report.json`.
-The game still does not link; startup, menus and racing remain unverified.
+The isolated link report, from before the game linked, is
+`work/game-build/build-jujsjh2x/report.json`. These checks do not establish
+startup, menus or racing.

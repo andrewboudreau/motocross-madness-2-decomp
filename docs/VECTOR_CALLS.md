@@ -134,9 +134,10 @@ verified external-name substitutions. A regression still rejects changed
 bytes, offsets, sections and external names. Private comparison evidence is
 in `work/game-build/gearbox33/normalized-proof.json`.
 
-The isolated real link `work/game-build/build-h85tsf4m` removes exactly the two
-old Bike vector names: 339 to 337 unresolved symbols, with no new missing names.
-Together with the shadow getter connections, all 226 prior production objects
-preserve 10,509 nondebug sections and 45,418 relocations under four name
-substitutions (`work/game-build/round33-all-objects.json`). Startup, menus and
-racing still require completion of the remaining providers and runtime tests.
+Before the game linked, the isolated real link `work/game-build/build-h85tsf4m`
+removed exactly the two old Bike vector names: 339 to 337 unresolved symbols,
+with no new missing names. Together with the shadow getter connections, all 226
+prior production objects preserved 10,509 nondebug sections and 45,418
+relocations under four name substitutions
+(`work/game-build/round33-all-objects.json`). This does not establish startup,
+menus or racing.

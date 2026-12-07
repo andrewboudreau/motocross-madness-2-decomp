@@ -21,9 +21,9 @@ Existing callers already use four of these exact C++ signatures. KrustyBike
 imports the by-value vector angle extractor and the pointer-based axis update;
 Vehicle imports the cross product and normalization functions with hidden
 `Vec3` return storage. No caller aliases or function signatures were changed.
-The three other functions have no currently compiled caller using these exact
-names. This slice therefore supplies four currently unresolved names, rather
-than claiming seven new connections. `Vec3Normalize` calls the existing
+When this slice landed, the three other functions had no compiled caller using
+these exact names, so it supplied four then-unresolved names rather than
+claiming seven new connections. `Vec3Normalize` calls the existing
 `FastInvSqrt` provider; the remaining external dependencies are VC6 runtime
 `__CIacos` and `__fltused`.
 

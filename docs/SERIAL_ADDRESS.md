@@ -59,10 +59,10 @@ readable page bytes, exception code, access kind and fault address. Independent
 fault checks require the earlier two stores to survive a later read/write fault.
 
 This finite validation does not execute the menu dispatcher, Windows serial
-hardware, DirectPlay initialization, networking, or exception resumption. The
-isolated real source-build link removes only the builder's unresolved name,
-**268 -> 267**, with no new missing symbols. Full game linking and runtime tests
-remain separate gates.
+hardware, DirectPlay initialization, networking, or exception resumption.
+Before the game linked, the isolated real source-build link removed only the
+builder's unresolved name, **268 -> 267**, with no new missing symbols. Runtime
+tests remain a separate gate.
 
 ```powershell
 $env:PYTHONPATH='.;tests'

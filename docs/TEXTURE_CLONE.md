@@ -61,10 +61,10 @@ support complete the candidate's imports.
 
 ## Functional build review
 
-The source build admits this standalone candidate as `reviewed-nonexact`.
-Real build `build-hcm18cpo` compiles 215/215 translation units and reduces
-unresolved names from 387 to 386 against `build-jkbvgguc`: only Clone is
-removed, with no new missing names. The game still does not link or run.
+The source build first admitted this standalone candidate as
+`reviewed-nonexact`. Before the game linked, real build `build-hcm18cpo`
+compiled 215/215 translation units and reduced unresolved names from 387 to 386
+against `build-jkbvgguc`: only Clone was removed, with no new missing names.
 
 `tests/test_texture_clone_behavior.py` compiles the actual standalone candidate
 at `/O2` and the private fixture at `/Od`. The fixture compares it against the

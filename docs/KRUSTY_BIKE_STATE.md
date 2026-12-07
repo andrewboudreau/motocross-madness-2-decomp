@@ -63,6 +63,6 @@ checks each independently decoded write destination, verifies the actual caller
 COFF imports consume every provider, and retains all **76 complete strict
 KrustyBike comparisons**. These include the loader and pad-latch methods.
 
-The isolated real build compiled 196/196 translation units and reduced unresolved
-names from 554 to 542: exactly these twelve were removed and none added. This
-closes storage dependencies; the source-built game still does not link.
+Before the game linked, the isolated real build compiled 196/196 translation
+units and reduced unresolved names from 554 to 542: exactly these twelve were
+removed and none added. This closed storage dependencies.

@@ -45,12 +45,12 @@ and the new COFF storage. This is storage and instruction evidence; it does
 not execute keyboard events, camera freezing, scene queries or rendering.
 The explicit address scan does not exclude possible indirect uses.
 
-The isolated real build `work/game-build/build-q0ppplkb` compiles **257/257**
-translation units and reduces unresolved names **239 to 236**, removing only
-these three cells and adding none. All 256 prior objects preserve their
-10,675 nondebug sections and 45,728 relocations with no name mappings or filename
-exclusions. Independent recompilation reproduces the new object's complete
-contents using its actual game command. The game still does not link.
+Before the game linked, the isolated real build `work/game-build/build-q0ppplkb`
+compiled **257/257** translation units and reduced unresolved names **239 to
+236**, removing only these three cells and adding none. All 256 prior objects
+preserved their 10,675 nondebug sections and 45,728 relocations with no name
+mappings or filename exclusions. Independent recompilation reproduced the new
+object's complete contents using its actual game command.
 
 ```powershell
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path

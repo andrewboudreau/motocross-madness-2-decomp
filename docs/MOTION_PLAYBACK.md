@@ -99,10 +99,10 @@ python -m unittest discover -s tests -p test_motion_vue_behavior.py -v
 python tools/build_game.py -j6
 ```
 
-The motion unit removes two missing names and introduces none. Its admission
-and the later vector-provider integration preserve all prior strict matches;
-both near-miss comparisons report zero drops. [Current game-build evidence](GAME_BUILD.md)
-records the complete composition and remaining linker failures.
+Before the game linked, the motion unit removed two missing names and introduced
+none. Its admission and the later vector-provider integration preserved all
+prior strict matches; both near-miss comparisons reported zero drops. The
+current composition is in [GAME_BUILD.md](GAME_BUILD.md#current-state).
 
 ## RotatePose 0x004a7dc0: forms tried (2026-11-28)
 

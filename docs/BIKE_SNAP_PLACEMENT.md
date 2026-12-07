@@ -48,10 +48,10 @@ reached boundary. Positive and negative nonzero flags, null/non-null trees,
 and mutations between passes are covered. This does not execute transform
 math or quadtree insertion and does not establish integrated vehicle physics.
 
-The isolated real link `work/game-build/build-ca3o0osm` compiles 231 translation
-units and removes exactly the obsolete BikeA38 method name: **315 to 314
-unresolved symbols**, with no newly missing names. A successfully linked game
-and startup, menu and racing tests remain required.
+Before the game linked, the isolated real link `work/game-build/build-ca3o0osm`
+compiled 231 translation units and removed exactly the obsolete BikeA38 method
+name: **315 to 314 unresolved symbols**, with no newly missing names. This does
+not establish startup, menus or racing.
 
 ```powershell
 $env:PYTHONPATH='.'

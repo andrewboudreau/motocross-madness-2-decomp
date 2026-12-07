@@ -159,12 +159,12 @@ $env:PYTHONPATH='.;tests'
 python -m unittest test_eco_quadtree_connections -v
 ```
 
-The isolated real build `build-yq4yuhn6` compiles 258/258 translation units
-and removes exactly the five obsolete game names: unresolved symbols fall
-from 235 to 230, with none added. The full composition preserves all 256 prior
-game objects (10,675 nondebug sections and 45,728 relocations), allowing only
-these six declaration names and the separately reviewed name-tag flag
-visibility/name change. No filename exclusions apply. All 231 header hashes
-and 258 source hashes match that report. Every prior strict calibration and
-physics result remains, with no partial-score decreases. The game still does
-not link; startup, integrated rendering and racing remain unverified.
+Before the game linked, the isolated real build `build-yq4yuhn6` compiled
+258/258 translation units and removed exactly the five obsolete game names:
+unresolved symbols fell from 235 to 230, with none added. The full composition
+preserved all 256 prior game objects (10,675 nondebug sections and 45,728
+relocations), allowing only these six declaration names and the separately
+reviewed name-tag flag visibility/name change. No filename exclusions applied.
+All 231 header hashes and 258 source hashes matched that report. Every prior
+strict calibration and physics result remained, with no partial-score
+decreases. This does not establish startup, integrated rendering or racing.

@@ -78,10 +78,10 @@ External names are normalized only for the six connections; reordered defined
 records and local targets are compared by symbol identity and offset. Full
 section contents, relocation sites, types and raw addends remain unchanged.
 
-The isolated real build `build-zp7xjvwm` compiles **205/205 translation units**
-and removes exactly six unresolved names: **483 to 477**, with none added.
-The game still does not link, and startup, rendered menus and racing remain
-unverified.
+Before the game linked, the isolated real build `build-zp7xjvwm` compiled
+**205/205 translation units** and removed exactly six unresolved names: **483 to
+477**, with none added. This does not establish startup, rendered menus or
+racing.
 
 ```powershell
 $env:PYTHONPATH = '.'

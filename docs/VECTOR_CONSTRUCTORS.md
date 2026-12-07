@@ -62,11 +62,11 @@ before execution. This does not substitute extracted test code in the game.
 
 The private baseline comparison in
 `work/game-build/vector-constructors-round18/` preserves all 376 pre-existing
-comparisons: 348 strict and 28 partial. The isolated real build
-`build-3bhn75px` compiles **203/203 translation units** and changes unresolved
-symbols from **500 to 493**, removing exactly these seven constructors with
-none added. The game still does not link; this slice establishes these value
-providers and caller preservation, not startup or racing readiness.
+comparisons: 348 strict and 28 partial. Before the game linked, the isolated
+real build `build-3bhn75px` compiled **203/203 translation units** and changed
+unresolved symbols from **500 to 493**, removing exactly these seven
+constructors with none added. This slice establishes these value providers and
+caller preservation, not startup or racing readiness.
 
 ```powershell
 $env:PYTHONPATH = '.'

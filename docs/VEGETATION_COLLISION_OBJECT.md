@@ -196,8 +196,8 @@ The full matrices retain every prior strict result. The only partial-score
 decrease is the explicitly reviewed SetTransform correction, 902 to 890 resolved
 positions in the canonical physics row. Retained tests separately pin the same
 correction in both canonical and aggregate objects. It is not a strict match.
-No compiler flags change. The game still does not link, and startup, integrated
-menus and racing remain unverified.
+No compiler flags change. This does not establish startup, integrated menus or
+racing.
 
 Reproduce with authentic private inputs:
 
