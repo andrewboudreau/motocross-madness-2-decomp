@@ -1,0 +1,163 @@
+# Nonexact behaviour proof
+
+`tools/nonexact_proof.py` checks the behaviour proof that an accepted near miss
+needs ([ROADMAP.md](ROADMAP.md), "Accepted near miss", item 4): the body's emu
+case passes at fpcw 0x27f and 0x7f with at least 800 cases, every probe
+address is reached, and a planted mutation is caught. It runs every case that
+covers a nonexact linked body with `tools/emu_diff.py`'s machinery and writes
+`work/nonexact-proof/report.{json,md}` (ignored).
+
+```bash
+export VC6_ROOT=... MCM2_EXE=... PYTHONPATH=.      # Git Bash: also MSYS_NO_PATHCONV=1
+python tools/build_game.py -j 3
+python tools/linked_accuracy.py --retail "$MCM2_EXE" --build work/game-build/build-XXXX --strict --out work/la
+python tools/nonexact_proof.py --report work/la/report.json --build work/game-build/build-XXXX -j 4
+python tools/nonexact_proof.py --only 0x00461e60 -n 100 --min-cases 100   # one row, quick
+```
+
+Without `--report` the tool scores the build itself (`linked_accuracy`'s
+`score_build`, strict). The candidates are always the build's objects
+(`objects/<case SOURCE>.obj`), so the proof tests what the census scored. The
+exit code is 0 only when every row with a case has a proof; rows without a
+case fail the run unless `--allow-missing` is given. `--mutants 0` skips the
+mutation step (the rows then fail that check).
+
+## Rows
+
+A row is a census body with a strict score below 1.0 and a retail extent of at
+least `--min-size` bytes (32, as the census). The census names one linked
+symbol per retail VA; when it followed a forwarder (`via`), the scored body is
+the last `via` symbol.
+
+## Which case covers a row
+
+A case module in `tools/emu_cases` covers a row when:
+
+1. **entry**: its `RETAIL_VA` is the row's VA. The candidate run starts in the
+   body.
+2. **callee**: the row's symbol, or another name the linker put at the same
+   address (the map's aliases), is in its `PREFER_OBJECT`. The candidate run
+   calls the object's copy of the body and the retail run calls retail's. The
+   LightManager workers (0x0049e6b0, 0x0049f1c0, 0x0049f8d0) are covered this
+   way by `grid_light_vertices`.
+3. **override**: `config/nonexact_proof.json` lists it for the row.
+
+A case whose `PROBES` name the body but which calls it through a binding does
+not cover it: both runs execute retail's copy there (`character_slot7` probes
+RotatePose 0x004a7dc0 that way; `rotate_pose` is RotatePose's case).
+
+The optional config file holds row overrides and case attributes:
+
+```json
+{
+  "rows": {"0x004a7dc0": {"cases": [{"case": "name", "symbol": "?Body@@...", "note": "why"}],
+                          "exclude": ["stale_case"], "note": "why"}},
+  "cases": {"segment_triangle_query": {"attributes": {"SET_FLAG": true}, "note": "why"}}
+}
+```
+
+Attributes are set on the loaded module before it runs, as
+`tests/test_emu_diff.py` does for its clean configurations; the report lists
+them in the row's notes.
+
+Before running, the tool checks that the case tests the census's body:
+
+- the case's `SOURCE` object has the row's object name (the map's object for
+  the scored symbol);
+- the body symbol the case runs (`SYMBOL`, or the `PREFER_OBJECT` name) sits at
+  the row's linked address in the build's map. BoxCapsuleOverlap's `Vec3` and
+  `CollisionVec3` names are both linked at one address, so either name is the
+  body;
+- the symbol is placed from the object, not resolved to a retail VA through a
+  binding (that would compare retail with retail);
+- the candidate's copy of the body executes in the traced runs, and a callee
+  row's retail entry is reached in a retail run.
+
+## Runs
+
+Each case runs as `emu_diff.run_diff` runs it: `cases(random.Random(seed), n)`,
+per-run seed `(seed, index)`, the case's stubs, replay settings and
+`FLOAT_ULPS` tolerance, at every control word the case declares (`FPCWS`,
+default 0x27f and 0x7f; extra control words are run and must agree too).
+`-n 800` is passed and at least `--min-cases` (800) cases are required at 0x27f
+and 0x7f. The result reproduces with
+`python tools/emu_diff.py CASE -n 800 --object OBJ`.
+
+A case that leaves out 0x27f or 0x7f is respected and recorded. The gap passes
+only when neither the retail body nor any code the candidate placed from its
+object has an x87 instruction: retail callees run in both runs, so only the
+body and the object's own helpers can make the control word matter. The
+integer-only cases (`FPCWS = (0x027f,)   # integer only`) pass that way.
+
+Every declared `PROBES` address must be reached by at least one retail run (all
+control words together). Retail runs that fault or hit the instruction limit
+are reported as notes: a fault that both bodies reproduce counts as agreement
+in emu_diff, and usually means the inputs were incomplete.
+
+## Planted mutation
+
+The mutation shows that the case can see a wrong answer from this body: its
+inputs reach the mutated code, and the comparison sees the effect. It is
+generic and deterministic, needs no source edit and tests the linked object's
+code itself.
+
+**Operators.** A mutant changes one instruction of the candidate's placed copy
+of the body (never a relocated field), in place and at the same length:
+
+| class | change | encoding |
+|---|---|---|
+| `branch2`, `branch1` | a conditional jump inverted (`je` to `jne`, `jl` to `jge`, ...) | opcode bit 0 (short `7x`, near `0F 8x`) |
+| `x87` | `fadd` to `fmul`, `fsub` to `fsubr`, `fdiv` to `fdivr` (and back) | ModRM bit 3 of `D8`/`DC`/`DE` and memory `DA` with reg 0, 1, 4-7 |
+| `int` | integer `add` to `sub` (and back) | `00`-`05` to `28`-`2D`; `80`/`81`/`83` reg 0 to 5 |
+| `cmp` | a compare immediate's low bit flipped (`cmp eax, 5` to `cmp eax, 4`) | last immediate byte |
+| `store` | a store immediate's low bit flipped (`mov [esi+4], 1` to `0`) | last immediate byte |
+
+Instructions that use esp (stack adjustment) and, in an ebp-framed body, ebp
+are left alone, as are stores to the frame.
+
+**Sites.** The unmutated candidate runs the first `--trace-cases` (32) cases at
+the case's first control word with a block hook over the body and a code hook
+on each conditional jump, which records the direction from EFLAGS. Only
+executed sites are eligible; a site that never runs cannot be caught and would
+only measure dead code. A branch seen both taken and not taken is `branch2`
+(an input-dependent decision), one seen one way is `branch1`. The plan takes
+the middle site (by address) of each class in the order `branch2`, `x87`,
+`int`, `cmp`, `branch1`, `store`, then further sites round robin, up to
+`--mutants` (3) attempts.
+
+**Catching.** A mutant replays the proof's inputs in the proof's order and
+stops at the first input whose outcome differs from retail under the case's
+own rules (status, EAX/ST0, ESP, saved registers, call log, written memory,
+`FLOAT_ULPS`). Inputs where the unmutated candidate already differs are
+skipped. Retail outcomes are kept as digests from the proof runs and rerun
+only to describe or tolerance-check a difference. A mutant that loops runs
+into the case's instruction limit, which is a difference too.
+
+**Limits.**
+
+- Equivalent mutants exist. ShadowFillTriangle's span fill tests the pointer's
+  alignment (`test dl, 2; je`) to write the first pixel alone; inverted, the
+  pixel goes out inside a dword and the buffer is the same. The ladder then
+  tries the next class (there, `add eax, edi` to `sub`, caught on the 7th
+  input). A row fails the check only when every attempt is equivalent or
+  invisible to the case.
+- A caught mutant shows that the inputs reach one site and that its effect is
+  compared. It does not measure how much of the input space the case covers;
+  the probes and the 800 cases at both control words do that part.
+- Sites come from the traced cases only, so code that only later inputs reach
+  is not mutated.
+- The x87 operators can be equivalent on special values (`2 + 2` and `2 * 2`);
+  the inputs decide.
+
+## Report
+
+`report.json` holds, per nonexact row: VA, symbol, object, retail size, strict
+score, and per covering case: how it covers the row, runs and mismatches per
+control word, retail faults, probes declared/reached and the unreached ones,
+the retail entry hits, x87 counts, the trace (runs, executed instructions,
+branches seen both ways), the mutation attempts (site, operator, caught at
+which input, runs) and the verdict with its reasons and notes. A row is
+**proof** when one covering case passes every check and no covering case sees a
+difference, **fails** otherwise, and **no case** when nothing covers it.
+`report.md` is the same as a table with the failures, notes and uncovered rows
+listed after it.

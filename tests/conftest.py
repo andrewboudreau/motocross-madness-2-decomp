@@ -15,7 +15,7 @@ import sys
 
 import pytest
 
-EMULATING = {'test_emu_diff.py', 'test_static_initializers.py'}
+EMULATING = {'test_emu_diff.py', 'test_static_initializers.py', 'test_nonexact_proof.py'}
 
 
 @pytest.hookimpl(hookwrapper=True)
