@@ -1,8 +1,6 @@
-// CD-audio player, 0x00431050..0x004312a8 (provisional file name; no
-// __FILE__ or RTTI). It sits between CarProcedural.cpp (last xref
-// 0x0042fb52) and the rectangle clipper at 0x004312b0 (ClipRectangle.cpp),
-// which precedes CollisionCharacter.cpp (0x00431a12). The MCI and aux
-// calls bind to WINMM's IAT (0x005503a0..0x005503b4).
+// CDAudio.cpp
+//
+// The CD-audio player: the MCI "cdaudio" device and the CD's volume.
 
 #include <windows.h>
 #include <mmsystem.h>

@@ -13,7 +13,8 @@ CollisionCharacter.cpp (`__FILE__` xref `0x00431a12`).
 - `0x00430ff0` is the out-of-line copy of the TextureMap.h inline
   end-of-stream test. It is strict exact as a calibration case compiled
   from CarProcedural.cpp (ownership stays with whichever unit emitted it).
-- CDAudio is `0x00431050..0x004312a8`.
+- CDAudio is `0x00431050..0x004312a8`. Its MCI and aux calls bind to
+  WINMM's import table (`0x005503a0..0x005503b4`).
 - ClipRectangle is `0x004312b0..0x004318cf`. It opens with its own `$E` set,
   `.CRT$XCU` 57.
 - Strong inference: the split between the two units. Nothing calls across

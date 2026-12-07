@@ -35,8 +35,6 @@
     "src/krusty2/BoundingBoxTreeQuery.cpp": {"reinterpret-cast": 1},
     "src/krusty2/BoundingBoxTreeQueryFunctions.h": {"addr-comment": 1},
     "src/krusty2/BoundingBoxTreeQueryState.h": {"addr-comment": 2, "offset-comment": 1},
-    "src/krusty2/CDAudio.cpp": {"addr-comment": 4},
-    "src/krusty2/CDAudio.h": {"addr-comment": 4, "offset-comment": 2},
     "src/krusty2/CacheTexture.cpp": {"addr-comment": 2, "status-comment": 4, "placeholder-name": 2},
     "src/krusty2/CacheTexture.h": {"addr-comment": 3, "offset-comment": 5, "placeholder-name": 1},
     "src/krusty2/Camera.cpp": {"addr-comment": 15, "offset-comment": 21, "status-comment": 7, "placeholder-name": 6, "reinterpret-cast": 1},
