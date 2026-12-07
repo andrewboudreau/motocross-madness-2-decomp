@@ -334,6 +334,19 @@ native evidence are in [CHARACTER_MOTION_BLEND.md](CHARACTER_MOTION_BLEND.md);
 the scratch copy that gave retail's frame is in
 [INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md#second-round-the-other-18-functions).
 
+W7 round 8 (2026-12-07, none kept; census score 0.772, 296 of 341
+aligned). Retail constructs the two poses by call (`+0x177`, `+0x182`, at
+ebp-0x1f8 and ebp-0x224) and calls every vector helper of the first blend
+out of line; its weighted sums are not stored. In BlendFirst two pose
+locals inline their constructors: the same bytes, or strict 102 with the
+sums stored into the first. Natural operators in BlendFirst stay inside the
+budget and expand (two poses 0.356..0.369, four 0.456, none 0.325;
+ClampFloat for the clamp 0.369). InterpolatePose's own body as BlendFirst
+calls InterpolatedUnitVector's out-of-line copy, which is not retail's
+`0x005087b0`; InterpolatePose made inline for the whole unit gives 333 of
+341 aligned here but costs slot 7 (aligned 642) and the four-pose blend
+(3369 bytes).
+
 ### BlendFirst4
 
 ApplyFourMotionBlendAtPhase's copy of [BlendFirst](#blendfirst), with the
