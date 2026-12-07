@@ -14,14 +14,15 @@ VC6 profile and compared with retail through `tools/frame_layout.py`
 Score is strict (relocations resolved) matching bytes over compared bytes;
 "masked" means the sample has no complete bindings, so relocation bytes are
 ignored. "what differs" is the first difference the scan found, not a full
-diagnosis; the sample headers hold the forms already tried. Regenerate with
+diagnosis; the sample headers, or the unit doc a `//! nonmatching` tag links,
+hold the forms already tried. Regenerate with
 the scan described at the end.
 
 The score column was re-measured on 2026-11-28 with tools/match_one.py
 (strict; retail extent from the registration or the status comment). Where a
 later change moved the score, the "what differs" note can describe the
-earlier build; the status comment next to the definition and the unit doc
-are current.
+earlier build; the status comment or `//! nonmatching` tag next to the
+definition and the unit doc are current.
 
 Counts: a 3, b 83, c 71, total 157 (recounted from the rows, 2026-12-07).
 

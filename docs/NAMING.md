@@ -5853,7 +5853,8 @@ ApplyShockForces its inline expansion.
 
 ## Name evidence from source comments
 
-Naming evidence that sat in source comments and that no row above records.
+Naming evidence that sat in source comments and that no row above records
+([SOURCE_STYLE.md](SOURCE_STYLE.md#where-the-evidence-goes)).
 
 | Owner | Name | Tier | Evidence |
 | --- | --- | --- | --- |
