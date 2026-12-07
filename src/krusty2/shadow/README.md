@@ -40,6 +40,12 @@ Notes
 - Present has one row loop per format; its three jump tables are expansions of a
   Duff's-device fill of the 16-bit rows (`FillShortsUnrolled` in the near-miss file); RenderShadow's clear
   has a fourth table of the same shape.
+- Present (282/1432 strict, 203/474 instructions aligned), forms tried 2026-12-07 for the format-9
+  constants, where retail forms the nibble masks with byte operations on shadowPixel's low byte: the
+  colorKeyLow and shadowPixel copies as `unsigned short` (the fields' type) with a `sumKey = key * 4`
+  local, with `int`, `unsigned int`, `unsigned short` or `short` results, a named low byte, or the shades
+  without the outer byte cast: 245-246/190; without `sumKey` 236/187; `unsigned int` copies with `sumKey`
+  279/190. None is closer.
 - 0x004dc2b0 iterates the casters (+0x2c/+0x30), not receivers, so it is named TintCasterVertices.
 - DebugMalloc(size, file, line) at 0x4a2e20 uses core/DebugAlloc.h.
 - Light-space transforms: TransformPoints 0x4a1b00 (D3DIMSoulTree.h) and ProjectPoints 0x4a1a50 (MatrixUtil.h).
