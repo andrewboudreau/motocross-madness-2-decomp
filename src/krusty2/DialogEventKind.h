@@ -1,22 +1,22 @@
-// The kinds gameui.cpp's senders store in DialogEvent+0x08 (DialogProc.h) (named after the
-// sender; kinds 3, 9, 11, 12 and 14-17 are left numeric).
+// DialogEventKind.h
+//
+// The kinds of DialogEvent (DialogProc.h), named after their senders in
+// gameui.cpp; kinds 3, 9, 11, 12 and 14 to 17 have no name.
 #ifndef DIALOG_EVENT_KIND_H
 #define DIALOG_EVENT_KIND_H
 
+//! codegen: kept out of DialogProc.h, where it changes BikeRace::CreateRacers -> GAMEUI.md#names
 enum DialogEventKind {
-    kDialogCommand = 1,          // a button or check box was clicked (+0x04 names it)
-    kDialogListSelect = 2,       // UIListBox slot 66: a row was clicked
-    kDialogCreate = 4,           // UIDialog slot 27, before the controls exist
-    kDialogInit = 5,             // UIDialog slot 28: the controls exist
+    kDialogCommand = 1,          // a button or check box was clicked (controlName names it)
+    kDialogListSelect = 2,       // UIListBox::ReportClick: a row was clicked
+    kDialogCreate = 4,           // UIDialog::Create, before the controls exist
+    kDialogInit = 5,             // UIDialog::SendInitEvent: the controls exist
     kDialogClose = 6,            // UIDialog::Release
-    kDialogTimer = 7,            // a UITimer without a control ran out (+0x00 is its id)
+    kDialogTimer = 7,            // a UITimer without a control ran out (code is its id)
     kDialogEditDone = 10,        // UIEditBox: Enter or the focus left it
-    kDialogListDoubleClick = 13, // UIListBox slot 66: the same row twice within the double-click time
-    kDialogFrame = 18,           // UIDialog slot 10, once a frame when asked for
+    kDialogListDoubleClick = 13, // UIListBox::ReportClick: the same row twice within the double-click time
+    kDialogFrame = 18,           // UIDialog::Tick, once a frame when asked for
     kDialogEditChange = 19       // UIEditBox: a character was typed
 };
-
-// Kept out of DialogProc.h: declaring it there changes VC6's register
-// choice in BikeRace::CreateRacers (0x00419970).
 
 #endif
