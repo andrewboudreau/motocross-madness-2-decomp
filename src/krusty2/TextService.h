@@ -1,3 +1,7 @@
+// TextService.h
+//
+// Text in bitmap fonts: the fonts of a screen, text laid out as textured
+// quads, and text drawn straight into a texture.
 #ifndef TEXT_SERVICE_H
 #define TEXT_SERVICE_H
 
@@ -11,8 +15,8 @@ class TextureMap;
 class TextureMapManager;
 struct TextureContext;
 
-// A pre-transformed, lit vertex (D3DTLVERTEX, 0x20 bytes) as passed to
-// RenderTarget slot 16 with vertex format 0x1c4.
+// A pre-transformed, lit vertex (D3DTLVERTEX), as DrawVertices passes them to
+// the render target's DrawPrimitive.
 struct TLVertex {
     float sx;
     float sy;
@@ -24,22 +28,17 @@ struct TLVertex {
     float tv;
 };
 
-// Pixel helpers (cdecl, among the collision code's addresses; names
-// provisional). 0x0043b660 converts a 32-bit colour to texture format
-// `format`; the others blend a font texel over a destination texel with
-// `color`: 0x0043b560 32-bit, 0x0043b320 16-bit 4444, 0x0043b440 16-bit
-// 1555.
+// The pixel helpers of PixelBlend.cpp. ConvertColorToFormat converts a
+// 32-bit colour to texture format `format`; the others blend a font texel
+// over a destination texel with `color`, in 32-bit, 4444 and 1555 texels.
 unsigned short ConvertColorToFormat(unsigned int color, int format);
 unsigned int BlendFontTexel32(unsigned int texel, unsigned int dest, unsigned int color);
 unsigned short BlendFontTexel4444(unsigned short texel, unsigned short dest, unsigned short color);
 unsigned short BlendFontTexel1555(unsigned short texel, unsigned short dest, unsigned short color);
 
-// TextService.cpp (literal __FILE__ "D:\aardvark\VC\krusty2\TextService.cpp"
-// at 0x00574b30; code 0x0050ac30-0x0050bed0). No vtable or RTTI: named
-// after the unit, whose constructor pushes the literal and which holds
-// every method. Overlay keeps one at +0x38. 0x122c bytes (0x0050ae80
-// allocates it): a list of fonts, the selected one and room for 24
-// characters of laid-out quads. Names are provisional.
+// The fonts of a screen and the text drawn with them: a list of fonts, the
+// selected one, and room for 24 characters of laid-out quads. Overlay keeps
+// one.
 class TextService {
 public:
     // Room for `count` fonts; the rectangle (x, y)-(x + width,
@@ -47,9 +46,8 @@ public:
     TextService(unsigned int count, float x, float y, float width, float height);
     ~TextService();                    // releases the fonts
 
-    // 0x0050ae80 (cdecl): adds the archive `archive`, then loads the
-    // `count` fonts `names` (cell file "<name>.cell", texture
-    // "<name>.tga") and selects the first.
+    // Adds the archive `archive`, then loads the `count` fonts `names` (cell
+    // file "<name>.cell", texture "<name>.tga") and selects the first.
     static TextService* Create(const char* archive, const char** names, int count,
                                                      int format, TextureMapManager* manager, float x,
                                                      float y, float width, float height, TextureContext* textures);
@@ -57,10 +55,9 @@ public:
     void SelectFont(const char* font);            // selects the font named `font`
     void SetFont(unsigned int index, FontTexture* font);
 
-    // Draws `text` at (x, y) into `texture`, wrapping at its
-    // width; returns the x past its end. 0x0050b700 (format 1555) and
-    // 0x0050b400 (format 4444) are the 16-bit versions; they take the
-    // colour already converted.
+    // Draws `text` at (x, y) into `texture`, wrapping at its width; returns
+    // the x past its end. DrawText4444 and DrawText1555 are the versions for
+    // 16-bit textures; they take the colour already converted.
     int DrawTextInto(TextureMap* texture, int x, int y, const char* text, int color);
     int DrawText4444(TextureMap* texture, int x, int y, const char* text, unsigned short color);
     int DrawText1555(TextureMap* texture, int x, int y, const char* text, unsigned short color);
@@ -69,7 +66,7 @@ public:
     // triangles per character; returns the vertices, their count in *count.
     void* LayoutText(const OverlayRect* rect, const char* text,
                      unsigned int color, int* count);
-    // Draws vertices laid out by 0x0050ba00.
+    // Draws vertices laid out by LayoutText.
     void DrawVertices(RenderTarget* target, void* vertices, int count);
 
     FontTexture* currentFont;                 // selected font

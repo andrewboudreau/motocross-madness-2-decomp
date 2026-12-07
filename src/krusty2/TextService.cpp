@@ -1,5 +1,8 @@
-// TextService.cpp (see TextService.h). 0x0050b080, 0x0050b400 and 0x0050b700
-// are near misses (see their status comments).
+// TextService.cpp
+//
+// Text in bitmap fonts: loads a screen's fonts (a cell file and a texture
+// each), lays text out as textured quads and draws them, and draws text
+// straight into a texture.
 
 #include <string.h>
 
@@ -14,7 +17,8 @@
 #include "D3DConstants.h"
 
 // Copies at most sizeof(dest) - 1 characters of `source` and terminates
-// `dest` (a macro: retail addresses `dest` at each use).
+// `dest`.
+//! codegen: a macro, so that each use addresses `dest` anew -> TEXTSERVICE.md#copy_name
 #define COPY_NAME(dest, source)                                                    \
     {                                                                              \
         int length = strlen(source);                                               \
@@ -23,12 +27,8 @@
         (dest)[copied] = 0;                                                        \
     }
 
-// A rectangle's extent. The layout's cell sizes go through these inline
-// helpers: written out in place, VC6 schedules two of LayoutText's vertex
-// stores one instruction away from retail's (inferred from the bytes; the
-// helpers declared but unused change nothing). As Rectangle2D members they
-// give the same code here, but the extra declarations in Rectangle2D.h move
-// BikeRace::CreateRacers (0x00419970) in an unrelated unit.
+// A rectangle's extent.
+//! codegen: these two keep two of LayoutText's vertex stores in place -> TEXTSERVICE.md#layouttext
 static inline float RectWidth(const Rectangle2D& r)
 {
     return r.bottomRight.x - r.topLeft.x;
@@ -66,8 +66,7 @@ TextService::~TextService()
     fonts = 0;
 }
 
-// The count test and the match leave the loop by `return` and
-// `break` (a `for` or `while (i < count)` loop is rotated).
+//! codegen: the count test and the match leave the loop by `return` and `break` -> TEXTSERVICE.md#selectfont
 void TextService::SelectFont(const char* font)
 {
     unsigned int count;
@@ -116,9 +115,7 @@ TextService* TextService::Create(const char* archive, const char** names, int co
     return text;
 }
 
-// Not exact (530 of 890 bytes: same instructions as retail, but VC6 keeps
-// glyphWidth in a stack slot and srcY in esi where retail has the reverse;
-// docs/TEXTSERVICE.md forms tried)
+//! nonmatching -> TEXTSERVICE.md#drawtextinto
 int TextService::DrawTextInto(TextureMap* texture, int x, int y, const char* text, int color)
 {
     if (texture->mapFormat == 1555)
@@ -175,9 +172,7 @@ int TextService::DrawTextInto(TextureMap* texture, int x, int y, const char* tex
     return end;
 }
 
-// Not exact (398 of 758 bytes: the same glyphWidth/srcY register and
-// stack-slot swap as DrawTextInto;
-// docs/TEXTSERVICE.md forms tried)
+//! nonmatching -> TEXTSERVICE.md#drawtext4444
 int TextService::DrawText4444(TextureMap* texture, int x, int y, const char* text, unsigned short color)
 {
     TextureMap* fontTexture = currentFont->GetTexture();
@@ -229,9 +224,7 @@ int TextService::DrawText4444(TextureMap* texture, int x, int y, const char* tex
     return end;
 }
 
-// Not exact (398 of 758 bytes: the same glyphWidth/srcY register and
-// stack-slot swap as DrawTextInto;
-// docs/TEXTSERVICE.md forms tried)
+//! nonmatching -> TEXTSERVICE.md#drawtext1555
 int TextService::DrawText1555(TextureMap* texture, int x, int y, const char* text, unsigned short color)
 {
     TextureMap* fontTexture = currentFont->GetTexture();
@@ -368,8 +361,8 @@ void* TextService::LayoutText(const OverlayRect* rect, const char* text,
     return vertices;
 }
 
-// Texture stage 0 colour (state 0xc, restored afterwards) and
-// alpha blending per texture format: 4444 and 8888 also modulate alpha.
+// Draws with texture stage 0 clamped (restored afterwards) and blends by the
+// texture's format: 4444 and 8888 also take the alpha from the texture.
 void TextService::DrawVertices(RenderTarget* target, void* vertices, int count)
 {
     if (!currentFont || !vertices)
