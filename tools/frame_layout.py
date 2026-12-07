@@ -44,202 +44,19 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 # --------------------------------------------------------------------------
-# CodeView (C11, /Z7) parsing
+# CodeView (C11, /Z7) parsing: mcm2tool/codeview.py
 # --------------------------------------------------------------------------
 
-CV_SIGNATURE_C11 = b'\x02\x00\x00\x00'
-
-# CodeView primitive type sizes (the low byte is the kind, 0x04xx a 32-bit near pointer).
-_PRIMITIVE_SIZES = {
-    0x10: 1, 0x20: 1, 0x70: 1, 0x30: 1, 0x68: 1, 0x69: 1,   # char, uchar, rchar, bool08, int1, uint1
-    0x11: 2, 0x21: 2, 0x31: 2, 0x71: 2, 0x72: 2,            # short, ushort, bool16, wchar, int2
-    0x12: 4, 0x22: 4, 0x32: 4, 0x40: 4, 0x74: 4, 0x75: 4,   # long, ulong, bool32, real32, int4, uint4
-    0x13: 8, 0x23: 8, 0x41: 8, 0x76: 8, 0x77: 8,            # quad, uquad, real64, int8, uint8
-    0x42: 10, 0x03: 0,                                      # real80, void
-}
-
-
-def primitive_size(ti: int) -> int | None:
-    """Size of a CodeView primitive type index, None when unknown."""
-    if ti >= 0x1000:
-        return None
-    mode = (ti >> 8) & 0x7
-    if mode in (2, 4, 6):   # far/near 32-bit pointer modes
-        return 4
-    if mode != 0:
-        return None
-    return _PRIMITIVE_SIZES.get(ti & 0xff)
-
-
-def _numeric_leaf(body: bytes, pos: int) -> tuple[int, int]:
-    """Decode a CodeView numeric leaf at ``pos``: (value, next position)."""
-    v = struct.unpack_from('<H', body, pos)[0]
-    if v < 0x8000:
-        return v, pos + 2
-    if v == 0x8000:   # LF_CHAR
-        return struct.unpack_from('<b', body, pos + 2)[0], pos + 3
-    if v == 0x8001:   # LF_SHORT
-        return struct.unpack_from('<h', body, pos + 2)[0], pos + 4
-    if v == 0x8002:   # LF_USHORT
-        return struct.unpack_from('<H', body, pos + 2)[0], pos + 4
-    if v == 0x8003:   # LF_LONG
-        return struct.unpack_from('<i', body, pos + 2)[0], pos + 6
-    if v == 0x8004:   # LF_ULONG
-        return struct.unpack_from('<I', body, pos + 2)[0], pos + 6
-    raise ValueError(f'unsupported numeric leaf {v:#x}')
-
-
-def _pascal(body: bytes, pos: int) -> str:
-    n = body[pos]
-    return body[pos + 1:pos + 1 + n].decode('latin1')
-
-
-@dataclass
-class CvType:
-    leaf: int
-    size: int | None = None
-    name: str = ''
-    forward: bool = False
-    base: int | None = None     # underlying type for modifiers
-
-
-def parse_cv_types(raw: bytes) -> dict[int, CvType]:
-    """Parse a .debug$T section (C11 / CV4 leaves) into {type index: CvType}."""
-    types: dict[int, CvType] = {}
-    pos = 4 if raw[:4] == CV_SIGNATURE_C11 else 0
-    index = 0x1000
-    while pos + 4 <= len(raw):
-        length, leaf = struct.unpack_from('<HH', raw, pos)
-        if length < 2:
-            break
-        body = raw[pos + 4:pos + 2 + length]
-        t = CvType(leaf)
-        try:
-            if leaf == 0x1003:        # LF_ARRAY_ST: elemtype, idxtype, numeric length, name
-                size, p = _numeric_leaf(body, 8)
-                t.size = size
-                t.name = _pascal(body, p)
-            elif leaf in (0x1004, 0x1005):   # LF_CLASS_ST / LF_STRUCTURE_ST
-                count, prop = struct.unpack_from('<HH', body, 0)
-                size, p = _numeric_leaf(body, 16)
-                t.size = size
-                t.name = _pascal(body, p)
-                t.forward = bool(prop & 0x80)
-            elif leaf == 0x1006:      # LF_UNION_ST: count, property, field, numeric length, name
-                count, prop = struct.unpack_from('<HH', body, 0)
-                size, p = _numeric_leaf(body, 8)
-                t.size = size
-                t.name = _pascal(body, p)
-                t.forward = bool(prop & 0x80)
-            elif leaf == 0x1002:      # LF_POINTER
-                t.size = 4
-            elif leaf == 0x1007:      # LF_ENUM_ST
-                t.size = 4
-                t.name = _pascal(body, 12)
-            elif leaf == 0x1001:      # LF_MODIFIER: type, attr
-                t.base = struct.unpack_from('<I', body, 0)[0]
-        except (struct.error, IndexError, ValueError):
-            pass
-        types[index] = t
-        index += 1
-        pos += 2 + length
-    return types
-
-
-def type_size(ti: int, types: dict[int, CvType]) -> int | None:
-    """Byte size of CodeView type ``ti``; forward references resolve by name."""
-    p = primitive_size(ti)
-    if p is not None:
-        return p
-    t = types.get(ti)
-    if t is None:
-        return None
-    if t.leaf == 0x1001 and t.base is not None:
-        return type_size(t.base, types)
-    if t.forward or (t.size == 0 and t.leaf in (0x1004, 0x1005, 0x1006)):
-        for other in types.values():
-            if other.leaf == t.leaf and other.name == t.name and not other.forward and other.size:
-                return other.size
-        return None
-    return t.size
-
-
-@dataclass
-class CvLocal:
-    name: str
-    bprel: int
-    type_index: int
-    block: int          # nesting depth: 0 = function scope, 1+ = S_BLOCK32 nesting
-    block_id: int       # id of the innermost enclosing block (0 = function scope)
-    size: int | None = None
-    register: int | None = None   # S_REGISTER locals (not on the frame)
-
-
-@dataclass
-class CvProc:
-    name: str
-    length: int
-    locals: list[CvLocal] = field(default_factory=list)
-    blocks: list[tuple[int, int, int, int]] = field(default_factory=list)   # (id, parent, offset, length)
-
-
-def parse_cv_procs(raw: bytes) -> list[CvProc]:
-    """Parse a .debug$S section (C11) into procedures with their frame locals.
-
-    Only the records the frame layout needs are read: S_GPROC32_ST/S_LPROC32_ST
-    (0x100a/0x100b), S_BPREL32_ST (0x1006), S_REGISTER_ST (0x1001), S_BLOCK32
-    (0x207) and S_END (0x6).
-    """
-    procs: list[CvProc] = []
-    pos = 4 if raw[:4] == CV_SIGNATURE_C11 else 0
-    cur: CvProc | None = None
-    block_stack: list[int] = []
-    next_block = 0
-    while pos + 4 <= len(raw):
-        length, kind = struct.unpack_from('<HH', raw, pos)
-        if length < 2:
-            break
-        body = raw[pos + 4:pos + 2 + length]
-        if kind in (0x100a, 0x100b):
-            plen = struct.unpack_from('<I', body, 12)[0]
-            cur = CvProc(_pascal(body, 35), plen)
-            procs.append(cur)
-            block_stack = []
-        elif kind == 0x6:
-            if block_stack:
-                block_stack.pop()
-            else:
-                cur = None
-        elif kind == 0x207 and cur is not None:
-            blen, boff = struct.unpack_from('<II', body, 8)
-            next_block += 1
-            parent = block_stack[-1] if block_stack else 0
-            cur.blocks.append((next_block, parent, boff, blen))
-            block_stack.append(next_block)
-        elif kind == 0x1006 and cur is not None:
-            off, ti = struct.unpack_from('<iI', body, 0)
-            cur.locals.append(CvLocal(_pascal(body, 8), off, ti, len(block_stack),
-                                      block_stack[-1] if block_stack else 0))
-        elif kind == 0x1001 and cur is not None:
-            ti, reg = struct.unpack_from('<IH', body, 0)
-            cur.locals.append(CvLocal(_pascal(body, 6), 0, ti, len(block_stack),
-                                      block_stack[-1] if block_stack else 0, register=reg))
-        pos += 2 + length
-    return procs
+from mcm2tool.codeview import (CV_SIGNATURE_C11, CvLocal, CvProc, CvType,  # noqa: E402,F401
+                               debug_sections, parse_cv_procs, parse_cv_types, primitive_size,
+                               type_size)
+from mcm2tool.codeview import numeric_leaf as _numeric_leaf, pascal as _pascal  # noqa: E402,F401
 
 
 def load_codeview(obj, proc_substr: str) -> tuple[CvProc, dict[int, CvType]]:
     """Find the CodeView procedure whose name contains ``proc_substr`` in a CoffObject."""
-    types: dict[int, CvType] = {}
-    found: list[CvProc] = []
-    for sec in obj.sections:
-        raw = obj.data[sec.raw_ptr:sec.raw_ptr + sec.raw_size]
-        if sec.name == '.debug$T':
-            types.update(parse_cv_types(raw))
-        elif sec.name == '.debug$S':
-            for proc in parse_cv_procs(raw):
-                if proc_substr in proc.name:
-                    found.append(proc)
+    types, procs = debug_sections(obj)
+    found = [proc for proc in procs if proc_substr in proc.name]
     exact = [p for p in found if p.name == proc_substr]
     if exact:
         found = exact
@@ -1204,14 +1021,7 @@ def main() -> None:
     from mcm2tool.pe import PEImage
     obj = CoffObject(a.obj)
     if a.dump:
-        types: dict[int, CvType] = {}
-        procs: list[CvProc] = []
-        for sec in obj.sections:
-            raw = obj.data[sec.raw_ptr:sec.raw_ptr + sec.raw_size]
-            if sec.name == '.debug$T':
-                types.update(parse_cv_types(raw))
-            elif sec.name == '.debug$S':
-                procs.extend(parse_cv_procs(raw))
+        types, procs = debug_sections(obj)
         for proc in procs:
             if a.symbol and a.symbol not in proc.name:
                 continue
