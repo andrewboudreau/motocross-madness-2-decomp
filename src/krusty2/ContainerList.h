@@ -1,3 +1,6 @@
+// ContainerList.h
+//
+// A growable array.
 #ifndef CONTAINER_LIST_H
 #define CONTAINER_LIST_H
 
@@ -5,15 +8,8 @@
 
 #include "DebugAlloc.h"
 
-// Growable array template from ContainerList.h (literal __FILE__ in retail,
-// e.g. at 0x005109fd). Member names are provisional; the layout, line numbers
-// and bodies are decoded from retail:
-//   0x005109c0  default constructor (shared by every instantiation)
-//   0x00402040  destructor
-//   0x005109e0  Reserve (line 71)
-//   Init is inlined into its callers (line 59) and returns whether it
-//   allocated (PCAudio.cpp 0x004bdef0 returns that value); Get, Add (with
-//   Reserve) and Remove are inlined into JoystickDevice's binding functions.
+// A growable array of T: Init allocates the first storage, and Add grows it by
+// m_growBy when it is full.
 template <class T>
 class ContainerList {
 public:
