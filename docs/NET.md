@@ -216,6 +216,30 @@ it: 361, 232, 197 or 82; none moves the `from` load ahead of the `lea`.
 2026-11-28 ruler: one to four dead global probe stores after ResendPending,
 at the loop head, before `offset` or before the message pointer never come
 closer (6 differing instructions or more with the probe stores stripped).
+Round 8 (2026-12-07), `from` read as a member of the message buffer
+instead of through the pointer local: `!messages[index].from` with the
+pointer taken inside the `if` or before it, `== 0`, `!MessageAt(messages,
+offset).from` with the pointer `&messages[index]` or `&MessageAt(messages,
+offset)` taken before the test, and the whole system block read through
+`messages[index]` with no pointer. All seven give the 197 family: retail's
+`from` load and `lea`, with ebx and ebp swapped for the index and the
+message pointer. 361 unchanged; tools/decl_shift_scan.py on the current
+form gives 361 at every k = 0..63, so its pointer-first order is not the
+symbol-arena tie-break either.
+
+Then the test and the pointer both through `MessageAt(messages, offset)`
+inside the `if`, the same with a reference, or with no pointer: 197 with
+16 differing instructions, retail's `[edx + edi + 4]` operand order, so
+only ebx and ebp stay swapped (the indexed pointer inside that `if` gives
+82). On that form these also give 197: `index` and `last` declared in
+the other order, `more` first, the two declared inside the outer `if`, the
+system message read through one typed `DPMsgDestroyPlayerOrGroup` pointer,
+a typed pointer per case in braces (the DirectPlay samples' shape) or a
+cast at each read. decl_shift_scan gives 197 at every k = 0..63 too. With
+the test at the slot address, VC6 ranks the index above the message pointer
+for ebx, and retail ranks it below. The current pointer-first form keeps
+retail's order, probably because its test is one more use of the pointer
+(inference).
 
 ### ReportDirectPlayError
 
