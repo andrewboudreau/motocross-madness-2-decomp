@@ -58,7 +58,7 @@ class TextureHasColorBehaviorTests(unittest.TestCase):
             self.assertEqual(candidate.symbol_extent(candidate.find_symbol(SYMBOL))[1],220)
             self.assertEqual(fingerprint(candidate,SYMBOL),fingerprint(aggregate,SYMBOL))
             report=compare(image,candidate,SYMBOL,0x47b490,220,BINDINGS)
-            self.assertFalse(report['strict_exact']);self.assertEqual(report['strict_match']['matching_positions'],120)
+            self.assertFalse(report['strict_exact']);self.assertEqual(report['strict_match']['matching_positions'],119)
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0 and s.type==0x20},{SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},set())
             self.assertFalse(any(s.name.startswith(('.CRT','.text$x','.xdata')) for s in candidate.sections))

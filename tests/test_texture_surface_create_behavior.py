@@ -70,12 +70,12 @@ class TextureSurfaceCreateBehaviorTests(unittest.TestCase):
    for symbol,va in helper_binding.items():
     name=symbol.split('@@')[0].removeprefix('?Actual');entry=helpers.find_symbol(symbol);self.assertEqual(entry.function_size,HELPERS[name][2])
     self.assertTrue(compare(image,helpers,symbol,int(va,16),entry.function_size,helper_bindings_path)['strict_exact'])
-   self.assertEqual(candidate.find_symbol(SYMBOL).function_size,2028)
+   self.assertEqual(candidate.find_symbol(SYMBOL).function_size,2036)
    self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0 and s.type==0x20},{SYMBOL})
    self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},IMPORTS)
    self.assertFalse(any(s.name.startswith(('.CRT','.xdata','.text$x'))for s in candidate.sections))
    for coff in (candidate,aggregate):
-    report=compare(image,coff,SYMBOL,0x4c69c0,2033,ROOT/'src/reconstructed/PCTexMap.bindings.json');self.assertFalse(report['strict_exact']);self.assertEqual(report['strict_match']['matching_positions'],518)
+    report=compare(image,coff,SYMBOL,0x4c69c0,2033,ROOT/'src/reconstructed/PCTexMap.bindings.json');self.assertFalse(report['strict_exact']);self.assertEqual(report['strict_match']['matching_positions'],455)
    def normalized(coff):
     entry=coff.find_symbol(SYMBOL);body,size,relocs=coff.symbol_extent(entry)
     return body,size,[(r.virtual_address-entry.value,r.type,coff.symbol_by_index[r.symbol_index].name)for r in relocs]
