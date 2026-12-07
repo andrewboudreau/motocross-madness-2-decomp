@@ -64,7 +64,7 @@ The isolated real source build removes exactly two unresolved names, **299 to
 297**, with no newly unresolved symbols. This is link progress, not a claim that
 the reconstructed game executable is complete.
 
-`tests/fixtures/vector_add_assign_objects.json` pins the complete old objects.
+The `vector_add_assign` group of `tests/pins.json` pins the complete old objects.
 Defined targets retain section identity and offset; the sole Vehicle function
 join is explicit. Complete recognized `__FILE__` literals use their source
 suffix for checkout portability. Actual same-path before/after comparisons

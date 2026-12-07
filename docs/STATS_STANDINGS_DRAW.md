@@ -49,8 +49,8 @@ The validation object has five nondebug sections and 27 relocations:
 bytes, and a four-byte read-only `60.0f` constant. It introduces no BSS,
 CRT initializer or duplicate runtime state, and its function has the same
 bytes and named relocations as the canonical unit. The canonical unit
-complete object (231 nondebug sections, 1031 relocations) is pinned in
-`tests/fixtures/stats_standings_objects.json` and reproduced by the game
+complete object (231 nondebug sections, 1031 relocations) is pinned in the
+`stats_standings` group of `tests/pins.json` and reproduced by the game
 compile command.
 
 ## Executed helper graph

@@ -226,11 +226,12 @@ Equivalent direct invocation, usable from another working directory:
 python3 tools/analyze_allocation.py --exe /path/to/mcm2.exe --compile-probe
 ```
 
-Output is `analysis/allocation/allocation.json` plus `REPORT.md`, both generated
-locally and ignored by Git/Docker. The JSON retains reviewed hashes, instruction
-addresses, direct callers, literal category arguments, API edges, same-body
-comparisons, exact probe results and code/config hashes. `--probe-object` accepts
-a separately built i386 COFF candidate; it does not authenticate its compiler.
+Output is `analysis/allocation/allocation.json` plus
+`analysis/allocation/REPORT.md`, both generated locally and ignored by
+Git/Docker. The JSON retains reviewed hashes, instruction addresses, direct
+callers, literal category arguments, API edges, same-body comparisons, exact
+probe results and code/config hashes. `--probe-object` accepts a separately
+built i386 COFF candidate; it does not authenticate its compiler.
 
 ## Next work
 

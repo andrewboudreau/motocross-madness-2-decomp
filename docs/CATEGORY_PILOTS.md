@@ -133,10 +133,11 @@ python3 /path/to/repo/tools/review_category_pilots.py \
     --exe /private/game/mcm2.exe --compile-probe
 ```
 
-Outputs are `work/category_pilots/pilots.json` and `REPORT.md`. `work/` is already
-ignored by Git/Docker. The JSON includes input/config/tool hashes, reviewed
-instructions, source references, RTTI/wrapper checks, exit witnesses and strict
-timer-probe results. The config is specific to this one reviewed build.
+Outputs are `work/category_pilots/pilots.json` and
+`work/category_pilots/REPORT.md`. `work/` is already ignored by Git/Docker.
+The JSON includes input/config/tool hashes, reviewed instructions, source
+references, RTTI/wrapper checks, exit witnesses and strict timer-probe results.
+The config is specific to this one reviewed build.
 
 ## Next work
 

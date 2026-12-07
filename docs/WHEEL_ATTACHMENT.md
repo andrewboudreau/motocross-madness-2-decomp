@@ -88,8 +88,8 @@ extraction: **82 nondebug sections and 441 relocations**, with no symbol joins.
 The already-composed Bike object is also unchanged: **242 sections and 1,089
 relocations**. Every function, partial body, static initializer, storage payload,
 section flag, relocation location/addend and destination remains protected.
-The private same-path comparison is in `work/tire44/`; the retained pins are in
-`tests/fixtures/wheel_attachment_objects.json`. Only Bike's known complete
+The private same-path comparison is in `work/tire44/`; the retained pins are the
+`wheel_attachment` group of `tests/pins.json`. Only Bike's known complete
 `__FILE__` checkout prefix is normalized for portable retained hashes. Parent
 integration compares actual old production objects without filename exclusions.
 

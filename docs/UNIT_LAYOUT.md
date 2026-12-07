@@ -115,9 +115,10 @@ cover its whole unit.
 
 `tools/unit_layout_sweep.py` lays out every `src/` unit whose registered
 functions (calibration cases and `targets.json` entries) are all strict exact.
-It writes `report.json` and `report.md` to the ignored
-`work/unit-layout-sweep/`. Each laid-out unit gets a verdict. Every `.text`
-section that keeps a unit from being identical gets a finding with its cause.
+It writes `work/unit-layout-sweep/report.json` and
+`work/unit-layout-sweep/report.md` (ignored). Each laid-out unit gets a
+verdict. Every `.text` section that keeps a unit from being identical gets a
+finding with its cause.
 The module docstring lists the finding kinds.
 
 ```bash

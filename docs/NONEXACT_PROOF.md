@@ -199,13 +199,13 @@ into the case's instruction limit, which is a difference too.
 
 ## Report
 
-`report.json` holds, per nonexact row: VA, symbol, object, retail size, strict
-score, and per covering case: how it covers the row, runs and mismatches per
-control word, retail faults, probes declared/reached and the unreached ones,
-the retail entry hits, x87 counts, the trace (runs, executed instructions,
-branches seen both ways), the mutation attempts (site, operator, caught at
-which input, runs) and the verdict with its reasons and notes. A row is
-**proof** when one covering case passes every check and no covering case sees a
-difference, **fails** otherwise, and **no case** when nothing covers it.
-`report.md` is the same as a table with the failures, notes and uncovered rows
-listed after it.
+`work/nonexact-proof/report.json` holds, per nonexact row: VA, symbol, object,
+retail size, strict score, and per covering case: how it covers the row, runs
+and mismatches per control word, retail faults, probes declared/reached and
+the unreached ones, the retail entry hits, x87 counts, the trace (runs,
+executed instructions, branches seen both ways), the mutation attempts (site,
+operator, caught at which input, runs) and the verdict with its reasons and
+notes. A row is **proof** when one covering case passes every check and no
+covering case sees a difference, **fails** otherwise, and **no case** when
+nothing covers it. `work/nonexact-proof/report.md` is the same as a table with
+the failures, notes and uncovered rows listed after it.

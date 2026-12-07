@@ -13,8 +13,9 @@ python3 tools/build_provenance.py --address 0x004a30c0
 
 Python 3.10+ and GNU objdump are required. Generated `analysis/provenance/`
 contains `provenance.json`, `imports.json`, `components.json`, `source_units.json`
-and `REPORT.md`, bound to input/tool hashes. Use `--game-dir` for separately
-stored DLLs. Unknown builds fail unless explicitly allowed for exploration.
+and the report `analysis/provenance/REPORT.md`, bound to input/tool hashes. Use
+`--game-dir` for separately stored DLLs. Unknown builds fail unless explicitly
+allowed for exploration.
 
 ## Established boundaries
 

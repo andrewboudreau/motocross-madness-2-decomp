@@ -26,8 +26,8 @@ and adjustor thunks are part of the layout.
 | `vtable_thunks.json` | 28 recognized this-adjustments |
 | `vtable_write_xrefs.json` | 492 decoded vptr writes; ctor/dtor leads |
 | `source_manifest.json`, `source_xrefs.json` | Literal source names and reference candidates |
-| `class_dossiers.json`, `CLASS_DOSSIERS.md` | Joined evidence and source hints |
-| `function_manifest.json`, `work_queue.json`, `WORK_QUEUE.md` | Candidate inventory and priority |
+| `class_dossiers.json`, `analysis/CLASS_DOSSIERS.md` | Joined evidence and source hints |
+| `function_manifest.json`, `work_queue.json`, `analysis/WORK_QUEUE.md` | Candidate inventory and priority |
 
 Dossiers/rankings are convenience views. Trace claims back to instructions,
 RTTI or strings. The legacy queue's clang validation labels do not include the

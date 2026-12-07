@@ -42,8 +42,8 @@ The comparison retains every section payload, writable/code flags, extent,
 relocation type, location, raw addend and destination. Defined destinations
 are identified by their public section identity or section ordinal and offset,
 so disposable compiler-local label spelling is not mistaken for a change in
-address. No instruction or data bytes are ignored. The retained fingerprints
-in `tests/fixtures/bvh_vector_objects.json` were derived from the pre-change
+address. No instruction or data bytes are ignored. The retained fingerprints,
+now the `bvh_vector` group of `tests/pins.json`, were derived from the pre-change
 objects and independently matched the canonical-path candidate objects.
 They preserve all aggregate partial functions, not merely the strict caller.
 
