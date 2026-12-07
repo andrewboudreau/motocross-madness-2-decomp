@@ -5957,6 +5957,7 @@ Naming evidence that sat in source comments and that no row above records
 | GameUi.h | `UIControl::UpdateHoverAt` | 3 | `0x00472480` hit-tests `position` through the sibling and child controls first, then hovers this control if it is hit and interactive; the name describes that body. |
 | GameUi.h | UIListBox `partialRows` | 3 | 0 after the constructor. When it is set, Draw draws a clipped last row, and CountVisibleRows counts 1 when no whole row fits. SelectGamePicProcs.cpp sets it through SetPartialRows (`0x00477e60`). |
 | GameUi.h | UIListBoxRow `text` | 2 | +0x14 of the 0x38-byte row is its text: GlobalSettingsDlg::HandleEvent (OptionProcs.cpp, `0x004b4e70`) copies the selected "LstProfiles" row's +0x14 string into the profile name. |
+| PhysicsBody.h | `SyncActiveWithEnabled` | 3 | Slot 35 `0x004cc110` sets `active` from GameObject::isEnabled (bit 0 of +0x25) and ignores its argument (ret 4). Named from the body alone: no caller is known. |
 
 ## TrackGame options named after their dialog controls (2026-12-07)
 
