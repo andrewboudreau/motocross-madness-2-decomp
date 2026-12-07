@@ -167,9 +167,10 @@ line per step: `tools/static_check.py`, which includes the
 [style ratchet](STYLE_LINT.md), the [doc ratchet](#doc-lint) and the
 [function registry](#function-registry) check; the progress
 check; build and link (`tools/build_game.py -j 3`, which must print
-`Linked`); the binding audit, which must report 0 findings; the sentinels;
-and the unit tests with `VC6_ROOT` and `MCM2_EXE` removed, as CI runs them.
-A step that needs `VC6_ROOT` or `MCM2_EXE` is skipped when it is unset.
+`Linked`); the strict linked census of that build (about 10 seconds) and the
+registry's comparison with it; the binding audit, which must report 0 findings;
+the sentinels; and the unit tests with `VC6_ROOT` and `MCM2_EXE` removed, as CI
+runs them. A step that needs `VC6_ROOT` or `MCM2_EXE` is skipped when it is unset.
 `--list` prints the steps, `--from STEP` resumes at one and `--verbose` streams
 each step's output; a failure prints the end of the step's output and the
 command that reruns it.
@@ -287,8 +288,8 @@ tracked doc and one of its headings, with the anchors of
 its source revision and the settings). `--check-census` refuses a masked census
 and reports a nonexact body without a row (`missing`), measured fields that
 differ (`changed`), a row whose body is exact (`exact`) or no longer listed
-(`absent`), and a unit that does not link the body (`unit`). `--update`
-refreshes the measured fields, adds a row with
+(`absent`), and a unit that does not link the body (`unit`); prepush runs it
+after its census. `--update` refreshes the measured fields, adds a row with
 null hand fields for each new nonexact body and drops a row whose body became
 exact (an extent stays), printing each change. `--import-legacy` fills null
 hand fields from the `//! nonmatching -> DOC.md#anchor` tags in `src/` (placed

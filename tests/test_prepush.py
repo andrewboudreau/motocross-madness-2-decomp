@@ -17,6 +17,9 @@ GOOD = {
                     'static-check: PASS (1 Python files, 1 JSON files)\n',
     'progress': 'docs/DECOMPILATION_PROGRESS.md is up to date\n',
     'build': 'compiling 3 units\nLinked work/build/mcm2.exe; gameplay remains unverified.\n',
+    'census': '12 bound retail functions, 900 retail bytes; 800 bytes at masked score 1.000\n'
+              'Report: work/linked-accuracy/report.md\n',
+    'registry': 'function-registry: 2 nonexact rows against the census of build-x (2 nonexact of 12): all equal\n',
     'audit': '# Binding audit\n\n3 files, 10 bindings, 0 findings.\n',
     'sentinels': 'unchanged  F  0x00401000  16/16\n6 sentinels, 0 changed or failed\n',
     'tests': '......\n----\nRan 6 tests in 0.1s\n\nOK\n',
@@ -49,7 +52,8 @@ def run_main(*args):
 
 class StepTests(unittest.TestCase):
     def test_the_steps_follow_the_pre_push_routine(self):
-        self.assertEqual(prepush.NAMES, ('static-check', 'progress', 'build', 'audit', 'sentinels', 'tests'))
+        self.assertEqual(prepush.NAMES, ('static-check', 'progress', 'build', 'census', 'registry', 'audit',
+                                         'sentinels', 'tests'))
         code, out = run_main('--list')
         self.assertEqual(code, 0)
         self.assertEqual([line.split()[0] for line in out.splitlines()], list(prepush.NAMES))
@@ -63,6 +67,11 @@ class StepTests(unittest.TestCase):
                           '--vc6-root', 'C:/vc6'])
         self.assertEqual(env['PYTHONPATH'].split(os.pathsep), [str(prepush.ROOT), 'elsewhere'])
         self.assertEqual(prepush.command(steps['build'], env)[1:], ['tools/build_game.py', '-j', '3'])
+        # one strict census of the new build, and the registry checked against that report
+        self.assertEqual(prepush.command(steps['census'], env)[1:],
+                         ['tools/linked_accuracy.py', '--retail', 'C:/game/mcm2.exe', '--strict'])
+        self.assertEqual(prepush.command(steps['registry'], env)[1:],
+                         ['tools/function_registry.py', '--check-census', 'work/linked-accuracy/report.json'])
         tests_env = prepush.environment(steps['tests'], ENV)
         self.assertNotIn('VC6_ROOT', tests_env)
         self.assertNotIn('MCM2_EXE', tests_env)
@@ -99,23 +108,37 @@ class RunTests(unittest.TestCase):
                          [['PASS', name] for name in prepush.NAMES])
         self.assertTrue(lines[0].endswith('static-check: PASS (1 Python files, 1 JSON files)'))
         self.assertTrue(lines[2].endswith('Linked work/build/mcm2.exe; gameplay remains unverified.'))
-        self.assertTrue(lines[3].endswith('3 files, 10 bindings, 0 findings.'))
-        self.assertTrue(lines[4].endswith('6 sentinels, 0 changed or failed'))
-        self.assertTrue(lines[5].endswith('Ran 6 tests in 0.1s; OK'))
-        self.assertEqual(lines[-1], 'prepush: PASS (6 passed, 0 skipped)')
+        self.assertTrue(lines[3].endswith('12 bound retail functions, 900 retail bytes; 800 bytes at masked score 1.000'))
+        self.assertTrue(lines[4].endswith('(2 nonexact of 12): all equal'))
+        self.assertTrue(lines[5].endswith('3 files, 10 bindings, 0 findings.'))
+        self.assertTrue(lines[6].endswith('6 sentinels, 0 changed or failed'))
+        self.assertTrue(lines[7].endswith('Ran 6 tests in 0.1s; OK'))
+        self.assertEqual(lines[-1], 'prepush: PASS (8 passed, 0 skipped)')
 
     def test_steps_that_need_private_inputs_are_skipped_without_them(self):
         code, lines, stub = self.run_steps(INPUT_FREE)
         self.assertEqual(code, 0)
         self.assertEqual(stub.names, ['static-check', 'progress', 'tests'])
         self.assertEqual(lines[2], f'SKIP  {"build":<13} VC6_ROOT is not set')
-        self.assertEqual(lines[3], f'SKIP  {"audit":<13} VC6_ROOT and MCM2_EXE are not set')
-        self.assertEqual(lines[-1], 'prepush: PASS (3 passed, 3 skipped)')
+        self.assertEqual(lines[3], f'SKIP  {"census":<13} VC6_ROOT and MCM2_EXE are not set')
+        self.assertEqual(lines[5], f'SKIP  {"audit":<13} VC6_ROOT and MCM2_EXE are not set')
+        self.assertEqual(lines[-1], 'prepush: PASS (3 passed, 5 skipped)')
         code, lines, stub = self.run_steps({'VC6_ROOT': 'C:/vc6'})
         self.assertEqual(stub.names, ['static-check', 'progress', 'build', 'tests'])
-        self.assertEqual(lines[3], f'SKIP  {"audit":<13} MCM2_EXE is not set')
+        self.assertEqual(lines[3], f'SKIP  {"census":<13} MCM2_EXE is not set')
+        self.assertEqual(lines[5], f'SKIP  {"audit":<13} MCM2_EXE is not set')
         code, lines, stub = self.run_steps(dict(ENV, MCM2_EXE=''))
         self.assertEqual(stub.names, ['static-check', 'progress', 'build', 'tests'])
+
+    def test_a_registry_finding_stops_the_run_after_the_census(self):
+        finding = ('missing  0x00401000: nonexact in the census (0.950, 64 bytes, ?F@@YAXXZ) but no measured row\n'
+                   'function-registry: 1 nonexact rows against the census of build-x (2 nonexact of 12): 1 missing\n')
+        code, lines, stub = self.run_steps(ENV, dict(GOOD, registry=finding), {'registry': 1})
+        self.assertEqual(code, 1)
+        self.assertEqual(stub.names, ['static-check', 'progress', 'build', 'census', 'registry'])
+        self.assertRegex(lines[-2], r'^FAIL  registry +\(\d+\.\ds\) exit 1; function-registry: .*: 1 missing$')
+        self.assertTrue(lines[-1].endswith('python tools/function_registry.py --check-census '
+                                           'work/linked-accuracy/report.json'))
 
     def test_the_first_failure_stops_the_run(self):
         code, lines, stub = self.run_steps(ENV, dict(GOOD, progress='x is stale; run: make progress\n'),

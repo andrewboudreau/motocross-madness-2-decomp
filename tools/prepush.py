@@ -8,10 +8,14 @@ usage:
 
 The steps (docs/HANDOFF.md, "Pre-push routine"):
 
-  static-check  tools/static_check.py, which includes the style ratchet (tools/style_lint.py)
-                and the doc ratchet (tools/doc_lint.py)
+  static-check  tools/static_check.py, which includes the style ratchet (tools/style_lint.py),
+                the doc ratchet (tools/doc_lint.py) and tools/function_registry.py --check
   progress      tools/decompilation_progress.py --check
   build         tools/build_game.py -j 3; passes when it prints "Linked"       needs VC6_ROOT
+  census        tools/linked_accuracy.py --retail $MCM2_EXE --strict: the strict linked
+                census of that build, written to work/linked-accuracy/      needs VC6_ROOT, MCM2_EXE
+  registry      tools/function_registry.py --check-census on that census: the registry's
+                measured fields equal it                                     needs VC6_ROOT, MCM2_EXE
   audit         tools/audit_bindings.py --retail $MCM2_EXE --vc6-root $VC6_ROOT;
                 passes with 0 findings                                         needs VC6_ROOT, MCM2_EXE
   sentinels     tools/sentinels.py                                             needs VC6_ROOT, MCM2_EXE
@@ -37,6 +41,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PRIVATE = ('VC6_ROOT', 'MCM2_EXE')
+CENSUS = 'work/linked-accuracy/report.json'      # where tools/linked_accuracy.py writes by default
 
 
 @dataclass(frozen=True)
@@ -54,6 +59,11 @@ STEPS = (
     Step('progress', ('tools/decompilation_progress.py', '--check')),
     Step('build', ('tools/build_game.py', '-j', '3'), needs=('VC6_ROOT',),
          expect=r'^Linked ', summary=r'^Linked .*'),
+    # The census scores the build just linked (the newest), so it needs VC6_ROOT too.
+    Step('census', ('tools/linked_accuracy.py', '--retail', '$MCM2_EXE', '--strict'), needs=PRIVATE,
+         expect=r'^\d+ bound retail functions, ', summary=r'^\d+ bound retail functions, .*'),
+    Step('registry', ('tools/function_registry.py', '--check-census', CENSUS), needs=PRIVATE,
+         summary=r'^function-registry: .*'),
     Step('audit', ('tools/audit_bindings.py', '--retail', '$MCM2_EXE', '--vc6-root', '$VC6_ROOT'),
          needs=PRIVATE, expect=r'^\d+ files, \d+ bindings, 0 findings\.',
          summary=r'^\d+ files, \d+ bindings, \d+ findings\.'),
