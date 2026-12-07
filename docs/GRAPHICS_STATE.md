@@ -10,7 +10,7 @@ storage; it does not claim the original translation-unit ownership.
 | Default far plane | `0x00550f70` | 4 | `.rdata` float 100000; same callers |
 | Blade device GUID | `0x00556040` | 16 | `.rdata` GUID used by PCGame's renderer selection |
 | Gamma ramp | `0x00570570` | 1536 | Initialized `.data`; three channels of 256 unsigned shorts passed to DirectDraw gamma-control slot 4 |
-| Texture memory debug flag | `0x00689964` | 4 | PE zero-fill; PCTextureMap's recount-memory condition |
+| Texture memory debug flag | `0x00689964` | 4 | PE zero-fill; PCTextureMap's recount-memory condition, read four times and never written |
 | Shared mipmapped surfaces | `0x0068a36c` | 40 | PE zero-fill; TextureMapManager clears 40 bytes and releases ten entries |
 | Shared single-level surfaces | `0x0068a394` | 40 | Same initialization and release loops |
 | Display pointers | `0x0068a754` | 16 | PE zero-fill; both enumeration callbacks cap the count at four |

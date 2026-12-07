@@ -10,9 +10,8 @@ provisional.
 The texture wraps two DirectDraw 7-style surfaces (`DirectDrawSurface`,
 see `RenderInterfaces.h`): `systemSurface` at +0x70 and `textureSurface`
 at +0x74, with `texturePalette` at +0x78. These are provisional role names;
-their offsets and declaration order are preserved. An object at +0x7c is
-destroyed through vfwdeco.cpp's
-`0x0052d050`.
+their offsets and declaration order are preserved. `videoDecoder` at +0x7c,
+a VfwDecompressor, is destroyed through vfwdeco.cpp's `0x0052d050`.
 
 ## Status
 
@@ -38,32 +37,13 @@ Exact (25 calibration cases):
   Retail's shared `return 0` / `return 1` exits come from `goto failed` /
   `goto done`, with `done:` first in the source: VC6 lays labelled return
   blocks out in reverse order;
-- slot 5 (2129 bytes), which loads a texture from a stream (`0x00461600`
-  position, `0x00461640` read). Tgafile.cpp's file-format helpers give the
-  decoded format (`0x005118a0`), whether mip levels are stored
-  (`0x00511850`), whether data is compressed (`0x00511800`) and the stored
-  bytes per pixel (`0x00511740`). Two manager scratch buffers
-  (`0x00511310`, `0x00511370`) hold the read and decoded bits; Lzw.cpp's
-  `0x004a03d0` expands file formats 6–12 / 0x15–0x1b. Mipmapped files hold
-  an offset table (each entry relative to where it was read) and the levels
-  from 1x1 up; levels at least `minimumSize` wide are converted into the
-  surfaces slot 4 creates (GetAttachedSurface, then Pixtrans `0x004d1d20`)
-  and the levels the format choice's +0x14 drops are read past. Other files
-  are halved (Pixtrans `0x004d1b90`) up to +0x14 times while wider than 32
-  and handed to slot 4. Indexing the offset table (`offsets[level]`) rather
-  than walking a pointer is what reproduces retail's registers: VC6
-  strength-reduces the index itself. The pixel-size maximum is evaluated
-  max-macro style (the larger size is recomputed), and the raw-level reads
-  go through an inline helper, which makes VC6 compute the row size before
-  pushing the row count;
+- slot 5, [LoadSurface](#loadsurface) (2129 bytes), which loads a texture
+  from a stream;
 - `0x004c7420`, which recreates a lost texture through slot 8;
 - `0x004c7b00`, which blits +0x70 into another surface unless told to
   skip. The `if (!skip)` form puts the blit first, as retail does;
-- `0x004c83a0`, which finds the mip level of a given width through
-  GetAttachedSurface (method 12), reporting errors other than `0x887600ff`
-  (line 2034). Retail keeps the attached surface in the dead `width`
-  parameter's stack slot: a separate `next` local reproduces that, since
-  VC6 packs it into the slot;
+- `0x004c83a0`, [FindMipLevel](#findmiplevel), which finds the mip level of
+  a given width;
 - slot 15, which builds the mip chain by downsampling each level from its
   parent through Pixtrans.cpp's `0x004d1b90` (error line 1421). One
   `stride` variable carries the parent's stride; the lock and unlock
@@ -89,68 +69,27 @@ Exact (25 calibration cases):
   unlock failures share one `return 0` through `goto failed`;
 - `0x004c84e0`, which locks a level (flags 0x811), writes it to a file
   through `0x004c8550` and unlocks it. Slot 20 calls it on every level with
-  no name, so slot 20 dumps the mip chain.
-- `0x004c8550`, the level dump: the first free `C:\temp\<name><nnn>.bmp`
-  (8-bit, through bmpfile.cpp's `0x004245f0` and `0x00424380`) or `.tga`
-  (converted to 32-bit by Pixtrans `0x004d1d20` into a `DebugMalloc`
-  buffer, lines 2149/2154, and written by Tgafile.cpp's `0x005127f0`).
-  `name` defaults to "tex". The 8-bit branch reads the description
-  through a `const` reference: that alone makes VC6 load the height
-  before the width in the `.tga` branch's buffer size, as retail does
-  (no operand order, cast or bracketing of the product itself does);
-- slot 9 (385 bytes), the upload: BltFast down the mip chain with partial
-  texture blits (Display+0x5bc) or a positive mode, halving the rectangle
-  per level, otherwise the device's Load; then the colour key. The null
-  test is on the two surface fields before the locals are taken, and the
-  level loop is `while (1)` with the two size tests as separate `break`s:
-  a `while (a && b)` condition is rotated to the bottom, retail re-runs it
-  at the top of every pass. The next-level surfaces live in the dead
-  parameter slots.
+  no name, so slot 20 dumps the mip chain;
+- `0x004c8550`, [WriteLevel](#writelevel), the level dump;
+- slot 9, [Upload](#upload) (385 bytes), the upload.
 
-Not exact, in PCTexMap.cpp in retail order (forms tried below):
-- `0x004c7b40` (750-byte retail / 746-byte candidate, 402 positions). The
-  nonexact [functional review](TEXTURE_RECT_COPY.md) preserves the non-8-bit
-  low-address read and retail's destination-before-source WORD access order:
-  the 16-bit loop walks a source pointer, the 8-bit loop indexes a row pointer
-  (`from - left`) by column, and neither needs volatile reads.
-- slot 6 (ratio 0.78 of 600 bytes), the copy. It makes a `ManagedTexture`
-  (RTTI `ManagedTexture : PCTextureMap`, 0xbc bytes, registered with the
-  source's +0x90 ManagedTextureGroup) when TextureMap+0x68 bit 0 is set,
-  else a PCTextureMap. It fills the copy through slot 4 and copies the
-  colour key through slot 18. With the flag normalised to 0/1
-  (`(field_0x68 & 1) != 0`, stored where the `new` temporary later lives),
-  the manager in a local before each `new`, the two caps flags as separate
-  `if`s and the copy assigned directly, everything matches but the
-  callee-saved assignment: retail keeps the constant 1 in ebx and the copy
-  in ebp, VC6 the reverse, which also changes the 8-bit key expansion's
-  scratch registers.
-- slot 4 (2033 bytes), the setup: it picks the format (through the
-  optional +0x0c/+0x10 choice when the format has alpha), counts mip
-  levels by halving both sides down to `minimumSize`, reuses a shared
-  surface (`0x0068a394` plain, `0x0068a36c` mipmapped, indexed by level
-  count) or creates one through `0x004c68e0`'s format fallbacks, converts
-  the bits (Pixtrans.cpp `0x004d1d20`), measures alpha (`0x004d24d0`),
-  builds the mips through slot 15 and appends render states 0x29/0x1b
-  (+0x13/0x14 address modes when the format has alpha) through an inline
-  append helper. Each fallback case declares its own list (`int formats[]
-  = {mapFormat, 1555, 555, 565, 0};`), which gives retail's mip chain
-  instruction for instruction. Only the non-mip chain differs: VC6 keeps
-  the 4444 case's call tail and jumps the 555 and 565 cases into it,
-  retail keeps the 565 case's and jumps the 4444 and 1555 cases into it
-  (forms below).
+Not exact, in PCTexMap.cpp in retail order and tagged `//! nonmatching`:
+[CreateSurface](#createsurface) (slot 4), [Clone](#clone) (slot 6) and
+CopyRectTo (`0x004c7b40`, 402 of 750 bytes strict, 746 compiled), whose
+forms tried and what is left are in
+[TEXTURE_RECT_COPY.md](TEXTURE_RECT_COPY.md#source-form-and-access-order).
+Compiled behind 0..63 prepended
+typedefs, the three have the same code at every count, so their differences
+are not a declaration-count effect (docs/VC6_OPERAND_ORDER.md section 2).
 
 Also exact:
 - `0x004c68e0` (212 bytes), slot 4's format fallback: tries the
   0-terminated `formats` until the display creates +0x70 in one the render
   target accepts (flag 4 skips that check), then adds the surface to the
   "in DirectX" count (`0x004a2de0`, 4/3 with mip levels);
-- `0x004c86e0` (3508 bytes including its jump tables), the DirectDraw
-  error reporter: a switch over 110 results that `sprintf`s the `DDERR_*`
-  name (or "Unknown Error") into a 256-byte local nothing reads; `file`
-  and `line` are unused. The cases are written in retail's body order,
-  which is also the reverse order of the strings at
-  `0x00570b70..0x005714f3`. Its code ends at `0x004c9494`; PCVideoCard.cpp
-  starts at `0x004c94a0`.
+- `0x004c86e0`, [ReportDirectDrawError](#reportdirectdrawerror) (3508 bytes
+  including its jump tables), the DirectDraw error reporter. Its code ends at
+  `0x004c9494`; PCVideoCard.cpp starts at `0x004c94a0`.
 
 ## TextureMap
 
@@ -187,38 +126,47 @@ replace are in Git history. Tier 3 unless the entry says otherwise.
 - `0x004c84e0` `DumpLevel`
 - `0x004c8550` `WriteLevel`
 
-The complete slot-4 candidate now has a separate [functional build review](TEXTURE_SURFACE_CREATE.md#functional-build-review), including the corrected full return extent, actual source-format helpers and native surface/failure boundary tests.
+## Functions
 
-The complete slot-6 Clone candidate has a separate [functional build review](TEXTURE_CLONE.md#functional-build-review), including both allocation cleanup states, existing deleting-destructor providers and native copy/color-key/failure boundary tests.
+### LoadSurface
 
-## Forms tried
+Slot 5, exact (2129 bytes); it loads a texture from a stream (`0x00461600`
+position, `0x00461640` read). Tgafile.cpp's file-format helpers give the
+decoded format (`0x005118a0`), whether mip levels are stored
+(`0x00511850`), whether data is compressed (`0x00511800`) and the stored
+bytes per pixel (`0x00511740`). Two manager scratch buffers
+(`0x00511310`, `0x00511370`) hold the read and decoded bits; Lzw.cpp's
+`0x004a03d0` expands file formats 6–12 / 0x15–0x1b. Mipmapped files hold
+an offset table (each entry relative to where it was read) and the levels
+from 1x1 up; levels at least `minimumSize` wide are converted into the
+surfaces slot 4 creates (GetAttachedSurface, then Pixtrans `0x004d1d20`)
+and the levels the format choice's +0x14 drops are read past. Other files
+are halved (Pixtrans `0x004d1b90`) up to +0x14 times while wider than 32
+and handed to slot 4. Indexing the offset table (`offsets[level]`) rather
+than walking a pointer is what reproduces retail's registers: VC6
+strength-reduces the index itself. The pixel-size maximum is evaluated
+max-macro style (the larger size is recomputed), and the raw-level reads
+go through an inline helper, which makes VC6 compute the row size before
+pushing the row count.
+PCTexMap.cpp tags the inline `LargerPixelSize` `//! codegen`.
 
-PCTextureMap::Clone (0x004c71c0, 600 bytes): the copy.
-Everything lines up except that VC6 here keeps the constant 1 in ebp and
-the copy in ebx (retail: ebx and ebp), which also moves the 8-bit key
-expansion's scratch registers. The shape that gets this close: the
-cached flag normalised to 0/1 (`(mapFlags & 1) != 0`, stored in the
-slot the `new` temporary reuses), the manager in a local before each
-`new`, the copy assigned directly (a separate ManagedTexture local
-assigns ebp before the registration call; retail after), the two
-caps-derived flags as separate `if`s, and the ManagedTexture `new`
-first (its EH state is 0). `int cached = mapFlags & 1` keeps the
-store but not the constant register; `if (mapFlags & 1)` keeps the
-register but tests the byte in place.
-A bool/char `cached` gets retail's ebx/ebp split (the byte `and al, bl`
-needs a byte register) but takes its own byte slot and grows the frame;
-unsigned/long/ternary/!! forms, separate copy locals, a single return,
-1..33 dead locals and moving Clone within the TU leave it unchanged.
+### CreateSurface
 
-The 8-bit colour key (2026-11, all 333/600 strict): the key in an
-unsigned int, int, unsigned long or const local (initialised or
-assigned), built in two or three statements, through template inline
-helpers returning unsigned or int (one expression, two steps, a named
-result), a by-value three-byte helper, and the index in a local. VC6
-canonicalises all of them; retail's `mov eax, edx` before the push and
-the late vtable load do not appear.
+Slot 4, near miss: 455 of 2033 bytes strict, 2036 compiled; 557 of 579
+instructions aligned. PCTexMap.cpp tags it `//! nonmatching`. The
+[functional build review](TEXTURE_SURFACE_CREATE.md#functional-build-review)
+covers the full return extent, the source-format helpers and native
+surface and failure boundary tests.
 
-PCTextureMap::CreateSurface (0x004c69c0, 2033 bytes): the setup.
+The setup: it picks the format (through the optional +0x0c/+0x10 choice
+when the format has alpha), counts mip levels by halving both sides down
+to `minimumSize`, reuses a shared surface (`0x0068a394` plain,
+`0x0068a36c` mipmapped, indexed by level count) or creates one through
+`0x004c68e0`'s format fallbacks, converts the bits (Pixtrans.cpp
+`0x004d1d20`), measures alpha (`0x004d24d0`), builds the mips through
+slot 15 and appends render states 0x29/0x1b (+0x13/0x14 address modes
+when the format has alpha) through an inline append helper.
+
 Everything but the non-mip format fallback chain lines up. Retail's
 chains show that each case had its own list: where a case cross-jumps
 into another's call, it keeps its own `lea` of the list and joins at
@@ -226,8 +174,9 @@ the push (the mip chain's 555 case: `lea eax` at `0x004c6efb`, then
 `jmp 0x004c6e51`, the 4444 case's `push eax`), and the shared
 tail is scheduled `lea; push; lea; push; push`. One function-scope
 `formats` array gives a join one instruction earlier and `lea; lea;
-push; push; push`. With a list per case (stores or an aggregate
-initializer compile alike) the mip chain is retail's; the score moved
+push; push; push`. With a list per case (`int formats[] = {mapFormat,
+1555, 555, 565, 0};`; stores or an aggregate initializer compile alike)
+the mip chain is retail's instruction for instruction; the score moved
 from 518 to 455 of 2033 strict bytes only because the non-mip chain is
 now 3 bytes longer than retail's and shifts everything after it (2036
 compiled, was 2028; aligned instructions 555 -> 557 of 579). The
@@ -257,7 +206,88 @@ code. The same in the device arm, or in the mip chain, is worse (481,
 490).
 Earlier forms (shared array): if/else, nested negated ifs, switch,
 goto-to-label, return/goto mixes, aggregate initializers and an inline
-helper all kept VC6's order. k-scan (s22): compiled behind 0..63
-prepended typedefs, 0x004c69c0, 0x004c71c0, 0x004c7b40 have the same
-code at every count, so their differences are not a declaration-count
-effect (docs/VC6_OPERAND_ORDER.md section 2).
+helper all kept VC6's order.
+
+`tools/reference_diff.py` reads the DDSCAPS values 0x401008 and 0x401808
+(the mipmapped caps) as `.text` addresses; they are flags, not pointers.
+
+### Clone
+
+Slot 6, `0x004c71c0`, near miss: 333 of 600 bytes strict, 590 compiled.
+PCTexMap.cpp tags it `//! nonmatching`. The
+[functional build review](TEXTURE_CLONE.md#functional-build-review) covers
+both allocation cleanup states, the deleting-destructor providers and
+native copy, colour-key and failure boundary tests.
+
+The copy: it makes a `ManagedTexture` (RTTI `ManagedTexture :
+PCTextureMap`, 0xbc bytes, registered with the source's +0x90
+ManagedTextureGroup) when TextureMap+0x68 bit 0 is set, else a
+PCTextureMap. It fills the copy through slot 4 and copies the colour key
+through slot 18.
+
+Everything lines up except that VC6 here keeps the constant 1 in ebp and
+the copy in ebx (retail: ebx and ebp), which also moves the 8-bit key
+expansion's scratch registers. The shape that gets this close: the
+cached flag normalised to 0/1 (`(mapFlags & 1) != 0`, stored in the
+slot the `new` temporary reuses), the manager in a local before each
+`new`, the copy assigned directly (a separate ManagedTexture local
+assigns ebp before the registration call; retail after), the two
+caps-derived flags as separate `if`s, and the ManagedTexture `new`
+first (its EH state is 0). `int cached = mapFlags & 1` keeps the
+store but not the constant register; `if (mapFlags & 1)` keeps the
+register but tests the byte in place.
+A bool/char `cached` gets retail's ebx/ebp split (the byte `and al, bl`
+needs a byte register) but takes its own byte slot and grows the frame;
+unsigned/long/ternary/!! forms, separate copy locals, a single return,
+1..33 dead locals and moving Clone within the TU leave it unchanged.
+
+The 8-bit colour key (2026-11, all 333/600 strict): the key in an
+unsigned int, int, unsigned long or const local (initialised or
+assigned), built in two or three statements, through template inline
+helpers returning unsigned or int (one expression, two steps, a named
+result), a by-value three-byte helper, and the index in a local. VC6
+canonicalises all of them; retail's `mov eax, edx` before the push and
+the late vtable load do not appear.
+
+### Upload
+
+Slot 9, exact (385 bytes): BltFast down the mip chain, halving the
+rectangle per level (the caller's rectangle only when the display's
+PartialTextureBlt probe passed, Display+0x5bc > 0, else the whole
+texture), then the colour key. Mode 0 or below -1 with a passed probe has
+the device Load it instead; every caller passes 1 or -1. The null
+test is on the two surface fields before the locals are taken, and the
+level loop is `while (1)` with the two size tests as separate `break`s:
+a `while (a && b)` condition is rotated to the bottom, retail re-runs it
+at the top of every pass. The next-level surfaces live in the dead
+parameter slots. PCTexMap.cpp tags it `//! codegen`.
+
+### FindMipLevel
+
+`0x004c83a0`, exact. It finds the mip level of a given width through
+GetAttachedSurface (method 12), reporting errors other than `0x887600ff`
+(line 2034). Retail keeps the attached surface in the dead `width`
+parameter's stack slot: a separate `next` local reproduces that, since
+VC6 packs it into the slot. PCTexMap.cpp tags it `//! codegen`.
+
+### WriteLevel
+
+`0x004c8550`, exact; the level dump: the first free `C:\temp\<name><nnn>.bmp`
+(8-bit, through bmpfile.cpp's `0x004245f0` and `0x00424380`) or `.tga`
+(converted to 32-bit by Pixtrans `0x004d1d20` into a `DebugMalloc`
+buffer, lines 2149/2154, and written by Tgafile.cpp's `0x005127f0`).
+`name` defaults to "tex". The 8-bit branch reads the description
+through a `const` reference: that alone makes VC6 load the height
+before the width in the `.tga` branch's buffer size, as retail does
+(no operand order, cast or bracketing of the product itself does).
+PCTexMap.cpp tags it `//! codegen`.
+
+### ReportDirectDrawError
+
+`0x004c86e0` (3508 bytes including its jump tables), exact; the DirectDraw
+error reporter: a switch over 110 results that `sprintf`s the `DDERR_*`
+name (or "Unknown Error") into a 256-byte local nothing reads; `file`
+and `line` are unused. The cases are written in retail's body order,
+which is also the reverse order of the strings at
+`0x00570b70..0x005714f3`. The output was presumably compiled out;
+PCTexMap.cpp tags it `//! retail-quirk`.

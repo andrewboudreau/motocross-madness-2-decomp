@@ -20,7 +20,7 @@ branch destinations before comparing the complete extent.
 
 VC6 SP3 `/O2` emits **2,036 bytes**, with **455 matching positions** against
 that complete retail body (2,028 and 518 before each fallback case got its own
-format list on 2026-12-07; see [PCTEXTUREMAP.md](PCTEXTUREMAP.md#forms-tried)
+format list on 2026-12-07; see [PCTEXTUREMAP.md](PCTEXTUREMAP.md#createsurface)
 for why the positional count fell while the instruction alignment rose). The
 validation unit and the canonical unit emit identical full bodies and
 relocation roles. No source algorithm has changed,
