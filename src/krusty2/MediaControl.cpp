@@ -12,6 +12,7 @@
 #include "DebugAlloc.h"
 #include "PCVideoCard.h"
 #include "PCRenderTarget.h"
+#include "SdkCompat.h"
 
 extern "C" const Guid CLSID_FilterGraph;
 extern "C" const Guid IID_IGraphBuilder;
@@ -22,17 +23,6 @@ extern "C" const Guid MSPID_PrimaryAudio;
 extern "C" const Guid IID_IDirectDrawMediaStream;
 extern "C" const Guid IID_IDirectDraw;
 extern "C" const Guid IID_IDirectDrawSurface4;
-
-// ActiveMovie streaming values from the VC98 AMSTREAM.H, MMSTREAM.H,
-// DDSTREAM.H and VFWMSGS.H, for the interfaces MediaControl.h declares.
-#define STREAMTYPE_READ          0
-#define STREAMSTATE_STOP         0
-#define STREAMSTATE_RUN          1
-#define AMMSF_ADDDEFAULTRENDERER 0x00000001
-#define DDSFF_PROGRESSIVERENDER  0x00000001
-#define SSUPDATE_ASYNC           0x00000001
-#define COMPSTAT_WAIT            0x00000002
-#define VFW_E_NO_AUDIO_HARDWARE  0x80040256
 
 #define TARGET() ((PCRenderTarget*)renderContext)
 
