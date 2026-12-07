@@ -1764,6 +1764,11 @@ int KrustyBike::EvaluateCrash(float dt, float noseOverLimit, int impact, float i
 // the level (each alone or together), a row local before the speed gain, a separate level
 // local, a six-float flat table, and returning the comparison directly. Worse: a named
 // factor (93), `!= 3 ? 3 : 0` added to the flat index (95), a bool row (115).
+// 2026-12-07, base bytes (151): a TrackGameMode& or TrackGameMode* local (before or after the
+// speed gain), a RaceSettings& local, a block around the test, a row pointer into b. A TrackGame&
+// or TrackGame* local with level and row locals gives 100. The block-scoped array lever of the
+// race-info dialogs does not apply: retail fills both tables before the branch, and the 0x24
+// frame holds only them.
 // Not exact (151 of 230 bytes, one byte long: register allocation only; retail keeps the
 // game in eax and the +0x60c index in edx in the else arm, and loads +0x60c before the setne in
 // the true arm).
