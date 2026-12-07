@@ -73,15 +73,15 @@ The header's inline helpers and call views, which BoundingBoxTreeQuery.h tags
   PointSegmentDistance `0x0042ac00` and SegmentBoxOverlap `0x004253b0` are exact only
   with it; the out-of-line DotProduct copy `0x0040ae30` sums in the same order, and so
   does Vec3Normalize `0x005087b0`, see Math3D.cpp). The parentheses around `a.y * b.y`
-  make PointInTriangle `0x004278d0` store a copied component after the inner faddp, as
-  retail does ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) section 3); the other users
-  keep their bytes.
+  are for PointInTriangle `0x004278d0` ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)
+  section 3).
 - QueryAbs is retail's compare with 0.0f (`0x00550484`) and negation, not fabs.
 - InverseTransformPointInline modifies its by-value point in place: that is what makes
   VC6 copy it at the call site (BoxSphereOverlap `0x00425750`).
-- Vec3Call is Vec3's out-of-line constructor `0x00404e60` (thiscall, `ret 0xc`), for
-  the sites where retail calls it. The unit defines its body, and `config/game_build.json`
-  links other units' constructor views to it.
+- Vec3Call is the call view of Vec3's out-of-line constructor, for the sites where
+  retail calls it ([VECTOR_CONSTRUCTORS.md](VECTOR_CONSTRUCTORS.md) has the body and its
+  ABI). `config/game_build.json` links other units' constructor views to the body this
+  unit defines.
 - SubtractCtorCall, AddCtorCall and ScaleCtorCall expand the operators while their
   constructor is called out of line: the nested expansion is the first one VC6 gives up
   when the budget runs low.
@@ -97,9 +97,9 @@ centre first). BoundingBoxTreeQuery.cpp tags it `//! codegen`.
 ### BoxOverlap
 
 `0x00424ab0`, exact. The seven dot products of each axis test call retail's dot
-(`0x0040ae30`, summed (y + x) + z) through Vec3DotCall. Math3D.h's DotProduct, left out
-of line there by the inline budget, links a COMDAT copy summing (z + y) + x: the same
-bytes here, a different result at 24-bit precision. The inline cross products need
+(`0x0040ae30`) through Vec3DotCall: Math3D.h's DotProduct, left out of line there by
+the inline budget, would link a COMDAT copy that sums in another order, with the same
+bytes here ([GAME_BUILD.md](GAME_BUILD.md#x87-sum-order-sweep)). The inline cross products need
 Math3D.h's parenthesised CrossProduct ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)
 section 3). BoundingBoxTreeQuery.cpp tags it `//! codegen`.
 
@@ -272,9 +272,9 @@ QueryAbs, which this source reproduces through an inline copy of the BoxOverlap 
 TreeBoxOverlap, so it cannot be the inline function). BoxOverlapInline declares its
 arrays first, which keeps their constructors expanded at the low budget left there, and
 its dots call retail's `0x0040ae30` through Vec3Dot (see [BoxOverlap](#boxoverlap)). A's
-radius is grouped |a0| + (|a1| + |a2|): retail adds |a2| + |a1| first
-(`0x004287c1..0x004287cb`), where the flat sum came out (|a2| + |a0|) + |a1| (2 of 371
-runs at 24-bit, seed 7).
+radius is grouped |a0| + (|a1| + |a2|) for retail's order
+([GAME_BUILD.md](GAME_BUILD.md#x87-sum-order-sweep)), where the flat sum came out
+(|a2| + |a0|) + |a1|.
 
 Differences: VC6 here still expands the first a[] constructor, and the recursion tails
 are cross-jumped differently (retail's leaf branches jump into the b-children tail of
@@ -351,8 +351,8 @@ first length in the dead d0/d1 argument slots (frame 0x60); VC6 here keeps them 
   arm and skips the zero test there (the `v < 1 ? max(v, 0) : 1` form stores the
   immediates; 76 -> 56 differing).
 - t0's denominator is spelled out: with DotProduct VC6 sums it (y + z) + x once t1 takes
-  retail's shape; retail sums (x + y) + z (`0x0042a7db..0x0042a7f2`).
-- The t1 numerator sums (off + xy) + z as retail does (`0x0042a8ed..0x0042a914`, the z
-  product computed first and kept); without the z temporary VC6 compiled
-  ((x + y) + z) + off, which rounds differently at 24-bit precision (48 -> 73 strict,
-  432 -> 434 aligned).
+  retail's shape, where retail sums (x + y) + z.
+- The t1 numerator sums (off + xy) + z as retail does, the z product computed first and
+  kept; without the z temporary VC6 compiled ((x + y) + z) + off, which rounds
+  differently at 24-bit precision. [GAME_BUILD.md](GAME_BUILD.md#x87-sum-order-sweep) has
+  retail's addresses for both sums and the scores before and after.
