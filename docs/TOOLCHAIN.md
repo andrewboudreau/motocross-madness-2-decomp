@@ -164,13 +164,31 @@ original per-file switches are not established by a matching banner.
 `make prepush` (`PYTHONPATH=. python tools/prepush.py`) runs the pre-push
 routine in order and stops at the first failure, with one PASS, FAIL or SKIP
 line per step: `tools/static_check.py`, which includes the
-[style ratchet](STYLE_LINT.md); the progress check; build and link
-(`tools/build_game.py -j 3`, which must print `Linked`); the binding audit,
-which must report 0 findings; the sentinels; and the unit tests with
-`VC6_ROOT` and `MCM2_EXE` removed, as CI runs them. A step that needs
-`VC6_ROOT` or `MCM2_EXE` is skipped when it is unset. `--list` prints the steps,
-`--from STEP` resumes at one and `--verbose` streams each step's output; a
-failure prints the end of the step's output and the command that reruns it.
+[style ratchet](STYLE_LINT.md) and the [doc ratchet](#doc-lint); the progress
+check; build and link (`tools/build_game.py -j 3`, which must print
+`Linked`); the binding audit, which must report 0 findings; the sentinels;
+and the unit tests with `VC6_ROOT` and `MCM2_EXE` removed, as CI runs them.
+A step that needs `VC6_ROOT` or `MCM2_EXE` is skipped when it is unset.
+`--list` prints the steps, `--from STEP` resumes at one and `--verbose` streams
+each step's output; a failure prints the end of the step's output and the
+command that reruns it.
+
+## Doc lint
+
+`tools/doc_lint.py` finds references in the tracked Markdown to files and
+headings that do not exist: relative links and images, with their `#anchor`
+when the target is Markdown, and code spans that are repository paths (a path
+under a tracked top-level folder, or a bare `<NAME>.md`). It skips fenced code,
+URLs, ignored locations such as `work/` and `analysis/`, globs and
+placeholders; its docstring has the rules. Paths compare with the tracked
+names case-sensitively, as GitHub links do. `config/doc_lint_baseline.json`
+holds the allowed count of dead paths and dead anchors per file, and
+`tools/static_check.py` fails when one rises, naming the new references.
+
+```bash
+PYTHONPATH=. python tools/doc_lint.py --list      # every dead reference, with its likely new path
+PYTHONPATH=. python tools/doc_lint.py --update    # lock lower counts in after a fix
+```
 
 ## Pin registry
 

@@ -9,6 +9,7 @@ usage:
 The steps (docs/HANDOFF.md, "Pre-push routine"):
 
   static-check  tools/static_check.py, which includes the style ratchet (tools/style_lint.py)
+                and the doc ratchet (tools/doc_lint.py)
   progress      tools/decompilation_progress.py --check
   build         tools/build_game.py -j 3; passes when it prints "Linked"       needs VC6_ROOT
   audit         tools/audit_bindings.py --retail $MCM2_EXE --vc6-root $VC6_ROOT;

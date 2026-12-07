@@ -82,6 +82,18 @@ def main() -> None:
         fail('style counts rose above config/style_baseline.json (docs/STYLE_LINT.md)')
     print(lint.verdict)
 
+    # The doc ratchet: no tracked Markdown file may gain a dead path or anchor
+    # beyond config/doc_lint_baseline.json (rules in tools/doc_lint.py).
+    from tools import doc_lint
+    try:
+        docs = doc_lint.check(ROOT)
+    except doc_lint.InputError as exc:
+        fail(f'doc lint: {exc}')
+    if not docs.ok:
+        sys.stderr.write(f'{docs.report}\n{docs.verdict}\n')
+        fail('dead references rose above config/doc_lint_baseline.json (tools/doc_lint.py)')
+    print(docs.verdict)
+
     print(f'static-check: PASS ({len(py_files)} Python files, {len(json_files)} JSON files)')
 
 if __name__=='__main__': main()
