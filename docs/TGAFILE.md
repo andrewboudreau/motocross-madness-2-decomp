@@ -74,6 +74,11 @@ counters ebx and reloads `file` from its argument slot, where retail keeps
 `file` in ebx and the counters in memory, so the dead argument slots of the
 row, row offset and pixel locals differ, and retail clears the 24-bit row
 and offset from a zero register (`xor eax, eax; cmp [esi], ax`).
+The linked census, which aligns instructions rather than counting bytes in
+place, scores the shared tail lower: 0.778 strict (0.907 masked) against
+0.803 for the earlier form (2026-12-07, `tools/linked_accuracy.py`). The form
+is kept for the retail evidence above: one tail block, and a compiled size of
+1073 bytes against retail's 1074 instead of 1083.
 Tried 2026-12-07 with the shared tail, without moving that allocation:
 declaration order and one-line declarations of `row`/`column`, `column`
 (or both) declared in each `for` (548 with `row` too: the 16-bit
