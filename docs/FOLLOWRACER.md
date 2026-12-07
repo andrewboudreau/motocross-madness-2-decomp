@@ -55,56 +55,78 @@ provisional (proximity only).
   calls `0x00496f90` on the new racer for each other racer, on each other
   racer for the previous one (unless it is that racer) and for the new one.
 
-## Source forms that mattered
+## Functions
 
-- The delta scaling multiplies each signed byte by the float constant and
-  builds a `Vector3` with the three products; the step halving is an
-  `if`/`else` on `step & 1`, and the part's step is written before the
-  accumulation reads it back from the part.
-- `0x004a9f90` is a `for` loop whose increment is the iterator call, with a
-  `continue` for the new racer itself.
-- `0x004a9d20` (exact, 340/340): `tries` is declared at the top of the random-pick branch, ahead of
-  `rand()`. Declared at the top of the function with the other counters, VC6
-  coalesces `last` with the zero register instead of `tries` (67/342, with
-  `mov ecx, [eax + 0x4a0]; test ecx, ecx` in the count loop); initialised
-  after the index computation it scores 147. The 0x87 record stores its id
-  before its request byte (329/340 the other way round). The random index
-  is `(int)((rand() * (1.0f / 32768.0f)) * count)`: with the parentheses VC6
-  applies the 1/32768 scale first, as retail does at `0x004a9db2`; without
-  them it multiplies by the count first (330/340). The sample spelled this as
-  a macro whose expansion carried the parentheses. It uses the
-  canonical iterator and keeps the race view across `rand()`, as retail
-  does ([the picker review](FOLLOWED_RACER_PICKER.md)).
+In source order. Exact unless the entry says otherwise.
 
-## Near misses
+### TagBall::ApplyReplayDelta
 
-- `0x004a9e80` (259/272): one scheduling difference. Retail pushes the
-  three arguments of the first slot-50 call before the `fstp` into +0x760;
-  VC6 here stores after the first push. The best-of compare is the
-  EventManager.cpp idiom (two locals compared, the fields in the ternary
-  arms). Forms tried, all leaving the `fstp` after the first push or moving
-  the compare or the stores instead:
-  - if/else, max-helper, local-result, int-zero, double-literal and
-    statement-order forms; const-reference and by-value inline max helpers;
-    the ternary on the locals, on const-reference aliases of the fields, or
-    on the fields read directly; a `keep` local for the selected value;
-    block-scoping the two locals; the /G6 and /ML profiles.
-  - An inline StartRole wrapper, a slots pointer local, a by-pointer BankRun
-    helper, a reference alias of the racer, the zero store folded into an
-    argument or as an int store, and bool/char/short/pointer/float types for
-    the slot 50 arguments.
-  - Not a count effect: 64 extra file-scope typedefs, and 0..39 extra
-    statements (diagnostic only) at the top, before the best-run locals,
-    after the announcement or as dead locals. Statements between the call and
-    the ball test, or removing the zero store, the ball test or the tail, move
-    `previous` to another register.
-  - 2026-12-07: 1..11 dead stores in the join block (before or after the zero
-    store) put the `fstp` first and every push after it, the wrong direction;
-    216 spellings (the total as `+=` or either sum order, both local orders,
-    four compare/arm spellings, zero as 0.0f/0/0.0, duration as 5.0f/5/5.0)
-    stay at 259 or lower.
-  - Moving the picker into the unit (2026-12-07) left it at 259 with the same
-    resolved digest.
+The delta scaling multiplies each signed byte by the float constant and
+builds a `Vector3` with the three products; the step halving is an
+`if`/`else` on `step & 1`, and the part's step is written before the
+accumulation reads it back from the part. The angle step `GHOST_ANGLE_STEP`
+is written `3.14159f / 64.0f`: retail holds 0.0490873456f (`0x0055534c`),
+which is that quotient exactly, not the correctly rounded pi / 64 that
+KrustyBike::ApplyStateDelta (`0x004933e0`) uses. The spelling is inferred
+from the bits.
+
+### TrackGameViewOwner::PickFollowedRacer
+
+`0x004a9d20` (exact, 340/340); FollowRacer.cpp tags it `//! codegen`.
+`tries` is declared at the top of the random-pick branch, ahead of
+`rand()`. Declared at the top of the function with the other counters, VC6
+coalesces `last` with the zero register instead of `tries` (67/342, with
+`mov ecx, [eax + 0x4a0]; test ecx, ecx` in the count loop); initialised
+after the index computation it scores 147. The 0x87 record stores its id
+before its request byte (329/340 the other way round). The random index
+is `(int)((rand() * (1.0f / 32768.0f)) * count)`: with the parentheses VC6
+applies the 1/32768 scale first, as retail does at `0x004a9db2`; without
+them it multiplies by the count first (330/340). The sample spelled this as
+a macro whose expansion carried the parentheses. All three are inferred
+from the bytes. It uses the canonical iterator and keeps the race view
+across `rand()` (`selectionView`), then reads its slot array, as retail
+does ([the picker review](FOLLOWED_RACER_PICKER.md)).
+
+### TrackGameViewOwner::SetFollowedRacer
+
+`0x004a9e80` (272 bytes), near miss: 259/272 strict, 272 bytes compiled, 77
+of 78 instructions aligned, 1 instruction difference (re-measured
+2026-12-07). FollowRacer.cpp tags it `//! nonmatching`. One scheduling
+difference: after the best-run ternary retail pushes the three arguments of
+the first slot-50 call before the `fstp` into +0x760; VC6 here stores after
+the first push. The best-of compare is the EventManager.cpp idiom (two
+locals compared, the fields in the ternary arms; retail's `fld best; fld
+run; fcompp` at `0x004a9e9f`). Retail reads `raceView` from `+0x34` afresh
+at every use (`0x004a9f0d`, `0x004a9f1f`, `0x004a9f46`, `0x004a9f68`).
+Forms tried, all leaving the `fstp` after the first push or moving the
+compare or the stores instead:
+
+- if/else, max-helper, local-result, int-zero, double-literal and
+  statement-order forms; const-reference and by-value inline max helpers;
+  the ternary on the locals, on const-reference aliases of the fields, or
+  on the fields read directly; a `keep` local for the selected value;
+  block-scoping the two locals; the /G6 and /ML profiles.
+- An inline StartRole wrapper, a slots pointer local, a by-pointer BankRun
+  helper, a reference alias of the racer, the zero store folded into an
+  argument or as an int store, and bool/char/short/pointer/float types for
+  the slot 50 arguments.
+- Not a count effect: 64 extra file-scope typedefs, and 0..39 extra
+  statements (diagnostic only) at the top, before the best-run locals,
+  after the announcement or as dead locals. Statements between the call and
+  the ball test, or removing the zero store, the ball test or the tail, move
+  `previous` to another register.
+- 2026-12-07: 1..11 dead stores in the join block (before or after the zero
+  store) put the `fstp` first and every push after it, the wrong direction;
+  216 spellings (the total as `+=` or either sum order, both local orders,
+  four compare/arm spellings, zero as 0.0f/0/0.0, duration as 5.0f/5/5.0)
+  stay at 259 or lower.
+- Moving the picker into the unit (2026-12-07) left it at 259 with the same
+  resolved digest.
+
+### TrackGameViewOwner::AnnounceFollowedRacer
+
+`0x004a9f90` is a `for` loop whose increment is the iterator call, with a
+`continue` for the new racer itself.
 
 ## Reproduction
 

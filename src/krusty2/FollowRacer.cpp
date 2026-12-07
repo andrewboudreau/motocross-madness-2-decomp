@@ -1,11 +1,8 @@
-// Followed-racer and tag ball helpers, 0x004a9aa0..0x004aa001 (provisional file
-// name; no __FILE__ or RTTI). The run sits between Motnctrl.cpp (last xref
-// 0x004a9a87) and MSZoneInterface.cpp (first xref 0x004aa36c). Two views of
-// the race view owner's objects are implemented here: the tag ball at
-// TrackGameViewOwner+0xdc (bikerace.cpp 0x00422dec applies replay deltas
-// through 0x004a9aa0; 0x00420a91 hands it the recorder) and the owner itself
-// (dlgprocs.cpp 0x0042062a/0x004527ef pick the followed racer; KrustyBike.cpp
-// 0x0048db13/0x00497986 switch it).
+// FollowRacer.cpp
+//
+// The tag event's followed racer, the racer who is IT, and its ball. The
+// host picks the racer to follow; the switch banks the previous racer's run
+// and tells the others; the ball replays its recorded state deltas.
 
 #include <stdlib.h>
 
@@ -15,13 +12,12 @@
 #include "RaceSound.h"
 #include "Krusty3DObjects.h"   // BonusObjectManager (the score board)
 
-// Replay angle delta step. Retail holds 0.0490873456f (0x0055534c), which is
-// 3.14159f / 64 exactly, not the correctly rounded pi / 64 that KrustyBike.cpp
-// 0x004933e0 uses; the spelling is inferred from the bits.
+// The replay's angle delta step: pi / 64, with pi written 3.14159f.
 #define GHOST_ANGLE_STEP (3.14159f / 64.0f)
 
 // Applies a kind-0x10 replay delta to the ball's state and
-// copies the state into `part` (the same shape as KrustyBike.cpp 0x004933e0).
+// copies the state into `part` (the same shape as KrustyBike's
+// ApplyStateDelta).
 void TagBall::ApplyReplayDelta(const TagBallStateDelta* delta,
                                TagBallReceivedState* part)
 {
@@ -55,14 +51,10 @@ void TagBall::SetRecorder(KrustyVCR* vcr)
     recorder = vcr;
 }
 
-// The host picks the racer to follow: the only one still racing
-// (+0x4a0 clear), or a random still-racing one, or its own racer when none
-// is; then tells the players (message 0x87) and the replay recorder.
-// `tries` is declared in the random-pick branch, ahead of rand(): with it at
-// the top VC6 coalesces `last` instead of `tries` with the zero register
-// (67/342); after the index computation it scores 147. The record's id is
-// stored before its request byte (329 the other way round). Both are
-// inferred from the bytes (docs/FOLLOWRACER.md).
+// The host picks the racer to follow: the only one still racing, or a
+// random still-racing one, or its own racer when none is; then tells the
+// players and the replay recorder.
+//! codegen: tries declared in its branch, the scale parenthesised, the id stored first -> FOLLOWRACER.md#trackgameviewownerpickfollowedracer
 void TrackGameViewOwner::PickFollowedRacer()
 {
     if (!g_TrackGame->network || !g_TrackGame->network->isHost)
@@ -84,12 +76,9 @@ void TrackGameViewOwner::PickFollowedRacer()
         followedRacer = last;
     } else {
         int tries = 0;
-        // Retail keeps this view across rand(), then reads its slot array.
         BikeRace* selectionView = raceView;
         int count = selectionView->racerCount;
-        // Parenthesised, the 1/32768 scale is applied before the count, as in
-        // retail (0x004a9db2); without the parentheses VC6 multiplies by the
-        // count first (330/340). Inferred from the bytes.
+        // A random slot, then the next one still racing.
         int index = (int)((rand() * (1.0f / 32768.0f)) * count);
         while (selectionView->racerSlots[index]->outOfRace == 1 && tries < count) {
             index++;
@@ -111,16 +100,12 @@ void TrackGameViewOwner::PickFollowedRacer()
 // previous racer banks its run (tagRun into totalTagRun, the best into
 // bestTagRun), both racers get their spawn protection for five seconds and
 // every other racer hears of it; the view's own racer taking over scores 2500.
-// Status: near miss (259/272, 77/78 instructions). After the best-run ternary
-// retail pushes the three arguments of the virtual call before the `fstp`
-// into +0x760; VC6 here stores after the first push. The forms tried are
-// listed in docs/FOLLOWRACER.md.
+//! nonmatching -> FOLLOWRACER.md#trackgameviewownersetfollowedracer
 void TrackGameViewOwner::SetFollowedRacer(KrustyBike* racer, KrustyBike* previous, int tell)
 {
     if (previous) {
         previous->totalTagRun += previous->tagRun;
-        // Compared through locals, as EventManager.cpp keeps the best run
-        // (retail fld best; fld run; fcompp at 0x4a9e9f).
+        // The best run, compared through locals as EventManager keeps it.
         float best = previous->bestTagRun;
         float run = previous->tagRun;
         previous->bestTagRun = best > run ? previous->bestTagRun : previous->tagRun;
@@ -129,10 +114,8 @@ void TrackGameViewOwner::SetFollowedRacer(KrustyBike* racer, KrustyBike* previou
         if (ball)
             ball->asleep = 0;
     }
-    // +0xac is a float in the bike race owner (TrackGame.h).
+    // The tag event keeps a float in gateCount (TrackGame.h).
     *(float*)&gateCount = 5.0f;
-    // Retail reads raceView from +0x34 afresh at every use (0x4a9f0d,
-    // 0x4a9f1f, 0x4a9f46, 0x4a9f68).
     if (tell)
         raceView->localRacer->SendFollowedRacer(racer, false);
     if (racer) {
