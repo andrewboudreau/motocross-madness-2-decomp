@@ -1,11 +1,12 @@
-// Collision transform helpers, grouped by use; original TU ownership is unknown.
-// Complete bodies at 0x00428db0 (789 bytes) and 0x0042e2b0 (144 bytes).
+// CollisionTransforms.cpp
+//
+// The transforms the collision queries use: growing a box to cover itself moved
+// by a matrix, and inverting a rigid transform.
 #include "BoundingBoxTreeQuery.h"
 #include "CollisionTransforms.h"
 
-// MoveBox's transform: the x and z rows sum z, y, x, which also gives retail's slot order for
-// d and half; the x row's first two products are grouped (with the point through a local
-// pointer, below, this makes both rows load the point's component before the matrix element).
+// out = v * m, the translation included.
+//! codegen: the x and z rows summed z, y, x, the x row's first two products grouped -> COLLISION_TRANSFORMS.md#movebox
 inline void TransformPointPtrInline(Vec3* out, const Vec3* v, const Matrix4* m)
 {
     out->x = (v->z * m->_31 + v->y * m->_21) + v->x * m->_11 + m->_41;
@@ -13,6 +14,7 @@ inline void TransformPointPtrInline(Vec3* out, const Vec3* v, const Matrix4* m)
     out->z = v->z * m->_33 + v->y * m->_23 + v->x * m->_13 + m->_43;
 }
 // Grows the box (center, halfExtents) in place to also contain itself moved by m.
+//! codegen: grown set after the last rotation, the point through a local pointer -> COLLISION_TRANSFORMS.md#movebox
 void MoveBox(Vec3* center, Vec3* halfExtents, const Matrix4* m)
 {
     Vec3 hx(halfExtents->x, 0.0f, 0.0f);
@@ -22,8 +24,6 @@ void MoveBox(Vec3* center, Vec3* halfExtents, const Matrix4* m)
     RotateVectorInline(&axes[0], hx, m);
     RotateVectorInline(&axes[1], hy, m);
     RotateVectorInline(&axes[2], hz, m);
-    // Assigned after the last rotation: VC6 hoists the x and y copies but keeps the z copy
-    // after the last read of hz.z, whose slot it shares.
     Vec3 grown;
     grown.x = halfExtents->x;
     grown.y = halfExtents->y;
@@ -56,8 +56,8 @@ void MoveBox(Vec3* center, Vec3* halfExtents, const Matrix4* m)
     *halfExtents = grown;
 }
 
-// Transpose rotation before computing all three translated
-// components, then store them; the input/output matrix is the same object.
+// Inverts a rigid transform in place: transposes the rotation, then computes
+// all three translated components before storing them.
 void InvertRigidTransform(Matrix4* matrix)
 {
     InvertRigid(matrix);

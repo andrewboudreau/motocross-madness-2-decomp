@@ -60,3 +60,15 @@ python tools/run_physics_samples.py --compiler vc6 --vc6-root work/vc6sp3-disc -
 
 These proofs supply collision helpers; they do not establish a linked game or
 working racing behavior. Remaining near-miss query bodies stay in samples.
+
+## Functions
+
+### MoveBox
+
+TransformPointPtrInline, MoveBox's point transform, sums the x and z rows
+z, y, x, which also gives retail's frame slots for `d` and `half`; the x row's
+first two products are grouped. With the point passed through a local pointer,
+that makes both rows load the point's component before the matrix element.
+`grown` is assigned after the last rotation: VC6 hoists the x and y copies but
+keeps the z copy after the last read of `hz.z`, whose slot it shares.
+CollisionTransforms.cpp tags MoveBox and the helper `//! codegen`.
