@@ -17,7 +17,7 @@ chronology. Replace this file when the state changes; don't append to it.
 | Linked census `python tools/linked_accuracy.py --strict` | 2675/2839 bound bodies of 32 bytes or more strict exact, 864,745 of 1,184,871 bytes (73.0%); 164 nonexact, 16 of them masked-exact. All sizes: 3358/3522, 73.3%. |
 | Physics runner `python tools/run_physics_samples.py --strict` | 1095/1155 strict exact |
 | Game build `python tools/build_game.py` | 222/222 TUs compile and link; no sample or bring-up code is linked. Last live run 2026-11-05; see ROADMAP W2. |
-| `tools/audit_bindings.py` | 227 files, 14449 bindings, 0 findings |
+| `tools/audit_bindings.py` | 227 files, 14394 bindings, 0 findings; `tools/stale_bindings.py` finds no key that no built object names |
 | Full pytest suite (with private inputs) | 875 passed, 11 skipped, about 40 min (2026-12-07, a1ad8872) |
 | `make test` (no private inputs) | 947 tests OK, 218 skipped |
 | Pin registry `python tools/pins.py --check` | 224 pins in `tests/pins.json`, all current |
@@ -39,8 +39,9 @@ re-read of the bytes and 5 unmeasured (ROADMAP W7).
 
 | Commit | Change |
 |---|---|
-| (this push) | W4 U1: 13 units take their retail names (`bikerace.cpp`, `FollowCam.cpp`, `PCTexMap.cpp`, `TextureCache.cpp`, ...). objproof 99 units IDENTICAL, the renamed ones differ only in their `__FILE__` literal; census unchanged; TextureCache now links in retail order. |
-| (this push) | W1: `tools/nonexact_proof.py` proves the 165 nonexact rows that have an emulation case ([NONEXACT_PROOF.md](NONEXACT_PROOF.md)); the pin registry moves 228 pins from 47 fixtures and 25 modules into `tests/pins.json` (`tools/pins.py`). |
+| cd4dd8a7, 0f794b97 | W6 T0: `tools/type_census.py` sorts every type by shape and evidence ([CLASS_MODEL.md](CLASS_MODEL.md#type-census)); `tools/stale_bindings.py` removed 55 binding entries no built object names and rekeyed one (census rows, data accuracy and the vtable audit unchanged). |
+| b9e8aecb | W4 U1: 13 units take their retail names (`bikerace.cpp`, `FollowCam.cpp`, `PCTexMap.cpp`, `TextureCache.cpp`, ...). objproof 99 units IDENTICAL, the renamed ones differ only in their `__FILE__` literal; census unchanged; TextureCache now links in retail order. |
+| 7a2237d6..a0e3f0fd | W1: `tools/nonexact_proof.py` proves the 165 nonexact rows that have an emulation case ([NONEXACT_PROOF.md](NONEXACT_PROOF.md)); the pin registry moves 228 pins from 47 fixtures and 25 modules into `tests/pins.json` (`tools/pins.py`). |
 | a1ad8872 | W5 S2: 4,003 offset, slot and size annotations that VC6's own layout confirms are gone (`tools/layout_report.py`, `tools/strip_offset_comments.py`; token_equiv 185 files, objproof 198 IDENTICAL). |
 | 4d95c41e | W3: `mcm2.rc`, built with VC6 RC; the linked `.rsrc` equals retail's but for its section address. |
 | 13c1823a..1bdc7549 | W7: RadarOverlay::DrawTrackOutline 0x51c720 and the SP and MP race-info `HandleEvent` 0x4507a0 and 0x4513a0 are exact (block-scoped buffers make VC6 reload through the address kept from the loop test; both extents are now registered in full). LoadEventObjects 0x4de590 rose from 5876 to 6140 of 7952 and WriteTga 0x512990 from 418 to 570 of 1074 ([TGAFILE](TGAFILE.md) records that its census score fell). [PRECOMPILED_HEADERS](PRECOMPILED_HEADERS.md): retail's set-bearing units were `/YX` creators; a blanket PCH build costs 2 exact functions, so the build has none. SegmentSegmentDistance 73 -> 613/1471 is on a branch, not merged: it moves expected values in two test files. |

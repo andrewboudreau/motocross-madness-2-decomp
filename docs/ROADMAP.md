@@ -45,7 +45,7 @@ and has all of these:
 | Linked census, all sizes | 3358/3522 strict exact (73.3% of bytes) |
 | Calibration | 3059/3060 pairs, 3111 cases (SetFollowedRacer only) |
 | Physics `--strict` | 1095/1154 |
-| `audit_bindings` | 227 files, 14449 bindings, 0 findings |
+| `audit_bindings` | 227 files, 14394 bindings, 0 findings; `stale_bindings` 0 keys that no built object names |
 | Vtable audit | 7315/7317 slots ok, 2 informational |
 | Whole-image coverage | every byte of 0x401000..0x533040 attributed but 0x463a30 (now registered); no game code from retail bytes; nothing stubbed |
 | Live runs | last source-build run 2026-11-05; 529 commits to `src/` since |
@@ -246,7 +246,7 @@ offsets, FollowCamera.h:139, Recorder.h:20); S3 rewrites them.
 
 | Batch | Work |
 |---|---|
-| T0 | Census tools that count all 252 RTTI descriptors and detect views; prune 31 stale binding keys |
+| T0 | Done 2026-12-07: `tools/type_census.py` counts all 252 RTTI descriptors (247 defined in `src/`, the 5 CRT classes not) and sorts the 534 other type names by shape and evidence: 41 views (37 tied to 25 RTTI classes), 31 COM, 42 vector, 9 matrix, 411 plain ([CLASS_MODEL.md](CLASS_MODEL.md#type-census)). `tools/stale_bindings.py` classified 51 stale keys: 55 entries removed, 1 rekeyed, none left |
 | T1 | Unit-local duplicate types (8 names with several bodies) |
 | T2 | Typedef aliases and the duplicated DirectX 7 COM declarations |
 | T3 | `GameObject::renderContext` to `RenderTarget*` with its 41 `void*` parameters (removes about 275 casts); Tire's constructor types; `modelNode` downcasts to `static_cast` |
