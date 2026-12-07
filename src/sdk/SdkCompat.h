@@ -52,7 +52,7 @@
 #define D3DANTIALIAS_NONE            0
 #define D3DANTIALIAS_SORTINDEPENDENT 2
 
-// dinput.h
+// dinput.h. DIERR_INPUTLOST and DIERR_NOTACQUIRED are in PCInputDevice.h.
 #ifndef DIRECTINPUT_VERSION
 #define DIRECTINPUT_VERSION 0x0700
 #endif
