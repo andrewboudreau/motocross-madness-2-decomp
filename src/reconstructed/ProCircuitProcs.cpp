@@ -1124,9 +1124,6 @@ int CompareRankPoints(const void* a, const void* b)
     return first != second;
 }
 
-// Not exact (427 of 883 bytes, 886 compiled: same flow, calls and x87
-// code; in the per-racer update retail loads +0x0c before +0x08; docs/PROCIRCUIT.md
-// forms tried)
 void PCLastRaceDlg::PayOutRace()
 {
     ProCircuit* circuit = g_TrackGame->proCircuit;
@@ -1150,13 +1147,16 @@ void PCLastRaceDlg::PayOutRace()
         racer->raceStats.stuntWinnings = (int)__min(purse * circuit->stuntCapPct, result->stuntEarnings * 400.0f);
         racer->raceStats.purseWinnings = (int)ceil(purse * shares[result->position - 1]);
         racer->raceStats.points = result->points;
-        paid += racer->raceStats.purseWinnings;
-        racer->money += racer->raceStats.stuntWinnings - racer->raceStats.medicalCost - racer->raceStats.repairCost - fee +
-                             racer->raceStats.purseWinnings;
-        racer->totalStats.medicalCost += racer->raceStats.medicalCost;
-        racer->totalStats.repairCost += racer->raceStats.repairCost;
-        racer->totalStats.stuntWinnings += racer->raceStats.stuntWinnings;
-        racer->totalStats.purseWinnings += racer->raceStats.purseWinnings;
+        int winnings = racer->raceStats.purseWinnings;
+        paid += winnings;
+        int stunt = racer->raceStats.stuntWinnings;
+        int repairs = racer->raceStats.repairCost;
+        int medical = racer->raceStats.medicalCost;
+        racer->money += stunt - medical - repairs - fee + winnings;
+        racer->totalStats.medicalCost += medical;
+        racer->totalStats.repairCost += repairs;
+        racer->totalStats.stuntWinnings += stunt;
+        racer->totalStats.purseWinnings += winnings;
         racer->totalStats.points += racer->raceStats.points;
     }
 

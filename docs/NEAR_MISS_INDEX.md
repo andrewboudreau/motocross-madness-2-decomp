@@ -24,7 +24,7 @@ later change moved the score, the "what differs" note can describe the
 earlier build; the status comment or `//! nonmatching` tag next to the
 definition and the unit doc are current.
 
-Counts: a 3, b 83, c 70, total 156 (recounted from the rows, 2026-12-07).
+Counts: a 3, b 83, c 69, total 155 (recounted from the rows, 2026-12-07).
 
 When a row closes, delete it and update the counts; its lesson goes to the
 unit doc and, if it generalises, to the
@@ -184,8 +184,7 @@ code really differs; `tools/rebuild_coverage.py` and
 | ui/GameUi (ListBoxButtonDown) | `0x00477e90` | 320/342 | c | explicit y-before-x reads correct the old 322-position candidate's invalid-point fault order; full extent remains 342 bytes; see [behavior proof](LIST_BOX_BUTTON_DOWN.md) |
 | ui/GameUi | `0x00478e10` | 231/329 | c | frame and head are retail's (the area is tested in place, no RECT copy); the opaque-result tail differs as in UIButton slot 28 `0x004734c0`; the same exposed-flag probe gives 318/329 (flag and format stores swapped), not applied |
 | ui/GameUi | `0x0047a400` | 887/962 | c | the area bottom written from the list gives retail's store order; VC6 forms it with `lea edx, [edi + edx - 2]` (retail adds the scroll bottom's `sub eax, 2` value) and swaps ebx/edi, shifting later scratch registers |
-| ui/GameUi | `0x0047b490` | 119/220 | c | 75/84 insns aligned; the indexed row loop (`row = bits + y * width`) is retail's; left: VC6 ORs green and blue first and branches on the last `or` where retail ORs red and green, then blue, and tests; Unlock's result as neg/sbb/and where retail branches to a shared `return 0` (TEXTURE_HAS_COLOR.md) |
-| ui/ProCircuitProcs | `0x004d8c40` | 427/886 | c | 15 code diffs: retail lacks `mov edx, [esi + 8]`; retail lacks `mov ebx, [esi + 0x14]` |
+| ui/GameUi | `0x0047b490` | 120/220 | c | the key pixel kept in the red term's variable stays in a register and the row counter spills into the key's slot as retail; VC6 ORs green and blue first where retail ORs red and green first, saves edi in the prologue (retail inside the row loop) and steps the row with one lea |
 | ui/ProCircuitProcs | `0x004d8fc0` | 836/882 | c | 12 instruction diffs: retail loads the message kind into ecx before the circuit (VC6 here: circuit first, kind in eax) and stores the fee member first with other registers |
 | ui/ProCircuitProcs | `0x004d9860` | 1068/1122 | c | 13 instruction diffs: the prologue and init-store differences of `0x004d8fc0` |
 | ui/SelectGamePicProcs | `0x004f2340` | 934/2148 | b | retail keeps the racer total in memory and bikes/riders/names in edi/ebx/ebp, and tests `start` through the ax of the message.start store; `if (message.start)` and `!= 0` are inert |

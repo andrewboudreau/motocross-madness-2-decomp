@@ -13496,6 +13496,18 @@ CASES = [
         'reason': 'qsort comparator used by 0x4d8c40',
     },
     {
+        'name': 'ProCircuitProcs.cpp PCLastRaceDlg PayOutRace',
+        'bindings': 'src/reconstructed/ProCircuitProcs.bindings.json',
+        'source': 'src/reconstructed/ProCircuitProcs.cpp',
+        'symbol': '?PayOutRace@PCLastRaceDlg@@QAEXXZ',
+        'target_va': '0x004d8c40',
+        'target_size': 883,
+        'reason': 'called from the init case of PCLastRaceDlg slot 29 (0x004d8726); the per-racer net reads '
+                  'winnings, stunt, repairs and medical into locals after `paid += winnings` (retail keeps stunt in '
+                  'ecx and repairs in edx, subtracts medical first and reloads it; the members in place or another '
+                  'order keep medical instead)',
+    },
+    {
         'name': 'ProCircuitProcs.cpp PCFailedDlg slot29',
         'bindings': 'src/reconstructed/ProCircuitProcs.bindings.json',
         'source': 'src/reconstructed/ProCircuitProcs.cpp',

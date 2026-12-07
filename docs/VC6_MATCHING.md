@@ -360,6 +360,13 @@ Register choice:
   move `this` between esi and edi. An index retail rebuilds (`inc ebx; shl
   ebx, 4`) is `keys[next + 1]`, not `key[1]` (CarProcedural::PositionAtTime
   `0x00430b10`, 299 -> 671, [CARPROCEDURAL](CARPROCEDURAL.md)).
+- Which member values VC6 keeps in registers across a reassociated integer
+  sum, and which it reloads for a later `+=`, follows named locals and
+  their order, not the order of the terms: PCLastRaceDlg::PayOutRace
+  `0x004d8c40` reads winnings, stunt, repairs and medical into locals after
+  `paid += winnings` (427 -> 883/883); the members in place, another
+  declaration order or no `winnings`, `stunt` or `repairs` local keep a
+  different value ([PROCIRCUIT](PROCIRCUIT.md)).
 - esi/edi swapped around a pointer the loop reassigns: keep the new value in
   its own variable and copy it back (`picked`, then `entry = picked`), the
   register priority split of VC6_OPERAND_ORDER. In Scene::Tick `0x004eab00`

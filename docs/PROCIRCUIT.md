@@ -33,7 +33,7 @@ closes with its own `$E` set `0x004da3e0..0x004da51b`, whose vectors
 `0x00689b08` and `0x00689b28` are read at `0x004d6aba` and `0x004d73df`. The slot-29 procedures belong to the
 RTTI PC*Dlg vtables.
 
-Exact (35):
+Exact (36):
 - The eight `$E`.
 - Three qsort comparators.
 - The state-dialog opener `0x004d4ba0`.
@@ -48,17 +48,28 @@ Exact (35):
 - PCCentralBikeRiderDlg's slots 13, 26 and 31, its plate painter and rider
   store. Slots 13 and 26 share their bodies with the SP/MP bike dialogs'
   vtables.
+- The race payout `0x004d8c40` (since 2026-12-07).
 
 Source forms needed:
 - Clamped copies use a `sizeof`-based macro.
 - Retail ORs only the low byte of TrackGame+0x1ee8.
 - Inline helpers keep the CircuitNNN.pc search loop unrotated.
+- The race payout (`0x004d8c40`) names the race's winnings, stunt, repairs
+  and medical in locals after `paid += winnings` and computes the net from
+  them (inferred from the bytes). Retail keeps stunt in ecx and repairs in
+  edx across the net, subtracts medical first and reloads it for its total.
+  With the members read in place (427/883) VC6 subtracts repairs first and
+  keeps medical instead; with the locals declared in another order, or
+  without the `winnings`, `stunt` or `repairs` local, it starts the net
+  from the winnings or keeps medical (427 to 862 of 883). The `medical` local makes no
+  difference to the code; it is kept with the other three. The order of the
+  five terms does not matter (all 120 orders with the members in place, four
+  with the locals).
 
 Near misses, in `ProCircuitProcs.cpp` in retail order with `// Not exact`
 status comments ([forms tried](#near-misses-forms-tried)). They replaced the
 game build's four bring-up copies (`Group0_PCLastRaceDlg.cpp`,
 `Group5_PCBailoutDlg.cpp`, `Group4_DlgPCBunny.cpp`, `Group3_BikeRiderDlgPC.cpp`):
-- The race payout `0x004d8c40` (427/883).
 - The slot 29 of PCBailoutDlg `0x004d8fc0` (836/882) and PCBunnyDlg
   `0x004d9860` (1068/1122): prologue scheduling differs.
 
@@ -97,22 +108,6 @@ src/reconstructed/ProCircuitProcs.cpp, included below for its types and
 its matched functions). Check: compile this file and compare each function
 with ProCircuitProcsNearMisses.bindings.json.
 
-PCLastRaceDlg::PayOutRace (0x004d8c40, 883 bytes): the same
-  flow, calls and x87 code; in the per-racer update retail loads +0x0c
-  before +0x08 for `money += stunt - medical - repairs - fee +
-  winnings` and then adds +0x0c into +0x24 in memory, VC6 here loads +0x08
-  first. Reassociating or splitting the expression compiles the same
-  (all 120 orders of the five terms give one object); reordering the
-  points/paid/+0x30 statements, a winnings local, an AddStats inline
-  helper (pointer or reference), a by-value net helper or a stats pointer
-  are worse. The stats field types do not matter: unsigned int or long
-  for +0x04, +0x08, +0x0c or +0x14 alone, or for every field of
-  ProCircuitStats (ProCircuit.h), all give 427. Retail keeps stunt
-  (ecx) and repairs (edx) and reloads medical for the +0x24 update; VC6
-  here keeps medical and repairs and reloads stunt. A `const int&` alias
-  of medical, repairs, stunt or winnings used in the money expression,
-  in its +0x18 accumulation or both, and a stats reference for the money
-  expression, give the same or more instruction diffs (12-25).
 PCBailoutDlg::HandleEvent (0x004d8fc0, 882 bytes, 836 match) and
 PCBunnyDlg::HandleEvent (0x004d9860, 1122 bytes, 1068 match): the
   init case reads the fee and the cash into locals and stores the fee
@@ -130,7 +125,7 @@ PCBunnyDlg::HandleEvent (0x004d9860, 1122 bytes, 1068 match): the
   (exact PCNewEventDlg slot 29 has the same source shape and retail's
   order). g_TrackGame->proCircuit read in every case, a leading `kind`
   local and `self = this` are worse or the same, and no typedef count
-  (0..63) ahead of the TU makes 0x004d8c40, 0x004d8fc0 or 0x004d9860
+  (0..63) ahead of the TU makes 0x004d8fc0 or 0x004d9860
   exact, so it is not a symbol-arena tie-break.
   Session 25 for 0x004d8fc0: 0..7 dead initialised locals and seven
   more init-store forms stay at 836 (fee-first member forms 750, the
