@@ -1,3 +1,10 @@
+// SceneManager.cpp
+//
+// The track scene: the scene file's lights, fog, environment, stadium,
+// static models, animations and sounds, the scene's per-frame animation, and
+// the scene finder that opens the scene archive and counts a scene's objects
+// and textures ahead of loading.
+
 #include <float.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,9 +18,7 @@
 #include "Tgafile.h"
 #include "SceneManager.h"
 #include "CollisionCharacter.h"
-// Motion.h, not Motnctrl.h: Scene::Tick reads the playing motion, and
-// Motnctrl.h brings Math3D.h, whose per-TU vector constants would add four
-// dynamic initializers retail does not have at the top of this unit.
+// Scene::Tick reads the playing motion.
 #include "Motion.h"
 #include "FloatToIntFistp.h"
 #include "CarProcedural.h"
@@ -26,8 +31,8 @@ float FastInvSqrt(float x);
 #define DSBPLAY_LOOPING 0x00000001
 
 
-// Looks `name` up in a keyword table ended by an empty name.
-// Only SceneManager.cpp code (0x004eb602) calls it.
+// Looks `name` up in a keyword table ended by an empty name. Only ReadLight
+// calls it.
 int FindKeyword(int* out, const char* name, const SceneKeyword* table)
 {
     const SceneKeyword* entry = table;
@@ -115,8 +120,8 @@ FileStream* SceneArchiveFinder::OpenSceneArchive(const char* name)
     return sceneArchive;
 }
 
-// Opens `name`'s file name and extension through `stream`. It
-// succeeds only inside an archive (an inner stream at +0x1c), then copies the
+// Opens `name`'s file name and extension through `stream`. It succeeds only
+// inside an archive (when the stream has an inner stream), then copies the
 // opened name to `a` (a char buffer) when given. Otherwise it frees `stream`
 // and allocates a replacement that nothing keeps.
 int SceneArchiveFinder::OpenArchiveFile(FileStream* stream, const char* name,
@@ -184,8 +189,8 @@ void SceneArchiveFinder::SetSceneFileNames(const char* name)
     strncpy(estFile, buffer, 0x1f);
 }
 
-// As 0x004ea390 for scene `name` (with extension `kind` when
-// it has none), opened through 0x004e9ba0.
+// As ReadCurrentSceneName for scene `name` (with extension `kind` when it
+// has none), opened through OpenSceneArchive.
 void SceneArchiveFinder::ReadSceneName(char* out, char* name, int index,
                                                       const char* kind, int* a, int* b)
 {
@@ -376,7 +381,7 @@ void Scene::Enable()
     GameObject::Enable();
 }
 
-// As slot 5, before the GameObject slot 7.
+// As Enable, before GameObject's OnEnable.
 void Scene::OnEnable()
 {
     for (int i = 0; i < sounds.m_count; i++) {
@@ -387,30 +392,16 @@ void Scene::OnEnable()
     GameObject::OnEnable();
 }
 
-// Advances every "Animation<n>" entry, then (unless holdAnimations
-// is set) the "RandomSet<n>" picks, then runs GameObject::Tick.
-// Exact (958 bytes). Retail keeps the random-set loop's counter in the first
-// loop's frame slot, so one `i` serves both loops (separate i/j: 934), and it
-// keeps the swapped-in entry in its own variable joined back into `entry`
-// (`picked`; reassigning `entry` in place swaps esi/edi: 928, the register
-// priority split of docs/VC6_OPERAND_ORDER.md). Written from the retail
-// disassembly and audited against it: the flag bits, the fild/fidiv
-// remaining-time test, the sequence wrap, RestartEntry's arguments, the
-// random-set swap condition and the pick agree. Retail re-reads the entry as
-// animationTable->entries + i * 0x44 after every store (no cached entry
-// pointer) and keeps sequenceLength in a stack byte. The character advance
-// (Character slot 7 0x004a70c0 for "UseBlendedKeys" entries, AdvanceMotion
-// 0x004a6bb0 for the others) is written out at both sites, as retail expands
-// it. The pick rounds through retail's inline-asm fistp helper (0x004eadf1,
-// docs/INLINE_ASM_FLOATTOINT.md), which also gives the body its ebp frame; it
-// lies in [-0.5, count - 0.5), inside int. Emu case: tools/emu_cases/scene_tick.py.
+// Advances every "Animation<n>" entry, then (unless holdAnimations is set)
+// the "RandomSet<n>" picks, then runs GameObject::Tick.
+//! retail-quirk: entries[i] tested with the set's index; the motion index passed as the time -> SCENEMANAGER.md#scenetick
 int Scene::Tick(float frameTime)
 {
     if (g_TrackGame->paused) {
         return 1;
     }
-    // Retail ignores the argument: it scales the game's own frame time by the
-    // replay speed and hands that to GameObject::Tick as well.
+    // The argument is not used: the game's frame time, scaled by the replay
+    // speed, drives the entries and GameObject::Tick.
     float dt = g_TrackGame->frameTime * g_TrackGame->replaySpeed;
 
     if (animationTable) {
@@ -453,8 +444,7 @@ int Scene::Tick(float frameTime)
                         animationTable->entries[i].sequenceIndex = 0;
                     }
                     animationTable->entries[i].currentMotion = animationTable->entries[i].motionSequence[animationTable->entries[i].sequenceIndex] - 1;
-                    // best guess: retail passes the motion index (converted to
-                    // float) as RestartEntry's time argument.
+                    // The motion index goes in as the time.
                     RestartEntry(i, (float)animationTable->entries[i].currentMotion, 0, 0);
                 }
             } else if (character->motionStopped) {
@@ -468,7 +458,7 @@ int Scene::Tick(float frameTime)
         }
 
         if (holdAnimations) {
-            return 1;  // retail skips GameObject::Tick here
+            return 1;  // no GameObject::Tick while the animations are held
         }
 
         for (i = 0; i < animationTable->randomSetCount; i++) {
@@ -477,8 +467,7 @@ int Scene::Tick(float frameTime)
                 continue;
             }
             SceneAnimation* entry = animationTable->randomSets[i].entry;
-            // best guess: retail tests the key-framed bit of entries[i] (the
-            // set's index into the entry table), not of the set's entry.
+            // Tests entries[i], with the set's index, not the set's entry.
             if (!animationTable->entries[i].keyFramed) {
                 continue;
             }
@@ -486,7 +475,7 @@ int Scene::Tick(float frameTime)
             if (!object->isEnabled || object->motionStopped) {
                 // Swap in a random member of the set.
                 object->Disable();
-                // Retail's fistp helper (0x004eadf1): floor() of the scaled rand except at ties.
+                // The scaled random number rounded down, except at ties.
                 int pick;
                 FloatToIntFistp((rand() * (1.0f / 32768.0f)) * count - 0.5f, &pick);
                 SceneAnimation* picked = &animationTable->entries[animationTable->randomSets[i].animationIndices[pick]];
@@ -550,7 +539,7 @@ void Scene::RestartAllEntries(float time)
 // Restarts entry `index` at `time` (at least 0.0001). A
 // character entry (bit 3) switches to its motion number `motion` (0 when out
 // of range) unless it is idle and `force` is clear; another entry's object
-// gets the time and, unless the time was clamped, one slot 10 step.
+// gets the time and, unless the time was clamped, one Tick step.
 int Scene::RestartEntry(int index, float time, int force, int motion)
 {
     if (animationTable) {
@@ -678,7 +667,7 @@ static inline Vector3 operator-(const Vector3& a, const Vector3& b)
     return r;
 }
 
-// The keywords of a light's "Type" (0x00572c28).
+// The keywords of a light's "Type".
 static const SceneKeyword s_lightTypes[] = {
     {"Undefined", 0}, {"VertexPoint", 1}, {"ObjectPoint", 2}, {"PointNoise", 3},
     {"Directional", 4}, {"Spot", 5}, {"Ambient", 6}, {"AmbientNoise", 7}, {"", 0},
@@ -844,8 +833,8 @@ int Scene::ReadLight(int index)
     return 1;
 }
 
-// Creates fog from the "Fog" section. Retail range-checks
-// the visibility value again where it reads the haziness.
+// Creates fog from the "Fog" section.
+//! retail-quirk: the haziness's range check tests the visibility -> SCENEMANAGER.md#scenereadfog
 int Scene::ReadFog()
 {
     float visibility;
@@ -885,11 +874,10 @@ int Scene::ReadFog()
     return 1;
 }
 
-// Allocates environment (+0xa4) and reads the "Environment" section
-// (file names relative to `directory`, the cube file to `cubeDirectory`),
-// the eight terrain zones and the four reverb zones. Retail reports the
-// terrain file as the ecosystem file and the particle texture as the detail
-// texture.
+// Allocates the environment and reads the "Environment" section (file names
+// relative to `directory`, the cube file to `cubeDirectory`), the eight
+// terrain zones and the four reverb zones.
+//! retail-quirk: the terrain file logged as the ecosystem file, the particle texture as the detail texture -> SCENEMANAGER.md#scenereadenvironment
 int Scene::ReadEnvironment(const char* directory, const char* cubeDirectory)
 {
     char zone[0x40];
@@ -1069,9 +1057,8 @@ int Scene::OpenResourceFiles()
     return 0;
 }
 
-// The four per-TU vector constants seen in other TUs (TrackOverlay.cpp). Their
-// dynamic initializers sit at 0x004ecb70..0x004ecd5c; retail places the y and
-// z ones after 0x004ecc10.
+// The zero vector and the three unit axes; nothing in this file reads them.
+//! codegen: these four after OpenResourceFiles, where retail's initializers begin -> SCENEMANAGER.md#the-vector-constants
 static const Vector3 s_UnknownVector689ca8 = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 s_UnknownVector689cb8 = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 s_UnknownVector689cc8 = Vector3(0.0f, 1.0f, 0.0f);
@@ -1089,7 +1076,7 @@ void Scene::ReadStadium()
     }
 }
 
-// An "ObjectShape" (0x24 bytes) or "EmitterType<n>" (0x1c bytes) keyword.
+// An "ObjectShape" or "EmitterType<n>" keyword.
 struct SceneObjectShapeKeyword {
     char name[0x20];
     int value;
@@ -1099,29 +1086,25 @@ struct SceneEmitterTypeKeyword {
     int value;
 };
 
-// SoultreeMaterial.h comes in here, after the earlier scene and light parsers:
-// declaration order affects VC6's ReadLight code.  The static-model loader and the
-// texture-accounting functions below construct and inspect materials.
+// The static-model loader and the texture-accounting functions below
+// construct and inspect materials.
 #include "SoultreeMaterial.h"
 
-// The particle emitters a physics model may carry (0x004ecd60) and the
-// collision object of a static model: DustParticleEmitter, DirtChunkParticleEmitter
-// and DirtSprayParticleEmitter (ParticleEmitters.h) and CollisionObject
-// (src/krusty2).
+// The particle emitters a physics model may carry, and a static model's
+// collision object.
 #include "ParticleEmitters.h"
 #include "CollisionObject.h"
 
-// The physics part of a "PhysicsObject" model (0x524 bytes, constructor
-// 0x005037c0): slot 37 attaches a particle emitter, slot 40 loads the model and
-// returns the GameObject to add.
+// The physics part of a "PhysicsObject" model, which carries the particle
+// emitters and loads the model.
 #include "SoultreePhysicsObject.h"
 #include "DIKeyCodes.h"
 
-// 0x0043a330 (cdecl, CollisionPoint.cpp): adds a collision point at
-// `position` to `points` (`*count` of `capacity`).
+// CollisionPoint.cpp's: adds a collision point at `position` to `points`
+// (`*count` of `capacity`).
 void* AddCollisionPoint(int capacity, void** points, const Vector3* position, void* owner, float threshold,
                         int* count, float friction, int surfaceOwner);
-// 0x004b5d00 (cdecl): the look and up vectors of a heading and pitch.
+// The look and up vectors of a heading and pitch.
 int OrientationAxesFromAngles(Vector3* look, Vector3* up, float heading, float pitch, float roll);
 
 // The value of keyword `name` (0 when not listed).
@@ -1414,9 +1397,7 @@ void Scene::AttachCasterShadows(ProjectedShadow* shadow, int flags)
 // "Animation<n>", either a key-framed character (MCF file, motions and a
 // motion sequence) or a procedural car (SLT and VUE files), each with an
 // optional sound emitter; then the "RandomSet<n>" sections.
-// Not exact (5289 of 5335 bytes: instructions, calls, EH states and the 0xcfc frame match;
-// retail lets the random-set entries offset share fps's home and keeps i's to itself, and
-// reloads motionCount as [ebx + ecx + 0x1c]; docs/SCENEMANAGER.md lists the forms tried).
+//! nonmatching -> SCENEMANAGER.md#scenereadanimations
 int Scene::ReadAnimations(LightManager* lights, TextureMapManager* textureManager, const TextureContext* modelTextures, void (*progress)(int), int interval)
 {
     float fps;
@@ -1848,8 +1829,8 @@ void Scene::ReadSoundSettings(const char* section, char* file, int is3D,
 // Loads the scene file into parameters and reads the
 // "SceneInfo" positions, the environment and the "Lights" section, creating
 // an emitter in `lights` for each light that emits; then the fog, resource
-// files, stadium and the 0x004ecd60/0x004edfe0/0x004ef4c0 parts. Returns 0
-// when a part fails.
+// files, stadium, static models, animations and sounds. Returns 0 when a
+// part fails.
 int Scene::Load(void* owner, LightManager* lights, ParticleManager* particleManager, TextureMapManager* textureManager, const TextureContext* modelTextures,
                                  const char* cubeDirectory, void (*progress)(int), int interval)
 {
@@ -2247,8 +2228,8 @@ int Scene::ResolveSltPath(char* path)
 }
 
 // See the declaration. Model and animation files are relative to
-// "Res"; key-framed animations name an MCF file whose SLT file 0x004f0ec0
-// looks up.
+// "Res"; key-framed animations name an MCF file whose SLT file
+// ResolveSltPath looks up.
 int Scene::CountTextures(unsigned long* counts, float* width, int* hasCube, char* ecosystem)
 {
     int models;

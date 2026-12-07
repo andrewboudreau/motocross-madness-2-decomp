@@ -127,8 +127,9 @@ type, member and function names are provisional.
   registers. `0x004eb160` and `0x004eb300` repeat the parse block in each
   branch; a shared found-flag gives the right size but the wrong registers.
 - `0x004eb480` puts the success branch first.
-- `0x004ebdb0` reproduces a retail bug: the haziness range check tests the
-  visibility again.
+- SoultreeMaterial.h is included after the scene and light parsers, just
+  before the model readers: declaration order affects VC6's code for
+  ReadLight (`0x004eb570`).
 - A single-bit bitfield store from a condition gives retail's xor/and/xor
   (Stadium flag at +0x6a0).
 - Dead parameter slots hold locals:
@@ -256,7 +257,11 @@ before the test (3076) or used for the store too (2688), an entries or
 entry pointer local (2736, 2869), `i = 0;` or `next = 0;` at the top
 of the function (5289, no change).
 
-## Scene::Tick 0x004eab00 (slot 10)
+## Functions
+
+SceneManager.cpp's tagged definitions, in retail order.
+
+### Scene::Tick
 
 - Moved in from `samples/game/SceneTick.cpp` at its retail position, between
   slot 7 `0x004eaab0` and `0x004eaec0`; exact (958 bytes, a calibration
@@ -286,6 +291,50 @@ of the function (5289, no change).
   No `Motnctrl.h` `__FILE__` string exists in retail (only `Motnctrl.cpp`
   and `D3DIMSoultreeMotnctrl.cpp`), so the original header split is
   unknown; `Motion.h` stays a reconstructed header.
+- It was written from the retail disassembly and audited against it: the
+  flag bits, the fild/fidiv remaining-time test, the sequence wrap,
+  RestartEntry's arguments, the random-set swap condition and the pick
+  agree. Retail re-reads the entry as `animationTable->entries + i * 0x44`
+  after every store (no cached entry pointer) and keeps `sequenceLength` in a
+  stack byte. The character advance (AdvanceMotionInterpolated, Character
+  slot 7 `0x004a70c0`, for "UseBlendedKeys" entries, AdvanceMotion
+  `0x004a6bb0` for the others) is written out at both sites, as retail
+  expands it. The pick lies in [-0.5, count - 0.5), inside int.
+- Retail's quirks, kept: the random-set loop tests the key-framed bit of
+  `entries[i]`, with the set's index into the entry table, not of the set's
+  entry; a one-motion sequence that restarts passes the motion index,
+  converted to float, as RestartEntry's time; and the frame-time argument is
+  not used, the game's frame time scaled by the replay speed drives the
+  entries and GameObject::Tick. SceneManager.cpp tags it `//! retail-quirk`.
+
+### Scene::ReadFog
+
+`0x004ebdb0`, exact. It reproduces a retail bug: the haziness range check
+tests the visibility again.
+
+### Scene::ReadEnvironment
+
+`0x004ebfc0`, exact. Its log reports the terrain file as the ecosystem file
+and the particle texture as the detail texture, as retail's does.
+
+### The vector constants
+
+The zero vector and the three unit axes
+([PHYSICS_MATH.md](PHYSICS_MATH.md#the-vector-constants)); nothing in the
+file reads them. Retail's initializers (`0x004ecb70..0x004ecd5c`) follow
+OpenResourceFiles: the zero and x ones come before ReadStadium (`0x004ecc10`),
+the y and z ones after it. A dynamic initializer is emitted where its object
+is defined ([UNIT_LAYOUT.md](UNIT_LAYOUT.md#rules)), so the four stand after
+OpenResourceFiles.
+
+### Scene::ReadAnimations
+
+`0x004edfe0`, a near miss: 5289 of 5335 bytes. Instructions, calls, EH states
+and the 0xcfc frame match; retail lets the random-set entries offset share
+fps's home and keeps i's to itself, and reloads motionCount as
+`[ebx + ecx + 0x1c]`. [Forms tried](#forms-tried) and
+[the forms of 2026-11-28](#readanimations-0x004edfe0-forms-tried-2026-11-28)
+hold the diagnosis and what was tried.
 
 ## Not reconstructed
 

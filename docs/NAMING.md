@@ -6022,6 +6022,7 @@ Naming evidence that sat in source comments and that no row above records
 | ImeUiState.cpp | `SPI_GETSHOWIMEUI`, `SPI_SETSHOWIMEUI` | 1 | The SystemParametersInfoA actions the two helpers pass, 0x6e and 0x6f, are these in VC98's WINUSER.H (110 and 111), which defines them only when `_WIN32_WINNT >= 0x0400` or `_WIN32_WINDOWS > 0x0400`; the file defines them when they are missing. |
 | BaseQuarryEvent.h | `CreateEventCollision`, `CreateRacer3DObjects`, `PrepareEvent3DObjects` (slots 31, 33 and 35) | 3 | Named by call-site role only; the base bodies are shared stubs (`return 1` at `0x00467ae0` for slot 31). LoadEventObjects calls slot 35 under the MemTag "3DObjects" before creating BikeRace, slot 31 under "Collision" and slot 33 with the local racer; a 0 from slot 31 or 35 aborts the load. Slot 32 is OnRaceViewAttached (row above). |
 | LightEmitter.h | `d3dLightType` to `spotOuterAngle` | 2 | The 0x68 bytes from d3dLightType on have D3DLIGHT7's layout. Create's switch maps emitter types 1, 5, 4 and 2 to light types 1 to 4, and the constructor's default is 3 (directional); SetColor copies the diffuse colour into the next two colours; the constructor's 1, 1, 0, 0 and pi / 4, pi / 2 are D3D's falloff, attenuation and spot-cone values. |
+| SceneArchiveFinder.h | the members | 3 | Layout from the constructor's stores (`0x004e99d0`); the array lengths are inferred from the gaps between them and from the 0x103-byte copy into sceneDirectory. |
 
 ## TrackGame options named after their dialog controls (2026-12-07)
 
