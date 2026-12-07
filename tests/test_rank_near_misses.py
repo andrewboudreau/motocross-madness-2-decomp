@@ -1,10 +1,14 @@
 """rank_near_misses classifies aligned instruction diffs; synthetic inputs only, no VC6."""
+import argparse
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 from tools.frame_layout import Insn
 from mcm2tool.coff import CoffRelocation, CoffSymbol
-from tools.rank_near_misses import (compare, diff_counts, frame_size, lane_for, norm, parse_index,
-                                    retail_extent, symbol_insns)
+from tools.rank_near_misses import (add_registry_option, compare, diff_counts, frame_size, lane_for, norm,
+                                    registry_rows, retail_extent, symbol_insns)
 
 
 def insns(*lines):
@@ -37,11 +41,30 @@ def symbol(index, name, section):
 
 
 class RankNearMissesTests(unittest.TestCase):
-    def test_parse_index_row(self):
-        text = ('| TU | VA | score | class | what differs |\n|---|---|---|---|---|\n'
-                '| render/ResourceManager | `0x4e9030` | 610/802 | b | push order |\n')
-        self.assertEqual(parse_index(text), [dict(tu='render/ResourceManager', va=0x4e9030,
-                                                  score='610/802', index_class='b')])
+    def test_rows_come_from_the_registry(self):
+        measured = {'symbol': '?AddArchive@ResourceManager@@QAEPAVFileStream@@PBDH@Z', 'object': 'ResourceManager.obj',
+                    'score': 0.761, 'size': 802, 'first_divergence': None}
+        functions = {
+            '0x004e9030': {'unit': 'src/krusty2/ResourceManager.cpp', 'measured': measured},
+            '0x00401000': {'unit': 'src/krusty2/Other.cpp', 'measured': dict(measured, symbol='?F@@YAXXZ')},
+            '0x00402000': {'extent': {'end': '0x00403000', 'docs': ['X.md#x']}},     # no measured fields: not a row
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'functions.json'
+            path.write_text(json.dumps({'census': {'label': 'b', 'min_size': 32},
+                                        'lanes': {'src/krusty2/ResourceManager.cpp': 'render'},
+                                        'functions': functions}), encoding='utf-8')
+            self.assertEqual(registry_rows(path), [
+                dict(tu='src/krusty2/Other.cpp', va=0x401000, score='0.761', lane='?'),
+                dict(tu='src/krusty2/ResourceManager.cpp', va=0x4e9030, score='0.761', lane='render')])
+            with self.assertRaises(SystemExit):     # the near-miss index is no longer read
+                registry_rows(Path(tmp) / 'NEAR_MISS_INDEX.md')
+
+    def test_registry_option_keeps_the_index_spelling(self):
+        ap = argparse.ArgumentParser()
+        add_registry_option(ap)
+        self.assertEqual(ap.parse_args([]).registry, 'config/functions.json')
+        self.assertEqual(ap.parse_args(['--index', 'x.json']).registry, 'x.json')
 
     def test_lane_for(self):
         self.assertEqual(lane_for('render/Griddraw'), 'render')

@@ -1,16 +1,17 @@
-"""Rank the near misses of docs/NEAR_MISS_INDEX.md by how much code really differs.
+"""Rank the nonexact functions of the function registry by how much code really differs.
 
 usage:
   PYTHONPATH=. python tools/rank_near_misses.py --vc6-root DIR [--exe mcm2.exe]
          [--jobs 8] [--json OUT] [--md OUT] [--lane LANE] [--va 0xVA ...]
+         [--registry config/functions.json]
 
-The index's score is positional (strict bytes at equal offsets), so one inserted
-instruction early in a function costs every later byte, and its "what differs"
-column names only the first difference. This tool recompiles each row's
-candidate(s) with the calibrated profile (vc6_o2_mt) and compares the
-instruction streams with an aligned diff instead:
+The registry's score (the strict linked census, tools/linked_accuracy.py) is a
+similarity ratio, and its first divergence names only the first difference.
+This tool recompiles each row's candidate(s) with the calibrated profile
+(vc6_o2_mt) and counts the differing instructions of an aligned diff instead:
 
-- Rows are the index's `| TU | `0xVA` | score | class |` lines. A row's
+- Rows are the registry's nonexact rows (config/functions.json, the rows with
+  measured fields; tools/function_registry.py). A row's
   candidates are every `.cpp` whose `*.bindings.json` binds a symbol to the VA,
   plus every `targets.json` entry (under src/ and samples/) with that
   `target_va` and a `source`. A `.cpp` with only a `// 0xVA` marker line is
@@ -35,8 +36,11 @@ kind: identical (equal once relocations are masked), frame-only, reg-only,
 frame+reg, or structural. "register only" means equal once general register
 names are masked; this is a proxy for a renaming, not a proof of one.
 
-The lane is read from the TU's directory per the session 14 brief
-(work/assignments/S14.md); --lane filters on it.
+A row's TU is its registry unit and its score the strict census score. Its
+lane is the registry's lane of that unit (`lanes`, render, shell, rider or
+body, imported from the directories the near-miss index's TUs named per the
+session 14 brief, work/assignments/S14.md; `?` for a unit without one);
+--lane filters on it.
 """
 from __future__ import annotations
 
@@ -52,7 +56,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-INDEX_ROW = re.compile(r'^\| ([^|]+?) \| `0x([0-9a-fA-F]+)` \| ([^|]+?) \| ([abc]) \|')
+REGISTRY = 'config/functions.json'
 REG = re.compile(r'\b(e?[abcd]x|[abcd][lh]|e?si|e?di|e?bp|sil|dil)\b')
 FRAME = re.compile(r'\b(esp|ebp) ([+-]) (0x[0-9a-f]+|\d+)')
 ADDR = re.compile(r'\b0x[0-9a-f]{6,}\b')
@@ -66,17 +70,30 @@ RENDER = {'render', 'camera', 'ecosystem'}
 SHELL = {'race', 'ui', 'track', 'game', 'net', 'io', 'inputdevice', 'audio', 'control', 'gameui'}
 
 
-def parse_index(text: str) -> list[dict]:
-    rows = []
-    for line in text.splitlines():
-        m = INDEX_ROW.match(line)
-        if m:
-            rows.append(dict(tu=m.group(1).strip(), va=int(m.group(2), 16),
-                             score=m.group(3).strip(), index_class=m.group(4)))
-    return rows
+def add_registry_option(ap: argparse.ArgumentParser) -> None:
+    ap.add_argument('--registry', default=REGISTRY,
+                    help='the function registry whose nonexact rows are ranked (default %(default)s)')
+    ap.add_argument('--index', dest='registry', help=argparse.SUPPRESS)    # the option's former name
+
+
+def registry_rows(path: str | Path = REGISTRY, root: Path = ROOT) -> list[dict]:
+    """One row per nonexact row of the function registry, by VA: tu (the unit), va, score (the
+    strict census score) and lane (`?` when the registry gives the unit none)."""
+    from tools.function_registry import RegistryError, near_miss_rows
+    path = Path(path)
+    if path.suffix.lower() == '.md':
+        raise SystemExit(f'{path}: rows come from the function registry ({REGISTRY}), not a Markdown table '
+                         '(docs/TOOLCHAIN.md, "Function registry")')
+    try:
+        rows = near_miss_rows(root, path if path.is_absolute() else root / path)
+    except RegistryError as exc:
+        raise SystemExit(f'error: {exc}') from None
+    return [dict(tu=r['unit'] or '?', va=r['va'], score='%.3f' % r['score'], lane=r['lane'] or '?') for r in rows]
 
 
 def lane_for(tu: str) -> str:
+    """The lane of a TU named as the near-miss index named them (a directory and a stem, such
+    as render/ResourceManager); tools/function_registry.py --import-legacy records it per unit."""
     parts = tu.replace('\\', '/').split('/')
     top = parts[0]
     if top in RENDER:
@@ -339,7 +356,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--vc6-root', default=os.environ.get('VC6_ROOT'))
     ap.add_argument('--exe', default=os.environ.get('MCM2_EXE', 'work/game/mcm2.exe'))
-    ap.add_argument('--index', default='docs/NEAR_MISS_INDEX.md')
+    add_registry_option(ap)
     ap.add_argument('--manifest', default='analysis/function_manifest.json')
     ap.add_argument('--work', default='work/rank_near_misses')
     ap.add_argument('--jobs', type=int, default=8)
@@ -355,9 +372,9 @@ def main(argv=None) -> int:
     from mcm2tool.pe import PEImage
     from tools.frame_layout import disassemble
 
-    rows = parse_index((ROOT / a.index).read_text(encoding='utf-8'))
+    rows = registry_rows(a.registry)
     if a.lane:
-        rows = [r for r in rows if lane_for(r['tu']) == a.lane]
+        rows = [r for r in rows if r['lane'] == a.lane]
     if a.va:
         want = {int(v, 16) for v in a.va}
         rows = [r for r in rows if r['va'] in want]
@@ -377,7 +394,6 @@ def main(argv=None) -> int:
     starts = sorted(set(by_va) | set(sizes) | set(manifest) | {r['va'] for r in rows})
     out = []
     for r in rows:
-        r['lane'] = lane_for(r['tu'])
         size = sizes.get(r['va']) or manifest.get(r['va']) or retail_extent(pe, r['va'], starts)
         r['retail_size'] = size
         best, tried = None, []
@@ -453,7 +469,7 @@ def render_md(rows: list[dict], top: int) -> str:
     for ln in lanes:
         lr = sorted((r for r in rows if r['lane'] == ln), key=sort_key)
         lines += ['', '## %s' % ln, '',
-                  '| rank | TU | VA | kind | diffs | hunks | F | R | FR | M | size c/r | insns c/r | frame c/r | index score |',
+                  '| rank | TU | VA | kind | diffs | hunks | F | R | FR | M | size c/r | insns c/r | frame c/r | census score |',
                   '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
         k = 0
         for r in lr:

@@ -298,3 +298,6 @@ symbol of a nonexact body the unit links), the census objects (`unit`),
 one, and each unit's lane from the TU's old folder) and the "Extent:" ranges
 quoted in `docs/*.md` but REBUILD_GAPS.md. It prints what it could not place
 and every set field its source now contradicts; a second run changes nothing.
+
+`tools/rank_near_misses.py` and `tools/reference_diff.py` rank the registry's
+nonexact rows (`--registry`, default `config/functions.json`).

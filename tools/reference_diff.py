@@ -3,6 +3,7 @@
 usage:
   PYTHONPATH=. python tools/reference_diff.py --vc6-root DIR [--exe mcm2.exe]
          [--jobs 8] [--json OUT] [--md OUT] [--lane LANE] [--va 0xVA ...] [--reuse]
+         [--registry config/functions.json]
 
 Scheduling and register allocation reorder a function's references, but they do
 not add or remove them. A candidate that lacks a call, a string, a global or a
@@ -10,9 +11,10 @@ constant that retail uses is missing source (a statement, a switch case, an
 argument). This tool counts each row's references on both sides as multisets
 and reports what one side has and the other lacks.
 
-Rows and candidates are those of tools/rank_near_misses.py (the index rows, the
-bindings/targets/marker candidates, the same compile profile and retail extent);
-of several candidates the one with the fewest differing instructions is used.
+Rows and candidates are those of tools/rank_near_misses.py (the nonexact rows
+of the function registry with their units and lanes, the bindings/targets/marker
+candidates, the same compile profile and retail extent); of several candidates
+the one with the fewest differing instructions is used.
 
 References per instruction:
 - call: a direct call, or a direct jmp leaving the function (a tail call).
@@ -63,8 +65,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.rank_near_misses import (candidates, compare, compile_one, function_symbols, lane_for,  # noqa: E402
-                                    parse_index, retail_extent, symbol_insns)
+from tools.rank_near_misses import (add_registry_option, candidates, compare, compile_one,  # noqa: E402
+                                    function_symbols, registry_rows, retail_extent, symbol_insns)
 
 REL32 = 0x0014
 DIR32 = (0x0006, 0x0007)
@@ -492,7 +494,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--vc6-root', default=os.environ.get('VC6_ROOT'))
     ap.add_argument('--exe', default=os.environ.get('MCM2_EXE', 'work/game/mcm2.exe'))
-    ap.add_argument('--index', default='docs/NEAR_MISS_INDEX.md')
+    add_registry_option(ap)
     ap.add_argument('--manifest', default='analysis/function_manifest.json')
     ap.add_argument('--work', default='work/reference_diff')
     ap.add_argument('--jobs', type=int, default=8)
@@ -506,9 +508,9 @@ def main(argv=None) -> int:
         ap.error('--vc6-root (or VC6_ROOT) is required')
     from mcm2tool.pe import PEImage
 
-    rows = parse_index((ROOT / a.index).read_text(encoding='utf-8'))
+    rows = registry_rows(a.registry)
     if a.lane:
-        rows = [r for r in rows if lane_for(r['tu']) == a.lane]
+        rows = [r for r in rows if r['lane'] == a.lane]
     if a.va:
         want = {int(v, 16) for v in a.va}
         rows = [r for r in rows if r['va'] in want]
@@ -536,7 +538,6 @@ def main(argv=None) -> int:
         names.setdefault(v, k)
     out = []
     for r in rows:
-        r['lane'] = lane_for(r['tu'])
         size = sizes.get(r['va']) or manifest.get(r['va']) or retail_extent(pe, r['va'], starts)
         k = bisect.bisect_right(starts, r['va'])
         internal_end = min(starts[k] if k < len(starts) else r['va'] + 0x4000, r['va'] + 0x4000)
