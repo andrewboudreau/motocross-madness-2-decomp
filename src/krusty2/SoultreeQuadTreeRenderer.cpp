@@ -1,8 +1,7 @@
-// SoultreeQuadTreeRenderer.cpp -- SoultreeQuadTreeRenderer : GraphicsTest.
-// owner: SoultreeQuadTreeRenderer.cpp (retail __FILE__ 0x005743f4; bracket 0x504490..0x5048cf,
-// between SoulTreePhysics.cpp and the next file).  Every function below is either a direct
-// referrer of that string (InsertNodesInQuadtree, RemoveNodesFromQuadtree) or a method of the same class laid out
-// contiguously with them, so the promotion rule is met.
+// SoultreeQuadTreeRenderer.cpp
+//
+// The quadtree renderer: puts the models in the quadtree and takes them out,
+// marks the visible ones each frame and shows the counts on the debug overlay.
 #include "TrackGameGlobal.h"
 #include "TrackGame.h"
 #include "ControlInterface.h"
@@ -11,60 +10,53 @@
 #ifdef SOULTREE_OBJECT_H
 #error "SoultreeQuadTreeRenderer.cpp declares its own polymorphic SoultreeObject view"
 #endif
-#include "CollisionObject.h"   // QuadTreeObject (objectTypeId at +8)
+#include "CollisionObject.h"   // QuadTreeObject
 
-// SoultreeObject as the renderer sees it: RTTI .?AVSoultreeObject@@ has the direct bases
-// QuadTreeObject (+0) and GameObject (+12).  Only the fields the renderer reads are named; the
-// flat SoultreeObject.h lists the same offsets (tier 1).  The class is polymorphic and
-// carries the RTTI names so that dynamic_cast compiles to the same __RTDynamicCast call as
-// retail and references the type descriptors .?AVSoultreeObject@@ (0x00568950) and
-// .?AVD3DIMSoultreeObject@@ (0x00568970).  This TU-local view and the flat physics layout in
-// SoultreeObject.h are alternative declarations of one retail class: never include both.
-// The views stay in this file so SoultreeQuadTreeRenderer.h can share a unit with the
-// canonical D3DIMSoulTree.h and GameObjectIterator.h (QuarryStuntEvent.cpp includes it).
+// SoultreeObject as the renderer sees it: its real name and bases, so that
+// dynamic_cast finds it, and only the members the renderer uses. SoultreeObject.h
+// declares the same class for the physics; never include both.
 class SoultreeObject : public QuadTreeObject, public GameObject {
 public:
     char pad_0x38[0x14c - 0x38];
-    int hidden;                       // tested by slot 12
+    int hidden;                       // PrepareGeometry skips hidden models
     char pad_0x150[0x18c - 0x150];
-    int subtreeDirty;                 // (common/SoultreeObject.h); set to 1 by 0x5046e0
-    int drawsItself;                  // cleared by InsertNodesInQuadtree, set to 1 by RemoveNodesFromQuadtree (SoultreeObject.h). Tier 3
-    int inQuadtree;                   // set to 1 by InsertNodesInQuadtree; tested by slot 10
-    int quadtreeCell;                 // quadtree cell code (SoultreeObject.h)
-    void UpdateQuadtreeCell();                 // thiscall, plain ret
-    void RemoveFromQuadtree();                 // thiscall, plain ret: releases the inQuadtree entry
+    int subtreeDirty;                 // the node moved; Tick re-files it
+    int drawsItself;                  // 0 while the node is in the quadtree
+    int inQuadtree;                   // set by InsertNodesInQuadtree
+    int quadtreeCell;                 // quadtree cell code
+    void UpdateQuadtreeCell();
+    void RemoveFromQuadtree();                 // releases the inQuadtree entry
 };
 
 struct Vector3;
 
-// RTTI .?AVD3DIMSoultreeObject@@ : SoultreeObject (plain inheritance).
+// D3DIMSoultreeObject as the renderer sees it.
 class D3DIMSoultreeObject : public SoultreeObject {
 public:
     char pad_0x19c[0x28c - 0x19c];
-    int lodTable;                     // D3DIMSoulTree.h's SoultreeLod* at this offset; nonzero gates the work in 0x5046e0. Tier 2
+    int lodTable;                     // D3DIMSoulTree.h's SoultreeLod*; only models with one go in the quadtree
     char pad_0x290[0x2d4 - 0x290];
-    int visible;                      // D3DIMSoulTree.h's name; set to 1 by slot 12 before SelectLod. Tier 2
-    void TransformVertexGroups(int lod);  // 0x00440d40, ret 4 (src/krusty2 D3DIMSoulTree.h)
-    void SelectLod(Vector3* center, Vector3* extents);  // 0x00443de0 (D3DIMSoulTree.cpp), ret 8: null bounds pick the node's own
+    int visible;                      // set by PrepareGeometry before it picks the level of detail
+    void TransformVertexGroups(int lod);
+    void SelectLod(Vector3* center, Vector3* extents);  // null bounds pick the node's own
 };
 
-// Debug allocator iterator over a GameObject tree: heap allocated, 0x94 bytes
-// (operator new(0x94, __FILE__, line) at 0x504719 and 0x504829).
-#include "GameObjectIterator.h"   // gameobj.cpp's iterator (0x94 bytes)
+// The walks go over the object tree with gameobj.cpp's iterator, from the debug
+// allocator.
+#include "GameObjectIterator.h"
 
-// Game::debugOverlay (+0x38) prints the counters; Game::testKey (+0x2d4 bit 2)
-// enables the debug keys (slot 23).
+// Game::debugOverlay prints the counts; Game::testKey turns the debug keys on.
 #include "DebugOverlay.h"
 
 #include "core/DebugAlloc.h"
 #include "Quadtree.h"
 
-#include "TypeRegistry.h"   // g_TypeRegistry 0x00575744
+#include "TypeRegistry.h"   // g_TypeRegistry
 #include "InputModifier.h"
 #include "DIKeyCodes.h"
 
 extern QuadTree* g_collisionQuadTree;
-extern SoultreeObject** g_soultreeNodes;     // 0x00689ec4 node array (RegisterNode 0x4fedb0)
+extern SoultreeObject** g_soultreeNodes;     // every node, as RegisterNode lists them
 extern int g_soultreeNodeCount;
 
 
@@ -77,13 +69,12 @@ SoultreeQuadTreeRenderer::SoultreeQuadTreeRenderer(int flags)
     nodeTypeId = g_TypeRegistry->FindTypeId("SoultreeObject");
 }
 
-// Scalar deleting 0x00504500 is compiler generated; this is the core 0x00504520.
 SoultreeQuadTreeRenderer::~SoultreeQuadTreeRenderer()
 {
     RemoveNodesFromQuadtree();
 }
 
-// slot 14, 0x00504570: publishes the node counters on the statistics overlay.
+// Shows the model counts on the debug overlay.
 int SoultreeQuadTreeRenderer::Render3D()
 {
     DebugOverlay* log = g_TrackGame->debugOverlay;
@@ -100,8 +91,8 @@ int SoultreeQuadTreeRenderer::Render3D()
     return GraphicsTest::Render3D();
 }
 
-// slot 12, 0x00504620: flags every quadtree object of the renderer's type that has no
-// +0x14c yet and counts them.
+// Marks each model the quadtree query returns as visible, unless it is hidden,
+// picks its level of detail and counts it.
 int SoultreeQuadTreeRenderer::PrepareGeometry()
 {
     g_collisionQuadTree->RestartQuery();
@@ -119,7 +110,7 @@ int SoultreeQuadTreeRenderer::PrepareGeometry()
     return GraphicsTest::PrepareGeometry();
 }
 
-// slot 10, 0x00504690.
+// Re-files the models that moved in the quadtree.
 int SoultreeQuadTreeRenderer::Tick(float dt)
 {
     for (int i = 0; i < g_soultreeNodeCount; i++) {
@@ -130,7 +121,8 @@ int SoultreeQuadTreeRenderer::Tick(float dt)
     return GraphicsTest::Tick(dt);
 }
 
-// Walks every D3DIMSoultreeObject below the tree root and switches it on.
+// Puts every model in the object tree that has levels of detail in the quadtree;
+// from then on the renderer draws them.
 void SoultreeQuadTreeRenderer::InsertNodesInQuadtree()
 {
     GameObject* root = this;
@@ -151,7 +143,7 @@ void SoultreeQuadTreeRenderer::InsertNodesInQuadtree()
     delete it;
 }
 
-// The inverse walk; resets sceneObjectCount.
+// Takes every node out of the quadtree; the nodes draw themselves again.
 void SoultreeQuadTreeRenderer::RemoveNodesFromQuadtree()
 {
     GameObject* root = this;
@@ -169,8 +161,8 @@ void SoultreeQuadTreeRenderer::RemoveNodesFromQuadtree()
     delete it;
 }
 
-// With the debug keys enabled, key 0x2d switches every
-// node on (InsertNodesInQuadtree) or, when some are on, off again (RemoveNodesFromQuadtree).
+// With the debug keys on, the X key puts the models in the quadtree or, when
+// some are in, takes them out.
 int SoultreeQuadTreeRenderer::OnControlPress(ControlEvent* event, InputButtonState* entry)
 {
     if (g_TrackGame->testKey && TestInputEvent(DIK_X, 0, event, kModifierDebug)) {
@@ -182,7 +174,8 @@ int SoultreeQuadTreeRenderer::OnControlPress(ControlEvent* event, InputButtonSta
     return GraphicsTest::OnControlPress(event, entry);
 }
 
-// slot 8, 0x004452e0 (shared body): forwards to the base.
+// Passes the context on to GameObject.
+//! retail-quirk: an override that only passes on to GameObject -> SOULTREEQUADTREERENDERER.md#setrendercontext
 GameObject* SoultreeQuadTreeRenderer::SetRenderContext(void* context)
 {
     return GameObject::SetRenderContext(context);
