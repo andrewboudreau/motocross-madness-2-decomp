@@ -165,3 +165,31 @@ Scores are from `tools/run_physics_samples.py` (VC6 SP3, `vc6_o2_ml`).
   (1089) or an explicit z-first boxAxes[2] (1171); QueryDot/DotProduct/a z-first helper
   for the half-segment too (inlines go out of line); `!(... >= ...)`, `<`, if/else and
   parenthesised box tests (1263-1264); a QueryGap corner helper, c1 as a Vec3, the squares
+  (the rest of this list was cut when the notes moved here).
+  W7 round 7 (2026-12-07, none kept). Call letters: C constructor `0x00404e60`, D dot
+  `0x0040ae30`, I FastInvSqrt, M operator* `0x005015b0`; retail is CCCC DIM DIM DIM DIM CC
+  DIM DIM DIM, the source ends DIM IM (seventh dot expanded), and the same
+  Vec3NormalizeInline at all seven sites ends DIM DI C (the seventh scale expanded, its
+  constructor called; 2432 strict, 1293 aligned).
+  * Budget ruler (probe only): never-taken `if (0) s_mode = n;` statements spend budget
+    without code. With the same helper everywhere, 4 of them in QuerySquares (two
+    expansions) leave DI C, 5 to 8 give retail's DIM; 1 per normalisation (seven
+    expansions) is too little, 2 or 4 are enough; 6 more in the caller's own body undo 2
+    per normalisation (the budget grows with the caller). The original spent at least
+    about ten such statements' worth more budget before the seventh normalisation's
+    nested calls were considered.
+  * A named result in the projection dot (`float d = ...; return d;`, 24 expansions here)
+    is the one natural form found in that window: retail's call letters and every one of
+    retail's 1300 instructions (2448 strict; two extra fxch in the fifth and sixth tests and
+    the permuted frame remain). Not kept: in the shared QueryDot it turns
+    PointSegmentDistance `0x0042ac00` from exact to 89 of 289, and a second dot helper with
+    a named result for this function alone is not a plausible source (the ruler's window
+    is wide, so the bytes do not single that helper out).
+  * No change of the call letters (same helper everywhere; strict, aligned): a named
+    result in QueryAbs (2471, 1289) or QuerySquares (2432, 1293), QueryAbs as if/return
+    (2484, 1289), named box axes (2479-2508, 1285), the normalise helper with an early
+    return (2451, 1293), without the named inverse (1006) or starting from `r = v` (662),
+    QuerySigned as `?:`, with a named or modified result or testing `p >= 0` first
+    (2449-2599, 1089-1289). QuerySigned as if/else on a named result with the early-return
+    normalise gives retail's letters but 1079 aligned; a helper for the half-segment
+    projection calls the projections out of line.
