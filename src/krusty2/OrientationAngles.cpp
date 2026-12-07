@@ -1,15 +1,15 @@
-// OrientationAngles.cpp -- 0x004b5a60: Euler-style angle extraction from a pair of direction
-// vectors. Translation-unit ownership is PROVISIONAL (tier 3): nearest __FILE__ references are
-// OptionProcs.cpp / overlay.cpp (proximity only). Callers: 0x0040bec0 and five others.
+// OrientationAngles.cpp
 //
-// All names are tier 3, derived from the arithmetic. The routine takes a "forward" vector a
-// and an "up" vector b (both by value, 3 floats each). It returns 0 if any of the first three
-// pointers is null, otherwise 1.
+// The angles of an orientation given by its forward and up vectors.
 #include <math.h>
 #include "Math3D.h"
 
 static inline float AbsF(float x) { return x < 0.0f ? -x : x; }
 
+// The yaw, pitch and roll of the orientation whose forward vector is a and up
+// vector b, with the roll's and the pitch's sine and cosine. Returns 0 when
+// yaw, pitch or roll is null, otherwise 1.
+//! codegen: the components read into locals first -> VC6_OPERAND_ORDER.md#source-shapes-measured-on-the-physics-class-c-near-misses
 int OrientationAnglesFromVectors(Vec3 a, Vec3 b, float* yaw, float* pitch, float* roll,
                                  float* sinRoll, float* cosRoll, float* cosPitch,
                                  float* sinPitch)
@@ -17,9 +17,6 @@ int OrientationAnglesFromVectors(Vec3 a, Vec3 b, float* yaw, float* pitch, float
     if (!yaw || !pitch || !roll)
         return 0;
 
-    // The components are read into locals first; that is what makes VC6 load the heading
-    // terms c and s before b's components and the rotated az before a.y (their leaves are
-    // older, docs/VC6_OPERAND_ORDER.md).
     float ax = a.x, ay = a.y, az = a.z;
     float bx = b.x, by = b.y, bz = b.z;
 
