@@ -59,11 +59,19 @@ local `selectionView`, preserving that read order. It is **342 bytes**, with
 **67** matching resolved positions; this is a behavior correction, not a byte
 match improvement. Ordinary CRT `rand()` is not claimed to mutate a race.
 
-The recorded relocation-resolved picker fingerprints explicitly change from
+Since 2026-12-07 the picker is **strict exact (340/340)**. `tries` is declared
+at the top of the random-pick branch, ahead of `rand()`, instead of with the
+other counters at the top of the function, where VC6 coalesced `last` with
+the zero register; the 0x87 record stores its id before its request byte.
+Both forms are inferred from the bytes ([FOLLOWRACER](FOLLOWRACER.md)).
+
+The recorded relocation-resolved picker fingerprints changed from
 `a9d4a6f4f3770e957a5efa00ca26dcaffe88bbd5dd8cf8011f1f50d942f0f303` to
-`458488750e4bac7e802c4cfedbd485c6a2abb98a503c88e044ab31a9f57a78fc`.
-`test_nextbike_connections.py` documents this exception and preserves all
-seven other partial fingerprints and its existing strict cases.
+`458488750e4bac7e802c4cfedbd485c6a2abb98a503c88e044ab31a9f57a78fc` with the
+saved-view correction, and to retail's own
+`5c70a9181f293a0ff004748827a8f0a7adc07755374b4ec3e812573fadb3efe2` with the
+exact match. `test_nextbike_connections.py` documents both and preserves all
+other partial fingerprints and its existing strict cases.
 
 The private aggregate proof uses baseline `146bd261`. Before the saved-view
 correction, all **six emitted functions and eleven nondebug sections** were
@@ -79,14 +87,15 @@ the correction script verifies the current source against the original baseline.
 
 ## Functional build review
 
-The standalone is admitted as `reviewed-nonexact` in `config/game_build.json`.
-Before the game linked, the isolated authentic source link in `build-w50v7g1v`
-compiled 217/217 translation units and reduced unresolved names from 373 to 372:
-the picker name disappeared with no new missing symbol. All 216 previously
-included production objects preserved their bytes and relocation destinations
-under the separate contact/event connections.
+The standalone is admitted as `reviewed-nonexact` in `config/game_build.json`;
+that entry predates the exact match and goes away when the picker moves into
+its unit. Before the game linked, the isolated authentic source link in
+`build-w50v7g1v` compiled 217/217 translation units and reduced unresolved
+names from 373 to 372: the picker name disappeared with no new missing symbol.
+All 216 previously included production objects preserved their bytes and
+relocation destinations under the separate contact/event connections.
 
-The source remains a **nonexact sample**. The native differential test compares
+The source is still a sample (strict exact since 2026-12-07). The native differential test compares
 the complete separately compiled `/O2` candidate against the complete pinned
 retail body in a private validation executable. The only patched instructions
 are the six decoded direct-call operands; each original opcode and destination

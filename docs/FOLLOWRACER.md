@@ -1,8 +1,9 @@
 # FollowRacer (followed-racer and tag ball helpers)
 
 Canonical reconstruction: `src/reconstructed/FollowRacer.*` (3 exact, and
-the switch `0x004a9e80` as a near miss). The picker `0x004a9d20` is a near
-miss in `samples/race/FollowRacerNearMisses.*`. The unit has no RTTI, vtable or
+the switch `0x004a9e80` as a near miss). The picker `0x004a9d20` is exact
+and still in `samples/race/FollowRacerNearMisses.*` until it moves into the
+unit. The unit has no RTTI, vtable or
 `__FILE__` literal; the file name and every function name are ours (tier 3).
 
 ## Extent
@@ -15,7 +16,7 @@ functions, all `thiscall`:
 | --- | --- | --- | --- |
 | `0x004a9aa0` | 617 | tag ball (TrackGameViewOwner+0xdc) | exact |
 | `0x004a9d10` | 13 | tag ball | exact |
-| `0x004a9d20` | 340 | TrackGameViewOwner | near miss, 20% |
+| `0x004a9d20` | 340 | TrackGameViewOwner | exact (samples/race) |
 | `0x004a9e80` | 272 | TrackGameViewOwner | near miss, 95% (FollowRacer.cpp) |
 | `0x004a9f90` | 113 | TrackGameViewOwner | exact |
 
@@ -63,15 +64,19 @@ provisional (proximity only).
   accumulation reads it back from the part.
 - `0x004a9f90` is a `for` loop whose increment is the iterator call, with a
   `continue` for the new racer itself.
+- `0x004a9d20` (exact, 340/340, in
+  [FollowedRacerPicker.cpp](../samples/race/FollowedRacerPicker.cpp)):
+  `tries` is declared at the top of the random-pick branch, ahead of
+  `rand()`. Declared at the top of the function with the other counters, VC6
+  coalesces `last` with the zero register instead of `tries` (67/342, with
+  `mov ecx, [eax + 0x4a0]; test ecx, ecx` in the count loop); initialised
+  after the index computation it scores 147. The 0x87 record stores its id
+  before its request byte (329/340 the other way round). It uses the
+  canonical iterator and keeps the race view across `rand()`, as retail
+  does ([the picker review](FOLLOWED_RACER_PICKER.md)).
 
 ## Near misses
 
-- `0x004a9d20` (340 B retail, 342 B candidate, 67 matching positions) is
-  extracted into [FollowedRacerPicker.cpp](../samples/race/FollowedRacerPicker.cpp).
-  It uses the canonical iterator and preserves the saved race-view pointer
-  across `rand()`, as the retail instructions do. Complete behavioral evidence
-  and the explicit correction to the old partial fingerprint are recorded in
-  [the picker review](FOLLOWED_RACER_PICKER.md). It remains nonexact.
 - `0x004a9e80` (272 B, 95%, in FollowRacer.cpp): one scheduling difference. Retail pushes the
   three arguments of the first slot-50 call before the `fstp` into +0x760;
   VC6 here stores after the first push. The if/else, max-helper,

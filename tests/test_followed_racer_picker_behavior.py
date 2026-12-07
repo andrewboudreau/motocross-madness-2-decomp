@@ -75,15 +75,15 @@ class FollowedRacerPickerBehaviorTests(unittest.TestCase):
 
             candidate_path, candidate = compile_source(ROOT / 'samples/race/FollowedRacerPicker.cpp', 'candidate')
             fixture_path, _ = compile_source(ROOT / 'tests/fixtures/followed_racer_picker_compare.cpp', 'fixture', True)
-            self.assertEqual(candidate.find_symbol(SYMBOL).function_size, 342)
+            self.assertEqual(candidate.find_symbol(SYMBOL).function_size, 340)
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number > 0 and s.type == 0x20}, {SYMBOL, '??_H@YGXPAXIHP6EX0@Z@Z'})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number == 0},
                 {NEXT, '?Send@NetworkInterface@@QAEHHPAXHHH@Z', '?QueueRecord@VCRInterface@@QAEHHHPBXI@Z',
                  '?g_TrackGame@@3PAVTrackGame@@A', '_rand', '__ftol', '__fltused'})
             self.assertFalse(any(s.name.startswith(('.CRT', '.text$x', '.xdata')) for s in candidate.sections))
             report = compare(image, candidate, SYMBOL, 0x4a9d20, 340, ROOT / 'samples/race/FollowedRacerPicker.bindings.json')
-            self.assertFalse(report['strict_exact'])
-            self.assertEqual(report['strict_match']['matching_positions'], 67)
+            self.assertTrue(report['strict_exact'])
+            self.assertEqual(report['strict_match']['matching_positions'], 340)
             _, aggregate = compile_source(ROOT / 'samples/race/FollowRacerNearMisses.cpp', 'aggregate')
 
             def fingerprint(obj):

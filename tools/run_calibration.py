@@ -26399,7 +26399,7 @@ CASES = [
         'symbol': '?PickFollowedRacer@TrackGameViewOwner@@QAEXXZ',
         'target_va': '0x004a9d20',
         'target_size': 340,
-        'reason': 'near miss (20%): host picks the followed racer; VC6 swaps two register pairs (this/count, zero/retry counter)',
+        'reason': 'host picks the followed racer; the retry counter is declared in the random-pick branch, so it (not the last racer) shares the zero register',
     },
     {
         'name': 'FollowRacerNearMisses.cpp 0x4a9e80 TrackGameViewOwner::SetFollowedRacer',

@@ -2,9 +2,10 @@
 // src/reconstructed until they match. See docs/FOLLOWRACER.md. The canonical
 // file is included first so the TU-local declarations are the same.
 //
-// 0x004a9d20 is included from FollowedRacerPicker.cpp. Its complete body
-// remains nonexact (342 vs 340 bytes). The saved race-view pointer across
-// rand follows decoded retail and a native mutation regression; see
+// 0x004a9d20 is included from FollowedRacerPicker.cpp. It is strict exact
+// (340/340) since `tries` moved into the random-pick branch; it stays here
+// until both functions move into their unit. The saved race-view pointer
+// across rand follows decoded retail and a native mutation regression; see
 // docs/FOLLOWED_RACER_PICKER.md.
 //
 // 0x004a9e80 (272 bytes, 95%) now lives in src/reconstructed/FollowRacer.cpp
