@@ -804,7 +804,8 @@ void FollowCamera::LoadCameraFile(const char* path)
             Matrix4* frame = &frames[k];
             Vec3 forward = direction;
             Vec3 side = CrossProductCall(upHint, direction);
-            Vec3 up = Vec3Normalize(FollowCameraCross(direction, side));
+            Vec3 up = FollowCameraCross(direction, side);
+            up = Vec3Normalize(up);
             forward = Vec3Normalize(forward);
             side = CrossProductCall(up, forward);
             volatile Matrix4* output = frame;

@@ -53,8 +53,9 @@ ordering, not evidence that the original matrix type was volatile.** Both the
 fault address and every readable output-page byte are checked independently.
 Normal successful matrix values remain unchanged.
 
-The final body is **980 bytes with 429 resolved matching positions**, still compared
-against all 1,014 retail bytes. The score decrease is disclosed and justified by
+The final body is **962 bytes with 483 resolved matching positions**, still compared
+against all 1,014 retail bytes (980 and 429 before the up vector was normalised in
+place, [FOLLOW_CAMERA.md](FOLLOW_CAMERA.md#followcameraloadcamerafile)). The score decrease is disclosed and justified by
 observed behavior; no extent is shortened and no match-score source contortion,
 assembly, machine-code embedding or production retail dispatch is used. The test
 retains both negative controls and requires their exact known failures under the

@@ -461,7 +461,8 @@ immediate.
 
 ### FollowCamera::LoadCameraFile
 
-Nonmatching: 429 of 1014 bytes (980 compiled). It keeps the access-order
+Nonmatching: 483 of 1014 bytes (962 compiled), 219 of 283 instructions
+aligned. It keeps the access-order
 model: the matrix stores follow retail's interleaved order through a volatile
 view. Native evidence corrects first-cross float rounding and progressive
 matrix-store faults; see [FOLLOW_CAMERA_LOAD_FILE.md](FOLLOW_CAMERA_LOAD_FILE.md),
@@ -471,12 +472,33 @@ The candidate's first side cross (upHint x direction) goes through
 CrossProductCall (`0x00515600`, ours +0x212), which gives retail's float
 rounding there. Retail expands that cross inline with the up cross (12 fmul,
 +0x1d8..+0x2c9) and calls CrossProductCall only for the last side cross. That
-inline boundary is the difference: 19 calls against 18, and frame 0x198
-against retail's 0x18c.
+inline boundary is the difference: 19 calls against 18.
 In the candidate `Vec3Normalize` (`0x005087b0`) normalises a copy out of line,
 and one cross product is written inline; which source shape gives retail's
 inline boundary is the open question
 ([FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md), row 73).
+
+On 2026-12-07 the up vector became a named local normalised in place,
+`Vec3 up = FollowCameraCross(direction, side); up = Vec3Normalize(up);`.
+Retail passes the address of that local to `0x005087b0` and copies the result
+back into the same slot (at +0x2b7 `lea ecx, [esp + 0x5c]`, at +0x2dd
+`mov [esp + 0x64], ecx`), which it then passes as `up` to the last cross
+product (at +0x316 `lea edx, [esp + 0x30]`); normalising the cross straight
+from the call put the result in a slot of its own. With it the frame is retail's 0x18c (from 0x198)
+and the score rises from 429 to 483 (217 to 219 aligned); the emu case passes
+at 0x27f and 0x7f. Tried at the same time, none taken:
+
+- The first cross inline (`FollowCameraCross`, a d3dvec.inl-style
+  `result[0..2]` body, a named `result.x..z` body, by-value parameters; 16
+  pairings for the two crosses): 485-525 bytes, but the components stay on the
+  x87 stack, and the emu case differs in 350 of 800 cases at 0x27f (none at
+  0x7f), the first-cross rounding the call fixes.
+- `side` declared with the other locals or at the call, and `up` declared
+  before the assignment: 511-515 bytes, the same x87 first cross.
+- The forward copy after the first cross (487 strict, but 217 aligned and
+  66 differing instructions against 219 and 64) or after the up cross (500,
+  but 213 aligned and 70 differing): more bytes fall in place by offset,
+  fewer instructions line up.
 
 ### FollowCamera::BuildOrientationBasis
 
