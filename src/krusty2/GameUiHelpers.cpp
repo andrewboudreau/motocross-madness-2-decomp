@@ -1,5 +1,6 @@
-// GameUiHelpers.cpp -- the helpers at 0x0047b670..0x0047bb20, see
-// GameUiHelpers.h for the evidence.
+// GameUiHelpers.cpp
+//
+// The gate crossing test, the line intersection and the profile helpers.
 
 #include <stdio.h>
 #include <stdlib.h>

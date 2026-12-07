@@ -105,8 +105,6 @@
     "src/krusty2/GameObject.h": {"placeholder-name": 1, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/GameObjectIterator.h": {"offset-comment": 1},
     "src/krusty2/GameUi.h": {"placeholder-name": 15},
-    "src/krusty2/GameUiHelpers.cpp": {"addr-comment": 1},
-    "src/krusty2/GameUiHelpers.h": {"addr-comment": 3},
     "src/krusty2/GearRatios.cpp": {"addr-comment": 3, "placeholder-name": 10},
     "src/krusty2/GearRatios.h": {"addr-comment": 3, "offset-comment": 5, "status-comment": 2, "placeholder-name": 6},
     "src/krusty2/GhostMod.h": {"addr-comment": 5, "offset-comment": 3},

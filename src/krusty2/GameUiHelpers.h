@@ -1,9 +1,8 @@
-// GameUiHelpers.cpp (provisional name): the six cdecl helpers at
-// 0x0047b670..0x0047bb20, after gameui.cpp's vcall thunks (0x0047b66f) and
-// before GhostMod.cpp (0x0047bb20). No literal __FILE__, RTTI or source
-// reference reaches the range; the ownership tier is 3. The same functions
-// are also declared where their callers live (RaceStatus.h, EcoSystem.h,
-// DeviceSetup.h).
+// GameUiHelpers.h
+//
+// Small helpers the race and the menus share: the gate crossing test, a 2-D
+// line intersection, and reading and writing profile values. The callers'
+// own headers (RaceStatus.h, EcoSystem.h, DeviceSetup.h) declare them too.
 #ifndef GAME_UI_HELPERS_H
 #define GAME_UI_HELPERS_H
 
@@ -29,8 +28,8 @@ int IntersectLines(float p0x, float p0y, float d0x, float d0y,
 float ReadIniFloat(const char* section, const char* key, double defaultValue,
                             const char* path);
 
-// 0x0047b930, 0x0047b9e0 and 0x0047ba80: the profile API on `file` joined
-// to the current directory ("%s\\%s") unless it already holds a backslash.
+// The profile API on `file`, joined to the current directory ("%s\\%s")
+// unless it already holds a backslash.
 void ReadIniString(const char* section, const char* key, const char* defaultValue,
                            char* buffer, int size, const char* file);
 int ReadIniInt(const char* section, const char* key, int defaultValue,
