@@ -106,7 +106,6 @@
     "src/krusty2/LightEmitter.h": {"placeholder-name": 7},
     "src/krusty2/MSZoneInterface.cpp": {"placeholder-name": 9},
     "src/krusty2/ManagedTexture.h": {"placeholder-name": 1},
-    "src/krusty2/Math3D.cpp": {"addr-comment": 5, "status-comment": 4},
     "src/krusty2/MatrixUtil.cpp": {"reinterpret-cast": 3},
     "src/krusty2/MediaControl.cpp": {"placeholder-name": 4},
     "src/krusty2/MediaControl.h": {"placeholder-name": 2},

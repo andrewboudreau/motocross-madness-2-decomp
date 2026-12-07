@@ -1,13 +1,11 @@
-// Math3D.cpp -- out-of-line bodies of small Math3D.h helpers.
+// Math3D.cpp
 //
-// This is a reconstruction grouping, not a claim about the retail translation unit. The
-// helpers sit in different retail ranges: 0x004a13e0 and 0x004a1d10..0x004a2040
-// belong to the matrix/quaternion library, and 0x005087b0 is elsewhere. Which file
-// owned each one is unknown (tier 3).
+// The out-of-line math helpers Math3D.h declares: the zero matrix, the
+// integration step, the quaternion derivative and the vector normalisation.
 #include <string.h>
 #include "Math3D.h"
 
-// Rep stosd of a zeroed local, then a copy to the hidden result.
+// An all-zero matrix.
 Matrix4 MatrixZero()
 {
     Matrix4 m;
@@ -15,10 +13,9 @@ Matrix4 MatrixZero()
     return m;
 }
 
-// Two-step Adams-Bashforth update. The constants are 3.0f (0x00550774)
-// and 0.5f (0x005507f4). Retail forms deriv + n before the n > 0 test
-// ('lea edx,[eax+esi*4]'), which the named 'prev' pointer reproduces. Indexing
-// deriv[n + i] directly does not.
+// The two-step Adams-Bashforth update of n values: state += (3 * deriv - prev)
+// * dt / 2, where prev, the second half of deriv, keeps the last step's.
+//! codegen: the second half of deriv through a named pointer -> PHYSICS_MATH.md#integrateadamsbashforth2
 void IntegrateAdamsBashforth2(float dt, int n, float* state, float* deriv)
 {
     float* prev = deriv + n;
@@ -28,8 +25,8 @@ void IntegrateAdamsBashforth2(float dt, int n, float* state, float* deriv)
     }
 }
 
-// Dq/dt = 0.5 * q (x) (0, w). The scalar part is scaled by -0.5f
-// (0x00550758) rather than negating the sum.
+// dq/dt = 0.5 * q (x) (0, w). The scalar part is scaled by -0.5 rather than
+// negating the sum.
 Quat QuatDerivative(const Quat& q, const Vec3& w)
 {
     Quat r;
@@ -40,11 +37,9 @@ Quat QuatDerivative(const Quat& q, const Vec3& w)
     return r;
 }
 
-// Unit vector using the table rsqrt. A vector whose squared length is
-// already exactly 1.0f is returned unchanged. Retail loads y, x, z into the FPU and
-// sums (x*x + y*y) + z*z. Only the explicit grouping below (or an equivalent
-// running sum) keeps VC6 from reassociating it to (z*z + x*x) + y*y. The
-// declaration order y, x, z gives the load order.
+// The unit vector, from the table reciprocal square root. A vector whose
+// squared length is already exactly 1 is returned unchanged.
+//! codegen: y, x, z read in that order, x and y summed first -> PHYSICS_MATH.md#vec3normalize
 Vec3 Vec3Normalize(const Vec3& v)
 {
     float y = v.y, x = v.x, z = v.z;

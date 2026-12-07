@@ -153,3 +153,24 @@ callers use (the ABI is the same). VectorCalls.cpp
 ([VECTOR_CALLS.md](VECTOR_CALLS.md)) and CrossProduct.cpp define them; the
 names and their header and unit ownership are ours. The Vec3 constructor's
 out-of-line copy is `0x00404e60` ([VECTOR_CONSTRUCTORS.md](VECTOR_CONSTRUCTORS.md)).
+
+## Functions
+
+The tagged functions of the units above, in retail order.
+
+### IntegrateAdamsBashforth2
+
+`0x004a1d10`. The derivative array holds this step's values and, in its
+second half (`prev`), the last step's. Retail forms `deriv + n` before the
+`n > 0` test (`lea edx, [eax+esi*4]`), which the named `prev` pointer
+reproduces; indexing `deriv[n + i]` directly does not. Math3D.cpp tags it
+`//! codegen`.
+
+### Vec3Normalize
+
+`0x005087b0`. Retail loads y, x and z into the FPU and sums
+`(x*x + y*y) + z*z`. Only the explicit grouping (or an equivalent running sum)
+keeps VC6 from reassociating it to `(z*z + x*x) + y*y`
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#11-written-order-and-reassociation)),
+and declaring the locals in the order y, x, z gives the load order. Math3D.cpp
+tags it `//! codegen`.
