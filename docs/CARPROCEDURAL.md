@@ -110,6 +110,20 @@ the squared-sum order, a pointer or `*=` normalise, the blend's operand
 order and 0..19 unused locals are flat (a 0..63 typedef prefix was flat at
 2692); writing the y product first gains one byte but computes the products
 out of retail's order, so it is not kept.
+W7 round 7 (2026-12-07, about 30 forms, none kept; strict / aligned of 782 /
+instruction diffs, start 2840 / 771 / 11): the squared length as `CarDot(v, v)`,
+as ObjectPlacement's `z*z + (x*x + y*y)` or as `x*x + y*y + z*z` (2840..2841,
+the squares stay y first and the x product scalar first); the zero test
+reversed 2771, an early return 2840, `v = v * inv` 886; a by-value
+`CarNormalized` on `back` or on the difference 1046; a named `behindPosition`
+975; the blend as `(1.0f - backBlend) * back` 2840, with a named weight
+2823..2829; `back` declared before its assignment 2840. The flat-axis dot's x
+operand order is a numbering lottery: it turns to retail's (2842 / 773 / 9)
+with any one of a named `float along = CarDot(...)`, `Vector3 placement;`
+declared before its assignment, a named `spin = -wheelSpinAngle` in the wheel
+loop or an unused `int` local at the top (dead code), each far from or
+unrelated to the dot, while a named weight in the normal blend or a named lift
+leave it. The bytes single out none of them, so none is kept.
 
 **Grid1.cpp** (`0x0047c880..0x0047db5f`). Evidence: the `__FILE__` literal
 at `0x0056c0a0` (xrefs `0x0047c97a`, `0x0047d49b`) and RTTI
