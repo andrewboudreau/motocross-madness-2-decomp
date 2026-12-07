@@ -11,7 +11,6 @@
     "src/krusty2/BackgroundImage.h": {"placeholder-name": 2},
     "src/krusty2/BaseQuarryEvent.h": {"placeholder-name": 4},
     "src/krusty2/Bike.cpp": {"placeholder-name": 19, "reinterpret-cast": 18},
-    "src/krusty2/Bike.h": {"addr-comment": 5, "offset-comment": 5},
     "src/krusty2/BikeAI.cpp": {"placeholder-name": 3, "reinterpret-cast": 4},
     "src/krusty2/BikeCamera.cpp": {"reinterpret-cast": 6},
     "src/krusty2/BikeClassData.cpp": {"addr-comment": 1},
