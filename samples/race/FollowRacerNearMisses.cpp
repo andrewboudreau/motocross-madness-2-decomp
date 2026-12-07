@@ -28,6 +28,11 @@
 // after the announcement, or as dead locals, all leave the fstp after the
 // first push; statements between the call and the ball test, or removing the
 // zero store, the ball test or the tail, move `previous` to another register.
+// 2026-12-07: 1..11 dead stores in the join block (before or after the zero
+// store) put the fstp first and every push after it, the wrong direction;
+// 216 spellings (the total as `+=` or either sum order, both local orders,
+// four compare/arm spellings, zero as 0.0f/0/0.0, duration as 5.0f/5/5.0)
+// stay at 259 or lower.
 
 #include <stdlib.h>
 
