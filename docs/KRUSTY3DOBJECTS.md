@@ -3,12 +3,13 @@
 The race's 3D markers: the runway lights that lead an off-track racer back,
 the cue arrow, the count-down digits and the bonus counter.
 `src/krusty2/Krusty3DObjects.h` / `Krusty3DObjects.cpp` /
-`Krusty3DObjects.bindings.json` reconstruct part of
-`D:\aardvark\VC\krusty2\Krusty3DObjects.cpp`: 37 of the unit's 39
-functions are strict exact under `vc6_o2_mt` (VC6 SP3 `/O2 /GR /GX /MT`),
-with every relocation resolved by the bindings. The near miss
-[VisualCue::Tick](#visualcuetick) (`0x0048b100`) sits in the unit in retail
-order, tagged `//! nonmatching`.
+`Krusty3DObjects.bindings.json` reconstruct
+`D:\aardvark\VC\krusty2\Krusty3DObjects.cpp`: 38 of the unit's 39
+functions (31 bound bodies and the eight vector initializers) are strict
+exact under `vc6_o2_mt` (VC6 SP3 `/O2 /GR /GX /MT`), with every relocation
+resolved by the bindings; the linked census, which scores bodies of 32 bytes
+or more, counts 19 of 20. The near miss [VisualCue::Tick](#visualcuetick)
+(`0x0048b100`) sits in the unit in retail order, tagged `//! nonmatching`.
 
 ## Unit
 
@@ -82,9 +83,7 @@ The unit also uses SoultreeObject's `+0x14c` flag, its bounds at
 `0x004fd990` (D3DIMSoulTree.h). ArcadeObject's `0x00401310` takes its two
 screen fractions (`c`, `d`) as floats; those are stored at +0x48/+0x4c,
 which are float. `0x00401520` and D3DIMSoultreeObject's `0x004fbd70` take
-two axes by pointer, then two ints. Each function has a single declaration;
-ArcadeObject.cpp stays exact, and its binding keys and calibration symbols
-use the new names.
+two axes by pointer, then two ints. Each function has a single declaration.
 
 ## Functions
 
