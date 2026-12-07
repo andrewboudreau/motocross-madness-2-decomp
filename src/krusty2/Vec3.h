@@ -1,6 +1,8 @@
-// Shared value type: retail helpers read x/y/z at +0/+4/+8 and return its
-// 12 bytes through a hidden result pointer. The name remains provisional.
-// Math3D.h supplies the free operators and per-unit constants separately.
+// Vec3.h
+//
+// The 3D vector: three floats, with d3dvec.inl's constructors, index accessor
+// and compound operators. Vec3Ops.h has the free operators, Math3D.h the rest
+// of the vector math.
 #ifndef VEC3_H
 #define VEC3_H
 
@@ -9,8 +11,8 @@ struct Vec3 {
 
     Vec3() {}
     Vec3(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
-    // d3dvec.inl's single-value constructor; the chained assignment stores z, y, x
-    // (Vehicle slot 7's single-wheel branch).
+    // d3dvec.inl's single-value constructor.
+    //! codegen: the chained assignment, which stores z, y, x -> VEHICLE.md#distributecontactforce
     Vec3(float f) { x = y = z = f; }
 
     float& operator[](int i) { return (&x)[i]; }
