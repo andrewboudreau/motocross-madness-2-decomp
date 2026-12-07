@@ -44,6 +44,7 @@
 #include "RaceMode.h"
 #include "NetMessageType.h"
 #include "DIKeyCodes.h"
+#include "SdkCompat.h"
 
 // The unit's vector constants; the podium scene uses the y and z axes. Not
 // const: the podium passes the y axis to D3DRMVectorRotate (LPD3DVECTOR).
@@ -51,10 +52,6 @@ static Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
-
-// dsound.h's IDirectSoundBuffer::Play flag, which Sound::PlayWithOptions
-// passes on as dwFlags (PCAudio.cpp declares the DirectSound interfaces).
-#define DSBPLAY_LOOPING 0x00000001
 
 // Characters kept in recording file names.
 #define FILE_NAME_CHARACTERS "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-()$#"
