@@ -30,15 +30,11 @@ are in the build directory. Failed compilation or linking returns nonzero;
 an old executable cannot satisfy a subsequent build.
 
 The default profile is `vc6_o2_mt`. A reviewed candidate may explicitly request
-`/QIfist` and `/Op` through `extra_flags`. No unit does now. The motion-start,
-blend and four-pose candidates, the ProjectedShadow near-miss file
-([below](#projectedshadow-near-miss-bodies)), the fistp samples further down and
-`samples/render/LightManagerLighting.cpp` (for LightVertices, the last; now in
-`src/krusty2/LightEmitter.cpp`) used to. Bring-up units under `src/bringup/` could take `/QIfist` (and
-no other flag) through a `bringup_flags` entry with a reason; the list is
-empty and `src/bringup/` is gone (2026-12-07; see
-[Bring-up fistp units](#bring-up-fistp-units)). Retail's fistp sites and
-their EBP frames now come from the reconstructed inline-asm helper
+`/QIfist` and `/Op` through `extra_flags`; no unit does. A bring-up unit could
+take `/QIfist` (and no other flag) through a `bringup_flags` entry with a
+reason; the list is empty, and the last bring-up unit went on 2026-12-07
+([Bring-up fistp units](#bring-up-fistp-units)). Retail's fistp sites and
+their EBP frames come from the reconstructed inline-asm helper
 `src/krusty2/FloatToIntFistp.h`, not a flag
 ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)), and no unit keeps
 `/QIfist` or a frame pragma for it ([Frame-pointer units](#frame-pointer-units)).
@@ -51,12 +47,12 @@ addresses and never forces unresolved references into an executable.
 
 ## Current state
 
-Measured on 2026-12-07 after the shadow fill moved out of `src/bringup` (build
+Measured on 2026-12-07 (build
 `build-y24iior9`; the gates and
 how to reproduce them are in [HANDOFF.md](HANDOFF.md)):
 
 - All 222 translation units compile and link, all from `src/krusty2`.
-  No sample is linked, and `src/bringup` is gone.
+  No sample is linked.
   Two more sources compile inside the units that include them
   (`included_sources`).
 - The linked census (`tools/linked_accuracy.py --strict`) finds 2675 of 2839
@@ -311,7 +307,7 @@ The existing native tests (`test_bvh_vector_connections`,
 
 ## Near-miss bodies replacing bring-up copies
 
-Many bring-up files in `src/bringup/` carried copies of `samples/` near
+Many bring-up files carried copies of sample near
 misses. The copies were edited to reach their callees through forwarders or
 private reimplementations. Each such edit changed the linked body, so the
 copies scored below their samples. For every near miss in
@@ -367,12 +363,12 @@ clearly more faithful, the game now links the sample's text:
     `Group3_TerrainPrepareGeometry.cpp`
     (now in `src/krusty2/Terrain.cpp`),
     `Group4_GridLighting.cpp` and `Group4_GridLightColor.cpp`
-    (`samples/render/LightManagerLighting.cpp`, `LightColorByte.cpp`, now in LightEmitter.cpp),
-    `Group4_DropTextOverlayTick.cpp` (`samples/track/DropTextOverlayTick.cpp`, now in TrackOverlay.cpp),
-    `Group4_SceneTick.cpp` (`samples/game/SceneTick.cpp`, now in SceneManager.cpp),
-    `Group4_ScoreBoard.cpp` (`samples/race/BonusObjectManagerShowValue.cpp`, now in Krusty3DObjects.cpp)
+    (now in LightEmitter.cpp),
+    `Group4_DropTextOverlayTick.cpp` (now in TrackOverlay.cpp),
+    `Group4_SceneTick.cpp` (now in SceneManager.cpp),
+    `Group4_ScoreBoard.cpp` (now in Krusty3DObjects.cpp)
     and `Group4_Visibility.cpp`
-    (`samples/physics/visibility/VisibilityTestBox.cpp`, now in VisibilityQuadTree.cpp). The function
+    (now in VisibilityQuadTree.cpp). The function
     bytes are the same as before. Render3D reaches `Game::renderTarget`,
     `Game::bladeRenderer`, `ParticleCornerVertex` and the new
     `ParticleVertexBuffer::ProcessVertices` and `ParticleScreenRect`
@@ -477,7 +473,7 @@ differences are:
 
 ## Bring-up bodies at masked 1.000
 
-Every linked body that a `src/bringup/` object provides and that scores at
+Every linked body that a bring-up object provided and that scored at
 least 0.99 masked was checked for a strict match and for a registration
 (calibration case or any `targets.json`) at its VA. No strict-exact bring-up
 body was unregistered:
@@ -579,7 +575,7 @@ masked scores from `linked_accuracy.py`, before and after.
 
 ## ProjectedShadow near-miss bodies
 
-`src/bringup/Group5_ProjectedShadow.cpp` used to provide ComputeBounds, RenderShadow,
+A bring-up file used to provide ComputeBounds, RenderShadow,
 Present and TintCasterVertices. It rounded with `X87FloatToInt` and called
 helpers that the game build already provides, because the sample could not
 link or round like retail:
@@ -650,16 +646,18 @@ behaviour bug was found. The rounding now follows the control word, whereas
 `D3DIMSoultreeShadow` slot 30 (0x00446f40) and `TerrainShadow` slot 30
 (0x00509aa0) round the six clipped corner coordinates with retail's inline
 fistp helper (`fstp [t]; fld [t]; mov eax, out; fistp dword ptr [eax]` at
-0x00447301 and 0x00509eef). Both samples now call `FistpFloatToInt`
-(`samples/common/FistpFloatToInt.h`) and are `candidate_sources` compiled with
-`/QIfist`. The helper stores and reloads the argument as binary32 through
-`memcpy`, then casts; `/QIfist` makes the cast a `fistp qword` under the
+0x00447301 and 0x00509eef). Both round with `FloatToIntFistp` in their units
+(D3DIMSoultreeShadow.cpp and TerrainShadow.cpp). Before that inline-asm helper
+([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)), both were
+`candidate_sources` samples compiled with `/QIfist` that called the stand-in
+`FistpFloatToInt`. That stand-in stored and reloaded the argument as binary32
+through `memcpy`, then cast; `/QIfist` made the cast a `fistp qword` under the
 current rounding mode. The 64-bit store equals retail's 32-bit store for every
 result inside `int`. ClipPolygon leaves every corner inside the clip
 rectangle, so the values stay in range.
 
-`src/bringup/Group5_D3DIMSoultreeShadow.cpp` was deleted; the sample provides
-slots 29 and 30. Before linking, two sample bugs were fixed:
+The sample replaced a bring-up copy of slots 29 and 30. Before linking, two
+sample bugs were fixed:
 
 - `(int)(v - 0.5f)` truncated through `__ftol`, so a corner with a fraction
   below one half landed one pixel low where retail's `fistp` gives `floor(v)`.
@@ -694,17 +692,16 @@ Two more bring-up bodies that rounded with `X87FloatToInt` moved into
 `/QIfist` candidate samples that call `FistpFloatToInt`, as in
 [Shadow slot 30 rounding](#shadow-slot-30-rounding):
 
-| VA | Function | Sample | Before | Now linked |
+| VA | Function | Unit today | Before | Then linked |
 |---|---|---|---|---|
-| 0x0048d780 | `KrustyBike::PickTrick` (AI trick pick) | `samples/physics/bikeai/KrustyBikeTrickPick.cpp` (now `src/krusty2/KrustyBike.cpp`) | 0.474 | 0.773 |
-| 0x0051af00 | `DropTextOverlay::Setup` | `samples/track/DropTextOverlaySetup.cpp` (now `src/krusty2/TrackOverlay.cpp`) | 0.501 | 0.632 |
+| 0x0048d780 | `KrustyBike::PickTrick` (AI trick pick) | `src/krusty2/KrustyBike.cpp` | 0.474 | 0.773 |
+| 0x0051af00 | `DropTextOverlay::Setup` | `src/krusty2/TrackOverlay.cpp` | 0.501 | 0.632 |
 
-The bodies were removed from the former `src/bringup/Group3_KrustyBikeAISupport.cpp`
-and the former `src/bringup/Group4_Overlay.cpp`. `DropTextOverlay::Tick` (0x0051b070)
+The bodies came from two bring-up files. `DropTextOverlay::Tick` (0x0051b070)
 stayed a bring-up body at first, because `dropSeconds` near zero could push its
 drop outside `int`, where the 64-bit store would differ from retail's. It
-rounds through the range-checked helper ([below](#bring-up-fistp-units)) and
-became the candidate sample `samples/track/DropTextOverlayTick.cpp`, since moved into `src/krusty2/TrackOverlay.cpp`
+rounded through the range-checked helper ([below](#bring-up-fistp-units)) and
+is in `src/krusty2/TrackOverlay.cpp` today
 ([Frame-pointer units](#frame-pointer-units)).
 
 Both were checked against the retail disassembly. The trick pick keeps the
@@ -734,8 +731,8 @@ Superseded on 2026-11-28/29: every unit below now rounds with the inline-asm
 helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)),
 and `/QIfist` is gone from their `config/game_build.json` entries.
 LightVertices (0x0049e4a0) was the last; it is now strict exact.
-`samples/common/FistpFloatToInt.h` (`FistpFloatToInt`, `FistpFloatToIntChecked`)
-had no caller left and was deleted; `X87FloatToInt` has no game-build caller.
+The `/QIfist` stand-ins `FistpFloatToInt` and `FistpFloatToIntChecked` had no
+caller left and were deleted; `X87FloatToInt` has no game-build caller.
 The text and table below record the `/QIfist` stage.
 
 The bodies below were bring-up units compiled with `/QIfist` through
@@ -746,8 +743,8 @@ Each sample compiles to the same function bytes as its former bring-up
 object, and its emu case differs in as many runs as before. `bringup_flags`
 remains for `src/bringup/*.cpp` files: each entry names one existing file,
 gives `/QIfist`, and has a reason; `tools/build_game.py` rejects anything
-else. The list is empty now. `src/bringup/X87FloatToInt.h`, which had no
-caller left, was deleted with its FISTP oracle test on 2026-12-07.
+else. The list is empty. The bring-up rounding header `X87FloatToInt.h` had no
+caller left and was deleted with its FISTP oracle test on 2026-12-07.
 
 `/QIfist` applies to a whole translation unit, so each flagged unit was
 compiled without the flag and its `__ftol` calls were listed. In the flagged
@@ -1493,9 +1490,8 @@ needed a fix. The emu counts below are at 0x007f with seed 11.
 
 ### Grid lighting workers
 
-The three workers in `src/krusty2/LightEmitter.cpp` (then
-`samples/render/LightManagerLighting.cpp`, before that
-`src/bringup/Group4_GridLighting.cpp`) were rewritten from the
+The three workers in `src/krusty2/LightEmitter.cpp` (a sample and a
+bring-up file before) were rewritten from the
 retail disassembly on 2026-11-11 (masked linked scores 0.236, 0.240 and
 0.213 before; the table gives the scores after). They are unbound, so they
 were scored against their retail VAs as above.
@@ -1653,9 +1649,8 @@ emulated that with `KbFloatToInt`, a round-to-nearest-even built on `__ftol`.
 Canonical `src/krusty2/KrustyBike.cpp` cannot take `/QIfist`. It
 truncates through `__ftol` in five other functions, as retail does:
 0x00492670 (3 casts), 0x00495c00 (4), 0x00495ff0 (2), InitForceFeedback (1)
-and UpdateForceFeedback (1). So the body moved to
-`samples/physics/krustybike/KrustyBikeSelectRiderPose.cpp`, compiled with
-`/QIfist`. It is back in `src/krusty2/KrustyBike.cpp`, in retail
+and UpdateForceFeedback (1). So the body was a sample compiled with
+`/QIfist` for a while. It is back in `src/krusty2/KrustyBike.cpp`, in retail
 order, since it rounds with the inline-asm helper `FloatToIntFistp`
 (retail's own `fld; fistp`, [INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)),
 which needs no flag. The argument is
