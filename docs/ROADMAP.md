@@ -52,7 +52,7 @@ and has all of these:
 | Source | 467 files, 136,275 lines; 74% of comment lines are decompilation artifacts (addresses, offsets, match status) |
 | Units | 103 of the 107 confirmed unit entries carry their retail name in exact case (U1; the other four are U3 merges); 3220/3244 functions in retail order; 118/174 units identical in layout |
 | Placeholders | 325 `field_0x`, 134 padding members, 8 `UnknownVirtualSlotN`, 678 `reinterpret_cast`s, 76 link aliases |
-| Docs | 257 files; 38 cite missing files; the notes saying the game does not link were rewritten as history (2026-12-07) |
+| Docs | 279 tracked Markdown files; 132 dead paths in 46 of them, none rising past the doc lint's baseline (`tools/doc_lint.py`); the notes saying the game does not link were rewritten as history (2026-12-07) |
 
 ## Workstreams
 
@@ -308,7 +308,8 @@ attempts.
   tests.
 - Docs: from 257 files to about 110: README, BUILDING, STATUS and NONEXACT
   (generated), MATCHING, UNITS, EVIDENCE, NAMING, `docs/compiler/`, and one doc
-  per original unit. A doc lint in static_check.
+  per original unit. The doc lint is in static_check (2026-12-07); its
+  baseline falls to 0.
 - Finish: generated status, the frozen nonexact list with each row's accepted
   reason, HANDOFF reduced to "how to resume", a tagged release.
 

@@ -18,10 +18,11 @@ chronology. Replace this file when the state changes; don't append to it.
 | Physics runner `python tools/run_physics_samples.py --strict` | 1095/1155 strict exact |
 | Game build `python tools/build_game.py` | 222/222 TUs compile and link; no sample or bring-up code is linked. Last live run 2026-11-05; see ROADMAP W2. |
 | `tools/audit_bindings.py` | 227 files, 14394 bindings, 0 findings; `tools/stale_bindings.py` finds no key that no built object names |
-| Full pytest suite (with private inputs) | 875 passed, 11 skipped, about 40 min (2026-12-07, a1ad8872) |
-| `make test` (no private inputs) | 947 tests OK, 218 skipped |
+| Full pytest suite (with private inputs) | 935 passed, 12 skipped, about 25 min (2026-12-07, 1fd6f8f6); `test_emu_diff` needs a game build in the checkout, or `vehicle_simulate_frame` faults on the retail side |
+| `make test` (no private inputs) | 987 tests OK, 218 skipped |
 | Pin registry `python tools/pins.py --check` | 224 pins in `tests/pins.json`, all current |
 | Nonexact behaviour proof `python tools/nonexact_proof.py` | 165 of the 167 nonexact rows of 5275cb2e proven: no difference from retail at fpcw 0x27f and 0x7f, every probe reached, every planted mutation caught; 2 rows have no case |
+| Doc lint `python tools/doc_lint.py --summary` | 132 dead paths in 46 of 279 tracked docs, no dead anchor; static_check fails on any rise above `config/doc_lint_baseline.json` ([TOOLCHAIN.md](TOOLCHAIN.md#doc-lint)) |
 | Style lint `python tools/style_lint.py --summary` | 13,547 flagged lines in 452 of 465 files; static_check fails on any rise above `config/style_baseline.json` ([STYLE_LINT.md](STYLE_LINT.md)) |
 
 Every nonexact body but two has a differential emulation case in
@@ -39,6 +40,7 @@ re-read of the bytes and 5 unmeasured (ROADMAP W7).
 
 | Commit | Change |
 |---|---|
+| 82c38d5a, 4fe607e4 | W8: `tools/doc_lint.py` checks every path and anchor a tracked doc cites, with a ratchet in static_check; 11 dead references fixed (143 to 132). |
 | cd4dd8a7, 0f794b97 | W6 T0: `tools/type_census.py` sorts every type by shape and evidence ([CLASS_MODEL.md](CLASS_MODEL.md#type-census)); `tools/stale_bindings.py` removed 55 binding entries no built object names and rekeyed one (census rows, data accuracy and the vtable audit unchanged). |
 | b9e8aecb | W4 U1: 13 units take their retail names (`bikerace.cpp`, `FollowCam.cpp`, `PCTexMap.cpp`, `TextureCache.cpp`, ...). objproof 99 units IDENTICAL, the renamed ones differ only in their `__FILE__` literal; census unchanged; TextureCache now links in retail order. |
 | 7a2237d6..a0e3f0fd | W1: `tools/nonexact_proof.py` proves the 165 nonexact rows that have an emulation case ([NONEXACT_PROOF.md](NONEXACT_PROOF.md)); the pin registry moves 228 pins from 47 fixtures and 25 modules into `tests/pins.json` (`tools/pins.py`). |
@@ -75,7 +77,8 @@ Pass a symbol substring that includes the class to `match_one.py`. For example,
 `make prepush` (`PYTHONPATH=. python tools/prepush.py`) runs steps 1 to 5 in
 order and stops at the first failure ([TOOLCHAIN.md](TOOLCHAIN.md)). A fresh
 worktree needs `work/vc6-crt-atlas/atlas.json` copied in first, or the audit
-reports false data mismatches.
+reports false data mismatches, and a game build (`build_game.py`) before the
+pytest suite, or `test_emu_diff` fails on retail-side faults.
 
 1. `PYTHONPATH=. python tools/static_check.py` (includes the style lint). Without PYTHONPATH it errors,
    and a pipe can hide the error.
