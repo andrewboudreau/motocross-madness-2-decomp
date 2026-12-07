@@ -2,7 +2,7 @@
 
 Reconstruct readable C++ that reproduces the retail x86 executable under VC6 SP3.
 The source compiles and links into a Windows `mcm2.exe`. Functions making up
-about 72% of its game-code bytes are byte-for-byte equal to retail; 168
+about 72% of its game-code bytes are byte-for-byte equal to retail; 169
 functions still differ.
 
 [Where things stand](docs/HANDOFF.md) · [Finish plan](docs/ROADMAP.md) ·
@@ -17,9 +17,9 @@ functions still differ.
 | Measure | Value |
 |---|---|
 | Source build | 224/224 translation units compile and link: 190 in `src/reconstructed`, 31 in `src/krusty2`, 2 bring-up units and 1 sample |
-| Linked census | 2669 of 2837 bound functions of 32 bytes or more are strict exact: 855,211 of 1,183,351 bytes (72.3%); 168 differ |
+| Linked census | 2669 of 2838 bound functions of 32 bytes or more are strict exact: 855,211 of 1,184,520 bytes (72.2%); 169 differ |
 | Calibration | 3053 of 3055 selected targets strict exact, in 3106 cases |
-| Live runs | A source build last ran on 2026-11-05: boot, menus, a race on Donner Pass, back to the menu, exit (640x480x16, hardware Direct3D under the runtime shim). The current build has not been run live since, and gameplay beyond that run is unverified. |
+| Live runs | A source build last ran on 2026-11-05: boot, menus, a race on the Donner Pass stunt quarry (rider, standings, radar and speedometer drawn), back to the menu, exit (640x480x16, hardware Direct3D under the runtime shim). The current build has not been run live since, and gameplay beyond that run is unverified. |
 
 Calibration counts selected targets, not the whole game; the linked census is
 the whole-game figure. [HANDOFF.md](docs/HANDOFF.md) gives the current gates

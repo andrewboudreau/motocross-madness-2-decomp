@@ -1934,9 +1934,10 @@ buffer under an incomplete 3D scene. It is not the dialog close.
 ## Source-built run status
 
 All 224 translation units link (2026-12-07). A source build last ran live on
-2026-11-05: boot, menus, a race on Donner Pass (rider, HUD, radar,
-speedometer), back to the menu, exit. It ran at 640x480x16 with hardware
-Direct3D under the runtime shim, next to the retail `blade.dll` and assets, and
+2026-11-05: boot, menus, a race on the Donner Pass stunt quarry (`Quarry01`
+in the run's `autorace.bin`; rider, standings, radar and speedometer drawn),
+back to the menu, exit. It ran at 640x480x16 (emulated) on the hardware
+Direct3D device (`IID_IDirect3DHALDevice` in the log) under the runtime shim, next to the retail `blade.dll` and assets, and
 was checked by reading `frames/frame_*.bmp` and `mcm2_runtime.log`. It needed
 `MCM2_FORCE_RUNTIME=1`, because the shim then left its hooks off for an unknown
 executable hash; the shim now also accepts a source build whose `mcm2.map` lies

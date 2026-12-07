@@ -41,7 +41,7 @@ and has all of these:
 | Measure | Value |
 |---|---|
 | Game build | 224/224 TUs compile and link (190 reconstructed, 31 krusty2, 2 bring-up, 1 sample) |
-| Linked census, bodies of 32 bytes or more | 2669/2837 strict exact; 855,211 of 1,183,351 bytes (72.3%); 168 nonexact, 15 of them masked-exact |
+| Linked census, bodies of 32 bytes or more | 2669/2838 strict exact; 855,211 of 1,184,520 bytes (72.2%); 169 nonexact, 16 of them masked-exact |
 | Linked census, all sizes | 3352/3520 strict exact; 868,425 of 1,196,565 bytes (72.6%) |
 | Calibration | 3053/3055 pairs, 3106 cases (FollowRacer pair only) |
 | Physics `--strict` | 1095/1154 |
@@ -52,7 +52,7 @@ and has all of these:
 | Source | 467 files, 136,275 lines; 74% of comment lines are decompilation artifacts (addresses, offsets, match status) |
 | Units | 103 of 107 retail unit names present (92 in exact case); 3220/3244 functions in retail order; 118/174 units identical in layout |
 | Placeholders | 325 `field_0x`, 134 padding members, 8 `UnknownVirtualSlotN`, 678 `reinterpret_cast`s, 76 link aliases |
-| Docs | 257 files; 44 still say the game does not link; 38 cite missing files |
+| Docs | 257 files; 38 cite missing files; the notes saying the game does not link were rewritten as history (2026-12-07) |
 
 ## Workstreams
 
@@ -74,9 +74,10 @@ each batch must pass before it is pushed.
   - The VCRInterface::Tick extent (2412, with its jump table) is registered.
   - SceneManager's `_$E2/5/8/11` stubs are rebound from Griddraw's copies
     (identical `jmp +0x10` bytes) to its own 0x4ecb70/0x4ecbc0/0x4eccc0/0x4ecd10.
+- The public false claims are fixed (README, VC6_MATCHING intro, GAME_BUILD
+  "Current gaps", BUILD_TO_RACE, UNIT_LAYOUT figures, HANDOFF gates, and 89
+  slice docs that said the game does not link).
 - Left: the shadow edge set-up 0x461d60 and fill 0x461e60 (W3).
-- Fix the public false claims: README, VC6_MATCHING intro, GAME_BUILD "Current
-  gaps", BUILD_TO_RACE, UNIT_LAYOUT figures, HANDOFF gates.
 - Proof: calibration, `audit_bindings`, `progress --check`, `make test`.
 
 ### W1. Safety tooling (M, before the bulk refactors)

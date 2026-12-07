@@ -14,7 +14,7 @@ chronology. Replace this file when the state changes; don't append to it.
 | Gate | Value |
 |---|---|
 | Calibration (`config/decompilation_progress.json`) | 3053/3055 exact pairs, 3106 cases, 3099 strict rows, 3084 distinct. The two nonexact pairs are FollowRacer 0x4a9d20 and 0x4a9e80. |
-| Linked census `python tools/linked_accuracy.py --strict` | 2669/2837 bound bodies of 32 bytes or more strict exact, 855,211 of 1,183,351 bytes (72.3%); 168 nonexact. All sizes: 3352/3520, 72.6%. |
+| Linked census `python tools/linked_accuracy.py --strict` | 2669/2838 bound bodies of 32 bytes or more strict exact, 855,211 of 1,184,520 bytes (72.2%); 169 nonexact, 16 of them masked-exact. All sizes: 3352/3521, 72.5%. |
 | Physics runner `python tools/run_physics_samples.py --strict` | 1095/1154 strict exact |
 | Game build `python tools/build_game.py` | 224/224 TUs compile and link. Last live run 2026-11-05; see ROADMAP W2. |
 | `tools/audit_bindings.py` | 228 files, 14434 bindings, 0 findings |
