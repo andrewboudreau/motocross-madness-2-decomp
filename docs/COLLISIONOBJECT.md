@@ -1,8 +1,10 @@
 # CollisionObject.cpp
 
-`src/krusty2/CollisionObject.cpp` with `CollisionObject.h`: the
-collision object and its shapes, the shape tests, the broad-phase query and the
-debug overlay. The unit's `__FILE__` evidence and bracket are in
+`src/krusty2/CollisionObject.cpp` with `CollisionObject.h` and
+`CollisionShapeTests.h` (the payloads as the shape tests see them, and the
+helpers the tests share): the collision object and its shapes, the shape tests,
+the broad-phase query and the debug overlay. The unit's `__FILE__` evidence and
+bracket are in
 [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence), its `.col`
 loaders' stream and scene-finder connections in
 [FILESTREAM.md](FILESTREAM.md). The definitions follow
@@ -30,6 +32,10 @@ python tools/run_physics_samples.py --strict --source src/krusty2/CollisionObjec
 - The payload sizes are the setters' allocation sizes (confirmed): hull 0x198,
   model 0x120, static mesh 0x48, capsule 0x68, sphere 0x5c. Several payloads
   have more than one view; [NAMING.md](NAMING.md) records how the views agree.
+- The payload views in CollisionShapeTests.h are tier 3 shapes; the decoded
+  accesses confirm their offsets. A model's hulls are 0x198 bytes apart
+  (`add edi, 0x198` at `0x0043898a`); the last word of a hull, `field_0x194`,
+  is not read by the tests.
 - Member names are provisional (tier 3) unless NAMING.md gives another tier. The
   name evidence that sat in the source is in
   [NAMING.md](NAMING.md#name-evidence-from-source-comments).
@@ -49,6 +55,7 @@ From the call graph and the decoded bodies.
   `0x00436720`, HullVsModel `0x00436e50`, HullVsSphere `0x004379c0` and
   HullVsCapsule `0x00437aa0`, or ModelVsHull `0x00437c20`, ModelVsModel
   `0x00438280`, ModelVsSphere `0x00438860` and ModelVsCapsule `0x004389b0`.
+  Type 2 returns 0 there, so a static mesh is only ever the querying side.
   The swept flag picks HullVsHullSwept `0x00436af0`, HullVsModelSwept
   `0x004376f0`, ModelVsHullSwept `0x00437ef0` or ModelVsModelSwept
   `0x00438550`.
@@ -88,6 +95,10 @@ dispatch on it. Evidence, confirmed unless noted:
   (CollisionShapeTests.h), so CollisionBoxBounds is the node's box view, and
   CollisionTreeTriangle is the BVH's BoxTreeTriangleLeaf seen from here. The
   type and member names are provisional (tier 3).
+- Every caller of the box test `0x00424730` reads a CollisionBoxBounds the same
+  way (centre at +4, half extents at +0x10), and GetWorldBounds `0x00436100`
+  scales the second by |M|, which makes it the half size. TestMeshBounds
+  `0x004392c0` keeps two model bounds of 0x24 bytes each, a node's size.
 - Retail turns each draw's second recursive call into a loop (VC6's
   tail-recursion elimination); the source recurses into both children.
 - The draws use the Math3D Vec3, whose constructor and operator+ are the
@@ -220,10 +231,23 @@ budget allows ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)).
 - CollisionRotateRowsTo, CollisionRotateColsTo and CollisionTransformPointTo:
   the hull tests expand the helpers whose out-of-line copies are `0x0042a4b0`
   (m * v), `0x0042a450` (v * m) and `0x0042a510` (v * m plus translation),
-  written as BoundingBoxTreeQuery.cpp writes them.
+  written as BoundingBoxTreeQuery.cpp writes them. CollisionRotateRows,
+  CollisionRotateCols and CollisionTransformPoint (CollisionShapeTests.h)
+  compute the same as those three copies; the first two have no caller.
+- CollisionInvertRigid (CollisionShapeTests.h): the rigid inverse on a copy
+  (the transpose in place, then the negated translation dot products), which
+  retail expands wherever a model is moved into another frame, as in ModelVsHull
+  `0x00437c20`. CollisionInvertRigidRelFrame sums p.y in the order
+  CollisionRelativeFrame `0x00432260` needs; HullVsModel uses it too.
 - CollisionMatrixMultiplyInline, CollisionTransformPointInline and
   CollisionLengthInline: [SetTransform](#settransform).
 - MatrixMultiplyInline: [HullVsModel](#hullvsmodel).
+
+### CollisionAbs
+
+Retail takes an absolute value with a compare against 0 (the constant
+`0x00550484`) and an `fchs` when it is below, which is the code of this `?:`.
+UpdateModelBounds and GetWorldBounds use it.
 
 ### UpdateModelBounds
 
