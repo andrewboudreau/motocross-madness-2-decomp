@@ -165,32 +165,23 @@ Load*Dlg constructors; the cdecl menu helpers `0x004526b0` and
 ChoiceDlg `0x00455700` now has typed parameters, so InGameProcs.bindings.json
 carries its new mangled name.
 
-Also exact (8, added in the large-function wave): SPEventDlg slot 29
+Also exact (8): SPEventDlg slot 29
 `0x0044d950`, its helpers `0x0044dfc0` and `0x0044e3e0` and slot 31
 `0x0044e6c0`; SPBikeRiderDlg slot 29 `0x0044ef70` and `0x004500e0`; profile
 creation `0x00451b80`; race start `0x004536e0`. Source forms needed:
 - A per-branch scoped buffer (the 32-byte seed text in slot 29) keeps VC6
   from merging the branch tails.
-- The bike-class apply loop is the `UNKNOWN_APPLY_BIKE_CLASS` macro in
-  DialogProc.h, reusing the caller's loop counter.
+- The bike-class apply loop is DialogProc.h's macro
+  ([DialogProc.h](#dialogproch)).
 - The bike view distance is `(x*x + y*y) + z*z`.
 - `0x004536e0`'s switch cases are written in the order 3, 5, 0, 4, 1, 2.
 
-Near misses (in `src/krusty2/dlgprocs.cpp`, retail order, each with a
-`// Not exact` status comment; forms tried are at the end of this file):
-- MainDlg slot 29 `0x0044b200`: retail shares one frame slot between its two
-  ConnectionInfoType[5] arrays; VC6 here does not (frame 0xc64 vs 0x6c4).
-  Retail's unwind map (FuncInfo `0x00560770`) gives both arrays `[ebp-0x5ac]`
-  in states 1 and 0xc. No source shape or optimisation flag tried makes VC6 SP3
-  share two EH-tracked arrays; only /GX- does, by dropping their states.
-- SPBikeRiderDlg slot 10 `0x0044fae0` is exact (1235/1235) since
-  2026-11-28: a `(float)` cast on each D3DRMVectorRotate angle (no code; one
-  IL unit per arm) places each LookAt copy's `mov edi, esp` late as in retail.
-  The notes below record the forms tried before.
-- SPRaceInfoDlg and MPRaceInfoDlg slot 29 (`0x004507a0`, `0x004513a0`) are
-  exact (1668/1668 and 2012/2012) since 2026-12-07: the race-time loop
-  declares its `time` and `best` buffers in its body (SP) or in the block of
-  racers still in the race (MP). The notes below record how.
+Not exact: MainDlg slot 29 `0x0044b200`
+([MainDlg::HandleEvent](#maindlghandleevent)). Exact through source shapes
+with entries under Functions: SPBikeRiderDlg slot 10 `0x0044fae0` since
+2026-11-28 ([SPBikeRiderDlg::Tick](#spbikeriderdlgtick)), and SPRaceInfoDlg
+and MPRaceInfoDlg slot 29 `0x004507a0` and `0x004513a0` since 2026-12-07
+([SPRaceInfoDlg::HandleEvent](#spraceinfodlghandleevent)).
 
 The shared bike-class engine-size table now has a canonical source definition
 in `src/krusty2/BikeClassData.cpp`: five 32-bit integers
@@ -259,15 +250,25 @@ The isolated real build compiled 197/197 units and reduced unresolved symbols
 from 540 to 539, removing only the obsolete FindControl name. This connects
 the loading-progress receiver; it does not establish working menus or startup.
 
-## Near misses: forms tried
+## Functions
 
-Scores are matching bytes under `vc6_o2_mt` with relocations resolved.
+dlgprocs.cpp's tagged definitions, in retail order. Scores are matching bytes
+under `vc6_o2_mt` with relocations resolved.
 
-MainDlg::HandleEvent (0x0044b200, 5232 bytes): the same cases, calls and
-strings; retail shares one frame slot between the two ConnectionInfoType[5]
-arrays (frame 0x6c4), VC6 here gives each array its own slot (frame 0xc64), so
-every later frame offset differs. Retail also pushes the constant 1 where VC6
-here keeps it in edi. One array at function scope is constructed at entry
+### COPY_TEXT
+
+The truncating copy is a macro: retail evaluates `source` twice, once for
+the length and again for the copy, which a function would do once.
+
+### MainDlg::HandleEvent
+
+`0x0044b200`, 5232 bytes, tagged `//! nonmatching`: 962/5292 (aligned
+1366/1377; re-measured 2026-12-07). The same cases, calls and strings;
+retail shares one frame slot between the two ConnectionInfoType[5] arrays
+(frame 0x6c4), VC6 here gives each array its own slot (frame 0xc64), so
+every later frame offset differs. Retail also keeps the constant 1 in edi
+(`mov edi, 1`, then `push edi`) where VC6 here pushes it. One array at
+function scope is constructed at entry
 (worse) and one array in a braced kDialogCommand case is worse. In probes VC6
 SP3 shares disjoint slots for POD arrays, constructor-only arrays and scalar
 objects with destructors, but never for two arrays whose element has a
@@ -284,14 +285,21 @@ flags /Od /Ox /O1 /Og /Oy- /Ob0 /Ob2 /Gy /Oa /Ow /GF /Gf /Zi /Gs. Only /GX-
 shares the slot (it drops the unwind states). ButModem returns from inside its
 loop once the modem connection is set up: retail destroys that block's array
 on two paths (three ??_M calls in all, the found path jumping straight to the
-epilogue), which `break` merged into one (tools/reference_diff.py, session
-14). With `return` both OpenExitDialog calls and every g_kbGame load stay
+epilogue), which `break` merged into one (tools/reference_diff.py). With
+`return` both OpenExitDialog calls and every g_kbGame load stay
 apart as in retail; aligned instructions 1293 -> 1342 (regmasked hunks 44 ->
 37), strict unchanged because the frame still differs.
 
-SPBikeRiderDlg::Tick (0x0044fae0, 1235 bytes, 1181 match before the angle
-casts above made it exact): the same flow and
-x87 code; only the scheduling of the by-value Vector3 copies passed to the
+### SPBikeRiderDlg::Tick
+
+`0x0044fae0`, 1235 bytes, exact since 2026-11-28: a `(float)` cast on each
+D3DRMVectorRotate angle (no code; one IL unit per arm) places each LookAt
+copy's `mov edi, esp` late as in retail. Without the casts it is scheduled
+early (1181/1235). Inferred from the bytes, as for PCCentralBikeRiderDlg's
+Tick `0x004d72c0`.
+
+Forms tried before: the same flow and x87 code; only the scheduling of the
+by-value Vector3 copies passed to the
 camera's slot 29 differs (retail takes `edi = esp` after the camera and vtable
 loads and loads z before storing y). A pointer, reference, `this->`, explicit
 copy, cast or camera local for the argument leaves it; a user-defined Vector3
@@ -315,14 +323,14 @@ registers (183). The same copy differs in 0x004f8820 (SelectGamePicProcs) and
 expression, `1 ? camera : 0`, `&*camera`, `camera + 0`, inline helpers taking
 the KrustyUI and the vector (by value or const reference), an inline camera
 getter with or without a redundant test, a `*(Vector3*)&` argument and a
-qualified `Camera::LookAt` call. Mechanism (Fable probe, 2026-10-16): the
+qualified `Camera::LookAt` call. Mechanism (2026-10-16): the
 difference is VC6's Pentium scheduler, whose region is the whole basic block
 (calls are not barriers). A label (or `goto l; l:`) between the SetFrame call
 and the slot-29 call in both branches makes all three dialogs' copies exact
 (0x0044fae0 1235/1235). No label-free construct split the block ({}, if (1),
 do/while (0), switch, empty inline call, (void)x, dead copies), so the
 original had some code-free block boundary there; a bare label is a
-matching-only form and is not applied. Session 14: an inline helper wrapping
+matching-only form and is not applied. An inline helper wrapping
 both calls with `goto look; look:` between them is also exact (1235/1235), the
 same label moved into a helper, so not applied. Without the label the helper
 (const reference or pointer target, void or int result, one helper per call)
@@ -330,7 +338,7 @@ gives 1181, by value 74; so do branches that fold after inlining or
 propagation (an `int look = 1` parameter or local, `static const` flag, `if
 (look) {}`) and `for (;;) { ...; break; }`, `while (1)` and `if (LookAt(..))
 {}` around the slot-29 call; tests on `this`, `&viewTarget` or a target
-pointer add code (109-523). Session 14 copy forms, all 1181 unless noted: a
+pointer add code (109-523). Copy forms, all 1181 unless noted: a
 `const Vector3&` local passed by value, that reference copied into a named
 local first, a named copy assigned after its declaration, and a `pointer ?
 viewTarget : viewTarget` argument in the drag branch only (pointer is known
@@ -352,8 +360,10 @@ scale as an inline helper taking a value or pointer (a `const float&`
 parameter 376) or through a `float distance` local. None changes the slot-29
 schedule.
 
-SPRaceInfoDlg::HandleEvent (0x004507a0, 1668 bytes with its jump tables)
-and MPRaceInfoDlg::HandleEvent (0x004513a0, 2012 bytes): the same calls,
+### SPRaceInfoDlg::HandleEvent
+
+`0x004507a0`, 1668 bytes with its jump tables. The entry covers
+MPRaceInfoDlg::HandleEvent (`0x004513a0`, 2012 bytes) too: the same calls,
 strings and list columns. In the race-time loop retail computes `lea
 [TrackGame+0x570]` in the loop test and reloads eventManager through that
 address at the top of the body (SP) or for the position read after the
@@ -381,3 +391,9 @@ assigned in the loop test is far worse (142 of 1672). Reading the position
 through `(EventManager* volatile&)g_TrackGame->eventManager` gave 1659/1668
 for SP (2026-10-12): retail's load is an ordinary one, scheduled after `lea
 ecx`, which a volatile load does not allow.
+
+### MPRaceInfoDlg::HandleEvent
+
+Exact the same way as [SPRaceInfoDlg::HandleEvent](#spraceinfodlghandleevent),
+whose entry covers both: here `time` and `best` are declared in the block of
+racers still in the race.

@@ -31,8 +31,8 @@
 #include "RaceMode.h"
 #include "NetMessageType.h"
 
-// A truncating copy into a `size`-byte buffer. Retail evaluates `source`
-// once for the length and again for the copy, so this is a macro.
+// A truncating copy into a `size`-byte buffer.
+//! codegen: a macro, so that `source` is evaluated for the length and again for the copy -> DIALOGPROCS.md#copy_text
 #define COPY_TEXT(dest, source, size)                              \
     {                                                              \
         int length = strlen(source);                               \
@@ -41,10 +41,7 @@
         (dest)[copied] = 0;                                        \
     }
 
-// The four vector constants that open many retail files (see
-// LightEmitter.cpp): 0x0059adc0, 0x0059add0, 0x0059adf0 and 0x0059adb0.
-// Their initializers sit in the middle of this file's code
-// (0x00453d50..0x00453e8b).
+// The zero vector and the three unit axes.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
@@ -163,11 +160,9 @@ void CloseDialogCallback(UIDialog* dialog)
     dialog->EndDialog(0);
 }
 
-// Not exact (962 of 5232 bytes, 5292 compiled: retail shares one
-// frame slot between the two ConnectionInfoType[5] arrays, VC6 gives each its
-// own, so every later frame offset differs; docs/DIALOGPROCS.md forms tried).
 // The main menu's events: the single, multiplayer and option buttons and
 // the connection set-up behind them.
+//! nonmatching -> DIALOGPROCS.md#maindlghandleevent
 void MainDlg::HandleEvent(DialogEvent* event)
 {
     char name[16];
@@ -778,7 +773,7 @@ void SinglePlayerDlg::HandleEvent(DialogEvent* event)
                        sizeof(g_TrackGame->mode.racerChoiceBackup));
                 g_TrackGame->mode.savedDifficulty = g_TrackGame->mode.difficulty;
                 if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeGhostRace && g_TrackGame->mode.ghostFile[0]) {
-                    // The ghost's header (KrustyUI+0x4b4) holds the settings it was raced with.
+                    // The ghost's header holds the settings it was raced with.
                     memcpy(&g_TrackGame->mode.raceSettings, &g_TrackGame->ui->ghostHeader.raceSettings,
                            sizeof(g_TrackGame->mode.savedSettings));
                 } else {
@@ -1184,7 +1179,7 @@ void SPEventDlg::SyncValues(int apply)
         int ghost = list->GetRowData(-1);
         if (settings->raceMode == kRaceModeGhostRace && ghost != -1) {
             COPY_TEXT(g_TrackGame->mode.ghostFile, ghostPaths[ghost], 0x104);
-            // KrustyUI+0x4b4 holds the header of the ghost raced against.
+            // KrustyUI keeps the chosen ghost's header for the race.
             g_TrackGame->ui->ghostHeader = ghostHeaders[ghost];
         } else {
             g_TrackGame->mode.ghostFile[0] = 0;
@@ -1476,18 +1471,17 @@ int SPBikeRiderDlg::OnControlRelease(ControlEvent* event, InputButtonState* entr
     return UIDialog::OnControlRelease(event, entry);
 }
 
-// 0x004d72a0 (folded with PCCentralBikeRiderDlg::MarkPendingRelease)
+// Hides the garage scene as the dialog goes.
+//! order: an identical-code fold with PCCentralBikeRiderDlg's, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
 void SPBikeRiderDlg::MarkPendingRelease()
 {
     g_TrackGame->ui->HideScene();
     UIDialog::MarkPendingRelease();
 }
 
-// The (float) casts on the rotation angles emit nothing; without them
-// each LookAt copy's `mov edi, esp` is scheduled early (1181/1235). Inferred from
-// the bytes, as ProCircuitProcs 0x004d72c0; docs/DIALOGPROCS.md.
 // Turns the bike view (dragged with the pointer, else slowly by
 // itself), animates the previews and now and then plays a rider idle motion.
+//! codegen: the (float) casts on the rotation angles -> DIALOGPROCS.md#spbikeriderdlgtick
 int SPBikeRiderDlg::Tick(float frameTime)
 {
     if (dialogBackground)
@@ -1585,7 +1579,7 @@ void SPBikeRiderDlg::ApplyChosenBike()
     KrustyUIBikeRecord* bike = &ui->bikes[bikes->GetRowData(-1)];
     KrustyUIModelRecord* model = &ui->manufacturers[bike->manufacturer];
     int i;
-    // Retail re-reads TrackGame's KrustyUI after each model is hidden.
+    // TrackGame's KrustyUI is read again after each model is hidden.
     for (i = 0; i < ui->manufacturerCount; i++) {
         ui->manufacturers[i].uiModel->Disable();
         ui = g_TrackGame->ui;
@@ -1675,15 +1669,9 @@ void SPBikeRiderDlg::SyncValues(int apply)
     g_TrackGame->mode.SaveProfile();
 }
 
-// The race-time loop declares its `time` and `best` buffers in
-// the loop body (inferred from the bytes: an array declared there makes VC6
-// reload eventManager for the position read through the address it keeps
-// from the loop test, as retail does; with every buffer at function scope
-// the loop test's eventManager is reused, 589 of 1668 bytes). Which arrays
-// the body declared is not visible in the bytes; these two are the ones only
-// this loop uses.
 // Fills the result lists (by event type) when the page opens;
 // "ButViewReplay" plays the last race's tape.
+//! codegen: the race-time loop declares `time` and `best` in its body -> DIALOGPROCS.md#spraceinfodlghandleevent
 void SPRaceInfoDlg::HandleEvent(DialogEvent* event)
 {
     char position[128];
@@ -1927,12 +1915,8 @@ void FormatDecimal(int value, char* text)
     _itoa(value, text, 10);
 }
 
-// As in SPRaceInfoDlg::HandleEvent, the race-time loop declares
-// `time` and `best` in its body, here in the block of racers still in the
-// race (inferred from the bytes: the outOfRace test reuses the loop test's
-// eventManager and the position read reloads it; at function scope VC6
-// reuses it for both, 595 of 2012 bytes).
 // Fills the result lists (by event type) when the page opens.
+//! codegen: the race-time loop declares `time` and `best` in the block of racers still in the race -> DIALOGPROCS.md#mpraceinfodlghandleevent
 void MPRaceInfoDlg::HandleEvent(DialogEvent* event)
 {
     char position[128];
@@ -2252,7 +2236,7 @@ void RemoveProfileDlg::HandleEvent(DialogEvent* event)
 {
     char text[128];
     switch (event->kind) {
-    case 11: // UIControl::OnChar (0x00472320): event->key is the WM_CHAR character
+    case 11: // UIControl::OnChar: event->key is the WM_CHAR character
         if (event->key == '\x1b')
             HandleMenuCancel(0x12f, event);
         else if (event->key == '\r')
