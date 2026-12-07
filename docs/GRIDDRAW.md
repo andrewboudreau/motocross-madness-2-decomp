@@ -455,6 +455,119 @@ and z the other two callee-saved registers and reloaded `level`.
 Computes the shift with a `shift += 4` loop over `level - 1`; VC6 reduces it
 to retail's `lea ecx,[eax*4]`.
 
+### GridNode::GetCellCorners
+
+`0x00483910`, 1067 bytes, exact ([GridNode.cpp](#gridnodecpp-provisional-name)).
+The child call is a tail call; retail's loop is VC6's tail-recursion
+elimination of it. The clamped copies of x and z (`xx`, `zz`) are what retail
+keeps in ebp/[esp+0x14] and in z's argument home. Reading `level` through a
+`const unsigned char&` makes VC6 reuse the leaf-test byte (`and eax, 0xff ;
+shl eax, 2`), and `mask`/`one` must be computed before the cell coordinates
+`cx`/`cz`. The block's cells hold the height relative to the block's base
+(+0xd4c) and a signed-byte normal scaled by 1/127 (`0x00553ec8`, the float
+right after the GridNode vtable).
+
+### GridNode::IntersectSegment
+
+GridNode slot 1 `0x00483d40`, 4140 bytes. Near miss: strict 626 of 4140,
+4090 bytes compiled, 1296 of 1387 instructions aligned (re-measured
+2026-12-07 with `tools/match_one.py`). Retail rounds the four midpoint cell
+indices with the inline-asm fistp helper, which also gives it its ebp frame.
+The first difference is register allocation: retail keeps nx/ny in ebx/edi
+across the crossing loops and loads p1 into edx in each region; here p1 gets
+edi. Only removing p1's loop compares, or adding two dummy reads of nx and ny
+per loop pass, moves it (probes, not source). The leaf cell's height bounds go
+through GridMin and GridMax, ternaries as retail compares them.
+
+Round of 2026-12-01: strict 165 -> 626/4140, aligned 1218 -> 1296/1387
+(registers and displacements normalised: 1336/1387). Emu
+`gridnode_intersect_segment` 0 of 800 at 0x27f/0x7f. Each form was read off
+the bytes; the ablation column is the normalised alignment without it:
+
+| Form | Retail evidence | Without it |
+|---|---|---|
+| `while ((x += step) <= p1->x)` crossing loops | `fadd step ; fld st(0) ; fcomp [p1]` (a `for` gives `fcom`) | 1313 |
+| member-by-member copies of `*p0`, `*p1` (as the merge copies) | three loads, then three stores (0x483e0e, 0x48442a) | 1323 |
+| `children[index]` at each use, FindLeaf's idiom | `lea edx, [slot]` kept, `mov ecx, [edx]` reloads the child for the call (0x4845e0) | 1329 |
+| `cross[k] - Vec3(ix * cellSize, iy * cellSize, 0.0f)` | per call a copy of each offset: `fld st(0)` for x, a stack copy for y (0x48453f, 0x484588) | 1310 |
+
+The first difference is still allocation. Retail gives ebx/edi to nx/ny over
+the crossing loops and loads p1 into edx per region; here p1 gets edi and
+nx/ny are written through to their homes. Probes (not source): replacing all
+eight of p1's compares in the crossing code by a float local flips it to
+retail's prologue, and so do two dummy reads of both nx and ny per loop pass;
+one read, either axis alone, or removing p1's found-block and end-copy uses
+does not. Flat (identical code): nx/ny declaration place, `nx + ny` order,
+`xCross[nx++]`/`nx = nx + 1`/`for (...; nx++)`, a `const Vec3* end = p1`
+(or reference) per axis, `register`, `/Oa /Ow /Ob2 /Oi- /Ox`, the merge as
+`if (i < nx && j < ny) ... else if (i < nx)`. Also tried and not kept:
+reusing the merge's `i`/`j` as the rounding targets (retail's children loop
+rounds into the merge's i/j homes, but the reuse moves the whole frame:
+270/1290), the merge's `i`/`j`/`k` in a block with per-loop `k` (657/1297,
+but drops retail's hoisted `k = 0`), a `GridChildPoint(p, ox, oy)` helper (no
+offset copies), `ox`/`oy` locals with the temporary (no copies), asymmetric
+`k < count - 1` spellings, `(int)`/`<< 2`/`unsigned` forms of the
+`gridX << (level * 4)` output.
+
+Earlier notes, carried over from the header of the former
+`samples/render/GridNodeNearMisses.cpp` when its body moved into
+GridNode.cpp:
+
+```text
+0x00483d40 (GridNode slot 1, 4140 bytes): linked masked 0.920, strict 0.520
+(1369/1387 insns; was 0.832/0.449 without the frame pragma, 0.602 before). Readable reconstruction of the decoded control flow
+(grid-line crossings, merge, child recursion, leaf triangles).
+Retail has an ebp frame (`sub esp, 0x43c`) and rounds the cell indices with four
+bare `fistp dword ptr [eax]` (0x4844aa, 0x4844be, 0x484670, 0x484687; the
+`fstp [ebp+8] ; fld [ebp+8] ; mov eax, [ebp+0xc] ; fistp [eax]` pattern of an
+inlined `__asm { fld f ; mov eax, out ; fistp [eax] }` helper) while `__ftol` is
+still called for the other casts (0x483dd2, 0x483f96, 0x484d40, 0x484d57), so
+/QIfist is excluded. The source rounds them with the reconstructed helper
+(src/krusty2/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md; it replaced
+GridRoundToInt and X87FloatToInt): strict 165/4140, aligned 1218/1387.
+Retail has no range test on the rounded cell indices (only the child loop's
+`== 16 -> 15` clamp, 0x4844c3/0x4844d3).
+Differential emulation against retail (unicorn: random 1- to 3-level grid trees, lattice,
+tie and axis-aligned segments, every x87 rounding and precision mode) finds no behaviour
+difference in 6000 cases; see docs/GAME_BUILD.md (bodies checked by emulation).
+
+Logic fixes from the retail branches:
+- merge dedupe: after taking an x crossing, retail drops the next y crossing when
+  x OR y is equal (0x4842a5/0x484305 jump on the x compare alone); it was `&&`.
+  The tail arms keep `&& k != 0`.
+- leaf distance tests are `A <= B` (`test ah, 1 ; je found`), not `!(B < A)`, and
+  the height max is a `>` ternary (`GridMax`): both differ only for NaN inputs.
+Shape levers that moved the masked score: the crossing loops split by the sign of
+dx/dy with `step` set by an if/else, member-wise stores with `nx = 1` placed between
+them, i/j/k at function scope, the y midpoint computed before the x rounding,
+`goto found` with the label after the loop's `return 0`, `v0 = Vector3(...)`
+temporaries, nested GridMin/GridMax (retail evaluates Min(h01, h11) first).
+Ruled out: `twoCells` spelled cellSize + cellSize / * 2 / 2.0f (identical); a
+GridCopy(dst, src) pointer helper (one strength-reduced pointer instead of the
+per-member ones retail has); a struct-copy loop (becomes rep movsd); an inline
+rounding helper (VC6 inlines the long X87FloatToInt body at some sites).
+Frame: the helper's asm block gives the EBP frame (it replaced a
+`#pragma optimize("y", off)` region, docs/GAME_BUILD.md#frame-pointer-units). With it the leaf cell is an index into block->cells (retail
+addresses `[cells + idx*8 + disp]` per corner; a cell pointer became `lea` + offsets)
+and out->y is stored before out->z, as retail does (0x484fa4..0x485029).
+Remaining: retail keeps p1 in its argument slot (`mov edx, [ebp+0xc] ; fld st(0) ;
+fcomp [edx]`) and nx/ny in ebx/edi.
+```
+
+Compiled behind 0..63 prepended typedefs, `0x00483d40` has the same code at
+every count, so its difference is not a declaration-count effect
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) section 2).
+
+### GridNode::FindLeaf
+
+`0x00484d70`, 90 bytes, exact. Written, like GetCellCorners, as a tail call
+into the child through an index local, with the child slot read twice (test,
+then call): `if (!children[index]) return 0; return
+children[index]->FindLeaf(x, z);`. VC6 eliminates the tail call into retail's
+loop with the index in eax and gridX/gridZ compared through ecx/edx. A child
+local makes VC6 reload `children` and build another loop (20/93), and about
+110 explicit loop walks of the old sample swapped the registers (81/90).
+
 ## Near misses
 
 These four sit in [Griddraw.cpp](../src/krusty2/Griddraw.cpp) in retail
@@ -527,25 +640,17 @@ when the mask changed.
 ## GridNode.cpp (provisional name)
 
 `src/krusty2/GridNode.cpp`, `0x004838a0..0x00484dd0`, the code after
-Griddraw.cpp and before GUIManager.cpp's initializers; its `.data` is the
-third copy of the row tables (`0x0056c2ac`/`0x0056c2f0`) and the constant
-1/127 at `0x00553ec8` right after the GridNode vtable. Exact: the GridNode
-destructor `0x004838a0`, its deleting wrapper `0x004838f0` and the cell
-sampler `0x00483910` `GetCellCorners` (1067 bytes, in GridNode.cpp: reading
-`level` through a `const unsigned char&` makes VC6 reuse the leaf-test byte,
-`and eax, 0xff ; shl eax, 2`, and `mask`/`one` must be computed before the
-cell coordinates `cx`/`cz`), and the leaf lookup `0x00484d70` `FindLeaf`
-(90 bytes, a tail call into the child through an index local with the
-child slot read twice, `if (!children[index]) return 0; return
-children[index]->FindLeaf(x, z);`, as GetCellCorners in the same unit
-recurses; VC6 eliminates the tail call into retail's loop with the index in
-eax and gridX/gridZ compared through ecx/edx. A child local makes VC6 reload
-`children` (20/93), and about 110 explicit loop walks stayed at 81/90).
-Near miss (in GridNode.cpp, in retail order with a `// Not exact` status comment):
-
-| Function | Bytes | What differs |
-|---|---:|---|
-| `0x00483d40` (GridNode slot 1, 4140 B) | 96/4189 | ebp frame and four bare `fistp dword ptr [eax]` (0x4844aa, 0x4844be, 0x484670, 0x484687) from an `__asm fld/fistp` rounding helper while `__ftol` is still called for the other casts, which the no-inline-asm rule rules out; `/Oy-` only fakes the frame and leaves the x87 crossing loops different |
+Griddraw.cpp and before GUIManager.cpp's initializers. There is no
+`__FILE__` literal, so the file name is ours (tier 3); RTTI `GridNode` is in
+[Ownership](#ownership) and the class is declared in Griddraw.h. Its `.data`
+is the third copy of the row tables (`0x0056c2ac`/`0x0056c2f0`, read by
+`0x00483910` and `0x00484d70`) and the constant 1/127 at `0x00553ec8` right
+after the GridNode vtable. Exact: the GridNode destructor `0x004838a0`
+(slot 0's deleting wrapper is `0x004838f0`), the cell sampler
+[GetCellCorners](#gridnodegetcellcorners) `0x00483910` and the leaf lookup
+[FindLeaf](#gridnodefindleaf) `0x00484d70`. The near miss
+[IntersectSegment](#gridnodeintersectsegment), slot 1 `0x00483d40`, sits in
+GridNode.cpp in retail order, tagged `//! nonmatching`.
 
 What the two large functions do (names tier 3; `0x00483910` is
 `GetCellCorners` in Griddraw.h): `0x00483910(x, z, heights,
@@ -613,85 +718,3 @@ replace are in Git history. Tier 3 unless the entry says otherwise.
 - `0x00484d70` `GridNode::FindLeaf` (GridNode.cpp)
 - `0x0047e600` `ReadNode`, `0x0047ef80` `WalkVisibleQuadrants`, `0x00480940`
   `DrawVisibleQuadrants` and `0x004826d0` `PropagateFullMask` (near-miss sample)
-
-## Near misses: forms tried
-
-The near miss in [GridNode.cpp](#gridnodecpp-provisional-name).
-
-### IntersectSegment `0x00483d40`
-
-Carried over from the header of the former `samples/render/GridNodeNearMisses.cpp` when its body moved into GridNode.cpp.
-
-```text
-0x00483d40 (GridNode slot 1, 4140 bytes): linked masked 0.920, strict 0.520
-(1369/1387 insns; was 0.832/0.449 without the frame pragma, 0.602 before). Readable reconstruction of the decoded control flow
-(grid-line crossings, merge, child recursion, leaf triangles).
-Retail has an ebp frame (`sub esp, 0x43c`) and rounds the cell indices with four
-bare `fistp dword ptr [eax]` (0x4844aa, 0x4844be, 0x484670, 0x484687; the
-`fstp [ebp+8] ; fld [ebp+8] ; mov eax, [ebp+0xc] ; fistp [eax]` pattern of an
-inlined `__asm { fld f ; mov eax, out ; fistp [eax] }` helper) while `__ftol` is
-still called for the other casts (0x483dd2, 0x483f96, 0x484d40, 0x484d57), so
-/QIfist is excluded. The source rounds them with the reconstructed helper
-(src/krusty2/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md; it replaced
-GridRoundToInt and X87FloatToInt): strict 165/4140, aligned 1218/1387.
-Retail has no range test on the rounded cell indices (only the child loop's
-`== 16 -> 15` clamp, 0x4844c3/0x4844d3).
-Differential emulation against retail (unicorn: random 1- to 3-level grid trees, lattice,
-tie and axis-aligned segments, every x87 rounding and precision mode) finds no behaviour
-difference in 6000 cases; see docs/GAME_BUILD.md (bodies checked by emulation).
-
-Logic fixes from the retail branches (session 25):
-- merge dedupe: after taking an x crossing, retail drops the next y crossing when
-  x OR y is equal (0x4842a5/0x484305 jump on the x compare alone); it was `&&`.
-  The tail arms keep `&& k != 0`.
-- leaf distance tests are `A <= B` (`test ah, 1 ; je found`), not `!(B < A)`, and
-  the height max is a `>` ternary (`GridMax`): both differ only for NaN inputs.
-Shape levers that moved the masked score: the crossing loops split by the sign of
-dx/dy with `step` set by an if/else, member-wise stores with `nx = 1` placed between
-them, i/j/k at function scope, the y midpoint computed before the x rounding,
-`goto found` with the label after the loop's `return 0`, `v0 = Vector3(...)`
-temporaries, nested GridMin/GridMax (retail evaluates Min(h01, h11) first).
-Ruled out: `twoCells` spelled cellSize + cellSize / * 2 / 2.0f (identical); a
-GridCopy(dst, src) pointer helper (one strength-reduced pointer instead of the
-per-member ones retail has); a struct-copy loop (becomes rep movsd); an inline
-rounding helper (VC6 inlines the long X87FloatToInt body at some sites).
-Frame: the helper's asm block gives the EBP frame (it replaced a
-`#pragma optimize("y", off)` region, docs/GAME_BUILD.md#frame-pointer-units). With it the leaf cell is an index into block->cells (retail
-addresses `[cells + idx*8 + disp]` per corner; a cell pointer became `lea` + offsets)
-and out->y is stored before out->z, as retail does (0x484fa4..0x485029).
-Remaining: retail keeps p1 in its argument slot (`mov edx, [ebp+0xc] ; fld st(0) ;
-fcomp [edx]`) and nx/ny in ebx/edi.
-k-scan (s22): compiled behind 0..63 prepended typedefs, 0x00483d40 has the
-same code at every count, so its difference is not a declaration-count
-effect (docs/VC6_OPERAND_ORDER.md section 2).
-```
-
-Round of 2026-12-01: strict 165 -> 626/4140, aligned 1218 -> 1296/1387
-(registers and displacements normalised: 1336/1387). Emu
-`gridnode_intersect_segment` 0 of 800 at 0x27f/0x7f. Each form was read off
-the bytes; the ablation column is the normalised alignment without it:
-
-| Form | Retail evidence | Without it |
-|---|---|---|
-| `while ((x += step) <= p1->x)` crossing loops | `fadd step ; fld st(0) ; fcomp [p1]` (a `for` gives `fcom`) | 1313 |
-| member-by-member copies of `*p0`, `*p1` (as the merge copies) | three loads, then three stores (0x483e0e, 0x48442a) | 1323 |
-| `children[index]` at each use, FindLeaf's idiom | `lea edx, [slot]` kept, `mov ecx, [edx]` reloads the child for the call (0x4845e0) | 1329 |
-| `cross[k] - Vec3(ix * cellSize, iy * cellSize, 0.0f)` | per call a copy of each offset: `fld st(0)` for x, a stack copy for y (0x48453f, 0x484588) | 1310 |
-
-The first difference is still allocation. Retail gives ebx/edi to nx/ny over
-the crossing loops and loads p1 into edx per region; here p1 gets edi and
-nx/ny are written through to their homes. Probes (not source): replacing all
-eight of p1's compares in the crossing code by a float local flips it to
-retail's prologue, and so do two dummy reads of both nx and ny per loop pass;
-one read, either axis alone, or removing p1's found-block and end-copy uses
-does not. Flat (identical code): nx/ny declaration place, `nx + ny` order,
-`xCross[nx++]`/`nx = nx + 1`/`for (...; nx++)`, a `const Vec3* end = p1`
-(or reference) per axis, `register`, `/Oa /Ow /Ob2 /Oi- /Ox`, the merge as
-`if (i < nx && j < ny) ... else if (i < nx)`. Also tried and not kept:
-reusing the merge's `i`/`j` as the rounding targets (retail's children loop
-rounds into the merge's i/j homes, but the reuse moves the whole frame:
-270/1290), the merge's `i`/`j`/`k` in a block with per-loop `k` (657/1297,
-but drops retail's hoisted `k = 0`), a `GridChildPoint(p, ox, oy)` helper (no
-offset copies), `ox`/`oy` locals with the temporary (no copies), asymmetric
-`k < count - 1` spellings, `(int)`/`<< 2`/`unsigned` forms of the
-`gridX << (level * 4)` output.

@@ -1,12 +1,7 @@
-// GridNode.cpp -- the GridNode code after Griddraw.cpp: the destructor
-// 0x004838a0 (deleting wrapper 0x004838f0, GridNode slot 0), 0x00483910,
-// slot 1 0x00483d40 and the leaf lookup 0x00484d70, ending before
-// GUIManager.cpp's initializers (0x00484dd0). RTTI .?AVGridNode@@ (COL
-// 0x0055cb08, vtable 0x00553ec0) is tier 1; the class is declared in
-// Griddraw.h. There is no __FILE__ literal: the file name is ours (tier 3).
-// Its .data is the third copy of the shared row tables (0x0056c2ac), which
-// 0x00483910 and 0x00484d70 read. The cell sampler 0x00483910 and the leaf
-// lookup 0x00484d70 are exact; slot 1 (segment intersection) is a near miss.
+// GridNode.cpp
+//
+// Queries on the terrain's height-field nodes: the corners of a grid cell,
+// where a segment meets the height field, and the leaf that holds a cell.
 
 #include "Griddraw.h"
 
@@ -18,7 +13,7 @@
 #include <stdio.h>
 extern "C" void __stdcall OutputDebugStringA(const char*);
 
-// The third copy of the shared row tables (0x0056c2ac, 0x0056c2f0).
+// Row offsets into 16 x 16 and 17 x 17 grids.
 static int g_gridRow16[17] = {
     0x00, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80,
     0x90, 0xa0, 0xb0, 0xc0, 0xd0, 0xe0, 0xf0, 0x100,
@@ -44,11 +39,12 @@ GridNode::~GridNode()
     }
 }
 
-// The block's cells hold the height relative to the block's
-// base (+0xd4c) and a signed-byte normal scaled by 1/127 (0x00553ec8, the
-// float right after the GridNode vtable). Retail's loop is VC6's
-// tail-recursion elimination of the child call; the clamped copies of x and
-// z (xx, zz) are what retail keeps in ebp/[esp+0x14] and in z's argument home.
+// Writes the corner heights, normals and sample bytes of cell (x, z), in the
+// order (x, z), (x + 1, z), (x, z + 1), (x + 1, z + 1), from the leaf that
+// holds it; a cell out of range clamps to the border child. The block's cells
+// hold the height relative to the block's base and a signed-byte normal scaled
+// by 1/127. Without a leaf: zero heights and bytes, up normals, and 0.
+//! codegen: a tail call into the child, and clamped copies of x and z -> GRIDDRAW.md#gridnodegetcellcorners
 int GridNode::GetCellCorners(int x, int z, float* heights, Vec3* normals, unsigned char* bytes)
 {
     int xx = x;
@@ -155,17 +151,14 @@ missing:
     return 0;
 }
 
-// Height of a cell corner in world units (the formula of 0x00483910).
+// Height of a cell corner in world units, as GetCellCorners computes it.
 static inline float GridCornerHeight(const GridNode* node, const GridBaseCell* cell)
 {
     return ((cell->height - node->block->baseHeight) * node->reliefScale + node->block->baseHeight) * node->heightScale;
 }
 
-// Cell index of a coordinate midway between two crossings: retail converts
-// (a + b) / (2 * cellSize) - 0.5 with the fistp helper (round to nearest even under the
-// control word), i.e. floor() of the midpoint cell coordinate except at exact ties.
-
-// Corner-height bounds of a leaf cell, as retail's x87 ternaries.
+// The smaller and the larger of two corner heights.
+//! codegen: these two: ternaries, as retail compares -> GRIDDRAW.md#gridnodeintersectsegment
 static inline float GridMin(float a, float b)
 {
     return a < b ? a : b;
@@ -176,27 +169,11 @@ static inline float GridMax(float a, float b)
     return a > b ? a : b;
 }
 
-// 0x00483d40 (GridNode slot 1). Not exact: strict 626/4140, aligned 1296/1387
-// (was 165, 1218). Retail rounds the four midpoint cell indices with the
-// inline-asm fistp helper, which also gives it its ebp frame. Forms read from the
-// bytes (docs/GRIDDRAW.md has the measurements and the forms tried):
-// - the crossing loops are `while ((x += step) <= p1->x)`: retail tests a copy of
-//   the stepped coordinate (`fld st(0) ; fcomp [p1]`), a `for` gives `fcom`;
-// - the copies of *p0 and *p1 are member by member, like the merge's (retail
-//   loads all three words before the stores; a struct copy interleaves them);
-// - the child slot is read through `children[index]` at each use, as in FindLeaf
-//   (retail keeps &children[index] and reloads the child for the call);
-// - the child's segment is `cross[k] - Vec3(ix * cellSize, iy * cellSize, 0.0f)`:
-//   retail keeps a copy of each offset per call (an `fld st(0)` for x, a stack
-//   copy for y), the trace of an inlined temporary.
-// The first difference is register allocation: retail keeps nx/ny in ebx/edi
-// across the crossing loops and loads p1 into edx in each region; here p1 gets
-// edi. Only removing p1's loop compares, or adding two dummy reads of nx and ny
-// per loop pass, moves it (probes, not source).
 // Intersects the segment p0..p1 with the height field: the crossings with
 // the node's x and y grid lines, merged along the segment, then per cell
 // either the child whose height range the segment reaches or, in a leaf,
 // the two cell triangles. A hit is written in parent units; returns 1.
+//! nonmatching -> GRIDDRAW.md#gridnodeintersectsegment
 int GridNode::IntersectSegment(Vec3* p0, Vec3* p1, Vec3* out, GridNode** outNode,
                                int* outX, int* outZ)
 {
@@ -392,6 +369,8 @@ int GridNode::IntersectSegment(Vec3* p0, Vec3* p1, Vec3* out, GridNode** outNode
             float twoCells = 2 * cellSize;
             int ix;
             int iy;
+            // The midpoint's cell coordinate less a half, rounded to nearest:
+            // the cell, except at exact ties.
             float cy = (cross[k].y + cross[k + 1].y) / twoCells;
             FloatToIntFistp((cross[k].x + cross[k + 1].x) / twoCells - 0.5f, &ix);
             FloatToIntFistp(cy - 0.5f, &iy);
@@ -536,13 +515,9 @@ found:
     return 1;
 }
 
-// The leaf holding grid cell (x, z), or 0 when that branch is
-// missing or the leaf is another cell. Written, like GetCellCorners, as a
-// tail call into the child: retail's loop is VC6's tail-recursion
-// elimination. The child slot is read twice through the index (test, then
-// call), which gives retail's eax index and ecx/edx compare registers; with
-// a child local VC6 reloads `children` and builds another loop, and the
-// explicit walks of the old sample swap the registers (81/90).
+// The leaf holding grid cell (x, z), or 0 when that branch is missing or the
+// leaf is another cell.
+//! codegen: a tail call into the child, its slot read twice through the index -> GRIDDRAW.md#gridnodefindleaf
 GridNode* GridNode::FindLeaf(int x, int z)
 {
     if (children) {

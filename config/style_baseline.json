@@ -102,7 +102,6 @@
     "src/krusty2/GraphicsTest.h": {"addr-comment": 13, "offset-comment": 7},
     "src/krusty2/Grid1.cpp": {"reinterpret-cast": 2},
     "src/krusty2/Grid1.h": {"placeholder-name": 6},
-    "src/krusty2/GridNode.cpp": {"addr-comment": 11, "offset-comment": 6, "status-comment": 11},
     "src/krusty2/Gridbase.h": {"placeholder-name": 1},
     "src/krusty2/Griddraw.cpp": {"placeholder-name": 4},
     "src/krusty2/Griddraw.h": {"placeholder-name": 14},
