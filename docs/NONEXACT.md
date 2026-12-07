@@ -15,7 +15,7 @@ Census: build-osw5wfj0 at 3a28a501, bodies of 32 bytes or more.
 
 161 nonexact functions in 64 units, 316,889 retail bytes, 92 with a search record.
 
-Diagnosed: R 57, S 92, not yet 12.
+Diagnosed: R 57, S 104, not yet 0.
 
 ## BackgroundImage.cpp
 
@@ -275,7 +275,7 @@ Diagnosed: R 57, S 92, not yet 12.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004b6710` | Overlay::RestoreRect | 0.475 | 365 |  | note: retail keeps `whole` and the byte count on the stack (6 slots), the destination in ebp and the row count in eax; VC6 keeps `whole` in edi, the byte count in ebp and the destination and row count on the stack |  |
+| `0x004b6710` | Overlay::RestoreRect | 0.475 | 365 | S | frame and operand form: retail's locals are 4 bytes larger (`sub esp, 0x18` against our 0x14, +0x0): it keeps the byte count in a slot ([esp + 0x10], +0x4c, +0x61) where ours keeps it in ebp, multiplying by a slot (`imul ebp, [esp + 0x14]` +0x49) where retail multiplies by ebx, and counts rows in eax (`dec eax` +0x135) where ours counts them in [esp + 0x14] (+0x129, +0x132); retail multiplies by the rect's first field in memory (`imul eax, [ecx]` +0xfe) where ours loads it first (`mov ecx, [edi]; imul eax, ecx` +0xee) |  |
 
 ## Particles.cpp
 
@@ -287,7 +287,7 @@ Diagnosed: R 57, S 92, not yet 12.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004bdc00` | SoundMemoryManager::LoaderThreadProc | 0.761 | 483 |  | note: retail extent 483; `while (1)` gives retail's top-tested queue loop (155 insns); left: retail ebp=audio, ebx=&cs then loaded, edi=&sound cs, ready/bytes spilled (frame 0xc vs 8) |  |
+| `0x004bdc00` | SoundMemoryManager::LoaderThreadProc | 0.761 | 483 | S | constant register: ours loads the import at [0x5500d0] (retail's [0x55025c]) into ebx at the queue loop's entry (+0x48) and calls through ebx (+0x52, +0xbf), where retail calls through the import slot each time (+0x48, +0xb5) and keeps the bit `[esi + 0x1f5] & 1` in a slot (`mov [esp + 0x14], edx` +0xc5) where ours keeps it in ebx (+0xc1, +0xd1) |  |
 | `0x004be910` | PCSoundInterface::SetPrimaryFormat | 0.824 | 158 | R | scheduling only: 11 of 51 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order |  |
 
 ## PCGame.cpp
@@ -316,7 +316,7 @@ Diagnosed: R 57, S 92, not yet 12.
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
 | `0x004ca520` | PCVideoCard::CreateModeSurfaces | 0.547 | 116 | S | code placement: retail loads the mode fields and the budget above the fullScreen test (+0xb, +0x14, +0x1e, before the je at +0x25) where ours loads them after it (+0x21, +0x36); expression shape: retail forms width*height once and reuses it (`imul eax, edi; mov edi, eax`) where ours recomputes it; block layout: retail shares one return-1 epilogue (+0x69) where ours duplicates it |  |
-| `0x004ca5a0` | PCVideoCard::ProbeNonLocalTextureMemory | 0.646 | 486 |  | note: Corrected full RET extent; complete native-reviewed candidate. See NONLOCAL_TEXTURE_MEMORY.md. |  |
+| `0x004ca5a0` | PCVideoCard::ProbeNonLocalTextureMemory | 0.646 | 486 | S | constant register: retail pushes ebp (+0x20) to keep the second argument in it (+0x21, reloaded in a block of its own at +0xe3) and, in the display-mode search, the height 0x1e0 (`mov ebp, 0x1e0` +0x4b; `cmp [eax + 4], ebp` +0x5d), where ours compares the immediate (+0x57) and reloads the argument from its slot (+0x24, +0x18f); every frame offset after the push is 4 higher in retail |  |
 | `0x004cab00` | PCVideoCard::ProbePartialTextureUploads | 0.786 | 1129 | S | block layout: retail places the cleanup and the `ret 4` epilogue (+0x342..+0x3ae) before the CreateTextureSurface success arm (+0x3b1) and jumps back to them (+0x457), where ours places the success arm first and the cleanup last (+0x3e5..+0x450); zero register: ours caches the first texture in ebx (+0x194), so it pushes three immediate 0s and tests the cleanup pointers with `test`, where retail keeps ebx as its zero register (+0x34c..+0x366) |  |
 | `0x004cb330` | MeanTextureChannelDifference | 0.868 | 629 | R | scheduling only: 21 of 205 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order |  |
 
@@ -329,7 +329,7 @@ Diagnosed: R 57, S 92, not yet 12.
 | `0x004ce5f0` | Halve555 | 0.569 | 1055 | S | instruction selection at three sites: the plain path's `unsigned int` pixels are zero-extended at the load in ours (`xor r, r; mov r16, [m]`, four, +0x300..+0x314) where retail masks its word loads later with `and r, 0xffff` (+0x309..+0x344), VC6's form for `unsigned short` locals; VC6 folds the pack's red term into a masked shift (`and esi, 0xfc00` +0x393) where retail shifts step by step (+0x3a9..+0x3c4); and the keyed path loads the key as a dword where retail reloads a word (`mov bx, [ebp + 0x24]`, +0x190, +0x1f2, +0x225, +0x258) |  |
 | `0x004cea10` | Halve565 | 0.569 | 1055 | S | instruction selection, as in Halve555 (0x004ce5f0): the plain path's `unsigned int` pixels are zero-extended at the load (+0x300..+0x314) where retail masks its word loads later with `and r, 0xffff` (+0x309..+0x344); VC6 folds the pack's red term into a masked shift (`and esi, 0xf800` +0x393) where retail shifts step by step (+0x3a9..+0x3c4); and the keyed path loads the key as a dword where retail reloads a word (+0x190, +0x1f2, +0x225, +0x258) |  |
 | `0x004cee30` | Halve8 | 0.997 | 1133 | R | registers and frame slots only: 2 of 342 instructions differ, none once both are masked |  |
-| `0x004cf2a0` | DitherConvert | 0.887 | 1759 |  | note: 534/566 aligned; abs() intrinsic, out-parameter quantize and y-derived row pointers; ebp push placement, y loop pointer setup order and the rotated loop entry differ: retail carries `output565 - output555` in edx across the y back edge and keeps the next source row in memory, VC6 carries the source row (2026-12-07: about 100 more forms, none closer; a named stepped row pointer gives retail's slot but is initialised before the height test; PIXTRANS.md) |  |
+| `0x004cf2a0` | DitherConvert | 0.887 | 1759 | S | loop carry: retail forms the next source row in place (`add ebx, esi` +0x114) and keeps it in a slot ([esp + 0x14], +0x123), and carries `output565 - output555` in edx (+0x121, reloaded past the `jmp` at +0x133), where ours forms the row into another register (`lea edx, [ebx + esi]` +0x106) and carries it; at the row step retail doubles a reloaded argument (`lea eax, [edx + edx]` +0x6af) where ours doubles eax in place (+0x697) |  |
 
 ## ProCircuitProcs.cpp
 
@@ -353,7 +353,7 @@ Diagnosed: R 57, S 92, not yet 12.
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
 | `0x004dcac0` | QuadTree::Insert | 0.979 | 627 | R | registers and frame slots only: 5 of 194 instructions differ, none once both are masked |  |
-| `0x004dcf20` | QuadTree::Remove | 0.676 | 331 |  | note: i and cell cached in edi/edx where retail reads their slots; z in esi; slot order differs; a 48-form sweep and folded known-value tests leave it at 182 (src/krusty2/Quadtree.cpp) |  |
+| `0x004dcf20` | QuadTree::Remove | 0.676 | 331 | S | operand form: retail ANDs the two child offsets with `cell` (the entry `[ebp + ebx*4 + 0x10]`) in its slot (`and ecx, [esp + 0x1c]` +0x93, `and eax, [esp + 0x1c]` +0xa3) where ours reloads it into edx (+0x73) and ANDs registers (+0x92, +0xa0), and ours keeps the child index in edi (`xor edi, edi` +0x4b, `mov ecx, edi` +0x81) where retail keeps it in [esp + 0x10] (+0x57, +0x7f) |  |
 
 ## QuarryStuntEvent.cpp
 
@@ -390,14 +390,14 @@ Diagnosed: R 57, S 92, not yet 12.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004f2340` | MultiPlayerDlg::SendStartMessage | 0.824 | 2120 |  | note: retail keeps the racer total in memory and bikes/riders/names in edi/ebx/ebp, and tests `start` through the ax of the message.start store; `if (message.start)` and `!= 0` are inert | [SELECTGAMEPICPROCS.md#multiplayerdlgsendstartmessage](SELECTGAMEPICPROCS.md#multiplayerdlgsendstartmessage) |
-| `0x004f8220` | MPBikeRiderDlg::FillBikeRiderLists | 0.784 | 833 |  | note: 57 code diffs: `xor ebp, ebp` vs `xor edi, edi`; `mov [esp + N], ebp ; mov [esp + N], ebp` vs `mov [esp + N], edi ; mov [esp + N], edi`; slot order differs | [SELECTGAMEPICPROCS.md#mpbikeriderdlgfillbikeriderlists](SELECTGAMEPICPROCS.md#mpbikeriderdlgfillbikeriderlists) |
+| `0x004f2340` | MultiPlayerDlg::SendStartMessage | 0.824 | 2120 | S | operand form: retail tests `start` through the ax of the message.start store (`test ax, ax` +0x60d) where ours compares its slot (`cmp word ptr [esp + 0x9ac], 0` +0x5ea), and compares with the racer total in memory (`cmp eax, [esp + 0x1c]` +0x6d4) where ours holds it in ebp (+0x6e8); ours forms two sums with `add` and `lea` the other way round (+0x1ff, +0x607 against retail's `lea` +0x214 and `add` +0x600) and reloads ebp after two loops in blocks of their own (+0x4c0, +0x53d) | [SELECTGAMEPICPROCS.md#multiplayerdlgsendstartmessage](SELECTGAMEPICPROCS.md#multiplayerdlgsendstartmessage) |
+| `0x004f8220` | MPBikeRiderDlg::FillBikeRiderLists | 0.784 | 833 | S | constant register: retail zeroes edi to test the value it reloads at +0x230 and to push 0 (`xor edi, edi; cmp eax, edi` +0x234, `push edi` +0x244) where ours tests eax and pushes the immediate (+0x23c, +0x24a); retail also reloads the global at [0x56e26c] before reading `[eax + 0x3410]` (+0xee) where ours reuses eax | [SELECTGAMEPICPROCS.md#mpbikeriderdlgfillbikeriderlists](SELECTGAMEPICPROCS.md#mpbikeriderdlgfillbikeriderlists) |
 
 ## ShadowFill.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00461e60` | ShadowFillTriangle | 0.700 | 1453 |  | note: ShadowFillTriangle, in src/krusty2/ShadowFill.cpp in the shape of Hecker's TextureMapTriangle: frame 0x64 and every slot, the sort, the corner plot, the three edge constructors, the left/right choice and both row loops are retail's; inside the three inlined span fills VC6 gives the cell pointer, the pair count and the last index other registers (retail: cell ebx, the block count formed in place in the pair count's register), and the inlined edge steps follow. Computing `pair` after the y loads took it from 627; span statement order, a reused pair count, row/left/right or named-width signatures, reference parameters and ProjectedShadow's FillShortsUnrolled form (449) do not move it |  |
+| `0x00461e60` | ShadowFillTriangle | 0.700 | 1453 | S | expression order: each of the three inlined span fills forms the block count (pairs + 15) >> 4 with `lea` into another register before the switch index pairs - 1 in ours (`lea ecx, [eax + 0xf]` +0x16c, `lea edi, [eax + 0xf]` +0x320, +0x499), where retail forms the index first and the block count in place in the pair count's register (`add ecx, 0xf` +0x16f, `add edx, 0xf` +0x322, +0x49b) |  |
 
 ## soultree.cpp
 
@@ -433,9 +433,9 @@ Diagnosed: R 57, S 92, not yet 12.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0050b080` | TextService::DrawTextInto | 0.802 | 890 |  | note: 30 differing instructions: w and v trade esi and a stack slot; row offsets in other registers |  |
-| `0x0050b400` | TextService::DrawText4444 | 0.754 | 758 |  | note: 31 differing instructions: w and v trade esi and a stack slot; row offsets in other registers |  |
-| `0x0050b700` | TextService::DrawText1555 | 0.754 | 758 |  | note: 31 differing instructions: w and v trade esi and a stack slot; row offsets in other registers |  |
+| `0x0050b080` | TextService::DrawTextInto | 0.802 | 890 | S | operand form: retail keeps in esi the value ours reloads from [esp + 0x24] (`lea edx, [edi + esi]` +0x22f against `mov edx, [esp + 0x24]; add edx, edi` +0x227) and multiplies by [esp + 0x34] in memory (`imul edx, [esp + 0x34]` +0x25a; `mov eax, [esp + 0x34]; shl eax, 2` +0x2e4) where ours holds that value in ebp (`imul ecx, ebp` +0x257, `lea eax, [ebp*4]` +0x2e3) |  |
+| `0x0050b400` | TextService::DrawText4444 | 0.754 | 758 | S | operand form: retail keeps in esi the value ours reloads from [esp + 0x24] (`lea edx, [edi + esi]` +0x1ac against `mov edx, [esp + 0x24]; add edx, edi` +0x1a4) and multiplies by [esp + 0x34] in memory (`imul edx, [esp + 0x34]` +0x1d7; `mov eax, [esp + 0x34]; add eax, eax` +0x261) where ours holds that value in ebp (`imul ecx, ebp` +0x1d4, `lea eax, [ebp + ebp]` +0x25f) |  |
+| `0x0050b700` | TextService::DrawText1555 | 0.754 | 758 | S | operand form: retail keeps in esi the value ours reloads from [esp + 0x24] (`lea edx, [edi + esi]` +0x1ac against `mov edx, [esp + 0x24]; add edx, edi` +0x1a4) and multiplies by [esp + 0x34] in memory (`imul edx, [esp + 0x34]` +0x1d7; `mov eax, [esp + 0x34]; add eax, eax` +0x261) where ours holds that value in ebp (`imul ecx, ebp` +0x1d4, `lea eax, [ebp + ebp]` +0x25f) |  |
 
 ## TextureCache.cpp
 
@@ -448,7 +448,7 @@ Diagnosed: R 57, S 92, not yet 12.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00512990` | WriteTga | 0.820 | 1074 |  | note: shared `fclose; return 1` tail, the stride slot and the byte `descriptor` (its slot holds the pixels) are retail's; VC6 gives the 24-bit and 565 column counters ebx and reloads `file`, so the file slot and the row offsets differ |  |
+| `0x00512990` | WriteTga | 0.820 | 1074 | S | constant register: the row loops compare 16-bit counts with a zeroed register on opposite sides, retail `xor eax, eax; cmp word ptr [esi], ax` (+0x175, +0x179) where ours compares the immediate (+0x17f), ours `xor ebx, ebx; cmp word ptr [edi], bx` (+0x19f, +0x3a4) where retail compares the immediate (+0x19e, +0x3a8); operand form: ours reads the word at +0x10 through `lea eax, [edx + 0x10]; movsx eax, word ptr [eax]` (+0x1f3, +0x3f7) where retail reads `movsx edx, word ptr [ebx + 0x10]` (+0x1f5, +0x3fc) |  |
 
 ## Tire.cpp
 
