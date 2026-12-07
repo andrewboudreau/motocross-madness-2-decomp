@@ -83,7 +83,7 @@ PCControlInterface::PCControlInterface()
 // anyway. The first joystick becomes the active one.
 int PCControlInterface::CreateDevices()
 {
-    if (DirectInputCreateEx(g_TrackGame->instanceHandle, 0x700, IID_IDirectInput7A,
+    if (DirectInputCreateEx(g_TrackGame->instanceHandle, DIRECTINPUT_VERSION, IID_IDirectInput7A,
                             (void**)&directInput, 0) < 0)
         return 0;
     keyboard = new(__FILE__, 107) PCKeyboardDevice;
@@ -113,12 +113,12 @@ int __stdcall PCControlInterface::EnumJoystickCallback(const DIDeviceInstance* i
         ((PCJoystickDevice*)control->joysticks[control->joystickCount])->OpenDevice(instance)) {
         control->joystickCount++;
         if (control->joystickCount == 8)
-            return 0;
+            return DIENUM_STOP;
     } else {
         delete control->joysticks[control->joystickCount];
         control->joysticks[control->joystickCount] = 0;
     }
-    return 1;
+    return DIENUM_CONTINUE;
 }
 
 void PCControlInterface::SetDevicesAcquired(int acquire)
