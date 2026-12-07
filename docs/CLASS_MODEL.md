@@ -84,10 +84,10 @@ Current counts: 252 descriptors, 249 with a complete object locator
 defined in `src/`: NullManager and SphereManager only in a `.cpp`;
 CollisionObject, D3DIMSoultreeObject and SoultreeObject twice. The five CRT
 classes (`type_info`, `exception`, `bad_cast`, `bad_typeid`,
-`__non_rtti_object`) are not. The 534 other names (540 definitions) are
+`__non_rtti_object`) are not. The 534 other names (539 definitions) are
 41 views (37 tied to 25 RTTI classes; BikeBodyObj, HitOwner, ShadowSettings
 and TerrainHost to none yet), 31 COM, 42 vector, 9 matrix and 411 plain
-records. Fifty plain records are named or commented like views: a hint only.
+records. Twelve plain records are named or commented like views: a hint only.
 
 ```bash
 PYTHONPATH=. python tools/type_census.py [--json work/inventory/types.json]

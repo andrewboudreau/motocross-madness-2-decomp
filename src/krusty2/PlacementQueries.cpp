@@ -10,20 +10,7 @@
 
 #include "TypeRegistry.h"                                    // g_TypeRegistry
 
-struct CollisionVec3 {
-    float x;
-    float y;
-    float z;
-};
-
-inline CollisionVec3 operator-(const CollisionVec3& a, const CollisionVec3& b)
-{
-    CollisionVec3 result;
-    result.x = a.x - b.x;
-    result.y = a.y - b.y;
-    result.z = a.z - b.z;
-    return result;
-}
+#include "CollisionTypes.h"
 
 // The members of CollisionObject (krusty2 CollisionObject.h) read
 // here. A quadtree entry is the CollisionObject itself (its QuadTreeObject
