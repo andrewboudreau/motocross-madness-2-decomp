@@ -1,25 +1,23 @@
+// VCRfile.h
+//
+// The recording file. Each handle is either an in-memory file (a chain of
+// blocks) or a stdio FILE, chosen by the constructor's first argument.
+// bikerace.cpp keeps one (vcrFile), loads a recording into it and
+// EventManager saves it; the recorder's worker thread opens, reads, writes,
+// seeks and closes handles through it.
 #ifndef VCR_FILE_H
 #define VCR_FILE_H
 
 #include <stdio.h>
 
-// Nonpolymorphic recording file object whose code is attributed by the retail
-// D:\aardvark\VC\krusty2\VCRfile.cpp literal (0x00575868). bikerace.cpp code
-// constructs it with (1, 2) and stores it at the view's +0x1a8 (0x00418fab),
-// loads a recording into it (0x00418fda), and destroys and frees it at
-// 0x0041d020; EventManager saves it with 0x00524d00. recorder.cpp code opens,
-// reads, writes, seeks and closes handles through it. It has no vtable or
-// RTTI, so the class name and every member name are provisional.
-//
-// Each handle is either an in-memory file (a chain of 0x19000-byte blocks)
-// or a stdio FILE, chosen by the constructor's first argument.
 struct VCRFileBlock {
     char data[0x19000];
     VCRFileBlock* next;
 };
 
 struct VCRFileEntry {
-    int isOpen;                         // tested and cleared by 0x00525000; nothing sets it
+    //! retail-quirk: nothing sets it, so Close never closes an in-memory handle
+    int isOpen;                         // tested and cleared by Close
     char name[0x104];
     char mode[8];                       // fopen-style mode string
     int position;
@@ -32,13 +30,13 @@ public:
     ~VCRFile();
     void Load(char* path, char* name);                     // loads `path`
     void Save(char* path);                                 // saves to `path`
-    int Open(char* name, char* mode);                      // open
-    void Close(int handle);                                 // close
-    int Read(void* buffer, int size, int count, int handle);       // read
-    int Write(const void* buffer, int size, int count, int handle); // write
-    int Seek(int handle, int offset, int origin);          // seek
-    int Tell(int handle);                                  // tell
-    int IsEndOfFile(int handle);                                  // end of file
+    int Open(char* name, char* mode);
+    void Close(int handle);
+    int Read(void* buffer, int size, int count, int handle);
+    int Write(const void* buffer, int size, int count, int handle);
+    int Seek(int handle, int offset, int origin);
+    int Tell(int handle);
+    int IsEndOfFile(int handle);
 
     int count;                          // at most 2
     VCRFileEntry entries[2];

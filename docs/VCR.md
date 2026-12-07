@@ -94,7 +94,8 @@ reload the index at the join, so the source writes it out in each branch
 Up to two handles (`+0x000` count), each either an in-memory file or a
 stdio `FILE*` (`+0x240`), chosen by the constructor's first argument
 (`+0x23c`). An in-memory handle is a 0x118-byte entry at `+0x004` (a flag
-tested and cleared by close but set nowhere in this file, a 0x104-byte
+tested and cleared by close but set nowhere in this file, which VCRfile.h
+tags `//! retail-quirk`, a 0x104-byte
 name, an 8-byte mode, the position and the size) plus a chain of 0x19004-byte
 blocks (`+0x234`: 0x19000 data bytes and a next pointer).
 
@@ -110,7 +111,7 @@ blocks (`+0x234`: 0x19000 data bytes and a next pointer).
 | `0x005251f0` | 468 | write | memory branch returns; `in` before `total` |
 | `0x005253d0` | 107 | seek | memory mode returns the offset |
 | `0x00525440` | 93 | tell | |
-| `0x005254a0` | 117 | end of file | `size <= position`; `feof` macro |
+| `0x005254a0` | 117 | end of file | `size <= position`; `feof` is the `_flag & _IOEOF` macro |
 
 Retail details the source keeps:
 
@@ -127,6 +128,25 @@ Retail details the source keeps:
 - Write puts the stdio branch after the memory branch's `return 0`; with
   `else if` that return follows the stdio call. Declaring `in` before
   `total` puts `total` in the `size` argument slot, as retail.
+
+### VCRFile::Load
+
+`0x00524b80`: the `fread` loop is `while (1)` and returns from inside the
+found path; a loop with the tail after it compiles to a second epilogue
+(the `while (1)` bullet above). VCRfile.cpp tags it `//! codegen`.
+
+### VCRFile::Read
+
+`0x00525070`: VC6 turns the block-skipping loop
+`while (position >= 0x19000)` into retail's division by 0x19000 (the
+`0x51eb851f` multiply) and a counted walk, so the source keeps the loop
+(tagged `//! codegen`).
+
+### VCRFile::Seek
+
+`0x005253d0`: in memory mode `origin` is ignored and the new position is
+returned, where fseek returns 0: retail leaves `offset` in eax. VCRfile.cpp
+tags it `//! retail-quirk`.
 
 ## Not reconstructed
 

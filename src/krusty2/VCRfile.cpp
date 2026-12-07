@@ -1,3 +1,7 @@
+// VCRfile.cpp
+//
+// The recording file: fopen-like calls on in-memory or stdio handles.
+
 #include "VCRfile.h"
 
 #include <string.h>
@@ -43,8 +47,8 @@ VCRFile::~VCRFile()
 }
 
 // Loads `path` into the first unused in-memory handle, naming it `name`
-// with mode "rb". The read loop ends inside the found path; a loop with the
-// tail after it compiles to a second epilogue (see docs/VCR.md).
+// with mode "rb".
+//! codegen: the read loop returns from inside -> VCR.md#vcrfileload
 void VCRFile::Load(char* path, char* name)
 {
     if (!memory) return;
@@ -162,8 +166,8 @@ void VCRFile::Close(int handle)
 }
 
 // fread-like: returns the bytes copied (size * count) in memory mode, or 0
-// at or past the end. VC6 turns the block-skipping loop into a division by
-// 0x19000 (the 0x51eb851f multiply in retail).
+// at or past the end.
+//! codegen: the block-skipping loop, which compiles to retail's division -> VCR.md#vcrfileread
 int VCRFile::Read(void* buffer, int size, int count, int handle)
 {
     if (memory) {
@@ -244,8 +248,8 @@ int VCRFile::Write(const void* buffer, int size, int count, int handle)
     return 0;
 }
 
-// fseek-like. In memory mode `origin` is ignored and the new position is
-// returned (retail leaves `offset` in eax).
+// fseek-like.
+//! retail-quirk: memory mode ignores `origin` and returns the new position -> VCR.md#vcrfileseek
 int VCRFile::Seek(int handle, int offset, int origin)
 {
     if (memory) {
@@ -271,7 +275,7 @@ int VCRFile::Tell(int handle)
     return 0;
 }
 
-// feof-like; VC6's feof is the `_flag & _IOEOF` macro.
+// feof-like.
 int VCRFile::IsEndOfFile(int handle)
 {
     if (memory) {

@@ -351,8 +351,6 @@
     "src/krusty2/UIDialogTick.cpp": {"addr-comment": 1, "offset-comment": 2, "status-comment": 2, "brace-same-line": 2},
     "src/krusty2/UIEditBoxEvents.cpp": {"addr-comment": 2, "offset-comment": 1},
     "src/krusty2/UITextAlign.h": {"addr-comment": 3, "offset-comment": 1},
-    "src/krusty2/VCRfile.cpp": {"status-comment": 1},
-    "src/krusty2/VCRfile.h": {"addr-comment": 5, "offset-comment": 2},
     "src/krusty2/Vec3.h": {"offset-comment": 2},
     "src/krusty2/Vec3Ops.h": {"addr-comment": 2, "status-comment": 2},
     "src/krusty2/VectorAddAssign.cpp": {"addr-comment": 1},
