@@ -14,7 +14,6 @@
 #include "PhysicsBody.h"
 #include "math/Math3D.h"   // Vec3 operators, Quat/matrix helpers and the per-TU constant vectors
 
-// 0x004cbc50.
 PhysicsBody::PhysicsBody(int flags)
     : GraphicsTest(flags)
 {
@@ -34,7 +33,7 @@ PhysicsBody::PhysicsBody(int flags)
     node = 0;
 }
 
-// 0x004cbde0: vptr = 0x00556e0c; tail-jumps to GraphicsTest::~GraphicsTest.
+// vptr = 0x00556e0c; tail-jumps to GraphicsTest::~GraphicsTest.
 // The scalar deleting destructor 0x004cbdc0 is compiler-generated from this.
 PhysicsBody::~PhysicsBody()
 {

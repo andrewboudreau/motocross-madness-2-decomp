@@ -18,7 +18,6 @@
 #define VIEWPORT(i) (TARGET()->currentCamera->viewport[i])
 #define VER_PLATFORM_WIN32_NT 2   // winbase.h (OSVERSIONINFO dwPlatformId)
 
-// 0x00462620
 Fog::Fog(int flags)
     : GameObject(flags)
 {
@@ -27,12 +26,10 @@ Fog::Fog(int flags)
     renderFog = 1;
 }
 
-// 0x00462670
 Fog::~Fog()
 {
 }
 
-// 0x00462680
 Fog* Fog::Create(void* target, unsigned int color, float visibility, float haziness,
                  float farScale, float nearScale, float minimum)
 {
@@ -65,7 +62,6 @@ Fog* Fog::Create(void* target, unsigned int color, float visibility, float hazin
     return this;
 }
 
-// 0x004627a0
 void Fog::SetParameters(unsigned int color, float visibility, float haziness)
 {
     fogColor = color;
@@ -76,13 +72,11 @@ void Fog::SetParameters(unsigned int color, float visibility, float haziness)
     TARGET()->clearColor = color; // the clear colour
 }
 
-// 0x004627f0
 int Fog::Tick(float frameTime)
 {
     return 1;
 }
 
-// 0x00462800
 int Fog::PrepareGeometry()
 {
     if (isEnabled) {
@@ -105,7 +99,7 @@ struct FogBackdropVertex {
     float tv;
 };
 
-// 0x00462850: projects with the fog's far plane, draws the backdrop quad in
+// Projects with the fog's far plane, draws the backdrop quad in
 // the fog colour when FogOn has not, then sets the device fog states. Both
 // failures leave through one `return 0` (retail shares a single block that
 // reloads eax, which separate `return 0` statements do not give), and each
@@ -194,7 +188,6 @@ failed:
     return 0;
 }
 
-// 0x00462c20
 int Fog::OnControlRelease(ControlEvent* event, InputButtonState* entry)
 {
     char name[256];
@@ -232,7 +225,6 @@ int Fog::OnControlRelease(ControlEvent* event, InputButtonState* entry)
     return 0;
 }
 
-// 0x00462db0
 void Fog::SetDetailLevel(int level)
 {
     visibilityOffset = (9 - level) * 0.1f;
@@ -243,7 +235,6 @@ void Fog::SetDetailLevel(int level)
     SetParameters(fogColor, visibility, fogHaziness);
 }
 
-// 0x00462e10
 FogOff::FogOff(int flags)
     : GameObject(flags)
 {
@@ -256,7 +247,6 @@ GameObject* FogOff::SetRenderContext(void* context)
     return this;
 }
 
-// 0x00462e50
 int FogOff::Render3D()
 {
     TARGET()->currentCamera->ReapplyDefaultLimits();
@@ -265,13 +255,11 @@ int FogOff::Render3D()
     return 1;
 }
 
-// 0x00462e90
 FogOn::FogOn(int flags)
     : GameObject(flags)
 {
 }
 
-// 0x00462eb0
 int FogOn::Render3D()
 {
     fog->drawnByFogOn = 1;
@@ -280,7 +268,7 @@ int FogOn::Render3D()
     return 1;
 }
 
-// 0x00486a10. Retail folds it with ToolTip::Create (GUIManager.cpp, the same
+// Retail folds it with ToolTip::Create (GUIManager.cpp, the same
 // body); the quarry loader (QuarryStuntEvent.cpp) calls it.
 GameObject* FogOn::Create(void* target, Fog* fog)
 {

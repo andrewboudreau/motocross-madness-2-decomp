@@ -63,12 +63,11 @@ public:
 #include "../../reconstructed/InputModifier.h"
 #include "../../reconstructed/DIKeyCodes.h"
 
-extern QuadTree* g_collisionQuadTree;                     // 0x0068aba4
+extern QuadTree* g_collisionQuadTree;
 extern SoultreeObject** g_soultreeNodes;     // 0x00689ec4 node array (RegisterNode 0x4fedb0)
-extern int g_soultreeNodeCount;                  // 0x00689ec8
+extern int g_soultreeNodeCount;
 
 
-// 0x00504490
 SoultreeQuadTreeRenderer::SoultreeQuadTreeRenderer(int flags)
     : GraphicsTest(flags)
 {
@@ -131,7 +130,7 @@ int SoultreeQuadTreeRenderer::Tick(float dt)
     return GraphicsTest::Tick(dt);
 }
 
-// 0x005046e0: walks every D3DIMSoultreeObject below the tree root and switches it on.
+// Walks every D3DIMSoultreeObject below the tree root and switches it on.
 void SoultreeQuadTreeRenderer::InsertNodesInQuadtree()
 {
     GameObject* root = this;
@@ -152,7 +151,7 @@ void SoultreeQuadTreeRenderer::InsertNodesInQuadtree()
     delete it;
 }
 
-// 0x005047f0: the inverse walk; resets sceneObjectCount.
+// The inverse walk; resets sceneObjectCount.
 void SoultreeQuadTreeRenderer::RemoveNodesFromQuadtree()
 {
     GameObject* root = this;

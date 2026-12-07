@@ -8,8 +8,8 @@
 class TypeRegistry {
 public:
     TypeRegistry();                       // folded body 0x004676a0
-    ~TypeRegistry();                      // 0x00521e80
-    // 0x00521ea0: the id of `name`, appending it when it is new.
+    ~TypeRegistry();
+    // The id of `name`, appending it when it is new.
     char FindTypeId(const char* name);
 
     int count;

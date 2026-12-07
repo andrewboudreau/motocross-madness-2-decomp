@@ -64,9 +64,9 @@ public:
 };
 
 // Vector helpers used by the collision code (see CollisionVectorHelpers.cpp / CollisionPoint.cpp).
-CollisionVec3* CollisionRejectFrom(CollisionVec3* out, const CollisionVec3* a, const CollisionVec3* b); // 0x0043b190
-float CollisionLength(const CollisionVec3* v);                                     // 0x00435ec0
-CollisionVec3* CollisionDivide(CollisionVec3* out, const CollisionVec3* v, float len); // 0x0043c890
+CollisionVec3* CollisionRejectFrom(CollisionVec3* out, const CollisionVec3* a, const CollisionVec3* b);
+float CollisionLength(const CollisionVec3* v);
+CollisionVec3* CollisionDivide(CollisionVec3* out, const CollisionVec3* v, float len);
 float Vec3DotCall(const CollisionVec3* a, const CollisionVec3* b);                 // dot product, cdecl
 CollisionVec3* Vec3Normalize(CollisionVec3* out, const CollisionVec3* src);          // normalize (out = src / |src|), cdecl
 
@@ -75,10 +75,10 @@ CollisionPoint* AddCollisionPoint(int capacity, CollisionPoint** points, const C
                                   CollisionContactOwner* owner, float threshold, int* count, float normalForce,
                                   int surfaceOwner);
 
-// 0x0043a5e0: remove the first matching pointer and clear the vacated slot.
+// Remove the first matching pointer and clear the vacated slot.
 void RemoveCollisionPoint(CollisionPoint** points, CollisionPoint* point, int* count);
 
-// 0x0043aff0: refresh world positions for points with an owner and active contact.
+// Refresh world positions for points with an owner and active contact.
 void UpdateCollisionPointWorldPositions(int count, CollisionPoint** points);
 
 #endif

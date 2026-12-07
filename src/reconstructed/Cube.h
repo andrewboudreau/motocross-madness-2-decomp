@@ -57,20 +57,20 @@ struct CubeFace {
 // 0x614 at cubedraw.cpp line 0x6d).
 class Cube : public BaseObject {
 public:
-    Cube();                                     // 0x0043d1f0
+    Cube();
     virtual ~Cube();                            // 0x0043d6c0 (deleting wrapper 0x0043d210)
 
-    void Reset();                               // 0x0043d110: resets every member
-    // 0x0043d230: reads the header from `stream`; releases itself and
+    void Reset();                               // resets every member
+    // Reads the header from `stream`; releases itself and
     // returns 0 on a short read (or when `a` is nonzero).
     Cube* Load(FileStream* stream, int a, ManagedTextureGroup* group,
                                 int baseOffset);
-    // 0x0043d400: copies whichever of the three vectors are given.
+    // Copies whichever of the three vectors are given.
     int SetVectors(const Vector3* newCenter, const Vector3* b, const Vector3* c);
-    // 0x0043d460: creates texture `index` of face `face` and reads it.
+    // Creates texture `index` of face `face` and reads it.
     int LoadTexture(int face, int index, ColorMapper* palette,
                               TextureContext* context);
-    // 0x0043d630: seeks to the texture data and reads every missing texture.
+    // Seeks to the texture data and reads every missing texture.
     int LoadMissingTextures(ColorMapper* palette, TextureContext* context);
 
     FileStream* textureStream;        // +0x08 the stream Load read the header from

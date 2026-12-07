@@ -22,8 +22,8 @@ public:
     virtual ~DustParticleEmitter();
     virtual int Tick(float dt);
     virtual int Create(void* context, ParticleManager* manager);
-    void SetPosition(ParticleVec3 p, float intensity);   // 0x004b8d90
-    void SetColor(unsigned char r, unsigned char g, int b);          // 0x004b8dd0
+    void SetPosition(ParticleVec3 p, float intensity);
+    void SetColor(unsigned char r, unsigned char g, int b);
 
     int firstUpdate;          // +0x2c ctor 1; slot 10 clears it after copying position to previousPosition
     ParticleManager* manager; // +0x30 stored by slot 27 (null in the ctor); target of AddParticle
@@ -113,7 +113,7 @@ public:
     virtual ~SparkParticleEmitter();
     virtual int Tick(float dt);
     virtual int Create(void* context, ParticleManager* manager);
-    void SetPosition(ParticleVec3 p);   // 0x004b9dc0
+    void SetPosition(ParticleVec3 p);
 
     int firstUpdate;          // +0x2c ctor 1
     ParticleManager* manager; // +0x30 stored by slot 27 (null in the ctor)
@@ -146,11 +146,11 @@ public:
     virtual ~SteamParticleEmitter();
     virtual int Tick(float dt);
     virtual int Create(void* context, ParticleManager* manager);
-    void SetPosition(ParticleVec3 p);   // 0x004ba2c0
-    void Restart();                                   // 0x004ba300
-    void Burst();                                     // 0x004ba320
-    void StopEmitting();                              // 0x004ba340
-    void SetColor(unsigned char r, unsigned char g, int b);   // 0x004ba360
+    void SetPosition(ParticleVec3 p);
+    void Restart();
+    void Burst();
+    void StopEmitting();
+    void SetColor(unsigned char r, unsigned char g, int b);
 
     int firstUpdate;          // +0x2c ctor 1
     ParticleManager* manager; // +0x30 stored by slot 27 (null in the ctor)

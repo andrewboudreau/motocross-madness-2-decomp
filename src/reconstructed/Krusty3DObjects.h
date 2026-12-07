@@ -44,12 +44,12 @@ float FastInvSqrt(float value);
 // 0x4c bytes (NationalRace.cpp 0x004aa8cd): five "pointer.slt" models.
 class RunwayLights : public GameObject {
 public:
-    explicit RunwayLights(int flags);          // 0x0048a5b0
-    virtual int Tick(float frameTime);                 // 0x0048a760
+    explicit RunwayLights(int flags);
+    virtual int Tick(float frameTime);
 
     // 0x0048a600 (ret 0x10): slot 8, then loads the five lights (line 0x40).
     RunwayLights* SetupLights(void* context, const LightManager* lights, const TextureContext* textures, Terrain* terrain);
-    void SetRacer(KrustyBike* racer);      // 0x0048ad50: sets +0x30
+    void SetRacer(KrustyBike* racer);      // sets +0x30
 
     float blinkTimer;                          // blink timer
     KrustyBike* trackedRacer;                 // +0x30 the lights stand on its track (SetRacer; NationalRace passes its race's localRacer)
@@ -62,10 +62,10 @@ class KrustyBikeCamera;
 // 0xfc bytes (the allocation at 0x004e06cd).
 class VisualCue : public ArcadeObject {
 public:
-    explicit VisualCue(int flags);             // 0x0048ad60
-    virtual int Tick(float frameTime);                 // 0x0048b100
-    virtual int Render3D();        // 0x0048bc10
-    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);       // 0x0048afa0
+    explicit VisualCue(int flags);
+    virtual int Tick(float frameTime);
+    virtual int Render3D();
+    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
 
     // 0x0048adf0 (ret 0x34): loads "viscue.slt"; returns this, or 0.
     VisualCue* LoadVisualCue(void* context, const LightManager* lights, const TextureContext* textures, Terrain* terrain,
@@ -74,8 +74,8 @@ public:
                              float screenYFraction);
     // 0x0048af20 (ret 4): collects the race's racers (BikeRace::NextBike).
     void CollectRacers(BikeRace* view);
-    int NextCueIndex();               // 0x0048bc30: the next cue index when it changed, else -1
-    int CanCycleCues();               // 0x0048bc80: a cue is active and more than one racer exists
+    int NextCueIndex();               // the next cue index when it changed, else -1
+    int CanCycleCues();               // a cue is active and more than one racer exists
 
     // The cue's screen fractions (0.5f, 0.1f from its callers).
     float ScreenXFraction() { return screenX; }
@@ -99,9 +99,9 @@ public:
 // The digit models "five.slt" .. "one.slt".
 class NumberObjectManager : public GameObject {
 public:
-    explicit NumberObjectManager(int flags);   // 0x0048bca0
-    virtual int Tick(float frameTime);                 // 0x0048bfc0
-    virtual int Render3D();        // 0x0048c290
+    explicit NumberObjectManager(int flags);
+    virtual int Tick(float frameTime);
+    virtual int Render3D();
 
     // 0x0048bd00 (ret 0x18): loads the five digits (lines 0x23d, 0x240).
     NumberObjectManager* SetupDigits(void* context, const TextureContext* textures, BikeRace* racer, int pixels,
@@ -127,10 +127,10 @@ struct BonusAnimationKey {
 // "Base Bonus Frame" and its digit models.
 class BonusObjectManager : public GameObject {
 public:
-    explicit BonusObjectManager(int flags);    // 0x0048c2b0
+    explicit BonusObjectManager(int flags);
     virtual ~BonusObjectManager();             // 0x0048c320 (deleting wrapper 0x0048c300)
-    virtual int Tick(float frameTime);                 // 0x0048ccc0
-    virtual int Render3D();        // 0x0048d620
+    virtual int Tick(float frameTime);
+    virtual int Render3D();
 
     // 0x0048c330 (ret 0xc): loads the digit, "x" and decimal point models.
     int LoadDigitModels(void* context, const LightManager* lights, const TextureContext* textures);
@@ -139,9 +139,9 @@ public:
     // 0x0048ca60 (ret 0x14): slot 8, then both loaders; returns this, or 0.
     BonusObjectManager* SetupCounter(void* context, const LightManager* lights, const TextureContext* textures, BikeRace* racer,
                                      Camera* camera);
-    void NextKey();              // 0x0048cad0: steps to the next key
+    void NextKey();              // steps to the next key
     void ShowValue(float value, float fraction); // 0x0048d1e0 (ret 8): shows a value
-    void HideDigits();              // 0x0048d540: hides the shown digits
+    void HideDigits();              // hides the shown digits
 
     BikeRace* raceView;                       // +0x2c the race (BikeRace passes this)
     int currentKey;                            // current key, -1 when idle

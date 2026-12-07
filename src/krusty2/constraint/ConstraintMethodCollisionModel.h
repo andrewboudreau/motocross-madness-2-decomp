@@ -27,7 +27,7 @@ struct ConstraintProbe {
 
 class ConstraintMethodCollisionModel : public CollisionObject {
 public:
-    ConstraintMethodCollisionModel(int flags);                   // 0x0043b8d0
+    ConstraintMethodCollisionModel(int flags);
     virtual void UnknownVirtualSlot2();                      // 0x0044d710 (bare ret)
 
     // Secondary vtable (this == subobject at +12) overrides.
@@ -37,9 +37,9 @@ public:
     virtual int Step(float dt);           // 0x0043ba70
     virtual int Render3D();                   // 0x0043c880 (tail jump)
 
-    void SetBody(PhysicsBody* b, int useNodeModel, const char* shapePath);     // 0x0043b9e0
-    void AddProbePoint(Vec3 point, SoultreeObject* node);   // 0x0043c7f0
-    // 0x0043bdb0: impulse response for a contact; see the header comment in the .cpp.
+    void SetBody(PhysicsBody* b, int useNodeModel, const char* shapePath);
+    void AddProbePoint(Vec3 point, SoultreeObject* node);
+    // Impulse response for a contact; see the header comment in the .cpp.
     void ApplyContactImpulse(PhysicsBody* other, float t, Vec3 offset, Vec3 point, Vec3 normal);
 
     float restitution;                // +0xb8 restitution e in -(1+e) v.n

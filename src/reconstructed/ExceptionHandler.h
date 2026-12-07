@@ -10,15 +10,15 @@
 // which makes them external context, not retail evidence.
 #include <windows.h>
 
-// 0x0045ff80: the __except filter of the program's thread wrappers
+// The __except filter of the program's thread wrappers
 // (0x004a0c19 passes "main thread"). Its FS:[4] stack-top read is inline
 // assembly, as in retail.
 int __cdecl RecordExceptionInfo(PEXCEPTION_POINTERS data, const char* Message);
 
-void hprintf(HANDLE LogFile, char* Format, ...);               // 0x00460490
-void RecordModuleList(HANDLE LogFile);                         // 0x004604e0
-void ShowModuleInfo(HANDLE LogFile, HINSTANCE ModuleHandle);   // 0x00460580
-void PrintTime(char* output, FILETIME TimeToPrint);            // 0x00460700
-void RecordSystemInformation(HANDLE LogFile);                  // 0x004607a0
-const char* GetExceptionDescription(DWORD ExceptionCode);      // 0x004608c0
-char* GetFilePart(char* source);                               // 0x00460ab0
+void hprintf(HANDLE LogFile, char* Format, ...);
+void RecordModuleList(HANDLE LogFile);
+void ShowModuleInfo(HANDLE LogFile, HINSTANCE ModuleHandle);
+void PrintTime(char* output, FILETIME TimeToPrint);
+void RecordSystemInformation(HANDLE LogFile);
+const char* GetExceptionDescription(DWORD ExceptionCode);
+char* GetFilePart(char* source);

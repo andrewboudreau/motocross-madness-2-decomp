@@ -7,28 +7,28 @@ struct DDPixelFormat;
 // engine's 8 (palettised), 555 (555), 565 (565), 888 (24-bit),
 // 1555 (1555), 4444 (4444) and 8888 (8888). Names are provisional.
 
-// 0x00511740: bytes per stored pixel of a file format (0 when unknown).
+// Bytes per stored pixel of a file format (0 when unknown).
 int BytesPerPixel(int fileFormat);
 
-// 0x00511800: whether a file format is compressed.
+// Whether a file format is compressed.
 int IsCompressedFormat(int fileFormat);
 
-// 0x00511850: whether a file format stores mip levels.
+// Whether a file format stores mip levels.
 int HasMipLevels(int fileFormat);
 
-// 0x005118a0: the pixel format a file format decodes to.
+// The pixel format a file format decodes to.
 int DecodedFormat(int fileFormat);
 
-// 0x00511970: bytes per pixel of a pixel format.
+// Bytes per pixel of a pixel format.
 int PixelFormatBytesPerPixel(int format);
 
-// 0x005119c0: fills a DirectDraw pixel format for a pixel format.
+// Fills a DirectDraw pixel format for a pixel format.
 void FillPixelFormat(int format, void* pixelFormat);
 
-// 0x00511ad0: whether a pixel format is 4444 or 8888.
+// Whether a pixel format is 4444 or 8888.
 int IsFormat4444Or8888(int format);
 
-// 0x00511af0: the pixel format a DirectDraw pixel format describes.
+// The pixel format a DirectDraw pixel format describes.
 int FormatFromPixelFormat(DDPixelFormat* pixelFormat);
 
 // A TGA file being read or written: the header fields (unpacked; 0x00512990 writes
@@ -55,7 +55,7 @@ struct TgaFile {
     unsigned int flipRowSize;                 // its size
 };
 
-// 0x00512990: writes `file` with descriptor byte `descriptor`; rows lie
+// Writes `file` with descriptor byte `descriptor`; rows lie
 // `stride` bytes apart (0: packed). 16-bit pixels are 555 when `greenMask`
 // is 0x3e0, else 565.
 int WriteTga(TgaFile* file, unsigned int stride, int greenMask, int descriptor);
@@ -67,7 +67,7 @@ class FileStream;
 // VC6's inline copy, so the array view stays.
 
 
-// 0x00511b40: reads a header from `stream` (after seeking by `offset`) into
+// Reads a header from `stream` (after seeking by `offset`) into
 // `file`, or a new TgaFile when it is 0; frees the file on failure.
 TgaFile* ReadTgaHeader(FileStream* stream, TgaFile* file, int offset);
 
@@ -76,16 +76,16 @@ int ReadTgaPixels24(TgaFile* file, FileStream* stream);
 int ReadTgaPixels32(TgaFile* file, FileStream* stream);
 int ReadTgaPixels16(TgaFile* file, FileStream* stream);
 
-// 0x00511d00: opens `path` and reads its header (0x00511b40).
+// Opens `path` and reads its header (0x00511b40).
 TgaFile* OpenAndReadHeader(const char* path, TgaFile* file, int resources);
 
-// 0x00511dd0: reads a whole file from `stream`; 0 on failure.
+// Reads a whole file from `stream`; 0 on failure.
 TgaFile* ReadWholeFile(FileStream* stream, TgaFile* file, int offset);
 
-// 0x005125c0: loads the whole file at `path`, named after it; 0 on failure.
+// Loads the whole file at `path`, named after it; 0 on failure.
 TgaFile* LoadFile(const char* path, TgaFile* file, int resources);
 
-// 0x00512dd0: frees a loaded file.
+// Frees a loaded file.
 void FreeFile(TgaFile* file);
 
 // Writers: fill a 24-bit (0x005127a0), 32-bit (0x00512870) or 16-bit

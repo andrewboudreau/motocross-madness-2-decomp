@@ -92,7 +92,7 @@ ProjectedShadow::~ProjectedShadow()
         DebugFree(receivers, __FILE__, 0x60);
 }
 
-// 0x004da7b0: binds the shadow to its render target, picks a surface format from the device
+// Binds the shadow to its render target, picks a surface format from the device
 // capabilities (and the DriverInfo\<driver>\DestColorShadow setting), creates the shadow
 // texture and camera and retargets the render target at the texture while the camera is built.
 // Returns this, or 0 after releasing the object when no usable format or allocation exists.
@@ -179,7 +179,7 @@ ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager
     return 0;
 }
 
-// 0x004dab00: appends a caster, growing the pointer array by one entry at a time (debug
+// Appends a caster, growing the pointer array by one entry at a time (debug
 // alloc at line 0xfe, realloc at 0x102), then resizes the vertex buffer.
 void ProjectedShadow::AddCaster(D3DIMSoultreeObject* caster)
 {
@@ -195,13 +195,12 @@ void ProjectedShadow::AddCaster(D3DIMSoultreeObject* caster)
     ResizeVertexBuffer();
 }
 
-// 0x004dab90.
 void ProjectedShadow::ClearCasters()
 {
     casterCount = 0;
 }
 
-// 0x004daba0: same growth pattern for the receiver list (lines 0x115 / 0x119).
+// Same growth pattern for the receiver list (lines 0x115 / 0x119).
 void ProjectedShadow::AddReceiver(ShadowReceiver* receiver)
 {
     if (!receivers) {
@@ -215,7 +214,7 @@ void ProjectedShadow::AddReceiver(ShadowReceiver* receiver)
     receiverCount++;
 }
 
-// 0x004dac50: sums the casters' vertex counts and (re)allocates the 12-byte-per-vertex buffer
+// Sums the casters' vertex counts and (re)allocates the 12-byte-per-vertex buffer
 // (lines 0x131 / 0x134), growing only.
 void ProjectedShadow::ResizeVertexBuffer()
 {
@@ -242,7 +241,7 @@ int ProjectedShadow::Tick(float dt)
     return camera->Tick(dt);
 }
 
-// 0x004dace0: converts an 8 bit shadow strength into the 4 bit alpha of the surface format
+// Converts an 8 bit shadow strength into the 4 bit alpha of the surface format
 // (rounded, 16 clamped to 15) and fills the matching colour key and tint.  Only the 0x115c
 // (4444) surface formats use the quantised value; every other format keeps the full 0x8000.
 void ProjectedShadow::SetShadowStrength(int strength)
@@ -281,7 +280,7 @@ void ProjectedShadow::SetShadowStrength(int strength)
     }
 }
 
-// 0x004dae30: grey level -> opaque 0xffvvvvvv colour.
+// Grey level -> opaque 0xffvvvvvv colour.
 void ProjectedShadow::SetShadowGrey(int level)
 {
     shadowColor = (((0xffffff00 | level) << 8 | level) << 8) | level;
@@ -300,7 +299,7 @@ static inline ShadowVec3 ShadowNormalize(const ShadowVec3& v)
     return ShadowConstVec3(v.x * inv, v.y * inv, v.z * inv);
 }
 
-// 0x004dae50: mode 1 sets the normalised light direction and the position the camera looks
+// Mode 1 sets the normalised light direction and the position the camera looks
 // at, mode 3 only the direction; both record the mode and return 1.  Other modes return 0.
 // Retail keeps newMode in ebx for both `mode` stores, which comes from the single store
 // after the if/else chain (with a store per branch VC6 stores the constants 1 and 3).

@@ -1,7 +1,7 @@
 #include "MovingPart.h"
 #include "../krusty2/core/SoultreeObject.h"
 
-// 0x004a2350. The component-wise copy into a local gives retail's stack
+// The component-wise copy into a local gives retail's stack
 // temporary; returning the row through a Vector3 cast copies it directly.
 Vector3 GetMatrixRow(const Matrix4* m, int row)
 {
@@ -12,7 +12,6 @@ Vector3 GetMatrixRow(const Matrix4* m, int row)
     return v;
 }
 
-// 0x004a23a0
 MovingPart::MovingPart(const char* name, SoultreeObject* root, int ownerRef_)
 {
     node = root->FindByName(name);

@@ -10,22 +10,22 @@ class KeyboardDevice : public PCInputDevice {
 public:
     // No destructor is declared: retail's 0x00489f20 is compiler-generated
     // (member and base destructors, no vptr store; wrapper 0x00489f00).
-    KeyboardDevice();             // 0x00489e30
+    KeyboardDevice();
 
-    virtual void RemoveBindings(int id); // 0x0048a030
+    virtual void RemoveBindings(int id);
     virtual int CreateDevice() = 0;
     virtual void DetectSubtype() = 0;
     virtual int IsControlDown(int control, int modifier, InputButtonState* entry) = 0;
     virtual int IsButtonDown(int key, int modifier, InputButtonState* entry) = 0;
     virtual int Update(int value) = 0;
 
-    // 0x00489f80: attaches `binding` to the keys `key` and `key2` with a
+    // Attaches `binding` to the keys `key` and `key2` with a
     // repeat step and interval (DeviceSetup.cpp 0x00448d30).
     int BindKeys(ControlBinding* binding, int key, int key2, float step,
                               float interval);
-    // 0x0048a0c0: key-repeat stepping for the bindings in list `list`.
+    // Key-repeat stepping for the bindings in list `list`.
     void RepeatKeys(int list, int value);
-    // 0x0048a240: whether modifier state `modifier` holds.
+    // Whether modifier state `modifier` holds.
     int ModifierHolds(int modifier);
 
     friend class ControlInterface; // reads the input entries

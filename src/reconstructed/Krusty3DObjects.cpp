@@ -63,7 +63,6 @@ static inline void Normalize(Vector3& v) {
 
 // ---------------------------------------------------------------- RunwayLights
 
-// 0x0048a5b0
 RunwayLights::RunwayLights(int flags) : GameObject(flags) {
     for (int i = 0; i < 5; i++)
         lightModels[i] = 0;
@@ -71,7 +70,6 @@ RunwayLights::RunwayLights(int flags) : GameObject(flags) {
     blinkTimer = 0;
 }
 
-// 0x0048a600
 RunwayLights* RunwayLights::SetupLights(void* context, const LightManager* lights, const TextureContext* textures,
                                         Terrain* terrain) {
     char name[0x104];
@@ -93,7 +91,6 @@ RunwayLights* RunwayLights::SetupLights(void* context, const LightManager* light
     return this;
 }
 
-// 0x0048a760
 int RunwayLights::Tick(float frameTime) {
     GameObject::Tick(frameTime);
     if (!trackedRacer)
@@ -166,14 +163,12 @@ int RunwayLights::Tick(float frameTime) {
     return 1;
 }
 
-// 0x0048ad50
 void RunwayLights::SetRacer(KrustyBike* racer) {
     trackedRacer = racer;
 }
 
 // ------------------------------------------------------------------- VisualCue
 
-// 0x0048ad60
 VisualCue::VisualCue(int flags) : ArcadeObject(flags) {
     cueView = 0;
     cycleCues = 0;
@@ -186,7 +181,6 @@ VisualCue::VisualCue(int flags) : ArcadeObject(flags) {
         cueRacers[i] = 0;
 }
 
-// 0x0048adf0
 VisualCue* VisualCue::LoadVisualCue(void* context, const LightManager* lights, const TextureContext* textures, Terrain* terrain,
                                     Vector3 position, BikeRace* view, int pixels,
                                     Camera* camera, float size, float screenXFraction,
@@ -207,7 +201,6 @@ VisualCue* VisualCue::LoadVisualCue(void* context, const LightManager* lights, c
     return 0;
 }
 
-// 0x0048af20
 void VisualCue::CollectRacers(BikeRace* view) {
     int iterator;
     KrustyBike* racer;
@@ -223,7 +216,6 @@ void VisualCue::CollectRacers(BikeRace* view) {
         currentRacer++;
 }
 
-// 0x0048afa0
 int VisualCue::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     int active = 0;
     for (int i = 0; i < cueRacerCount; i++)
@@ -285,7 +277,7 @@ int VisualCue::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     SetPosition(&position); \
     }
 
-// 0x0048b100. Not exact (268 of 2796 bytes, 2800 compiled), register
+// Not exact (268 of 2796 bytes, 2800 compiled), register
 // allocation only: VC6 caches 0 in ebx so it can test `hasFinished` with
 // `cmp byte ptr [..], bl`, where retail caches 0 in edi and tests through cl
 // (and uses ebp, not ebx, for the PointAt copy). Diagnostic: with that one
@@ -396,14 +388,12 @@ int VisualCue::Tick(float frameTime) {
     return 1;
 }
 
-// 0x0048bc10
 int VisualCue::Render3D() {
     if (isVisible)
         return ArcadeObject::Render3D();
     return 1;
 }
 
-// 0x0048bc30
 int VisualCue::NextCueIndex() {
     if (reportedRacer != currentRacer) {
         reportedRacer = currentRacer;
@@ -418,14 +408,12 @@ int VisualCue::NextCueIndex() {
     return -1;
 }
 
-// 0x0048bc80
 int VisualCue::CanCycleCues() {
     return cycleCues && cueRacerCount > 1;
 }
 
 // --------------------------------------------------------- NumberObjectManager
 
-// 0x0048bca0
 NumberObjectManager::NumberObjectManager(int flags) : GameObject(flags) {
     countdownRacer = 0;
     drawEnabled = 1;
@@ -434,7 +422,6 @@ NumberObjectManager::NumberObjectManager(int flags) : GameObject(flags) {
         digitModels[i] = 0;
 }
 
-// 0x0048bd00
 NumberObjectManager* NumberObjectManager::SetupDigits(void* context, const TextureContext* textures, BikeRace* racer,
                                                       int pixels, Camera* camera,
                                                       float size) {
@@ -465,7 +452,6 @@ NumberObjectManager* NumberObjectManager::SetupDigits(void* context, const Textu
     return this;
 }
 
-// 0x0048bfc0
 int NumberObjectManager::Tick(float frameTime) {
     GameObject::Tick(frameTime);
     for (int i = 0; i < 5; i++)
@@ -506,7 +492,6 @@ int NumberObjectManager::Tick(float frameTime) {
     return 1;
 }
 
-// 0x0048c290
 int NumberObjectManager::Render3D() {
     if (drawEnabled)
         return GameObject::Render3D();
@@ -515,7 +500,7 @@ int NumberObjectManager::Render3D() {
 
 // ---------------------------------------------------------- BonusObjectManager
 
-// 0x0056c820: the bonus animation keys (times are frames / 15).
+// The bonus animation keys (times are frames / 15).
 static const BonusAnimationKey g_BonusAnimationKeys[7] = {
     {0, 0.0f, {0.0275f, 0.0275f, 0.0275f}, {0.0f, 8.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, 0.0f},
     {6, 0.4f, {2.78f, 2.78f, 2.78f}, {0.0f, 8.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, 0.0f},
@@ -530,7 +515,6 @@ static const BonusAnimationKey g_BonusAnimationKeys[7] = {
 #define KEY_VECTOR(i, member) \
     Vector3(g_BonusAnimationKeys[i].member[0], g_BonusAnimationKeys[i].member[1], g_BonusAnimationKeys[i].member[2])
 
-// 0x0048c2b0
 BonusObjectManager::BonusObjectManager(int flags) : GameObject(flags) {
     elapsed = 0;
     camera = 0;
@@ -542,11 +526,9 @@ BonusObjectManager::BonusObjectManager(int flags) : GameObject(flags) {
     sizeFactor = 1.0f;
 }
 
-// 0x0048c320
 BonusObjectManager::~BonusObjectManager() {
 }
 
-// 0x0048c330
 int BonusObjectManager::LoadDigitModels(void* context, const LightManager* lights, const TextureContext* textures) {
     char name[0x104];
     Vector3 position;
@@ -615,7 +597,6 @@ int BonusObjectManager::LoadDigitModels(void* context, const LightManager* light
     return 1;
 }
 
-// 0x0048c8a0
 int BonusObjectManager::CreateFrameNode(void* context, const LightManager* lights, const TextureContext* textures) {
     baseFrame = new (__FILE__, 0x326) D3DIMSoultreeObject(1);
     if (!AppendChild(baseFrame->LoadModel(context, "", lights, textures, 1), -1))
@@ -631,7 +612,6 @@ int BonusObjectManager::CreateFrameNode(void* context, const LightManager* light
     return 1;
 }
 
-// 0x0048ca60
 BonusObjectManager* BonusObjectManager::SetupCounter(void* context, const LightManager* lights, const TextureContext* textures,
                                                      BikeRace* racer, Camera* camera) {
     GameObject::SetRenderContext(context);
@@ -648,7 +628,6 @@ BonusObjectManager* BonusObjectManager::SetupCounter(void* context, const LightM
     return this;
 }
 
-// 0x0048cad0
 void BonusObjectManager::NextKey() {
     int i = ++currentKey;
     keyDuration = g_BonusAnimationKeys[i + 1].time - g_BonusAnimationKeys[i].time;
@@ -680,7 +659,7 @@ static inline float Length(Vector3 v) {
     return FastSqrt(squared);
 }
 
-// 0x0048ccc0: steps the bonus animation keys and places the frame. The
+// Steps the bonus animation keys and places the frame. The
 // numerator is named and computed before the cameraDistance store, which
 // lets VC6 load the camera ahead of that store as retail does.
 int BonusObjectManager::Tick(float frameTime) {
@@ -847,7 +826,6 @@ void BonusObjectManager::ShowValue(float points, float multiplier)
     self->eyeToFrame.z = inverse * self->eyeToFrame.z;
 }
 
-// 0x0048d540
 void BonusObjectManager::HideDigits() {
     if (currentKey < 0)
         return;
@@ -873,7 +851,6 @@ void BonusObjectManager::HideDigits() {
     currentKey = -1;
 }
 
-// 0x0048d620
 int BonusObjectManager::Render3D() {
     if (baseFrame->visible)
         return GameObject::Render3D();

@@ -26,10 +26,10 @@ public:
 
     // ---- overrides of inherited slots (order as in the vtable) ----
     virtual void UpdateMass(float extraWeight);
-    virtual void ResetDynamicState(float extraWeight);                               // 0x00525550
+    virtual void ResetDynamicState(float extraWeight);
     virtual void ApplyStaticContactImpulse(const Vec3* normal, const Vec3* relVel, const Vec3* arm,
                                      const Vec3* angScale, int eventKind, int scaleBits,
-                                     float* impulseOut);                   // 0x005264c0
+                                     float* impulseOut);
     virtual void ApplyBodyContactImpulse(const Vec3* normal, Vec3* velA, const Vec3* worldAngVelA,
                                      const Vec3* armA, int eventKind, float invMassB, int nodeB,
                                      const Vec3* velB, const Vec3* worldAngVelB,
@@ -47,7 +47,7 @@ public:
     virtual int  ShouldBurstSteamEffect();
     virtual int  ResolveSubstepCollisions(int steps);
     virtual int  ResetToPlacement(const Vec3* newPosition, const Vec3* newForward, const Vec3* newUp,
-                                      const Vec3* settleUp, int keepPlacement, float extraWeight);   // 0x00527430
+                                      const Vec3* settleUp, int keepPlacement, float extraWeight);
     virtual void LoadBodyAxes();
     virtual void StoreBodyAxes(int orthogonalize, int keepZ);
     virtual void ResetBodyOrientation();
@@ -157,16 +157,16 @@ public:
     int AddEarlyTicker(VehicleTicker* ticker);                  // 0x00525cb0, append to earlyTickers
     int AddLateTicker(VehicleTicker* ticker);                   // 0x00525cf0, append to lateTickers
     int AddWheel(VehicleWheel* wheel, int contactThreshold, int primaryAux, int secondaryAux, VehicleWheelAux* aux); // 0x00525d30, appends a wheel and registers its contact point
-    // 0x00528400: normalized average of the wheels' contact normals (+0xe4); returns out.
+    // Normalized average of the wheels' contact normals (+0xe4); returns out.
     Vec3* GetAverageGroundNormal(Vec3* out);
     int   UpdateWheelRampLevels();       // 0x00529280, ramps each wheel's rampLevel by its slot 83 answer
     void  PlaceWheels();                 // 0x00528eb0, retracts the shocks and probes each wheel against the ground
     void  UpdateWheelsInContact();       // 0x00529a20, updates in-contact wheels, resets the aux ramp of the others
-    void  ApplyWheelDriveAndFriction(float* speed, Vec3* worldTorque, Vec3* force);   // 0x00527a20
-    void  ApplyShockDamping(float* speed);                         // 0x005293e0
-    void  ApplyShockForces(Vec3* force, Vec3* localTorque);           // 0x00529450
+    void  ApplyWheelDriveAndFriction(float* speed, Vec3* worldTorque, Vec3* force);
+    void  ApplyShockDamping(float* speed);
+    void  ApplyShockForces(Vec3* force, Vec3* localTorque);
     void  AccumulateWheelContacts(Vec3* force, Vec3* localTorque, float torqueScale);  // 0x00529c20, folds in-contact wheel vectors into the accumulators
-    // 0x00525c60: calls virtual slot 0 of every object in the two owned arrays (+0x554/+0x55c, +0x560/+0x568).
+    // Calls virtual slot 0 of every object in the two owned arrays (+0x554/+0x55c, +0x560/+0x568).
     void RunTickers();
     void ResetWheelContacts();           // 0x00525a90, resets every wheel's contact state and vectors
 

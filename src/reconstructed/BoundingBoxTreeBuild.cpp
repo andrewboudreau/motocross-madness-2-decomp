@@ -29,7 +29,7 @@
 // ---------------------------------------------------------------------------------------------
 // Partition and bounds helpers.
 
-// 0x0042ad30.  Partitions triangle records by the centroid against a plane on `axis`: records
+// Partitions triangle records by the centroid against a plane on `axis`: records
 // with centroid > split go to `left`, the rest to `right`.  When either side ends up empty the
 // input is split in half by index instead and 0 is returned (1 = the plane separated them).
 int SplitTriangles(const TreeBuildTriangle* tris, TreeBuildTriangle* left,
@@ -65,7 +65,7 @@ int SplitTriangles(const TreeBuildTriangle* tris, TreeBuildTriangle* left,
     return 0;
 }
 
-// 0x0042ae70.  The box-tree counterpart of SplitTriangles: element i is the box
+// The box-tree counterpart of SplitTriangles: element i is the box
 // boxes[2*i], boxes[2*i+1] (two corners) with centre centers[i]; boxes whose centre is > split
 // on `axis` go left.  When either side ends up empty the caller gets the half-and-half counts
 // (no copying here) and 0 is returned.
@@ -116,7 +116,7 @@ inline float BoxEdge(float halfExtent)
     return edge;
 }
 
-// 0x0042aff0.  Axis-aligned bounds of `count` points (optionally transformed by `m` first):
+// Axis-aligned bounds of `count` points (optionally transformed by `m` first):
 // writes the centre, the half size and the volume (edges clamped to >= 0.01).
 void ComputePointBounds(const TreeVec3* points, int count, TreeVec3* center,
                         TreeVec3* halfExtents, float* volume, const TreeMatrix4* m)
@@ -141,7 +141,7 @@ void ComputePointBounds(const TreeVec3* points, int count, TreeVec3* center,
     *volume = BoxEdge(halfExtents->x) * BoxEdge(halfExtents->y) * BoxEdge(halfExtents->z);
 }
 
-// 0x0042b2a0.  ComputePointBounds over the three corners of each triangle record (vertex
+// ComputePointBounds over the three corners of each triangle record (vertex
 // indices into `verts`).
 void ComputeTriangleBounds(const TreeBuildTriangle* tris, int count, const TreeVec3* verts,
                            TreeVec3* center, TreeVec3* halfExtents, float* volume,
@@ -170,7 +170,7 @@ void ComputeTriangleBounds(const TreeBuildTriangle* tris, int count, const TreeV
     *volume = BoxEdge(halfExtents->x) * BoxEdge(halfExtents->y) * BoxEdge(halfExtents->z);
 }
 
-// 0x0042b590.  Bounding-box volume of a triangle set, the split cost the triangle tree uses.
+// Bounding-box volume of a triangle set, the split cost the triangle tree uses.
 float TriangleBoundsVolume(const TreeBuildTriangle* tris, const TreeVec3* verts, int count)
 {
     TreeVec3 center;
@@ -181,7 +181,7 @@ float TriangleBoundsVolume(const TreeBuildTriangle* tris, const TreeVec3* verts,
     return volume;
 }
 
-// 0x0042b5c0.  Bounding-box volume of a point set (the box tree passes box corners).
+// Bounding-box volume of a point set (the box tree passes box corners).
 float PointBoundsVolume(const TreeVec3* points, int count)
 {
     TreeVec3 center;
@@ -195,7 +195,7 @@ float PointBoundsVolume(const TreeVec3* points, int count)
 // ---------------------------------------------------------------------------------------------
 // Building.  The partition and bounds helpers are declared in BoundingBoxTreeBuild.h.
 
-// 0x0042b5f0.  Split plane for a triangle set.  Starts from the axis with the largest centroid
+// Split plane for a triangle set.  Starts from the axis with the largest centroid
 // extent, cut at 4/20 of it, then tries 18 cuts (1/20 .. 18/20 of the extent) on each axis and
 // keeps the one whose two halves have the smallest summed box volume.  VC6 note: the grouping
 // (extent / 20) * (step + 1) is what keeps retail's fmul 0.05 / fimul order; without it the
@@ -281,7 +281,7 @@ void ChooseTriangleSplit(const TreeBuildTriangle* tris, int count, const TreeVec
     DebugFree(right, __FILE__, 0x159);
 }
 
-// 0x0042b9d0.  Split plane for a point set: the axis with the largest extent, at the middle of
+// Split plane for a point set: the axis with the largest extent, at the middle of
 // the extent.  *axis is left unchanged when every extent is zero.
 void ChoosePointSplit(const TreeVec3* points, int count, float* split, int* axis)
 {
@@ -322,7 +322,7 @@ void ChoosePointSplit(const TreeVec3* points, int count, float* split, int* axis
     }
 }
 
-// 0x0042bb60.  Split plane for a box set (boxes = two corners each, centers = their centres):
+// Split plane for a box set (boxes = two corners each, centers = their centres):
 // the same 18 x 3 search as ChooseTriangleSplit over the box centres, scored by the summed
 // corner-bounds volume of the two halves, starting from the middle cut of the largest extent.
 // Cuts that leave one side empty are not scored.
@@ -414,7 +414,7 @@ void ChooseBoxSplit(const TreeVec3* boxes, const TreeVec3* centers, int count, f
     DebugFree(rightCenters, __FILE__, 0x209);
 }
 
-// 0x0042bf90.  Fills `node` for `count` triangle records: a leaf for one record, otherwise an
+// Fills `node` for `count` triangle records: a leaf for one record, otherwise an
 // interior node with the records' bounds, partitioned at ChooseTriangleSplit's plane (in place:
 // left half first) and split in half by index when the plane separates nothing.
 void BuildTriangleNode(BoxTreeNode* node, TreeBuildTriangle* tris, int count,
@@ -481,7 +481,7 @@ void BuildTriangleNode(BoxTreeNode* node, TreeBuildTriangle* tris, int count,
     BuildTriangleNode(node->child[1], tris + leftCount, rightCount, verts);
 }
 
-// 0x0042c260.  Collects the triangles of `model`'s current LOD for the triangle tree.  The model
+// Collects the triangles of `model`'s current LOD for the triangle tree.  The model
 // is put at the origin with identity axes first (and its matrix restored at the end), so the
 // positions come out in model space.  With a `frame`, only triangles whose three corners lie
 // in that frame's vertex range are taken, with positions from the mesh's +0x14 array.  Every
@@ -662,7 +662,7 @@ void GatherModelTriangles(TreeModelSource* model, SoultreeObject* frame, int* tr
     model->SetMatrixIn(0, reinterpret_cast<Matrix4*>(&saved));
 }
 
-// 0x0042c8c0.  BuildTriangleMeshTree for a render model: GatherModelTriangles supplies the
+// BuildTriangleMeshTree for a render model: GatherModelTriangles supplies the
 // indices and the vertices (returned through `verts`).  The sixth argument is never read.
 void BuildModelTriangleTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* model,
                             TreeVec3** verts, SoultreeObject* frame, int unused)
@@ -705,7 +705,7 @@ void BuildModelTriangleTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* 
     DebugFree(tris, __FILE__, 0x3bf);
 }
 
-// 0x0042cc60.  Builds a mesh's triangle tree.  `indices` holds three vertex indices per
+// Builds a mesh's triangle tree.  `indices` holds three vertex indices per
 // triangle.  The build records get the indices, the face normal and plane offset; then `m` is
 // reset to identity, and the vertices and normals go through its inverse (a no-op left from
 // the model-space path in BuildModelBoxTree).  The centroids follow, then the tree.  The
@@ -744,7 +744,7 @@ void BuildTriangleMeshTree(BoxTreeNode* root, TreeMatrix4* m, TreeVec3* verts,
     DebugFree(tris, __FILE__, 0x3f6);
 }
 
-// 0x0042cfa0.  BuildTriangleNode for a point tree: a leaf holds one point.
+// BuildTriangleNode for a point tree: a leaf holds one point.
 void BuildPointNode(BoxTreeNode* node, TreeVec3* points, int count)
 {
     float split;
@@ -818,7 +818,7 @@ const TreeVec3 kVec3XAxis = TreeVec3(1.0f, 0.0f, 0.0f);
 const TreeVec3 kVec3YAxis = TreeVec3(0.0f, 1.0f, 0.0f);
 const TreeVec3 kVec3ZAxis = TreeVec3(0.0f, 0.0f, 1.0f);
 
-// 0x0042d390.  Builds a point tree over a render model's vertices: all vertices of the current
+// Builds a point tree over a render model's vertices: all vertices of the current
 // LOD when `frame` is null, otherwise only the vertex ranges that belong to `frame`.  Each point
 // goes through the inverse of the model's (or the frame's) GetMatrixIn(0) matrix, then all of
 // them through the inverse of `m`.  Only the frame branch reassigns `total` (retail keeps the
@@ -896,7 +896,7 @@ void BuildModelPointTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* mod
     DebugFree(points, __FILE__, 0x48a);
 }
 
-// 0x0042d9e0.  BuildTriangleNode for a model (box) tree: element i is the box boxes[2*i],
+// BuildTriangleNode for a model (box) tree: element i is the box boxes[2*i],
 // boxes[2*i+1] with centre centers[i]; a leaf holds one box.  Retail copies only the
 // partitioned centres back, not the box corners, and reads the right-hand centres from index
 // leftCount on, so below the root the subtrees work on boxes that were never reordered (both
@@ -956,7 +956,7 @@ void BuildBoxNode(BoxTreeNode* node, TreeVec3* boxes, TreeVec3* centers, int cou
     BuildBoxNode(node->child[1], boxes + 2 * leftCount, centers + leftCount, rightCount);
 }
 
-// 0x0042dc90.  Builds a model's box tree: `boxes` holds count boxes as corner pairs in model
+// Builds a model's box tree: `boxes` holds count boxes as corner pairs in model
 // space.  The centres are taken first, then every corner is moved through the inverse of the
 // rigid transform `m` (rotation transposed, translation rotated back and negated) before the
 // tree is built over them.
@@ -979,7 +979,7 @@ void BuildModelBoxTree(BoxTreeNode* root, const TreeMatrix4* m, TreeVec3* boxes,
     DebugFree(centers, __FILE__, 0x4ef);
 }
 
-// 0x0042de90.  Rotation of `angle` radians about the axis (x, y, z) (normalised here), in the
+// Rotation of `angle` radians about the axis (x, y, z) (normalised here), in the
 // row-vector convention, with no translation.  Only the rotation block, the zero column/row
 // and _44 are written.
 void AxisAngleMatrix(Matrix4* m, float x, float y, float z, float angle)
@@ -1019,7 +1019,7 @@ void AxisAngleMatrix(Matrix4* m, float x, float y, float z, float angle)
 // followed by the node's fields, each read with its own 0x00461640 read; interior nodes are
 // followed by their two subtrees.
 
-// 0x0042dfa0.  Reads a triangle-tree node and its subtrees.
+// Reads a triangle-tree node and its subtrees.
 void ReadTriangleNode(BoxTreeNode** out, FileStream* file)
 {
     float flag;
@@ -1052,7 +1052,7 @@ void ReadTriangleNode(BoxTreeNode** out, FileStream* file)
     }
 }
 
-// 0x0042e0f0.  Reads a vertex count, the vertices and then the triangle tree over them.
+// Reads a vertex count, the vertices and then the triangle tree over them.
 void ReadTriangleMesh(BoxTreeNode** tree, TreeVec3** verts, FileStream* file)
 {
     int count;
@@ -1070,7 +1070,7 @@ void ReadTriangleMesh(BoxTreeNode** tree, TreeVec3** verts, FileStream* file)
     ReadTriangleNode(tree, file);
 }
 
-// 0x0042e190.  Reads a point-tree node and its subtrees.
+// Reads a point-tree node and its subtrees.
 void ReadPointNode(BoxTreeNode** out, FileStream* file)
 {
     float flag;

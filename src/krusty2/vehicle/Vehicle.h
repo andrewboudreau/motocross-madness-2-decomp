@@ -195,7 +195,7 @@ struct VehicleTicker {               // elements of Vehicle+0x554/+0x560: the bi
     virtual void Reset();            // Shock slot 0 (0x004f9ba0); only this slot is called
 };
 class SoultreeContact;
-// 0x0043a570: appends a contact to the owner's contact array.  The same function as
+// Appends a contact to the owner's contact array.  The same function as
 // AddExistingCollisionPoint, whose third argument is the float penetration threshold;
 // this view passes its bits as an int.
 extern void __cdecl VehAddContact(int capacity, SoultreeContact** arr, int threshold, int* count,
@@ -299,7 +299,6 @@ struct VehicleWheel {
     // UpdateContactPatch 0x005135f0 and UpdateSuspensionProbe 0x00514550 are called on the
     // real Tire (Vehicle.cpp casts the wheel); the members below are link aliases of the
     // strict-exact Tire members at the same addresses (config/game_build.json).
-    // 0x005143d0
     void UpdateRoll(float dt, float distanceScale, int locked, int driven, int crashState, float driveScale);
     void UpdateShock(float bias, int flag, int crashState, float speed, Vec3* velocity, Vec3* anchor);   // 0x00513c70 (Tire.h UpdateShock, tier 3 name; sets shockEngaged/shockExtending)
     void UpdateDriveShare(Vehicle* owner);       // 0x00513f90, Tire.h: drive share +0x2b8 from the vehicle speed

@@ -10,18 +10,18 @@ class MouseDevice;
 // JoystickDevice::0x00489a20 stores the device at +0x00. Its helpers sit
 // just before ControlInterface's constructor; the TU is not established.
 struct ControlBinding {
-    ControlBinding();                                  // 0x0043cc40
+    ControlBinding();
     ControlBinding(float minimum, float maximum, float center, int id,
-                          int axis, float deadZone);         // 0x0043cc50
+                          int axis, float deadZone);
 
-    ~ControlBinding();                                 // 0x0043cd00: unbinds
+    ~ControlBinding();                                 // unbinds
 
-    void Reset();                                             // 0x0043cca0: clears everything, ids -1
-    void SetKeys(int first, int second);                      // 0x0043cce0: +0x0c and +0x10 (the keyboard's keys)
-    void Recenter();                                          // 0x0043cd10: value = centre
-    void SetFromAxis(float value, float range);               // 0x0043cd20: maps value/range, dead zone
-    void Adjust(float delta);                                 // 0x0043cd90: adds delta, clamped
-    void Unbind();                                            // 0x0043cde0: the device drops this id
+    void Reset();                                             // clears everything, ids -1
+    void SetKeys(int first, int second);                      // +0x0c and +0x10 (the keyboard's keys)
+    void Recenter();                                          // value = centre
+    void SetFromAxis(float value, float range);               // maps value/range, dead zone
+    void Adjust(float delta);                                 // adds delta, clamped
+    void Unbind();                                            // the device drops this id
 
     InputDevice* owner;                       // +0x00 owning device
     int bindingId;                            // +0x04 id the device's slot 0 unbinds by
@@ -54,14 +54,14 @@ struct ControlEvent {
 // 50 controls, -1 when unmapped.
 class ControlMapping {
 public:
-    ControlMapping();                                       // 0x0043cae0
-    void Clear();                                             // 0x0043caf0: unmaps every control
-    void SetKey(int control, int key);                        // 0x0043cb30
-    void SetJoystickButton(int control, int button, int device); // 0x0043cb50
-    void SetMouseButton(int control, int button);             // 0x0043cb80
-    void GetKey(int control, int* result);                    // 0x0043cba0: -1 when out of range
-    void GetJoystickButton(int control, int* result, int device); // 0x0043cbd0
-    void GetMouseButton(int control, int* result);            // 0x0043cc10
+    ControlMapping();
+    void Clear();                                             // unmaps every control
+    void SetKey(int control, int key);
+    void SetJoystickButton(int control, int button, int device);
+    void SetMouseButton(int control, int button);
+    void GetKey(int control, int* result);                    // -1 when out of range
+    void GetJoystickButton(int control, int* result, int device);
+    void GetMouseButton(int control, int* result);
 
     int keys[50];
     int joystickButtons[8][50];
@@ -84,17 +84,17 @@ int DecodeTextureSize(int bits, int index, int byteIndex);
 // initialises. Names are provisional.
 class ControlInterface {
 public:
-    ControlInterface();                    // 0x0043ce00
+    ControlInterface();
     virtual ~ControlInterface();           // 0x0043ce60 (deleting wrapper 0x0043ce40)
     virtual int CreateDevices() = 0;                             // set up the devices
     virtual int IsControlDown(int control, int modifier) = 0;       // control state
     virtual int IsDeviceButtonDown(int control, int kind, int modifier, int device) = 0;
     virtual int ModifierHolds(int modifier) = 0;                 // modifier test
 
-    int SetMapping(ControlMapping* newMapping);        // 0x0043ce70: 0 for a null mapping
-    void QueueEvent(int control, int kind, int pressed, int device); // 0x0043cea0: the device readers call it
-    int DispatchInput(int value);                             // 0x0043cf00: reads the devices, dispatches the events
-    // 0x0043ce90: ++0x0057985c (g_LastBindingId); the id each new
+    int SetMapping(ControlMapping* newMapping);        // 0 for a null mapping
+    void QueueEvent(int control, int kind, int pressed, int device); // the device readers call it
+    int DispatchInput(int value);                             // reads the devices, dispatches the events
+    // ++0x0057985c (g_LastBindingId); the id each new
     // ControlBinding gets (GUIManager, DeviceSetup, ObjectPicker).
     int NextBindingId();
 

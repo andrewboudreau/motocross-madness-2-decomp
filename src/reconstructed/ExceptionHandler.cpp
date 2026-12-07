@@ -18,7 +18,7 @@ const int NumCodeBytes = 16;    // Number of code bytes to record.
 const int MaxStackDump = 2048;  // Maximum number of DWORDS in stack dumps.
 const int StackColumns = 8;     // Number of columns in stack dump.
 
-// 0x0045ff80: the __except filter. Appends one report to errorlog.txt beside
+// The __except filter. Appends one report to errorlog.txt beside
 // the executable and returns EXCEPTION_CONTINUE_SEARCH. The one-shot guard
 // (0x0059af58) is a DWORD in retail, not the listing's bool.
 int __cdecl RecordExceptionInfo(PEXCEPTION_POINTERS data, const char* Message)
@@ -150,7 +150,7 @@ int __cdecl RecordExceptionInfo(PEXCEPTION_POINTERS data, const char* Message)
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
-// 0x00460490: printf to the log handle through wvsprintf and WriteFile, so
+// Printf to the log handle through wvsprintf and WriteFile, so
 // the reporter never touches the C runtime's stdio.
 void hprintf(HANDLE LogFile, char* Format, ...)
 {
@@ -165,7 +165,7 @@ void hprintf(HANDLE LogFile, char* Format, ...)
     WriteFile(LogFile, buffer, lstrlen(buffer), &NumBytes, 0);
 }
 
-// 0x004604e0: walks the address space with VirtualQuery and reports every
+// Walks the address space with VirtualQuery and reports every
 // new committed allocation base as a module.
 void RecordModuleList(HANDLE LogFile)
 {
@@ -194,7 +194,7 @@ void RecordModuleList(HANDLE LogFile)
     }
 }
 
-// 0x00460580: one line per code module (path, base, file size, link time
+// One line per code module (path, base, file size, link time
 // stamp, file date). Bad module headers fault inside the __try.
 void ShowModuleInfo(HANDLE LogFile, HINSTANCE ModuleHandle)
 {
@@ -228,7 +228,7 @@ void ShowModuleInfo(HANDLE LogFile, HINSTANCE ModuleHandle)
     }
 }
 
-// 0x00460700: "m/d/yyyy hh:mm:ss" in local time, or an empty string.
+// "m/d/yyyy hh:mm:ss" in local time, or an empty string.
 void PrintTime(char* output, FILETIME TimeToPrint)
 {
     WORD Date, Time;
@@ -241,7 +241,7 @@ void PrintTime(char* output, FILETIME TimeToPrint)
         output[0] = 0;
 }
 
-// 0x004607a0: time, executable, user, processor count/type and memory.
+// Time, executable, user, processor count/type and memory.
 void RecordSystemInformation(HANDLE LogFile)
 {
     FILETIME CurrentTime;
@@ -269,7 +269,7 @@ void RecordSystemInformation(HANDLE LogFile)
     hprintf(LogFile, "%d MBytes physical memory.\r\n", (MemInfo.dwTotalPhys + ONEM - 1) / ONEM);
 }
 
-// 0x004608c0: the exception code's name, from a table built on the stack.
+// The exception code's name, from a table built on the stack.
 const char* GetExceptionDescription(DWORD ExceptionCode)
 {
     struct ExceptionNames {
@@ -311,7 +311,7 @@ const char* GetExceptionDescription(DWORD ExceptionCode)
     return "Unknown exception type";
 }
 
-// 0x00460ab0: the file name part of a path.
+// The file name part of a path.
 char* GetFilePart(char* source)
 {
     char* result = strrchr(source, '\\');

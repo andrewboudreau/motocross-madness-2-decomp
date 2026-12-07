@@ -26,10 +26,10 @@ typedef void (*CollisionCallback)(CollisionObject* self, CollisionObject* other)
 
 class ArcadeObject : public GameObject {
 public:
-    explicit ArcadeObject(int flags);          // 0x00401260
+    explicit ArcadeObject(int flags);
     virtual ~ArcadeObject();                   // 0x00401300 (deleting wrapper 0x004012e0)
-    virtual int Tick(float frameTime);                 // 0x00401800
-    virtual int Render3D();        // 0x00401920
+    virtual int Tick(float frameTime);
+    virtual int Render3D();
 
     // 0x00401310 (ret 0x34): slot 8 of the base, then loads the model `name`
     // (line 78), places it and optionally scales it to `pixels` and attaches
@@ -37,8 +37,8 @@ public:
     ArcadeObject* Create(void* context, const LightManager* lights, const TextureContext* textures, const char* name, Vector3 position,
                                         int pixels, Camera* view, float size,
                                         float screenXFraction, float screenYFraction, unsigned char alpha);
-    void SetPosition(const Vector3* position);  // 0x004014f0
-    // 0x00401520: forwards the axes and flags to the model's SetAxesPtr (0x004fbd70).
+    void SetPosition(const Vector3* position);
+    // Forwards the axes and flags to the model's SetAxesPtr (0x004fbd70).
     void SetAxes(const Vector3* axisZ, const Vector3* axisY, int orthogonalize, int keepZ);
     // 0x00401540 (ret 0x18): builds the collision object (line 154) from
     // "<name>.col" when the archive has it, under the "Collision" category.

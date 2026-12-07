@@ -11,20 +11,20 @@
 
 struct RaceGate;
 
-// 0x0047b670: whether moving from `from` to `to` crosses `gate` (a box of
+// Whether moving from `from` to `to` crosses `gate` (a box of
 // BikeRace.h's RaceGate kind): the x/z segment must cut the
 // gate's across line within both, the height at the crossing must be within
 // the gate's height, and with `direction` the move must go along the gate's
 // facing. A gate at the origin never matches.
 int CrossesGate(Vector3* from, Vector3* to, RaceGate* gate, int direction);
 
-// 0x0047b800: intersects the segment p0 + t * d0 with p1 + u * d1 (2-D),
+// Intersects the segment p0 + t * d0 with p1 + u * d1 (2-D),
 // writing the parameters. 0 when the lines are parallel or a pointer is null.
 int IntersectLines(float p0x, float p0y, float d0x, float d0y,
                           float p1x, float p1y, float d1x, float d1y,
                           float* t, float* u);
 
-// 0x0047b8a0: a profile value as a float, `defaultValue` when the key is
+// a profile value as a float, `defaultValue` when the key is
 // missing ("NONE").
 float ReadIniFloat(const char* section, const char* key, double defaultValue,
                             const char* path);

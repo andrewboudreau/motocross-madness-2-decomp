@@ -17,6 +17,6 @@ struct SoultreeLodSetting {
     int useLighting;                           // +0x0c SetUseLighting
 };
 
-extern SoultreeLodSetting* g_ActiveLodSettings;          // 0x00689f18
+extern SoultreeLodSetting* g_ActiveLodSettings;
 extern SoultreeLodSetting g_BladeLodSettings[10];        // 0x005744c8 (bladeRenderer set)
 extern SoultreeLodSetting g_NonBladeLodSettings[10];     // 0x00574428 (bladeRenderer clear)

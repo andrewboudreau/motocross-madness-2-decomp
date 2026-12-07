@@ -38,17 +38,17 @@ public:
 
     // 0x00467280 (cdecl): deletes `font` if there is one.
     static void Destroy(FontTexture* font);
-    CharacterCell* FindCell(int code);              // 0x00467340: the cell for `code`, or 0
-    void SetCell(unsigned int index, CharacterCell* cell);               // 0x00467380
-    void SetTexture(TextureMap* texture);            // 0x004673a0
-    const char* GetFontName();      // 0x004673b0: the name
-    TextureMap* GetTexture();                 // 0x004673c0: the texture
+    CharacterCell* FindCell(int code);              // the cell for `code`, or 0
+    void SetCell(unsigned int index, CharacterCell* cell);
+    void SetTexture(TextureMap* texture);
+    const char* GetFontName();      // the name
+    TextureMap* GetTexture();                 // the texture
     // 0x004673d0 (cdecl): the font `name`, already loaded or read from the
     // cell file `path` with its texture `textureName` (through 0x0050a590).
     static FontTexture* Load(const char* name, const char* path, const char* textureName,
                                               int format, TextureMapManager* manager, TextureContext* textures);
 
-    // 0x0065b478. A static data member: its atexit destructor 0x00467130 is
+    // A static data member: its atexit destructor 0x00467130 is
     // guarded by a flag byte, as VC6 emits for class statics. The owning
     // class is not established. Game's shutdown uses this same list.
     static LoadedFontTextureManager s_loadedFonts;

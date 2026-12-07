@@ -11,9 +11,9 @@
 #include "Parser.h"
 #include "RaceMode.h"
 
-unsigned int ReadClock();   // 0x004bfa80: milliseconds
+unsigned int ReadClock();   // milliseconds
 
-// 0x0049c2f0: reads the lobby preset (0x004aa360) and applies it to the
+// Reads the lobby preset (0x004aa360) and applies it to the
 // race settings. `*flags` gets a bit per tag found (1 event type, 2
 // location, 4 manufacturer, 8 bike type), cleared again when 0x0049ca60
 // cannot map them. The parser's implicit destructor is emitted out of line
@@ -89,7 +89,7 @@ int MSZoneInterface::ReadLobbyPreset(int* flags)
     return 0;
 }
 
-// 0x0049c600: polls the lobby's rank property (0x004aa4e0) for up to 20
+// Polls the lobby's rank property (0x004aa4e0) for up to 20
 // seconds. The value keyed by the player's name is "%d,%d,%d,%d"; the first
 // number is stored in TrackGameMode+0x1bd0. -1 means not ready yet; it
 // returns 0 on failure, -1 or -2. The `else return 0` inside the loop keeps
@@ -192,7 +192,7 @@ struct LobbyTrackList {
     LobbyTrackEntry* entries;
 };
 
-// 0x0049ca60: converts between the lobby's numbering and the game's.
+// Converts between the lobby's numbering and the game's.
 // Direction 1: bike manufacturer/type to bike index (+0x2a0) and event
 // type/location to track name and variant; direction 2: the reverse, and
 // +0x2a5 gets the track's entry number (1-based; 0 when not found).

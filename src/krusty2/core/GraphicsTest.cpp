@@ -51,7 +51,6 @@ inline void GraphicsTestTransform(Vec3* out, Vec3 v, const Matrix4* m)
     out->z = v.x * m->_13 + v.y * m->_23 + v.z * m->_33 + m->_43;
 }
 
-// 0x0047bc70
 GraphicsTest::GraphicsTest(int flags)
     : GameObject(flags)
 {
@@ -64,7 +63,7 @@ GraphicsTest::~GraphicsTest()
 {
 }
 
-// 0x0047bd10. Not exact (836 of 917 bytes, 268 of 273 instructions: five x87
+// Not exact (836 of 917 bytes, 268 of 273 instructions: five x87
 // operand orders; the x component of the first inline cross product, the x row of
 // the transform, where retail loads the matrix element first, and the x centre sum,
 // where retail loads the point first. Rows y and z match).
@@ -144,7 +143,7 @@ void GraphicsTest::DrawCircle(const Vec3* center, float radius, const Vec3* axis
     RENDERER()->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, segments * 2, 0);
 }
 
-// 0x0047c0b0: a wire sphere: `segments` circles about the y axis, then about the z axis.
+// a wire sphere: `segments` circles about the y axis, then about the z axis.
 void GraphicsTest::DrawSphere(const Vec3* center, float radius, int segments)
 {
     int i;
@@ -168,7 +167,7 @@ void GraphicsTest::DrawSphere(const Vec3* center, float radius, int segments)
     }
 }
 
-// 0x0047c270: a wire box of half extents `halfExtents` about `center`, optionally transformed
+// a wire box of half extents `halfExtents` about `center`, optionally transformed
 // by `xf` (12 edges of the 8 corners).
 void GraphicsTest::DrawBox(const Vec3* center, const Vec3* halfExtents, const Matrix4* xf)
 {
@@ -218,7 +217,6 @@ void GraphicsTest::DrawBox(const Vec3* center, const Vec3* halfExtents, const Ma
     }
 }
 
-// 0x0047c4f0
 void GraphicsTest::DrawLine(const Vec3* from, const Vec3* to)
 {
     GraphicsTestVertex vertices[2];
@@ -237,7 +235,7 @@ void GraphicsTest::DrawLine(const Vec3* from, const Vec3* to)
     RENDERER()->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, 2, 0);
 }
 
-// 0x0047c570: three axis-aligned lines of length `size` through p.
+// Three axis-aligned lines of length `size` through p.
 void GraphicsTest::DrawMarker(const Vec3* p, float size)
 {
     GraphicsTestVertex vertices[2];
@@ -271,19 +269,17 @@ void GraphicsTest::DrawMarker(const Vec3* p, float size)
     RENDERER()->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, 2, 0);
 }
 
-// 0x0047c690
 void GraphicsTest::SetDrawColor(int r, int g, int b)
 {
     drawColor = RGBA_MAKE(r, g, b, 0xff);
 }
 
-// 0x0047c6c0
 void GraphicsTest::SetDrawRGBA(int r, int g, int b, int a)
 {
     drawColor = RGBA_MAKE(r, g, b, a);
 }
 
-// 0x0047c6f0: untextured, diffuse alpha, alpha blending on.
+// Untextured, diffuse alpha, alpha blending on.
 void GraphicsTest::BeginAlphaBlend()
 {
     RENDERER()->SetTexture(0);

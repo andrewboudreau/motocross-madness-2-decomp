@@ -8,10 +8,10 @@
 // counts in g_ActiveGameObjectIterators, which blocks releases and relinking.
 class GameObjectIterator {
 public:
-    GameObjectIterator(GameObject* root, int mode, const char* filter); // 0x00469950
-    ~GameObjectIterator();                                                // 0x00469a40
-    GameObject* Next();                                                   // 0x00469a50
-    void Stop();                                         // 0x00469a20: stops early
+    GameObjectIterator(GameObject* root, int mode, const char* filter);
+    ~GameObjectIterator();
+    GameObject* Next();
+    void Stop();                                         // stops early
 
 private:
     GameObject* rootObject;    // +0x00 root

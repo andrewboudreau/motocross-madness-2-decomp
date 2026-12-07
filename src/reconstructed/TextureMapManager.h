@@ -15,15 +15,15 @@ class TextureMapManager;
 // TextureMapManager.cpp's code; the original name is unknown.
 class TextureMapList {
 public:
-    TextureMapList();                  // 0x00510a50
-    ~TextureMapList();                 // 0x00510a60: unlinks every texture
-    TextureMap* First();                      // 0x00510a90
-    TextureMap* Last();                       // 0x00510aa0
-    TextureMap* Next();                       // 0x00510ab0
-    TextureMap* Previous();                   // 0x00510ad0
-    void Append(TextureMap* texture);         // 0x00510af0
-    void Remove(TextureMap* texture);         // 0x00510b30
-    void AppendList(TextureMapList* other); // 0x00510b70: moves `other`'s textures here
+    TextureMapList();
+    ~TextureMapList();                 // unlinks every texture
+    TextureMap* First();
+    TextureMap* Last();
+    TextureMap* Next();
+    TextureMap* Previous();
+    void Append(TextureMap* texture);
+    void Remove(TextureMap* texture);
+    void AppendList(TextureMapList* other); // moves `other`'s textures here
 
     TextureMap* m_head;
     TextureMap* m_tail;
@@ -50,15 +50,14 @@ class PCTextureMap;
 // keys (slot 23).
 class ManagedTextureGroup : public BaseObject {
 public:
-    // 0x0050bed0
     ManagedTextureGroup(TextureMapManager* manager, int format, int srcBlend, int destBlend);
     virtual ~ManagedTextureGroup();           // 0x0050c2e0 (deleting wrapper 0x0050c2c0)
-    int SetPageCount(int count);     // 0x0050c4a0: sets the page count; 0 on failure
-    void AddTexture(ManagedTexture* texture); // 0x0050c6c0: adds a texture
-    void ClearUseRecords();             // 0x0050c760: clears the textures' use records
-    void RestoreLostPages();             // 0x0050c790: restores lost pages
-    void WriteDebugReport();             // 0x0050c7e0: appends a report to C:\temp\TM_debug.txt
-    void RepackPages();             // 0x0050c8c0: repacks the pages
+    int SetPageCount(int count);     // sets the page count; 0 on failure
+    void AddTexture(ManagedTexture* texture); // adds a texture
+    void ClearUseRecords();             // clears the textures' use records
+    void RestoreLostPages();             // restores lost pages
+    void WriteDebugReport();             // appends a report to C:\temp\TM_debug.txt
+    void RepackPages();             // repacks the pages
     void RepackWholePages();             // 0x0050c960 (not exact)
     void RepackWithPartialBlits();             // 0x0050dad0 (not exact)
     void OnOutOfPageSpace();             // 0x00464e90 (shared empty body): out of page space
@@ -110,21 +109,21 @@ public:
 // TextureMapManager.cpp's literals. Names are provisional.
 class TextureMapManager : public GameObject {
 public:
-    TextureMapManager();                      // 0x00510bd0
+    TextureMapManager();
     virtual ~TextureMapManager();             // 0x00510cf0 (deleting wrapper 0x00510cd0)
-    virtual int Tick(float frameTime);                 // 0x00510dd0: counts frames
-    virtual int PrepareGeometry();            // 0x00510df0
-    virtual int RenderPre3D();                // 0x00510e30
-    virtual int RenderPost3D();               // 0x00510e90
-    virtual int OnActivate();                 // 0x00511290: restores every texture
-    // 0x00510ee0: debug keys stepping through the texture caches.
+    virtual int Tick(float frameTime);                 // counts frames
+    virtual int PrepareGeometry();
+    virtual int RenderPre3D();
+    virtual int RenderPost3D();
+    virtual int OnActivate();                 // restores every texture
+    // Debug keys stepping through the texture caches.
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
 
-    // 0x00511180: creates and registers a texture group with `pages` pages.
+    // Creates and registers a texture group with `pages` pages.
     ManagedTextureGroup* CreateGroup(int format, int pages, int srcBlend, int destBlend);
-    void RegisterTexture(TextureMap* texture); // 0x005112f0: registers a texture
-    void UnregisterTexture(TextureMap* texture); // 0x00511300: unregisters it
-    // 0x005113d0: shares the texture cache limit out among the groups (on
+    void RegisterTexture(TextureMap* texture); // registers a texture
+    void UnregisterTexture(TextureMap* texture); // unregisters it
+    // Shares the texture cache limit out among the groups (on
     // AGP displays it restores every grouped texture instead).
     int ShareCacheLimit();
     void CountTextureMemory();             // 0x00511580 (PCTextureMap slot 12 and destructor)

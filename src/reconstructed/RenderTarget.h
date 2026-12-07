@@ -12,7 +12,7 @@ class Camera;
 
 class RenderTarget {
 public:
-    RenderTarget();                      // 0x004e8c50
+    RenderTarget();
     virtual ~RenderTarget();             // 0x004e8cb0 (deleting wrapper 0x004e8c80)
 
     // Slots 1-19 are named after PCRenderTarget's strict-exact overrides, each of
@@ -40,9 +40,9 @@ public:
     virtual void SetAlphaTest(int value); // 0x004806f0 (shared empty body)
     virtual void DisableAlphaTest();      // 0x0044d710 (shared empty body)
 
-    void SetDisplay(PCVideoCard* display); // 0x004e8ca0: sets +0x04
-    void AdvanceFrame();                        // 0x004e8cc0: advances the frame counters
-    void SetCamera(Camera* camera);          // 0x004e8cf0: sets the current camera
+    void SetDisplay(PCVideoCard* display); // sets +0x04
+    void AdvanceFrame();                        // advances the frame counters
+    void SetCamera(Camera* camera);          // sets the current camera
 
     PCVideoCard* targetDisplay;            // +0x04
     Camera* currentCamera;                    // +0x08 current camera

@@ -34,7 +34,7 @@
 #define DIEB_NOTRIGGER              0xFFFFFFFF
 #define DIEGES_PLAYING              0x00000001
 
-// 0x004c2770: repeats JoystickDevice's initialisation with PCJoystickDevice's
+// Repeats JoystickDevice's initialisation with PCJoystickDevice's
 // own fields interleaved.
 PCJoystickDevice::PCJoystickDevice(int index) : JoystickDevice(index) {
     joystickIndex = index;
@@ -57,14 +57,14 @@ PCJoystickDevice::PCJoystickDevice(int index) : JoystickDevice(index) {
     directionFlipped = g_TrackGame->GetRegistryFlag("JoyDirectionFlipped", 0);
 }
 
-// 0x004c28d0: releases the effects and resets the device (calls bind
+// Releases the effects and resets the device (calls bind
 // statically in a destructor).
 PCJoystickDevice::~PCJoystickDevice() {
     ReleaseEffects();
     ResetForceFeedback();
 }
 
-// 0x004c2930: creates the device, takes its description and capabilities
+// Creates the device, takes its description and capabilities
 // (force feedback makes it type 3), enumerates the axes and reads each axis
 // range, with a 5% dead zone. On failure the device is released.
 int PCJoystickDevice::OpenDevice(const DIDeviceInstance* instance) {
@@ -157,7 +157,6 @@ failed:
     return 0;
 }
 
-// 0x004c2cb0
 int __stdcall PCJoystickDevice::EnumAxisObjectsCallback(const DIDeviceObjectInstance* object,
     void* context) {
     PCJoystickDevice* device = (PCJoystickDevice*)context;
@@ -180,7 +179,7 @@ int __stdcall PCJoystickDevice::EnumAxisObjectsCallback(const DIDeviceObjectInst
     return 1;
 }
 
-// 0x004c2d90: like KeyboardDevice 0x0048a0c0, with the axis below 16384
+// Like KeyboardDevice 0x0048a0c0, with the axis below 16384
 // stepping the bindings down and above 49152 stepping them up.
 void PCJoystickDevice::UpdateAxisRepeat(int axis, int value) {
     for (int i = 0; i < axisBindings[axis].m_count; i++) {
@@ -211,7 +210,7 @@ void PCJoystickDevice::UpdateAxisRepeat(int axis, int value) {
     }
 }
 
-// 0x004c2ef0: button n is at state offset 0x30 + n (as DIJOFS_BUTTON).
+// Button n is at state offset 0x30 + n (as DIJOFS_BUTTON).
 int PCJoystickDevice::ButtonIndexFromOffset(int offset) {
     switch (offset) {
     case DIJOFS_BUTTON(0):
@@ -292,7 +291,6 @@ static inline float AxisMin(float a, float b) {
     return a < b ? a : b;
 }
 
-// 0x004c3090
 int PCJoystickDevice::ApplyAxisDeadZone(int axis, int value) {
     float scaled = (value - 32768) * deadZoneScales[axis] + 32768.0f;
     return (int)AxisMin(AxisMax(scaled, 0.0f), 65535.0f);
@@ -310,7 +308,7 @@ inline int PCJoystickDevice::FilterAxisSpike(int axis, unsigned long value) {
     return value;
 }
 
-// 0x004c3100: reads up to 16 buffered events (re-acquiring a lost device).
+// Reads up to 16 buffered events (re-acquiring a lost device).
 // Buttons are queued on the ControlInterface; gamepads store raw axes,
 // other joysticks filter spikes, apply the X/Y dead zone and feed the
 // bindings; POV values are kept.
@@ -432,7 +430,7 @@ int PCJoystickDevice::ReadBufferedState(int) {
     return 1;
 }
 
-// 0x004c3790: reads the immediate state. Non-gamepads feed the six axes to
+// Reads the immediate state. Non-gamepads feed the six axes to
 // their bindings (axis 1 flipped by the JoyDirectionFlipped bit, axis 2
 // always); button changes are queued as events, and the POV values kept.
 // Not exact (453 of 454 bytes: retail pushes the zero register for the
@@ -504,7 +502,7 @@ inline int PCJoystickDevice::CheckPollResult(long result) {
     return 1;
 }
 
-// 0x004c3960: polls the device (see CheckPollResult), then reads it with
+// Polls the device (see CheckPollResult), then reads it with
 // the buffered (bit 0 of +0x5d4) or immediate reader. Gamepads with bit 1 also run
 // 0x004c2d90 for each of the six lists.
 int PCJoystickDevice::Update(int value) {
@@ -523,7 +521,7 @@ int PCJoystickDevice::Update(int value) {
     return 1;
 }
 
-// 0x004c3a10: switches buffered input on (16 entries) or off. Property 1 is
+// Switches buffered input on (16 entries) or off. Property 1 is
 // consistent with DIPROP_BUFFERSIZE; the device is unacquired around it.
 int PCJoystickDevice::SetBufferedInput(int buffered) {
     if (!device)
@@ -549,12 +547,11 @@ failed:
     return 0;
 }
 
-// 0x004c3ae0
 void PCJoystickDevice::SetJoystickFilter(unsigned char value) {
     joystickFilter = value;
 }
 
-// 0x004c3af0: joystick subtypes 4-7 are recorded in +0x10.
+// Joystick subtypes 4-7 are recorded in +0x10.
 void PCJoystickDevice::DetectSubtype() {
     int subtype = DEVICE_SUBTYPE(deviceInfo.deviceType);
     if (subtype == DIDEVTYPEJOYSTICK_GAMEPAD)
@@ -567,7 +564,7 @@ void PCJoystickDevice::DetectSubtype() {
         deviceSubtype = subtype;
 }
 
-// 0x004c3b20: POV index in hundredths of a degree, as radians; -1 when
+// POV index in hundredths of a degree, as radians; -1 when
 // centred (-1 or 0xffff) or out of range.
 int PCJoystickDevice::GetPovAngle(int index, float* angle) {
     if (povCount > index) {             // +0x5e8: POV count
@@ -583,7 +580,7 @@ int PCJoystickDevice::GetPovAngle(int index, float* angle) {
     return 0;
 }
 
-// 0x004c3ba0: the slot 3 angle as a direction (0, 0 when centred).
+// The slot 3 angle as a direction (0, 0 when centred).
 int PCJoystickDevice::GetPovDirection(int index, float* x, float* y) {
     float angle;
     if (GetPovAngle(index, &angle)) {
@@ -600,14 +597,14 @@ int PCJoystickDevice::GetPovDirection(int index, float* x, float* y) {
     return 0;
 }
 
-// 0x004c3c10: property 9 (consistent with DIPROP_AUTOCENTER) for device type 3.
+// Property 9 (consistent with DIPROP_AUTOCENTER) for device type 3.
 int PCJoystickDevice::SetAutoCenter(int enable) {
     if (deviceKind == 3)
         return SetDwordProperty(DIPROP_AUTOCENTER, 0, DIPH_DEVICE, enable != 0);
     return 0;
 }
 
-// 0x004c3c40: creates effect `effect` as a constant force on the X and Y
+// Creates effect `effect` as a constant force on the X and Y
 // axes (gain 9000, no trigger).
 int PCJoystickDevice::CreateConstantForce(int effect, long magnitude, unsigned long duration) {
     if (device && deviceKind == 3 && effect < 5) {
@@ -637,7 +634,7 @@ int PCJoystickDevice::CreateConstantForce(int effect, long magnitude, unsigned l
     return 0;
 }
 
-// 0x004c3d20: sets the direction (slot 8), then the magnitude.
+// Sets the direction (slot 8), then the magnitude.
 int PCJoystickDevice::SetConstantForce(int effect, long* direction, long magnitude) {
     if (device && deviceKind == 3 && effect < 5) {
         long force = magnitude;
@@ -650,7 +647,7 @@ int PCJoystickDevice::SetConstantForce(int effect, long* direction, long magnitu
     return 0;
 }
 
-// 0x004c3db0: sets a two-value direction.
+// Sets a two-value direction.
 int PCJoystickDevice::SetDirection(int effect, long* direction) {
     if (device && deviceKind == 3 && effect < 5) {
         long value[2];
@@ -666,7 +663,7 @@ int PCJoystickDevice::SetDirection(int effect, long* direction) {
     return 0;
 }
 
-// 0x004c3e40: creates a constant force with an envelope; `button` (or -1)
+// Creates a constant force with an envelope; `button` (or -1)
 // triggers it.
 int PCJoystickDevice::CreateEnvelopedForce(int effect, unsigned long duration, long direction,
                                            long magnitude, unsigned long attackTime,
@@ -705,7 +702,7 @@ int PCJoystickDevice::CreateEnvelopedForce(int effect, unsigned long duration, l
     return 0;
 }
 
-// 0x004c3f70: creates a square wave with an envelope; `button` (or -1)
+// Creates a square wave with an envelope; `button` (or -1)
 // triggers it.
 int PCJoystickDevice::CreateSquareWave(int effect, unsigned long duration, unsigned long period,
                                        unsigned long magnitude, unsigned long attackTime,
@@ -748,14 +745,14 @@ int PCJoystickDevice::CreateSquareWave(int effect, unsigned long duration, unsig
     return 0;
 }
 
-// 0x004c40b0: stops effect `effect`.
+// Stops effect `effect`.
 int PCJoystickDevice::StopEffect(int effect) {
     if (device && effect < 5 && effects[effect] && deviceKind == 3)
         return effects[effect]->Stop() >= 0;
     return 0;
 }
 
-// 0x004c40f0: starts effect `effect`.
+// Starts effect `effect`.
 int PCJoystickDevice::StartEffect(int effect, unsigned long iterations,
                                   unsigned long flags) {
     if (device && effect < 5 && effects[effect] && deviceKind == 3)
@@ -763,7 +760,7 @@ int PCJoystickDevice::StartEffect(int effect, unsigned long iterations,
     return 0;
 }
 
-// 0x004c4140: nonzero while effect `effect` reports status 1 (playing).
+// Nonzero while effect `effect` reports status 1 (playing).
 int PCJoystickDevice::IsEffectPlaying(int effect) {
     if (device && effect < 5 && effects[effect] && deviceKind == 3) {
         unsigned long status;
@@ -773,13 +770,13 @@ int PCJoystickDevice::IsEffectPlaying(int effect) {
     return 0;
 }
 
-// 0x00689958: effects stored by the enumeration callback.
+// Effects stored by the enumeration callback.
 static int s_UnknownEffectCount;
 
 // The callback (0x004c4260) follows EnumEffects in retail.
 static int __stdcall EnumEffectsCallback(const DIEffectInfo* info, void* context);
 
-// 0x004c4190: clears five entries, then enumerates the device's effects into
+// Clears five entries, then enumerates the device's effects into
 // `effects` and stores how many were found.
 int PCJoystickDevice::EnumEffects(DIEffectInfo* effects, int* count) {
     if (deviceKind != 3)
@@ -800,7 +797,7 @@ int PCJoystickDevice::EnumEffects(DIEffectInfo* effects, int* count) {
     return 1;
 }
 
-// 0x004c4260: the IDirectInputDevice2::EnumEffects (method 19) callback; copies each effect into the caller's
+// The IDirectInputDevice2::EnumEffects (method 19) callback; copies each effect into the caller's
 // array, stopping at 32. The formatted line is not used further.
 static int __stdcall EnumEffectsCallback(const DIEffectInfo* info, void* context) {
     DIEffectInfo* effects = (DIEffectInfo*)context;
@@ -815,7 +812,6 @@ static int __stdcall EnumEffectsCallback(const DIEffectInfo* info, void* context
     return s_UnknownEffectCount < 32;
 }
 
-// 0x004c4320
 void PCJoystickDevice::ReleaseEffects() {
     for (int i = 0; i < 5; i++) {
         if (effects[i]) {
@@ -825,21 +821,18 @@ void PCJoystickDevice::ReleaseEffects() {
     }
 }
 
-// 0x004c4350
 int PCJoystickDevice::ResetForceFeedback() {
     if (device && deviceKind == 3)
         return SendForceFeedbackCommand(DISFFC_RESET);
     return 0;
 }
 
-// 0x004c4370
 int PCJoystickDevice::SendForceFeedbackCommand(int command) {
     if (device && deviceKind == 3)
         device->SendForceFeedbackCommand(command);
     return 0;
 }
 
-// 0x004c4390
 int PCJoystickDevice::PauseForceFeedback(int paused) {
     if (deviceKind == 3) {
         if (paused)

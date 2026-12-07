@@ -584,8 +584,8 @@ struct BikeAIDirectionObstacle {
 };
 
 // Cached type ids (.data, initialised to 0xff), compared as unsigned bytes.
-static unsigned char s_BikeAICollisionObjectTypeId = 0xff;   // 0x00566f70
-static unsigned char s_BikeAIVegetationTypeId = 0xff;        // 0x00566f71
+static unsigned char s_BikeAICollisionObjectTypeId = 0xff;
+static unsigned char s_BikeAIVegetationTypeId = 0xff;
 
 // Debug segments and hit flags drawn by BikeRace slot 14 (BikeRace.h declares them).
 extern int g_ObstacleDebugUpperHit;
@@ -631,7 +631,7 @@ static inline Vec3 BikeAICrossCtor(const Vec3& a, const Vec3& b)
 // 0x0040eca0.
 // ---------------------------------------------------------------------------
 
-// 0x0040eca0. Not exact (1763 of 17585 bytes, 17467 compiled, 131 calls against retail's
+// Not exact (1763 of 17585 bytes, 17467 compiled, 131 calls against retail's
 // 132, in retail's order except two sites where VC6 calls an operator retail expands: VC6
 // exhausts the function's inline budget at other points than retail, and the frame is
 // 0x948 against 0x93c, so most offsets differ; docs/BIKEAI.md forms tried).
@@ -1294,11 +1294,11 @@ float Vec3Magnitude(const Vec3* v)
 // the zero register, the candidate an immediate). Both builds give the loop
 // counter ebp (`xor ebp, ebp ; ... inc ebp`); retail then restores the zero web
 // in ebp for the tail, the candidate ends the zero web at the loop.
-// 0x00572988: look-ahead distance of the race-kind 2/3 path samples (100.0f).  The same
+// Look-ahead distance of the race-kind 2/3 path samples (100.0f).  The same
 // .data float is RaceStatus.cpp's g_TrackSearchAhead (Track::PlaceNear's ahead distance).
 extern float g_TrackSearchAhead;
 
-// 0x00566f74: target speed along the racing line, 200 entries per AI class (KrustyBike+0x79c).
+// Target speed along the racing line, 200 entries per AI class (KrustyBike+0x79c).
 // Tier 1 data: the three initialised rows copied from retail .data (only 0x00413200 reads it).
 float g_BikeAISpeedTable_00566f74[3][200] = {
     {
@@ -1435,7 +1435,7 @@ inline void BikeAIClampUnit(float& v)
 
 #define BIKEAI_ABS(x) ((x) < 0.0f ? -(x) : (x))
 
-// 0x00413200. Not exact (4073 of 4112 bytes, same size; instructions aligned 1115 of
+// Not exact (4073 of 4112 bytes, same size; instructions aligned 1115 of
 // 1120: the ground-branch lean clamp and the operand order of two products differ).
 // 0x00413200, 4112 bytes (ret 4): KrustyBike's AI physics step, run by slot 49 instead of
 // the Vehicle step while the race context's +0x18a flag is set.  Steering comes from the
@@ -1751,7 +1751,7 @@ static inline const Vec3& GateDirection(const RaceGate* gate) {
     return *reinterpret_cast<const Vec3*>(&gate->direction);
 }
 
-// 0x00414370. Not exact (782 of 4802 bytes, 4765 compiled: retail reloads statusNode->nextGate
+// Not exact (782 of 4802 bytes, 4765 compiled: retail reloads statusNode->nextGate
 // where VC6 keeps it in edi, and schedules the vector copies and setup stores in another
 // order; docs/BIKEAI.md forms tried).
 // 0x00414370, 4802 bytes (ret 4): rebuilds the AI racing line aiPath for this frame and
@@ -2061,7 +2061,7 @@ int KrustyBike::UpdateAIRacingLine(float dt)
     return 1;
 }
 
-// 0x00415640. Not exact (6063 of 6112 bytes: the one-use operator temporaries
+// Not exact (6063 of 6112 bytes: the one-use operator temporaries
 // above +0x100 sit in another order in the frame; docs/BIKEAI.md forms tried).
 // 0x00415640, 6112 bytes, cdecl, EH frame (debug new of the iterator, line 0xb24):
 // obstacle query along the segment seg[0]..seg[1] with the given radius.  Records the

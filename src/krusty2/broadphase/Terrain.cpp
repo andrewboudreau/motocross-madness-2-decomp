@@ -31,7 +31,7 @@ float Vec3DotCall(const Vec3* a, const Vec3* b);
 #define RGBA_GETGREEN(rgb) (((rgb) >> 8) & 0xff)
 #define RGBA_GETBLUE(rgb) ((rgb) & 0xff)
 
-// 0x005057d0.  Moves `object` out of the live prefix of ownedObjectArray[] (swap with the last live
+// Moves `object` out of the live prefix of ownedObjectArray[] (swap with the last live
 // element, shrink the live count), keeping the pointer just behind the new end.
 void Terrain::RetireOwnedObject(BaseObject* object)
 {
@@ -101,10 +101,10 @@ Terrain::Terrain(int flags)
 
 // Boundary declarations for Terrain::Load (tier 1 addresses, tier 3 names).
 extern TerrainQualityEntry g_terrainQualityHardware[10];        // 0x00574920 (Terrain.cpp .data)
-extern TerrainQualityEntry g_terrainQualitySoftware[10];        // 0x005749c0
+extern TerrainQualityEntry g_terrainQualitySoftware[10];
 extern int g_gridSize;                                // 0x0067a684 width of the last surface record
 extern int g_gridLevels;                               // 0x0056c200 bit length of that width
-// 0x004a2fc0: calloc(count, size, __FILE__, __LINE__) (BikeRace.h's DebugCalloc).
+// calloc(count, size, __FILE__, __LINE__) (BikeRace.h's DebugCalloc).
 void* DebugCalloc(unsigned int count, unsigned int size, const char* file, int line);
 // 0x0050a590 (TextureMap.h): shared texture `name` through the manager.
 #include "../../reconstructed/TextureLoader.h"
@@ -129,7 +129,6 @@ TerrainQualityEntry* g_pTerrainQualityTable;
 // (tools/linked_data_accuracy.py, bytes 01 00 00 00).
 int g_terrainQualityValue = 1;
 
-// 0x005059d0.
 Terrain* Terrain::Load(int host, TerrainStream* stream, int loadChildren, TerrainSurfaceDesc* desc,
                        int quality, int field0xc40, const char* textureName, int halfFormat)
 {
@@ -334,16 +333,16 @@ extern int g_gridDrawMemory;          // 0x0068a300 (Griddraw.cpp)
 extern int g_gridDrawMemoryPeak;      // 0x0068a2fc (Griddraw.cpp)
 extern int g_terrainDebugPage;     // 0x00574714 profile page row, -1 until allocated
 extern TerrainPeakHold g_terrainAgeTime0Peak;   // 0x0068a008 (TerrainSupport.cpp)
-extern TerrainPeakHold g_terrainAgeTime1Peak;   // 0x0068a038
-extern TerrainPeakHold g_terrainSetupPeak;   // 0x0068a2e0
-extern TerrainPeakHold g_terrainEvalPeak;   // 0x0068a2c0
-extern TerrainPeakHold g_terrainMeshPeak;   // 0x0068a048
-extern TerrainPeakHold g_terrainCacheCountPeak;   // 0x0068a2b0
-extern TerrainPeakHold g_terrainCacheBytesPeak;   // 0x0068a018
-extern TerrainPeakHold g_terrainPrepareGeometryPeak;   // 0x0068a2d0
-extern TerrainPeakHold g_terrainRender3DPeak;   // 0x0068a068
-extern TerrainPeakHold g_terrainTotalPeak;   // 0x0068a078
-unsigned int ReadClock();                // 0x004bfa80
+extern TerrainPeakHold g_terrainAgeTime1Peak;
+extern TerrainPeakHold g_terrainSetupPeak;
+extern TerrainPeakHold g_terrainEvalPeak;
+extern TerrainPeakHold g_terrainMeshPeak;
+extern TerrainPeakHold g_terrainCacheCountPeak;
+extern TerrainPeakHold g_terrainCacheBytesPeak;
+extern TerrainPeakHold g_terrainPrepareGeometryPeak;
+extern TerrainPeakHold g_terrainRender3DPeak;
+extern TerrainPeakHold g_terrainTotalPeak;
+unsigned int ReadClock();
 
 // 0x00506220 (slot 14; tier 3 names).  Once per run, unless software rendering, decides
 // whether the detail texture can be drawn in the same pass as the base texture (registry
@@ -749,11 +748,11 @@ int Terrain::CastSegment(const Vec3* from, const Vec3* to, Vec3* out,
 #include "../../reconstructed/RenderTarget.h"
 #include "../math/FloatToIntFistp.h"
 
-extern int g_gridDrawFrameCount;        // 0x0068a304
-extern int g_gridBoxTests;              // 0x0068a084
+extern int g_gridDrawFrameCount;
+extern int g_gridBoxTests;
 
 // Grid1.cpp counts the textures a grid node creates for itself; the count is per frame.
-extern int g_grid1OwnTextureCount;     // 0x0066529c
+extern int g_grid1OwnTextureCount;
 // 0x0068a088 (cleared per frame) and 0x0068a2f0 / 0x0068a2f4 (peak texture count / peak
 // texture byte estimate) are read only here.
 static int s_gridCounter68a088;
@@ -856,8 +855,8 @@ int Terrain::PrepareGeometry()
     last = now;
 
     if (runMeshChecks) {
-        GridRoot()->TestDroppableVertices();      // 0x00481580
-        GridRoot()->CountEdgeDifferences();       // 0x004813e0
+        GridRoot()->TestDroppableVertices();
+        GridRoot()->CountEdgeDifferences();
     }
     g_gridDrawFrameCount = 0;
     GridRoot()->WalkVisibleFromRoot();
@@ -886,7 +885,7 @@ int Terrain::OnControlRelease(ControlEvent*, InputButtonState*)
     return 0;
 }
 
-// 0x00507930: clamps at zero, marks drawDistanceDirty (a dirty flag, tier 3) when the value changes.
+// Clamps at zero, marks drawDistanceDirty (a dirty flag, tier 3) when the value changes.
 void Terrain::SetField0xbec(int value)
 {
     if (value < 0)
@@ -911,7 +910,6 @@ void Terrain::SelectQuality(int index)
     qualityParamB = g_pTerrainQualityTable[qualityIndex].perspectiveLimit;
 }
 
-// 0x005079f0.
 Terrain::~Terrain()
 {
     int scope = g_MemTagStack->Push("Terrain");
@@ -953,7 +951,6 @@ Terrain::~Terrain()
     g_MemTagStack->Pop(scope);
 }
 
-// 0x00507bb0.
 void Terrain::ComputeRatios()
 {
     int drawDistance = appliedDrawDistance;

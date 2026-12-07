@@ -54,7 +54,7 @@ struct TireContactOwner {
     CollisionVec3 characterVelocity;
 };
 
-// 0x00512e80.  Records a contact vector taken from the other object's owner:
+// Records a contact vector taken from the other object's owner:
 // hasContactObjectVelocity and contactObjectVelocity.  The owner's tag picks the velocity
 // (0x64/0x68 physics body +0x64, 0x2711 CollisionCharacter +0x224, 0x69 car +0x40).
 void Tire::HandleContact(int unused, int tag, CollisionObject* other)
@@ -471,7 +471,6 @@ GameObject* Tire::SetRenderContext(void* context)
     return this;
 }
 
-// 0x00513560
 void Tire::SetRollDistance(float distance)
 {
     rollAngle = distance * invWheelRadius;
@@ -479,14 +478,13 @@ void Tire::SetRollDistance(float distance)
         MovingPart::node->RotateAbout(1.0f, 0.0f, 0.0f, rollAngle);
 }
 
-// 0x005135b0
 void Tire::ApplyRollAngle()
 {
     if (_finite(rollAngle))
         MovingPart::node->RotateAbout(1.0f, 0.0f, 0.0f, rollAngle);
 }
 
-// 0x005135f0.  Semantics are tier 3.  `this` is the complete Tire; the CollisionPoint
+// Semantics are tier 3.  `this` is the complete Tire; the CollisionPoint
 // members are addressed through the subobject (+0xb8).
 //   relativePosition = contact position - *center, rotationalVelocity = angularVelocity x relativePosition;
 //   normalLeverCross = (n (angularVelocity . n)) x relativePosition with n = the contact normal surfaceNormal.
@@ -735,7 +733,7 @@ static inline void TireScale(CollisionVec3& v, float s)
     v.z *= s;
 }
 
-// 0x00513f90: exact. Retail keeps `boost` in the dead argument slot. With a
+// exact. Retail keeps `boost` in the dead argument slot. With a
 // single `&&` condition boost has one IR store fewer than `minimum` and loses the
 // slot; the nested if (outer test on savedForwardY, inner test on the product, a
 // `boost = 1.0f` store in each else) gives boost four references like minimum,
@@ -853,7 +851,6 @@ void Tire::ApplyDrive(float share, float stepTime, int forward, float mass, floa
     torque->z += moment.z;
 }
 
-// 0x005143d0
 void Tire::UpdateRoll(float dt, float distanceScale, int locked, int driven, int crashState, float driveScale)
 {
     if (locked) {
@@ -1071,7 +1068,6 @@ void Tire::UpdateSuspensionProbe(Terrain* terrain, const CollisionVec3* position
     CollisionPoint::spinSpeed = 0.0f;
 }
 
-// 0x00515660
 void Tire::UpdateAttachment()
 {
     if (InlineShock* slider = inlineShock) {

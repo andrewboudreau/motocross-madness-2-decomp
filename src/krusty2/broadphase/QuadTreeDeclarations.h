@@ -30,13 +30,13 @@ public:
     virtual QuadTreeResultLink* GatherNodesBackToFront(int x0, int z0, QuadTreeResultLink* tail,
                                                        int nodeX, int nodeZ, int size);    // 0x004dd7a0 (ret 0x18)
 
-    QuadTreeNode();                                              // 0x004dd070
+    QuadTreeNode();
     void AddObject(QuadTreeObject* obj);                         // 0x004dd130 (ret 4)
     int RemoveObject(QuadTreeObject* obj);                       // 0x004dd1b0 (ret 4)
     QuadTreeResultLink* Gather(QuadTreeResultLink* tail, int x0, int z0, int x1, int z1,
                                int nodeX, int nodeZ, int size, int minSize);   // 0x004dd3e0 (ret 0x24)
     QuadTreeResultLink* GatherAll(QuadTreeResultLink* tail);     // 0x004dd4f0 (ret 4)
-    QuadTreeNode* Grow();                                        // 0x004ddce0
+    QuadTreeNode* Grow();
     void ExtendY(float y0, float y1);                            // inlined at 0x4dcb58 / 0x4dcc3f
 
     QuadTreeNode** children;       // +0x04 child array [4]
@@ -50,17 +50,17 @@ public:
     virtual ~QuadTree();                                         // 0x004dda90 -> core 0x004dc840
     virtual QuadTreeNode* CreateNode();                 // 0x004dc7e0 node factory
 
-    void Reset();                                                // 0x004dc620
+    void Reset();
     unsigned int ComputeCode(float x0, float z0, float x1, float z1); // 0x004dc8c0 (ret 0x10)
     void Insert(QuadTreeObject* obj, unsigned int code, float y0, float y1); // 0x004dcac0 (ret 0x10)
     void UpdateRange(QuadTreeObject* obj, unsigned int code, float y0, float y1); // 0x004dcd40 (ret 0x10)
     void Remove(QuadTreeObject* obj, unsigned int code);         // 0x004dcf20 (ret 8)
     void ExtendRootY(float y0, float y1);                        // inlined at 0x4dcb58 / 0x4dcdca
     int BeginQuery(float x0, float z0, float x1, float z1);      // 0x004dd270 (ret 0x10)
-    QuadTreeObject* NextObject();                                // 0x004dd540
-    QuadTreeObject* NextObjectSorted();                          // 0x004dd600
-    void RestartQuery();                                         // 0x004dd750
-    void EndQuery();                                             // 0x004dd770
+    QuadTreeObject* NextObject();
+    QuadTreeObject* NextObjectSorted();
+    void RestartQuery();
+    void EndQuery();
     void CollectItems(QuadTreeItemLink* link);                   // 0x004ddd20 (ret 4)
     int IsValidCode(unsigned int code);                          // 0x004ddd90 (ret 4)
     void Init(float x0, float z0, float x1, float z1, float minCell); // 0x004dc670 (ret 0x14)
@@ -100,9 +100,9 @@ public:
     int resultCapacity;                 // +0x870 result capacity
 };
 
-extern float g_quadTreeInvScale;     // 0x00689b74: 1 / quantScale set by Init
+extern float g_quadTreeInvScale;     // 1 / quantScale set by Init
 // The persistent collision tree and the current traversal can differ.
-extern QuadTree* g_collisionQuadTree; // 0x0068aba4; VisibilityQuadTree lifetime
-extern QuadTree* g_pQuadTree;        // 0x00689b78: the "current" tree
+extern QuadTree* g_collisionQuadTree; // VisibilityQuadTree lifetime
+extern QuadTree* g_pQuadTree;        // the "current" tree
 
 #endif

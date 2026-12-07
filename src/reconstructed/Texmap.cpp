@@ -17,7 +17,6 @@ static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-// 0x0050a4e0
 TextureMap::TextureMap(TextureMapManager* manager, int registered) {
     nextTexture = 0;
     previousTexture = 0;
@@ -36,7 +35,7 @@ TextureMap::TextureMap(TextureMapManager* manager, int registered) {
     halvings = 0;
 }
 
-// 0x0050a590: see TextureMap.h.
+// See TextureMap.h.
 TextureMap* TerrainLoadTexture(TextureMapManager* manager, const char* name, int format,
                                   Palette8* palette, int flags, int srcBlend, int destBlend,
                                   TextureContext* choice, int alphaThreshold,
@@ -151,7 +150,7 @@ failed:
     return map;
 }
 
-// 0x0050ab40: releases +0x28, unregisters from the manager and drops the
+// Releases +0x28, unregisters from the manager and drops the
 // resource manager's entry for the texture.
 TextureMap::~TextureMap() {
     if (sourcePalette)
@@ -163,7 +162,6 @@ TextureMap::~TextureMap() {
         g_ResourceManager->SetItemObject(entry, 0);
 }
 
-// 0x0050abd0
 int TextureMap::SetBlendModes(int srcBlend, int destBlend) {
     if (IsFormat4444Or8888(mapFormat)) {
         for (int i = 0; i < statePairCount; i++) {

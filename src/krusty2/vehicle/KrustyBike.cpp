@@ -86,7 +86,7 @@ static KrustyTrickName s_KrustyTricks[6] = {
     {0, "BackOver"}, {1, "Endo"}, {2, "Kahuna"}, {3, "BackOver"}, {4, "LeftOver"}, {5, "RightOver"},
 };
 
-// 0x0056cc60: the trick clip lengths in seconds; UpdateRiderPose clamps the clip time
+// The trick clip lengths in seconds; UpdateRiderPose clamps the clip time
 // (+0x1520) to them and PickTrick reads them for an AI bike's hold time.
 static float s_kbTrickLength[16] = {                       // 0x0056cc60 clip lengths (s)
     1.6111f, 1.3f, 2.2666f, 2.3333f, 1.6667f, 1.5f, 2.3333f, 2.4f,
@@ -102,7 +102,7 @@ struct KbTrickRow {
     int secondCount;
     int tricks[16];
 };
-static KbTrickRow s_kbAiTrickRows[12] = {         // 0x0056cca0
+static KbTrickRow s_kbAiTrickRows[12] = {
     {2.4000001f, 16, 8, 8, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}},
     {2.3333001f, 15, 7, 8, {0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 0}},
     {2.2665999f, 12, 5, 7, {0, 1, 2, 4, 5, 8, 9, 10, 12, 13, 14, 15, 0, 0, 0, 0}},
@@ -117,7 +117,7 @@ static KbTrickRow s_kbAiTrickRows[12] = {         // 0x0056cca0
     {1.3f, 1, 1, 0, {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
 };
 
-// 0x0056d060: the frame after which a trick's landing window (two frames, t + 1 and t + 2)
+// The frame after which a trick's landing window (two frames, t + 1 and t + 2)
 // opens.  Retail's table has 16 entries, but UpdateRiderPose also indexes it with a chained
 // trick (+0x433 = 16 + trick, 16..31) and has no bound there, so retail reads the 16 words
 // that follow it in .data (tier 1 bytes, tier 2 owners): s_kbTimeTo60Armed 0x0056d0a0
@@ -138,9 +138,9 @@ static int s_kbTrickFrame[32] = {
     0x65746e49, 0x6c6f7072, 0x00657461 };
 
 // The debug overlay's "TimeTo60" stopwatch (Tick).
-static int s_kbTimeTo60Armed = 1;   // 0x0056d0a0
-static float s_kbTimeTo60;          // 0x0067c3b0
-static float s_kbLastTimeTo60;      // 0x0067c3b4
+static int s_kbTimeTo60Armed = 1;
+static float s_kbTimeTo60;
+static float s_kbLastTimeTo60;
 
 // 0x0048d780 (291 B, ret 0xc): the AI trick pick that BikeAI's racing line 0x00414370 calls.
 // Exact (291/291).
@@ -1179,7 +1179,7 @@ void KrustyBike::ResetDynamicState(float extraWeight)
     contactTime = 0;
 }
 
-// 0x005541e8: a TU-local constant (it sits in KrustyBike.cpp's .rdata between 1/3600 and the
+// a TU-local constant (it sits in KrustyBike.cpp's .rdata between 1/3600 and the
 // first vtable pointers, not in the shared `__real@4@` pool at 0x005507d4 that the remote
 // update uses for its own 0.001f).  Only the loader's three millisecond settings read it.
 static const float kbSecondsPerMillisecond = 0.001f;
@@ -2017,7 +2017,7 @@ void KrustyBike::UpdateAirborneState(int nowAirborne)
     Bike::UpdateAirborneState(nowAirborne);
 }
 
-// 0x004925A0: message 0x13 (request: this bike touched the followed racer or ball) or 0x87 (the new followed racer, also recorded; BikeRace sets tagEvent->followedRacer from it).
+// Message 0x13 (request: this bike touched the followed racer or ball) or 0x87 (the new followed racer, also recorded; BikeRace sets tagEvent->followedRacer from it).
 void KrustyBike::SendFollowedRacer(Vehicle* racer, bool request)
 {
     if (g_TrackGame->network && !isRemote) {
@@ -2030,7 +2030,7 @@ void KrustyBike::SendFollowedRacer(Vehicle* racer, bool request)
     }
 }
 
-// 0x00492670: sends this bike's state as message 1 (to every peer, or into the recorder when
+// Sends this bike's state as message 1 (to every peer, or into the recorder when
 // `record` is set) and keeps what was sent in `state`; without a recorder, peers also get
 // message 10 every two seconds in modes 0 and 4.
 void KrustyBike::SendFullState(KbBikeState* state, float dt, int record)
@@ -2138,7 +2138,7 @@ static inline void KbSub(Vec3* out, const Vec3& a, const Vec3& b)
     out->z = a.z - b.z;
 }
 
-// 0x00492ad0: sends (or, with `record`, records) message 13, this bike's change since the
+// sends (or, with `record`, records) message 13, this bike's change since the
 // last state as byte deltas plus the pose and flags, carrying what the bytes lose over to the
 // next message. A full message 1 (0x00492670) goes instead when a delta does not fit, 1 s
 // has passed, or the full interval is due; peers otherwise get one every short interval.
@@ -2330,7 +2330,7 @@ sendFull:
     SendFullState(state, g_TrackGame->frameTime, record);
 }
 
-// 0x004933e0: the decoded network state (+0x1358..+0x1388) accumulates message 13's
+// The decoded network state (+0x1358..+0x1388) accumulates message 13's
 // byte deltas; the result is copied into *state.
 void KrustyBike::ApplyStateDelta(const KbNetDelta* delta, KbNetState* state)
 {
@@ -2383,7 +2383,7 @@ static inline int KbWithinWarpBandOf(float dist2, float limitSq, float frame, fl
     return dist2 / limitSq > frame * frame && dist2 / limitSq < warp * warp;
 }
 
-// 0x00493660: the network update of a remote bike. Places the bike from the received
+// The network update of a remote bike. Places the bike from the received
 // states (states[0] newest): either interpolating between the two states around the
 // current time (g_kbInterpolate) or extrapolating the newest one, with optional latency
 // hiding, rate limiting and warping of the velocity and position; then applies the pose,
@@ -3183,7 +3183,7 @@ void KrustyBike::InitControlResponses()
         }
 }
 
-// 0x00495C00: true when the two newest received states (+0x11c8/+0x11cc), both with a
+// True when the two newest received states (+0x11c8/+0x11cc), both with a
 // nonzero position x and z, differ in their integer x or z (tier 3 semantics).
 int KrustyBike::ReceivedPositionChanged()
 {
@@ -3290,7 +3290,7 @@ void KrustyBike::SaveBodyOrientation(int lastStep)
     }
 }
 
-// 0x00495ff0: ends a trick. trickPoints (+0x1530) drops its part below 100, the
+// Ends a trick. trickPoints (+0x1530) drops its part below 100, the
 // score is points x trickMultiplier (+0x1538, +0.5 when trickChained); the race
 // handler hears of it. In game mode 0 (or 4 with +0x2eb8 for the +0x568 racer's
 // bike) the score is kept in +0x788 and returned; otherwise the bonus rules
@@ -3641,7 +3641,7 @@ void KrustyBike::ApplySpawnCollisionIgnores(int protect)
     }
 }
 
-// 0x00496F90: both bikes' collision objects ignore each other (AddIgnoredOwner = 0x00439410).
+// Both bikes' collision objects ignore each other (AddIgnoredOwner = 0x00439410).
 // The wheels are Tires; the CollisionObject* casts let this body also compile where Tire is
 // only forward-declared (the extracted unit in tests/test_followed_racer_collisions.py).
 void KrustyBike::IgnoreCollisionsWith(KrustyBike* other)
@@ -3700,7 +3700,7 @@ void KrustyBike::IgnoreCollisionsWith(KrustyBike* other)
     }
 }
 
-// 0x00497370: undo the mutual ignore unless one of them is the camera-followed racer.
+// Undo the mutual ignore unless one of them is the camera-followed racer.
 void KrustyBike::RestoreCollisionsWith(KrustyBike* other)
 {
     if (g_TrackGame->tagEvent) {

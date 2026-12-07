@@ -18,10 +18,10 @@ public:
     // through the resource manager (AddRef on reuse); 0 if there is none.
     static ColorMapper* LoadShared(const char* name);
 
-    void Build16BitTables();                             // 0x004ddec0: builds the 16-bit tables
-    unsigned char* GetColors();              // 0x004de270: &entries
-    unsigned char* GetIndexFrom555();              // 0x004de280: &indexFrom555
-    unsigned char* GetIndexFrom565();              // 0x004de290: &indexFrom565
+    void Build16BitTables();                             // builds the 16-bit tables
+    unsigned char* GetColors();              // &entries
+    unsigned char* GetIndexFrom555();              // &indexFrom555
+    unsigned char* GetIndexFrom565();              // &indexFrom565
 
     int firstIndex;                     // first palette index used
     int entryCount;                     // number of palette entries

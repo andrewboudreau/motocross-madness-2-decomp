@@ -25,7 +25,7 @@ struct TextureRenderState {
 // slots 4/5/8/19 agree with the krusty2 TerrainSurfaceBase and shadow views.
 class TextureMap : public BaseObject {
 public:
-    // 0x0050a4e0: registers with `manager` (0x005112f0) when `registered`.
+    // Registers with `manager` (0x005112f0) when `registered`.
     TextureMap(TextureMapManager* manager, int registered);
     virtual ~TextureMap();                            // 0x0050ab40 (deleting wrapper 0x0050a570)
     virtual int CreateSurface(void* bits, int width, int height, int stride, int minimumSize,
@@ -53,7 +53,7 @@ public:
     virtual void Bind() = 0;
     virtual int DumpAllLevels() = 0;
 
-    // 0x0050abd0: sets the SRCBLEND/DESTBLEND render states (0x13, 0x14) of an
+    // Sets the SRCBLEND/DESTBLEND render states (0x13, 0x14) of an
     // alpha texture; 0 for other formats.
     int SetBlendModes(int srcBlend, int destBlend);
 

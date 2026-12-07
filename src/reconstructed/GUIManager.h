@@ -120,10 +120,10 @@ struct GroundFogVertex {
 // 0x00487dd0 allocates).
 class GUICursor : public GameCursor {
 public:
-    explicit GUICursor(int flags);            // 0x00485100
+    explicit GUICursor(int flags);
     virtual ~GUICursor();                     // 0x00485140 (deleting wrapper 0x00485120)
-    virtual int RenderPost3D();               // 0x00485170
-    void SetAnimation(UIAnim* animation); // 0x00485150
+    virtual int RenderPost3D();
+    void SetAnimation(UIAnim* animation);
 
     UIAnim* cursorAnimation;  // +0x5c: SetAnimation; advanced by slot 15
 };
@@ -140,14 +140,14 @@ public:
 // 0x00487680 allocates).
 class ToolTip : public GameObject {
 public:
-    explicit ToolTip(int flags);              // 0x00486990
+    explicit ToolTip(int flags);
     virtual ~ToolTip();                       // 0x00486a30 (deleting wrapper 0x004869f0)
-    virtual int Tick(float frameTime);                 // 0x00486ab0
-    virtual int RenderPost3D();               // 0x00486db0
+    virtual int Tick(float frameTime);
+    virtual int RenderPost3D();
 
-    ToolTip* Create(void* target, GUIManager* gui); // 0x00486a10
-    void ShowControlToolTip(UIControl* control); // 0x00486b10: control's text at the pointer or below it
-    // 0x00486b80: shows `text` near `position` for `time` seconds.
+    ToolTip* Create(void* target, GUIManager* gui);
+    void ShowControlToolTip(UIControl* control); // control's text at the pointer or below it
+    // Shows `text` near `position` for `time` seconds.
     void ShowText(const char* text, int* position, float time);
 
     GUIManager* tipGui;                       // +0x2c
@@ -166,16 +166,16 @@ public:
 // bindings.
 class GUIInputDevice : public GameObject {
 public:
-    GUIInputDevice();                         // 0x00486e80
+    GUIInputDevice();
     virtual ~GUIInputDevice();                // 0x00486f20 (deleting wrapper 0x00486f00)
-    virtual int Tick(float frameTime);                 // 0x00487320
-    virtual int AttachRenderContext(void* context);      // 0x004873b0
+    virtual int Tick(float frameTime);
+    virtual int AttachRenderContext(void* context);
 
-    // 0x00486fb0: binds to `device` within [minX, maxX] x [minY, maxY]
+    // Binds to `device` within [minX, maxX] x [minY, maxY]
     // (all 0: the target's size).
     GUIInputDevice* Bind(void* target, InputDevice* device, float minX, float maxX,
                          float minY, float maxY);
-    void Rebind();             // 0x00487150: rebinds at the current position
+    void Rebind();             // rebinds at the current position
 
     ControlBinding bindingX;           // +0x2c: x
     ControlBinding bindingY;           // +0x68: y

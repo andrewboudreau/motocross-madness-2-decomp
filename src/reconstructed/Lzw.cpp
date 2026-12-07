@@ -43,13 +43,13 @@ struct LzwDictionaryEntry {
 
 #define LZW_DICT(i) g_lzwDictionary[(i) >> 8][(i) & 0xff]
 
-unsigned int g_lzwNextCode;                           // 0x0067c524
-char g_lzwDecodeStack[LZW_TABLE_SIZE];                // 0x0067c528
-unsigned int g_lzwNextBumpCode;                       // 0x00684df8
-int g_lzwCodeBits;                                    // 0x00684dfc
-LzwDictionaryEntry* g_lzwDictionary[LZW_TABLE_BANKS]; // 0x00684e00
+unsigned int g_lzwNextCode;
+char g_lzwDecodeStack[LZW_TABLE_SIZE];
+unsigned int g_lzwNextBumpCode;
+int g_lzwCodeBits;
+LzwDictionaryEntry* g_lzwDictionary[LZW_TABLE_BANKS];
 
-// 0x004a0310: marks every entry unused and restarts at 9-bit codes.
+// Marks every entry unused and restarts at 9-bit codes.
 void LzwResetTable()
 {
     unsigned int i;
@@ -61,7 +61,7 @@ void LzwResetTable()
     g_lzwNextBumpCode = 511;
 }
 
-// 0x004a0360: allocates the banks still missing. On failure it frees the
+// Allocates the banks still missing. On failure it frees the
 // banks before the failing one and returns 0.
 int LzwAllocateBanks()
 {
@@ -95,7 +95,7 @@ inline unsigned int LzwDecodeString(unsigned int count, unsigned int code)
     return count;
 }
 
-// 0x004a03d0: the decode loop. The leading 32-bit word is read and dropped;
+// The decode loop. The leading 32-bit word is read and dropped;
 // a flush code restarts the dictionary, a bump code widens the codes, and a
 // code not yet in the dictionary (the KwKwK case) decodes as the previous
 // string plus its own first character.

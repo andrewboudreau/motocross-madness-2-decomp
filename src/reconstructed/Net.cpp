@@ -115,19 +115,19 @@ void ReportDirectPlayError(long result, const char* file, int line);
 unsigned int __stdcall ReceiveThreadProc(void* net);
 
 // dplay.h/dplobby.h GUIDs.
-extern "C" const GUID CLSID_DirectPlay;                 // 0x005567c0
-extern "C" const GUID IID_IDirectPlay4A;                // 0x005567b0
-extern "C" const GUID IID_IDirectPlayLobby3A;           // 0x00556870
-extern "C" const GUID DPSPGUID_IPX;                     // 0x005567d0
-extern "C" const GUID DPSPGUID_TCPIP;                   // 0x005567e0
-extern "C" const GUID DPSPGUID_SERIAL;                  // 0x005567f0
-extern "C" const GUID DPSPGUID_MODEM;                   // 0x00556800
-extern "C" const GUID DPAID_INet;                       // 0x00556940
-extern "C" const GUID DPAID_ServiceProvider;            // 0x005568e0
-extern "C" const GUID DPAID_Modem;                      // 0x00556920
-extern "C" const GUID DPAID_Phone;                      // 0x00556900
-extern "C" const GUID DPAID_INetPort;                   // 0x00556960
-extern "C" const GUID DPAID_ComPort;                    // 0x00556970
+extern "C" const GUID CLSID_DirectPlay;
+extern "C" const GUID IID_IDirectPlay4A;
+extern "C" const GUID IID_IDirectPlayLobby3A;
+extern "C" const GUID DPSPGUID_IPX;
+extern "C" const GUID DPSPGUID_TCPIP;
+extern "C" const GUID DPSPGUID_SERIAL;
+extern "C" const GUID DPSPGUID_MODEM;
+extern "C" const GUID DPAID_INet;
+extern "C" const GUID DPAID_ServiceProvider;
+extern "C" const GUID DPAID_Modem;
+extern "C" const GUID DPAID_Phone;
+extern "C" const GUID DPAID_INetPort;
+extern "C" const GUID DPAID_ComPort;
 
 // DPCOMPOUNDADDRESSELEMENT (0x18 bytes).
 struct NetAddressElement {
@@ -136,7 +136,7 @@ struct NetAddressElement {
     void* data;
 };
 
-// 0x00556dc0: the application GUID passed to Open and EnumConnections.
+// The application GUID passed to Open and EnumConnections.
 extern const GUID g_NetApplicationGuid;
 
 int __stdcall EnumConnectionsCallback(const GUID* provider, void* connection, unsigned long size,
@@ -146,7 +146,7 @@ int __stdcall EnumSessionsCallback(const NetSessionDesc* desc, unsigned long* ti
 int __stdcall EnumPlayersCallback(unsigned long id, unsigned long type, const NetName* name,
                                     unsigned long flags, void* context);
 
-// 0x004aac40: EnumAddress callback; copies the INet address string.
+// EnumAddress callback; copies the INet address string.
 int __stdcall EnumAddressCallback(const GUID& type, unsigned long size, const void* data,
                                     void* context)
 {
@@ -155,7 +155,6 @@ int __stdcall EnumAddressCallback(const GUID& type, unsigned long size, const vo
     return 1;
 }
 
-// 0x004aac90
 NetMessage::NetMessage()
 {
     type = 0;
@@ -166,7 +165,6 @@ NetMessage::NetMessage()
     memset(data, 0, sizeof(data));
 }
 
-// 0x004aacc0
 void NetMessage::Set(void* source, unsigned int length, int sender, int receiver, int messageFlags)
 {
     char text[256];
@@ -184,18 +182,15 @@ void NetMessage::Set(void* source, unsigned int length, int sender, int receiver
         sprintf(text, "dwMsgSize (%d)NET_MAX_GENERIC_MSG_SIZE not large enough\n", length);
 }
 
-// 0x004aad50
 NetIncomingMessage::NetIncomingMessage()
 {
 }
 
-// 0x004aad60
 void NetIncomingMessage::SetReceived(void* source, unsigned int length, int sender, int receiver)
 {
     Set(source, length, sender, receiver, 0);
 }
 
-// 0x004aad80
 NetPendingMessage::NetPendingMessage()
 {
     memset(this, 0, sizeof(NetMessage));
@@ -205,7 +200,7 @@ NetPendingMessage::NetPendingMessage()
     field_0x900 = 0;
 }
 
-// 0x004aadc0: data[2..3] carry the sequence number.
+// data[2..3] carry the sequence number.
 int NetPendingMessage::SetPending(int messageType, short sequence, void* source,
                                   unsigned int length, int sender, int receiver)
 {
@@ -225,7 +220,6 @@ NetPendingList::NetPendingList()
     head = 0;
 }
 
-// 0x004aae30
 NetPendingList::~NetPendingList()
 {
     NetPendingMessage* message = head;
@@ -236,7 +230,7 @@ NetPendingList::~NetPendingList()
     }
 }
 
-// 0x004aae50: appends a guaranteed message.
+// Appends a guaranteed message.
 void NetPendingList::Append(int type, short sequence, void* data,
                                            unsigned int size, int from, int to)
 {
@@ -254,7 +248,7 @@ void NetPendingList::Append(int type, short sequence, void* data,
         last->next->SetPending(type, sequence, data, size, from, to);
 }
 
-// 0x004aaf20: resends every message unacknowledged for four seconds.
+// Resends every message unacknowledged for four seconds.
 long NetPendingList::ResendExpired(NetworkInterface* net, float elapsed)
 {
     long result = 0;
@@ -274,7 +268,7 @@ long NetPendingList::ResendExpired(NetworkInterface* net, float elapsed)
     return result;
 }
 
-// 0x004aafe0: drops the acknowledged message.
+// Drops the acknowledged message.
 void NetPendingList::Acknowledge(short sequence)
 {
     if (!head)
@@ -298,7 +292,6 @@ void NetPendingList::Acknowledge(short sequence)
     }
 }
 
-// 0x004ab050
 NetPlayer::NetPlayer(int playerId, const char* playerName)
 {
     id = playerId;
@@ -311,14 +304,12 @@ NetPlayer::NetPlayer(int playerId, const char* playerName)
     next = 0;
 }
 
-// 0x004ab0d0
 NetPlayer::~NetPlayer()
 {
     if (pending)
         delete pending;
 }
 
-// 0x004ab0f0
 NetFile::NetFile()
 {
     data = 0;
@@ -337,7 +328,6 @@ NetFile::NetFile()
     received = 0;
 }
 
-// 0x004ab160
 NetFile::~NetFile()
 {
     if (data)
@@ -346,14 +336,13 @@ NetFile::~NetFile()
         delete chunkReceived;
 }
 
-// 0x004ab190
 void NetFile::Update(float elapsed)
 {
     if (sending)
         SendNextChunk();
 }
 
-// 0x004ab1b0: sends the next chunk.
+// Sends the next chunk.
 void NetFile::SendNextChunk()
 {
     NetFileChunk chunk;
@@ -376,7 +365,7 @@ void NetFile::SendNextChunk()
     }
 }
 
-// 0x004ab280: starts receiving the announced file.
+// Starts receiving the announced file.
 void NetFile::BeginReceive(int id, NetFileHeader* header)
 {
     sourceId = id;
@@ -396,7 +385,7 @@ void NetFile::BeginReceive(int id, NetFileHeader* header)
     receiving = 1;
 }
 
-// 0x004ab380: stores a received chunk.
+// Stores a received chunk.
 void NetFile::ReceiveChunk(int id, NetFileChunk* chunk)
 {
     if (sourceId != id)
@@ -416,7 +405,7 @@ void NetFile::ReceiveChunk(int id, NetFileChunk* chunk)
     }
 }
 
-// 0x004ab440: writes the received file.
+// Writes the received file.
 void NetFile::Save()
 {
     FILE* file = fopen(name, "wb");
@@ -426,7 +415,6 @@ void NetFile::Save()
     }
 }
 
-// 0x004ab480
 NetworkInterface::NetworkInterface()
 {
     directPlay = 0;
@@ -460,7 +448,6 @@ NetworkInterface::NetworkInterface()
     group = 0;
 }
 
-// 0x004ab570
 NetworkInterface::~NetworkInterface()
 {
     Shutdown();
@@ -486,7 +473,7 @@ NetworkInterface::~NetworkInterface()
     DeleteCriticalSection(NET_LOCK(keepAliveLock));
 }
 
-// 0x004ab6b0: starts DirectPlay in connection `mode` (1..4); 0 or an HRESULT.
+// Starts DirectPlay in connection `mode` (1..4); 0 or an HRESULT.
 long NetworkInterface::Initialize(int mode)
 {
     PlayerInfoType found[7];
@@ -539,7 +526,7 @@ failed:
     return result;
 }
 
-// 0x00534420: import thunk (jmp [0x00550030]).
+// Import thunk (jmp [0x00550030]).
 extern "C" long __stdcall DirectPlayLobbyCreateA(GUID* provider,
                                                  DirectPlayLobby3A** lobby,
                                                  void* outer, void* data,
@@ -554,7 +541,7 @@ extern "C" long __stdcall DirectPlayLobbyCreateA(GUID* provider,
         error[count] = 0;                                                \
     }
 
-// 0x004ab960: connects with the settings of a lobby that launched the game.
+// Connects with the settings of a lobby that launched the game.
 // The size query fails on its own test (VC6 merges its error text with the
 // second query's), and the interfaces are declared in retail's zero-store
 // order.
@@ -662,7 +649,7 @@ failed:
     return result;
 }
 
-// 0x004abd40: strips the trailer DPlay appended to a received message.
+// Strips the trailer DPlay appended to a received message.
 void NetworkInterface::StripMessageTrailer(unsigned char** data, unsigned long* size,
                                              int* guaranteed, int* sequence, int* target)
 {
@@ -679,7 +666,7 @@ void NetworkInterface::StripMessageTrailer(unsigned char** data, unsigned long* 
     *size -= trailerSize;
 }
 
-// 0x004abdf0: initializes the service provider connection.
+// Initializes the service provider connection.
 int NetworkInterface::InitializeConnection(void* connection, int, int kind)
 {
     if (directPlay->InitializeConnection(connection, 0))
@@ -694,7 +681,7 @@ int NetworkInterface::InitializeConnection(void* connection, int, int kind)
     return 1;
 }
 
-// 0x004abe70: stops the thread and releases DirectPlay.
+// Stops the thread and releases DirectPlay.
 long NetworkInterface::Shutdown()
 {
     if (keepAliveRunning)
@@ -733,7 +720,7 @@ long NetworkInterface::Shutdown()
     return 0;
 }
 
-// 0x004abf10: builds a DirectPlay address for `provider`. The TCP/IP port
+// Builds a DirectPlay address for `provider`. The TCP/IP port
 // element points at a WORD port number. Retail never stores atoi's result
 // (VC6 gives the WORD the dead `port` parameter's slot and drops the store);
 // that keeps `port` unaliased, so the modem branch holds it in ebx across
@@ -810,7 +797,7 @@ failed:
     return 0;
 }
 
-// 0x004ac2d0: the local player's INet address.
+// The local player's INet address.
 int NetworkInterface::GetLocalAddress(char* address)
 {
     strcpy(address, "");
@@ -833,7 +820,7 @@ failed:
     return 0;
 }
 
-// 0x004ac3c0: creates and opens a session named `name`.
+// Creates and opens a session named `name`.
 int NetworkInterface::CreateSession(char* name, unsigned long flags)
 {
     if (!directPlay)
@@ -855,7 +842,7 @@ int NetworkInterface::CreateSession(char* name, unsigned long flags)
     return 1;
 }
 
-// 0x004ac480: joins the session `instance`.
+// Joins the session `instance`.
 int NetworkInterface::JoinSession(const GUID* instance, unsigned long flags)
 {
     if (!directPlay)
@@ -875,7 +862,7 @@ failed:
     return 0;
 }
 
-// 0x004ac510: closes (value 0) or opens the session to new players.
+// closes (value 0) or opens the session to new players.
 int NetworkInterface::SetSessionJoinable(int value)
 {
     unsigned long size;
@@ -905,7 +892,7 @@ failed:
     return 0;
 }
 
-// 0x004ac5e0: creates the local player and joins or creates the group.
+// Creates the local player and joins or creates the group.
 int NetworkInterface::CreateLocalPlayer(char* name)
 {
     unsigned long player;
@@ -924,7 +911,6 @@ failed:
     return 0;
 }
 
-// 0x004ac630
 int NetworkInterface::DestroyLocalPlayer()
 {
     if (localPlayer) {
@@ -935,7 +921,6 @@ int NetworkInterface::DestroyLocalPlayer()
     return 0;
 }
 
-// 0x004ac650
 int NetworkInterface::CreatePlayer(char* name, unsigned long* player)
 {
     NetName playerName;
@@ -958,7 +943,6 @@ failed:
     return 0;
 }
 
-// 0x004ac6f0
 int NetworkInterface::DestroyPlayer(unsigned long player)
 {
     if (directPlay && player && directPlay->DestroyPlayer(player) == 0)
@@ -966,7 +950,6 @@ int NetworkInterface::DestroyPlayer(unsigned long player)
     return 0;
 }
 
-// 0x004ac720
 int NetworkInterface::GetPlayerName(int player, char* name)
 {
     strcpy(name, "");
@@ -982,7 +965,7 @@ failed:
     return 0;
 }
 
-// 0x004ac7c0: the player at *index, advancing *index.
+// The player at *index, advancing *index.
 NetPlayer* NetworkInterface::NextPlayer(int* index)
 {
     if (!players)
@@ -999,7 +982,6 @@ NetPlayer* NetworkInterface::NextPlayer(int* index)
     return player;
 }
 
-// 0x004ac800
 NetPlayer* NetworkInterface::FindPlayer(int id)
 {
     NetPlayer* player = players;
@@ -1015,7 +997,7 @@ NetPlayer* NetworkInterface::FindPlayer(int id)
     return player;
 }
 
-// 0x004ac830: sends a message; types with bit 7 set are guaranteed.
+// Sends a message; types with bit 7 set are guaranteed.
 int NetworkInterface::Send(int type, void* data, int size, int from, int to)
 {
     if (!from)
@@ -1033,7 +1015,6 @@ int NetworkInterface::Send(int type, void* data, int size, int from, int to)
     return 1;
 }
 
-// 0x004ac8d0
 int NetworkInterface::StartKeepAlive(float timeout, float interval)
 {
     EnterCriticalSection(NET_LOCK(keepAliveLock));
@@ -1050,7 +1031,6 @@ int NetworkInterface::StartKeepAlive(float timeout, float interval)
     return 1;
 }
 
-// 0x004ac950
 int NetworkInterface::StopKeepAlive()
 {
     EnterCriticalSection(NET_LOCK(keepAliveLock));
@@ -1059,7 +1039,7 @@ int NetworkInterface::StopKeepAlive()
     return 1;
 }
 
-// 0x004ac980: adds a player unless known or removed.
+// Adds a player unless known or removed.
 void NetworkInterface::AddPlayer(int id, const char* name)
 {
     for (int i = 0; i < 8; i++) {
@@ -1081,7 +1061,7 @@ void NetworkInterface::AddPlayer(int id, const char* name)
     last->next = new(__FILE__, 1603) NetPlayer(id, name);
 }
 
-// 0x004aca80: removes a player and remembers its id.
+// Removes a player and remembers its id.
 void NetworkInterface::RemovePlayer(int id)
 {
     if (!players)
@@ -1109,7 +1089,7 @@ void NetworkInterface::RemovePlayer(int id)
     delete player;
 }
 
-// 0x004acb00: stores a received message in the next free ring slot.
+// Stores a received message in the next free ring slot.
 void NetworkInterface::QueueMessage(void* data, unsigned int size, int from, int to,
                                              int flags)
 {
@@ -1138,7 +1118,7 @@ void NetworkInterface::QueueMessage(void* data, unsigned int size, int from, int
     }
 }
 
-// 0x004acbc0: sends a guaranteed message to every other player.
+// Sends a guaranteed message to every other player.
 void NetworkInterface::SendGuaranteed(int type, void* data, int size, int from)
 {
     EnterCriticalSection(NET_LOCK(lock));
@@ -1153,7 +1133,7 @@ void NetworkInterface::SendGuaranteed(int type, void* data, int size, int from)
     LeaveCriticalSection(NET_LOCK(lock));
 }
 
-// 0x004acc50: resends pending messages; drops a player DirectPlay no longer knows.
+// Resends pending messages; drops a player DirectPlay no longer knows.
 // Both callers push a float (Update's frame time, the receive thread's
 // seconds since the last keep-alive pass at 0x004af809). lostPlayer is set
 // only when a player is lost; VC6 keeps the uninitialised id in ebp and
@@ -1176,7 +1156,7 @@ void NetworkInterface::ResendPending(float elapsed)
         RemovePlayer(lostPlayer);
 }
 
-// 0x004acca0: an acknowledgement for `sequence`.
+// An acknowledgement for `sequence`.
 void NetworkInterface::AcknowledgeMessage(short sequence)
 {
     for (NetPlayer* player = players; player; player = player->next) {
@@ -1185,7 +1165,7 @@ void NetworkInterface::AcknowledgeMessage(short sequence)
     }
 }
 
-// 0x004accd0: the host creates the group and joins it.
+// The host creates the group and joins it.
 int NetworkInterface::CreateGroup(unsigned long player)
 {
     if (directPlay->CreateGroup(&group, 0, 0, 0, 0))
@@ -1198,7 +1178,7 @@ failed:
     return 0;
 }
 
-// 0x004acd20: a client finds the group and its server player.
+// a client finds the group and its server player.
 int NetworkInterface::FindGroup()
 {
     if (directPlay->EnumGroups(0, (void*)EnumGroupsCallback, this, 0))
@@ -1211,7 +1191,6 @@ failed:
     return 0;
 }
 
-// 0x004acd70
 int __stdcall NetworkInterface::EnumGroupsCallback(unsigned long id, unsigned long type,
                                                       const NetName* name, unsigned long flags,
                                                       void* context)
@@ -1220,7 +1199,6 @@ int __stdcall NetworkInterface::EnumGroupsCallback(unsigned long id, unsigned lo
     return 1;
 }
 
-// 0x004acd90
 int __stdcall NetworkInterface::EnumGroupPlayersCallback(unsigned long id, unsigned long type,
                                                       const NetName* name, unsigned long flags,
                                                       void* context)
@@ -1229,7 +1207,7 @@ int __stdcall NetworkInterface::EnumGroupPlayersCallback(unsigned long id, unsig
     return 1;
 }
 
-// 0x004acdb0: DPSESSION flags for the connection mode.
+// DPSESSION flags for the connection mode.
 void NetworkInterface::GetSessionFlags(unsigned long* flags)
 {
     *flags = 0xa040;
@@ -1244,7 +1222,7 @@ void NetworkInterface::GetSessionFlags(unsigned long* flags)
     }
 }
 
-// 0x004acde0: the per-frame update.
+// The per-frame update.
 int NetworkInterface::Update(float elapsed)
 {
     EnterCriticalSection(NET_LOCK(lock));
@@ -1272,7 +1250,7 @@ static inline NetMessage& MessageAt(NetMessage* messages, int offset)
     return *(NetMessage*)((char*)messages + offset);
 }
 
-// 0x004aced0: dispatches the received messages in ring order.
+// Dispatches the received messages in ring order.
 // Not exact (361 of 370 bytes: in the system-message block retail loads the
 // sender before forming the message pointer with `lea`, VC6 forms it first;
 // docs/NET.md lists the forms tried).
@@ -1347,7 +1325,7 @@ void NetworkInterface::FlushHeldMessages(float)
     heldMessages.Clear();
 }
 
-// 0x004ad0f0: the player's DPNAME, allocated; 0 on failure.
+// The player's DPNAME, allocated; 0 on failure.
 int NetworkInterface::QueryPlayerName(int player, NetName** name)
 {
     if (!directPlay)
@@ -1369,7 +1347,7 @@ failed:
     return 0;
 }
 
-// 0x004ad180: reads the session caps and the service provider kind.
+// Reads the session caps and the service provider kind.
 void NetworkInterface::ReadProviderCaps(const GUID* provider)
 {
     memset(&guaranteedCaps, 0, sizeof(guaranteedCaps));
@@ -1392,7 +1370,7 @@ void NetworkInterface::ReadProviderCaps(const GUID* provider)
         providerKind = 8;
 }
 
-// 0x004ad280: sends `data`, appending `extra` when given.
+// Sends `data`, appending `extra` when given.
 int NetworkInterface::SendRaw(int type, void* data, int size, short sequence,
                                             int from, int to, void* extra, int extraSize)
 {
@@ -1442,7 +1420,7 @@ DebugSocket::~DebugSocket()
     closesocket(socketHandle);
 }
 
-// 0x004ad3e0: connects to `address`:`port`, retrying for two seconds.
+// Connects to `address`:`port`, retrying for two seconds.
 int DebugSocket::Connect(const char* address, int port)
 {
     sockaddr_in socketAddress;
@@ -1483,7 +1461,7 @@ int DebugSocket::Connect(const char* address, int port)
     return lastResult == -1;
 }
 
-// 0x004ad530: sends `length` bytes; 0 when all were sent.
+// Sends `length` bytes; 0 when all were sent.
 int DebugSocket::SendData(const char* data, int length)
 {
     lastResult = send(socketHandle, data, length, 0);
@@ -1494,13 +1472,13 @@ int DebugSocket::SendData(const char* data, int length)
     return lastResult == length ? 0 : -1;
 }
 
-// 0x004ad570: sends a string.
+// Sends a string.
 int DebugSocket::SendText(const char* text)
 {
     return SendData(text, strlen(text));
 }
 
-// 0x004ad5a0: formats a DirectPlay error report; retail discards the text.
+// Formats a DirectPlay error report; retail discards the text.
 void ReportDirectPlayError(long result, const char* file, int line)
 {
     char name[256];
@@ -1708,7 +1686,6 @@ void ReportDirectPlayError(long result, const char* file, int line)
     sprintf(message, "\nERROR: DirectPlay (%s) in file %s at line %d\n", name, file, line);
 }
 
-// 0x004adc90
 void SessionInfoType::Clear()
 {
     name[0] = 0;
@@ -1718,7 +1695,6 @@ void SessionInfoType::Clear()
     }
 }
 
-// 0x004add00
 void PlayerInfoType::Clear()
 {
     id = 0;
@@ -1734,7 +1710,6 @@ ConnectionInfoType::ConnectionInfoType()
     owner = 0;
 }
 
-// 0x004add30
 void ConnectionInfoType::Reset(NetworkInterface* networkInterface)
 {
     name[0] = 0;
@@ -1742,7 +1717,7 @@ void ConnectionInfoType::Reset(NetworkInterface* networkInterface)
     owner = networkInterface;
 }
 
-// 0x004add50: lists up to five service provider connections.
+// Lists up to five service provider connections.
 long NetworkInterface::EnumConnections(ConnectionInfoType* connections, int* count)
 {
     for (int i = 0; i < 5; i++)
@@ -1756,7 +1731,7 @@ long NetworkInterface::EnumConnections(ConnectionInfoType* connections, int* cou
     return result;
 }
 
-// 0x004addc0: EnumConnections callback; records connections that initialize.
+// EnumConnections callback; records connections that initialize.
 int __stdcall EnumConnectionsCallback(const GUID* provider, void* connection, unsigned long size,
                                     const NetName* name, unsigned long, void* context)
 {
@@ -1804,7 +1779,7 @@ failed:
     return 1;
 }
 
-// 0x004adff0: lists up to five sessions.
+// Lists up to five sessions.
 long NetworkInterface::EnumSessions(SessionInfoType* sessions, int* count,
                                              unsigned long flags)
 {
@@ -1830,7 +1805,7 @@ long NetworkInterface::EnumSessions(SessionInfoType* sessions, int* count,
     return 0;
 }
 
-// 0x004ae100: EnumSessions callback.
+// EnumSessions callback.
 int __stdcall EnumSessionsCallback(const NetSessionDesc* desc, unsigned long*,
                                     unsigned long flags, void* context)
 {
@@ -1855,7 +1830,7 @@ int __stdcall EnumSessionsCallback(const NetSessionDesc* desc, unsigned long*,
     return 1;
 }
 
-// 0x004ae200: lists up to seven players of `session`.
+// Lists up to seven players of `session`.
 long NetworkInterface::EnumPlayers(GUID* session, PlayerInfoType* entries, int* count)
 {
     for (int i = 0; i < 7; i++)
@@ -1868,7 +1843,7 @@ long NetworkInterface::EnumPlayers(GUID* session, PlayerInfoType* entries, int* 
     return result;
 }
 
-// 0x004ae270: EnumPlayers callback.
+// EnumPlayers callback.
 int __stdcall EnumPlayersCallback(unsigned long id, unsigned long, const NetName* name,
                                     unsigned long, void* context)
 {

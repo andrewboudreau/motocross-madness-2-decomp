@@ -120,10 +120,10 @@ public:
 // their results are statement temporaries, which VC6 lays over the loop's hit slots, and that
 // gives retail's 0xd0 frame (named result locals add 0xc).
 struct TerrainShadowVecCall : TerrainShadowVec {
-    TerrainShadowVecCall(float x_, float y_, float z_);                            // 0x00404e60
+    TerrainShadowVecCall(float x_, float y_, float z_);
 };
-TerrainShadowVec TerrainShadowSum(const TerrainShadowVec& a, const TerrainShadowVec& b);         // 0x00421cb0
-TerrainShadowVec TerrainShadowDifference(const TerrainShadowVec& a, const TerrainShadowVec& b);  // 0x00421d00
+TerrainShadowVec TerrainShadowSum(const TerrainShadowVec& a, const TerrainShadowVec& b);
+TerrainShadowVec TerrainShadowDifference(const TerrainShadowVec& a, const TerrainShadowVec& b);
 
 static inline TerrainShadowVec operator+(const TerrainShadowVec& a, const TerrainShadowVec& b)
 {
@@ -271,8 +271,8 @@ int TerrainShadow::IsShadowVisible()
 // differs in 8/200).
 // Explicit-destination forms of 0x004a1410 / 0x004a1860 (cdecl, the destination is the first
 // argument and is returned), as Math3D.h's MatrixMultiply(Matrix4* out, a, b) declares them.
-ShadowMatrix* TerrainMatrixIdentityInto(ShadowMatrix* out);                       // 0x004a1410
-ShadowMatrix* TerrainMatrixMultiplyInto(ShadowMatrix* out, ShadowMatrix a, ShadowMatrix b);  // 0x004a1860
+ShadowMatrix* TerrainMatrixIdentityInto(ShadowMatrix* out);
+ShadowMatrix* TerrainMatrixMultiplyInto(ShadowMatrix* out, ShadowMatrix a, ShadowMatrix b);
 
 int TerrainShadow::UpdateTexelSize()
 {

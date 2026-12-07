@@ -55,9 +55,9 @@ struct DialogEvent {
 // cdecl entry points in dlgprocs.cpp's code that the procedures pass a menu
 // id and their message to (0x004526b0 near dlgprocs.cpp's line references at
 // 0x00452b8e; 0x00453090 near 0x004531dc).
-void HandleMenuCancel(int menu, DialogEvent* event); // 0x004526b0: Cancel button / Esc for `menu`
-void HandleMenuOk(int menu, DialogEvent* event);     // 0x00452930: OK button / Enter for `menu`
-void HandleMenuMiddle(int menu, DialogEvent* event); // 0x00453090: ContinueDlg's "ButMiddle" for `menu` (its only caller)
+void HandleMenuCancel(int menu, DialogEvent* event); // Cancel button / Esc for `menu`
+void HandleMenuOk(int menu, DialogEvent* event);     // OK button / Enter for `menu`
+void HandleMenuMiddle(int menu, DialogEvent* event); // ContinueDlg's "ButMiddle" for `menu` (its only caller)
 
 // RTTI: ChoiceDlg : UIDialog (vtable 0x00551cb0; slot 29 is 0x004555b0 in
 // dlgprocs.cpp). ExitDlg's procedure allocates 0x7f58 bytes for it and
@@ -66,16 +66,16 @@ void HandleMenuMiddle(int menu, DialogEvent* event); // 0x00453090: ContinueDlg'
 class ChoiceDlg : public UIDialog {
 public:
     ChoiceDlg() : UIDialog(1, "messbox2.dtm") {}
-    // 0x00455700: sets up the title, the message and the three buttons, each
+    // Sets up the title, the message and the three buttons, each
     // from a text or (when its id is nonzero) a string resource id.
     void SetTextsOrResources(const char* title, int titleId, const char* prompt, int promptId,
                              const char* left, int leftId, const char* middle, int middleId,
                              const char* right, int rightId);
-    // 0x00455630: sets the title, the message and the buttons' texts (an empty
+    // Sets the title, the message and the buttons' texts (an empty
     // button text hides the button).
     void SetTexts(const char* title, const char* prompt, const char* left,
                   const char* middle, const char* right);
-    void HandleEvent(DialogEvent* event); // 0x004555b0
+    void HandleEvent(DialogEvent* event);
 };
 
 // RTTI: SessionDlg : UIDialog (vtable 0x00555408; type descriptor 0x0056eb10
@@ -84,5 +84,5 @@ public:
 class SessionDlg : public UIDialog {
 public:
     SessionDlg() : UIDialog(1, "messbox1.dtm") {}
-    void HandleEvent(DialogEvent* event); // 0x004aefd0
+    void HandleEvent(DialogEvent* event);
 };

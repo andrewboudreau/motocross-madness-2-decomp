@@ -10,19 +10,19 @@ class MouseDevice : public PCInputDevice {
 public:
     // No destructor is declared: retail's 0x0048a3c0 is compiler-generated
     // (wrapper 0x0048a3a0).
-    MouseDevice();                // 0x0048a2d0
+    MouseDevice();
 
-    virtual void RemoveBindings(int id); // 0x0048a4c0
+    virtual void RemoveBindings(int id);
     virtual int CreateDevice() = 0;
     virtual void DetectSubtype() = 0;
     virtual int IsControlDown(int control, int modifier, InputButtonState* entry) = 0;
     virtual int IsButtonDown(int button, int modifier, InputButtonState* entry) = 0;
     virtual int Update(int value) = 0;
 
-    // 0x0048a550: moves every binding on `axis` by `amount` scaled to its
+    // Moves every binding on `axis` by `amount` scaled to its
     // maximum.
     void MoveAxis(int axis, float amount);
-    // 0x0048a420: attaches `binding` to the list for its axis (GUIManager.cpp).
+    // Attaches `binding` to the list for its axis (GUIManager.cpp).
     int AttachBinding(ControlBinding* binding);
 
     friend class ControlInterface; // reads the input entries

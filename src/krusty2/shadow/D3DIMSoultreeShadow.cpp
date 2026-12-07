@@ -130,7 +130,7 @@ int D3DIMSoultreeShadow::IsShadowVisible()
 
 // 0x00446bf0: texel size of the shadow texture (0.5 / size when the +0x98 flag is set, else
 // 1.0 / size), kept in a file-scope float; returns 0.
-float g_d3dimShadowTexel;  // 0x0057efa4
+float g_d3dimShadowTexel;
 int D3DIMSoultreeShadow::UpdateTexelSize()
 {
     ProjectedShadow* projected = shadow;

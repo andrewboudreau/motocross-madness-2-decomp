@@ -19,7 +19,7 @@
 #include "InputModifier.h"
 #include "DIKeyCodes.h"
 
-// 0x0065b4ac: a file cleared by the constructor and closed by the
+// a file cleared by the constructor and closed by the
 // destructor (0x00534c3d is the CRT's fclose).
 static FILE* s_UnknownFile65b4ac;
 
@@ -61,33 +61,32 @@ extern "C" __declspec(dllimport) void __stdcall GlobalMemoryStatus(MemoryStatus*
 
 // 0x0065b490..0x0065b528: peak-held frame timings for slot 8's profile page,
 // constructed in this order (0x00467860..0x00467980).
-static PeakHold s_NetPeak(5000);              // 0x0065b518
-static PeakHold s_TickPeak(5000);             // 0x0065b4c8
-static PeakHold s_PrepFramePeak(5000);        // 0x0065b528
-static PeakHold s_UpdateScreenPeak(5000);     // 0x0065b4e8
-static PeakHold s_PrepareGeometryPeak(5000);  // 0x0065b490
-static PeakHold s_WaitForFlipPeak(5000);      // 0x0065b4b8
-static PeakHold s_RenderPre3DPeak(5000);      // 0x0065b4f8
-static PeakHold s_Render3DPeak(5000);         // 0x0065b4d8
-static PeakHold s_RenderPost3DPeak(5000);     // 0x0065b4a0
-static PeakHold s_ElapsedPeak(5000);          // 0x0065b508
+static PeakHold s_NetPeak(5000);
+static PeakHold s_TickPeak(5000);
+static PeakHold s_PrepFramePeak(5000);
+static PeakHold s_UpdateScreenPeak(5000);
+static PeakHold s_PrepareGeometryPeak(5000);
+static PeakHold s_WaitForFlipPeak(5000);
+static PeakHold s_RenderPre3DPeak(5000);
+static PeakHold s_Render3DPeak(5000);
+static PeakHold s_RenderPost3DPeak(5000);
+static PeakHold s_ElapsedPeak(5000);
 
 // 0x0065b534..0x0065b540: phase times measured by slot 10, printed on the
 // profile page as "Tick", "PrepFrameTime:", "UpdateScrnTime:" and "Net"
 // (GUIManager's timer page prints the first as "Previous Game Tick");
 // 0x0065b544 is the time of the previous frame.
-int g_TickTime;                                      // 0x0065b534
-int g_PrepFrameTime;                                 // 0x0065b538
-int g_UpdateScreenTime;                              // 0x0065b53c
-int g_NetTime;                                       // 0x0065b540
-static unsigned int s_LastFrameTime;                 // 0x0065b544
+int g_TickTime;
+int g_PrepFrameTime;
+int g_UpdateScreenTime;
+int g_NetTime;
+static unsigned int s_LastFrameTime;
 
 static inline void DecodeString(char* text) {
     for (; *text; text++)
         *text ^= 0x5b;
 }
 
-// 0x00467990
 Game::Game() {
     InitFastMath();
     useZBuffer = 1;
@@ -140,13 +139,13 @@ int Game::OnDeactivate() {
     return 1;
 }
 
-// 0x00467af0: creates the PC control interface and sets it up (slot 1).
+// Creates the PC control interface and sets it up (slot 1).
 int Game::Initialize() {
     controlInterface = new(__FILE__, 187) PCControlInterface;
     return controlInterface->CreateDevices() != 0;
 }
 
-// 0x00467b70: builds the two root objects (the second a child of the
+// Builds the two root objects (the second a child of the
 // first), the sound interface and the random seed, reads the "TestKey"
 // value under HKEY_LOCAL_MACHINE\\SOFTWARE\\Rainbow Studios into bit 2 of
 // +0x2d4, then (when slot 32 allows) the texture manager, the debug overlay
@@ -199,7 +198,7 @@ int Game::CreateObjects(char*) {
     return CreateGameObjects() != 0;
 }
 
-// 0x00467e80: slot 31's result is kept at +0x10 and handed to the interface.
+// Slot 31's result is kept at +0x10 and handed to the interface.
 int Game::AttachRenderTarget() {
     renderTarget = CreateRenderTarget();
     if (!renderTarget)
@@ -209,7 +208,7 @@ int Game::AttachRenderTarget() {
     return 1;
 }
 
-// 0x00467eb0: renders a frame, timing each phase, and with bit 2 of +0x2d4
+// Renders a frame, timing each phase, and with bit 2 of +0x2d4
 // fills the debug overlay's profile and memory pages.
 int Game::RenderFrame() {
     if (display->lastFlipFailed)
@@ -340,7 +339,6 @@ int Game::RenderFrame() {
     return 1;
 }
 
-// 0x004685c0
 int Game::PresentFrame() {
     display->Present();
     return 1;
@@ -463,12 +461,10 @@ int Game::Tick() {
     return 1;
 }
 
-// 0x00468880
 void Game::ResetClock() {
     frameClock = previousFrameClock = ReadClock();
 }
 
-// 0x004688a0
 int Game::SetInputSuspended(int value) {
     if (network)
         return 0;
@@ -477,19 +473,18 @@ int Game::SetInputSuspended(int value) {
     return 1;
 }
 
-// 0x004688e0
 int Game::OnInputEvent(int value) {
     return rootObject->OnInputEvent(value) != 0;
 }
 
-// 0x00468900: releases go to the interface unless inputSuspended is set.
+// Releases go to the interface unless inputSuspended is set.
 int Game::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
     if (inputSuspended)
         return 1;
     return rootObject->OnControlRelease(event, entry) != 0;
 }
 
-// 0x00468930: presses go to the interface unless inputSuspended is set.
+// Presses go to the interface unless inputSuspended is set.
 // Control 0x20 also drives the +0x38 object; with bit 0 of +0x2d4, Ctrl+F
 // (key 0x21 with modifier 0xc) toggles +0x1c4 and E (0x12) clears it,
 // setting +0x1c8.
@@ -515,13 +510,12 @@ int Game::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     return rootObject->OnControlPress(event, entry) != 0;
 }
 
-// 0x00468a10
 Game::~Game() {
     if (s_UnknownFile65b4ac)
         fclose(s_UnknownFile65b4ac);
 }
 
-// 0x00468a30: tears down the interface, the network object, the owners and
+// Tears down the interface, the network object, the owners and
 // the ControlInterface.
 int Game::Shutdown() {
     shuttingDown = 1;
@@ -553,7 +547,6 @@ int Game::Shutdown() {
     return 1;
 }
 
-// 0x00468ae0
 int Game::CreateNetworkInterface(int value) {
     network = new(__FILE__, 979) NetworkInterface;
     if (network && network->Initialize(value) < 0) {
@@ -564,12 +557,12 @@ int Game::CreateNetworkInterface(int value) {
     return network != 0;
 }
 
-// 0x00468ba0: hands a network message to the +0x2f4 object.
+// Hands a network message to the +0x2f4 object.
 int Game::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
     return rootObject->OnNetworkMessage(type, data, from, to, flags) != 0;
 }
 
-// 0x00468bd0: `path` = workingDirectory (+0x1cc), "\\" and `name`.
+// `path` = workingDirectory (+0x1cc), "\\" and `name`.
 int Game::FindDataFile(const char* name, char* path) {
     strcpy(path, workingDirectory);
     strcat(path, "\\");
@@ -577,7 +570,6 @@ int Game::FindDataFile(const char* name, char* path) {
     return 1;
 }
 
-// 0x00468c60
 int Game::GetStringResource(int, char* text) {
     strcpy(text, "No Strings Available");
     return 0;

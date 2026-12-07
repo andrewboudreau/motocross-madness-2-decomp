@@ -8,13 +8,13 @@
 // the ALT key is down (KF_ALTDOWN in the high word of lParam) so the game
 // cannot be task-switched away from while the flag is clear.
 
-static int g_taskSwitchAllowed = 1;        // 0x00574684
-static HHOOK g_taskSwitchHook;             // 0x00689fdc
+static int g_taskSwitchAllowed = 1;
+static HHOOK g_taskSwitchHook;
 
 static int InstallTaskSwitchHook();
 static void RemoveTaskSwitchHook();
 
-// 0x005053b0: records the flag and installs or removes the hook accordingly.
+// Records the flag and installs or removes the hook accordingly.
 void SetTaskSwitchAllowed(int allowed)
 {
     g_taskSwitchAllowed = allowed;
@@ -43,7 +43,7 @@ LRESULT CALLBACK TaskSwitchHookProc(int code, WPARAM wParam, LPARAM lParam)
     return CallNextHookEx(g_taskSwitchHook, code, wParam, lParam);
 }
 
-// 0x00505420: installs the hook once while task switching is disallowed;
+// Installs the hook once while task switching is disallowed;
 // returns whether a hook is installed.
 static int InstallTaskSwitchHook()
 {
@@ -53,7 +53,6 @@ static int InstallTaskSwitchHook()
     return g_taskSwitchHook != 0;
 }
 
-// 0x00505460
 static void RemoveTaskSwitchHook()
 {
     if (g_taskSwitchHook) {

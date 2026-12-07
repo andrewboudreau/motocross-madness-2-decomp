@@ -22,16 +22,16 @@ struct HiResMeterTimer {
 
 class HiResMeter : public GameObject {
 public:
-    explicit HiResMeter(int flags);           // 0x00488380
+    explicit HiResMeter(int flags);
     virtual ~HiResMeter();                    // 0x00488430 (deleting wrapper 0x00488410)
-    // 0x00488440: retail calibrates RDTSC. The functional candidate uses
+    // Retail calibrates RDTSC. The functional candidate uses
     // the same calibration algorithm with a QPC profiling counter.
     virtual GameObject* SetRenderContext(void* context);
-    virtual int Tick(float frameTime);                 // 0x004885c0
+    virtual int Tick(float frameTime);
 
-    void ClearTickTimes();                    // 0x00488510: per-tick counts (each game tick, 0x00468807)
-    void ResetTimerStats();                   // 0x00488540: all counts of the used timers (page not shown)
-    void ClearTimers();                       // 0x00488580: all 50 entries and their names (constructor)
+    void ClearTickTimes();                    // per-tick counts (each game tick, 0x00468807)
+    void ResetTimerStats();                   // all counts of the used timers (page not shown)
+    void ClearTimers();                       // all 50 entries and their names (constructor)
 
     unsigned char counterUsable;              // +0x2c: slot 8 calibrated the time stamp counter
     float millisecondsPerCounterTick;        // +0x30: 1000 / signed counter delta

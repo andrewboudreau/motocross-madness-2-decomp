@@ -32,7 +32,7 @@ public:
     // Non-virtual GraphicsTest methods used by CollisionObject::Render3D.
     // 0x0047c6c0 (ret 0x10): drawColor = a<<24 | r<<16 | g<<8 | b (decoded); SetDrawColor with alpha.
     void SetDrawRGBA(int r, int g, int b, int a);
-    // 0x0047c6f0: no texture, diffuse alpha stage states, alpha blending on (render state 0x1b).
+    // No texture, diffuse alpha stage states, alpha blending on (render state 0x1b).
     void BeginAlphaBlend();
     // 0x0047c0b0 (ret 0xc): a wire sphere of `segments` rings (center, radius, segments; the
     // radius is pushed as a float by CollisionObject slot 14).  Name tier 3.
@@ -45,10 +45,10 @@ public:
     //  * 0x0047c570 (ret 8): a small marker; it halves `size` and offsets the point by it.
     //  * 0x0047c270 (ret 0xc): an oriented box from center, half extents and a transform
     //    (callers pass CollisionBoxBounds-style center/half-extent pairs).
-    void SetDrawColor(int r, int g, int b);                                      // 0x0047c690
-    void DrawBox(const Vec3* center, const Vec3* halfExtents, const Matrix4* xf); // 0x0047c270
-    void DrawLine(const Vec3* from, const Vec3* to);                                 // 0x0047c4f0
-    void DrawMarker(const Vec3* p, float size);                                  // 0x0047c570
+    void SetDrawColor(int r, int g, int b);
+    void DrawBox(const Vec3* center, const Vec3* halfExtents, const Matrix4* xf);
+    void DrawLine(const Vec3* from, const Vec3* to);
+    void DrawMarker(const Vec3* p, float size);
 
     int drawColor;                   // +0x2c packed draw color (SetDrawColor)
     int specularColor;                // +0x30 zeroed by the ctor; the debug lines copy it into each vertex's specular

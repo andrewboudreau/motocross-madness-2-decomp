@@ -5,7 +5,6 @@
 #include "DebugAlloc.h"
 #include "SoultreeMaterial.h"
 
-// 0x005206a0
 TransparencyMod::TransparencyMod(int flags)
     : D3DIMSoultreeModifier(flags)
 {
@@ -15,7 +14,6 @@ TransparencyMod::TransparencyMod(int flags)
     alpha = 0x80;
 }
 
-// 0x005206f0
 void TransparencyMod::ModifyMesh(D3DIMSoultreeObject* object, SoultreeSurface* mesh,
                                  SoultreeSurface** out)
 {
@@ -50,7 +48,6 @@ void TransparencyMod::ModifyMesh(D3DIMSoultreeObject* object, SoultreeSurface* m
     }
 }
 
-// 0x00520810
 TransparencyMod::~TransparencyMod()
 {
 }

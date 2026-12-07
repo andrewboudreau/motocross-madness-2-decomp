@@ -11,12 +11,12 @@
 #include "Lzw.h"
 #include "TextureMap.h"
 
-unsigned char g_gridBaseCurveInverse[0x10000];        // 0x006652a4
-unsigned short g_gridBaseCurve[256];                  // 0x006752a4
-int g_gridBaseCurveBuilt;                             // 0x006754a4
-unsigned char* g_gridBaseLoadBuffer;                  // 0x006754a8
+unsigned char g_gridBaseCurveInverse[0x10000];
+unsigned short g_gridBaseCurve[256];
+int g_gridBaseCurveBuilt;
+unsigned char* g_gridBaseLoadBuffer;
 
-// 0x0047db60: g_gridBaseCurve[i] = (i + 1) ^ (1 + i*i / 255^2) - 1, and the
+// g_gridBaseCurve[i] = (i + 1) ^ (1 + i*i / 255^2) - 1, and the
 // inverse byte table maps every value up to that entry back to i.
 void BuildCurveTables()
 {
@@ -35,7 +35,7 @@ void BuildCurveTables()
     }
 }
 
-// 0x0047dc20: each array is stored as (packed size, unpacked size); a packed
+// Each array is stored as (packed size, unpacked size); a packed
 // size smaller than the unpacked one means LZW data.
 GridBaseBlock::GridBaseBlock(FileStream* stream)
 {

@@ -40,7 +40,7 @@ class AgeManager;
 class TerrainStream {
 public:
     int Seek(int offset, int origin, int flag);                 // 0x00461340 (ret 0xc)
-    int Tell();                                                 // 0x00461600
+    int Tell();
     int Read(void* buffer, int size, int count);                // 0x00461640 (ret 0xc)
     char pad_0x00[0x1c];
     TerrainStream* inner;                                       // +0x1c inner stream (archive entry)
@@ -74,8 +74,8 @@ public:
     virtual int IsResident();
     virtual int CreateTextureSurface(int upload, int asRenderTarget, int localVideo);      // slot 8, +0x20
     virtual int Upload(void* rect, int mode);                   // PCTextureMap.h slot names
-    virtual void ReleaseTextureSurface();                       // 0x004c7610: releases the texture surface
-    virtual int SetAsTexture();                                 // 0x004c7970: sets it as texture stage 0 (Terrain slot 14, detail pass)
+    virtual void ReleaseTextureSurface();                       // releases the texture surface
+    virtual int SetAsTexture();                                 // sets it as texture stage 0 (Terrain slot 14, detail pass)
     char pad_0x08[0x3c - 0x08];
     unsigned int averageColor;  // +0x3C  PCTextureMap stores Pixtrans AverageColor (0x004d24d0) here; Terrain::Load derives its unlit colours from it
     char pad_0x40[0x74 - 0x40];
@@ -123,7 +123,7 @@ struct TerrainQualityEntry {
     int perspectiveLimit;  // +0x8  copied to qualityParamB; Griddraw enables TEXTUREPERSPECTIVE (software) when node detail exceeds it
     int hasDetailPass;  // +0xC  copied to g_terrainQualityValue, which gates slot 14's detail-texture pass
 };
-extern TerrainQualityEntry* g_pTerrainQualityTable;             // 0x0068a32c
+extern TerrainQualityEntry* g_pTerrainQualityTable;
 extern int g_terrainQualityValue;                               // 0x0057471c (Terrain.cpp .data)
 
 // GameObject::renderContext points at a host object whose +8 member points at a 0x220-byte
@@ -161,9 +161,9 @@ struct TerrainHost {
     TerrainDisplay* display;                                    // +0x04
     PCCamera* sharedState;            // +0x08 the 0x220-byte camera slot 23 copies to g_terrainSharedState
 };
-extern PCCamera g_terrainSharedState;                           // 0x0068a090
-extern int g_terrainToggle314;                                  // 0x0068a314
-extern int g_terrainToggle718;                                  // 0x00574718
+extern PCCamera g_terrainSharedState;
+extern int g_terrainToggle314;
+extern int g_terrainToggle718;
 
 #include "../math/Vec3.h"
 
@@ -201,7 +201,7 @@ public:
     virtual int PrepareGeometry();
     virtual int Render3D();
     virtual int OnInputEvent(int a);                 // 0x00507920 returns 0
-    void GetHeightRange(float* outMin, float* outMax);          // 0x00508970
+    void GetHeightRange(float* outMin, float* outMax);
     virtual int OnControlRelease(ControlEvent* a, InputButtonState* b);                 // 0x004dc4c0 returns 0 (shared stub)
     // Slot 23 (0x00508850, ret 8): debug key handler; tier 3 name kept in the comment only
     // so the override has the base's name.  First argument is the input event.
@@ -213,7 +213,7 @@ public:
     // 0x005057d0 (ret 4, tier 3 name): when `object` is in the ownedObjectArray[] array, swaps the last
     // element into its place, decrements the count at ownedObjectArrayCount and stores `object` in the freed
     // last slot, i.e. moves it behind the live prefix.
-    BaseObject* AcquireOwnedObject();                           // 0x00505600
+    BaseObject* AcquireOwnedObject();
     void RetireOwnedObject(BaseObject* object);
     void SetField0xbec(int value);                              // 0x00507930 (ret 4)
     void SelectQuality(int index);                              // 0x00507960 (ret 4)

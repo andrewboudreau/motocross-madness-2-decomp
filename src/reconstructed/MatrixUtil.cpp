@@ -46,7 +46,7 @@ inline Vector3 operator-(const Vector3& a, const Vector3& b) {
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-// 0x004a10e0: out = normalize(v - 2 (v . n) n).
+// out = normalize(v - 2 (v . n) n).
 void ReflectAndNormalize(const Vector3* v, const Vector3* n, Vector3* out) {
     float d = v->z * n->z + (v->x * n->x + v->y * n->y);
     Vector3 twice(n->x + n->x, n->y + n->y, n->z + n->z);
@@ -55,7 +55,7 @@ void ReflectAndNormalize(const Vector3* v, const Vector3* n, Vector3* out) {
     NormalizeVector(out);
 }
 
-// 0x004a11e0: normal = normalize((b - a) x (c - a)); offset = -(normal . a).
+// normal = normalize((b - a) x (c - a)); offset = -(normal . a).
 // c - a stays on the x87 stack while b - a is spilled; the cross product is
 // built by the Vector3 constructor with parenthesised products. Which
 // products carry the parentheses is a tie-break: every form with four
@@ -71,7 +71,7 @@ void TriangleNormal(const Vector3* a, const Vector3* b, const Vector3* c, Vector
     }
 }
 
-// 0x004a1300: the triangle's plane (normal, offset) from TriangleNormal, then
+// The triangle's plane (normal, offset) from TriangleNormal, then
 // from + (to - from) * t with t = -(normal . from + offset) / (normal . direction).
 void LinePlaneIntersection(const Vector3* from, const Vector3* to, const Vector3* a, const Vector3* b,
                            const Vector3* c, Vector3* out) {
@@ -84,7 +84,6 @@ void LinePlaneIntersection(const Vector3* from, const Vector3* to, const Vector3
     *out = Vector3(step.x + from->x, step.y + from->y, step.z + from->z);
 }
 
-// 0x004a13e0
 Matrix4 ZeroMatrix() {
     Matrix4 result;
     for (int row = 0; row < 4; row++) {
@@ -94,7 +93,6 @@ Matrix4 ZeroMatrix() {
     return result;
 }
 
-// 0x004a1410
 Matrix4 IdentityMatrix() {
     Matrix4 result;
     for (int row = 0; row < 4; row++) {
@@ -104,7 +102,7 @@ Matrix4 IdentityMatrix() {
     return result;
 }
 
-// 0x004a1460: cot(fov / 2) on the diagonal (row 1 scaled by aspect),
+// cot(fov / 2) on the diagonal (row 1 scaled by aspect),
 // Q = 1 / (1 - near / far) in [2][2], -Q * near in [3][2] and 1 in [2][3].
 Matrix4 ProjectionMatrix(float nearPlane, float farPlane, float fov, float aspect) {
     float c = (float)cos(fov * 0.5);
@@ -146,7 +144,7 @@ static inline float DotMembers(const Vector3& a, const Vector3& b) {
     return a.z * b.z + (a.x * b.x + (a.y * b.y));
 }
 
-// 0x004a1500: rows 0-2 hold right = up x direction, the normalised up and
+// Rows 0-2 hold right = up x direction, the normalised up and
 // direction as columns, row 3 the negated dot products with `from`; a
 // nonzero roll then rotates the view about its z axis. The cross product is
 // stored member by member with both products of each component
@@ -177,7 +175,6 @@ Matrix4 ViewMatrix(Vector3 from, Vector3 direction, Vector3 up, float roll) {
     return view;
 }
 
-// 0x004a17f0
 Matrix4 RotateZMatrix(float radians) {
     float cosine = (float)cos(radians);
     float sine = (float)sin(radians);
@@ -189,7 +186,7 @@ Matrix4 RotateZMatrix(float radians) {
     return result;
 }
 
-// 0x004a1860: result(i, j) = sum over k of a(k, j) * b(i, k), i.e. b * a.
+// result(i, j) = sum over k of a(k, j) * b(i, k), i.e. b * a.
 Matrix4 MatrixMult(Matrix4 a, Matrix4 b) {
     Matrix4 result = ZeroMatrix();
     for (int i = 0; i < 4; i++) {
@@ -201,7 +198,7 @@ Matrix4 MatrixMult(Matrix4 a, Matrix4 b) {
     return result;
 }
 
-// 0x004a18e0: inverse of the upper 3x3 by cofactors, in the d3dmath.cpp
+// Inverse of the upper 3x3 by cofactors, in the d3dmath.cpp
 // D3DMath_MatrixInvert shape (inverse * cofactor, the first-column cofactors
 // repeated from the determinant and shared by the compiler). Named cofactor
 // locals keep c11 in a register and swap the determinant's fld/fmul; the
@@ -228,7 +225,7 @@ Matrix4 MatrixInverse(Matrix4 m) {
     return result;
 }
 
-// 0x004a1a50: `count` points transformed by `matrix` with the perspective
+// `count` points transformed by `matrix` with the perspective
 // divide; a zero `sourceStride` means `targetStride`.
 // Not exact (171 of 175 bytes: only the z term of the last row loads the
 // point before the matrix element; docs/MATRIX_UTIL.md lists the forms tried).
@@ -254,7 +251,7 @@ void ProjectPoints(void* target, const void* source, const Matrix4* matrix, int 
     }
 }
 
-// 0x004a1b00: transforms `count` points by `matrix` (p' = p * M, translation
+// Transforms `count` points by `matrix` (p' = p * M, translation
 // row 3), writing through `target` and reading `source` (D3DIMSoulTree.h
 // declares it; its callers pass a fresh count * 12 byte buffer first and the
 // vertex array second). A zero `sourceStride` means `targetStride`; strides

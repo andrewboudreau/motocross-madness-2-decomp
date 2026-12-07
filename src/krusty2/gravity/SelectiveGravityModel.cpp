@@ -14,7 +14,6 @@
 #include "math/Math3D.h"   // Vec3 operators and the per-TU constant vectors (0x00689e08..0x00689e40)
 #include "core/DebugAlloc.h"
 
-// 0x004f9760
 SelectiveGravityModel::SelectiveGravityModel(int flags)
     : GameObject(flags)
 {

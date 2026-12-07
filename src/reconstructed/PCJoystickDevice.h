@@ -72,7 +72,7 @@ struct DirectInputEffect {
 // 8, only for device type 3 (+0x0c).
 class PCJoystickDevice : public JoystickDevice {
 public:
-    explicit PCJoystickDevice(int index); // 0x004c2770
+    explicit PCJoystickDevice(int index);
     virtual ~PCJoystickDevice();          // 0x004c28d0 (deleting wrapper 0x004c28b0)
 
     virtual int GetPovAngle(int index, float* angle);
@@ -100,24 +100,24 @@ public:
     virtual void DetectSubtype();
     virtual int Update(int value);
 
-    // 0x004c2930: opens the device described by `instance`.
+    // Opens the device described by `instance`.
     int OpenDevice(const DIDeviceInstance* instance);
-    // 0x004c2cb0: object enumeration callback; marks the axes present.
+    // Object enumeration callback; marks the axes present.
     static int __stdcall EnumAxisObjectsCallback(const DIDeviceObjectInstance* object,
         void* context);
-    // 0x004c2d90: key-repeat stepping driven by an axis direction (gamepads).
+    // Key-repeat stepping driven by an axis direction (gamepads).
     void UpdateAxisRepeat(int axis, int value);
-    // 0x004c3090: applies the axis dead-zone scale around 32768, clamped to
+    // Applies the axis dead-zone scale around 32768, clamped to
     // 0..65535.
     int ApplyAxisDeadZone(int axis, int value);
-    // 0x004c2ef0: button index for a joystick state offset, or -1.
+    // Button index for a joystick state offset, or -1.
     int ButtonIndexFromOffset(int offset);
     int ReadBufferedState(int value);                   // not exact
     int FilterAxisSpike(int axis, unsigned long value); // inline, with ReadBufferedState
     int ReadImmediateState(int value);                  // not exact
     int SetBufferedInput(int buffered);
     int CheckPollResult(long result);              // inline
-    void SetJoystickFilter(unsigned char value);    // 0x004c3ae0: KrustyUI / OptionProcs pass the "JoystickFilter" registry flag
+    void SetJoystickFilter(unsigned char value);    // KrustyUI / OptionProcs pass the "JoystickFilter" registry flag
 
 protected:
     DirectInputEffect* effects[5];        // +0x578: released by slot 15

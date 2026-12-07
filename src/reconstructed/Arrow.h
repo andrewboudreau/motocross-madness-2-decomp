@@ -17,7 +17,7 @@
 
 class ArrowManager : public GameObject {
 public:
-    explicit ArrowManager(int flags);          // 0x004019d0
+    explicit ArrowManager(int flags);
     virtual ~ArrowManager();                   // 0x00401a20 (deleting wrapper 0x00401a00)
     virtual GameObject* SetRenderContext(void* context);    // shared body 0x00462e30
 
@@ -26,5 +26,5 @@ public:
     float field_0x418;                         // 1 by default
 };
 
-// 0x005776d0: written by the initializer only (0 when the allocation fails).
+// Written by the initializer only (0 when the allocation fails).
 extern ArrowManager* g_ArrowManager;

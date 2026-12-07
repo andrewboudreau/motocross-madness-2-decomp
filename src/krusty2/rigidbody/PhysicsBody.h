@@ -44,12 +44,12 @@ typedef void (*IntegrateFn)(float dt, int n, float* state, float* deriv);
 // ---------------------------------------------------------------------------
 class PhysicsBody : public GraphicsTest {
 public:
-    // 0x004cbc50.  The argument goes straight to GraphicsTest(int) -> GameObject(int) flags
+    // The argument goes straight to GraphicsTest(int) -> GameObject(int) flags
     // (tier 1 decoded: 0x0047bc70 pushes it to 0x00468ca0); it is not the scene node.
     explicit PhysicsBody(int flags);
     virtual ~PhysicsBody();                             // 0x004cbde0 (scalar deleting 0x004cbdc0)
 
-    virtual int Render3D();              // 0x004cbf10
+    virtual int Render3D();
 
     // slot 27, 0x004cc060: copies at most 255 chars into name and terminates it.
     virtual void SetName(const char* s);

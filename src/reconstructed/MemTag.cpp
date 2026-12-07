@@ -20,15 +20,14 @@
 #include "MemTag.h"
 #include "DebugAlloc.h"
 
-// 0x004a3120: memcpy with the caller's file and line (DebugRealloc).
+// Memcpy with the caller's file and line (DebugRealloc).
 void* DebugMemcpy(void* destination, const void* source, unsigned int size, const char* file, int line);
 
 static MemTagStack s_memTagStack;             // 0x006850c0, .CRT$XCU 183
-int g_UnclaimedBytes;                       // 0x006850dc: bytes the debug allocators count while
+int g_UnclaimedBytes;                       // bytes the debug allocators count while
                                             // g_MemTagStack or its arrays are absent
-MemTagStack* g_MemTagStack = &s_memTagStack;  // 0x0056df04
+MemTagStack* g_MemTagStack = &s_memTagStack;
 
-// 0x004a2b00
 MemTagStack::MemTagStack()
 {
     field_0x18 = -1;
@@ -43,7 +42,6 @@ MemTagStack::MemTagStack()
     directx[0] = 0;
 }
 
-// 0x004a2b80
 MemTagStack::~MemTagStack()
 {
     if (names) {
@@ -58,7 +56,7 @@ MemTagStack::~MemTagStack()
     g_MemTagStack = 0;
 }
 
-// 0x004a2bc0: totals both counters (the report that used them is compiled out).
+// Totals both counters (the report that used them is compiled out).
 void MemTagStack::ReportTotals(const char* tag)
 {
     int total = 0;
@@ -69,7 +67,6 @@ void MemTagStack::ReportTotals(const char* tag)
     }
 }
 
-// 0x004a2bf0
 int MemTagStack::FindOrAddTag(const char* tag)
 {
     for (int i = 0; i < count; i++) {
@@ -88,7 +85,6 @@ int MemTagStack::FindOrAddTag(const char* tag)
     return count - 1;
 }
 
-// 0x004a2d00
 int MemTagStack::Push(const char* tag)
 {
     int previous = current;
@@ -96,7 +92,6 @@ int MemTagStack::Push(const char* tag)
     return previous;
 }
 
-// 0x004a2d20
 int MemTagStack::GetBytes(const char* tag)
 {
     for (int i = 0; i < count; i++) {
@@ -107,31 +102,26 @@ int MemTagStack::GetBytes(const char* tag)
     return 0;
 }
 
-// 0x004a2d90
 void MemTagStack::Pop(int previous)
 {
     current = previous;
 }
 
-// 0x004a2da0
 void MemTagStack::CopyCurrentName(char* name)
 {
     strcpy(name, names[current]);
 }
 
-// 0x004a2de0
 void MemTagStack::AddDirectXBytes(int bytes)
 {
     directx[current] += bytes;
 }
 
-// 0x004a2e00
 void MemTagStack::SubtractDirectXBytes(int bytes)
 {
     directx[current] -= bytes;
 }
 
-// 0x004a2e20
 void* DebugMalloc(unsigned int size, const char* file, int line)
 {
     void* block = malloc(size);
@@ -145,7 +135,6 @@ void* DebugMalloc(unsigned int size, const char* file, int line)
     return block;
 }
 
-// 0x004a2e60
 void DebugFree(void* p, const char* file, int line)
 {
     if (p) {
@@ -159,7 +148,6 @@ void DebugFree(void* p, const char* file, int line)
     free(p);
 }
 
-// 0x004a2ec0
 void* DebugRealloc(void* p, unsigned int size, const char* file, int line)
 {
     int oldSize = 0;
@@ -202,7 +190,6 @@ void* DebugRealloc(void* p, unsigned int size, const char* file, int line)
     return p;
 }
 
-// 0x004a2fc0
 void* DebugCalloc(unsigned int count, unsigned int size, const char* file, int line)
 {
     unsigned int bytes = count * size;
@@ -217,7 +204,7 @@ void* DebugCalloc(unsigned int count, unsigned int size, const char* file, int l
     return block;
 }
 
-// 0x004a3010: counts before allocating, even when malloc fails.
+// Counts before allocating, even when malloc fails.
 void* operator new(unsigned int size, const char* file, int line)
 {
     if (g_MemTagStack && g_MemTagStack->ours) {
@@ -228,7 +215,6 @@ void* operator new(unsigned int size, const char* file, int line)
     return malloc(size);
 }
 
-// 0x004a3060
 void operator delete(void* p, const char* file, int line)
 {
     if (p) {
@@ -242,7 +228,6 @@ void operator delete(void* p, const char* file, int line)
     free(p);
 }
 
-// 0x004a30c0
 void operator delete(void* p)
 {
     if (p) {
@@ -256,7 +241,6 @@ void operator delete(void* p)
     free(p);
 }
 
-// 0x004a3120
 void* DebugMemcpy(void* destination, const void* source, unsigned int size, const char* file, int line)
 {
     return memcpy(destination, source, size);

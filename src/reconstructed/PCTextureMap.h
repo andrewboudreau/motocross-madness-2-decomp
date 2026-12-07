@@ -36,54 +36,54 @@ void ReportDirectDrawError(long result, const char* file, int line);
 // PCTexMap.cpp's literals). Names are provisional.
 class PCTextureMap : public TextureMap {
 public:
-    PCTextureMap(TextureMapManager* manager, int value); // 0x004c5f00
+    PCTextureMap(TextureMapManager* manager, int value);
     virtual ~PCTextureMap();                  // 0x004c5f50 (deleting wrapper 0x004c5f30)
-    // 0x004c69c0: creates the surfaces from `bits`.
+    // Creates the surfaces from `bits`.
     virtual int CreateSurface(void* bits, int width, int height, int stride, int minimumSize,
                               int sourceFormat, int format, ColorMapper* palette,
                               int flags, void* surfacePalette, int checkMemory, int unused,
                               int srcBlend, int destBlend, TextureContext* choice,
                               int alphaThreshold, unsigned int key);
-    // 0x004c6080: reads the texture from `stream`, then creates it through slot 4.
+    // Reads the texture from `stream`, then creates it through slot 4.
     virtual int LoadSurface(FileStream* stream, int width, int height, int minimumSize,
                             int fileFormat, int dataSize, int format, ColorMapper* palette,
                             int flags, void* surfacePalette, int srcBlend, int destBlend,
                             TextureContext* choice, int alphaThreshold, unsigned int key);
-    virtual TextureMap* Clone();               // 0x004c71c0: a copy of the texture
-    virtual int IsResident();                 // 0x004c7470: whether +0x74 exists
-    // 0x004c7480: creates the texture surface from +0x70 (or shares it).
+    virtual TextureMap* Clone();               // a copy of the texture
+    virtual int IsResident();                 // whether +0x74 exists
+    // Creates the texture surface from +0x70 (or shares it).
     virtual int CreateTextureSurface(int upload, int asRenderTarget, int localVideo);
-    // 0x004c7640: uploads +0x70 into +0x74, level by level.
+    // Uploads +0x70 into +0x74, level by level.
     virtual int Upload(struct Win32Rect* rect, int mode);
-    virtual void ReleaseTextureSurface();     // 0x004c7610: releases the texture surface
-    virtual int SetAsTexture();               // 0x004c7970: sets it as texture stage 0
-    virtual void RecreateIfLost();            // 0x004c6040: restores a lost surface
-    virtual void* LockSurface(void* rect, long* pitch, int flags);          // 0x004c79e0: locks +0x70
-    virtual int UnlockSurface(void* rect);        // 0x004c7a50: unlocks +0x70
-    virtual int BuildMipLevels(int filter);       // 0x004c77d0: builds the mip levels
-    virtual void* LockLevel(int level);            // 0x004c7a70: locks a mip level
-    virtual int UnlockLevel(int level);          // 0x004c7ad0: unlocks it
-    virtual int ApplyColorKey(unsigned int color);        // 0x004c81d0: colour-keys every level
-    virtual void Bind();                      // 0x004c79a0: binds and applies the render states
-    virtual int DumpAllLevels();              // 0x004c8430: dumps every mip level
+    virtual void ReleaseTextureSurface();     // releases the texture surface
+    virtual int SetAsTexture();               // sets it as texture stage 0
+    virtual void RecreateIfLost();            // restores a lost surface
+    virtual void* LockSurface(void* rect, long* pitch, int flags);          // locks +0x70
+    virtual int UnlockSurface(void* rect);        // unlocks +0x70
+    virtual int BuildMipLevels(int filter);       // builds the mip levels
+    virtual void* LockLevel(int level);            // locks a mip level
+    virtual int UnlockLevel(int level);          // unlocks it
+    virtual int ApplyColorKey(unsigned int color);        // colour-keys every level
+    virtual void Bind();                      // binds and applies the render states
+    virtual int DumpAllLevels();              // dumps every mip level
 
-    int RestoreTextureSurface();              // 0x004c7420: recreates a lost texture surface
-    // 0x004c7b40: copies `rect` of +0x70 to (x, y) in `destination`,
+    int RestoreTextureSurface();              // recreates a lost texture surface
+    // Copies `rect` of +0x70 to (x, y) in `destination`,
     // blending through `table` when given.
     int CopyRectTo(unsigned long x, unsigned long y, DirectDrawSurface* destination,
                               struct Win32Rect* rect, int flags, unsigned char* table);
-    // 0x004c7b00: blits +0x70 into `destination` unless `skip`.
+    // Blits +0x70 into `destination` unless `skip`.
     int BlitTo(void* destinationRect, DirectDrawSurface* destination,
                               void* sourceRect, int flags, int skip);
-    // 0x004c83a0: the mip level whose width is `width`, or 0.
+    // The mip level whose width is `width`, or 0.
     DirectDrawSurface* FindMipLevel(int width);
-    int DumpLevel(DirectDrawSurface* surface, const char* name);             // 0x004c84e0: dumps a level
-    void SetColorKey(unsigned int color);           // 0x004c7e30: sets the colour key
-    int ColorKeyLevel(DirectDrawSurface* surface, unsigned int color);         // 0x004c7ef0: keys a level
-    // 0x004c68e0: creates +0x70 with the first of `formats` (0-terminated)
+    int DumpLevel(DirectDrawSurface* surface, const char* name);             // dumps a level
+    void SetColorKey(unsigned int color);           // sets the colour key
+    int ColorKeyLevel(DirectDrawSurface* surface, unsigned int color);         // keys a level
+    // Creates +0x70 with the first of `formats` (0-terminated)
     // the device accepts.
     int CreateSystemSurface(DDSurfaceDesc2* desc, int flags, int* formats);
-    void WriteLevel(DDSurfaceDesc2* desc, const char* name);            // 0x004c8550: writes a level
+    void WriteLevel(DDSurfaceDesc2* desc, const char* name);            // writes a level
 
     DirectDrawSurface* systemSurface;    // +0x70: system-memory surface (counted in DirectX memory)
     DirectDrawSurface* textureSurface;   // +0x74: texture surface

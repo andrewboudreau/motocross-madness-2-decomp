@@ -28,31 +28,31 @@ struct VCRPositionBlock {
 
 class VCR {
 public:
-    VCR(unsigned int size);                                           // 0x00524110
-    ~VCR();                                                           // 0x005241b0
-    int ClaimRecordSlot(unsigned int size, int* index, void** data);        // 0x00524220: next fill slot, behind a size header
-    void CommitRecordSlot(int index);                                        // 0x005242e0: state 1
-    void TakeSlotToWrite(void** data, int* size, int* index);                // 0x00524300: advances the write cursor
-    int HasSlotToWrite();                                                    // 0x00524350
-    int ClaimReadSlot(unsigned int size, int* index, void** data);          // 0x00524390: next fill slot, no header
-    void CommitReadSlot(int position, int index);                            // 0x00524440: state 1 with the file position
-    int TakePlaybackSlot(void** data, unsigned int* size, int* position, int* index); // 0x00524460: 0, or 1/2 at an end, 4 when empty
-    void ReleaseSlot(int index);                                             // 0x00524540: state 0
-    int HasRoomToRead();                                                     // 0x00524560
-    void AppendPosition(int position, int timeMs);                           // 0x00524590
-    void ClearPositions();                                                   // 0x00524640
-    int StepPositionBack(int* timeMs);                                       // 0x005246c0
-    int PeekPosition(int* timeMs);                                           // 0x005247c0: skips one -1 marker
-    void SeekPosition(int position);                                         // 0x00524870
-    void SetFirstPosition(int position);                                     // 0x005248f0: offset after the file header
-    int GetFirstPosition();                                                  // 0x00524900
-    void ResetSlots();                                                       // 0x00524910
-    void MarkForwardEnd();                                                   // 0x00524940: state 2 on the next fill slot
-    void MarkReverseEnd();                                                   // 0x00524970: state 3 on the next fill slot
-    int AdvanceWriteCursor();                                                // 0x005249a0
-    int AdvancePlayCursor();                                                 // 0x005249d0
-    int AdvanceFillCursor();                                                 // 0x00524a00
-    int NextSlot(int index);                                                 // 0x00524a30: ring successor
+    VCR(unsigned int size);
+    ~VCR();
+    int ClaimRecordSlot(unsigned int size, int* index, void** data);        // next fill slot, behind a size header
+    void CommitRecordSlot(int index);                                        // state 1
+    void TakeSlotToWrite(void** data, int* size, int* index);                // advances the write cursor
+    int HasSlotToWrite();
+    int ClaimReadSlot(unsigned int size, int* index, void** data);          // next fill slot, no header
+    void CommitReadSlot(int position, int index);                            // state 1 with the file position
+    int TakePlaybackSlot(void** data, unsigned int* size, int* position, int* index); // 0, or 1/2 at an end, 4 when empty
+    void ReleaseSlot(int index);                                             // state 0
+    int HasRoomToRead();
+    void AppendPosition(int position, int timeMs);
+    void ClearPositions();
+    int StepPositionBack(int* timeMs);
+    int PeekPosition(int* timeMs);                                           // skips one -1 marker
+    void SeekPosition(int position);
+    void SetFirstPosition(int position);                                     // offset after the file header
+    int GetFirstPosition();
+    void ResetSlots();
+    void MarkForwardEnd();                                                   // state 2 on the next fill slot
+    void MarkReverseEnd();                                                   // state 3 on the next fill slot
+    int AdvanceWriteCursor();
+    int AdvancePlayCursor();
+    int AdvanceFillCursor();
+    int NextSlot(int index);                                                 // ring successor
 
     VCRSlot slots[256];          // +0x0000
     int writeCursor;                    // +0x1000: last slot handed to the file writer

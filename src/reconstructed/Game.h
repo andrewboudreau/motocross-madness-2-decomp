@@ -51,28 +51,28 @@ void DeleteDisplays();
 // yet reconstructed are placeholders; names are provisional.
 class Game {
 public:
-    Game();                                   // 0x00467990
+    Game();
     virtual ~Game();                          // 0x00468a10 (deleting wrapper 0x00467ac0)
     virtual int Startup();                    // 0x00467ae0 (shared "return 1" body)
-    virtual int Initialize();                 // 0x00467af0: creates the controls
+    virtual int Initialize();                 // creates the controls
     virtual int OpenResources();              // 0x00468c90 (shared "return 1" body)
     virtual int CreateGameObjects();          // 0x00468c90
     virtual int OnActivate();                 // 0x00467ae0
     virtual int OnDeactivate();               // 0x00467ae0
     virtual int SetRenderStates() = 0;       // render state setup (PCGame)
-    virtual int RenderFrame();                // 0x00467eb0: renders a frame
-    virtual int PresentFrame();               // 0x004685c0
-    virtual int Tick();                       // 0x004685d0; functional QPC candidate in samples/game
-    virtual int SetInputSuspended(int value);                                             // 0x004688a0
-    virtual int OnInputEvent(int value);                                          // 0x004688e0
-    virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);     // 0x00468900
-    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);       // 0x00468930
-    virtual int Shutdown();                   // 0x00468a30: shutdown
-    virtual int CreateNetworkInterface(int value); // 0x00468ae0: news the NetworkInterface into +0x08
-    // 0x00468ba0: network messages; NetworkInterface 0x004aced0 passes a
+    virtual int RenderFrame();                // renders a frame
+    virtual int PresentFrame();
+    virtual int Tick();                       // functional QPC candidate in samples/game
+    virtual int SetInputSuspended(int value);
+    virtual int OnInputEvent(int value);
+    virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);
+    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
+    virtual int Shutdown();                   // shutdown
+    virtual int CreateNetworkInterface(int value); // news the NetworkInterface into +0x08
+    // Network messages; NetworkInterface 0x004aced0 passes a
     // NetMessage's type, data, from, to and flags.
     virtual int OnNetworkMessage(int type, void* data, int from, int to, int flags);
-    virtual int FindDataFile(const char* name, char* path);         // 0x00468bd0
+    virtual int FindDataFile(const char* name, char* path);
     virtual int SwitchDisplayMode(int mode) = 0;
     // Slots 20-29 are PCGame's registry accessors under its key
     // (RegQueryValueExA / RegSetValueExA, PCGame.cpp): 20 reads a DWORD, 21
@@ -97,13 +97,13 @@ public:
     virtual int SetRegistryFlag(const char* name, int value) = 0;
     virtual int SetRegistryString(const char* name, const char* value) = 0;
     virtual int SetRegistryBinary(const char* name, const void* data, unsigned long size) = 0;
-    virtual int GetStringResource(int id, char* text);                                    // 0x00468c60
+    virtual int GetStringResource(int id, char* text);
     virtual RenderTarget* CreateRenderTarget() = 0;
     virtual int InitializeDisplay() = 0;
-    virtual int AttachRenderTarget();         // 0x00467e80
+    virtual int AttachRenderTarget();
     virtual int FilterDisplayModes(PCVideoCard* display) = 0;   // filters display modes
 
-    // 0x00467b70: creates the root objects, sound, textures and (with the
+    // Creates the root objects, sound, textures and (with the
     // "DebugOverlay" registry flag) the debug overlay.
     int CreateObjects(char* message);
     void ResetClock();             // 0x00468880 (PCCamera slot 27)

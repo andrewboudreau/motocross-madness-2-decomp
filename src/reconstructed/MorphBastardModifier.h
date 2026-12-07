@@ -96,7 +96,7 @@ struct MorphBastardObject {
 
 #include "MorphBastardModifierCore.h"
 
-// 0x004a3bb0: qsort order of MorphBastardTarget by value.
+// Qsort order of MorphBastardTarget by value.
 int CompareTargets(const void* a, const void* b);
-// 0x004a3be0: the angle between two unit vectors (0 at 1, pi/2 at 0, else acos).
+// The angle between two unit vectors (0 at 1, pi/2 at 0, else acos).
 float AngleBetween(Vector3 a, Vector3 b);

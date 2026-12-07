@@ -16,7 +16,7 @@
         handle = 0;                   \
     }
 
-// 0x004e6f80: the worker thread. It records queued ring records to the VCR
+// The worker thread. It records queued ring records to the VCR
 // file, plays them back into the ring and seeks, driven by the eleven events;
 // `message` keeps the last status text (the retail literals) but is not
 // otherwise used.
@@ -306,7 +306,6 @@ done:
     return 0;
 }
 
-// 0x004e77f0
 VCRInterface::VCRInterface() : GameObject(1) {
     workerThread = 0;
     writeEvent = 0;
@@ -337,7 +336,6 @@ VCRInterface::VCRInterface() : GameObject(1) {
     workerAcknowledged = 1;
 }
 
-// 0x004e78b0
 VCRInterface::~VCRInterface() {
     if (workerThread) {
         SetEvent(stopEvent);
@@ -362,7 +360,6 @@ VCRInterface::~VCRInterface() {
         DebugFree(recordBuffer, __FILE__, 442);
 }
 
-// 0x004e7a00
 void VCRInterface::SignalAndWait(HANDLE event, DWORD interval) {
     int waiting;
 
@@ -382,7 +379,6 @@ void VCRInterface::SignalAndWait(HANDLE event, DWORD interval) {
     }
 }
 
-// 0x004e7a90
 int VCRInterface::Start(int callback, int header, int headerSize, int mode, int fileName,
                         unsigned int size, VCRFile* owner) {
     DWORD interval;
@@ -435,7 +431,7 @@ int VCRInterface::Start(int callback, int header, int headerSize, int mode, int 
     return 1;
 }
 
-// 0x004e7d60: per-frame playback step (mode 1); KrustyVCR shares it. Takes
+// Per-frame playback step (mode 1); KrustyVCR shares it. Takes
 // queued records from the ring and hands them to the callback at +0x80.
 // Always returns 1.
 // Not exact (276 of 2412 bytes in place, 2448 compiled: retail keeps 0 and 1
@@ -710,7 +706,6 @@ int VCRInterface::Tick(float frameTime) {
     return 1;
 }
 
-// 0x004e86d0
 void VCRInterface::CloseFile(int header, int headerSize, int wait) {
     int fast = vcrFile->memory;
 
@@ -722,7 +717,6 @@ void VCRInterface::CloseFile(int header, int headerSize, int wait) {
         SetEvent(closeFileEvent);
 }
 
-// 0x004e8720
 int VCRInterface::QueueRecord(int type, int id, const void* data, unsigned int size) {
     void* block;
     int* record;
@@ -754,7 +748,6 @@ int VCRInterface::QueueRecord(int type, int id, const void* data, unsigned int s
     return 1;
 }
 
-// 0x004e8810
 int VCRInterface::TakeRecord(int* type, int* id, int* position, void* data, unsigned int* size, int signal) {
     void* block;
     int* record;
@@ -806,7 +799,6 @@ int VCRInterface::TakeRecord(int* type, int* id, int* position, void* data, unsi
     return 4;
 }
 
-// 0x004e8990
 void VCRInterface::StopReading() {
     EnterCriticalSection(&lock);
     readsReset = 0;
@@ -815,7 +807,6 @@ void VCRInterface::StopReading() {
     SetEvent(stopReadingEvent);
 }
 
-// 0x004e89c0
 void VCRInterface::RestartReverseRead() {
     if (frameRing) {
         EnterCriticalSection(&lock);
@@ -829,7 +820,6 @@ void VCRInterface::RestartReverseRead() {
     }
 }
 
-// 0x004e8a20
 void VCRInterface::Seek(unsigned int milliseconds) {
     if (frameRing) {
         SetEvent(seekEvent);
@@ -838,7 +828,6 @@ void VCRInterface::Seek(unsigned int milliseconds) {
     }
 }
 
-// 0x004e8a70
 void VCRInterface::Rewind() {
     if (frameRing) {
         EnterCriticalSection(&lock);

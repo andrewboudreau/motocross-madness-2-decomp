@@ -41,10 +41,10 @@ unsigned short BlendFontTexel1555(unsigned short texel, unsigned short dest, uns
 // characters of laid-out quads. Names are provisional.
 class TextService {
 public:
-    // 0x0050ac30: room for `count` fonts; the rectangle (x, y)-(x + width,
+    // Room for `count` fonts; the rectangle (x, y)-(x + width,
     // y + height).
     TextService(unsigned int count, float x, float y, float width, float height);
-    ~TextService();                    // 0x0050ad30: releases the fonts
+    ~TextService();                    // releases the fonts
 
     // 0x0050ae80 (cdecl): adds the archive `archive`, then loads the
     // `count` fonts `names` (cell file "<name>.cell", texture
@@ -53,10 +53,10 @@ public:
                                                      int format, TextureMapManager* manager, float x,
                                                      float y, float width, float height, TextureContext* textures);
 
-    void SelectFont(const char* font);            // 0x0050ade0: selects the font named `font`
-    void SetFont(unsigned int index, FontTexture* font);               // 0x0050ae60
+    void SelectFont(const char* font);            // selects the font named `font`
+    void SetFont(unsigned int index, FontTexture* font);
 
-    // 0x0050b080: draws `text` at (x, y) into `texture`, wrapping at its
+    // Draws `text` at (x, y) into `texture`, wrapping at its
     // width; returns the x past its end. 0x0050b700 (format 1555) and
     // 0x0050b400 (format 4444) are the 16-bit versions; they take the
     // colour already converted.
@@ -64,11 +64,11 @@ public:
     int DrawText4444(TextureMap* texture, int x, int y, const char* text, unsigned short color);
     int DrawText1555(TextureMap* texture, int x, int y, const char* text, unsigned short color);
 
-    // 0x0050ba00: lays `text` out from the top left of `rect` as two
+    // Lays `text` out from the top left of `rect` as two
     // triangles per character; returns the vertices, their count in *count.
     void* LayoutText(const OverlayRect* rect, const char* text,
                      unsigned int color, int* count);
-    // 0x0050bd30: draws vertices laid out by 0x0050ba00.
+    // Draws vertices laid out by 0x0050ba00.
     void DrawVertices(RenderTarget* target, void* vertices, int count);
 
     FontTexture* currentFont;                 // selected font

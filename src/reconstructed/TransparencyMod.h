@@ -24,7 +24,7 @@ public:
     explicit TransparencyMod(int flags);       // 0x005206a0 (ret 4)
     virtual ~TransparencyMod();                // 0x00520810 (deleting wrapper 0x005206d0)
     virtual void ModifyMesh(D3DIMSoultreeObject* object, SoultreeSurface* mesh,
-                            SoultreeSurface** out); // 0x005206f0
+                            SoultreeSurface** out);
 
     int appliedState;                          // +0x40 state last applied to a whole level of detail
     int isTransparent;                         // +0x44 1: transparent

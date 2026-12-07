@@ -17,7 +17,6 @@ static inline int LevelArea(int level) {
     return side * side;
 }
 
-// 0x0050f6a0
 CacheTexture::CacheTexture(TextureMapManager* manager, ManagedTextureGroup* group, int level)
     : PCTextureMap(manager, 0) {
     ownerGroup = group;
@@ -34,7 +33,6 @@ CacheTexture::CacheTexture(TextureMapManager* manager, ManagedTextureGroup* grou
     field_0x188 = 0;
 }
 
-// 0x0050f890
 int CacheTexture::ListTextures(ContainerList<ManagedTexture*>* textures) {
     textures->Clear();
     if (rootRegion)
@@ -42,7 +40,6 @@ int CacheTexture::ListTextures(ContainerList<ManagedTexture*>* textures) {
     return 0;
 }
 
-// 0x0050f8e0
 int CacheTexture::CollectOccupants(ContainerList<ManagedTexture*>* textures, CacheTextureRegion* region) {
     if (region->quarters[0]) {
         int count = 0;
@@ -75,7 +72,6 @@ static inline int TakeLargest(int* wanted) {
     return -1;
 }
 
-// 0x0050f9b0
 int CacheTexture::ReserveRegions(int* levels, int count) {
     int wanted[9];
     memset(wanted, 0, sizeof(wanted));
@@ -149,7 +145,6 @@ int CacheTexture::ReserveRegions(int* levels, int count) {
     return fitted;
 }
 
-// 0x0050fc40
 void CacheTexture::EmptyPage() {
     CacheTextureRegion* root = rootRegion;
     if (root->quarters[0])
@@ -158,7 +153,6 @@ void CacheTexture::EmptyPage() {
         EvictRegion(root);
 }
 
-// 0x0050fc60
 CacheTextureRegion* CacheTexture::FirstQuarter(CacheTextureRegion* region) {
     CacheTextureRegion* first = region->quarters[0];
     if (!first) {
@@ -168,7 +162,6 @@ CacheTextureRegion* CacheTexture::FirstQuarter(CacheTextureRegion* region) {
     return first;
 }
 
-// 0x0050fc90
 void CacheTexture::EvictRegion(CacheTextureRegion* region) {
     if (region->occupant) {
         region->occupant->page = 0;
@@ -184,7 +177,6 @@ void CacheTexture::EvictRegion(CacheTextureRegion* region) {
     }
 }
 
-// 0x0050fd60
 void CacheTexture::FreeQuarters(CacheTextureRegion* region) {
     if (!region->quarters[0])
         return;
@@ -201,7 +193,6 @@ void CacheTexture::FreeQuarters(CacheTextureRegion* region) {
     }
 }
 
-// 0x0050fdb0
 int CacheTexture::PlaceTextures(ContainerList<ManagedTexture*>* textures,
                                         ContainerList<ManagedTexture*>* placed) {
     while (textures->m_count > 0) {
@@ -222,7 +213,6 @@ int CacheTexture::PlaceTextures(ContainerList<ManagedTexture*>* textures,
     return 1;
 }
 
-// 0x0050ffa0
 CacheTextureRegion* CacheTexture::SplitRegion(CacheTextureRegion* region) {
     float left = region->left;
     float right = region->right;
@@ -255,7 +245,6 @@ CacheTextureRegion* CacheTexture::SplitRegion(CacheTextureRegion* region) {
     return region->quarters[0];
 }
 
-// 0x00510120
 void CacheTexture::ReleaseRegion(CacheTextureRegion* region, int merge) {
     if (region->occupant) {
         region->occupant->page = 0;
@@ -285,7 +274,6 @@ void CacheTexture::ReleaseRegion(CacheTextureRegion* region, int merge) {
     }
 }
 
-// 0x00510250
 int CacheTexture::PlaceTexture(ManagedTexture* texture, CacheTextureRegion* region) {
     region->occupant = texture;
     texture->region = region;
@@ -298,12 +286,11 @@ int CacheTexture::PlaceTexture(ManagedTexture* texture, CacheTextureRegion* regi
     return 1;
 }
 
-// 0x005102b0
 void CacheTexture::RemoveTexture(ManagedTexture* texture) {
     ReleaseRegion(texture->region, 1);
 }
 
-// 0x005102d0: blits the occupant's mip levels into its region, then uploads
+// Blits the occupant's mip levels into its region, then uploads
 // the page or marks it dirty.
 // Not exact (466 of 558 bytes, 557 compiled: a failed Blt returns 0 from
 // inside the second loop, so its result is no longer kept in a frame slot and

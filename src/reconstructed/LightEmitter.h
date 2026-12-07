@@ -14,8 +14,8 @@
 // target class is established.
 class UnknownLightEmitterTarget {
 public:
-    void SetRgbColor(unsigned int color);           // 0x0049de70
-    void SetPosition(const Vector3* position);      // 0x0049de90
+    void SetRgbColor(unsigned int color);
+    void SetPosition(const Vector3* position);
 
     unsigned char field_0x00[0xb8];
     Vector3 targetPosition;                                    // +0xb8 the emitter's position (SetPosition)
@@ -28,7 +28,7 @@ class TextureMapManager;
 
 class LightEmitter : public GameObject {
 public:
-    explicit LightEmitter(int flags);               // 0x0049deb0
+    explicit LightEmitter(int flags);
     virtual ~LightEmitter();                        // 0x0049dfc0 (deleting wrapper 0x0049dfa0)
     // Slot 12 is the shared `return 1` body 0x00467ae0.
     virtual int PrepareGeometry();
@@ -40,11 +40,11 @@ public:
                                         const Vector3* position, const Vector3* direction,
                                         float range, int sphere, int a8, TextureMapManager* flareTextures, const char* flareName,
                                         int index);
-    unsigned int PackedColor();                  // 0x0049dfd0: packed ARGB colour
-    void SetColor(unsigned int color);        // 0x0049e020: sets the colours
-    void SetRange(float range);                            // 0x0049e0f0
-    void SetPosition(const Vector3* position);             // 0x0049e150
-    void SetDirection(const Vector3* direction);           // 0x0049e1e0
+    unsigned int PackedColor();                  // packed ARGB colour
+    void SetColor(unsigned int color);        // sets the colours
+    void SetRange(float range);
+    void SetPosition(const Vector3* position);
+    void SetDirection(const Vector3* direction);
 
     int lightType;                          // type (LightManager 0x004a0190 searches it)
     // +0x30..+0x97 has the D3DLIGHT7 layout (strong inference: 0x68 bytes, a
@@ -73,14 +73,14 @@ public:
 
 class LightManager : public GameObject {
 public:
-    explicit LightManager(int flags);               // 0x0049e390
+    explicit LightManager(int flags);
     virtual ~LightManager();                        // 0x0049e400 (deleting wrapper 0x0049e3e0)
     // Slot 8 is the shared base-forwarding body 0x004452e0.
     virtual GameObject* SetRenderContext(void* context);
 
-    void AddLight(LightEmitter* light);      // 0x0049e470: adds a light
-    void MarkChanged();                         // 0x0049e490: counts a change
-    LightEmitter* FindLightOfType(int type);        // 0x004a0190: first light of `type`
+    void AddLight(LightEmitter* light);      // adds a light
+    void MarkChanged();                         // counts a change
+    LightEmitter* FindLightOfType(int type);        // first light of `type`
     // 0x0049e4a0 lights `count` vertices: it grows the per-vertex
     // red/green/blue arrays, picks a worker by light count and type, then
     // scales the optional colour array by the results (the terrain calls it
@@ -95,11 +95,11 @@ private:
     // Retail calls the workers as thiscall on the LightManager with the five
     // leading arguments (`mov ecx, esi` before each call).
     void LightAny(const Matrix4* matrix, int count, void* normals, void* buffer,
-                  int stride);  // 0x0049e6b0
+                  int stride);
     void LightOne(const Matrix4* matrix, int count, void* normals, void* buffer,
-                  int stride);  // 0x0049f1c0
+                  int stride);
     void LightAmbientPlusOne(const Matrix4* matrix, int count, void* normals, void* buffer,
-                             int stride);  // 0x0049f8d0
+                             int stride);
 public:
 
     int lightCount;                         // light count

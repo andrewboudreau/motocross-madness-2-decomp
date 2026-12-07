@@ -12,5 +12,5 @@ struct QueryHit {
 };
 
 // Shared query state; the existing definitions remain in BoundingBoxTreeQuery.cpp.
-extern int g_CollisionScratchCount;       // 0x00579014
+extern int g_CollisionScratchCount;
 extern QueryHit* g_CollisionBoxResult;    // 0x00579058, mutable hit-record pointer

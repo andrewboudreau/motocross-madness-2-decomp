@@ -15,17 +15,17 @@
 #define SPI_SETSHOWIMEUI 0x006F
 #endif
 
-static BOOL g_savedShowImeUi;      // 0x0068ace4
-static int g_showImeUiSaved;       // 0x0068ace8
+static BOOL g_savedShowImeUi;
+static int g_showImeUiSaved;
 
-// 0x0052ff00: remembers whether the IME status window is shown.
+// Remembers whether the IME status window is shown.
 void SaveImeStatus()
 {
     SystemParametersInfoA(SPI_GETSHOWIMEUI, 0, &g_savedShowImeUi, 0);
     g_showImeUiSaved = 1;
 }
 
-// 0x0052ff20: drains the message queue, then restores the remembered
+// Drains the message queue, then restores the remembered
 // IME status-window setting.
 void RestoreImeStatus()
 {

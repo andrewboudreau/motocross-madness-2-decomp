@@ -21,40 +21,40 @@ struct BackgroundRegion {
 
 class BackgroundImage : public GameObject {
 public:
-    explicit BackgroundImage(int flags);  // 0x00403d50
+    explicit BackgroundImage(int flags);
     virtual ~BackgroundImage();           // 0x00404010 (deleting wrapper 0x00403da0)
 
-    virtual GameObject* SetRenderContext(void* context);    // 0x00403f30: creates the off-screen copy
-    virtual int RenderPre3D();            // 0x00403dc0: restores the background
-    virtual int RenderPost3D();           // 0x00403ec0: draws the image
-    virtual int OnActivate();             // 0x00404de0
+    virtual GameObject* SetRenderContext(void* context);    // creates the off-screen copy
+    virtual int RenderPre3D();            // restores the background
+    virtual int RenderPost3D();           // draws the image
+    virtual int OnActivate();
     // Slot 27 (shared `return 1` body 0x004627f0): draws the background into
     // `surface` (the off-screen copy, or the target for a full restore).
     virtual int DrawBackground(DirectDrawSurface* surface);
 
-    void SetImage(PCTextureMap* image);                // 0x004040b0: sets the image
-    int AllocRegion(int owner);               // 0x004040f0: allocates a region
-    void ReleaseRegion(int index);              // 0x00404200: releases a region
-    void SetRegionRect(int index, CameraRect* rect); // 0x00404240
-    int RestoreRegions();                               // 0x004042e0: restores the regions
-    int ClearRegionDepth();                             // 0x004043c0: clears their depth
+    void SetImage(PCTextureMap* image);                // sets the image
+    int AllocRegion(int owner);               // allocates a region
+    void ReleaseRegion(int index);              // releases a region
+    void SetRegionRect(int index, CameraRect* rect);
+    int RestoreRegions();                               // restores the regions
+    int ClearRegionDepth();                             // clears their depth
     int DrawImage(PCTextureMap* image, CameraRect* rect, void* sourceRect, int flags, int index,
-                              int dirty, int* frames, int skip); // 0x00404480: draws an image
-    // 0x00404700: copies `rect` of `image` to (x, y) (GameCursor slot 15).
+                              int dirty, int* frames, int skip); // draws an image
+    // Copies `rect` of `image` to (x, y) (GameCursor slot 15).
     int DrawImageRect(PCTextureMap* image, int x, int y, CameraRect* rect, int flags, int index,
                               int dirty, int* frames, unsigned char* table);
-    // 0x004049d0: a DC clipped to `rect` (gameui.cpp 0x0046ed70; not exact).
+    // a DC clipped to `rect` (gameui.cpp 0x0046ed70; not exact).
     int GetDc(void** dc, CameraRect* rect, int index, int dirty, int* frames, int* more,
                               CameraRect* clip);
     // Region `index`'s rectangle for the target's current frame.
     CameraRect& CurrentRegionRect(int index) {
         return regionTable[index].frameRects[((PCRenderTarget*)renderContext)->frameIndex];
     }
-    int ReleaseDc();                        // 0x00404c80: releases the DC
-    void MarkRegionPending(int index);              // 0x00404cb0
-    void ResetPendingRects();                           // 0x00404cd0: resets pending rectangles
-    void ClearRegionRect(int index);              // 0x00404d30
-    void MarkAllDirty();                       // 0x00404da0: marks everything dirty
+    int ReleaseDc();                        // releases the DC
+    void MarkRegionPending(int index);
+    void ResetPendingRects();                           // resets pending rectangles
+    void ClearRegionRect(int index);
+    void MarkAllDirty();                       // marks everything dirty
 
     PCTextureMap* currentImage;               // +0x2C  SetImage's image (released by the destructor); RenderPost3D draws it full size
     int imageVisible;                      // +0x30 visible

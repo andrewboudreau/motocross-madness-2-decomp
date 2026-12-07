@@ -23,12 +23,10 @@ inline void DirectoryEntry::Set(const char* fileName, unsigned int fileAttribute
     attributes = fileAttributes;
 }
 
-// 0x00449e60
 int DriveList::Rescan() {
     return ListDrives();
 }
 
-// 0x00449e70
 int DriveList::ListDrives() {
     char root[4];
     char* strings;
@@ -66,13 +64,11 @@ int DriveList::ListDrives() {
     return 1;
 }
 
-// 0x0044a000
 DriveList::~DriveList() {
     if (drives)
         delete drives;
 }
 
-// 0x0044a010
 int DriveList::FindVolume(const char* volumeName, int* index, unsigned int type) {
     int i;
 
@@ -95,7 +91,6 @@ int DriveList::FindVolume(const char* volumeName, int* index, unsigned int type)
     return 0;
 }
 
-// 0x0044a0b0
 int DriveList::GetDriveRoot(int index, char* root) {
     strcpy(root, "");
     if (!drives)
@@ -104,7 +99,6 @@ int DriveList::GetDriveRoot(int index, char* root) {
     return 1;
 }
 
-// 0x0044a130
 DirectoryList::DirectoryList() {
     GetCurrentDirectoryA(MAX_PATH, directory);
     COPY_NAME(pattern, "");
@@ -115,18 +109,15 @@ DirectoryList::DirectoryList() {
     DirectoryList::Scan();
 }
 
-// 0x0044a1d0
 void DirectoryList::SetDirectory(const char* directory) {
     COPY_NAME(this->directory, directory);
 }
 
-// 0x0044a220
 void DirectoryList::SetPattern(const char* pattern, int includeFiles) {
     COPY_NAME(this->pattern, pattern);
     this->includeFiles = includeFiles;
 }
 
-// 0x0044a270
 int DirectoryList::GetEntryName(int index, char* path) {
     strcpy(path, "");
     if (!entries || index < 0 || index >= count)
@@ -135,7 +126,6 @@ int DirectoryList::GetEntryName(int index, char* path) {
     return 1;
 }
 
-// 0x0044a2f0
 int DirectoryList::GetEntryStem(int index, char* name) {
     char drive[_MAX_DRIVE];
     char fileName[_MAX_FNAME];
@@ -151,7 +141,6 @@ int DirectoryList::GetEntryStem(int index, char* name) {
     return 1;
 }
 
-// 0x0044a3b0
 int DirectoryList::NextEntry(char* path) {
     strcpy(path, "");
     if (++current >= count) {
@@ -162,7 +151,6 @@ int DirectoryList::NextEntry(char* path) {
     return 1;
 }
 
-// 0x0044a440
 int DirectoryList::CurrentEntry(char* path) {
     strcpy(path, "");
     if (count > 0) {
@@ -172,7 +160,6 @@ int DirectoryList::CurrentEntry(char* path) {
     return 0;
 }
 
-// 0x0044a4c0
 int DirectoryList::NextName(char* name) {
     char drive[_MAX_DRIVE];
     char fileName[_MAX_FNAME];
@@ -187,7 +174,6 @@ int DirectoryList::NextName(char* name) {
     return 1;
 }
 
-// 0x0044a550
 int DirectoryList::CurrentName(char* name) {
     char drive[_MAX_DRIVE];
     char fileName[_MAX_FNAME];
@@ -203,7 +189,6 @@ int DirectoryList::CurrentName(char* name) {
     return 1;
 }
 
-// 0x0044a600
 int DirectoryList::IsListed(const char* name, unsigned int attributes) {
     if (!_stricmp("", name) || !_stricmp(".", name) || !_stricmp("..", name))
         return 0;
@@ -215,7 +200,6 @@ int DirectoryList::IsListed(const char* name, unsigned int attributes) {
     return 1;
 }
 
-// 0x0044a670
 int DirectoryList::Scan() {
     char search[MAX_PATH];
     WIN32_FIND_DATAA data;
@@ -267,7 +251,6 @@ int DirectoryList::Scan() {
     return 1;
 }
 
-// 0x0044a910
 int DirectoryList::Contains(const char* name) {
     int i;
 
@@ -285,7 +268,6 @@ int DirectoryList::GetCount() {
     return count;
 }
 
-// 0x0044a960
 int DirectoryList::DeleteTree(const char* path) {
     char child[MAX_PATH];
     DirectoryList* list = new (__FILE__, 374) DirectoryList;
@@ -309,18 +291,15 @@ int DirectoryList::DeleteTree(const char* path) {
     return RemoveDirectoryA(path);
 }
 
-// 0x0044aa90
 int DirectoryList::CompareNames(const void* a, const void* b) {
     return _stricmp((const char*)a, (const char*)b);
 }
 
-// 0x0044aab0
 void DirectoryList::SortByName() {
     if (count > 0)
         qsort(entries, count, sizeof(DirectoryEntry), CompareNames);
 }
 
-// 0x0044aae0
 DirectoryList::~DirectoryList() {
     if (entries) {
         delete entries;
@@ -328,23 +307,20 @@ DirectoryList::~DirectoryList() {
     }
 }
 
-// 0x0044ab10
 CombinedDirectoryList::CombinedDirectoryList() {
     strcpy(firstDirectory, "");
     strcpy(secondDirectory, "");
 }
 
-// 0x0044aba0
 CombinedDirectoryList::~CombinedDirectoryList() {
 }
 
-// 0x0044abb0
 void CombinedDirectoryList::SetDirectories(const char* first, const char* second) {
     COPY_NAME(firstDirectory, first);
     COPY_NAME(secondDirectory, second);
 }
 
-// 0x0044ac30: lists both directories, then merges them: the second
+// Lists both directories, then merges them: the second
 // directory's entries tagged 5, each first-directory name found there
 // retagged 3 and the others appended with 3.
 int CombinedDirectoryList::Scan() {

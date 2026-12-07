@@ -43,11 +43,11 @@ int SphereTouchesObject(const CollisionVec3* center, float radius, float radiusS
 
 // The type ids are compared as unsigned bytes: retail loads 0xff with
 // `mov bl, 0xff`, where a signed char -1 gives `or bl, 0xff`.
-static char s_typeIdsReady;                                  // 0x00688774
-static unsigned char s_collisionObjectTypeId = 0xff;         // 0x0056eeb0
-static unsigned char s_vegetationTypeId = 0xff;              // 0x0056eeb1
+static char s_typeIdsReady;
+static unsigned char s_collisionObjectTypeId = 0xff;
+static unsigned char s_vegetationTypeId = 0xff;
 
-// 0x004b08f0: whether a sphere of `radius` around `point` touches a
+// Whether a sphere of `radius` around `point` touches a
 // collision object (other than `self` and the two owner types) or a
 // vegetation cell. Returns `testObjects` or `testVegetation` for the first
 // hit, else 0. Raises point->y by half the radius when the quadtree query
@@ -107,7 +107,7 @@ int PlacementSphereBlocked(CollisionVec3* point, float radius, CollisionObject* 
     return 0;
 }
 
-// 0x004b0ac0: the square of `size` at (x, z), all scaled by `scale` * 256,
+// The square of `size` at (x, z), all scaled by `scale` * 256,
 // and whether `point` lies strictly inside it in x and z. The bounds go to
 // the optional outputs.
 int PointInPlacementSquare(const CollisionVec3* point, float x, float z, float size, float scale, float* minX,
@@ -130,7 +130,7 @@ int PointInPlacementSquare(const CollisionVec3* point, float x, float z, float s
     return 0;
 }
 
-// 0x004b0b80: does nothing unless `clamp` is set and `position` lies outside
+// Does nothing unless `clamp` is set and `position` lies outside
 // the square PointInPlacementSquare(position, 1, 1, 1, scale) reports. Then
 // each of x and z is set to `scale` * 1.2333 inside the square's edge when
 // `center` lies closer to that edge than that margin. Within `scale` * 10 of

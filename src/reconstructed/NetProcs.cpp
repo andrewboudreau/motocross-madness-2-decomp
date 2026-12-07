@@ -14,15 +14,15 @@
 #include "EventManager.h"
 #include "MenuId.h"
 
-extern "C" const GUID DPSPGUID_TCPIP;         // 0x005567e0
+extern "C" const GUID DPSPGUID_TCPIP;
 
 SerialSettings g_SerialSettings;
 int g_SessionListCount;
 
-// 0x0056eadc: the baud rates SerialPopupDlg offers ("ButBaud").
+// The baud rates SerialPopupDlg offers ("ButBaud").
 int g_SerialBaudRates[10] = {4800, 9600, 14400, 19200, 38400, 56000, 57600, 115200, 128000, 256000};
 
-// 0x0056eb94: the characters the session name edit box accepts.
+// The characters the session name edit box accepts.
 static const char kSessionNameCharacters[] =
     "\xc7\xfc\xe9\xe2\xe4\xe0\xe5\xe7\xea\xeb\xe8\xef\xee\xec\xc4\xc5"
     "\xc9\xe6\xc6\xf4\xf6\xf2\xfb\xf9\xff\xd6\xdc\xe1\xed\xf3\xfa\xf1"
@@ -36,7 +36,6 @@ static const char kSessionNameCharacters[] =
     "\xfd\xfe"
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-()$#";
 
-// 0x004ae460
 void JoinSelectedSession(DialogEvent* event) {
     int selection = static_cast<UIListBox*>(event->dialog->FindControl("LstSessions", kControlAny))->GetSelectedRow();
     g_TrackGame->mode.selectedSession = selection;
@@ -52,7 +51,6 @@ void JoinSelectedSession(DialogEvent* event) {
     }
 }
 
-// 0x004ae500
 void HostJoinDlg::HandleEvent(DialogEvent* event) {
     switch (event->kind) {
     case kDialogInit: {
@@ -175,7 +173,6 @@ void HostJoinDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-// 0x004aea60
 void SerialPopupDlg::HandleEvent(DialogEvent* event) {
     char text[128];
     switch (event->kind) {
@@ -248,7 +245,6 @@ void SerialPopupDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-// 0x004aee10
 void TCPAddressDlg::HandleEvent(DialogEvent* event) {
     switch (event->kind) {
     case kDialogCommand:
@@ -274,7 +270,6 @@ void TCPAddressDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-// 0x004aef40
 void EndNetworkGame() {
     if (g_TrackGame->network) {
         delete g_TrackGame->network;
@@ -286,7 +281,6 @@ void EndNetworkGame() {
     g_TrackGame->mode.raceSettings.multiplayerAiRacerCount = 0;
 }
 
-// 0x004aefa0
 int EnsureNetworkInterface() {
     if (!g_TrackGame->network && !g_TrackGame->CreateNetworkInterface(1)) {
         EndNetworkGame();
@@ -295,7 +289,6 @@ int EnsureNetworkInterface() {
     return 1;
 }
 
-// 0x004aefd0
 void SessionDlg::HandleEvent(DialogEvent* event) {
     switch (event->kind) {
     case kDialogCommand:
@@ -320,7 +313,6 @@ void SessionDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-// 0x004af100
 void WaitOrCallDlg::HandleEvent(DialogEvent* event) {
     switch (event->kind) {
     case kDialogCommand:
@@ -384,7 +376,6 @@ void WaitOrCallDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-// 0x004af470
 void ConnectErrorDlg::HandleEvent(DialogEvent* event) {
     switch (event->kind) {
     case kDialogCommand:
@@ -411,7 +402,6 @@ void ConnectErrorDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-// 0x004af590
 void PlayerRemovedDlg::HandleEvent(DialogEvent* event) {
     switch (event->kind) {
     case kDialogCommand:

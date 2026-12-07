@@ -183,7 +183,7 @@ extern const TreeVec3 kVec3XAxis;
 extern const TreeVec3 kVec3YAxis;
 extern const TreeVec3 kVec3ZAxis;
 
-// 0x0042c260: the triangles of `model`'s current LOD (only those whose three corners lie in
+// The triangles of `model`'s current LOD (only those whose three corners lie in
 // `frame`'s vertex ranges when `frame` is non-null) as a deduplicated vertex list and three
 // indices per triangle.
 void GatherModelTriangles(TreeModelSource* model, SoultreeObject* frame, int* triCount,

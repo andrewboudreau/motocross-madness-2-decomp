@@ -7,7 +7,7 @@ struct HIC__;                                 // vfw.h's HIC handle type
 
 class VfwDecompressor {
 public:
-    ~VfwDecompressor();                   // 0x0052d050
+    ~VfwDecompressor();
 
     void* field_0x00;                         // debug-allocated buffer
     unsigned char field_0x04[0x10 - 0x04];

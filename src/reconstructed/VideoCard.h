@@ -13,16 +13,16 @@ unsigned int ReadClock();
 // PCVideoCard's fields start at +0x190. Names are provisional.
 class VideoCard {
 public:
-    VideoCard();                                  // 0x0052d180
+    VideoCard();
     virtual ~VideoCard();                         // 0x0052d240 (deleting wrapper 0x0052d200)
-    virtual void ReleaseResources();              // 0x0052d220: frees the mode table
+    virtual void ReleaseResources();              // frees the mode table
     // PCGame slot 32: width, height, depth, 2, 0, hardware, 1 (0 for the software renderer).
     virtual int SetDisplayMode(int width, int height, int bitDepth, int bufferCount, int refreshRate,
                                int hardware, int c) = 0;
     virtual int Present() = 0;                    // presents a frame
     virtual void RetryFlip(int value) = 0;           // called with 0 and 1 around a frame
 
-    // 0x0052d250: sorts the modes and returns the index of the matching one
+    // Sorts the modes and returns the index of the matching one
     // (a zero `bufferCount`/`refreshRate` matches any mode bufferCount/refresh rate), or -1.
     int FindDisplayMode(int width, int height, int bitDepth, int bufferCount, int refreshRate);
 

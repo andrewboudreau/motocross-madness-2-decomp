@@ -11,7 +11,7 @@
 #include "RenderInterfaces.h"
 #include "TextureMap.h"
 
-// 0x00511740: bytes per stored pixel of a file format.
+// Bytes per stored pixel of a file format.
 int BytesPerPixel(int fileFormat) {
     switch (fileFormat) {
     case 12:
@@ -56,7 +56,7 @@ int BytesPerPixel(int fileFormat) {
     return 0;
 }
 
-// 0x00511800: whether a file format is compressed. Formats 0..34 are all
+// Whether a file format is compressed. Formats 0..34 are all
 // listed: retail's table starts at 0 and merges the 0 cases with the
 // default.
 int IsCompressedFormat(int fileFormat) {
@@ -102,7 +102,7 @@ int IsCompressedFormat(int fileFormat) {
     return 0;
 }
 
-// 0x00511850: whether a file format stores mip levels.
+// Whether a file format stores mip levels.
 int HasMipLevels(int fileFormat) {
     switch (fileFormat) {
     case 0:
@@ -146,7 +146,7 @@ int HasMipLevels(int fileFormat) {
     return 0;
 }
 
-// 0x005118a0: the pixel format a file format decodes to.
+// The pixel format a file format decodes to.
 int DecodedFormat(int fileFormat) {
     switch (fileFormat) {
     case 12:
@@ -194,7 +194,7 @@ int DecodedFormat(int fileFormat) {
     return 0;
 }
 
-// 0x00511970: bytes per pixel of a pixel format. The 16-bit formats return
+// Bytes per pixel of a pixel format. The 16-bit formats return
 // separately; VC6 merges them into the block retail places first.
 int PixelFormatBytesPerPixel(int format) {
     switch (format) {
@@ -216,7 +216,7 @@ int PixelFormatBytesPerPixel(int format) {
     return 0;
 }
 
-// 0x005119c0: fills a DirectDraw pixel format (flags 0x40 RGB, 0x41 with
+// Fills a DirectDraw pixel format (flags 0x40 RGB, 0x41 with
 // alpha, 0x60 palettised). 8888 falls into the 24-bit case, so it reports
 // 24 bits, and 1555 into 555, as in retail.
 void FillPixelFormat(int format, void* pixelFormat) {
@@ -264,14 +264,14 @@ void FillPixelFormat(int format, void* pixelFormat) {
     }
 }
 
-// 0x00511ad0: whether a pixel format is 4444 or 8888.
+// Whether a pixel format is 4444 or 8888.
 int IsFormat4444Or8888(int format) {
     if (format != 4444)
         return format == 8888;
     return 1;
 }
 
-// 0x00511af0: the pixel format a DirectDraw pixel format describes: 555 or
+// The pixel format a DirectDraw pixel format describes: 555 or
 // 565 by green mask, 24-bit, 8888 for 32 bits, palettised otherwise. Other
 // 16-bit masks leave `format` unset (retail returns the argument's slot).
 int FormatFromPixelFormat(DDPixelFormat* pixelFormat) {
@@ -289,7 +289,7 @@ int FormatFromPixelFormat(DDPixelFormat* pixelFormat) {
     return format;
 }
 
-// 0x00511b40: reads the header field by field. Only 16, 24 and 32-bit
+// Reads the header field by field. Only 16, 24 and 32-bit
 // files of image type 2 (raw) or 10 (run-length) are accepted.
 TgaFile* ReadTgaHeader(FileStream* stream, TgaFile* file, int offset) {
     if (!file) {
@@ -332,7 +332,7 @@ failed:
     return 0;
 }
 
-// 0x00511d00: opens `path` "rb" in a new stream (Tgafile.cpp line 494) and
+// Opens `path` "rb" in a new stream (Tgafile.cpp line 494) and
 // reads its header; 0 when it cannot be opened.
 TgaFile* OpenAndReadHeader(const char* path, TgaFile* file, int resources) {
     FileStream* stream =
@@ -346,7 +346,7 @@ TgaFile* OpenAndReadHeader(const char* path, TgaFile* file, int resources) {
     return file;
 }
 
-// 0x00511dd0: reads the header and then the pixels for its depth; frees
+// Reads the header and then the pixels for its depth; frees
 // the file when the pixels cannot be read.
 TgaFile* ReadWholeFile(FileStream* stream, TgaFile* file, int offset) {
     file = ReadTgaHeader(stream, file, offset);
@@ -378,7 +378,7 @@ static inline void SwapBytes(unsigned char& a, unsigned char& b) {
     b = swap;
 }
 
-// 0x00511e80: reads 24-bit pixels, raw (image type 2) or run-length coded,
+// Reads 24-bit pixels, raw (image type 2) or run-length coded,
 // swapping red and blue, then flips bottom-up images through the scratch
 // row and marks them top-down.
 int ReadTgaPixels24(TgaFile* file, FileStream* stream) {
@@ -452,7 +452,7 @@ int ReadTgaPixels24(TgaFile* file, FileStream* stream) {
     return 1;
 }
 
-// 0x00512100: reads 32-bit pixels like 0x00511e80; literal run-length
+// Reads 32-bit pixels like 0x00511e80; literal run-length
 // pixels are read one at a time.
 int ReadTgaPixels32(TgaFile* file, FileStream* stream) {
     int count = file->height * file->width;
@@ -528,7 +528,7 @@ int ReadTgaPixels32(TgaFile* file, FileStream* stream) {
     return 1;
 }
 
-// 0x00512370: reads 16-bit pixels like 0x00511e80, without the colour
+// Reads 16-bit pixels like 0x00511e80, without the colour
 // swap; raw images are read row by row.
 int ReadTgaPixels16(TgaFile* file, FileStream* stream) {
     int count = file->height * file->width;
@@ -599,7 +599,7 @@ int ReadTgaPixels16(TgaFile* file, FileStream* stream) {
     return 1;
 }
 
-// 0x005125c0: opens `path` "rb" in a new stream (line 567), reads the header
+// Opens `path` "rb" in a new stream (line 567), reads the header
 // and the pixels for its depth and names the file after the path; frees the
 // file when the pixels cannot be read. Each failure deletes the stream on
 // its own path.
@@ -635,7 +635,7 @@ failed:
     return 0;
 }
 
-// 0x00512720: writes 24-bit `bits` to the TGA file `path`.
+// Writes 24-bit `bits` to the TGA file `path`.
 int WriteTga24(void* bits, int width, int height, unsigned int stride, const char* path, int descriptor) {
     TgaFile file;
     FillTgaHeader24(&file, bits, width, height);
@@ -643,7 +643,7 @@ int WriteTga24(void* bits, int width, int height, unsigned int stride, const cha
     return WriteTga(&file, stride, 0, descriptor);
 }
 
-// 0x005127a0: fills a 24-bit uncompressed true-colour header for `bits`.
+// Fills a 24-bit uncompressed true-colour header for `bits`.
 void FillTgaHeader24(TgaFile* file, void* bits, int width, int height) {
     file->idLength = 0;
     file->colorMapType = 0;
@@ -660,7 +660,7 @@ void FillTgaHeader24(TgaFile* file, void* bits, int width, int height) {
     file->bits = bits;
 }
 
-// 0x005127f0: writes 32-bit `bits` to the TGA file `path`.
+// Writes 32-bit `bits` to the TGA file `path`.
 int WriteTga32(void* bits, int width, int height, unsigned int stride, const char* path, int descriptor) {
     TgaFile file;
     FillTgaHeader32(&file, bits, width, height);
@@ -668,7 +668,7 @@ int WriteTga32(void* bits, int width, int height, unsigned int stride, const cha
     return WriteTga(&file, stride, 0, descriptor);
 }
 
-// 0x00512870: fills a 32-bit uncompressed true-colour header for `bits`.
+// Fills a 32-bit uncompressed true-colour header for `bits`.
 void FillTgaHeader32(TgaFile* file, void* bits, int width, int height) {
     file->idLength = 0;
     file->colorMapType = 0;
@@ -685,7 +685,7 @@ void FillTgaHeader32(TgaFile* file, void* bits, int width, int height) {
     file->bits = bits;
 }
 
-// 0x005128c0: writes 16-bit `bits` to the TGA file `path`.
+// Writes 16-bit `bits` to the TGA file `path`.
 int WriteTga16(void* bits, int width, int height, unsigned int stride, int greenMask, const char* path,
                           int descriptor) {
     TgaFile file;
@@ -694,7 +694,7 @@ int WriteTga16(void* bits, int width, int height, unsigned int stride, int green
     return WriteTga(&file, stride, greenMask, descriptor);
 }
 
-// 0x00512940: fills a 16-bit uncompressed true-colour header for `bits`.
+// Fills a 16-bit uncompressed true-colour header for `bits`.
 void FillTgaHeader16(TgaFile* file, void* bits, int width, int height) {
     file->idLength = 0;
     file->colorMapType = 0;
@@ -711,7 +711,7 @@ void FillTgaHeader16(TgaFile* file, void* bits, int width, int height) {
     file->bits = bits;
 }
 
-// 0x00512990: writes `file` to file->name: the header field by field, then
+// Writes `file` to file->name: the header field by field, then
 // the rows. 24-bit pixels go one by one with red and blue swapped; 32-bit
 // pixels are swapped in place and written in blocks; 16-bit rows go as
 // they are for 555 and pixel by pixel as 555 for 565. The 16-bit failures
@@ -798,7 +798,7 @@ failed:
     return 0;
 }
 
-// 0x00512dd0: frees a loaded file, its pixels and +0x120.
+// Frees a loaded file, its pixels and +0x120.
 void FreeFile(TgaFile* file) {
     if (file) {
         if (file->bits)

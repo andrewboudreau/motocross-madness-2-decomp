@@ -37,7 +37,7 @@ static inline Vec3 operator*(const Vec3& v, float s)
     return MakeVec3(v.x * s, v.y * s, v.z * s);
 }
 
-// 0x00515dc0: an empty string leaves nothing to split.
+// An empty string leaves nothing to split.
 Tokenizer::Tokenizer(char* text)
 {
     if (strlen(text) != 0)
@@ -46,7 +46,7 @@ Tokenizer::Tokenizer(char* text)
         rest = 0;
 }
 
-// 0x00515df0: returns the next token and skips the delimiters after it.
+// Returns the next token and skips the delimiters after it.
 char* Tokenizer::NextToken(const char* delimiters)
 {
     if (!rest)
@@ -64,7 +64,7 @@ char* Tokenizer::NextToken(const char* delimiters)
     return token;
 }
 
-// 0x00515e70: frees a node array (the loader's failure path).
+// Frees a node array (the loader's failure path).
 int Track::FreeNodeArray(FileStream* stream, TrackNode** nodes, int count)
 {
     if (!stream || !nodes)
@@ -321,7 +321,7 @@ int Track::LoadTrack(FileStream* stream, RaceGate* start, RaceGate* finish, int*
     return 1;
 }
 
-// 0x00516800: frees a node, its segments and its link array.
+// Frees a node, its segments and its link array.
 int Track::FreeNode(TrackNode* node)
 {
     if (!node)
@@ -337,7 +337,7 @@ int Track::FreeNode(TrackNode* node)
     return 1;
 }
 
-// 0x00516870: frees every node reachable from *start. A node is marked on
+// Frees every node reachable from *start. A node is marked on
 // its first visit and freed when its list entry comes back to the top.
 int Track::FreeReachableNodes(TrackNode** start)
 {
@@ -378,7 +378,7 @@ int Track::FreeReachableNodes(TrackNode** start)
     return 1;
 }
 
-// 0x00516980: the closest position on the track to p, in the horizontal
+// The closest position on the track to p, in the horizontal
 // plane, over every node reachable from the start node (the depth-first walk
 // of 0x00516870), and optionally its distance. As in 0x00516ca0 the
 // parameter is clamped first and the difference chosen after the clamp.
@@ -476,7 +476,7 @@ int Track::ClosestPointOnTrack(Vector3 p, TrackPos* out, float* outDistance)
     return 1;
 }
 
-// 0x00516ca0: the closest position on `node` to p, in the horizontal
+// The closest position on `node` to p, in the horizontal
 // plane, and optionally its distance. The segment parameter t is clamped
 // to [0, 1] first and the difference picked afterwards (t == 1: the next
 // point, t == 0: the segment start, otherwise the interpolation). VC6 then
@@ -555,7 +555,7 @@ int Track::ClosestPointOnNode(Vec3 p, TrackNode* node, TrackPos* out, float* out
      && (p.z >= (a)->z && p.z < (b)->z || p.z >= (b)->z && p.z < (a)->z) \
      && ((((b)->x - (a)->x) * (p.z - (a)->z) <= (p.x - (a)->x) * ((b)->z - (a)->z)) == (p.z >= (a)->z)))
 
-// 0x00516ef0: whether p lies, in the horizontal plane, inside the strip
+// Whether p lies, in the horizontal plane, inside the strip
 // between segment and next (edge points at +0x0c and +0x18, centre at
 // +0x00), by the crossing-number rule over six edges. The two centres go
 // through pointer locals: retail computes b.z - a.z first in the second
@@ -583,7 +583,7 @@ int Track::IsInsideStrip(Vec3 p, TrackSegment* segment, TrackSegment* next)
 
 #undef TRACK_EDGE_CROSSES
 
-// 0x00517310: whether `segment` belongs to `node`.
+// Whether `segment` belongs to `node`.
 int Track::NodeHasSegment(TrackSegment* segment, TrackNode* node)
 {
     for (TrackSegment* s = node->firstSegment; s; s = s->next) {
@@ -593,7 +593,7 @@ int Track::NodeHasSegment(TrackSegment* segment, TrackNode* node)
     return 0;
 }
 
-// 0x00517340: places a position near p, `distance` along the track from
+// Places a position near p, `distance` along the track from
 // `from` and within `range`, on the strip or on the work list's path.
 // Not exact (1509 bytes, 1533 compiled: VC6 gives the candidate list a frame
 // slot and other registers in the path loop; behaviour matches, see
@@ -724,7 +724,7 @@ int Track::PlaceNear(Vector3 p, TrackPos from, float distance, float range, int 
     return found;
 }
 
-// 0x00517930: frees a work list; its nodes too unless they came from the
+// Frees a work list; its nodes too unless they came from the
 // file (bit 0), or all of them when `all` is set.
 int Track::FreeWorkList(TrackListItem** list, int all)
 {
@@ -740,7 +740,7 @@ int Track::FreeWorkList(TrackListItem** list, int all)
     return 1;
 }
 
-// 0x005179a0: whether b is at or after a on the same node.
+// Whether b is at or after a on the same node.
 int Track::IsAtOrAfter(TrackPos a, TrackPos b)
 {
     if (a.node == b.node) {
@@ -757,7 +757,7 @@ int Track::IsAtOrAfter(TrackPos a, TrackPos b)
     return 0;
 }
 
-// 0x005179f0: the shortest distance from a to b through the node graph,
+// The shortest distance from a to b through the node graph,
 // and optionally the node path. A depth-first walk: a node is marked on its
 // first visit and unmarked when its list entry comes back to the top.
 // `length` is initialised at the top although that value is never read:
@@ -864,7 +864,7 @@ int Track::ShortestPath(TrackPos a, TrackPos b, TrackListItem** path, float* dis
     return 1;
 }
 
-// 0x00517da0: distance along the track from a to b.
+// Distance along the track from a to b.
 float Track::DistanceAlong(TrackPos a, TrackPos b)
 {
     float distance = 0.0f;
@@ -891,7 +891,7 @@ float Track::DistanceAlong(TrackPos a, TrackPos b)
     return distance;
 }
 
-// 0x00517ea0: moves pos `distance` along a node path (*path, linked through
+// Moves pos `distance` along a node path (*path, linked through
 // +0x08/+0x0c). Bit 1 of `flags`, combined with each entry's bit 1, picks
 // the direction.
 int Track::MoveAlongPath(TrackPos pos, TrackPos* out, TrackListItem** path, float distance, unsigned char flags)
@@ -956,7 +956,7 @@ int Track::MoveAlongPath(TrackPos pos, TrackPos* out, TrackListItem** path, floa
     return 1;
 }
 
-// 0x00518080: the point at pos.
+// The point at pos.
 int Track::PointAt(TrackPos pos, Vec3* out)
 {
     TrackSegment* segment = pos.segment;
@@ -996,7 +996,7 @@ static inline Vec3 TrackNormalized(const Vec3& v)
     return v * scale;
 }
 
-// 0x00518130: the unit direction of a segment. Built through Vec3's
+// The unit direction of a segment. Built through Vec3's
 // constructor (whose by-value parameters give the components fresh leaves,
 // docs/VC6_OPERAND_ORDER.md; MakeVec3's copy through a local does not), the
 // difference gives retail's scaling: x scalar-first
@@ -1015,7 +1015,7 @@ int Track::SegmentDirection(TrackSegment* segment, Vec3* out)
     return 0;
 }
 
-// 0x00518230: the horizontal distance from `p` to the strip edge of
+// The horizontal distance from `p` to the strip edge of
 // `segment` chosen by `mode` (10: the +0x0c edge, 11: the +0x18 edge, 17:
 // the nearer of both). The edge is cut with the perpendicular through p in
 // the x/z plane (the y/z plane for an edge with no x/z extent) and the cut is

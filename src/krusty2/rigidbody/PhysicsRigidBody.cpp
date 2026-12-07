@@ -24,7 +24,7 @@ void PhysicsBody::SetName(const char* s)
 {
     int sourceLength = strlen(s);
     int len = sourceLength > 255 ? 255 : sourceLength;
-    strncpy(name, s, len);          // 0x00534b10
+    strncpy(name, s, len);
     name[len] = 0;
 }
 
@@ -63,7 +63,6 @@ void PhysicsBody::SyncActiveWithEnabled(int)
 // PhysicsRigidBody
 // ---------------------------------------------------------------------------
 
-// 0x004cc120.
 PhysicsRigidBody::PhysicsRigidBody(int flags)
     : PhysicsBody(flags)
 {
@@ -74,7 +73,7 @@ PhysicsRigidBody::PhysicsRigidBody(int flags)
     stepDisabled = 0;
 }
 
-// 0x004cc1e0: vptr = 0x00556ec0; tail-jumps to PhysicsBody::~PhysicsBody.
+// vptr = 0x00556ec0; tail-jumps to PhysicsBody::~PhysicsBody.
 PhysicsRigidBody::~PhysicsRigidBody()
 {
 }

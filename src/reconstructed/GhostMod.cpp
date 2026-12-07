@@ -7,7 +7,6 @@
 
 #define GHOST_MOD_NONE 3.402823466e+38F       // FLT_MAX
 
-// 0x0047bb20
 GhostMod1::GhostMod1(int flags)
     : D3DIMSoultreeModifier(flags)
 {
@@ -15,7 +14,6 @@ GhostMod1::GhostMod1(int flags)
     totalDuration = 0;
 }
 
-// 0x0047bb70
 void GhostMod1::ModifyMesh(D3DIMSoultreeObject* object, SoultreeSurface* mesh,
                            SoultreeSurface** out)
 {
@@ -29,7 +27,6 @@ void GhostMod1::ModifyMesh(D3DIMSoultreeObject* object, SoultreeSurface* mesh,
     }
 }
 
-// 0x0047bbf0
 void GhostMod1::StartFade(float duration)
 {
     if (duration == 0.0f) {
@@ -41,7 +38,6 @@ void GhostMod1::StartFade(float duration)
     }
 }
 
-// 0x0047bc20
 int GhostMod1::Tick(float frameTime)
 {
     if (timeRemaining != GHOST_MOD_NONE) {
@@ -51,7 +47,6 @@ int GhostMod1::Tick(float frameTime)
     return GameObject::Tick(frameTime);
 }
 
-// 0x0047bc60
 GhostMod1::~GhostMod1()
 {
 }

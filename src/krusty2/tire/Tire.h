@@ -149,11 +149,11 @@ public:
     void UpdateSuspensionProbe(Terrain* terrain, const CollisionVec3* position, float pitch,
                                float sinRoll, float yaw, const CollisionVec3* forward,
                                const CollisionVec3* up, TireNode* node);
-    // 0x00513560: sets the roll angle from a rolled distance (times 1 / radius) and
+    // Sets the roll angle from a rolled distance (times 1 / radius) and
     // turns the wheel node to it about x; 0x005135b0 re-applies the stored angle.
     void SetRollDistance(float distance);
     void ApplyRollAngle();
-    // 0x00515660: poses the attached part (inlineShock first, else rotatingShock) from its value.
+    // Poses the attached part (inlineShock first, else rotatingShock) from its value.
     void UpdateAttachment();
     // 0x00513f90 (ret 4): sets driveShare (and driveShareComplement = 1 - it) from the
     // vehicle's speed while the wheel slips less than slipThreshold; scales driveForce by it.

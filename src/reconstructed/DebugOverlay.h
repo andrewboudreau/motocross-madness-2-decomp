@@ -49,20 +49,20 @@ struct DebugOverlayGlyph {
 
 class DebugOverlay : public GameObject {
 public:
-    explicit DebugOverlay(int flags);                                   // 0x00447920
+    explicit DebugOverlay(int flags);
     virtual ~DebugOverlay();                  // 0x00447990 (deleting wrapper 0x00447970)
-    virtual int Render3D();       // 0x00448030
-    virtual int AttachRenderContext(void* context);  // 0x00448520
+    virtual int Render3D();
+    virtual int AttachRenderContext(void* context);
 
-    // 0x00447de0: sets the overlay up; returns it, or 0.
+    // Sets the overlay up; returns it, or 0.
     DebugOverlay* Setup(RenderTarget* target, TextureMapManager* textures,
                         int height, int left, int top);
-    // 0x00447a00: loads "DebugOverlayText.tga", or renders the font
+    // Loads "DebugOverlayText.tga", or renders the font
     // ("Courier", height fontHeight) into a new 256x256 texture through GDI.
     int LoadFont();
     // 0x00447e90 (ret 0xc): sets the text of row `row` when it changed.
     void SetRowText(int row, const char* text, int flag);
-    int ShowNextPage();                                        // 0x004484f0: next page
+    int ShowNextPage();                                        // next page
     // 0x00447f40 and 0x00447fa0: format a row onto page `page` when that page
     // is shown (+0x25 bit 0 and +0x26c4); cdecl, `this` on the stack.
     void Print(int page, const char* format, ...);

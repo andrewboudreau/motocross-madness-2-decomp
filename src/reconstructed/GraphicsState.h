@@ -8,12 +8,12 @@ struct DirectDrawSurface;
 // Shared storage used by camera, display enumeration and texture management.
 // These declarations join confirmed addresses; the original owning TUs are
 // not established by this grouping. See docs/GRAPHICS_STATE.md.
-extern const float g_DefaultNearPlane;             // 0x00550f6c
-extern const float g_DefaultFarPlane;              // 0x00550f70
-extern const Guid g_BladeDeviceGuid;         // 0x00556040
-extern unsigned short g_GammaRamp[3][256];         // 0x00570570
-extern int g_DebugCountTextureMemory;              // 0x00689964
-extern DirectDrawSurface* g_SharedMipTextureSurfaces[10]; // 0x0068a36c
-extern DirectDrawSurface* g_SharedTextureSurfaces[10];    // 0x0068a394
-extern PCVideoCard* g_Displays[4];              // 0x0068a754
-extern int g_DisplayCount;                         // 0x0068a764
+extern const float g_DefaultNearPlane;
+extern const float g_DefaultFarPlane;
+extern const Guid g_BladeDeviceGuid;
+extern unsigned short g_GammaRamp[3][256];
+extern int g_DebugCountTextureMemory;
+extern DirectDrawSurface* g_SharedMipTextureSurfaces[10];
+extern DirectDrawSurface* g_SharedTextureSurfaces[10];
+extern PCVideoCard* g_Displays[4];
+extern int g_DisplayCount;

@@ -35,9 +35,9 @@ Vec3Call::Vec3Call(float x_, float y_, float z_)
     z = z_;
 }
 
-void operator delete(void* p);   // 0x004a30c0
+void operator delete(void* p);
 
-// 0x00578f4c: vertex array of the triangle tree being queried; the entry points store it
+// Vertex array of the triangle tree being queried; the entry points store it
 // before they call the recursive workers.
 static Vec3* s_vertices;
 
@@ -48,7 +48,7 @@ static Matrix4 s_relativeBA;
 static Matrix4 s_motion;
 static int s_mode;
 
-// 0x00578f50: the 15 separating-axis candidates of the box/box test (BoxOverlap 0x00424ab0).
+// The 15 separating-axis candidates of the box/box test (BoxOverlap 0x00424ab0).
 static Vec3 s_axes[15];
 
 // 0x00579068 / 0x00579014: contact points of the last tree/tree query and their count (also
@@ -56,10 +56,10 @@ static Vec3 s_axes[15];
 Vec3 g_CollisionScratchPoints[128];
 int g_CollisionScratchCount;
 
-// 0x00579058: the hit record the leaf tests update (set by the collision code, 0x00439e00).
+// The hit record the leaf tests update (set by the collision code, 0x00439e00).
 QueryHit* g_CollisionBoxResult;
 
-// 0x00424730.  Overlap of box B (bCenter, bHalf, in A's frame through rel) with box A swept by
+// Overlap of box B (bCenter, bHalf, in A's frame through rel) with box A swept by
 // the motion xfA: A's half extents rotated by xfA give the moved box's extents, the union of
 // the box before and after the move (relative to aCenter) gives the swept centre offset and
 // half extents, then BoxOverlap.
@@ -109,7 +109,7 @@ int SweptBoxOverlap(Vec3 aCenter, Vec3 aHalf, const Vec3* bCenter, const Vec3* b
     return BoxOverlap(&aCenter, &aHalf, *bCenter, *bHalf, rel);
 }
 
-// 0x00424ab0.  Box A (aCenter, aHalfExtents) against box B (bCenter, bHalfExtents, given in
+// Box A (aCenter, aHalfExtents) against box B (bCenter, bHalfExtents, given in
 // A's frame through bToA): the separating-axis test on A's three axes, B's three axes and
 // their nine cross products.  The seven dot products call retail's dot (0x0040ae30, summed
 // (y + x) + z) through Vec3DotCall: Math3D.h's DotProduct, left out of line by the
@@ -158,7 +158,7 @@ int BoxOverlap(const Vec3* aCenter, const Vec3* aHalfExtents, Vec3 bCenter, Vec3
     return 1;
 }
 
-// 0x004253b0.  Segment p0-p1 (moved by m) against the box (center, halfExtents): the
+// Segment p0-p1 (moved by m) against the box (center, halfExtents): the
 // separating-axis test on the three box axes and the three cross products with the segment.
 int SegmentBoxOverlap(const Vec3* center, const Vec3* halfExtents, Vec3 p0, Vec3 p1,
                       const Matrix4* m)
@@ -188,7 +188,7 @@ int SegmentBoxOverlap(const Vec3* center, const Vec3* halfExtents, Vec3 p0, Vec3
     return 1;
 }
 
-// 0x00425750.  Overlap of a sphere (world centre, radius) with the box (centre, half extents)
+// Overlap of a sphere (world centre, radius) with the box (centre, half extents)
 // given in xf's frame.
 int BoxSphereOverlap(const Vec3* center, const Vec3* halfExtents, Vec3 sphereCenter,
                      float radius, float radiusSq, const Matrix4* xf)
@@ -254,7 +254,7 @@ inline Vec3 QuerySquares(float x, float y, float z)
     return Vec3(x * x, y * y, z * z);
 }
 
-// 0x00425900.  Box (center, halfExtents) against a capsule (segment ends[0]..ends[1] moved
+// Box (center, halfExtents) against a capsule (segment ends[0]..ends[1] moved
 // by the inverse of xf, radius): the box axes, the three axes crossed with the normalised
 // segment direction, then for the xy, xz and yz planes the direction towards the corner
 // nearer to one of the segment's ends (squared distances, signed by that end's position).
@@ -367,7 +367,7 @@ int BoxCapsuleOverlap(const Vec3* center, const Vec3* halfExtents, const Vec3* e
     return 1;
 }
 
-// 0x004269e0.  A leaf against an interior node: a segment leaf of A against a box of B, or a
+// A leaf against an interior node: a segment leaf of A against a box of B, or a
 // box of A (moved by the motion matrix when useMotion is set) against a triangle leaf of B.
 int LeafNodeQuery(QueryTreeNode* a, QueryTreeNode* b, int useMotion)
 {
@@ -405,7 +405,7 @@ int LeafNodeQuery(QueryTreeNode* a, QueryTreeNode* b, int useMotion)
 inline float QueryMinBFirst(float a, float b) { return b < a ? b : a; }
 inline float QueryMaxBFirst(float a, float b) { return b > a ? b : a; }
 
-// 0x00426be0.  Box (center, halfExtents) against a triangle moved by m: the 13-axis
+// Box (center, halfExtents) against a triangle moved by m: the 13-axis
 // separating-axis test (face normal, the box axes, the box axes crossed with two edges and
 // with the normalised third edge).  The third edge is v[2] - v[0] (the same direction as the
 // second one, negated): retail's choice, kept.
@@ -468,7 +468,7 @@ int BoxTriangleQuery(const Vec3* center, const Vec3* halfExtents, const QueryTri
     return 1;
 }
 
-// 0x004275f0.  Leaf against leaf: a segment leaf of tree A (mode 1: its two points; mode 2:
+// Leaf against leaf: a segment leaf of tree A (mode 1: its two points; mode 2:
 // its first point and where the motion matrix moves it) against a triangle leaf of tree B.
 int LeafPairQuery(QuerySegmentLeaf* a, QueryTriangleLeaf* b)
 {
@@ -514,7 +514,7 @@ int LeafPairQuery(QuerySegmentLeaf* a, QueryTriangleLeaf* b)
     return 0;
 }
 
-// 0x004278d0.  Nonzero when p (already in the triangle's plane) lies inside the triangle.
+// Nonzero when p (already in the triangle's plane) lies inside the triangle.
 int PointInTriangle(const Vec3* p, const QueryTriangle* tri)
 {
     Vec3 e0 = s_vertices[tri->vertex[2]] - s_vertices[tri->vertex[1]];
@@ -538,7 +538,7 @@ int PointInTriangle(const Vec3* p, const QueryTriangle* tri)
     return 1;
 }
 
-// 0x00579668: read here and never written anywhere in retail (.bss, so always 0); outside
+// Read here and never written anywhere in retail (.bss, so always 0); outside
 // the unit's .bss range, owner unknown.  Defined here for the link.
 int g_unknown579668;
 
@@ -555,7 +555,7 @@ struct QuerySweepRecord {
 // budget.
 #define g_SweepRecord ((QuerySweepRecord*)g_CollisionBoxResult)
 
-int Vec3Equal(const Vec3* a, const Vec3* b);   // 0x005299e0
+int Vec3Equal(const Vec3* a, const Vec3* b);
 
 // The clear-flag arm's push dot accumulates z first (measured: this grouping moves the arm
 // to retail's load order; the set-flag arm keeps DotProduct).  Provisional.
@@ -583,7 +583,7 @@ inline void TransformPointYZX(Vec3* out, Vec3 v, const Matrix4* m)
     out->z = v.x * m->_13 + v.y * m->_23 + v.z * m->_33 + m->_43;
 }
 
-// 0x00427c10.  Segment (moved by m) against a triangle, accumulating into the sweep record.
+// Segment (moved by m) against a triangle, accumulating into the sweep record.
 // Not exact (943 of 1101 bytes, same length: the entry copy of segment[1] differs; retail
 // interleaves its stores with the segment[0] copy and pushes edi later;
 // docs/BOUNDINGBOXTREEQUERY.md lists the forms tried). The one shared `return 1` after the
@@ -681,7 +681,7 @@ inline int BoxOverlapInline(const Vec3* aCenter, const Vec3* aHalfExtents, Vec3 
     return 1;
 }
 
-// 0x004280e0.  Walks two trees: leaf against leaf (LeafPairQuery), leaf against node
+// Walks two trees: leaf against leaf (LeafPairQuery), leaf against node
 // (LeafNodeQuery, then the node's children), node against node (box overlap, swept by the
 // motion matrix when useMotion is set, then the children of the larger node).
 // Not exact (450 of 2160 bytes, 2228 compiled: VC6 still expands the first a[] constructor
@@ -728,7 +728,7 @@ int TreeTreeQueryNodes(QueryTreeNode* a, QueryTreeNode* b, int useMotion)
     return 0;
 }
 
-// 0x00428950.  Tree against tree: sets up both relative frames (and the motion matrix when
+// Tree against tree: sets up both relative frames (and the motion matrix when
 // given), then walks the two trees.
 int TreeTreeQuery(QueryTreeNode* a, QueryTreeNode* b, const Matrix4* xfA, const Matrix4* xfB,
                   int mode, Vec3* vertices, const Matrix4* motion)
@@ -748,7 +748,7 @@ int TreeTreeQuery(QueryTreeNode* a, QueryTreeNode* b, const Matrix4* xfA, const 
     return TreeTreeQueryNodes(a, b, 0);
 }
 
-// 0x00428c20.  Overlap of the root boxes of two trees.
+// Overlap of the root boxes of two trees.
 int TreeBoxOverlap(QueryTreeNode* a, QueryTreeNode* b, const Matrix4* xfA, const Matrix4* xfB)
 {
     s_relativeAB = *xfA;
@@ -765,7 +765,7 @@ inline void TransformPointGB(Vec3* out, Vec3 v, const Matrix4* m)
     out->z = v.x * m->_13 + (v.y * m->_23 + v.z * m->_33) + m->_43;
 }
 
-// 0x004290d0.  Grows the box (outCenter, outHalfExtents) to contain the box (center,
+// Grows the box (outCenter, outHalfExtents) to contain the box (center,
 // halfExtents) moved by m.  The x and z rows of the transform need the parenthesised
 // grouping.  The loop writes a new local (`mid`), which VC6 homes in the dead `center`
 // argument slot; the transformed centre's x is then only read by d.x and is not stored.
@@ -806,7 +806,6 @@ void GrowBoxByTransformedBox(Vec3* outCenter, Vec3* outHalfExtents, Vec3 center,
     *outHalfExtents = grown;
 }
 
-// 0x00429540.
 int SphereTreeQueryWithVertices(const Vec3* center, float radius, float radiusSq,
                                 QueryTreeNode* node, const Matrix4* xf, int triangles,
                                 Vec3* vertices)
@@ -815,7 +814,7 @@ int SphereTreeQueryWithVertices(const Vec3* center, float radius, float radiusSq
     return SphereTreeQuery(center, radius, radiusSq, node, xf, triangles);
 }
 
-// 0x00429570.  Sphere (world centre, radius) against a tree: a triangle tree when
+// Sphere (world centre, radius) against a tree: a triangle tree when
 // triangles != 0 (the vertices are in s_vertices), else a point tree.  A triangle hits when
 // the centre is within radius of its plane and either projects inside it or lies within
 // radius of an edge; a point hits within radiusSq (squared).  The misses share one
@@ -869,7 +868,6 @@ int SphereTreeQuery(const Vec3* center, float radius, float radiusSq, QueryTreeN
 }
 
 
-// 0x00429890.
 int CapsuleTreeQueryWithVertices(const Vec3* ends, float radius, float radiusSq,
                                  QueryTreeNode* node, const Matrix4* xf, int triangles,
                                  Vec3* vertices)
@@ -878,7 +876,7 @@ int CapsuleTreeQueryWithVertices(const Vec3* ends, float radius, float radiusSq,
     return CapsuleTreeQuery(ends, radius, radiusSq, node, xf, triangles);
 }
 
-// 0x004298c0.  Capsule (segment ends[0]..ends[1], radius) against the tree; the triangle
+// Capsule (segment ends[0]..ends[1], radius) against the tree; the triangle
 // branch clips the segment against the face plane, the point branch measures the distance
 // from the transformed point to the segment.  The misses share one `return 0` tail with the
 // inner node's box test and the second child's call stays out of tail position, as in
@@ -971,7 +969,6 @@ int CapsuleTreeQuery(const Vec3* ends, float radius, float radiusSq, QueryTreeNo
     return 0;
 }
 
-// 0x00429e60.
 int SegmentTreeQueryWithVertices(const Vec3* ends, QueryTreeNode* node, const Matrix4* xf,
                                  Vec3* vertices)
 {
@@ -979,7 +976,7 @@ int SegmentTreeQueryWithVertices(const Vec3* ends, QueryTreeNode* node, const Ma
     return SegmentTreeQuery(ends, node, xf);
 }
 
-// 0x00429e90.  Segment (ends[0] -> ends[1], moved by xf) against a tree: box nodes are
+// Segment (ends[0] -> ends[1], moved by xf) against a tree: box nodes are
 // culled with SegmentBoxOverlap; a triangle leaf is hit where the segment crosses its plane
 // inside the triangle, and the nearest hit so far is kept in g_CollisionBoxResult.
 int SegmentTreeQuery(const Vec3* ends, QueryTreeNode* node, const Matrix4* xf)
@@ -1012,7 +1009,7 @@ int SegmentTreeQuery(const Vec3* ends, QueryTreeNode* node, const Matrix4* xf)
     return 0;
 }
 
-// 0x0042a160.  Frees a box tree: interior nodes (volume >= 0) free both subtrees first.
+// Frees a box tree: interior nodes (volume >= 0) free both subtrees first.
 void FreeBoxTree(QueryTreeNode* node)
 {
     if (node->volume >= 0.0f) {
@@ -1022,7 +1019,7 @@ void FreeBoxTree(QueryTreeNode* node)
     operator delete(node);
 }
 
-// 0x0042a1a0. Full 4x4 product; both matrices are passed by value (retail pushes 2 x 64
+// Full 4x4 product; both matrices are passed by value (retail pushes 2 x 64
 // bytes, callers do "add esp,0x84"). Decoded: out[i][j] = sum_k a[k][j] * b[i][k], i.e. in the
 // row-vector convention out = b * a (b is applied first). Index pattern is tier 1; the
 // parameter names are tier 3.
@@ -1046,7 +1043,7 @@ void MatrixMultiply(Matrix4* out, Matrix4 a, Matrix4 b)
     out->_44 = a._14 * b._41 + a._24 * b._42 + a._34 * b._43 + a._44 * b._44;
 }
 
-// 0x0042a450. out = v * R(m): row-vector times the upper 3x3, no translation. cdecl, the Vec3
+// out = v * R(m): row-vector times the upper 3x3, no translation. cdecl, the Vec3
 // is passed by value (3 floats on the stack, the caller copies it), 5 stack dwords.
 void Vec3TransformNormal(Vec3* out, Vec3 v, const Matrix4* m)
 {
@@ -1055,7 +1052,7 @@ void Vec3TransformNormal(Vec3* out, Vec3 v, const Matrix4* m)
     out->z = v.x * m->_13 + v.y * m->_23 + v.z * m->_33;
 }
 
-// 0x0042a4b0. out = R(m) * v: column-vector product, i.e. v * transpose(R).
+// out = R(m) * v: column-vector product, i.e. v * transpose(R).
 void Vec3TransformNormalTranspose(Vec3* out, Vec3 v, const Matrix4* m)
 {
     out->x = v.x * m->_11 + v.y * m->_12 + v.z * m->_13;
@@ -1063,7 +1060,7 @@ void Vec3TransformNormalTranspose(Vec3* out, Vec3 v, const Matrix4* m)
     out->z = v.x * m->_31 + v.y * m->_32 + v.z * m->_33;
 }
 
-// 0x0042a510. out = v * m with the translation row (_41.._43) added.
+// out = v * m with the translation row (_41.._43) added.
 void Vec3TransformPoint(Vec3* out, Vec3 v, const Matrix4* m)
 {
     out->x = v.x * m->_11 + v.y * m->_21 + v.z * m->_31 + m->_41;
@@ -1071,7 +1068,7 @@ void Vec3TransformPoint(Vec3* out, Vec3 v, const Matrix4* m)
     out->z = v.x * m->_13 + v.y * m->_23 + v.z * m->_33 + m->_43;
 }
 
-// 0x0042a580.  out = *v * m with the translation row added (the point taken by pointer;
+// out = *v * m with the translation row added (the point taken by pointer;
 // compare Vec3TransformPoint 0x0042a510, which takes it by value).
 void TransformPointPtr(Vec3* out, const Vec3* v, const Matrix4* m)
 {
@@ -1080,7 +1077,7 @@ void TransformPointPtr(Vec3* out, const Vec3* v, const Matrix4* m)
     out->z = v->x * m->_13 + v->y * m->_23 + v->z * m->_33 + m->_43;
 }
 
-// 0x0042a5e0.  The inverse of a rigid transform applied to p: subtract the translation row,
+// The inverse of a rigid transform applied to p: subtract the translation row,
 // then multiply by the transposed rotation (dot with each row).
 void InverseTransformPoint(Vec3* out, Vec3 p, const Matrix4* m)
 {
@@ -1132,7 +1129,7 @@ inline float SegPointDistance(const Vec3& p, const Vec3& a, const Vec3& d)
     return Vec3LengthRef(Vec3Sub(Vec3Add(Vec3ScaleLeft(s, d), a), p));
 }
 
-// 0x0042a640.  Distance between the segments p0 + s*d0 and p1 + t*d1 (0 when they are
+// Distance between the segments p0 + s*d0 and p1 + t*d1 (0 when they are
 // parallel): each line is cut with the plane through the other segment that contains the
 // common normal; when both cuts lie on the segments the distance between the two points,
 // otherwise the larger (retail: QueryMax) of the two point-to-segment distances.
@@ -1169,7 +1166,7 @@ float SegmentSegmentDistance(const Vec3* p0, const Vec3* d0, const Vec3* p1, con
     return QueryMax(l1, l2);
 }
 
-// 0x0042ac00.  Distance from p to the segment ab.
+// Distance from p to the segment ab.
 float PointSegmentDistance(const Vec3* p, const Vec3* a, const Vec3* b)
 {
     Vec3 ab = *b - *a;

@@ -5,7 +5,7 @@ struct InputButtonState;
 
 #include "BaseObject.h"
 
-// 0x0065b548: the number of running GameObjectIterators (each start adds
+// The number of running GameObjectIterators (each start adds
 // one, Stop or running out subtracts it); while nonzero, Release, the
 // sibling release and the relinking calls return 0.
 extern int g_ActiveGameObjectIterators;
@@ -76,32 +76,32 @@ public:
     virtual void MarkPendingRelease();
 
 
-    // 0x00469190: appends `child` (and its later siblings) to the children,
+    // Appends `child` (and its later siblings) to the children,
     // sets their parent and `child`'s +0x1c; returns `child`.
     int AppendChild(GameObject* child, int value);
     int AppendSibling(GameObject* child); // 0x00469130 (KrustyUI 0x004988a0)
     // 0x00469130 takes two arguments (ret 8); GUIManager.cpp passes -1 as the second.
     int AppendSibling(GameObject* child, int value);
     int InsertBefore(GameObject* parent, int value); // 0x00469260 (GUIManager.cpp)
-    // 0x00469770: finds an object whose class list (+0x28) or RTTI name
+    // Finds an object whose class list (+0x28) or RTTI name
     // matches `name`, among the children (mode 0), descendants (1),
     // siblings (2), parent (3) or ancestors (4). GUIManager.cpp passes 1,
     // "GroundFog".
     GameObject* FindByClassName(int mode, const char* name);
-    // 0x004691f0: unlinks this object from its siblings and parent and
+    // Unlinks this object from its siblings and parent and
     // recomputes the root's flags; returns 1 (0 while the global is set).
     int Unlink();
-    // 0x00469680: releases this object and every later sibling, back to front.
+    // Releases this object and every later sibling, back to front.
     int ReleaseSiblings();
-    // 0x00469ce0: appends the RTTI class name of `object` to classNames.
+    // Appends the RTTI class name of `object` to classNames.
     void AppendClassName(GameObject* object);
-    // 0x004690c0: ORs `flags` into childFlags and propagates the result up
+    // ORs `flags` into childFlags and propagates the result up
     // through every parent (each adds its own ownFlags).
     void AddFlags(unsigned int flags);
-    // 0x00469100: recomputes childFlags from the children; returns it with
+    // Recomputes childFlags from the children; returns it with
     // ownFlags added.
     unsigned int RecomputeFlags();
-    // 0x00469c80: unlinks and releases every descendant marked with +0x25 bit 3.
+    // Unlinks and releases every descendant marked with +0x25 bit 3.
     void ReleaseDetached();
 
 protected:
@@ -128,7 +128,7 @@ protected:
     friend class UIControl; // walks its siblings (0x004727c0)
     friend class UIDialog;  // reads its control container's first child (0x0046f120)
     // RaceStatus.cpp 0x004e5ca0 reads a racer's +0x25 bit 0.
-    friend int PruneStatusList(struct RaceStatusNode** list);  // 0x004e5ca0
+    friend int PruneStatusList(struct RaceStatusNode** list);
     friend int RankByScore(int keepRacing); // and +0x25 bit 0 of the view's racers (0x004e62d0)
 
     // Offsets and widths are evidenced by the reconstructed methods; names are

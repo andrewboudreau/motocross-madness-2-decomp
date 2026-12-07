@@ -64,7 +64,7 @@ public:
     // slot 0: builds the node model (D3DIM loads "Base Character Frame" and the character model)
     virtual void BuildModel();         // 0x00464e90 (ret; shared empty stub)
     // slot 1: reads the .slt "General info" keys, then slot 0, slot 2, LoadMotions, ApplyRestPose
-    virtual void LoadFromSlt();         // 0x004a6930
+    virtual void LoadFromSlt();
     // slot 2: stores every node's current pose in poseList (the rest pose)
     virtual void CaptureRestPose();         // 0x00464e90 (ret)
     // slot 3: CaptureMotion's per-frame call; D3DIM overwrites the frame's records with the live node poses
@@ -100,7 +100,7 @@ public:
     void LoadMir();
     void ApplyRestPose();                               // ret
     // Motion control (src/krusty2/motion/Motnctrl.cpp; names tier 3, ABI from each body's ret N).
-    int LoadMotions();                                      // 0x004a66c0
+    int LoadMotions();
     void CaptureMotion(Motion* motion);                     // 0x004a6a60, ret 4
     void SortMotion(Motion* motion);                        // 0x004a6ab0, ret 4
     Motion* FindMotion(const char* name, int unused);            // 0x004a6b30, ret 8

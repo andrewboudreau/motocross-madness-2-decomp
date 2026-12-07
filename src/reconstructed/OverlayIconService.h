@@ -12,7 +12,7 @@
 // list is not established (4 bytes); names are provisional.
 class OverlayIconService {
 public:
-    // 0x004b6a70: a list with room for (and growing by) `capacity`. Retail
+    // a list with room for (and growing by) `capacity`. Retail
     // calls it out of line; Overlay.cpp defines it.
     OverlayIconService(int capacity);
     virtual ~OverlayIconService() {}

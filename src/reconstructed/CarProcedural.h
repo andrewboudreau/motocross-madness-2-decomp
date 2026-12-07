@@ -64,7 +64,7 @@ class CarProcedural : public GraphicsTest {
 public:
     explicit CarProcedural(int flags);                               // 0x0042f390 (ret 4)
     virtual ~CarProcedural();                                        // 0x0042f590 (slot 0 0x0042f570)
-    virtual int Tick(float frameTime);                               // 0x0042fd80
+    virtual int Tick(float frameTime);
     // Slot 27 (0x0042f600, ret 0x40): sets the car up; returns this. a11 is
     // unused here; Scene's loader passes it 1.0f (`push 0x3f800000` at
     // 0x004ee7a9), so it is a float.

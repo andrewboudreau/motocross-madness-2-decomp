@@ -18,7 +18,6 @@
 #include "MouseDevice.h"
 #include "TrackGame.h"
 
-// 0x00448960
 ControlSetup::ControlSetup()
 {
     for (int device = 0; device < 8; device++) {
@@ -29,7 +28,7 @@ ControlSetup::ControlSetup()
     }
 }
 
-// 0x00448990: reads the current device and every assignment.
+// Reads the current device and every assignment.
 void ControlSetup::LoadControlFile(const char* path)
 {
     currentDevice = ReadIniInt("Setup", "CurrentInputDevice", 0, path);
@@ -38,7 +37,7 @@ void ControlSetup::LoadControlFile(const char* path)
             LoadAssignment(device, row, path);
 }
 
-// 0x004489e0: writes the current device and every assignment.
+// Writes the current device and every assignment.
 void ControlSetup::SaveControlFile(const char* path)
 {
     char value[0x80];
@@ -50,7 +49,7 @@ void ControlSetup::SaveControlFile(const char* path)
             SaveAssignment(device, row, path);
 }
 
-// 0x00448a50: an assignment is "<kind digit>,<code>"; "NONE" or empty
+// An assignment is "<kind digit>,<code>"; "NONE" or empty
 // leaves it unassigned.
 void ControlSetup::LoadAssignment(int device, int row, const char* path)
 {
@@ -72,7 +71,6 @@ void ControlSetup::LoadAssignment(int device, int row, const char* path)
     assignments[device][row].code = atoi(strchr(value, ',') + 1);
 }
 
-// 0x00448bc0
 void ControlSetup::SaveAssignment(int device, int row, const char* path)
 {
     char value[0x80];
@@ -88,14 +86,13 @@ void ControlSetup::SaveAssignment(int device, int row, const char* path)
     WriteIniString(section, key, value, path);
 }
 
-// 0x00448c90
 void ControlSetup::SetAssignment(int device, int row, int kind, int code)
 {
     assignments[device][row].kind = kind;
     assignments[device][row].code = code;
 }
 
-// 0x00448cc0: whether another row of the current device already has this
+// Whether another row of the current device already has this
 // assignment (its row in `other`).
 int ControlSetup::FindDuplicateAssignment(int row, int kind, int code, int* other)
 {
@@ -110,7 +107,6 @@ int ControlSetup::FindDuplicateAssignment(int row, int kind, int code, int* othe
     return 0;
 }
 
-// 0x00448d30
 int ControlSetup::BindAxis(ControlBinding* binding, int kind,
                                                       int code, int code2)
 {
@@ -145,7 +141,6 @@ int ControlSetup::BindAxis(ControlBinding* binding, int kind,
     return 0;
 }
 
-// 0x00448df0
 int ControlSetup::BindButton(int control, int code, int kind)
 {
     if (code == -1 || code < 0)
@@ -189,7 +184,7 @@ static inline int AxisOfCode(int code)
     return 1;
 }
 
-// 0x00448e90: installs the assignments of device `device` (the current one
+// Installs the assignments of device `device` (the current one
 // when -1): the steering and throttle bindings, an optional third axis and
 // the button mapping of rows 4-13.
 void ControlSetup::ApplyDevice(const char* path, int device)
@@ -231,7 +226,7 @@ void ControlSetup::ApplyDevice(const char* path, int device)
         BindButton(row, assignments[currentDevice][row].code, assignments[currentDevice][row].kind);
 }
 
-// 0x00449220: picks the default device for the active joystick (3 or 4 by
+// Picks the default device for the active joystick (3 or 4 by
 // its subtype, else 1 with at least four buttons, else 0); 6 without one.
 int ControlSetup::ChooseDefaultDevice()
 {
@@ -250,7 +245,6 @@ int ControlSetup::ChooseDefaultDevice()
     return currentDevice;
 }
 
-// 0x00449270
 int FormatKeyName(int code, char* text)
 {
     char name[0x80];
@@ -270,7 +264,6 @@ int FormatKeyName(int code, char* text)
     return 1;
 }
 
-// 0x00449350
 void ControlSetup::GetAssignmentName(int device, int row, char* text)
 {
     FormatAssignmentName(assignments[device][row].kind, assignments[device][row].code, text);
@@ -293,7 +286,7 @@ enum DeviceSetupKeyCode {
     DIK_UP = 0xc8, DIK_LEFT = 0xcb, DIK_RIGHT = 0xcd, DIK_DOWN = 0xd0
 };
 
-// 0x00449380: the display name of an assignment.
+// The display name of an assignment.
 int ControlSetup::FormatAssignmentName(int kind, int code, char* text)
 {
     char name[0x80];
@@ -429,7 +422,6 @@ extern int g_Pc98ScanCodes[256];
 extern int g_KeyboardSubtype;
 extern int g_IsWindowsNT;
 
-// 0x00449d40
 int TranslatePc98ScanCode(int code)
 {
     int translated = code;
@@ -443,7 +435,6 @@ int TranslatePc98ScanCode(int code)
     return code;
 }
 
-// 0x00449d90
 void DetectKeyboardLayout()
 {
     if (g_KeyboardSubtype == -1) {
@@ -452,7 +443,6 @@ void DetectKeyboardLayout()
     }
 }
 
-// 0x00449db0
 int IsWindowsNTPlatform()
 {
     OSVERSIONINFO info;
@@ -462,7 +452,7 @@ int IsWindowsNTPlatform()
     return info.dwPlatformId == VER_PLATFORM_WIN32_NT;
 }
 
-// 0x00449de0: GetKeyboardType(0) 7 is a Japanese keyboard; the high byte of
+// GetKeyboardType(0) 7 is a Japanese keyboard; the high byte of
 // GetKeyboardType(1) is the OEM (0x0d NEC) and the low byte the subtype.
 int GetJapaneseKeyboardSubtype()
 {
@@ -481,7 +471,6 @@ int GetJapaneseKeyboardSubtype()
     return subtype;
 }
 
-// 0x00449e30
 int ValueUnlessPc98(int code, int value)
 {
     int result = value;

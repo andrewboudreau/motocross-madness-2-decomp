@@ -31,8 +31,8 @@ public:
     int baseHeight;  // +0xD4C  height = ((cell.height - base) * reliefScale + base) * heightScale (0x00483910)
 };
 
-// 0x0047db60: builds the two lookup tables once (tier 3 name).
+// Builds the two lookup tables once (tier 3 name).
 void BuildCurveTables();
 
-extern unsigned short g_gridBaseCurve[256];           // 0x006752a4
-extern unsigned char g_gridBaseCurveInverse[0x10000]; // 0x006652a4
+extern unsigned short g_gridBaseCurve[256];
+extern unsigned char g_gridBaseCurveInverse[0x10000];

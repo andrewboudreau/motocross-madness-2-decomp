@@ -156,9 +156,9 @@ inline Vector3 operator-(const Vector3& a, const Vector3& b) {
 // calls the COMDAT copy of a header inline instead of expanding it. Declared
 // only; the bindings map them to the retail copies.
 // ---------------------------------------------------------------------------
-Vector3 WreckerSubtractValue(const Vector3& a, const Vector3& b);  // 0x00421d00
-Vec3 Vec3Normalize(const Vec3& v);                               // 0x005087b0
-Vec3 CrossProductCall(const Vec3& a, const Vec3& b);              // 0x00515600
+Vector3 WreckerSubtractValue(const Vector3& a, const Vector3& b);
+Vec3 Vec3Normalize(const Vec3& v);
+Vec3 CrossProductCall(const Vec3& a, const Vec3& b);
 
 // Copies a vector member by member into a returned local: retail copies
 // the old position (and forward row) through a stack temporary this way.
@@ -414,12 +414,12 @@ inline Vector3 WreckerCross(const Vector3& a, const Vector3& b) {
 // the COMDAT copy of a header inline instead of expanding it. Declared only;
 // the bindings map them to the retail copies.
 // ---------------------------------------------------------------------------
-Vector3 Vec3ScaleCall(const Vector3& v, float scale);                          // 0x005015b0
+Vector3 Vec3ScaleCall(const Vector3& v, float scale);
 struct WreckerVec3Call : Vector3 {
-    WreckerVec3Call(float x_, float y_, float z_);                             // 0x00404e60
+    WreckerVec3Call(float x_, float y_, float z_);
 };
-float WreckerDotCall(const Vector3* a, const Vector3* b);          // 0x0040ae30
-Vector3* WreckerAddCall(Vector3* out, const Vector3* a, const Vector3* b);      // 0x00421cb0
+float WreckerDotCall(const Vector3* a, const Vector3* b);
+Vector3* WreckerAddCall(Vector3* out, const Vector3* a, const Vector3* b);
 
 // |v|, exact for unit vectors (the same helper CarProcedural.cpp expands).
 static inline float WreckerLength(Vector3 v) {
@@ -526,7 +526,7 @@ inline Vector3 operator/(const Vector3& v, float s) {
     return v * (1.0f / s);
 }
 
-// 0x00531da0: emits a trail of particles along a probe's movement. Retail
+// Emits a trail of particles along a probe's movement. Retail
 // needs the squared length written `(y*y + x*x) + z*z` (or
 // `z*z + (x*x + y*y)`); `x*x + y*y + z*z` reuses delta.z from the FPU stack.
 void Wrecker::EmitProbeTrail(Vector3 from, Vector3 to, float frameTime) {
@@ -647,7 +647,7 @@ void Wrecker::ContinueAsTumble() {
     poseStepsPending = 1;
 }
 
-// 0x00532580: rebuilds the wreck pose's linear (linearStep) and angular
+// Rebuilds the wreck pose's linear (linearStep) and angular
 // (angularStep) step from the node's frame. Two references fix the leaf ages
 // (docs/VC6_OPERAND_ORDER.md section 1.2): `target` for the new forward row
 // in the equality tests makes its components newer than the copied old

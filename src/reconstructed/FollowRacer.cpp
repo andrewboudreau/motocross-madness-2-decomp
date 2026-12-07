@@ -20,7 +20,7 @@
 // 0x004933e0 uses; the spelling is inferred from the bits.
 #define GHOST_ANGLE_STEP (3.14159f / 64.0f)
 
-// 0x004a9aa0: applies a kind-0x10 replay delta to the ball's state and
+// Applies a kind-0x10 replay delta to the ball's state and
 // copies the state into `part` (the same shape as KrustyBike.cpp 0x004933e0).
 void TagBall::ApplyReplayDelta(const TagBallStateDelta* delta,
                                TagBallReceivedState* part)
@@ -50,13 +50,12 @@ void TagBall::ApplyReplayDelta(const TagBallStateDelta* delta,
     part->record.yaw = yaw;
 }
 
-// 0x004a9d10
 void TagBall::SetRecorder(KrustyVCR* vcr)
 {
     recorder = vcr;
 }
 
-// 0x004a9d20: the host picks the racer to follow: the only one still racing
+// The host picks the racer to follow: the only one still racing
 // (+0x4a0 clear), or a random still-racing one, or its own racer when none
 // is; then tells the players (message 0x87) and the replay recorder.
 // `tries` is declared in the random-pick branch, ahead of rand(): with it at
@@ -108,7 +107,7 @@ void TrackGameViewOwner::PickFollowedRacer()
         raceView->replayVcr->QueueRecord(0x87, followedRacer->netId, &follow, 1);
 }
 
-// 0x004a9e80: switches the followed racer from `previous` to `racer`. The
+// Switches the followed racer from `previous` to `racer`. The
 // previous racer banks its run (tagRun into totalTagRun, the best into
 // bestTagRun), both racers get their spawn protection for five seconds and
 // every other racer hears of it; the view's own racer taking over scores 2500.
@@ -149,7 +148,7 @@ void TrackGameViewOwner::SetFollowedRacer(KrustyBike* racer, KrustyBike* previou
     followedRacer = racer;
 }
 
-// 0x004a9f90: every other racer hears about the new and the previous racer,
+// Every other racer hears about the new and the previous racer,
 // and the new racer hears about each of them.
 void TrackGameViewOwner::AnnounceFollowedRacer(KrustyBike* racer, KrustyBike* previous)
 {

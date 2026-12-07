@@ -82,11 +82,11 @@ struct CollisionMeshBody {
 // Their pointer/value ABI is verified without equating whole provisional classes.
 // ---------------------------------------------------------------------------
 
-// 0x00425900: this capsule broad-phase provider is still missing from the game link.
+// This capsule broad-phase provider is still missing from the game link.
 int BoxCapsuleOverlap(const CollisionVec3* boundsCenter, const CollisionVec3* boundsHalf,
                 const CollisionVec3* worldEnds, float radius, float radiusSq, const Matrix4* xf);
 
-// 0x0042a4b0: rotate by the transpose; this provisional call view is not connected here.
+// Rotate by the transpose; this provisional call view is not connected here.
 void Vec3TransformNormalTranspose(CollisionVec3* out, CollisionVec3 v, const Matrix4* m);
 
 class CollisionSceneNode; // Existing payload pointer view; calls use the canonical scene boundary.
@@ -189,12 +189,12 @@ inline float CollisionAbs(float v) { return v < 0.0f ? -v : v; }
 struct CollisionContactSum {
     float x, y, z;
     CollisionContactSum() { x = 0.0f; y = 0.0f; z = 0.0f; }
-    void Accumulate(const CollisionVec3* v);   // 0x00428060
+    void Accumulate(const CollisionVec3* v);
 };
 
 // 0x00432180 (cdecl): out = to * inverse(from) for rigid transforms.
 void CollisionRelativeTransform(Matrix4* out, const Matrix4* from, const Matrix4* to);
 
-void CollisionMatrixMultiply(Matrix4* out, const Matrix4* a, const Matrix4* b);   // 0x00436500
+void CollisionMatrixMultiply(Matrix4* out, const Matrix4* a, const Matrix4* b);
 
 #endif

@@ -23,22 +23,22 @@ public:
     int TestBox(Camera* camera, const float* matrix, const float* center,
                 const float* extent, int* screenRect, int* cornersInside, int* unused);
     void TransformVectors(const VisibilityBoxVec* src, VisibilityBoxVec* dst,
-                          const VisibilityMatrix* m, int count);               // 0x0052f0a0
+                          const VisibilityMatrix* m, int count);
     int TestDot(const Camera* camera, const VisibilityBoxVec* a,
-                const VisibilityBoxVec* b);                                    // 0x0052f140
+                const VisibilityBoxVec* b);
     void ProjectVertices(const Camera* camera, const VisibilityMatrix* m, int count,
                          const VisibilityVertex* vertices, VisibilityBoxVec* out,
-                         int* codes);                                          // 0x0052f190
+                         int* codes);
     int ProjectPoint(const Camera* camera, const VisibilityMatrix* m,
                      const VisibilityBoxVec* p, VisibilityBoxVec* screen,
-                     unsigned int* outCode);                                   // 0x0052f340
+                     unsigned int* outCode);
     int CullQuad(const Camera* camera, const VisibilityBoxVec* points, int i0,
-                 int i1, int i2, int i3);                                      // 0x0052f4d0
+                 int i1, int i2, int i3);
     int CullPolygon(const Camera* camera, VisibilityCullPoint* points,
-                    int count);                                                // 0x0052fac0
+                    int count);
     int SphereInFrustum(const Camera* camera, const VisibilityMatrix* m,
                         const VisibilityBoxVec* center, float radius,
-                        int* fullyInside);                                     // 0x0052fbb0
+                        int* fullyInside);
 };
 
 #include "VisibilityClipperGlobal.h"

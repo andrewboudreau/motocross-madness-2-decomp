@@ -192,8 +192,8 @@ struct NetCriticalSection {
 // first dword of the data, otherwise its first byte.
 class NetMessage {
 public:
-    NetMessage();                                       // 0x004aac90
-    void Set(void* source, unsigned int length, int sender, int receiver, int messageFlags);  // 0x004aacc0
+    NetMessage();
+    void Set(void* source, unsigned int length, int sender, int receiver, int messageFlags);
 
     int type;                                     // type
     int from;                                     // sender
@@ -207,16 +207,16 @@ public:
 // and appends to NetworkInterface+0x100.
 class NetIncomingMessage : public NetMessage {
 public:
-    NetIncomingMessage();                               // 0x004aad50
-    void SetReceived(void* source, unsigned int length, int sender, int receiver);  // 0x004aad60
+    NetIncomingMessage();
+    void SetReceived(void* source, unsigned int length, int sender, int receiver);
 };
 
 // A guaranteed message awaiting acknowledgement (0x904 bytes): data[2..3]
 // carry the sequence number that 0x004aafe0 matches.
 class NetPendingMessage : public NetMessage {
 public:
-    NetPendingMessage();                                // 0x004aad80
-    int SetPending(int messageType, short sequence, void* source, unsigned int length, int sender,  // 0x004aadc0
+    NetPendingMessage();
+    int SetPending(int messageType, short sequence, void* source, unsigned int length, int sender,
                               int receiver);
 
     unsigned int sendSize;                           // data size
@@ -230,12 +230,12 @@ class NetworkInterface;
 // Per-player list of NetPendingMessage (one pointer).
 class NetPendingList {
 public:
-    NetPendingList();                                   // 0x004aae20
-    ~NetPendingList();                                  // 0x004aae30
-    void Append(int type, short sequence, void* data, unsigned int size, int from,  // 0x004aae50
+    NetPendingList();
+    ~NetPendingList();
+    void Append(int type, short sequence, void* data, unsigned int size, int from,
                                int to);
-    long ResendExpired(NetworkInterface* net, float elapsed);  // 0x004aaf20; elapsed unused (the timers advance by g_TrackGame->frameTime)
-    void Acknowledge(short sequence);  // 0x004aafe0
+    long ResendExpired(NetworkInterface* net, float elapsed);  // elapsed unused (the timers advance by g_TrackGame->frameTime)
+    void Acknowledge(short sequence);
 
     NetPendingMessage* head;
 };
@@ -243,8 +243,8 @@ public:
 // A remote player (0x20 bytes, singly linked from NetworkInterface+0x30).
 class NetPlayer {
 public:
-    NetPlayer(int playerId, const char* playerName);                // 0x004ab050
-    ~NetPlayer();                                       // 0x004ab0d0
+    NetPlayer(int playerId, const char* playerName);
+    ~NetPlayer();
 
     int id;                                     // DirectPlay id
     char name[16];                                // name
@@ -271,13 +271,13 @@ struct NetFileHeader {
 // A file transferred in 0x8ce-byte chunks (0x12c bytes).
 class NetFile {
 public:
-    NetFile();                                          // 0x004ab0f0
-    ~NetFile();                                         // 0x004ab160
-    void Update(float elapsed);  // 0x004ab190; elapsed unused
-    void SendNextChunk();  // 0x004ab1b0
-    void BeginReceive(int id, NetFileHeader* header);  // 0x004ab280
-    void ReceiveChunk(int id, NetFileChunk* chunk);  // 0x004ab380
-    void Save();  // 0x004ab440
+    NetFile();
+    ~NetFile();
+    void Update(float elapsed);  // elapsed unused
+    void SendNextChunk();
+    void BeginReceive(int id, NetFileHeader* header);
+    void ReceiveChunk(int id, NetFileChunk* chunk);
+    void Save();
 
     char* data;                                   // file data
     int* chunkReceived;                                    // chunk received flags
@@ -308,7 +308,7 @@ public:
 // 0x18 bytes; NetworkInterface::Initialize builds seven of them.
 class PlayerInfoType : public InfoType {
 public:
-    PlayerInfoType() {                                  // 0x004adcc0
+    PlayerInfoType() {
         id = 0;
         name[0] = 0;
     }
@@ -323,9 +323,9 @@ public:
 // 0x120 bytes.
 class ConnectionInfoType : public InfoType {
 public:
-    ConnectionInfoType();                               // 0x004add10
+    ConnectionInfoType();
 
-    void Reset(NetworkInterface* networkInterface);  // 0x004add30
+    void Reset(NetworkInterface* networkInterface);
 
     char name[0x104];                             // name
     unsigned long provider[4];                       // service provider GUID
@@ -340,7 +340,7 @@ public:
         name[0] = 0;
         instance = 0;
     }
-    virtual void Clear();                 // 0x004adc90
+    virtual void Clear();
 
     char name[0x104];
     void* instance;
@@ -349,56 +349,56 @@ public:
 // Game+0x08 (0x128 bytes). RTTI NetworkInterface; one virtual slot.
 class NetworkInterface {
 public:
-    NetworkInterface();                                 // 0x004ab480
-    ~NetworkInterface();                                // 0x004ab570
-    virtual void FlushHeldMessages(float elapsed);    // 0x004ad050; elapsed unused
+    NetworkInterface();
+    ~NetworkInterface();
+    virtual void FlushHeldMessages(float elapsed);    // elapsed unused
 
-    long Initialize(int mode);  // 0x004ab6b0
-    long ConnectUsingLobby();  // 0x004ab960
-    void StripMessageTrailer(unsigned char** data, unsigned long* size, int* guaranteed,  // 0x004abd40
+    long Initialize(int mode);
+    long ConnectUsingLobby();
+    void StripMessageTrailer(unsigned char** data, unsigned long* size, int* guaranteed,
                                int* sequence, int* target);
-    int InitializeConnection(void* connection, int unused, int kind);  // 0x004abdf0
-    long Shutdown();  // 0x004abe70
-    int CreateAddress(_GUID provider, char* address, char* port, void* comPort,  // 0x004abf10
+    int InitializeConnection(void* connection, int unused, int kind);
+    long Shutdown();
+    int CreateAddress(_GUID provider, char* address, char* port, void* comPort,
                               void** result, unsigned long* resultSize);
-    int GetLocalAddress(char* address);  // 0x004ac2d0
-    int CreateSession(char* name, unsigned long flags);  // 0x004ac3c0
-    int JoinSession(const _GUID* instance, unsigned long flags);  // 0x004ac480
-    int SetSessionJoinable(int value);  // 0x004ac510
-    int CreateLocalPlayer(char* name);  // 0x004ac5e0
-    int DestroyLocalPlayer();  // 0x004ac630
-    int CreatePlayer(char* name, unsigned long* player);  // 0x004ac650
-    int DestroyPlayer(unsigned long player);  // 0x004ac6f0
+    int GetLocalAddress(char* address);
+    int CreateSession(char* name, unsigned long flags);
+    int JoinSession(const _GUID* instance, unsigned long flags);
+    int SetSessionJoinable(int value);
+    int CreateLocalPlayer(char* name);
+    int DestroyLocalPlayer();
+    int CreatePlayer(char* name, unsigned long* player);
+    int DestroyPlayer(unsigned long player);
     int GetPlayerName(int player, char* name);  // the player's name; 0 if none (0x004ac720)
-    NetPlayer* NextPlayer(int* index);  // 0x004ac7c0
-    int QueryPlayerName(int player, NetName** name);  // 0x004ad0f0
-    NetPlayer* FindPlayer(int player);  // 0x004ac800
-    int Send(int type, void* data, int size, int from, int to);  // 0x004ac830
-    int StartKeepAlive(float timeout, float interval);  // 0x004ac8d0
-    int StopKeepAlive();  // 0x004ac950
-    void AddPlayer(int player, const char* name);  // 0x004ac980
-    void RemovePlayer(int player);  // 0x004aca80
-    void QueueMessage(void* data, unsigned int size, int from, int to, int flags);  // 0x004acb00
-    void SendGuaranteed(int type, void* data, int size, int from);  // 0x004acbc0
-    void ResendPending(float elapsed);  // 0x004acc50
-    void AcknowledgeMessage(short sequence);  // 0x004acca0
-    int CreateGroup(unsigned long player);  // 0x004accd0
-    int FindGroup();  // 0x004acd20
-    void GetSessionFlags(unsigned long* flags);  // 0x004acdb0
-    int Update(float elapsed);  // 0x004acde0: Game::Tick passes its clamped frame time
-    void DispatchMessages(float elapsed);  // 0x004aced0
-    static int __stdcall EnumGroupsCallback(unsigned long id, unsigned long type,  // 0x004acd70
+    NetPlayer* NextPlayer(int* index);
+    int QueryPlayerName(int player, NetName** name);
+    NetPlayer* FindPlayer(int player);
+    int Send(int type, void* data, int size, int from, int to);
+    int StartKeepAlive(float timeout, float interval);
+    int StopKeepAlive();
+    void AddPlayer(int player, const char* name);
+    void RemovePlayer(int player);
+    void QueueMessage(void* data, unsigned int size, int from, int to, int flags);
+    void SendGuaranteed(int type, void* data, int size, int from);
+    void ResendPending(float elapsed);
+    void AcknowledgeMessage(short sequence);
+    int CreateGroup(unsigned long player);
+    int FindGroup();
+    void GetSessionFlags(unsigned long* flags);
+    int Update(float elapsed);  // Game::Tick passes its clamped frame time
+    void DispatchMessages(float elapsed);
+    static int __stdcall EnumGroupsCallback(unsigned long id, unsigned long type,
                                                const NetName* name, unsigned long flags,
                                                void* context);
-    static int __stdcall EnumGroupPlayersCallback(unsigned long id, unsigned long type,  // 0x004acd90
+    static int __stdcall EnumGroupPlayersCallback(unsigned long id, unsigned long type,
                                                const NetName* name, unsigned long flags,
                                                void* context);
-    int SendRaw(int type, void* data, int size, short sequence, int from, int to,  // 0x004ad280
+    int SendRaw(int type, void* data, int size, short sequence, int from, int to,
                               void* extra, int extraSize);
-    void ReadProviderCaps(const _GUID* provider);  // 0x004ad180
-    long EnumConnections(ConnectionInfoType* connections, int* count);  // 0x004add50
-    long EnumSessions(SessionInfoType* sessions, int* count, unsigned long flags);  // 0x004adff0
-    long EnumPlayers(_GUID* session, PlayerInfoType* entries, int* count);  // 0x004ae200
+    void ReadProviderCaps(const _GUID* provider);
+    long EnumConnections(ConnectionInfoType* connections, int* count);
+    long EnumSessions(SessionInfoType* sessions, int* count, unsigned long flags);
+    long EnumPlayers(_GUID* session, PlayerInfoType* entries, int* count);
 
     DirectPlay4A* directPlay;
     DirectPlayLobby3A* lobby;

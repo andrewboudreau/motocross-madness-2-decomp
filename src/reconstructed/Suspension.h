@@ -26,7 +26,7 @@ inline float ShockDot(const ShockVec3& a, const ShockVec3& b) { return a.z * b.z
 
 // Out-of-line vector helpers (cdecl).  Same entries as Vec3DotCall / Vec3ScaleCall in
 // src/krusty2/math/Math3D.h.
-float ShockDotCall(const ShockVec3& a, const ShockVec3& b);                  // 0x0040ae30
+float ShockDotCall(const ShockVec3& a, const ShockVec3& b);
 ShockVec3 ShockScaleCall(const ShockVec3& v, float s);                       // 0x005015b0 (hidden return pointer)
 ShockVec3 ShockAddCall(const ShockVec3& a, const ShockVec3& b);              // 0x00421cb0 (hidden return pointer)
 float ShockLength(const ShockVec3& v);                                       // 0x00435ec0 (1.0 when |v|^2 == 1, else FastSqrt)
@@ -65,7 +65,7 @@ class Shock : public MovingPart {
 public:
     Shock(const char* name, SoultreeObject* root, float stiffnessMin, float stiffnessMax, float dampingRatio,
           float speedThreshold, float retractScale);                                                   // 0x004f9a60 (ret 0x1c)
-    ~Shock();                                                                    // 0x004f9b80
+    ~Shock();
     virtual void Reset();            // slot 0, 0x004f9ba0
     virtual void ClearForces();      // slot 1, 0x004f9c70 (shared by InlineShock/RotatingShock)
     // 0x004f9d30 (ret 0x10).  Vehicle::ApplyShockDamping passes its float* through as speedOut;
@@ -105,7 +105,7 @@ public:
     InlineShock(const char* name, SoultreeObject* root, ShockNode* anchorNode, float minLength, float stiffnessMin,
                 float stiffnessMax, float dampingRatio, float speedThreshold,
                 float retractScale);                                  // 0x004f9ee0 (ret 0x24)
-    ~InlineShock();                                                   // 0x004f9f80
+    ~InlineShock();
     virtual void Reset();                                             // slot 0, 0x004fa2f0
     void UpdateAxis(ShockNode* wheelNode, ShockNode* mountNode);      // 0x004f9f90 (ret 8)
     void Retract(float amount, const ShockCarrier* carrier);          // 0x004fa310 (ret 8)
@@ -120,7 +120,7 @@ public:
     float axisLength;                // +0xd4 ctor minLength; stores the measured |axis| in 0x004f9f90
 };
 
-// 0x004fb110: projection of v onto 'onto' (zero when 'onto' is the zero vector), cdecl with a
+// Projection of v onto 'onto' (zero when 'onto' is the zero vector), cdecl with a
 // hidden return pointer.
 ShockVec3 ShockProject(const ShockVec3& v, const ShockVec3& onto);
 
@@ -129,7 +129,7 @@ public:
     RotatingShock(const char* name, SoultreeObject* root, float maxAngle, float armLength, float stiffnessMin,
                   float stiffnessMax, float dampingRatio, float speedThreshold, float retractScale,
                   int axisId, const ShockVec3* axisOverride);         // 0x004fa700 (ret 0x2c)
-    ~RotatingShock();                                                 // 0x004fa8a0
+    ~RotatingShock();
     virtual void Reset();                                             // slot 0, 0x004fab30
     void Retract(float amount, const ShockCarrier* carrier);          // 0x004fab60 (ret 8)
     void ClampAndStep(float maxDelta, float dt);                      // 0x004fa8b0 (ret 8)

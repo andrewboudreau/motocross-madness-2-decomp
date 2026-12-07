@@ -10,17 +10,16 @@ struct DIDeviceInstance;
 // eight joysticks it creates.
 class PCControlInterface : public ControlInterface {
 public:
-    PCControlInterface();                  // 0x004bf1f0
+    PCControlInterface();
     virtual ~PCControlInterface();         // 0x004bf600 (deleting wrapper 0x004bf220)
-    virtual int CreateDevices();           // 0x004bf240
-    virtual int IsControlDown(int control, int modifier);                             // 0x004bf560
-    // 0x004bf4f0
+    virtual int CreateDevices();
+    virtual int IsControlDown(int control, int modifier);
     virtual int IsDeviceButtonDown(int control, int kind, int modifier, int device);
-    virtual int ModifierHolds(int modifier);                                          // 0x004bf5e0
+    virtual int ModifierHolds(int modifier);
 
-    // 0x004bf490: acquires (nonzero) or unacquires every device.
+    // acquires (nonzero) or unacquires every device.
     void SetDevicesAcquired(int acquire);
-    // 0x004bf3c0: joystick enumeration callback.
+    // Joystick enumeration callback.
     static int __stdcall EnumJoystickCallback(const DIDeviceInstance* instance,
         void* context);
 

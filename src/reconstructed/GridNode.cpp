@@ -29,7 +29,6 @@ static int g_gridRow17[18] = {
 };
 
 
-// 0x004838a0
 GridNode::~GridNode()
 {
     if (childOffsets) {
@@ -45,7 +44,7 @@ GridNode::~GridNode()
     }
 }
 
-// 0x00483910. The block's cells hold the height relative to the block's
+// The block's cells hold the height relative to the block's
 // base (+0xd4c) and a signed-byte normal scaled by 1/127 (0x00553ec8, the
 // float right after the GridNode vtable). Retail's loop is VC6's
 // tail-recursion elimination of the child call; the clamped copies of x and
@@ -537,7 +536,7 @@ found:
     return 1;
 }
 
-// 0x00484d70: the leaf holding grid cell (x, z), or 0 when that branch is
+// The leaf holding grid cell (x, z), or 0 when that branch is
 // missing or the leaf is another cell. Written, like GetCellCorners, as a
 // tail call into the child: retail's loop is VC6's tail-recursion
 // elimination. The child slot is read twice through the index (test, then

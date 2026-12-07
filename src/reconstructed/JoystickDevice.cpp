@@ -3,7 +3,6 @@
 #include "KeyboardDevice.h"
 #include "TrackGame.h"
 
-// 0x00489800
 JoystickDevice::JoystickDevice(int index) : PCInputDevice(2) {
     joystickIndex = index;
     for (int i = 0; i < 6; i++) {
@@ -15,13 +14,12 @@ JoystickDevice::JoystickDevice(int index) : PCInputDevice(2) {
     directionFlipped = g_TrackGame->GetRegistryFlag("JoyDirectionFlipped", 0);
 }
 
-// 0x00489920
 JoystickDevice::~JoystickDevice() {}
 
 // Modifier test shared by the button queries: through the keyboard when
 // there is one, else only "none" (0, 0x80000000 or 0x3f) holds. Inline: it
 // has no retail body of its own.
-// 0x00489980: with a keyboard, `modifier` must hold on it; without one,
+// With a keyboard, `modifier` must hold on it; without one,
 // only "none" (0, 0x80000000 or 0x3f) is accepted.
 int JoystickDevice::IsButtonDown(int button, int modifier, InputButtonState* entry) {
     KeyboardDevice* keyboard = g_TrackGame->controlInterface->keyboard;
@@ -40,7 +38,7 @@ int JoystickDevice::IsButtonDown(int button, int modifier, InputButtonState* ent
     return 0;
 }
 
-// 0x00489a20: axis n's binding reports controls -(2n + 2) (low) and
+// Axis n's binding reports controls -(2n + 2) (low) and
 // -(2n + 3) (high).
 int JoystickDevice::AttachAxisBinding(ControlBinding* binding, float step,
                                           float interval) {
@@ -71,7 +69,7 @@ int JoystickDevice::AttachAxisBinding(ControlBinding* binding, float step,
     return 1;
 }
 
-// 0x00489b70: drops every binding with id `id`.
+// Drops every binding with id `id`.
 void JoystickDevice::RemoveBindings(int id) {
     for (int axis = 0; axis < 6; axis++) {
         for (int i = 0; i < axisBindings[axis].m_count; i++) {
@@ -82,13 +80,12 @@ void JoystickDevice::RemoveBindings(int id) {
     }
 }
 
-// 0x00489c00
 void JoystickDevice::FeedAxis(int axis, float value, float range) {
     for (int i = 0; i < axisBindings[axis].m_count; i++)
         axisBindings[axis].Get(i)->SetFromAxis(value, range);
 }
 
-// 0x00489c60: controls -2 to -13 are axis directions (below 16384 or above
+// Controls -2 to -13 are axis directions (below 16384 or above
 // 49152, for enabled axes); others go through the control mapping to slot 2.
 int JoystickDevice::GetControlState(int control, int modifier, InputButtonState* entry) {
     if (control < 0) {
@@ -153,7 +150,7 @@ int JoystickDevice::GetControlState(int control, int modifier, InputButtonState*
     return IsButtonDown(control, modifier, entry);
 }
 
-// 0x00489e20: the current value of `axis`. Only OptionProcs.cpp's controls
+// The current value of `axis`. Only OptionProcs.cpp's controls
 // dialog calls it out of line (0x004b331d, 0x004b57b9), to compare the axes
 // before and after waiting for a moved one.
 float JoystickDevice::GetAxisValue(int axis) {

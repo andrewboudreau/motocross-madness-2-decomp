@@ -20,36 +20,36 @@ struct GuiDirectDrawClipper;
 // GUIManager's four users: a cursor, a tool tip and the input devices it accepts.
 class GUIUser : public GameObject {
 public:
-    GUIUser();                                // 0x004873d0
+    GUIUser();
     virtual ~GUIUser();                       // 0x00487540 (deleting wrapper 0x00487520)
-    virtual int Tick(float frameTime);                 // 0x004875a0
-    virtual int RenderPost3D();               // 0x00487620
+    virtual int Tick(float frameTime);
+    virtual int RenderPost3D();
 
-    void UpdateFocus(int force);              // 0x004875c0: applies the pending focus (+0x1d0) or hover (+0x1cc)
-    GUIUser* Create(void* target, GUIManager* gui); // 0x00487650: base create, GUI and tool tip
-    void CreateToolTip(void* target, GUIManager* gui); // 0x00487680: new tool tip
-    void ReleaseToolTip();                    // 0x00487710: releases the tool tip
+    void UpdateFocus(int force);              // applies the pending focus (+0x1d0) or hover (+0x1cc)
+    GUIUser* Create(void* target, GUIManager* gui); // base create, GUI and tool tip
+    void CreateToolTip(void* target, GUIManager* gui); // new tool tip
+    void ReleaseToolTip();                    // releases the tool tip
     // 0x00487730 / 0x00487790: make `control` the pending hover (focus also
     // sets hover), unless the pending one is a drop-down list ("UIDDL");
     // `update` applies it at once through 0x004875c0.
     int RequestHover(UIControl* control, UIControl** previous, int update);
     int RequestFocus(UIControl* control, UIControl** previous, int update);
-    int SetHoverControl(UIControl* control, UIControl** previous); // 0x00487800: +0x1d8
-    int MoveFocus(UIControl* control, UIControl** previous); // 0x00487870: moves the focus
-    void EnableImeInput(int enable);   // 0x00487990: input method editor on/off
-    int ClearFocus(UIControl** previous); // 0x00487bf0: drops the focus, returning it
-    int AcceptDevice(GUIInputDevice* device); // 0x00487c30: accepts a device
-    void AcceptKeyboardAndJoysticks();             // 0x00487d00: accepts the keyboard and joysticks
-    void ForgetDevices();             // 0x00487d60: forgets every device
-    void CreateCursor(const char* image, int visible); // 0x00487dd0: creates the cursor
-    void SetCursorAnimation(UIAnim* animation); // 0x00487fb0: default when null
-    void RecreateCursor(const char* image, int redraw); // 0x00488010: recreates the cursor
-    void ReleaseCursor();             // 0x004880c0: releases the cursor
-    int SetPointerDevice(GUIInputDevice* device); // 0x00488120: sets the pointer device
-    int UsesDevice(InputDevice* device);      // 0x00488160: pointer or accepted device (1 without a pointer)
-    int UsesEventDevice(ControlEvent* event); // 0x004881d0: UsesDevice for the event's device
-    GUIInputDevice* FindDevice(InputDevice* device); // 0x00488240: its GUIInputDevice
-    GUIInputDevice* FindEventDevice(ControlEvent* event); // 0x004882a0: FindDevice for the event's device
+    int SetHoverControl(UIControl* control, UIControl** previous); // +0x1d8
+    int MoveFocus(UIControl* control, UIControl** previous); // moves the focus
+    void EnableImeInput(int enable);   // input method editor on/off
+    int ClearFocus(UIControl** previous); // drops the focus, returning it
+    int AcceptDevice(GUIInputDevice* device); // accepts a device
+    void AcceptKeyboardAndJoysticks();             // accepts the keyboard and joysticks
+    void ForgetDevices();             // forgets every device
+    void CreateCursor(const char* image, int visible); // creates the cursor
+    void SetCursorAnimation(UIAnim* animation); // default when null
+    void RecreateCursor(const char* image, int redraw); // recreates the cursor
+    void ReleaseCursor();             // releases the cursor
+    int SetPointerDevice(GUIInputDevice* device); // sets the pointer device
+    int UsesDevice(InputDevice* device);      // pointer or accepted device (1 without a pointer)
+    int UsesEventDevice(ControlEvent* event); // UsesDevice for the event's device
+    GUIInputDevice* FindDevice(InputDevice* device); // its GUIInputDevice
+    GUIInputDevice* FindEventDevice(ControlEvent* event); // FindDevice for the event's device
     GUIInputDevice* GetAcceptedDevice(int index);
 
     GUIInputDevice* pointerDevice;            // +0x2c: pointer device
@@ -75,52 +75,52 @@ public:
 // keeps one at +0x2c. The compatibility names in KrustyUI.h alias this type.
 class GUIManager : public GameObject {
 public:
-    explicit GUIManager(int flags);           // 0x00485190
+    explicit GUIManager(int flags);
     virtual ~GUIManager();                    // 0x00485320 (deleting wrapper 0x00485300)
-    virtual int Tick(float frameTime);                 // 0x00485870
-    virtual int RenderPre3D();                // 0x004858d0
-    virtual int RenderPost3D();               // 0x00485970
-    virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);     // 0x00485830
-    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);       // 0x004857f0
+    virtual int Tick(float frameTime);
+    virtual int RenderPre3D();
+    virtual int RenderPost3D();
+    virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);
+    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
 
-    // 0x004853b0: sets the GUI up (KrustyUI 0x004988a0 passes its target,
+    // Sets the GUI up (KrustyUI 0x004988a0 passes its target,
     // Display+0x64 palette, the textures, 0, 0, 0, "Arial", 15, "ui\\cursor.tga"
     // and a callback).
     GUIManager* SetUp(void* target, Palette8* palette, TextureMapManager* textures,
                       BackgroundImage* background, int startSound, SoundGroup* sound,
                       const char* font, short fontSize, const char* cursor,
                       int callback);
-    // 0x00485a70: shows `dialog`; `area` and `name` go to UIDialog::Create.
+    // Shows `dialog`; `area` and `name` go to UIDialog::Create.
     UIDialog* ShowDialog(UIDialog* dialog, int menu, int flags, CameraRect* area,
                          UIDialog* parent, int initParam, const char* name, int wait);
-    // 0x00485bd0: adds a shown dialog to its container.
+    // Adds a shown dialog to its container.
     void AttachDialog(UIDialog* dialog, int initParam, int wait);
-    int OpenDialogResource(const char* resource); // 0x00485c80: opens a dialog resource
-    void CloseDialogResource();             // 0x00485d50: closes it
-    void SetDialogDirectory(const char* directory); // 0x00485d70
-    UIDialog* FindInputDialog();      // 0x00485df0: the dialog taking input
-    Sound* FindSectionObject(const char* name); // 0x00485ec0: the opened dialog's section object
-    int SwapModalDialog(int dialog);     // 0x00485ee0: sets +0x2c, returns the old value
-    void CreateBackground();                  // 0x00485ef0: creates the background
-    void ReleaseBackground();             // 0x00485fc0: releases it
-    void GrabBackground(int dim);      // 0x004860a0: grabs the screen as the background
-    void ReleaseBackgroundGrab();             // 0x004860f0: releases the grab
-    void SetGuiPalette(Palette8* palette); // 0x00486150
-    // 0x00486170: copies the screen (or `rect`) into a new texture, halving
+    int OpenDialogResource(const char* resource); // opens a dialog resource
+    void CloseDialogResource();             // closes it
+    void SetDialogDirectory(const char* directory);
+    UIDialog* FindInputDialog();      // the dialog taking input
+    Sound* FindSectionObject(const char* name); // the opened dialog's section object
+    int SwapModalDialog(int dialog);     // sets +0x2c, returns the old value
+    void CreateBackground();                  // creates the background
+    void ReleaseBackground();             // releases it
+    void GrabBackground(int dim);      // grabs the screen as the background
+    void ReleaseBackgroundGrab();             // releases the grab
+    void SetGuiPalette(Palette8* palette);
+    // Copies the screen (or `rect`) into a new texture, halving
     // its brightness when `dim`.
     PCTextureMap* CopyScreenToTexture(int dim, CameraRect* rect);
-    int IsPaletteLocked();                    // 0x004864f0
-    void RedrawFrame();             // 0x00486500: redraws a frame
-    GUIUser* GetUser(int index);              // 0x00486540: user `index` (0 past 3)
-    void SetWaitCursorImage(const char* image); // 0x00486560
-    void CreateCursors(const char* image, int visible); // 0x00486590
-    void RecreateCursors(const char* image, int redraw); // 0x004865e0
-    void ShowCursors(int show);               // 0x00486630: each user's cursor slot 5 (show) or 4
-    void ReleaseCursors();             // 0x00486680: releases the cursors
-    void SetToolTipFont(const char* font); // 0x004866c0
-    // 0x00486740: a `width` x `height` texture filled with `color`.
+    int IsPaletteLocked();
+    void RedrawFrame();             // redraws a frame
+    GUIUser* GetUser(int index);              // user `index` (0 past 3)
+    void SetWaitCursorImage(const char* image);
+    void CreateCursors(const char* image, int visible);
+    void RecreateCursors(const char* image, int redraw);
+    void ShowCursors(int show);               // each user's cursor slot 5 (show) or 4
+    void ReleaseCursors();             // releases the cursors
+    void SetToolTipFont(const char* font);
+    // a `width` x `height` texture filled with `color`.
     PCTextureMap* CreateFilledTexture(int width, int height, unsigned long color);
-    // 0x004868b0: creates (CreateClipper) and attaches (SetClipper, SetHWnd
+    // creates (CreateClipper) and attaches (SetClipper, SetHWnd
     // with the game window) or detaches the primary surface's clipper.
     int EnableWindowClipper(int enable);
     void OnPaletteChanged();             // 0x00464e90 (shared empty body)

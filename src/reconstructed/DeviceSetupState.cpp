@@ -1,7 +1,7 @@
 // Input-device storage read by DeviceSetup.cpp. Retail values and extents are
 // confirmed; these names and the original defining translation unit are not.
 
-// 0x00568df8: TranslatePc98ScanCode accepts indices 0..255; -1 means
+// TranslatePc98ScanCode accepts indices 0..255; -1 means
 // retain the original code. Used for keyboard subtype 0x62 outside NT.
 int g_Pc98ScanCodes[256] = {
     -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, -1, 14, 15,
@@ -22,8 +22,8 @@ int g_Pc98ScanCodes[256] = {
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
 };
 
-// 0x005691f8: lazy-detection sentinel, replaced by DetectKeyboardLayout.
+// Lazy-detection sentinel, replaced by DetectKeyboardLayout.
 int g_KeyboardSubtype = -1;
 
-// 0x0059ada8: PE zero-fill, set by the same keyboard/platform detection.
+// PE zero-fill, set by the same keyboard/platform detection.
 int g_IsWindowsNT;

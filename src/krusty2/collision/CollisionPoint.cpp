@@ -56,7 +56,7 @@ CollisionPoint* AddExistingCollisionPoint(int capacity, CollisionPoint** points,
     return 0;
 }
 
-// 0x0043a5e0: removes `point` from the pointer list by shifting the tail down; the vacated last slot is cleared.
+// Removes `point` from the pointer list by shifting the tail down; the vacated last slot is cleared.
 void RemoveCollisionPoint(CollisionPoint** points, CollisionPoint* point, int* count) {
     for (int i = 0; i < *count; i++) {
         if (points[i] == point) {
@@ -374,7 +374,7 @@ int SoultreeRefreshContacts(void* enabled, int* penetrating, int count, Collisio
     return 1;
 }
 
-// 0x0043aff0: refreshes the world position (worldPosition) of every owned, active contact point from the
+// Refreshes the world position (worldPosition) of every owned, active contact point from the
 // owner's transform of its local position (localPosition).
 // Bike passes primary scene nodes to AddCollisionPoint; the canonical Vec3
 // return uses the same hidden 12-byte result buffer as the old call view.

@@ -35,18 +35,18 @@ typedef void (*LoadProgressFn)(int* step);
 // retail "BaseQuarryEvent::Create" (its MemTag strings).
 class BaseQuarryEvent : public GameObject {
 public:
-    explicit BaseQuarryEvent(int flags);      // 0x004de2a0
+    explicit BaseQuarryEvent(int flags);
     virtual ~BaseQuarryEvent();               // 0x004e1f10 (deleting wrapper 0x004de390)
-    virtual int Tick(float frameTime);                 // 0x004de410
-    virtual int PrepareGeometry();            // 0x004e14a0: the "Atmosphere" debug page
+    virtual int Tick(float frameTime);
+    virtual int PrepareGeometry();            // the "Atmosphere" debug page
     // Slot 14, 0x004de400: `jmp GameObject slot 14` (folded with the same
     // body of other classes).
     virtual int Render3D();
     virtual int OnActivate();                 // 0x00499af0 (folded with KrustyUI's)
-    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);       // 0x004e0ce0
-    virtual int OnNetworkMessage(int type, void* data, int from, int to, int flags);       // 0x004e1cc0
+    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
+    virtual int OnNetworkMessage(int type, void* data, int from, int to, int flags);
     // Slots 27-35 are introduced here (NationalRace overrides 27, 29 and 30).
-    virtual int Create3DObjects(const TextureContext* textures); // 0x004e06a0: creates the visual cue
+    virtual int Create3DObjects(const TextureContext* textures); // creates the visual cue
     virtual void UnknownVirtualSlot28();      // 0x00464e90 (shared empty body)
     // Slot 29 (0x004e07c0): creates the instrument, chat, radar, stats and
     // text-queue overlays; LoadEventObjects calls it (0x004df036).
@@ -58,11 +58,11 @@ public:
     // view just after appending it, 33 with the local racer; 0 from 31 or 35 aborts the load.
     virtual int CreateEventCollision();       // 0x00467ae0 (shared `return 1` body)
     virtual void OnRaceViewAttached(int value); // 0x00464e80 (shared empty body)
-    virtual void CreateRacer3DObjects(int value); // 0x00464e80
+    virtual void CreateRacer3DObjects(int value);
     virtual void UnknownVirtualSlot34(int a, int b, int c); // 0x004de580 (shared empty body)
-    virtual int PrepareEvent3DObjects();       // 0x00467ae0
+    virtual int PrepareEvent3DObjects();
 
-    // 0x004de3b0: GameObject's slot 8, then loads the event; on failure it
+    // GameObject's slot 8, then loads the event; on failure it
     // releases itself (slot 2) and returns 0, else returns this.
     BaseQuarryEvent* Create(RenderTarget* target, LoadProgressFn progress);
     // 0x004de590 (about 7.9 KB, Create's only callee that can fail): picks
@@ -79,10 +79,10 @@ public:
     int EstimateCubeBytes();
     int EstimateModelTextureBytes(int* counts);
     int EstimateRaceBytes();
-    // 0x004e0c30: shows "<string id> <on/off>" (strings 0x1407/0x1408) in
+    // Shows "<string id> <on/off>" (strings 0x1407/0x1408) in
     // the text queue.
     void ShowOnOffMessage(int id, int on);
-    void ResetClock();             // 0x004e1f00: clears the clock
+    void ResetClock();             // clears the clock
 
     Scene* eventScene;
     void* skyCube;                         // SkyCube

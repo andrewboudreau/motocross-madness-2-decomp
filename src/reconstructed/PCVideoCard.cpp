@@ -14,7 +14,7 @@
 #include "Tgafile.h"
 #include "TrackGame.h"
 
-// 0x004c94a0: DirectDrawEnumerateA callback; `context` points at the window.
+// DirectDrawEnumerateA callback; `context` points at the window.
 static int __stdcall EnumDisplayCallback(Guid* guid, char* description, char* name,
     void* context) {
     if (g_DisplayCount < 4) {
@@ -27,7 +27,7 @@ static int __stdcall EnumDisplayCallback(Guid* guid, char* description, char* na
     return 1;
 }
 
-// 0x004c9550: DirectDrawEnumerateExA callback (the monitor is not used).
+// DirectDrawEnumerateExA callback (the monitor is not used).
 static int __stdcall EnumDisplayExCallback(Guid* guid, char* description, char* name,
     void* context, void* monitor) {
     if (g_DisplayCount < 4) {
@@ -44,7 +44,6 @@ typedef long(__stdcall* DirectDrawEnumerateExFunction)(
     int(__stdcall* callback)(Guid*, char*, char*, void*, void*), void* context,
     unsigned long flags);
 
-// 0x004c9600
 int EnumerateDisplays(void* window) {
     HMODULE library = LoadLibraryA("ddraw.dll");
     if (!library)
@@ -61,7 +60,7 @@ int EnumerateDisplays(void* window) {
     return g_DisplayCount;
 }
 
-// 0x004c9660: EnumDisplayModes callback; appends the mode, growing the
+// EnumDisplayModes callback; appends the mode, growing the
 // table by 20 entries.
 static long __stdcall EnumDisplayModeCallback(DDSurfaceDesc2* desc, void* context) {
     PCVideoCard* display = (PCVideoCard*)context;
@@ -89,7 +88,6 @@ static long __stdcall EnumDisplayModeCallback(DDSurfaceDesc2* desc, void* contex
     return 1;
 }
 
-// 0x004c9760
 PCVideoCard::PCVideoCard() {
     memset(&driverGuid, 0, sizeof(driverGuid));
     memset(driverGuidText, 0, sizeof(driverGuidText));
@@ -111,7 +109,6 @@ PCVideoCard::PCVideoCard() {
     isAGP = -1;
 }
 
-// 0x004c9830
 PCVideoCard* PCVideoCard::InitializeDisplay(Guid* guid, char* description, char* name,
     void* window) {
     DDSCaps2 caps;
@@ -173,7 +170,7 @@ failed:
     return 0;
 }
 
-// 0x004c9b50: re-reads the driver and emulation caps.
+// Re-reads the driver and emulation caps.
 void PCVideoCard::RefreshDriverCaps() {
     memset(&driverCapsSize, 0, 0x17c);
     driverCapsSize = 0x17c;
@@ -182,7 +179,6 @@ void PCVideoCard::RefreshDriverCaps() {
     directDraw->GetCaps(&driverCapsSize, &emulationCapsSize);
 }
 
-// 0x004c9ba0
 void PCVideoCard::ReleaseResources() {
     ReleasePrimarySurface();
     if (renderSurface != backBuffer && renderSurface) {
@@ -201,7 +197,7 @@ void PCVideoCard::ReleaseResources() {
     VideoCard::ReleaseResources();
 }
 
-// 0x004c9c10: waits for the primary's blits, then releases it and the
+// Waits for the primary's blits, then releases it and the
 // gamma control.
 void PCVideoCard::ReleasePrimarySurface() {
     if (gammaControl) {
@@ -218,7 +214,6 @@ void PCVideoCard::ReleasePrimarySurface() {
     backBuffer = 0;
 }
 
-// 0x004c9c90
 int PCVideoCard::SetFullscreenCooperativeLevel() {
     SetWindowLongA((HWND)windowHandle, GWL_STYLE,
                    GetWindowLongA((HWND)windowHandle, GWL_STYLE) & (WS_POPUP | WS_SYSMENU));
@@ -235,7 +230,7 @@ int PCVideoCard::SetFullscreenCooperativeLevel() {
     return 1;
 }
 
-// 0x004c9d20: a window of the client size `width` x `height` at (x, y),
+// a window of the client size `width` x `height` at (x, y),
 // kept inside the work area; hidden when the size is 0 x 0.
 int PCVideoCard::SetWindowedCooperativeLevel(int x, int y, int width, int height) {
     RECT rect;
@@ -264,7 +259,6 @@ int PCVideoCard::SetWindowedCooperativeLevel(int x, int y, int width, int height
     return 1;
 }
 
-// 0x004c9ec0
 int PCVideoCard::SetDisplayMode(int width, int height, int bitDepth, int bufferCount, int refreshRate, int hardware,
                                    int c) {
     if (cooperativeLevel & DDSCL_NORMAL)
@@ -275,7 +269,7 @@ int PCVideoCard::SetDisplayMode(int width, int height, int bitDepth, int bufferC
     return SetFullscreenDisplayMode(mode, hardware);
 }
 
-// 0x004c9f30: creates the full-screen flipping chain with `backBuffers`
+// Creates the full-screen flipping chain with `backBuffers`
 // back buffers, clears and flips every buffer, then times ten flips.
 int PCVideoCard::CreateFlipChain(int backBuffers) {
     DDSCaps2 caps;
@@ -334,7 +328,7 @@ failed:
     return 0;
 }
 
-// 0x004ca130: the primary surface (with `backBuffers` back buffers, if any)
+// The primary surface (with `backBuffers` back buffers, if any)
 // and a system-memory render surface of the current mode's size.
 int PCVideoCard::CreateSystemRenderSurface(int backBuffers) {
     DDSCaps2 caps;
@@ -373,7 +367,7 @@ failed:
     return 0;
 }
 
-// 0x004ca270: flips (full screen) or blits the render surface to the
+// flips (full screen) or blits the render surface to the
 // primary, and records the frame time.
 int PCVideoCard::Present() {
     RECT rect;
@@ -422,7 +416,6 @@ failed:
     return 0;
 }
 
-// 0x004ca4a0
 void PCVideoCard::RetryFlip(int value) {
     if (value)
         primarySurface->Flip(0, DDFLIP_WAIT);
@@ -432,7 +425,7 @@ void PCVideoCard::RetryFlip(int value) {
         RecordFrameTime();
 }
 
-// 0x004ca520: the surfaces for the current mode: a flip chain for hardware
+// The surfaces for the current mode: a flip chain for hardware
 // rendering, which needs the whole chain plus two 16-bit frames' worth of
 // video memory, else the system-memory render surface.
 // Not exact (26 of 116 bytes, 124 compiled: retail loads every mode field and
@@ -454,7 +447,7 @@ int PCVideoCard::CreateModeSurfaces(int hardware) {
     return 0;
 }
 
-// 0x004ca5a0: whether a 128 x 128 texture of the target's format can be
+// Whether a 128 x 128 texture of the target's format can be
 // created (with a temporary 640 x 480 x 16 target when `target` is 0).
 // Not exact (66 of 486 bytes, 490 compiled: retail keeps `target` in ebp
 // outside the mode loop and 480 in it; docs/NONLOCAL_TEXTURE_MEMORY.md).
@@ -511,7 +504,7 @@ failed:
     return 0;
 }
 
-// 0x004ca790: windowed surfaces: a primary clipped to the window and a
+// Windowed surfaces: a primary clipped to the window and a
 // `width` x `height` render surface, in video memory for `hardware`
 // rendering and in system memory for the software renderer.
 int PCVideoCard::CreateWindowedSurfaces(int width, int height, int hardware) {
@@ -554,7 +547,7 @@ failed:
     return 0;
 }
 
-// 0x004ca900: switches to display mode `mode` (retrying without the
+// Switches to display mode `mode` (retrying without the
 // refresh rate) and creates its surfaces.
 int PCVideoCard::SetFullscreenDisplayMode(int mode, int hardware) {
     DDSurfaceDesc2 desc;
@@ -580,7 +573,6 @@ int PCVideoCard::SetFullscreenDisplayMode(int mode, int hardware) {
     return 1;
 }
 
-// 0x004ca9f0
 int CopyRenderSurfaceToTexture(PCRenderTarget* target, TextureMap* texture) {
     DDSurfaceDesc2 desc;
     long pitch;
@@ -629,7 +621,7 @@ struct D3DViewport7 {
     float maxZ;
 };
 
-// 0x004cab00: the "PartialTexBlt" test (+0x5bc): uploads 64 x 64 tiles of
+// The "PartialTexBlt" test (+0x5bc): uploads 64 x 64 tiles of
 // partblt.tga through a texture and compares the drawn result. 1: works;
 // 0: wrong; -1: the full upload failed; -2: no image or texture; -3: no
 // 640 x 480 x 16 target; -4: no texture surface.
@@ -730,7 +722,7 @@ int PCVideoCard::ProbePartialTextureUploads(RenderTarget* target) {
     return result;
 }
 
-// 0x004caf70: one partial-upload test: clears `rendered` and `expected`,
+// One partial-upload test: clears `rendered` and `expected`,
 // uploads `area` of `image` into `rendered`'s texture (slot 9) and blits
 // the same area into `expected`, draws `rendered` full screen and reads
 // the frame back into it, then compares. 0: different, 1: same, 2: a
@@ -832,7 +824,7 @@ int TestPartialTextureUpload(PCRenderTarget* target, Win32Rect* area, PCTextureM
 #define UNKNOWN_EXPAND_555(c) (((((c) & 0x7c00) << 3 | ((c) & 0x3e0)) << 3 | ((c) & 0x1f)) << 3)
 #define UNKNOWN_EXPAND_565(c) (((((c) & 0xf800) << 3 | ((c) & 0x7e0)) << 2 | ((c) & 0x1f)) << 3)
 
-// 0x004cb330: the mean absolute channel difference (1/256 units) of two
+// The mean absolute channel difference (1/256 units) of two
 // 16-bit textures of `first`'s size, or -1 when one cannot be locked.
 // Not exact (35 of 629 bytes, 620 compiled: register allocation and the x87
 // order of the three channel sums differ; docs/DISPLAY_SURFACE_HELPERS.md).
@@ -882,7 +874,7 @@ float MeanTextureChannelDifference(TextureMap* first, TextureMap* second) {
     return total / (count * 3);
 }
 
-// 0x004cb5b0: with `enable`, flips until the GDI surface is the primary (at
+// With `enable`, flips until the GDI surface is the primary (at
 // most back buffers + 1 times), then sets +0x6c; 0 when a flip, the GDI
 // surface query or the flip budget fails.
 int PCVideoCard::SetGDISurfaceVisible(int enable) {

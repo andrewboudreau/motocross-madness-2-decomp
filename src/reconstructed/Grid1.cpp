@@ -24,10 +24,9 @@ static int g_gridRow17[18] = {
     0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff, 0x110, 0x121,
 };
 
-// 0x0056c034: Grid1.cpp's own initialised data (slot 3's distance unit).
+// Grid1.cpp's own initialised data (slot 3's distance unit).
 float g_grid1DetailDistance = 256.0f;
 
-// 0x0047c880
 DrawableGridNodeSharedTextures::DrawableGridNodeSharedTextures(FileStream* stream, int loadChildren,
                                                                GridNode* parent, GridTerrain* terrain,
                                                                int level, int shift, int x, int z,
@@ -40,7 +39,6 @@ DrawableGridNodeSharedTextures::DrawableGridNodeSharedTextures(FileStream* strea
              boundsMax);
 }
 
-// 0x0047c960
 GridNode* DrawableGridNodeSharedTextures::CreateChildNode(FileStream* stream, int loadChildren,
                                                           DrawableGridNode* parent, int level,
                                                           int shift, int x, int z, int index,
@@ -51,7 +49,7 @@ GridNode* DrawableGridNodeSharedTextures::CreateChildNode(FileStream* stream, in
                                                              (float*)boundsMax);
 }
 
-// 0x0047ca00: eviction callback for the node-wide texture.
+// Eviction callback for the node-wide texture.
 int EvictNodeTexture(void* owner, int)
 {
     DrawableGridNodeSharedTextures* node = (DrawableGridNodeSharedTextures*)owner;
@@ -62,7 +60,7 @@ int EvictNodeTexture(void* owner, int)
     return 1;
 }
 
-// 0x0047ca40: eviction callback for one block's texture.
+// Eviction callback for one block's texture.
 int EvictBlockTexture(void* owner, int block)
 {
     DrawableGridNodeSharedTextures* node = (DrawableGridNodeSharedTextures*)owner;
@@ -78,14 +76,14 @@ int EvictBlockTexture(void* owner, int block)
 // 5000 entries each (strong inference from the layout): the sizes table fills
 // its 0x4e20-byte gap exactly, and 5000 texture pointers end at 0x0066529c.
 // Retail never bounds-checks the count.
-int g_gridTextureSizes[5000];          // 0x0065b65c
-ManagedTexture* g_gridTextures[5000];  // 0x0066047c
-int g_gridTextureCount;                // 0x0068a2ec
+int g_gridTextureSizes[5000];
+ManagedTexture* g_gridTextures[5000];
+int g_gridTextureCount;
 
-// 0x0066529c: textures the nodes built for themselves (slot 3).
+// Textures the nodes built for themselves (slot 3).
 int g_grid1OwnTextureCount;
 
-// 0x0047caa0. Not exact (213 of 1728 bytes, 1708 compiled: retail keeps a zero in ebp
+// Not exact (213 of 1728 bytes, 1708 compiled: retail keeps a zero in ebp
 // coalesced with `block` and an unbranched fourth stage compare; VC6 spills
 // `block` and folds the compare; docs/GRID1.md forms tried).
 // Picks the node's texture for the given distance. The detail
@@ -285,7 +283,7 @@ done:
     Extra()->detail = detail / scale;
 }
 
-// 0x0047d160: records the texture detail the node (block -1) or one block
+// Records the texture detail the node (block -1) or one block
 // needs and keeps the largest size per texture in the use table.
 void DrawableGridNodeSharedTextures::RequestTextureSize(int block)
 {
@@ -343,7 +341,7 @@ void DrawableGridNodeSharedTextures::RequestTextureSize(int block)
     }
 }
 
-// 0x0047d310: binds the node-wide texture, or turns texturing off.
+// Binds the node-wide texture, or turns texturing off.
 void DrawableGridNodeSharedTextures::BindNodeTexture()
 {
     if (Extra()->texture) {
@@ -356,7 +354,7 @@ void DrawableGridNodeSharedTextures::BindNodeTexture()
     }
 }
 
-// 0x0047d370: selects and binds one block's texture. The record's index
+// Selects and binds one block's texture. The record's index
 // and own bits share one word, read once through `extra->blocks[block]`
 // (retail's single load, `test dl, 1`).
 void DrawableGridNodeSharedTextures::BindBlockTexture(int block)
@@ -380,7 +378,7 @@ void DrawableGridNodeSharedTextures::BindBlockTexture(int block)
     }
 }
 
-// 0x0047d420: the texture size of one block (width << level), 0 without one.
+// The texture size of one block (width << level), 0 without one.
 int DrawableGridNodeSharedTextures::GetBlockTextureSize(int block)
 {
     Grid1BlockTexture* record = &Extra()->blocks[block];
@@ -397,11 +395,11 @@ int DrawableGridNodeSharedTextures::GetBlockTextureSize(int block)
     return 0;
 }
 
-// 0x006652a0: the 256 x 256 staging buffer of 0x0047d470 (Grid1.cpp's .bss,
+// The 256 x 256 staging buffer of 0x0047d470 (Grid1.cpp's .bss,
 // just before Gridbase.cpp's tables).
 static unsigned char* g_grid1TextureBuffer;
 
-// 0x0047d470. Not exact (313 of 786 bytes: retail keeps the row in eax and the run line
+// Not exact (313 of 786 bytes: retail keeps the row in eax and the run line
 // pointer in ebx; VC6 spills the line pointer; docs/GRID1.md forms tried).
 // Fills the node-wide texture from the node's runs. Each run is
 // a (tile, length - 1) byte pair; a run copies `length` pixels of one row of
@@ -485,7 +483,7 @@ int DrawableGridNodeSharedTextures::BuildNodeTexture(ManagedTexture* texture)
     return 1;
 }
 
-// 0x0047d780. Not exact (228 of 1010 bytes: retail computes the head source pointer before
+// Not exact (228 of 1010 bytes: retail computes the head source pointer before
 // the `x & mask` test and swaps the texture and tile-size registers; docs/GRID1.md forms tried).
 // The same for one 4 x 4 block: its texture is `width` pixels
 // wide, each run cell is 4 x 4 pixels and the tiles are width / 4 wide.

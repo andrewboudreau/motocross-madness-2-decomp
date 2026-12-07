@@ -17,8 +17,8 @@ class KrustyBikeCamera;
 // A rectangle built from its two horizontal and two vertical edges
 // (0x00518d50, 0x00518d60). It has the same layout as OverlayRect.
 struct TrackOverlayRect : public OverlayRect {
-    TrackOverlayRect();                                    // 0x00518d50
-    TrackOverlayRect(int left, int right, int top, int bottom); // 0x00518d60
+    TrackOverlayRect();
+    TrackOverlayRect(int left, int right, int top, int bottom);
 };
 
 // A dial needle (InstrumentOverlay+0x11c), 0x28 bytes.
@@ -38,13 +38,13 @@ struct GaugeNeedle {
 // RTTI: InstrumentOverlay : Overlay (vtable 0x00558590), 0x188 bytes.
 class InstrumentOverlay : public Overlay {
 public:
-    explicit InstrumentOverlay(int flags);    // 0x00518720
+    explicit InstrumentOverlay(int flags);
     virtual ~InstrumentOverlay();             // 0x00518c00 (deleting wrapper 0x00518750)
-    virtual int Render3D();       // 0x00518940
+    virtual int Render3D();
 
-    InstrumentOverlay* Setup(RenderTarget* target, TextureMapManager* manager, KrustyBikeCamera* source); // 0x00518770
-    void PlaceNeedle(GaugeNeedle* gauge, TLVertex* vertices);           // 0x00518c60
-    void PlaceNeedleTip(GaugeNeedle* gauge, TLVertex* vertex);          // 0x00518cc0
+    InstrumentOverlay* Setup(RenderTarget* target, TextureMapManager* manager, KrustyBikeCamera* source);
+    void PlaceNeedle(GaugeNeedle* gauge, TLVertex* vertices);
+    void PlaceNeedleTip(GaugeNeedle* gauge, TLVertex* vertex);
 
     GaugeNeedle dial;
     TLVertex dialNeedle[2];       // the needle, a line from tip to centre
@@ -61,18 +61,18 @@ class Camera;
 // name tag that follows a point on screen and fades when it is hidden.
 class NameOverlay : public Overlay {
 public:
-    explicit NameOverlay(int flags);          // 0x00518d80
+    explicit NameOverlay(int flags);
     virtual ~NameOverlay();                   // 0x00518e20 (deleting wrapper 0x00518e00)
-    virtual int Tick(float frameTime);        // 0x00518f30: the fade (slot 10)
-    virtual int Render3D();       // 0x005190e0
+    virtual int Tick(float frameTime);        // the fade (slot 10)
+    virtual int Render3D();
 
     NameOverlay* Create(RenderTarget* target, TextureMap* texture,
                                        const OverlayRect* rect, int scaleRect,
                                        const OverlayRect* source, KrustyBike* racer,
-                                       BikeRace* nameWorld, int phase); // 0x00518e30
-    int IsPointVisible(const Vector3* point);                           // 0x00519000
-    void SetFixedPosition(Vector3 point);                // 0x00519080
-    void SetRadarAnchor(Vector3 point, int leftOfAnchor, int outsideMap); // 0x005190a0
+                                       BikeRace* nameWorld, int phase);
+    int IsPointVisible(const Vector3* point);
+    void SetFixedPosition(Vector3 point);
+    void SetRadarAnchor(Vector3 point, int leftOfAnchor, int outsideMap);
 
     KrustyBike* trackedRacer;
     int sourceWidth;                          // source width
@@ -105,11 +105,11 @@ struct Win32Size {
 // (TrackGame +0x2d74).
 class StatsOverlay : public Overlay {
 public:
-    explicit StatsOverlay(int flags);         // 0x00519370
+    explicit StatsOverlay(int flags);
     virtual ~StatsOverlay();                  // 0x00519420 (deleting wrapper 0x00519400)
-    virtual int Tick(float frameTime);                 // 0x00519900
-    virtual int RenderPre3D();                // 0x00519940
-    virtual int Render3D();       // 0x00519980
+    virtual int Tick(float frameTime);
+    virtual int RenderPre3D();
+    virtual int Render3D();
     // Slot 23: 0x004dc4c0, the shared "return 0" body.
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
 
@@ -117,17 +117,17 @@ public:
     // screen rectangle `screen`; returns this, or 0.
     StatsOverlay* LoadPanel(RenderTarget* target, TextureMapManager* manager, KrustyBikeCamera* camera,
                                         OverlayRect screen);
-    // 0x00464e80: the shared empty `ret 4` body (QuarryStuntEvent.cpp
+    // The shared empty `ret 4` body (QuarryStuntEvent.cpp
     // 0x004de4a3 passes the visual cue index).
     void SetCueIndex(int index);
-    int SetStatsSource(BikeRace* source);     // 0x00519880
-    int Redraw();                             // 0x005198a0
-    int DrawStandings();              // 0x00519a20
-    void DrawTimeLeft();                      // 0x00519e10
-    int DrawViewModePanel();              // 0x00519ef0
-    void DrawLapTime();                       // 0x0051a480
-    int DrawRacePanel();                      // 0x0051a560
-    int DrawTagStandings();                   // 0x0051aa40
+    int SetStatsSource(BikeRace* source);
+    int Redraw();
+    int DrawStandings();
+    void DrawTimeLeft();
+    int DrawViewModePanel();
+    void DrawLapTime();
+    int DrawRacePanel();
+    int DrawTagStandings();
 
     void* largeFont;                          // +0x11c 16-high font, rows 0-1 (0x005194b0; DeleteObject)
     void* smallFont;                          // +0x120 12-high font, the other rows (DeleteObject)
@@ -148,12 +148,12 @@ int CompareScoresDescending(const void* a, const void* b);
 // line of text drawn with GDI and a one-pixel black drop shadow.
 class DropTextOverlay : public GameObject {
 public:
-    explicit DropTextOverlay(int flags);      // 0x0051ae80
+    explicit DropTextOverlay(int flags);
     virtual ~DropTextOverlay();               // 0x0051aee0 (deleting wrapper 0x0051aec0)
     virtual int Tick(float frameTime);                 // 0x0051b070 (not reconstructed)
-    virtual int RenderPost3D();               // 0x0051b0f0
+    virtual int RenderPost3D();
 
-    void ReshowText();             // 0x0051b1f0: shows the text again
+    void ReshowText();             // shows the text again
     // 0x0051af00 (ret 0x18): GameObject slot 8 (SetRenderContext) on
     // `value`, stores dropSeconds, places the text at (x, y) given on a
     // 640x480 screen (* width/640 and height/480, - 0.5), copies it, and
@@ -178,36 +178,36 @@ public:
 // racers on it, and an optional frame-rate readout.
 class RadarOverlay : public Overlay {
 public:
-    explicit RadarOverlay(int flags);         // 0x0051b690
+    explicit RadarOverlay(int flags);
     virtual ~RadarOverlay();                  // 0x0051b7d0 (deleting wrapper 0x0051b7b0)
-    virtual int Tick(float frameTime);                 // 0x0051bcd0
-    virtual int Render3D();       // 0x0051bd20
-    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);       // 0x0051bb60
+    virtual int Tick(float frameTime);
+    virtual int Render3D();
+    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
 
-    // 0x0051b840: loads the map for the screen rectangle `screen` (only its
+    // Loads the map for the screen rectangle `screen` (only its
     // top and right edges are read).
     RadarOverlay* LoadMap(RenderTarget* target, TextureMapManager* manager, KrustyBikeCamera* camera,
                                         OverlayRect screen);
-    int TakeRacers(BikeRace* view, int chat); // 0x0051baf0: collects the racers
-    int DrawForViewMode();                    // 0x0051bc60: draws for the view mode
-    void DrawFrameRate();                     // 0x0051bdc0: frame-rate readout
-    // 0x0051bed0: places every racer's name tag and draws its map dot, then
+    int TakeRacers(BikeRace* view, int chat); // collects the racers
+    int DrawForViewMode();                    // draws for the view mode
+    void DrawFrameRate();                     // frame-rate readout
+    // Places every racer's name tag and draws its map dot, then
     // the track outline (modes 2, 3) or the gates (modes 1, 5).
     void DrawRacers(int mode);
-    // 0x0051cb20: draws the current and the next gate (the race's +0xb0 and
+    // Draws the current and the next gate (the race's +0xb0 and
     // +0xb4) as a line between their posts, the current one in yellow.
     void DrawGates();
-    // 0x0051c720: draws the track outline (mode 1 or 2 picks the segment
+    // Draws the track outline (mode 1 or 2 picks the segment
     // edge), clipped to the map circle (near miss).
     void DrawTrackOutline(int mode);
-    // 0x0051c360: maps the world point `point` to the map pixel (*x, *y);
+    // Maps the world point `point` to the map pixel (*x, *y);
     // when it lies beyond the map radius, returns 1 with the rim point in
     // (*rimX, *rimY).
     int WorldToMap(Vector3 point, int* x, int* y, float* rimX, float* rimY);
-    // 0x0051c460: the line through a and b (x, y only) as a unit normal
+    // The line through a and b (x, y only) as a unit normal
     // (*nx, *ny) and offset *d; -1 when a and b coincide.
     int LineThrough(const float* p0, const float* p1, float* nx, float* ny, float* d);
-    // 0x0051c4f0: intersects the line through a and b with the circle
+    // Intersects the line through a and b with the circle
     // (circle[0], circle[1]) of radius circle[2]. Returns -1 for no
     // intersection (or a degenerate line), 1 for a tangent point and 2 for
     // the intersection nearer to `reference`; the point is written to `point`;
@@ -265,14 +265,14 @@ struct ChatMessage {
 // 0x4a characters) and four history entries.
 class ChatInput {
 public:
-    ChatInput();                       // 0x0051ea50
-    void AppendChar(char c);                  // 0x0051ea80: appends c
-    void Backspace();                         // 0x0051eab0: removes the last character
-    void ClearLine();                         // 0x0051ead0: clears the line
-    char* GetLine();                          // 0x0051eae0: the line (a shared `mov eax, ecx` body)
-    char* GetLineTail();                      // 0x0051eaf0: the last 0x31 characters
-    char* GetHistory(int index, int* value);            // 0x0051eb10: history entry
-    // 0x0051eb40: adds "name: text" with `value` to the history (three
+    ChatInput();
+    void AppendChar(char c);                  // appends c
+    void Backspace();                         // removes the last character
+    void ClearLine();                         // clears the line
+    char* GetLine();                          // the line (a shared `mov eax, ecx` body)
+    char* GetLineTail();                      // the last 0x31 characters
+    char* GetHistory(int index, int* value);            // history entry
+    // Adds "name: text" with `value` to the history (three
     // lines; the oldest is dropped), and the rest of a long text as an
     // indented second line.
     void AddHistory(const char* name, const char* text, int value);
@@ -287,11 +287,11 @@ public:
 // allocation at 0x004e08e4). Its +0x2d8 holds the racers' name tags.
 class ChatOverlay : public Overlay {
 public:
-    explicit ChatOverlay(int flags);          // 0x0051cda0
+    explicit ChatOverlay(int flags);
     virtual ~ChatOverlay();                   // 0x0051cee0 (deleting wrapper 0x0051cec0)
-    virtual int Tick(float frameTime);                 // 0x0051e200
-    virtual int RenderPre3D();                // 0x0051e240
-    virtual int Render3D();       // 0x0051e390
+    virtual int Tick(float frameTime);
+    virtual int RenderPre3D();
+    virtual int Render3D();
 
     // 0x0051cf80 (QuarryStuntEvent.cpp 0x004e0965): sets the overlay up for
     // the screen and the cue rectangle; returns this, or 0.
@@ -300,23 +300,23 @@ public:
     // 0x0051d730 (QuarryStuntEvent.cpp 0x004e02c7): collects the racers of
     // `view` and gives each a name tag; in view mode 0 one more.
     int CollectRacers(BikeRace* view);
-    void ShowCueTag(int show);     // 0x0051d980
+    void ShowCueTag(int show);
     // 0x0051da30 (bikerace.cpp 0x0041f5b1): a typed key; Enter sends the
     // line as network message 0x85, Escape sets *result.
     int HandleChatKey(int key, int* result);
-    void SetCueRacer(float squaredDistance, const char* name); // 0x0051d9c0
-    // 0x0051dce0: called before GameObject slot 23 with the same event.
+    void SetCueRacer(float squaredDistance, const char* name);
+    // Called before GameObject slot 23 with the same event.
     int HandleChatInput(ControlEvent* event, InputButtonState* entry, int* result);
-    void ShowInputLine();             // 0x0051dd10: shows the input line
-    void HideInputLine();             // 0x0051dd40: hides it
-    void AddMessage(const char* name, int text, int value); // 0x0051dd70: text is a string (0x0051eb40)
-    // 0x0051de10: redraws the input line and the history; 0 when the
+    void ShowInputLine();             // shows the input line
+    void HideInputLine();             // hides it
+    void AddMessage(const char* name, int text, int value); // text is a string (0x0051eb40)
+    // Redraws the input line and the history; 0 when the
     // surface's device context is not available.
     int RedrawChat();
-    void DrawNameTag(void* dc, int index);           // 0x0051e3f0: draws name tag `index`
-    void CycleNameTagShade();                 // 0x0051e7c0: steps nameTagShade (key 0x31), redraws the tags
-    void RedrawNameLine();                    // 0x0051e800: redraws the name line
-    void RedrawNameTags(int index);    // 0x0051e910: redraws one name tag, or all (-1)
+    void DrawNameTag(void* dc, int index);           // draws name tag `index`
+    void CycleNameTagShade();                 // steps nameTagShade (key 0x31), redraws the tags
+    void RedrawNameLine();                    // redraws the name line
+    void RedrawNameTags(int index);    // redraws one name tag, or all (-1)
 
     void* pen;                                // +0x11c CreatePen(0, 3, 0xc0c0c0) in 0x0051cf80 (DeleteObject)
     void* chatFont;                           // +0x120 9-high font, selected by RedrawChat (DeleteObject)

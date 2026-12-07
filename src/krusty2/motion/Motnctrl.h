@@ -9,7 +9,7 @@
 
 // Shared archive stream and section/key reader; original class names are provisional.
 #include "../../reconstructed/FileStream.h"
-extern ResourceManager* g_ResourceManager; // 0x00572b44
+extern ResourceManager* g_ResourceManager;
 #include "../../reconstructed/Parameterblocks.h"
 
 #include "motion/Motion.h"

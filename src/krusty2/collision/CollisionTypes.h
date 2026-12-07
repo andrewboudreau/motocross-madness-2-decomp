@@ -57,8 +57,8 @@ inline CollisionVec3 operator*(const CollisionVec3& v, float s) {
 // 12-byte xyz storage is shared through the existing CollisionVec3 read view;
 // the original vector type/header identity remains unproven.
 struct CollisionPointConstVec3;
-extern const CollisionPointConstVec3 kCollisionPointZero;  // 0x005797f0
-extern const CollisionPointConstVec3 kCollisionPointYAxis; // 0x00579810
+extern const CollisionPointConstVec3 kCollisionPointZero;
+extern const CollisionPointConstVec3 kCollisionPointYAxis;
 
 // Third global vec3 at 0x005797b0 (CollisionObject's initial vector value).
 extern CollisionVec3 g_CollisionVec3_5797b0;

@@ -71,7 +71,6 @@ inline float QueryMax(float a, float b) { return a > b ? a : b; }
 // p * inverse(m) for a rigid m: subtract the translation row, then dot with each rotation row.
 // The by-value point is modified in place: that is what makes VC6 copy it at the call site
 // (BoxSphereOverlap 0x00425750).  Same arithmetic as the out-of-line InverseTransformPoint
-// 0x0042a5e0.
 inline void InverseTransformPointInline(Vec3* out, Vec3 p, const Matrix4* m)
 {
     p.x -= m->_41;
@@ -158,31 +157,31 @@ inline Vec3 ScaleCtorCall(const Vec3& v, float s)
 // ---------------------------------------------------------------------------------------
 
 int BoxOverlap(const Vec3* aCenter, const Vec3* aHalfExtents, Vec3 bCenter, Vec3 bHalfExtents,
-               const Matrix4* bToA);                                               // 0x00424ab0
+               const Matrix4* bToA);
 int SegmentBoxOverlap(const Vec3* center, const Vec3* halfExtents, Vec3 p0, Vec3 p1,
-                      const Matrix4* m);                                           // 0x004253b0
+                      const Matrix4* m);
 int BoxCapsuleOverlap(const Vec3* center, const Vec3* halfExtents, const Vec3* ends,
-                      float radius, float radiusSq, const Matrix4* xf);            // 0x00425900
-int LeafNodeQuery(QueryTreeNode* a, QueryTreeNode* b, int useMotion);              // 0x004269e0
+                      float radius, float radiusSq, const Matrix4* xf);
+int LeafNodeQuery(QueryTreeNode* a, QueryTreeNode* b, int useMotion);
 int BoxTriangleQuery(const Vec3* center, const Vec3* halfExtents, const QueryTriangle* tri,
-                     const Matrix4* m);                                            // 0x00426be0
-int LeafPairQuery(QuerySegmentLeaf* a, QueryTriangleLeaf* b);                      // 0x004275f0
-int PointInTriangle(const Vec3* p, const QueryTriangle* tri);                      // 0x004278d0
+                     const Matrix4* m);
+int LeafPairQuery(QuerySegmentLeaf* a, QueryTriangleLeaf* b);
+int PointInTriangle(const Vec3* p, const QueryTriangle* tri);
 int SegmentTriangleQuery(const QueryTriangle* tri, const Vec3* segment, const Matrix4* m);
                                                                                    // 0x00427c10
-int TreeTreeQueryNodes(QueryTreeNode* a, QueryTreeNode* b, int useMotion);         // 0x004280e0
+int TreeTreeQueryNodes(QueryTreeNode* a, QueryTreeNode* b, int useMotion);
 #include "../../reconstructed/CollisionTransforms.h"
 int CapsuleTreeQuery(const Vec3* ends, float radius, float radiusSq, QueryTreeNode* node,
-                     const Matrix4* xf, int triangles);                            // 0x004298c0
-int SegmentTreeQuery(const Vec3* ends, QueryTreeNode* node, const Matrix4* xf);    // 0x00429e90
+                     const Matrix4* xf, int triangles);
+int SegmentTreeQuery(const Vec3* ends, QueryTreeNode* node, const Matrix4* xf);
 #include "BoundingBoxTreeQueryFunctions.h"
-void Vec3TransformNormalTranspose(Vec3* out, Vec3 v, const Matrix4* m);            // 0x0042a4b0
-void TransformPointPtr(Vec3* out, const Vec3* v, const Matrix4* m);                // 0x0042a580
-void InverseTransformPoint(Vec3* out, Vec3 p, const Matrix4* m);                   // 0x0042a5e0
-// 0x0042a640: a distance between the segments p0 + s*d0 and p1 + t*d1 (0 when d0 x d1 is
+void Vec3TransformNormalTranspose(Vec3* out, Vec3 v, const Matrix4* m);
+void TransformPointPtr(Vec3* out, const Vec3* v, const Matrix4* m);
+void InverseTransformPoint(Vec3* out, Vec3 p, const Matrix4* m);
+// a distance between the segments p0 + s*d0 and p1 + t*d1 (0 when d0 x d1 is
 // zero); CapsuleTreeQuery reports a hit when it exceeds the radius.  Near miss
 // (docs/BOUNDINGBOXTREEQUERY.md).
 float SegmentSegmentDistance(const Vec3* p0, const Vec3* d0, const Vec3* p1, const Vec3* d1);
-float PointSegmentDistance(const Vec3* p, const Vec3* a, const Vec3* b);           // 0x0042ac00
+float PointSegmentDistance(const Vec3* p, const Vec3* a, const Vec3* b);
 
 #endif

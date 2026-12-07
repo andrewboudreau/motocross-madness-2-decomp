@@ -15,8 +15,8 @@ struct UnknownVisibilityStatic {
     UnknownVisibilityStatic() {}
 };
 static UnknownVisibilityStatic s_visibilityUnknownStatic0;
-PCCamera g_frozenCamera(1);                        // 0x0068a968
-PeakHold g_visibilityTickStat(5000);        // 0x0068ab90
+PCCamera g_frozenCamera(1);
+PeakHold g_visibilityTickStat(5000);
 
 #include "math/Math3D.h"
 #include "math/FloatToIntFistp.h"
@@ -33,11 +33,11 @@ VisibilityClipper* g_visibilityClipper = &s_visibilityClipperObject;
 
 // Installed for CollisionObject broad-phase queries; g_pQuadTree is the
 // separate active traversal context at 0x00689b78. Names are provisional.
-QuadTree* g_collisionQuadTree;  // 0x0068aba4
+QuadTree* g_collisionQuadTree;
 
 // The debug box strip DrawBox emits (VisibilityQuadTree.h); the constructor
 // resets each vertex's colour to 0x2000ffff.
-VisibilityBoxVertex g_visibilityBoxVertices[16];   // 0x0068a768
+VisibilityBoxVertex g_visibilityBoxVertices[16];
 
 // Debug toggles and the frozen camera snapshot (slot 23).  Names tier 3.
 extern int g_visibilityDebugDraw;          // 0x0068ab9c toggled by key 0x44 in slot 23; gates slot 14
@@ -46,9 +46,8 @@ extern int g_visibilityFreeze;             // 0x0068aba0 toggled by key 0x57 in 
 extern int g_visibilityQueryTicks;         // 0x0068ab88 clock delta around Query in slot 12
 // g_visibilityTickStat (0x0068ab90): accumulator fed with the query ticks (defined above).
 
-unsigned int ReadClock();                                        // 0x004bfa80
+unsigned int ReadClock();
 
-// 0x0052d340
 VisibilityQuadTree::VisibilityQuadTree(int flags)
     : GameObject(flags)
 {
@@ -62,13 +61,11 @@ VisibilityQuadTree::VisibilityQuadTree(int flags)
     }
 }
 
-// 0x0052d3f0
 VisibilityQuadTree::~VisibilityQuadTree()
 {
     g_collisionQuadTree = 0;
 }
 
-// 0x0052d460
 GameObject* VisibilityQuadTree::Setup(int parentArg, float x0, float z0, float x1, float z1, float minCell)
 {
     GameObject::SetRenderContext((void*)parentArg);
@@ -83,12 +80,10 @@ QuadTreeNode* VisibilityQuadTree::CreateNode()
     return new(__FILE__, 0x4f) VisibilityQuadTreeNode;
 }
 
-// 0x0052d510
 VisibilityQuadTreeNode::VisibilityQuadTreeNode()
 {
 }
 
-// 0x0052d560
 int VisibilityQuadTree::Query(float x, float z, Camera* camera)
 {
     if (stateFlags & 1)
@@ -134,7 +129,6 @@ __forceinline QuadTreeResultLink* VisibilityQuadTreeNode::VisitChild(
     return child->Traverse(x, z, tail, childX, childZ, half, camera);
 }
 
-// 0x0052d610
 // Back-to-front walk: the quadrant containing the query point is visited last.
 QuadTreeResultLink* VisibilityQuadTreeNode::Traverse(int x, int z, QuadTreeResultLink* tail,
                                                      int nodeX, int nodeZ, int size,
@@ -187,7 +181,6 @@ QuadTreeResultLink* VisibilityQuadTreeNode::Traverse(int x, int z, QuadTreeResul
     return tail;
 }
 
-// 0x0052e1f0
 // Builds the 16-vertex line strip that traces the box (bottom square, one vertical edge, top
 // square, the remaining vertical edges) and draws it.
 void VisibilityQuadTreeNode::DrawBox(RenderTarget* renderer, const float* center, const float* extent)
@@ -255,7 +248,6 @@ __forceinline void VisibilityQuadTreeNode::DrawChild(
                                                           (i & 1) ? midZ : nodeZ, half, camera);
 }
 
-// 0x0052e450
 // Same back-to-front walk as Traverse, drawing the box of every visible node.
 void VisibilityQuadTreeNode::DebugDraw(int x, int z, int nodeX, int nodeZ, int size,
                                        Camera* camera)
@@ -555,7 +547,7 @@ int VisibilityClipper::CullQuad(const Camera* camera, const VisibilityBoxVec* po
 static VisibilityClipPoint s_boxCorners[8];
 
 
-// 0x0052f570. Box (center +- extent) against the frustum of `matrix`
+// Box (center +- extent) against the frustum of `matrix`
 // (row-major 4x4, row vector times matrix). Returns 0 when all eight corners
 // are outside one plane (the rectangle, when given, is cleared). With
 // neither `screenRect` nor `cornersInside`, a centre or any corner inside

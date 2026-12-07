@@ -9,7 +9,6 @@
 
 LoadedFontTextureManager FontTexture::s_loadedFonts;
 
-// 0x00467180
 FontTexture::FontTexture(unsigned int count, const char* name)
     : fontName(0), cells(new(__FILE__, 22) EArray<CharacterCell*>(count)), texture(0) {
     int length;
@@ -22,13 +21,11 @@ FontTexture::FontTexture(unsigned int count, const char* name)
         (*cells)[i] = 0;
 }
 
-// 0x00467280
 void FontTexture::Destroy(FontTexture* font) {
     if (font)
         delete font;
 }
 
-// 0x00467290
 FontTexture::~FontTexture() {
     unsigned int count;
     unsigned int i;
@@ -52,7 +49,7 @@ FontTexture::~FontTexture() {
     }
 }
 
-// 0x00467340: the cell with character code `code`, or 0. The test stays
+// The cell with character code `code`, or 0. The test stays
 // at the top of the loop only as `while (1)` with a `break`; a `for` or
 // `while (i < count)` loop is rotated to test at the bottom.
 CharacterCell* FontTexture::FindCell(int code) {
@@ -68,27 +65,23 @@ CharacterCell* FontTexture::FindCell(int code) {
     return 0;
 }
 
-// 0x00467380
 void FontTexture::SetCell(unsigned int index, CharacterCell* cell) {
     (*cells)[index] = cell;
 }
 
-// 0x004673a0
 void FontTexture::SetTexture(TextureMap* newTexture) {
     texture = newTexture;
 }
 
-// 0x004673b0
 const char* FontTexture::GetFontName() {
     return fontName;
 }
 
-// 0x004673c0
 TextureMap* FontTexture::GetTexture() {
     return texture;
 }
 
-// 0x004673d0: the loader. The cell file holds the count, then per cell its
+// The loader. The cell file holds the count, then per cell its
 // code and four rectangle values. The lookup hit and the load path share one
 // return: an early `return node->font;` lets VC6 delay the esi/edi saves past
 // it, and a block around the cell loop's locals moves their stack slots.

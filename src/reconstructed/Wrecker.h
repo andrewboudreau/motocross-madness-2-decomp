@@ -96,7 +96,7 @@ Vec3* Vec3ScaleCall(Vec3* out, const Vec3* v, float scale);
 
 class Wrecker : public GraphicsTest {
 public:
-    explicit Wrecker(int flags);                       // 0x0052ff90
+    explicit Wrecker(int flags);
     virtual ~Wrecker();                                // 0x005300a0 / 0x005300c0
     // Slot 10, 0x005306e0 (4178 bytes): the per-frame wreck update
     // (wrecker.cpp).
@@ -105,26 +105,26 @@ public:
     // this body with identical ones of other classes, so the copy that
     // survives lies outside wrecker.cpp's code.
     virtual int Render3D();
-    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);       // 0x00532890
+    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
 
-    // 0x00530190: slot 8 on the owner, then 0x005301c0; returns this.
+    // Slot 8 on the owner, then 0x005301c0; returns this.
     Wrecker* SetupWrecker(void* owner, D3DIMSoultreeCharacter* rider, const char* name);
-    void CreateBodies(D3DIMSoultreeCharacter* rider, const char* name); // 0x005301c0: gravity, rigid body, collision
+    void CreateBodies(D3DIMSoultreeCharacter* rider, const char* name); // gravity, rigid body, collision
     void AddContactAnimation(int value);             // appends to contactAnimations
     void AddRandomAnimation(int value);             // appends to randomAnimations
     int AddIndexedAnimation(int value);              // appends to indexedAnimations, returns its index
     void AddIgnoredObject(CollisionObject* object); // appends to ignoreObjects
-    void EndWreck();                  // 0x005327c0: back to state 0, the pose reset
-    void SetPushBox(SoultreeObject* frame, Vector3 center, Vector3 halfExtents); // 0x005328b0: boxFrame/boxCenter/boxHalfExtents
-    void PushProbesOutOfBox(float frameTime); // 0x005329e0: pushImpulse (near miss)
-    void AddProbe(Vector3 offset, int bone); // 0x00532900: a probe point and its position/hit slots
+    void EndWreck();                  // back to state 0, the pose reset
+    void SetPushBox(SoultreeObject* frame, Vector3 center, Vector3 halfExtents); // boxFrame/boxCenter/boxHalfExtents
+    void PushProbesOutOfBox(float frameTime); // pushImpulse (near miss)
+    void AddProbe(Vector3 offset, int bone); // a probe point and its position/hit slots
     void SprayContactParticles(Vector3 a, Vector3 b, Vector3 normal, float frameTime);
     void EmitProbeTrail(Vector3 from, Vector3 to, float frameTime);
-    void EmitProbeEffects(float frameTime); // 0x00532020: trail and spray for each probe that hit
-    void UpdateInertia();             // 0x00532150: box inertia from the skeleton's bounds
-    void StartAnimatedWreck(int index); // 0x00532220: state 1, indexed animation, body disabled
-    void StartTumble();               // 0x00532310: state 2, random animation, body moving with the pose steps
-    void ContinueAsTumble();          // 0x00532490: state 1 -> 2 halfway through the animation (slot 10)
+    void EmitProbeEffects(float frameTime); // trail and spray for each probe that hit
+    void UpdateInertia();             // box inertia from the skeleton's bounds
+    void StartAnimatedWreck(int index); // state 1, indexed animation, body disabled
+    void StartTumble();               // state 2, random animation, body moving with the pose steps
+    void ContinueAsTumble();          // state 1 -> 2 halfway through the animation (slot 10)
     void RebuildPoseSteps();
 
     D3DIMSoultreeCharacter* character; // +0x34

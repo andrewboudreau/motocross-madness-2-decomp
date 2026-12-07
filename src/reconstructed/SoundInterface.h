@@ -13,8 +13,8 @@ class Sound;
 
 class SoundInterface {
 public:
-    SoundInterface();          // 0x00401f80
-    virtual ~SoundInterface(); // 0x00401fe0
+    SoundInterface();
+    virtual ~SoundInterface();
 
     // Two Sound lists; PCSoundInterface's start-up Inits both to 8 entries
     // growing by 8. LoadWave adds every sound, and 3D ones to the second too.
@@ -145,15 +145,15 @@ extern "C" long __stdcall DirectSoundCreate(const Guid* device, DirectSound** re
 extern "C" long __stdcall DirectSoundEnumerateA(int(__stdcall* callback)(Guid*, const char*, const char*,
                                                                          void*),
                                                 void* context);
-extern "C" const Guid IID_IDirectSound3DListener; // 0x00556c90
-// 0x00556d20: {4A4E6FC1-C341-11D1-B73A-444553540000}, the EAX 1.0 listener
+extern "C" const Guid IID_IDirectSound3DListener;
+// {4A4E6FC1-C341-11D1-B73A-444553540000}, the EAX 1.0 listener
 // property set.
 extern "C" const Guid DSPROPSETID_EAX_ListenerProperties;
 
 // 0xf0-byte record of one enumerated sound device.
 struct SoundDeviceRecord {
-    SoundDeviceRecord(); // 0x004be280
-    // 0x004be2d0: records `guid` and `description` and the device's caps;
+    SoundDeviceRecord();
+    // Records `guid` and `description` and the device's caps;
     // 0 when `guid` is null or the device cannot be created.
     int ProbeSoundDevice(Guid* guid, const char* description);
 
@@ -168,23 +168,23 @@ class SoundMemoryManager;
 
 class PCSoundInterface : public SoundInterface {
 public:
-    PCSoundInterface();           // 0x004be370
+    PCSoundInterface();
     virtual ~PCSoundInterface();  // 0x004be4b0 (deleting wrapper 0x004be490)
 
-    // 0x004be5a0: starts the audio (TrackGame slot 4 passes 22050, 1, 8 or
+    // Starts the audio (TrackGame slot 4 passes 22050, 1, 8 or
     // 16, a 4000000 budget and a mode value); 0 or a DirectSound-style error.
     long InitializeSound(int rate, int stereo, int bits, int budget, int allowEax);
-    // 0x004be7b0: device enumeration callback; records up to four devices.
+    // Device enumeration callback; records up to four devices.
     static int __stdcall EnumSoundDeviceCallback(Guid* guid, const char* description, const char* module,
         void* context);
-    DirectSound3DListener* QueryListener();              // 0x004be800: queries a new listener
-    int RefreshSoundCaps();                             // 0x004be850: refreshes soundCaps
-    int GetSoundCaps(DirectSoundCaps* caps);           // 0x004be860
-    void FormatSoundCapsReport();                       // 0x004be8b0: formats a caps report
-    int SetPrimaryFormat(int rate, int stereo, int bits); // 0x004be910: primary format
-    int SetPrimaryVolume(long volume);                  // 0x004be9b0: primary volume
-    void ProbeEAXSupport();                             // 0x004be9e0: EAX probe
-    DirectSoundBuffer* CreatePrimaryBuffer();          // 0x004beb10: creates the primary buffer
+    DirectSound3DListener* QueryListener();              // queries a new listener
+    int RefreshSoundCaps();                             // refreshes soundCaps
+    int GetSoundCaps(DirectSoundCaps* caps);
+    void FormatSoundCapsReport();                       // formats a caps report
+    int SetPrimaryFormat(int rate, int stereo, int bits); // primary format
+    int SetPrimaryVolume(long volume);                  // primary volume
+    void ProbeEAXSupport();                             // EAX probe
+    DirectSoundBuffer* CreatePrimaryBuffer();          // creates the primary buffer
     // 0x004beb80-0x004becd0: the listener's deferred settings.
     int CommitListenerSettings();
     int SetListenerDistanceFactor(float factor);

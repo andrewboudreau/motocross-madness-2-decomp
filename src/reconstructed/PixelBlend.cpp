@@ -17,7 +17,7 @@
 static const float kInv15  = 1.0f / 15.0f;
 static const float kInv255 = 1.0f / 255.0f;
 
-// 0x0043b320: ARGB4444 blend.
+// ARGB4444 blend.
 unsigned short BlendFontTexel4444(unsigned short texel, unsigned short dest, unsigned short color)
 {
     unsigned char A[4], B[4];
@@ -36,7 +36,7 @@ unsigned short BlendFontTexel4444(unsigned short texel, unsigned short dest, uns
     return (unsigned short)((((((B[0] << 4) | B[1]) << 4) | B[2]) << 4) | B[3]);
 }
 
-// 0x0043b440: ARGB1555 blend (1-bit alpha, used unscaled; 5-bit colour channels).
+// ARGB1555 blend (1-bit alpha, used unscaled; 5-bit colour channels).
 unsigned short BlendFontTexel1555(unsigned short texel, unsigned short dest, unsigned short color)
 {
     unsigned char A[4], B[4];
@@ -55,7 +55,7 @@ unsigned short BlendFontTexel1555(unsigned short texel, unsigned short dest, uns
     return (unsigned short)((((((B[0] << 5) | B[1]) << 5) | B[2]) << 5) | B[3]);
 }
 
-// 0x0043b560: ARGB8888 blend.
+// ARGB8888 blend.
 unsigned int BlendFontTexel32(unsigned int texel, unsigned int dest, unsigned int color)
 {
     unsigned char A[4], B[4];
@@ -74,7 +74,7 @@ unsigned int BlendFontTexel32(unsigned int texel, unsigned int dest, unsigned in
     return (((((unsigned int)B[0] << 8) | B[1]) << 8) | B[2]) << 8 | B[3];
 }
 
-// 0x0043b660: pack an ARGB8888 colour for a surface format (0x115c = 4444, 0x613 = 1555);
+// Pack an ARGB8888 colour for a surface format (0x115c = 4444, 0x613 = 1555);
 // any other format gives 0.  Retail returns the packed value in ax and its callers push
 // eax unextended (0x0050b0d3, 0x0050b111) into the 16-bit DrawText4444/1555 colour.
 unsigned short ConvertColorToFormat(unsigned int color, int format)

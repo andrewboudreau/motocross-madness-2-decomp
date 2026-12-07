@@ -59,18 +59,18 @@ struct ProCircuitSchedule {
 
 class ProCircuit {
 public:
-    ProCircuit();             // 0x004d3480: reads PCTables.pb, PCNames.txt and PCSched.pb
-    ~ProCircuit();            // 0x004d39f0
-    void FreeSchedule(ProCircuitSchedule* schedule); // 0x004d3a60: frees a schedule
-    // 0x004d3b00: starts a career for `name` with `count` racers.
+    ProCircuit();             // reads PCTables.pb, PCNames.txt and PCSched.pb
+    ~ProCircuit();
+    void FreeSchedule(ProCircuitSchedule* schedule); // frees a schedule
+    // Starts a career for `name` with `count` racers.
     void StartCareer(const char* name, int level, int classRule, int count);
-    int LoadSaved(const char* path); // 0x004d4100: loads the saved part
-    int Save(const char* path); // 0x004d4150: saves it
-    int AdvanceAfterRace();              // 0x004d41a0: advances after a race
-    // 0x004d4420: reads the selected PCSched.pb section into `schedule`.
+    int LoadSaved(const char* path); // loads the saved part
+    int Save(const char* path); // saves it
+    int AdvanceAfterRace();              // advances after a race
+    // Reads the selected PCSched.pb section into `schedule`.
     int ReadSchedule(ParameterBlock* block, ProCircuitSchedule* schedule,
                               const char* directory);
-    void PickComputerRacers();             // 0x004d4670: picks the computer racers
+    void PickComputerRacers();             // picks the computer racers
 
     char careerName[0x40];                    // +0x00 career name
     int series;                               // +0x40 series (1 Baja, 2 Nationals, 3 Supercross, 5 Enduro)

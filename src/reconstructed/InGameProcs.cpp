@@ -28,7 +28,6 @@ struct LeaveRaceMessage {
     char playerName[16];                      // +0x04
 };
 
-// 0x004886e0
 void ExitDlg::HandleEvent(DialogEvent* event) {
     switch (event->kind) {
     case kDialogCommand:
@@ -103,7 +102,6 @@ void ExitDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-// 0x00488ad0
 void ContinueDlg::HandleEvent(DialogEvent* event) {
     switch (event->kind) {
     case kDialogCommand:
@@ -128,7 +126,6 @@ void ContinueDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-// 0x00488bd0
 void FormatTime(char* text, float seconds) {
     if (seconds == 0.0f || seconds == FLT_MAX) {
         strcpy(text, "00:00:00.00");
@@ -139,7 +136,6 @@ void FormatTime(char* text, float seconds) {
     sprintf(text, "%02d:%02d:%05.2f", hours, minutes, seconds - hours * 3600 - minutes * 60);
 }
 
-// 0x00488c90
 void VCRDlg::HandleEvent(DialogEvent* event) {
     BikeRace* view = g_TrackGame->eventManager->FindRaceView();
     switch (event->kind) {
@@ -287,7 +283,6 @@ int VCRDlg::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     return GameObject::OnControlPress(event, entry);
 }
 
-// 0x004893c0
 int VCRDlg::Tick(float frameTime) {
     char text[32];
     guiManager->ShowCursors(1);
@@ -306,7 +301,6 @@ int VCRDlg::Tick(float frameTime) {
     return UIDialog::Tick(frameTime);
 }
 
-// 0x004894c0
 void VCRDlg::ShowReplayMode() {
     BikeRace* view = g_TrackGame->eventManager->FindRaceView();
     UIMultiState* play = static_cast<UIMultiState*>(FindControl("TogPlay", kControlMultiState));

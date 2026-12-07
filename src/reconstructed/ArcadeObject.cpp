@@ -11,7 +11,6 @@
 #include "TextureMap.h"
 #include "TrackGame.h"
 
-// 0x00401260
 ArcadeObject::ArcadeObject(int flags) : GameObject(flags) {
     arcadeModel = 0;
     isVisible = 0;
@@ -39,11 +38,9 @@ ArcadeObject::ArcadeObject(int flags) : GameObject(flags) {
     active = 1;
 }
 
-// 0x00401300
 ArcadeObject::~ArcadeObject() {
 }
 
-// 0x00401310
 ArcadeObject* ArcadeObject::Create(void* context, const LightManager* lights, const TextureContext* textures, const char* name,
                                                   Vector3 position, int pixels, Camera* view,
                                                   float size, float screenXFraction, float screenYFraction, unsigned char alpha) {
@@ -84,20 +81,17 @@ ArcadeObject* ArcadeObject::Create(void* context, const LightManager* lights, co
     return this;
 }
 
-// 0x004014f0
 void ArcadeObject::SetPosition(const Vector3* position) {
     arcadeModel->SetPosition(*reinterpret_cast<const Vec3*>(position));
     if (collisionBuilt)
         collisionObject->SnapPlacement();
 }
 
-// 0x00401520
 void ArcadeObject::SetAxes(const Vector3* axisZ, const Vector3* axisY, int orthogonalize, int keepZ) {
     arcadeModel->SetAxesPtr(reinterpret_cast<const Vec3*>(axisZ), reinterpret_cast<const Vec3*>(axisY),
                             orthogonalize, keepZ);
 }
 
-// 0x00401540
 int ArcadeObject::BuildCollision(const char* name, int value, CollisionCallback callback,
                                         void* context, unsigned char a, unsigned char b) {
     char tag[0x80];
@@ -129,7 +123,6 @@ int ArcadeObject::BuildCollision(const char* name, int value, CollisionCallback 
     return 1;
 }
 
-// 0x004017a0
 void ArcadeObject::StartSpin(Vector3 axis, float speed) {
     spinning = 1;
     if (speed != 0.0f) {
@@ -139,7 +132,6 @@ void ArcadeObject::StartSpin(Vector3 axis, float speed) {
     }
 }
 
-// 0x00401800
 int ArcadeObject::Tick(float frameTime) {
     GameObject::Tick(frameTime);
     if (lifetimeEnabled) {
@@ -167,7 +159,6 @@ int ArcadeObject::Tick(float frameTime) {
     return 1;
 }
 
-// 0x00401920
 int ArcadeObject::Render3D() {
     if (active && isVisible)
         return GameObject::Render3D();

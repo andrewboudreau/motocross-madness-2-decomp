@@ -107,7 +107,7 @@ done:
     return 0;
 }
 
-// 0x004af8e0: drains DirectPlay's receive queue into HandleReceivedMessage,
+// Drains DirectPlay's receive queue into HandleReceivedMessage,
 // growing the receive buffer when a message does not fit.
 // The loops are the DirectX SDK DirectPlay samples' ReceiveMessages (Duel,
 // DPChat; from memory): an inner do/while retries Receive while the buffer
@@ -170,7 +170,7 @@ int IsSameMessage(void* data, unsigned int size, int from, int type, void* other
 }
 
 
-// 0x004afa90: one received message. Drops every other copy of a repeated
+// One received message. Drops every other copy of a repeated
 // message while the duplicate filter is on, lets the host of a routed session
 // hold messages addressed to other players, acknowledges guaranteed messages
 // (0x80), and handles keep-alives (0x4b), removals (0xcc) and file transfers

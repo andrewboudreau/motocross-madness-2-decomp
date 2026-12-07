@@ -148,7 +148,6 @@ struct LobbyStartMessage {
     int fourStrokes[8];                       // +0x8b8: racer slot +0xf0 (four-stroke)
 };
 
-// 0x004f17a0
 int FillFileList(DirectoryList* directories, const char* directory, const char* pattern, const char* kind,
                  int largePictures, const char* picture, const char* listName, char* name, int* value,
                  UIDialog* dialog, int b, int append) {
@@ -297,7 +296,7 @@ int FillFileList(DirectoryList* directories, const char* directory, const char* 
     return 1;
 }
 
-// 0x004f2080: qsort order of the grid entries, by +0x04, largest first
+// Qsort order of the grid entries, by +0x04, largest first
 // (0x004f2340, in the near-miss sample, sorts with it and 0x004f20a0).
 int CompareGridEntries(const void* a, const void* b) {
     unsigned char x = ((const GridEntry*)a)->points;
@@ -307,7 +306,7 @@ int CompareGridEntries(const void* a, const void* b) {
     return x != y;
 }
 
-// 0x004f20a0: qsort order of the grid draws, by the key, largest first.
+// Qsort order of the grid draws, by the key, largest first.
 int CompareGridDraws(const void* a, const void* b) {
     const GridDrawKey* x = (const GridDrawKey*)a;
     const GridDrawKey* y = (const GridDrawKey*)b;
@@ -318,7 +317,6 @@ int CompareGridDraws(const void* a, const void* b) {
     return 1;
 }
 
-// 0x004f20d0
 void MultiPlayerDlg::FillRacerSlots() {
     int player = g_TrackGame->network->localPlayer;
     g_TrackGame->playerCount = g_TrackGame->mode.raceSettings.networkPlayerCount;
@@ -378,7 +376,7 @@ static inline float RandomUnit() {
     return (float)(rand() * (1.0f / 32768));
 }
 
-// 0x004f2340: sends the lobby start message; with `start` it first draws
+// Sends the lobby start message; with `start` it first draws
 // the AI racers and the starting grid. Retail never frees `bikes` and
 // `riders` (only `names`), kept as is. The random grid key is drawn before
 // the id is read: retail loads the id after the rand() call.
@@ -493,10 +491,8 @@ void MultiPlayerDlg::SendStartMessage(short start) {
         FillRacerSlots();
 }
 
-// 0x00573c0c
 static int s_UnknownStatic573c0c = 2;
 
-// 0x004f2b90
 void MultiPlayerDlg::SendSettings() {
     LobbySlotTable* slots = &lobbySlots;
     g_TrackGame->mode.maxOpponents = slots->GrantRacers(g_LobbyRemotePlayerCount + 1, g_TrackGame->mode.raceSettings.multiplayerAiRacerCount);
@@ -556,14 +552,12 @@ void MultiPlayerDlg::SendSettings() {
     }
 }
 
-// 0x004f2ec0
 int MultiPlayerDlg::CreateLobbyPlayer() {
     UIControl* button = FindControl("ButRdyUser", kControlButton);
     button->SetFontColor(0x808080);
     return g_TrackGame->network->CreateLocalPlayer(g_TrackGame->mode.profileName) != 0;
 }
 
-// 0x004f2f00
 LobbySlotTable::LobbySlotTable() {
     for (int i = 0; i < 8; i++) {
         slots[i].playerId = 0;
@@ -572,7 +566,6 @@ LobbySlotTable::LobbySlotTable() {
     }
 }
 
-// 0x004f2f20
 void LobbySlotTable::SetSlot(int id, int value) {
     int i;
     for (i = 0; i < 8; i++) {
@@ -592,7 +585,6 @@ void LobbySlotTable::SetSlot(int id, int value) {
     }
 }
 
-// 0x004f2f80
 void LobbySlotTable::FreeSlot(int id) {
     for (int i = 0; i < 8; i++) {
         if (slots[i].playerId == id) {
@@ -604,7 +596,7 @@ void LobbySlotTable::FreeSlot(int id) {
     }
 }
 
-// 0x004f2fc0: qsort order, by the request, smallest first.
+// Qsort order, by the request, smallest first.
 static int CompareRequestedRacers(const void* a, const void* b) {
     int x = ((const LobbySlot*)a)->requestedRacers;
     int y = ((const LobbySlot*)b)->requestedRacers;
@@ -613,7 +605,7 @@ static int CompareRequestedRacers(const void* a, const void* b) {
     return x != y;
 }
 
-// 0x004f2fe0: grants the first `count` slots up to `limit` racers in
+// Grants the first `count` slots up to `limit` racers in
 // turn; returns the requested total, at most 8 - `count`.
 int LobbySlotTable::GrantRacers(int count, int limit) {
     if (count >= 8)
@@ -645,7 +637,6 @@ int LobbySlotTable::GrantRacers(int count, int limit) {
     return total;
 }
 
-// 0x004f3080
 void FillTrackList(int largePictures, const char* picture, const char* listName, int* value, UIDialog* dialog, int append) {
     char name[0x80];
     if (!dialog)
@@ -676,7 +667,7 @@ void FillTrackList(int largePictures, const char* picture, const char* listName,
     }
 }
 
-// 0x004f3260: enables the controls for the ready state.
+// Enables the controls for the ready state.
 void MultiPlayerDlg::EnableReadyControls() {
     if (g_TrackGame->network->isHost) {
         if (eventPage)
@@ -729,7 +720,6 @@ void MultiPlayerDlg::EnableReadyControls() {
     }
 }
 
-// 0x004f3620
 void MultiPlayerDlg::ResetReadyButtons() {
     char text[0x80];
     char name[0x80];
@@ -752,7 +742,7 @@ void MultiPlayerDlg::ResetReadyButtons() {
     }
 }
 
-// 0x004f3720: adds a chat line to "ListChat"; -1 is a system message.
+// Adds a chat line to "ListChat"; -1 is a system message.
 // Retail falls into the colour pass for system messages too (the name buffer
 // is then unset, but only used if a lobby record has id -1). The name lookup
 // is its own early-return test before the player/system split; with the
@@ -793,7 +783,6 @@ void MultiPlayerDlg::AddChatLine(int player, const char* text) {
     list->ScrollToRow((short)rows, 1);
 }
 
-// 0x004f38a0
 void MultiPlayerDlg::SendChatLine() {
     ChatMessage message;
     UIEditBox* edit = static_cast<UIEditBox*>(FindControl("EditChat", kControlEditBox));
@@ -812,7 +801,6 @@ void MultiPlayerDlg::SendChatLine() {
     guiUser->RequestFocus(edit, 0, 0);
 }
 
-// 0x004f3980
 void MultiPlayerDlg::SendSystemChatLine(const char* text) {
     ChatMessage message;
     int length = strlen(text);
@@ -825,7 +813,6 @@ void MultiPlayerDlg::SendSystemChatLine(const char* text) {
     guiUser->RequestFocus(FindControl("EditChat", kControlEditBox), 0, 0);
 }
 
-// 0x004f3a10
 void MultiPlayerDlg::RemoveLobbyPlayer(int index) {
     int player = g_LobbyRemotePlayers[index].id;
     if (player && player != g_TrackGame->network->localPlayer) {
@@ -837,7 +824,7 @@ void MultiPlayerDlg::RemoveLobbyPlayer(int index) {
     }
 }
 
-// 0x004f3a70: the lobby's network messages. The player-state loop walks
+// The lobby's network messages. The player-state loop walks
 // eight records (end pointer 0x00689dd0), one past g_LobbyRemotePlayers;
 // the arrival delay is one parenthesised expression (without the outer
 // parentheses VC6 loads TrackGame before the fild).
@@ -1009,10 +996,10 @@ int MultiPlayerDlg::OnNetworkMessage(int type, void* data, int from, int to, int
     return GameObject::OnNetworkMessage(type, data, from, to, flags);
 }
 
-// 0x00689e04: only written (0x004f4520).
+// Only written (0x004f4520).
 int g_UnknownGlobal689e04;
 
-// 0x004f4520: the lobby's dialog procedure.
+// The lobby's dialog procedure.
 void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
     char name[0x10];
     char text[0x80];
@@ -1362,7 +1349,7 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-// 0x004f57c0: reports why the ready state was cleared.
+// Reports why the ready state was cleared.
 void MultiPlayerDlg::ReportReadyCleared(int reason) {
     char text[0x80];
     char value[0x80];
@@ -1407,7 +1394,6 @@ void MultiPlayerDlg::ReportReadyCleared(int reason) {
     FindControl("ButRdyUser", kControlButton)->SetFontColor(0x808080);
 }
 
-// 0x004f5a00
 void MultiPlayerDlg::ShowPage(int page) {
     CameraRect area = {0x11, 0x23, 0x1aa, 0x111};
     if (eventPage && page != 0) {
@@ -1458,7 +1444,6 @@ void MultiPlayerDlg::ShowPage(int page) {
     }
 }
 
-// 0x004f5ca0
 void MultiPlayerDlg::FollowTrackChange() {
     int value;
     int index;
@@ -1508,7 +1493,6 @@ void MultiPlayerDlg::FollowTrackChange() {
     }
 }
 
-// 0x004f5f30
 int MPEventDlg::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
     char text[0x80];
     if (type == DPSYS_HOST) {
@@ -1537,7 +1521,6 @@ int MPEventDlg::OnNetworkMessage(int type, void* data, int from, int to, int fla
     return 0;
 }
 
-// 0x004f6070
 void MPEventDlg::ShowHostSettings() {
     char text[0x80];
     MultiPlayerDlg* parent = static_cast<MultiPlayerDlg*>(parentDialog);
@@ -1589,7 +1572,6 @@ void MPEventDlg::ShowHostSettings() {
         g_TrackGame->mode.plateNumber = g_TrackGame->mode.lobbyRank;
 }
 
-// 0x004f6370
 void MPEventDlg::HandleEvent(DialogEvent* event) {
     char text[0x80];
     char number[0x80];
@@ -1697,7 +1679,7 @@ void MPEventDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-// 0x004f69d0: enables the controls the player may change.
+// Enables the controls the player may change.
 void MPEventDlg::EnableChangeableControls() {
     char text[0x20];
     GameObjectIterator controls(controlContainer, 1, "UIControl");
@@ -1780,7 +1762,6 @@ void MPEventDlg::EnableChangeableControls() {
     }
 }
 
-// 0x004f6e60
 void MPEventDlg::ApplyEventType() {
     char text[0x100];
     if (g_TrackGame->network->isHost)
@@ -1850,7 +1831,6 @@ void MPEventDlg::ApplyEventType() {
     g_TrackGame->mode.SelectSeries(g_TrackGame->mode.raceSettings.series);
 }
 
-// 0x004f7210
 void MPEventDlg::SyncValues(int apply) {
     RaceSettings* settings = &g_TrackGame->mode.raceSettings;
     if (!g_TrackGame->network || !g_TrackGame->network->isHost)
@@ -1911,7 +1891,6 @@ void MPEventDlg::SyncValues(int apply) {
     }
 }
 
-// 0x004f75d0
 void MPEventDlg::ShowTrackPicture() {
     char path[0x104];
     UIListBox* picture = static_cast<UIListBox*>(FindControl("PictureBox", kControlListBox));
@@ -1921,7 +1900,7 @@ void MPEventDlg::ShowTrackPicture() {
     LoadTrackPicture(picture, path, g_TrackGame->mode.raceSettings.trackName);
 }
 
-// 0x004f7640: loads the track's picture from `directory` (else the
+// Loads the track's picture from `directory` (else the
 // "unarts.tga" placeholder).
 void MPEventDlg::LoadTrackPicture(UIControl* picture, const char* directory, const char* name) {
     char file[0x104];
@@ -1956,7 +1935,6 @@ void MPEventDlg::LoadTrackPicture(UIControl* picture, const char* directory, con
         delete stream;
 }
 
-// 0x004f78a0
 void MPBikeRiderDlg::HandleEvent(DialogEvent* event) {
     char plate[12];
     char typed[12];
@@ -2106,7 +2084,7 @@ void MPBikeRiderDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-// 0x004f8220: fills the bike and rider lists.
+// Fills the bike and rider lists.
 // Not exact (register choice: retail keeps the bike index in edi and KrustyUI
 // in ebp; docs/SELECTGAMEPICPROCS.md).
 void MPBikeRiderDlg::FillBikeRiderLists() {
@@ -2172,7 +2150,6 @@ void MPBikeRiderDlg::FillBikeRiderLists() {
     list->SelectRowByData(rider);
 }
 
-// 0x004f8570
 void MPBikeRiderDlg::PaintPlateNumber(int number) {
     BikeNumberPainter painter(g_TrackGame->textureContext);
     for (int i = 0; i < g_TrackGame->ui->manufacturerCount; i++)
@@ -2180,7 +2157,6 @@ void MPBikeRiderDlg::PaintPlateNumber(int number) {
             reinterpret_cast<D3DIMSoultreeObject*>(g_TrackGame->ui->manufacturers[i].uiModel->modelNode), number);
 }
 
-// 0x004f8620
 int MPBikeRiderDlg::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
     if (type == DPSYS_HOST) {
         EnableLargestOpponent();
@@ -2191,7 +2167,6 @@ int MPBikeRiderDlg::OnNetworkMessage(int type, void* data, int from, int to, int
     return 0;
 }
 
-// 0x004f8650
 void MPBikeRiderDlg::ApplyLargestOpponentClass() {
     if (!g_TrackGame->network->isHost) {
         UIListBox* list = static_cast<UIDropDownList*>(FindControl("LargestOpponentDropDown", kControlDropDownList))->listPart;
@@ -2203,7 +2178,6 @@ void MPBikeRiderDlg::ApplyLargestOpponentClass() {
     }
 }
 
-// 0x004f8700
 void MPBikeRiderDlg::EnableLargestOpponent() {
     if (g_TrackGame->network->isHost) {
         FindControl("LargestOpponentDropDown", kControlAny)->SetEnabled(1);
@@ -2214,7 +2188,6 @@ void MPBikeRiderDlg::EnableLargestOpponent() {
     }
 }
 
-// 0x004f8780
 int MPBikeRiderDlg::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (event->kind == 1 && event->control == 0) {
         RECT area = previewArea;
@@ -2231,7 +2204,7 @@ int MPBikeRiderDlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
 }
 
 
-// 0x004f8820: as SPBikeRiderDlg slot 10 (dlgprocs.cpp 0x0044fae0).
+// As SPBikeRiderDlg slot 10 (dlgprocs.cpp 0x0044fae0).
 // The (float) casts on the rotation angles emit nothing; without them each
 // LookAt copy's `mov edi, esp` is scheduled early (1214/1268); docs/SELECTGAMEPICPROCS.md.
 int MPBikeRiderDlg::Tick(float frameTime) {
@@ -2292,7 +2265,6 @@ int MPBikeRiderDlg::Tick(float frameTime) {
     return UIDialog::Tick(frameTime);
 }
 
-// 0x004f8d20
 void MPBikeRiderDlg::ApplyChosenBike() {
     char text[12];
     UIListBox* bikes = static_cast<UIDropDownList*>(FindControl("DDLBikes", kControlDropDownList))->listPart;
@@ -2354,7 +2326,6 @@ void MPBikeRiderDlg::ApplyChosenBike() {
     plate->SetEditText(text);
 }
 
-// 0x004f91e0
 void MPBikeRiderDlg::SyncValues(int apply) {
     if (!apply)
         return;
@@ -2398,7 +2369,6 @@ void MPBikeRiderDlg::SyncValues(int apply) {
     }
 }
 
-// 0x004f93c0
 void MPOptionsDlg::HandleEvent(DialogEvent* event) {
     char text[0x80];
     switch (event->kind) {
@@ -2428,7 +2398,6 @@ void MPOptionsDlg::HandleEvent(DialogEvent* event) {
     }
 }
 
-// 0x004f9570
 int MPOptionsDlg::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
     if (from && type == kNetLobbySettings) {
         RefreshValues();
@@ -2437,16 +2406,14 @@ int MPOptionsDlg::OnNetworkMessage(int type, void* data, int from, int to, int f
     return 0;
 }
 
-// 0x00464e80: the shared empty body.
+// The shared empty body.
 void MPOptionsDlg::SyncValues(int) {
 }
 
-// 0x004f95a0
 void MPOptionsDlg::RefreshValues() {
     UpdateBoundValues(0);
 }
 
-// 0x004f95b0
 void MPOptionsDlg::EnableHostOptions() {
     EnableGroup(0x3f3, g_TrackGame->network->isHost &&
                                      !g_TrackGame->mode.lobbyPresetFlags);

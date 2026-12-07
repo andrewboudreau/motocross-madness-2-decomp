@@ -58,7 +58,6 @@ static inline Vector3& operator-=(Vector3& a, const Vector3& b) {
     return a;
 }
 
-// 0x004e58c0
 int CountLap(Vector3* from, Vector3* to, unsigned short* laps, RaceGate* gate,
                           char* finished, int lapLimit, float* lapTime, float* lapTimes, float now,
                           float* lapStart, float* bestLap, int direction, int unlimited, int skipTest,
@@ -86,7 +85,6 @@ int CountLap(Vector3* from, Vector3* to, unsigned short* laps, RaceGate* gate,
     return 1;
 }
 
-// 0x004e59c0
 int AdvanceGate(Vector3* from, Vector3* to, RaceGate** current, RaceGate* first,
                           int* count, int* gateIndex, float* times, float now, int direction,
                           unsigned short* laps, float* lapTime, float* bestLap, float* lapStart, char* finished,
@@ -123,7 +121,6 @@ int AdvanceGate(Vector3* from, Vector3* to, RaceGate** current, RaceGate* first,
     return 1;
 }
 
-// 0x004e5c70
 int HasStatusNode(RaceStatusNode* list, KrustyBike* racer) {
     for (; list; list = list->next) {
         if (list->racer == racer)
@@ -132,7 +129,6 @@ int HasStatusNode(RaceStatusNode* list, KrustyBike* racer) {
     return 0;
 }
 
-// 0x004e5ca0
 int PruneStatusList(RaceStatusNode** list) {
     while (list && *list) {
         if (!(*list)->racer->isEnabled) {
@@ -147,7 +143,7 @@ int PruneStatusList(RaceStatusNode** list) {
     return 1;
 }
 
-// 0x004e5d00: builds a view's status list.
+// Builds a view's status list.
 // Exact (519 of 519 bytes). The local racer's node takes the constant 1 for
 // its creation order, and `index` only starts counting (at 1) once that node
 // is linked, just before the AI and slot loops; VC6 then keeps `index` in ebx
@@ -210,7 +206,6 @@ int BuildStatusList(RaceStatusNode** list, BikeRace* view) {
     return 1;
 }
 
-// 0x004e5f10
 int FreeStatusList(RaceStatusNode* list) {
     while (list) {
         RaceStatusNode* status = list;
@@ -220,7 +215,6 @@ int FreeStatusList(RaceStatusNode* list) {
     return 0;
 }
 
-// 0x004e5f40
 int OrderByLapDistance(RaceStatusNode** list, Track* track, RaceGate* probe) {
     RaceStatusNode* status;
     RaceStatusNode** at;
@@ -266,7 +260,6 @@ int OrderByLapDistance(RaceStatusNode** list, Track* track, RaceGate* probe) {
     return 1;
 }
 
-// 0x004e6120
 int OrderByGates(RaceStatusNode** list) {
     RaceStatusNode* status;
     RaceStatusNode** at;
@@ -308,7 +301,6 @@ int OrderByGates(RaceStatusNode** list) {
     return 1;
 }
 
-// 0x004e6210
 int ComputeTimeBehind(RaceStatusNode* list, int mode) {
     RaceStatusNode* status;
 
@@ -329,7 +321,6 @@ int ComputeTimeBehind(RaceStatusNode* list, int mode) {
     return 1;
 }
 
-// 0x004e62d0
 int RankByScore(int keepRacing) {
     RacerScoreRank scores[11];
     int iterator;
@@ -363,7 +354,6 @@ int RankByScore(int keepRacing) {
     return 1;
 }
 
-// 0x004e63e0
 int UpdateLapRace(RaceStatusNode** list, Track* track, float frameTime, RaceGate* start,
                           RaceGate* finish, int lapLimit, int unlimited) {
     RaceStatusNode* previous = 0;
@@ -470,7 +460,7 @@ static inline float Length(Vector3 v) {
     return FastSqrt(squared);
 }
 
-// 0x004e6a50: the gate-race update. Once the local racer has finished in
+// The gate-race update. Once the local racer has finished in
 // a single-player race, the others get an estimated time. A finished racer
 // leaves that block with `goto next` (retail's block layout and registers
 // for the `remaining >= 1` test; a `continue` there lays the lap-time

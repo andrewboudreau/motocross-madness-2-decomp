@@ -61,7 +61,6 @@ static int s_DebugPage = -1;
 
 static int s_DebugRow;
 
-// 0x004de2a0
 BaseQuarryEvent::BaseQuarryEvent(int flags) : GameObject(flags) {
     eventScene = 0;
     raceCamera = 0;
@@ -93,7 +92,6 @@ BaseQuarryEvent::BaseQuarryEvent(int flags) : GameObject(flags) {
         return;
 }
 
-// 0x004de3b0
 BaseQuarryEvent* BaseQuarryEvent::Create(RenderTarget* target, LoadProgressFn progress) {
     GameObject::SetRenderContext(target);
     g_MemTagStack->ReportTotals("entering BaseQuarryEvent::Create");
@@ -105,12 +103,10 @@ BaseQuarryEvent* BaseQuarryEvent::Create(RenderTarget* target, LoadProgressFn pr
     return this;
 }
 
-// 0x004de400
 int BaseQuarryEvent::Render3D() {
     return GameObject::Render3D();
 }
 
-// 0x004de410
 int BaseQuarryEvent::Tick(float frameTime) {
     GameObject::Tick(frameTime);
     if (auralScape)
@@ -143,12 +139,11 @@ int BaseQuarryEvent::Tick(float frameTime) {
     return 1;
 }
 
-// 0x004de580
 void BaseQuarryEvent::UnknownVirtualSlot34(int a, int b, int c) {
 }
 
 // The loader (0x004de590): its globals and the views of the objects it reads.
-// 0x0059af10: the count of ecosystem textures PreloadEcosystem preloaded, which the memory
+// The count of ecosystem textures PreloadEcosystem preloaded, which the memory
 // estimate weighs at 0x2aaaa bytes (defined in src/reconstructed/EcoSystem.cpp; cleared at
 // 0x00457250/0x0045c040, incremented per preloaded texture).
 extern int g_UnknownGlobal59af10;
@@ -157,7 +152,7 @@ extern int g_UnknownGlobal59af10;
 int PreloadEcosystem(TextureMapManager* manager, char* path, FileStream* stream,
                      int format);
 
-// 0x004de590. Not exact (5876 of 7952 strict, 2207 instructions against
+// Not exact (5876 of 7952 strict, 2207 instructions against
 // retail's 2209, same size): register allocation only. The spilled scalars
 // below 0x1c take other homes, the animation loop keeps &entries[i] where
 // retail reloads the entry table (its rotated head enters with a jmp), and
@@ -726,7 +721,6 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress) {
     return 1;
 }
 
-// 0x004e04a0
 int BaseQuarryEvent::EstimateTerrainBytes(int width) {
     int size;
     if (width == 3)
@@ -736,17 +730,15 @@ int BaseQuarryEvent::EstimateTerrainBytes(int width) {
     return size * 0x80000 / 3;
 }
 
-// 0x004e04e0
 int BaseQuarryEvent::EstimateCubeBytes() {
     return 0x200000;
 }
 
-// 0x004e04f0
 int BaseQuarryEvent::EstimateModelTextureBytes(int* counts) {
     return counts[0] * 0x80000 / 3 + counts[1] * 0x20000 / 3 + counts[2] * 0x8000 / 3 + counts[3] * 0x2000 / 3;
 }
 
-// 0x004e0560: the race memory estimate (counts of eligible bikes and
+// The race memory estimate (counts of eligible bikes and
 // opponents, capped by the circuit's +0x460). The sum is a local and the
 // bajaEnduroEvent constant an if/else assignment: VC6 still emits the branchless
 // neg/sbb/and/add last, and with the ternary inside the return it keeps
@@ -788,7 +780,6 @@ int BaseQuarryEvent::EstimateRaceBytes() {
     return total + extra;
 }
 
-// 0x004e06a0
 int BaseQuarryEvent::Create3DObjects(const TextureContext* textures) {
     char message[388];
     visualCue = (new(__FILE__, 1369) VisualCue(g_TrackGame->mode.visualCuesOn))
@@ -802,7 +793,6 @@ int BaseQuarryEvent::Create3DObjects(const TextureContext* textures) {
     return 1;
 }
 
-// 0x004e07c0
 void BaseQuarryEvent::CreateOverlays() {
     char message[388];
     char name[0x40];
@@ -878,7 +868,6 @@ void BaseQuarryEvent::CreateOverlays() {
     }
 }
 
-// 0x004e0be0
 void BaseQuarryEvent::AttachOverlays() {
     AppendChild(instrumentOverlay, -1);
     AppendChild(chatOverlay, -1);
@@ -887,7 +876,6 @@ void BaseQuarryEvent::AttachOverlays() {
     AppendChild(textQueue, -1);
 }
 
-// 0x004e0c30
 void BaseQuarryEvent::ShowOnOffMessage(int id, int on) {
     char name[0x80];
     char state[0x80];
@@ -903,7 +891,6 @@ void BaseQuarryEvent::ShowOnOffMessage(int id, int on) {
     textQueue->ReplaceHeadMessage(&message);
 }
 
-// 0x004e0ce0
 int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (GameObject::OnControlPress(event, entry))
         return 1;
@@ -1072,7 +1059,7 @@ int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry
     return 0;
 }
 
-// 0x004e14a0. The guard reads the game through a local: retail's overlay
+// The guard reads the game through a local: retail's overlay
 // test value dies at the test (the page takes ecx and NewPage reloads the
 // overlay), which the plain `g_TrackGame->` guard does not give.
 int BaseQuarryEvent::PrepareGeometry() {
@@ -1272,7 +1259,6 @@ static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-// 0x004e1cc0
 int BaseQuarryEvent::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
     if (GameObject::OnNetworkMessage(type, data, from, to, flags))
         return 1;
@@ -1314,13 +1300,11 @@ int BaseQuarryEvent::OnNetworkMessage(int type, void* data, int from, int to, in
     return 0;
 }
 
-// 0x004e1f00
 void BaseQuarryEvent::ResetClock() {
     clockMinutes = 0.0f;
     clockSeconds = 0.0f;
 }
 
-// 0x004e1f10
 BaseQuarryEvent::~BaseQuarryEvent() {
     delete terrainStream;
     Release();
@@ -1340,24 +1324,19 @@ int BaseQuarryEvent::OnActivate() {
     return 1;
 }
 
-// 0x00464e90
 void BaseQuarryEvent::UnknownVirtualSlot28() {
 }
 
-// 0x00467ae0
 int BaseQuarryEvent::CreateEventCollision() {
     return 1;
 }
 
-// 0x00464e80
 void BaseQuarryEvent::OnRaceViewAttached(int value) {
 }
 
-// 0x00464e80
 void BaseQuarryEvent::CreateRacer3DObjects(int value) {
 }
 
-// 0x00467ae0
 int BaseQuarryEvent::PrepareEvent3DObjects() {
     return 1;
 }

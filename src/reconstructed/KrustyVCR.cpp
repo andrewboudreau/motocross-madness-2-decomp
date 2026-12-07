@@ -24,7 +24,7 @@
         destination[count] = 0;                                               \
     }
 
-// 0x0049bf10: starts the recorder on `file` (mode 0 records, 1 plays back).
+// Starts the recorder on `file` (mode 0 records, 1 plays back).
 // A new recording first stamps the "MCMVCR" signature, the version string and
 // the current race settings into the block it hands over.
 int KrustyVCR::OpenRecording(RecorderCallbackProc callback, int mode, char* name,
@@ -41,19 +41,16 @@ int KrustyVCR::OpenRecording(RecorderCallbackProc callback, int mode, char* name
                  file);
 }
 
-// 0x0049bff0
 void KrustyVCR::SetReplayLength(float time, int flag)
 {
     replayLength = time;
 }
 
-// 0x0049c000
 float KrustyVCR::RecordedLength()
 {
     return header.lengthSeconds;
 }
 
-// 0x0049c010
 void KrustyVCR::SaveRecording(float duration, char* description, int flag)
 {
     COPY_TRUNCATED(header.description, description)
@@ -61,7 +58,6 @@ void KrustyVCR::SaveRecording(float duration, char* description, int flag)
     CloseFile((int)&header, sizeof(header), flag);
 }
 
-// 0x0049c070
 void KrustyVCR::SetRacer(int id, char ai, int slot, char* name, char* model,
                                       char* rider, char* bikeName, char* riderName,
                                       int engineSize, int fourStroke, int value)
@@ -78,7 +74,6 @@ void KrustyVCR::SetRacer(int id, char ai, int slot, char* name, char* model,
     header.racers[slot].plateNumber = value;
 }
 
-// 0x0049c1e0
 void KrustyVCR::GetRacer(int* id, char* ai, int index, char* name, char* model,
                                       char* rider, char* bikeName, char* riderName,
                                       int* engineSize, int* fourStroke, int* value)

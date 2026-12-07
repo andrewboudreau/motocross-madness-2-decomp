@@ -89,4 +89,4 @@ SoultreeLodSetting g_BladeLodSettings[10] = {
     {5.0f, 0, 0, 1}, {4.0f, 1, 0, 1}, {4.0f, 1, 1, 1}, {3.0f, 1, 1, 1},
     {2.0f, 1, 1, 1}, {1.0f, 1, 1, 1},
 };
-SoultreeLodSetting* g_ActiveLodSettings; // 0x00689f18: selected at runtime
+SoultreeLodSetting* g_ActiveLodSettings; // selected at runtime

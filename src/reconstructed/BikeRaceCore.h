@@ -26,23 +26,23 @@ struct RaceStatusNode;
 
 class BikeRace : public GraphicsTest {
 public:
-    explicit BikeRace(int flags);             // 0x00417c30
+    explicit BikeRace(int flags);
     virtual ~BikeRace();                      // 0x0041cf30 (deleting wrapper 0x00417eb0)
-    // 0x0041d2b0: per frame: the replay recorder, the race start, the
+    // Per frame: the replay recorder, the race start, the
     // flag girl and the debug page.
     virtual int Tick(float frameTime);
-    // 0x00423410: debug drawing (the track, the probes and the debug lines
+    // Debug drawing (the track, the probes and the debug lines
     // other files leave in globals) while +0x34 is set.
     virtual int Render3D();
-    virtual int SetPaused(int value);            // 0x0041d260
-    virtual int OnChar(int character);               // 0x0041f590
-    // 0x00420040: network messages 1 (racer state), 13, 10 (score), 0x85
+    virtual int SetPaused(int value);
+    virtual int OnChar(int character);
+    // Network messages 1 (racer state), 13, 10 (score), 0x85
     // (chat text) and 0x84 (time stamps).
     virtual int OnNetworkMessage(int type, void* data, int from, int to, int flags);
-    // 0x0041f5e0: keys: chat, camera targets, debug toggles and the debug
+    // Keys: chat, camera targets, debug toggles and the debug
     // object picker.
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
-    // 0x00423880: control 6 (modifier 0x80) toggles drawChildren (+0x3fd).
+    // Control 6 (modifier 0x80) toggles drawChildren (+0x3fd).
     virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);
 
     // Inline (bikerace.h line 0xd3; the destructor 0x0041cf30): frees the
@@ -62,43 +62,43 @@ public:
     // 0 on failure.
     int CreateRacers(void* owner, LightManager* lights, TextureContext* textures,
                               Terrain* terrain, RaceGateEvent* event);
-    // 0x00417bc0: the racer numbers 1..+0x158 ordered by championship points.
+    // The racer numbers 1..+0x158 ordered by championship points.
     void RankByPoints(int* order);
-    // 0x0041d0d0: appends a node for `source[index]` at `*tail`.
+    // Appends a node for `source[index]` at `*tail`.
     int AppendNode(int index, RaceGatePose* source,
                    RaceGate*** tail, float scale, float height);
-    // 0x0041d170: one node per entry of `owner`; 0 when an allocation fails.
+    // One node per entry of `owner`; 0 when an allocation fails.
     int BuildNodeList(RaceGateEvent* owner);
-    // 0x0041d1e0: sets +0x189 from the track distance between +0xf8 and +0x134.
+    // Sets +0x189 from the track distance between +0xf8 and +0x134.
     int UpdateTrackSeparation();
-    void SetSceneTime(float time);   // 0x0041d2a0: the scene's time
-    int AnyRacerRemote();              // 0x0041ea10: whether a racer is remote
-    // 0x0041ea60: replaces id `from` with `to` in `character`'s mesh groups.
+    void SetSceneTime(float time);   // the scene's time
+    int AnyRacerRemote();              // whether a racer is remote
+    // Replaces id `from` with `to` in `character`'s mesh groups.
     void ReplaceMeshId(D3DIMSoultreeCharacter* character, int from, int to);
-    // 0x0041eb20: points the camera at racer +0x14c (when it follows a
+    // Points the camera at racer +0x14c (when it follows a
     // racer) or at scene object +0x154 / +0x150; 0 when that one is hidden.
     int AimCamera(int caster);
     KrustyBike* RacerAtIndex(int index);
-    // 0x0041f1d0: the next (`forward`) or previous camera target: a racer
+    // The next (`forward`) or previous camera target: a racer
     // (`racers`), a scene object or a shadow caster.
     void NextCameraTarget(int forward, int racers, int objects);
-    void ToggleReplayPause(int pauseOnly); // 0x0041f550: pauses, or with 0 toggles, +0x3f8
-    KrustyBike* NextBike(int* iterator); // 0x004204e0
-    void HandlePlayerLeft(int player);   // 0x00420590
-    void SaveReplay(char* path, char* description); // 0x00420b00: saves the recording, copies VCRtape.dat to `path`
+    void ToggleReplayPause(int pauseOnly); // pauses, or with 0 toggles, +0x3f8
+    KrustyBike* NextBike(int* iterator);
+    void HandlePlayerLeft(int player);
+    void SaveReplay(char* path, char* description); // saves the recording, copies VCRtape.dat to `path`
     // 0x00420650 (InGameProcs.cpp ExitDlg): restarts the race; `mode` 0
     // plays the replay just recorded, otherwise records a new one.
     void RestartRace(int mode, char* path, char* description);
-    void RestartReplay();             // 0x00420bd0: restarts the replay and ghost
-    // 0x004210f0: writes two positions relative to `reference`.
+    void RestartReplay();             // restarts the replay and ghost
+    // Writes two positions relative to `reference`.
     void WriteRelativePositions(Vector3* a, Vector3* b, void* reference, int flags);
-    void ResetStartCountdown();             // 0x00421050
-    // 0x00421d50: the recorder callback's work (0x004230e0 forwards to it).
+    void ResetStartCountdown();
+    // The recorder callback's work (0x004230e0 forwards to it).
     int RecordFrame(int kind, void* data, int flag, int recorderId, int* keep, int time);
-    void ClearRacerParts();             // 0x00422ec0: zeroes every racer's parts
-    void DrawTrack(Track* track); // 0x00423140: draws the track
-    void ClearAiRacerParts(int index);    // 0x00423040: zeroes an AI racer's parts
-    void SetDetailLevel(int level);    // 0x00423790: detail level
+    void ClearRacerParts();             // zeroes every racer's parts
+    void DrawTrack(Track* track); // draws the track
+    void ClearAiRacerParts(int index);    // zeroes an AI racer's parts
+    void SetDetailLevel(int level);    // detail level
 
     unsigned char debugDraw;                  // +0x34 toggled by control 0x1f (modifier 0x80): slot 14 draws the track, probes and debug lines
     unsigned char field_0x035[0x38 - 0x35];

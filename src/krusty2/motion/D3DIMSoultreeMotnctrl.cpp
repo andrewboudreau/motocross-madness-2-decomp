@@ -20,7 +20,7 @@
 
 extern "C" char* _strupr(char*);   // 0x00535d3d (case-maps with 0x20; locale-aware CRT strupr)
 
-// 0x00445460: writes a row for 'node', then one for each following sibling (nextSibling +0x144), then
+// Writes a row for 'node', then one for each following sibling (nextSibling +0x144), then
 // recurses into the first child (+0x140) of 'node' and of each sibling; returns the next free row index.
 // Retail writes the first row with the clears up front and the sibling rows with the clears last.
 int FillNodeNames(int index, NodeNameEntry* table, SoultreeObject* node)
@@ -80,7 +80,7 @@ D3DIMSoultreeCharacter::D3DIMSoultreeCharacter(int flags) : GameObject(1), Chara
 }
 
 // Helpers of slot 11 (all names tier 3).
-unsigned int ReadClock();                                // 0x004bfa80: timeBeginPeriod(1), timeGetTime, timeEndPeriod(1); result unused here
+unsigned int ReadClock();                                // timeBeginPeriod(1), timeGetTime, timeEndPeriod(1); result unused here
 
 #include "../../reconstructed/FileStream.h"
 #include "../../reconstructed/Parameterblocks.h"

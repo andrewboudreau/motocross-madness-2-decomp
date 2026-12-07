@@ -68,7 +68,7 @@ struct VisibilityBoxVec {
 
 class VisibilityQuadTreeNode : public QuadTreeNode {
 public:
-    VisibilityQuadTreeNode();                 // 0x0052d510
+    VisibilityQuadTreeNode();
 
     // Tier 3 name.  0x0052d610 (ret 0x1c): recursive frustum walk over the four children,
     // farthest quadrant first.  Arguments: query cell (x, z) in tree units, the tail link of

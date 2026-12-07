@@ -96,6 +96,11 @@ refactors need. Each tool gets tests.
 | `tools/nonexact_proof.py` | runs every nonexact body's emu case at both control words, checks probes and a planted mutation |
 | `make prepush` | static_check, progress check, build-and-link, audit, sentinels, input-free tests in one command |
 
+Status 2026-12-07: sentinels, tests_for, objproof, token_equiv, style_lint
+(16,774 flagged lines after S1, `docs/STYLE_LINT.md`) and `make prepush` are
+in. nonexact_proof is built and its first full run is in progress; the pin
+registry is open.
+
 ### W2. Live validation and #36 (M, needs the user's console session)
 
 **#36, static findings.** The fault is retail's own unguarded read at
@@ -187,7 +192,7 @@ tag per definition:
 
 | Batch | Work | Proof |
 |---|---|---|
-| S1 | Address comments where the binding holds the address (about 4,900 lines) | token_equiv |
+| S1 | Done 2026-12-07: address comments where a binding or calibration case holds the address (4,940 comments in 340 files) | token_equiv; objproof 222 IDENTICAL |
 | S2 | Offset and slot annotations; keep the descriptive text | token_equiv plus a kept-text check |
 | S3 | Prose to unit docs, file headers rewritten, tags added, worst files first (GameUi, TrackGame.h, CollisionObject, KrustyBike, Griddraw.h) | token_equiv per commit |
 | S4 | Function braces on their own line; `#ifndef NAME_H` guards | token_equiv; preprocessor diff for guards |
@@ -195,11 +200,21 @@ tag per definition:
 | S6 | Identifier casing and names from retail strings (`LpGame`, `LpNetworkInterface`, DDERR names) | objproof NAME-ONLY, sentinels |
 | S7 | Layout asserts to a test-only file; scaffolding (`*Call` views, per-unit vector helpers, `volatile`) onto real declarations | `accuracy_diff` 0 regressions, emu cases; keep with `//! codegen` where a sentinel flips |
 
-Before S1 (done 2026-12-07): the 11 tests that found code by comment text
-anchor on code (`tools/unit_source.py`), and a copy of the tree with every
-comment stripped passes them. Of the 335 comment/address pairs, only three
-data addresses reached `linked_data_accuracy` through a comment; they are
-bound (GR_BitString's mask tables).
+S1 (done 2026-12-07). First, the 11 tests that found code by comment text
+were anchored on code (`tools/unit_source.py`), and a copy of the tree with
+every comment stripped passes them. Of the 335 comment/address pairs, only
+three data addresses reached `linked_data_accuracy` through a comment; they
+are bound (GR_BitString's mask tables). Then `tools/strip_address_comments.py`
+removed the address from 4,940 comments whose address a `*.bindings.json` or
+a calibration case maps to the definition or declaration the comment sits
+on: 1,494 whole lines went, 1,614 leading addresses and 709 trailing ones
+lost the address but kept their text, and 1,123 trailing addresses went.
+`token_equiv` finds 340 files equivalent and `objproof` 222 units IDENTICAL.
+The style lint's `addr-comment` count fell from 9,573 lines to 4,723: prose
+that mentions an address, annotations such as `(ret 4)`, and 842 distinct
+code addresses that no bindings file or calibration case holds (ranges, call
+sites, instruction addresses and functions without a binding). S3 moves the
+prose; a function's address leaves the source once a binding holds it.
 
 ### W6. Types and names (L)
 

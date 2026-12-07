@@ -10,10 +10,10 @@
 // One tag/value pair (0x404 bytes: operator new(0x404) at 0x004b8537).
 class ParserNode {
 public:
-    ParserNode(const char* key, const char* value); // 0x004b8470
-    ~ParserNode();                                  // 0x004b84c0
-    BOOL MatchesKey(const char* key);                      // 0x004b84d0: case-insensitive tag match
-    void Clear();                                          // 0x004b84f0: clears the node
+    ParserNode(const char* key, const char* value);
+    ~ParserNode();
+    BOOL MatchesKey(const char* key);                      // case-insensitive tag match
+    void Clear();                                          // clears the node
 
     char tagText[0x200];              // +0x000
     char valueText[0x200];            // +0x200
@@ -24,22 +24,22 @@ public:
 class ParserList {
 public:
     ParserList();                                                  // 0x004aae20 (a shared body that stores one zero dword)
-    ~ParserList();                                                 // 0x004b86e0
-    HRESULT Append(const char* key, const char* value);                   // 0x004b8510: appends a pair
-    ParserNode* Find(const char* key);                             // 0x004b85f0: finds a tag
-    HRESULT GetNumber(const char* key, unsigned long* out);               // 0x004b8620: decimal value
-    HRESULT GetText(const char* key, char* out, unsigned int size);       // 0x004b8670: text value
+    ~ParserList();
+    HRESULT Append(const char* key, const char* value);                   // appends a pair
+    ParserNode* Find(const char* key);                             // finds a tag
+    HRESULT GetNumber(const char* key, unsigned long* out);               // decimal value
+    HRESULT GetText(const char* key, char* out, unsigned int size);       // text value
 
     ParserNode* head;          // +0x00: first node
 };
 
 class Parser {
 public:
-    char* SkipBlanks(char* text, char* end);                  // 0x004b8720: skips blanks and ';' comment lines
-    char* FindChar(char* text, char c, char* end);            // 0x004b87b0: finds `c`
-    HRESULT Parse(char* text, int length);                    // 0x004b87f0: parses the buffer
-    HRESULT GetText(const char* key, char* out, unsigned int size); // 0x004b8990
-    HRESULT GetNumber(const char* key, unsigned long* out);   // 0x004b89d0
+    char* SkipBlanks(char* text, char* end);                  // skips blanks and ';' comment lines
+    char* FindChar(char* text, char c, char* end);            // finds `c`
+    HRESULT Parse(char* text, int length);                    // parses the buffer
+    HRESULT GetText(const char* key, char* out, unsigned int size);
+    HRESULT GetNumber(const char* key, unsigned long* out);
 
     int pairCount;                    // +0x00: pairs parsed
     ParserList pairs;          // +0x04

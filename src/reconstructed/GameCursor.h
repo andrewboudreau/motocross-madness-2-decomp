@@ -27,22 +27,22 @@ struct CursorPixelPosition {
 // first member is at +0x5c). Overrides only the destructor and slot 15.
 class GameCursor : public GameObject {
 public:
-    explicit GameCursor(int flags);           // 0x0043ea00
+    explicit GameCursor(int flags);
     virtual ~GameCursor();                    // 0x0043eb60 (deleting wrapper 0x0043ea50)
-    // 0x0043ed40: moves the cursor to the bindings' (or the mouse's)
+    // Moves the cursor to the bindings' (or the mouse's)
     // position and draws it.
     virtual int RenderPost3D();
-    // 0x0043ea70: an input-driven cursor following the two bindings.
+    // An input-driven cursor following the two bindings.
     GameObject* CreateBound(void* target, ControlBinding* x, ControlBinding* y,
                                       const char* image, TextureMapManager* textures,
                                       BackgroundImage* background, void* palette, Palette8* palette8);
-    // 0x0043eaf0: a cursor without bindings.
+    // a cursor without bindings.
     GameObject* Create(void* target, const char* image, TextureMapManager* textures,
                                       BackgroundImage* background, void* palette, Palette8* palette8);
-    // 0x0043ebd0: loads `image` into a new texture (+0x34); 0 on failure.
+    // Loads `image` into a new texture (+0x34); 0 on failure.
     int LoadCursorTexture(const char* image, TextureMapManager* textures, void* palette,
                               Palette8* palette8);
-    // 0x0043f100: the bindings' values (or GetCursorPos's) plus the offset at
+    // The bindings' values (or GetCursorPos's) plus the offset at
     // +0x2c/+0x30.
     CursorPixelPosition CursorPosition();
 

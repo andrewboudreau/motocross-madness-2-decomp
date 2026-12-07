@@ -8,7 +8,7 @@ class PCKeyboardDevice : public KeyboardDevice {
 public:
     // No destructor is declared: retail's 0x004c4400 is compiler-generated
     // (wrapper 0x004c43e0).
-    PCKeyboardDevice();           // 0x004c43c0
+    PCKeyboardDevice();
 
     virtual int CreateDevice();
     // Slot 3 is the shared empty body at 0x00464e90 (see samples/pccontrol).
@@ -17,6 +17,6 @@ public:
     virtual int IsButtonDown(int key, int modifier, InputButtonState* entry);
     virtual int Update(int value);
 
-    // 0x004c4830: rebuilds the modifier state at +0x16d8 from the keys.
+    // Rebuilds the modifier state at +0x16d8 from the keys.
     void RefreshModifierState();
 };

@@ -109,13 +109,13 @@ class VegetationDefinition {
 public:
     enum { kMaxLods = 1 };
 
-    VegetationDefinition();                   // 0x00455de0
-    ~VegetationDefinition();                  // 0x00455e80
-    int RandomParameter();                    // 0x00455f50: a random parameter byte
-    int ParameterForHeight(float height);     // 0x00455f60: a random parameter for `height`
-    float HeightForParameter(unsigned char parameter);    // 0x00455f90: height for a parameter
-    float RadiusForParameter(unsigned char parameter);    // 0x00455ff0: radius for a parameter
-    // 0x00456050: loads the billboard texture and the .slt model.
+    VegetationDefinition();
+    ~VegetationDefinition();
+    int RandomParameter();                    // a random parameter byte
+    int ParameterForHeight(float height);     // a random parameter for `height`
+    float HeightForParameter(unsigned char parameter);    // height for a parameter
+    float RadiusForParameter(unsigned char parameter);    // radius for a parameter
+    // Loads the billboard texture and the .slt model.
     int LoadModel(TextureMapManager* textures, int modelFlags);
 
     char name[0x80];                          // name
@@ -174,8 +174,8 @@ int ReadXorDecoded(unsigned char* data, int size, int count, FILE* file, unsigne
 #include "../krusty2/visibility/VisibilityClipperGlobal.h"        // 0x00575a98
 
 #include "DebugOverlay.h"
-unsigned int ReadClock();                     // 0x004bfa80
-int TestInputEvent(int control, int kind, const ControlEvent* event, int modifier); // 0x0043caa0
+unsigned int ReadClock();
+int TestInputEvent(int control, int kind, const ControlEvent* event, int modifier);
 
 // A detail band (0x20 bytes) of the two tables 0x0056a600 / 0x0056a740.
 struct EcoDetailLevel {
@@ -192,34 +192,34 @@ struct EcoDetailLevel {
 class EcoSystem : public GameObject, public GroundFogableObject {
 public:
     friend class Vegetation;
-    explicit EcoSystem(int flags);            // 0x00457250
+    explicit EcoSystem(int flags);
     virtual ~EcoSystem();                     // 0x00457330 (deleting wrapper 0x00457310)
-    virtual int PrepareGeometry();            // 0x0045aad0: classifies the visible objects
+    virtual int PrepareGeometry();            // classifies the visible objects
     // 0x0045b060 (3967 bytes, one function; 0x0045b136 is not a start):
     // draws the geometry list, then the billboards 120 at a time.
     virtual int Render3D();
-    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);       // 0x0045bfe0
+    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
 
-    // 0x00457480: reads the .est file (or a .esb through 0x00458f70);
+    // Reads the .est file (or a .esb through 0x00458f70);
     // `path` is rewritten to the .esb name when one exists.
     int ReadEst(char* path, FileStream* stream);
-    // 0x00457ed0: builds the collision objects of a definition.
+    // Builds the collision objects of a definition.
     void BuildCollisionObjects(VegetationDefinition* definition);
-    // 0x00458360: reads a definition's "CollisionObject%i" entries.
+    // Reads a definition's "CollisionObject%i" entries.
     void ReadCollisionObjects(const char* path, int index, VegetationDefinition* definition);
-    int WriteEsb(const char* path);              // 0x004587b0: writes the .esb
-    void WriteListing(const char* path);          // 0x00458da0: writes the .txt listing
-    int ReadEsb(const char* path, FileStream* stream);               // 0x00458f70: reads the .esb
-    void SetDetailLevel(int level);    // 0x004594c0: detail level
-    // 0x004594d0: creates the ecosystem.
+    int WriteEsb(const char* path);              // writes the .esb
+    void WriteListing(const char* path);          // writes the .txt listing
+    int ReadEsb(const char* path, FileStream* stream);               // reads the .esb
+    void SetDetailLevel(int level);    // detail level
+    // Creates the ecosystem.
     EcoSystem* Create(void* view, TextureMapManager* textures, Terrain* terrain,
                                      LightManager* lights, char* path, FileStream* stream,
                                      int textureFormat, int collisions, int level);
-    int PlaceStoredObjects();                 // 0x004598d0: places the objects read from the .esb
-    int PlaceAuthoredObjects();               // 0x00459b40: places the authored objects
-    int GenerateObjects(int seed);            // 0x00459ce0: generates the objects
-    void LightingChanged();             // 0x0045a9a0: lighting changed
-    void SetRenderStates(int format);         // 0x0045ade0: render states for a texture format
+    int PlaceStoredObjects();                 // places the objects read from the .esb
+    int PlaceAuthoredObjects();               // places the authored objects
+    int GenerateObjects(int seed);            // generates the objects
+    void LightingChanged();             // lighting changed
+    void SetRenderStates(int format);         // render states for a texture format
 
     int method;                               // Method: 1 Authored, 2 Auto
     int totalObjects;                         // TotalObjects
@@ -273,8 +273,8 @@ int PreloadEcosystem(TextureMapManager* textures, char* path, FileStream* stream
 // 0x0047b8a0 (gameui.cpp tail): a float profile value, `defaultValue` when the key is "NONE".
 float ReadIniFloat(const char* section, const char* key, double defaultValue, const char* path);
 #include "FilePrintf.h"
-BitmapFile* ReadBitmap(const char* path, BitmapFile* into); // 0x00424140
-void FreeBitmap(BitmapFile* bitmap);                  // 0x004245b0
-TgaFile* LoadFile(const char* path, TgaFile* into, int resources); // 0x005125c0
-void FreeFile(TgaFile* tga);                        // 0x00512dd0
-int IsFormat4444Or8888(int format);                                  // 0x00511ad0
+BitmapFile* ReadBitmap(const char* path, BitmapFile* into);
+void FreeBitmap(BitmapFile* bitmap);
+TgaFile* LoadFile(const char* path, TgaFile* into, int resources);
+void FreeFile(TgaFile* tga);
+int IsFormat4444Or8888(int format);

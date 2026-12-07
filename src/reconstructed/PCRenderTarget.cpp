@@ -9,7 +9,7 @@
 #include "PCTextureMap.h"
 #include "D3DConstants.h"
 
-// 0x004c4ee0: every cached render state starts as {i, 0}.
+// Every cached render state starts as {i, 0}.
 PCRenderTarget::PCRenderTarget() {
     memset(&deviceGuid, 0, sizeof(deviceGuid));
     renderSurface = 0;
@@ -25,7 +25,7 @@ PCRenderTarget::PCRenderTarget() {
         renderStates[i].state = i;
 }
 
-// 0x004c4f80: attaches the display, device GUID, surface and frame modulus,
+// Attaches the display, device GUID, surface and frame modulus,
 // reads the surface size and pixel format, attaches a Z buffer of the same
 // depth when `zbuffer` is set, then creates the device and collects its caps
 // and texture formats. On any failure the target deletes itself.
@@ -103,7 +103,7 @@ RenderTarget* PCRenderTarget::InitializeRenderTarget(PCVideoCard* display, const
     return this;
 }
 
-// 0x004c5230: appends a texture format the device enumerates.
+// Appends a texture format the device enumerates.
 long __stdcall PCRenderTarget::EnumTextureFormatCallback(DDPixelFormat* format, void* context) {
     PCRenderTarget* target = static_cast<PCRenderTarget*>(context);
     target->textureFormats = static_cast<DDPixelFormat*>(
@@ -116,7 +116,7 @@ long __stdcall PCRenderTarget::EnumTextureFormatCallback(DDPixelFormat* format, 
     return 1;
 }
 
-// 0x004c52a0: appends an enumerated Z-buffer format (flag 0x400).
+// Appends an enumerated Z-buffer format (flag 0x400).
 long __stdcall PCRenderTarget::EnumZBufferFormatCallback(DDPixelFormat* format, void* context) {
     if (format->flags & DDPF_ZBUFFER) {
         PCRenderTarget* target = static_cast<PCRenderTarget*>(context);
@@ -131,7 +131,6 @@ long __stdcall PCRenderTarget::EnumZBufferFormatCallback(DDPixelFormat* format, 
     return 1;
 }
 
-// 0x004c5320
 PCRenderTarget::~PCRenderTarget() {
     if (textureFormats) {
         DebugFree(textureFormats, __FILE__, 196);
@@ -150,23 +149,20 @@ PCRenderTarget::~PCRenderTarget() {
         DebugFree(zbufferFormats, __FILE__, 210);
 }
 
-// 0x004c53d0
 int PCRenderTarget::BeginScene() {
     return device->BeginScene() == 0;
 }
 
-// 0x004c53e0
 int PCRenderTarget::EndScene() {
     return device->EndScene() == 0;
 }
 
-// 0x004c53f0
 int PCRenderTarget::Blit(void* destination, void* source, void* sourceRect, int flags) {
     return renderSurface->Blt(destination, static_cast<PCTextureMap*>(source)->systemSurface,
                                       sourceRect, flags, 0) == 0;
 }
 
-// 0x004c5420: locks the surface; returns the bits (0 on failure) and the pitch.
+// Locks the surface; returns the bits (0 on failure) and the pitch.
 void* PCRenderTarget::LockSurface(void* rect, long* pitch, int flags) {
     DDSurfaceDesc2 desc;
     memset(&desc, 0, sizeof(desc));
@@ -178,27 +174,23 @@ void* PCRenderTarget::LockSurface(void* rect, long* pitch, int flags) {
     return desc.surface;
 }
 
-// 0x004c5490
 int PCRenderTarget::UnlockSurface(void* rect) {
     return renderSurface->Unlock(rect) == 0;
 }
 
-// 0x004c54b0
 long PCRenderTarget::GetTextureStageState(int stage, int type, int* value) {
     return device->GetTextureStageState(stage, type, value);
 }
 
-// 0x004c54d0
 long PCRenderTarget::SetTextureStageState(int stage, int type, int value) {
     return device->SetTextureStageState(stage, type, value);
 }
 
-// 0x004c54f0
 int PCRenderTarget::SetViewport(void* viewport) {
     return device->SetViewport(viewport) == 0;
 }
 
-// 0x004c5510: resets the primitive counters and clears `rect`, else the
+// Resets the primitive counters and clears `rect`, else the
 // current camera's viewport, else the whole target. Flags 0 clear the Z
 // buffer, plus the target in wireframe or when clearTarget is set. The shared
 // `failed` exit and the left/right/top/bottom store order give retail's
@@ -245,7 +237,7 @@ failed:
     return 0;
 }
 
-// 0x004c5640: whether the device enumerated a texture format matching `format`.
+// Whether the device enumerated a texture format matching `format`.
 int PCRenderTarget::SupportsTextureFormat(int format) {
     DDPixelFormat wanted;
     FillPixelFormat(format, &wanted);
@@ -258,7 +250,7 @@ int PCRenderTarget::SupportsTextureFormat(int format) {
     return 0;
 }
 
-// 0x004c56e0: skips states whose cached value already matches unless forced.
+// Skips states whose cached value already matches unless forced.
 void PCRenderTarget::SetRenderState(int state, int value, int force) {
     if (force || renderStates[state].value != value) {
         device->SetRenderState(state, value);
@@ -266,12 +258,11 @@ void PCRenderTarget::SetRenderState(int state, int value, int force) {
     }
 }
 
-// 0x004c5720
 long PCRenderTarget::GetRenderState(int state, int* value) {
     return device->GetRenderState(state, value);
 }
 
-// 0x004c5740: texture stage 0 colour and alpha operations for a legacy
+// Texture stage 0 colour and alpha operations for a legacy
 // D3DTBLEND_ mode (SetTextureStageState). D3DTBLEND_MODULATE takes the alpha from the texture only when
 // `textureAlpha` is set.
 void PCRenderTarget::SetTextureBlend(int mode, int textureAlpha) {
@@ -320,12 +311,11 @@ void PCRenderTarget::SetTextureBlend(int mode, int textureAlpha) {
     }
 }
 
-// 0x004c5930
 long PCRenderTarget::ClearTexture(int stage) {
     return device->SetTexture(stage, 0);
 }
 
-// 0x004c5950: counts the 256x256 (128 KB each) and then 32x32 (2 KB each)
+// Counts the 256x256 (128 KB each) and then 32x32 (2 KB each)
 // textures that fit in video memory (surface caps 0x10000000) until creation
 // fails or a surface lands in system memory (0x20000000), then frees them.
 int PCRenderTarget::MeasureTextureMemory(int* value) {
@@ -375,7 +365,7 @@ int PCRenderTarget::MeasureTextureMemory(int* value) {
     return 1;
 }
 
-// 0x004c5b20: DrawIndexedPrimitive, counting vertices of the two lit formats
+// DrawIndexedPrimitive, counting vertices of the two lit formats
 // (+0x38) and points (+0x3c), lines (+0x40) and triangles (+0x44) by type.
 int PCRenderTarget::DrawIndexedPrimitive(int type, int vertexFormat, int vertices, int vertexCount,
                                           int indices, int indexCount, int flags) {
@@ -393,7 +383,7 @@ int PCRenderTarget::DrawIndexedPrimitive(int type, int vertexFormat, int vertice
                                        indexCount, flags) == 0;
 }
 
-// 0x004c5bd0: DrawPrimitive with the same counters.
+// DrawPrimitive with the same counters.
 int PCRenderTarget::DrawPrimitive(int type, int vertexFormat, int vertices, int count, int flags) {
     if (vertexFormat == D3DFVF_VERTEX || vertexFormat == D3DFVF_LVERTEX)
         verticesDrawn += count;
@@ -408,7 +398,7 @@ int PCRenderTarget::DrawPrimitive(int type, int vertexFormat, int vertices, int 
     return device->DrawPrimitive(type, vertexFormat, (void*)vertices, count, flags) == 0;
 }
 
-// 0x004c5c70: DrawIndexedPrimitiveVB with the primitive counters.
+// DrawIndexedPrimitiveVB with the primitive counters.
 int PCRenderTarget::DrawIndexedPrimitiveVB(int type, int vertexBuffer, int start, int vertexCount,
                                            int indices, int indexCount, int flags) {
     switch (type) {
@@ -423,7 +413,7 @@ int PCRenderTarget::DrawIndexedPrimitiveVB(int type, int vertexBuffer, int start
                                        indexCount, flags) == 0;
 }
 
-// 0x0068995c: the next screenshot number.
+// The next screenshot number.
 static int s_screenshotIndex;
 
 static inline int FileExists(const char* path) {
@@ -435,7 +425,7 @@ static inline int FileExists(const char* path) {
     return 0;
 }
 
-// 0x004c5d00: writes the locked surface (16, 24 or 32 bits) to the first
+// Writes the locked surface (16, 24 or 32 bits) to the first
 // "<computer name><index>.TGA" that does not exist yet.
 void PCRenderTarget::SaveScreenshot() {
     char computer[16];
@@ -462,7 +452,7 @@ void PCRenderTarget::SaveScreenshot() {
     }
 }
 
-// 0x004c5e60: enables the alpha test: alpha GREATER than the low byte of
+// Enables the alpha test: alpha GREATER than the low byte of
 // `reference` when the device supports it, else alpha NOTEQUAL to 0.
 void PCRenderTarget::SetAlphaTest(int reference) {
     if (triAlphaCmpCaps & D3DPCMPCAPS_GREATER) {
@@ -476,7 +466,7 @@ void PCRenderTarget::SetAlphaTest(int reference) {
     }
 }
 
-// 0x004c5ed0: resets the alpha test (GREATER than 0, disabled), unforced.
+// Resets the alpha test (GREATER than 0, disabled), unforced.
 void PCRenderTarget::DisableAlphaTest() {
     SetRenderState(D3DRENDERSTATE_ALPHAFUNC, D3DCMP_GREATER, 0);
     SetRenderState(D3DRENDERSTATE_ALPHAREF, 0, 0);

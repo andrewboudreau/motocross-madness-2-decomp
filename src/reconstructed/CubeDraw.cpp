@@ -26,15 +26,14 @@ static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-// 0x00579930: the current face's grid points relative to the camera.
+// The current face's grid points relative to the camera.
 Vector3 s_viewPoints[25];
-// 0x00579a70: the face normals.
+// The face normals.
 Vector3 s_faceNormals[6];
-// 0x00579af8: each face's 5x5 grid of points.
+// Each face's 5x5 grid of points.
 Vector3 s_facePoints[6][25];
-// 0x0057a210: two triangles per cell, 16 cells per face.
+// Two triangles per cell, 16 cells per face.
 CubeLitVertex s_cellVertices[6][16][6];
-// 0x0057ea10
 CubeCellMapping s_cellMappings[6][16];
 // The cell arrays viewed flat: cell = face * 16 + i, whose first vertex is
 // cell * 6. Slot 14 indexes them this way (retail recomputes the addresses
@@ -45,7 +44,6 @@ CubeCellMapping s_cellMappings[6][16];
 static void* s_UnknownGlobal57ee94;
 static int s_UnknownGlobal57ee98;
 
-// 0x0043d910
 DrawableCube::DrawableCube(int flags) : GameObject(flags)
 {
     cubeObject = 0;
@@ -56,7 +54,6 @@ DrawableCube::DrawableCube(int flags) : GameObject(flags)
         (&s_cellMappings[0][0])[i].scale = 1.0f;
 }
 
-// 0x0043d980
 DrawableCube* DrawableCube::Load(void* value, FileStream* stream,
                                                   TextureContext* context)
 {
@@ -118,7 +115,7 @@ fail:
     return 0;
 }
 
-// 0x0043dc60: each face's 5x5 grid of points, its normal and the two
+// Each face's 5x5 grid of points, its normal and the two
 // triangles of each of its 16 cells. Shape notes (docs/CUBE.md): one column
 // local `x` with `-x` for the mirrored faces gives retail's order of the two
 // induction-variable spills; a flat grid walked by one running `point`, a
@@ -225,7 +222,7 @@ int DrawableCube::BuildFaceGeometry()
     return 1;
 }
 
-// 0x0043e0b0: loads the cube's textures and sets each cell's texture
+// Loads the cube's textures and sets each cell's texture
 // coordinates, inset half a texel (1/32 for mipmapped files, else by the
 // cell's decoded texture size).
 int DrawableCube::LoadTexturesAndCoords(Cube* cube, TextureContext* context)
@@ -279,7 +276,6 @@ int DrawableCube::LoadTexturesAndCoords(Cube* cube, TextureContext* context)
     return 1;
 }
 
-// 0x0043e210
 int DrawableCube::RecordTextureUse()
 {
     for (int face = 0; face < 6; face++) {
@@ -294,7 +290,6 @@ int DrawableCube::RecordTextureUse()
     return 1;
 }
 
-// 0x0043e290
 DrawableCube::~DrawableCube()
 {
     if (s_UnknownGlobal57ee94)
@@ -307,7 +302,7 @@ DrawableCube::~DrawableCube()
         cubeObject->Release();
 }
 
-// 0x0043e330: flags the cells of each camera-facing face whose quads are on
+// Flags the cells of each camera-facing face whose quads are on
 // screen. The camera is read through the cast each time (the Target()
 // accessor's expansion swaps eax/ecx), and the eye reference is bound before
 // the cube centre, which is the order retail loads them in.
@@ -347,7 +342,7 @@ void DrawableCube::MarkVisibleCells()
     }
 }
 
-// 0x0043e4c0: draws the cube around the camera (scaled by 2, centred on the
+// Draws the cube around the camera (scaled by 2, centred on the
 // cube's position, depth off): the textured cells, then the bare cells of
 // the four side faces' lower halves in the target's colour. Returns 0 when a
 // draw fails. The static matrix is built once from IdentityMatrix; its
@@ -424,7 +419,6 @@ int DrawableCube::Render3D()
     return 1;
 }
 
-// 0x0043e850
 int DrawableCube::PrepareGeometry()
 {
     MarkVisibleCells();

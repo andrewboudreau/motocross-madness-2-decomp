@@ -16,10 +16,10 @@ float FastSqrt(float x);
 // Newton steps y = 0.5 * y * (3 - x*y*y). Tier 2 semantics, tier 3 name.
 float FastInvSqrt(float x);
 
-// 0x00460ad0: initializes the square-root, reciprocal-square-root and trig tables.
+// Initializes the square-root, reciprocal-square-root and trig tables.
 void InitFastMath();
 
-// 0x00460c70: the reciprocal-square-root table estimate without Newton steps.
+// The reciprocal-square-root table estimate without Newton steps.
 float FastInvSqrtEstimate(float x);
 
 #endif

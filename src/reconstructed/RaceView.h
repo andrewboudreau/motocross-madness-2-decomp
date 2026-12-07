@@ -11,8 +11,8 @@
 // TextQueueOverlay, which keeps heap copies (copy constructor 0x0051b250).
 class TextQueueMessage {
 public:
-    TextQueueMessage(const char* text, float duration); // 0x0051b200
-    TextQueueMessage(const TextQueueMessage& other);       // 0x0051b250
+    TextQueueMessage(const char* text, float duration);
+    TextQueueMessage(const TextQueueMessage& other);
 
     char line[0x80];                          // +0x00 text
     float showSeconds;                        // +0x80 seconds to show it
@@ -26,17 +26,17 @@ public:
 // slot 5. Member names are provisional.
 class TextQueueOverlay : public GameObject {
 public:
-    explicit TextQueueOverlay(int flags);     // 0x0051b2a0
+    explicit TextQueueOverlay(int flags);
     virtual ~TextQueueOverlay();              // 0x0051b300 (deleting wrapper 0x0051b2e0)
-    virtual int Tick(float frameTime);                 // 0x0051b3f0
-    virtual int RenderPost3D();               // 0x0051b450
+    virtual int Tick(float frameTime);
+    virtual int RenderPost3D();
 
-    // 0x0051b320: binds the render target and the text rectangle and creates
+    // Binds the render target and the text rectangle and creates
     // the font from the GUI's face name (Arial when it has none).
     TextQueueOverlay* Setup(void* target, OverlayRect rect);
-    void ReplaceHeadMessage(TextQueueMessage* message); // 0x0051b540: replaces the head
-    void AppendMessage(TextQueueMessage* message); // 0x0051b5e0: appends
-    void DropHeadMessage();             // 0x0051b670: drops the head
+    void ReplaceHeadMessage(TextQueueMessage* message); // replaces the head
+    void AppendMessage(TextQueueMessage* message); // appends
+    void DropHeadMessage();             // drops the head
 
     void* textFont;                           // +0x2c font (DeleteObject)
     OverlayRect textRect;              // +0x30 text rectangle (+0x40 less one)

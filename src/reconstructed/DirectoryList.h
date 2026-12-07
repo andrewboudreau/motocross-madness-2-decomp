@@ -19,15 +19,15 @@ struct DriveEntry {
 // volume is "MCM2" (0x00523bf0).
 class DriveList {
 public:
-    DriveList();                                   // 0x004676a0; called at 0x005221d2
-    ~DriveList();                                  // 0x0044a000
-    int Rescan();                          // 0x00449e60: rescans
-    // 0x00449e70: lists the fixed and CD-ROM drives; 0 when out of memory.
+    DriveList();                                   // called at 0x005221d2
+    ~DriveList();
+    int Rescan();                          // rescans
+    // Lists the fixed and CD-ROM drives; 0 when out of memory.
     int ListDrives();
-    // 0x0044a010: the index of the drive whose volume is `volumeName` (and
+    // The index of the drive whose volume is `volumeName` (and
     // whose type is `type`, unless 0); 1 when found.
     int FindVolume(const char* volumeName, int* index, unsigned int type);
-    int GetDriveRoot(int index, char* root);     // 0x0044a0b0
+    int GetDriveRoot(int index, char* root);
 
     DriveEntry* drives;
     int count;
@@ -52,30 +52,30 @@ struct DirectoryEntry {
 // 0x005516e0; 0x21c bytes, the size TrackGame slot 4 allocates).
 class DirectoryList {
 public:
-    DirectoryList();                                       // 0x0044a130
+    DirectoryList();
     virtual ~DirectoryList();                              // 0x0044aae0 (deleting wrapper 0x0044a1b0)
-    // 0x0044a670: lists `pattern` in `directory` (FindFirstFileA/FindNextFileA)
+    // Lists `pattern` in `directory` (FindFirstFileA/FindNextFileA)
     // into `entries`; 0 when nothing matches. Name tier 3 (decoded behaviour).
     virtual int Scan();
-    void SetDirectory(const char* directory);     // 0x0044a1d0
-    void SetPattern(const char* pattern, int includeFiles); // 0x0044a220
-    int GetEntryName(int index, char* path);      // 0x0044a270: entry `index`'s name
-    int GetEntryStem(int index, char* name);      // 0x0044a2f0: ... without its extension
-    int NextEntry(char* path);                 // 0x0044a3b0: advances to the next entry
-    int CurrentEntry(char* path);                 // 0x0044a440: the current entry
-    int NextName(char* name);                 // 0x0044a4c0: next listed name
-    int CurrentName(char* name);                 // 0x0044a550: current listed name
-    // 0x0044a600: whether a found file is listed: not "", "." or "..", and
+    void SetDirectory(const char* directory);
+    void SetPattern(const char* pattern, int includeFiles);
+    int GetEntryName(int index, char* path);      // entry `index`'s name
+    int GetEntryStem(int index, char* name);      // ... without its extension
+    int NextEntry(char* path);                 // advances to the next entry
+    int CurrentEntry(char* path);                 // the current entry
+    int NextName(char* name);                 // next listed name
+    int CurrentName(char* name);                 // current listed name
+    // Whether a found file is listed: not "", "." or "..", and
     // a directory unless `includeFiles` is set.
     int IsListed(const char* name, unsigned int attributes);
-    int Contains(const char* name);           // 0x0044a910: whether `name` is listed
-    // 0x004673b0: the entry count (an out-of-line accessor that the linker
+    int Contains(const char* name);           // whether `name` is listed
+    // The entry count (an out-of-line accessor that the linker
     // folded with FontTexture's identical 0x004673b0).
     int GetCount();
-    // 0x0044a960: deletes the directory `path` and everything below it.
+    // Deletes the directory `path` and everything below it.
     int DeleteTree(const char* path);
-    void SortByName();                          // 0x0044aab0: sorts the entries by name
-    static int CompareNames(const void* a, const void* b); // 0x0044aa90: qsort order
+    void SortByName();                          // sorts the entries by name
+    static int CompareNames(const void* a, const void* b); // qsort order
 
     int count;
     int current;
@@ -89,10 +89,10 @@ public:
 // the union of two directories.
 class CombinedDirectoryList : public DirectoryList {
 public:
-    CombinedDirectoryList();                               // 0x0044ab10
+    CombinedDirectoryList();
     virtual ~CombinedDirectoryList();                      // 0x0044aba0 (deleting wrapper 0x0044ab80)
-    virtual int Scan();                     // 0x0044ac30
-    void SetDirectories(const char* first, const char* second); // 0x0044abb0
+    virtual int Scan();
+    void SetDirectories(const char* first, const char* second);
 
     char firstDirectory[0x104];                            // +0x21c listed first
     char secondDirectory[0x104];                           // +0x320 merged into the first

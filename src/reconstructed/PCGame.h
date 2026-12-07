@@ -26,51 +26,51 @@ struct OSVersionInfo {               // OSVERSIONINFOA (0x94 bytes)
 // the Rainbow Studios registry names. Names are provisional.
 class PCGame : public Game {
 public:
-    PCGame();                                 // 0x004bfaa0
+    PCGame();
     virtual ~PCGame();                        // 0x004bfc20 (deleting wrapper 0x004bfc00)
-    virtual int Initialize();                 // 0x004bfc40: Game's slot 2
-    virtual int OnActivate();                 // 0x004c0250: restores lost surfaces, then the root's slot 18
-    virtual int OnDeactivate();               // 0x004c0310
-    virtual int SetRenderStates();            // 0x004c07d0: sets the render states
-    virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);     // 0x004c03a0
-    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);       // 0x004c0400
-    virtual int Shutdown();                   // 0x004c0230: shutdown, then shows the cursor
-    virtual int SwitchDisplayMode(int mode);    // 0x004c04a0: changes the display mode
+    virtual int Initialize();                 // Game's slot 2
+    virtual int OnActivate();                 // restores lost surfaces, then the root's slot 18
+    virtual int OnDeactivate();
+    virtual int SetRenderStates();            // sets the render states
+    virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);
+    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
+    virtual int Shutdown();                   // shutdown, then shows the cursor
+    virtual int SwitchDisplayMode(int mode);    // changes the display mode
     // Settings under HKEY_LOCAL_MACHINE\<+0x4b8>; "Sub\\Value" names a subkey.
-    virtual int GetRegistryInt(const char* name, int defaultValue);       // 0x004c1c20: DWORD
-    virtual float GetRegistryFloat(const char* name, float defaultValue); // 0x004c1d50: float
-    virtual int GetRegistryFlag(const char* name, int defaultValue);      // 0x004c1e80: flag
+    virtual int GetRegistryInt(const char* name, int defaultValue);       // DWORD
+    virtual float GetRegistryFloat(const char* name, float defaultValue); // float
+    virtual int GetRegistryFlag(const char* name, int defaultValue);      // flag
     virtual int GetRegistryString(const char* name, const char* defaultValue, char* buffer,
-                                  unsigned long* size);                     // 0x004c1fc0: string
-    virtual int GetRegistryBinary(const char* name, void* data, unsigned long* size); // 0x004c2110: binary
-    virtual int SetRegistryInt(const char* name, int value);              // 0x004c2240: write DWORD
+                                  unsigned long* size);                     // string
+    virtual int GetRegistryBinary(const char* name, void* data, unsigned long* size); // binary
+    virtual int SetRegistryInt(const char* name, int value);              // write DWORD
     virtual int SetRegistryFloat(const char* name, int value);            // 0x004c2240 (folded)
     virtual int SetRegistryFlag(const char* name, int value);             // 0x004c2240 (folded)
-    virtual int SetRegistryString(const char* name, const char* value);   // 0x004c2370: write string
-    virtual int SetRegistryBinary(const char* name, const void* data, unsigned long size); // 0x004c24b0
-    virtual RenderTarget* CreateRenderTarget();   // 0x004c0a90: creates the render target
-    virtual int InitializeDisplay();          // 0x004c0c60: sets the display mode
-    virtual int FilterDisplayModes(PCVideoCard* display);   // 0x004c05a0: filters display modes
-    virtual int OnChar(int character);               // 0x004c0340: root slot 20 unless input is held
-    virtual int OnKeyDown(int key);            // 0x004c0370: root slot 21 unless input is held
-    virtual int CheckLobbyLaunch();           // 0x004c0c10: the "lobby" command-line switch
+    virtual int SetRegistryString(const char* name, const char* value);   // write string
+    virtual int SetRegistryBinary(const char* name, const void* data, unsigned long size);
+    virtual RenderTarget* CreateRenderTarget();   // creates the render target
+    virtual int InitializeDisplay();          // sets the display mode
+    virtual int FilterDisplayModes(PCVideoCard* display);   // filters display modes
+    virtual int OnChar(int character);               // root slot 20 unless input is held
+    virtual int OnKeyDown(int key);            // root slot 21 unless input is held
+    virtual int CheckLobbyLaunch();           // the "lobby" command-line switch
 
     // Game+0x10 is always the PCRenderTarget that slot 31 creates.
     PCRenderTarget* PCTarget() { return (PCRenderTarget*)renderTarget; }
 
-    void SetWindowRect(const Win32Rect* rect);          // 0x004c0470
-    // 0x004c0760: in full screen, marks modes larger than width x height
+    void SetWindowRect(const Win32Rect* rect);
+    // In full screen, marks modes larger than width x height
     // unusable (unless the display keeps them).
     int LimitDisplayModes(PCVideoCard* display, int width, int height);
-    // 0x004bfc50: PCGame's start-up before Game's initialiser; fills
+    // PCGame's start-up before Game's initialiser; fills
     // `message` on failure.
     int StartUp(char* message);
-    int ProfileDisplays();                               // 0x004c0d10: profiles the displays, returns 1 (near miss, samples/game)
-    int SaveDisplayProfile(PCVideoCard* display);     // 0x004c1610: saves its profile
-    int ProfileEveryDisplay();                           // 0x004c16b0: profiles every display
-    int IsAnyProfileStale();                             // 0x004c1410: 1 if any profile is stale
-    int DeleteDisplayProfiles();                         // 0x004c1a00: deletes the profiles
-    int LoadDisplayProfile(PCVideoCard* display);     // 0x004c16f0: loads its profile
+    int ProfileDisplays();                               // profiles the displays, returns 1 (near miss, samples/game)
+    int SaveDisplayProfile(PCVideoCard* display);     // saves its profile
+    int ProfileEveryDisplay();                           // profiles every display
+    int IsAnyProfileStale();                             // 1 if any profile is stale
+    int DeleteDisplayProfiles();                         // deletes the profiles
+    int LoadDisplayProfile(PCVideoCard* display);     // loads its profile
 
     Guid deviceGuid;                   // Direct3D device GUID ("Renderer" setting)
     Win32Rect windowRect;                    // +0x308: window rectangle (slot 32)

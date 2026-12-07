@@ -58,7 +58,7 @@ int SteeringControl::SetAxisFromDirection(const Vec3* worldDir, SoultreeObject* 
     return 0;
 }
 
-// 0x00504d30. The difference is built per component and y/z are read through copies taken
+// The difference is built per component and y/z are read through copies taken
 // after the inverse length: retail keeps d.x on the x87 stack across the scale
 // (`fld st(0); fmul st(3)`) and reads y and z back from their frame slots. Without the
 // copies VC6 reaches 145/234; copying before the length 137, only y 145, only z 226,

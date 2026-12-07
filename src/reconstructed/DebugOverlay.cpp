@@ -61,7 +61,7 @@ DebugOverlay::~DebugOverlay()
     }
 }
 
-// 0x00447a00. Exact once the GetDC/ReleaseDC `failed` label sits inside
+// Exact once the GetDC/ReleaseDC `failed` label sits inside
 // the CreateTextureSurface failure arm, before `return 1`: VC6 then keeps
 // the CreateFontIndirect failure as its own block and lays the shared
 // epilogue out after the success return, as retail does
@@ -162,7 +162,7 @@ failed:
     return 1;
 }
 
-// 0x00447de0. `i` is set before `y` takes `top`, so the two cannot share
+// `i` is set before `y` takes `top`, so the two cannot share
 // a register: `top` stays in ebx until the loop, which then holds the row
 // colour there, and edi is saved only on the success path.
 DebugOverlay* DebugOverlay::Setup(RenderTarget* target, TextureMapManager* textures,

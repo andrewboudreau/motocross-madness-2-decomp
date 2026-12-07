@@ -33,22 +33,22 @@ int ReplaceColor8(void* bits, unsigned char from, unsigned char to, int width, i
 
 // Converters from `source` into `destination` (width x height, strides in
 // pixels); all return 1.
-// 0x004d0700: 565 to 8888; the 0xRRGGBB `key` becomes opaque magenta.
+// 565 to 8888; the 0xRRGGBB `key` becomes opaque magenta.
 int Convert565To8888(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, unsigned int key);
-// 0x004d07d0: 1555 to 8888.
+// 1555 to 8888.
 int Convert1555To8888(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride);
-// 0x004d0870: 4444 to 8888.
+// 4444 to 8888.
 int Convert4444To8888(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride);
-// 0x004d0e40: 555 to 8888; the 0xRRGGBB `key` becomes opaque magenta.
+// 555 to 8888; the 0xRRGGBB `key` becomes opaque magenta.
 int Convert555To8888(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, unsigned int key);
-// 0x004d0f10: 555 to 24-bit; 555 magenta stays magenta.
+// 555 to 24-bit; 555 magenta stays magenta.
 int Convert555To24(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride);
-// 0x004cf2a0: dithers `source` (pixel format `format`) into whichever of
+// Dithers `source` (pixel format `format`) into whichever of
 // the outputs is given: 24-bit, 565, 555 or palette indices (with
 // `palette`).
 int DitherConvert(void* source, int format, int width, int height, int sourceStride,
@@ -72,13 +72,13 @@ int Convert555To8(void* destination, void* source, int width, int height, int de
 // pixels with no padding.
 void Convert555To8Fast(void* source, void* destination, int destinationStride, int width, int height,
                            unsigned char* table);
-// 0x004d0fb0: 555 to 565.
+// 555 to 565.
 int Convert555To565(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride);
-// 0x004d1030: 565 to 555.
+// 565 to 555.
 int Convert565To555(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride);
-// 0x004d10b0: palette indices to 24-bit RGB.
+// Palette indices to 24-bit RGB.
 int Convert8To24(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, ColorMapper* palette);
 // 0x004d1150, 0x004d11c0: palette indices to 565 / 555 through the
@@ -88,13 +88,13 @@ int Convert8To565(void* destination, void* source, int width, int height, int de
 int Convert8To555(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, ColorMapper* palette);
 
-// 0x004d1230: 8888 to 4444.
+// 8888 to 4444.
 int Convert8888To4444(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride);
-// 0x004d12d0: 8888 to 1555, opaque where alpha >= `alphaThreshold`.
+// 8888 to 1555, opaque where alpha >= `alphaThreshold`.
 int Convert8888To1555(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int alphaThreshold);
-// 0x004d1370: 24-bit to 1555; the 0xRRGGBB `key` becomes transparent 0.
+// 24-bit to 1555; the 0xRRGGBB `key` becomes transparent 0.
 int Convert24To1555(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int key);
 // 0x004d1440, 0x004d15f0: 4444 to 555 or 565; pixels with alpha below
@@ -103,28 +103,28 @@ int Convert4444To555(void* destination, void* source, int width, int height, int
                           int sourceStride, int alphaThreshold, unsigned int color);
 int Convert4444To565(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int alphaThreshold, unsigned int color);
-// 0x004d1530: 4444 to 1555; alpha below `alphaThreshold` becomes 0.
+// 4444 to 1555; alpha below `alphaThreshold` becomes 0.
 int Convert4444To1555(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int alphaThreshold);
-// 0x004d16e0: 555 to 1555, transparent where the pixel is `key`.
+// 555 to 1555, transparent where the pixel is `key`.
 int Convert555To1555(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, unsigned int key);
-// 0x004d1780: 1555 to 555; transparent pixels become `key`.
+// 1555 to 555; transparent pixels become `key`.
 int Convert1555To555(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, unsigned int key);
-// 0x004d1810: 565 to 1555, transparent where the pixel is `key`.
+// 565 to 1555, transparent where the pixel is `key`.
 int Convert565To1555(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, unsigned int key);
-// 0x004d18c0: 1555 to 565; transparent pixels become `key`.
+// 1555 to 565; transparent pixels become `key`.
 int Convert1555To565(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, unsigned int key);
 
-// 0x004cde20: halves 24-bit `source` into the width x height `destination`
+// Halves 24-bit `source` into the width x height `destination`
 // (each pixel averages a 2x2 block); returns 1.
 int Halve24(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride);
 
-// 0x004cdf10: halves 8888 pixels, averaging colour over the non-transparent
+// Halves 8888 pixels, averaging colour over the non-transparent
 // pixels of each 2x2 block; returns 1.
 int Halve8888(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride);
@@ -167,23 +167,23 @@ int Downsample8(void* destination, void* source, int width, int height, int dest
 void ReadRow24(RgbPixel* source, int* channels, int count);
 void ReadRow565(unsigned short* source, int* channels, int count);
 void ReadRow555(unsigned short* source, int* channels, int count);
-// 0x004cfa60: 565 to 24-bit.
+// 565 to 24-bit.
 int Convert565To24(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride);
-// 0x004cfda0: 24-bit to 8888; the 0xRRGGBB `key` becomes transparent.
+// 24-bit to 8888; the 0xRRGGBB `key` becomes transparent.
 void Convert24To8888(void* destination, void* source, int width, int height, int destinationStride,
                            int sourceStride, unsigned int key);
-// 0x004cfe70: 24-bit to 8888 through 0x004cfda0, then `levels` halvings
+// 24-bit to 8888 through 0x004cfda0, then `levels` halvings
 // (0x004cdf10) like 0x004cfc40.
 int Downsample24To8888(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int levels, unsigned int key);
 
-// 0x004d1b90: downsamples `source` into the width x height `destination`
+// Downsamples `source` into the width x height `destination`
 // with the helper for `format`; 0 for other formats.
 int Downsample(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int levels, int format, ColorMapper* palette, int filter);
 
-// 0x004d1d20: copies `source` into `destination`, converting the format;
+// Copies `source` into `destination`, converting the format;
 // 0x004d24d0 inspects the converted bits.
 int ConvertPixels(void* destination, void* source, int width, int height, int destinationStride,
                           int sourceStride, int format, int sourceFormat, int dither,

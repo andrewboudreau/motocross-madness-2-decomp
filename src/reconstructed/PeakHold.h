@@ -5,9 +5,9 @@
 // the slot 8 profile page. PeakHold is descriptive (no string names it).
 class PeakHold {
 public:
-    explicit PeakHold(unsigned int hold);         // 0x004cb670
-    int Peak();                                   // 0x004cb690: the peak, 0 once stale
-    void Record(int value);                       // 0x004cb6b0: raise, or restart when stale
+    explicit PeakHold(unsigned int hold);
+    int Peak();                                   // the peak, 0 once stale
+    void Record(int value);                       // raise, or restart when stale
 
     unsigned int peakTime;                        // +0x00: time stamp of the peak
     int peak;                                     // +0x04: the largest value since peakTime

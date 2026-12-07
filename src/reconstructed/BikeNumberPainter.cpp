@@ -6,7 +6,7 @@
 #include "PCVideoCard.h"
 #include "SoultreeMaterial.h" // also declares the loader 0x0050a590
 
-// 0x00417500. Retail stores the widths in this order (+0x08 last).
+// Retail stores the widths in this order (+0x08 last).
 BikeNumberPainter::BikeNumberPainter(TextureMapManager* textures) {
     sheet = (PCTextureMap*)TerrainLoadTexture(textures, "BikeNumbers128.tga", 0x115c, 0, 0, 5, 6,
                                                  0, 0x80, 0xff00ff, 1, 1);
@@ -22,12 +22,10 @@ BikeNumberPainter::BikeNumberPainter(TextureMapManager* textures) {
     digitWidths[1] = 13;
 }
 
-// 0x00417570
 BikeNumberPainter::~BikeNumberPainter() {
     sheet->Release();
 }
 
-// 0x00417580
 void BikeNumberPainter::PaintDigit(int digit, int x, PCTextureMap* target) {
     int row;
     if (digit < 4)
@@ -61,7 +59,7 @@ void BikeNumberPainter::PaintDigit(int digit, int x, PCTextureMap* target) {
     target->systemSurface->Blt(&destination, sheet->systemSurface, &source, DDBLT_WAIT, 0);
 }
 
-// 0x00417670: paints `number` on every "PROCEDURAL" material texture of
+// Paints `number` on every "PROCEDURAL" material texture of
 // `model` (cleared to colour 0, digits centred on x 28), then, when the
 // number has at most three digits in all (`digits` counts across every
 // plate), scales and offsets the texture coordinates of the plate surfaces'

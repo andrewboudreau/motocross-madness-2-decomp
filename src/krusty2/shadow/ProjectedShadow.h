@@ -32,10 +32,10 @@ class D3DIMSoultreeObject;
 struct ShadowMatrix {
     float m[4][4];   // row-major, translation in row 3 (caster +0xf8 +0x30 is added by 0x004db0d0)
 };
-// 0x004a1410: returns a 64-byte matrix by hidden pointer (copied to a local in 0x004db0d0, then
+// Returns a 64-byte matrix by hidden pointer (copied to a local in 0x004db0d0, then
 // diagonal / translation entries are overwritten) -- identity-like.  Tier 3 name.
 ShadowMatrix ShadowMatrixIdentity();
-// 0x004a1860: two 64-byte matrices by value, matrix returned by hidden pointer (tier 3 name).
+// Two 64-byte matrices by value, matrix returned by hidden pointer (tier 3 name).
 ShadowMatrix ShadowMatrixMultiply(ShadowMatrix a, ShadowMatrix b);
 
 struct ShadowVec3 {
@@ -116,28 +116,28 @@ public:
 
 class ProjectedShadow : public GameObject {
 public:
-    explicit ProjectedShadow(int flags);            // 0x004da570
+    explicit ProjectedShadow(int flags);
     virtual ~ProjectedShadow();                     // deleting wrapper 0x004da6c0, core 0x004da6e0
     virtual int Tick(float dt);                     // 0x004dafc0
     virtual int PrepareGeometry();                  // 0x004db000
     virtual int RenderPre3D();                      // 0x004dc410
-    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);  // 0x004dc4c0: returns 0
+    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);  // returns 0
 
-    ProjectedShadow* Init(PCRenderTarget* target, TextureMapManager* textures);  // 0x004da7b0
+    ProjectedShadow* Init(PCRenderTarget* target, TextureMapManager* textures);
     PCRenderTarget* Host() const { return (PCRenderTarget*)renderContext; }  // GameObject::renderContext set by Init
-    void AddCaster(D3DIMSoultreeObject* caster);           // 0x004dab00
-    void ClearCasters();                            // 0x004dab90
-    void AddReceiver(ShadowReceiver* receiver);       // 0x004daba0
-    void ResizeVertexBuffer();                      // 0x004dac50
-    void SetShadowStrength(int strength);           // 0x004dace0
-    void SetShadowGrey(int level);                  // 0x004dae30
-    // 0x004dae50.  The mode is the last argument: KrustyUI 0x004998c0 and QuarryStuntEvent
+    void AddCaster(D3DIMSoultreeObject* caster);
+    void ClearCasters();
+    void AddReceiver(ShadowReceiver* receiver);
+    void ResizeVertexBuffer();
+    void SetShadowStrength(int strength);
+    void SetShadowGrey(int level);
+    // The mode is the last argument: KrustyUI 0x004998c0 and QuarryStuntEvent
     // 0x004e00e2 push it first (push 3), then the direction, then the position.
     int SetLight(const ShadowVec3* pos, const ShadowVec3* dir, int newMode);
-    int ComputeBounds();                            // 0x004db0d0; every exit returns 1
-    void RenderShadow();                            // 0x004db8c0
-    void Present();                                 // 0x004dbd30
-    void TintCasterVertices();                           // 0x004dc2b0
+    int ComputeBounds();                            // every exit returns 1
+    void RenderShadow();
+    void Present();
+    void TintCasterVertices();
 
     D3DIMSoultreeObject** casters; // +0x2c pointer array (dtor frees at line 0x5f; AddCaster appends)
     int casterCount;              // +0x30 number of entries in casters

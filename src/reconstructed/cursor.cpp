@@ -16,7 +16,6 @@
 #include "TrackGame.h"
 #include "ResourceEntry.h"
 
-// 0x0043ea00
 GameCursor::GameCursor(int flags) : GameObject(flags) {
     bindingX = 0;
     bindingY = 0;
@@ -30,7 +29,6 @@ GameCursor::GameCursor(int flags) : GameObject(flags) {
     drawScale = 1.0f;
 }
 
-// 0x0043ea70
 GameObject* GameCursor::CreateBound(void* target, ControlBinding* x, ControlBinding* y,
                                               const char* image, TextureMapManager* textures,
                                               BackgroundImage* background, void* palette, Palette8* palette8) {
@@ -49,7 +47,6 @@ GameObject* GameCursor::CreateBound(void* target, ControlBinding* x, ControlBind
     return 0;
 }
 
-// 0x0043eaf0
 GameObject* GameCursor::Create(void* target, const char* image, TextureMapManager* textures,
                                               BackgroundImage* background, void* palette, Palette8* palette8) {
     GameObject::SetRenderContext(target);
@@ -67,7 +64,6 @@ GameObject* GameCursor::Create(void* target, const char* image, TextureMapManage
     return 0;
 }
 
-// 0x0043eb60
 GameCursor::~GameCursor() {
     if (cursorTexture)
         cursorTexture->Release();
@@ -75,7 +71,6 @@ GameCursor::~GameCursor() {
         backgroundImage->ReleaseRegion(backgroundRegion);
 }
 
-// 0x0043ebd0
 int GameCursor::LoadCursorTexture(const char* image, TextureMapManager* textures, void* palette,
                                       Palette8* palette8) {
     TgaFile* file = LoadFile(image, 0, (int)g_ResourceManager);
@@ -114,13 +109,12 @@ failed:
 #define UNKNOWN_ABS(x) ((x) < 0 ? -(x) : (x))
 
 // Slot 15's drawing state (0x0057eea0..0x0057eed7).
-static RECT s_destination;                    // 0x0057eea0
-static int s_bottom;                          // 0x0057eeb0
-static RECT s_source;                         // 0x0057eeb8
-static int s_right;                           // 0x0057eec8
-static POINT s_mouse;                         // 0x0057eed0
+static RECT s_destination;
+static int s_bottom;
+static RECT s_source;
+static int s_right;
+static POINT s_mouse;
 
-// 0x0043ed40
 int GameCursor::RenderPost3D() {
     GameObject::RenderPost3D();
 
@@ -213,7 +207,6 @@ failed:
     return 0;
 }
 
-// 0x0043f100
 CursorPixelPosition GameCursor::CursorPosition() {
     POINT point;
     CursorPixelPosition position;

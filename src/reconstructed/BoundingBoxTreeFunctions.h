@@ -10,10 +10,10 @@ class TreeModelSource;
 class SoultreeObject;
 
 void BuildModelTriangleTree(BoxTreeNode* root, TreeMatrix4* matrix, TreeModelSource* model,
-                            TreeVec3** vertices, SoultreeObject* frame, int unused); // 0x0042c8c0
+                            TreeVec3** vertices, SoultreeObject* frame, int unused);
 void BuildTriangleMeshTree(BoxTreeNode* root, TreeMatrix4* matrix, TreeVec3* vertices,
-                           const int* indices, int triangleCount, int vertexCount, int unused); // 0x0042cc60
+                           const int* indices, int triangleCount, int vertexCount, int unused);
 void BuildModelPointTree(BoxTreeNode* root, TreeMatrix4* matrix, TreeModelSource* model,
-                         SoultreeObject* frame); // 0x0042d390
+                         SoultreeObject* frame);
 void BuildModelBoxTree(BoxTreeNode* root, const TreeMatrix4* matrix, TreeVec3* boxes,
-                       int count); // 0x0042dc90
+                       int count);

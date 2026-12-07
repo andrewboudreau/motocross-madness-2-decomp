@@ -94,7 +94,7 @@ public:
     virtual void InitControlResponses();
     virtual int EvaluateCrash(float dt, float noseOverLimit, int impact, float impulse);
     virtual void SwitchToBikeCollision();
-    virtual void UpdateRiderPose(float dt);   // 0x0048eea0: rider/bike pose update (trick clips, head turn)
+    virtual void UpdateRiderPose(float dt);   // rider/bike pose update (trick clips, head turn)
     // 0x0048e3e0, slot 89 (overrides Bike 0x00406ae0): Bike's rider pose selection with the
     // KrustyBike trick/head-turn starts and the back-up pose (tier 2 shape, tier 3 names).
     virtual void SelectRiderPose(float t);
@@ -103,19 +103,19 @@ public:
     // rebuilds the AI racing line aiPath for this frame; 0 when a track query fails.
     int UpdateAIRacingLine(float dt);
     void ResetTrickState();
-    void StartTrick(int trick);      // 0x0048d910: riderTrickMotions/bikeTrickMotions[trick]
-    void StartAltTrick(int trick);   // 0x0048d990: the Alt clips, chained (motionIndex trick + 16)
+    void StartTrick(int trick);      // riderTrickMotions/bikeTrickMotions[trick]
+    void StartAltTrick(int trick);   // the Alt clips, chained (motionIndex trick + 16)
     KrustyBike* FindNearestRival(float* outDistance);
     void LookBackAtNearestRival();
-    void SendFollowedRacer(Vehicle* racer, bool request);   // 0x004925a0: message 0x13 (request) or 0x87
-    void SetNetRecorder(KbRecorder* recorder);              // 0x00496e20: stores netRecorder
-    int ReceivedPositionChanged();                          // 0x00495c00: remote; newest two states differ in (int)x or z
+    void SendFollowedRacer(Vehicle* racer, bool request);   // message 0x13 (request) or 0x87
+    void SetNetRecorder(KbRecorder* recorder);              // stores netRecorder
+    int ReceivedPositionChanged();                          // remote; newest two states differ in (int)x or z
     void UseBikeAndRiderCollision();
     void UseBikeCollision();
     void IgnoreCollisionsWith(KrustyBike* other);
     void RestoreCollisionsWith(KrustyBike* other);
     float AwardTrickScore();
-    // 0x004933e0: adds message 13's deltas to the decoded network state and copies it out.
+    // Adds message 13's deltas to the decoded network state and copies it out.
     void ApplyStateDelta(const KbNetDelta* delta, KbNetState* state);
     void ApplySpawnCollisionIgnores(int protect);
     // 0x00413200 (in BikeAI.cpp; called by slot 49 for AI bikes): one physics step of the

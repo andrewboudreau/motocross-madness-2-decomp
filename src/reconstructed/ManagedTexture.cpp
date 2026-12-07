@@ -4,7 +4,6 @@
 #include "PCRenderTarget.h"
 #include "TrackGame.h"
 
-// 0x00510500
 ManagedTexture::ManagedTexture(TextureMapManager* manager) : PCTextureMap(manager, 0) {
     page = 0;
     plannedLevel = -1;
@@ -22,7 +21,6 @@ ManagedTexture::ManagedTexture(TextureMapManager* manager) : PCTextureMap(manage
     pageScale = 1.0f;
 }
 
-// 0x005105a0
 ManagedTexture::~ManagedTexture() {
     if (group)
         group->managedTextures.Remove(this);
@@ -30,7 +28,6 @@ ManagedTexture::~ManagedTexture() {
         ReleasePage();
 }
 
-// 0x00510610
 void ManagedTexture::UpdatePageCoords(int level) {
     CacheTextureRegion* placed = region;
     if (placed && page) {
@@ -41,7 +38,6 @@ void ManagedTexture::UpdatePageCoords(int level) {
     }
 }
 
-// 0x00510670
 void ManagedTexture::Reregister() {
     if (group)
         group->managedTextures.Remove(this);
@@ -62,7 +58,6 @@ void ManagedTexture::Reregister() {
     group->AddTexture(this);
 }
 
-// 0x00510700
 void ManagedTexture::ReleasePage() {
     if (page) {
         page->RemoveTexture(this);
@@ -75,17 +70,14 @@ void ManagedTexture::ReleasePage() {
     }
 }
 
-// 0x00510750
 int ManagedTexture::CreateTextureSurface(int upload, int asRenderTarget, int localVideo) {
     return 0;
 }
 
-// 0x00510760
 int ManagedTexture::CreateOwnSurface(int upload, int asRenderTarget, int localVideo) {
     return PCTextureMap::CreateTextureSurface(upload, asRenderTarget, localVideo);
 }
 
-// 0x00510780
 void ManagedTexture::RemapTexCoords(float* scale, float* offsetU, float* offsetV, float* u, float* v,
                                            int count, unsigned int stride) {
     unsigned int step = stride / sizeof(float);
@@ -103,7 +95,6 @@ void ManagedTexture::RemapTexCoords(float* scale, float* offsetU, float* offsetV
     *offsetV = pageOffsetV;
 }
 
-// 0x00510820
 void ManagedTexture::RecordUse(float value) {
     if (value > 9.0f)
         value = 9.0f;
@@ -113,7 +104,7 @@ void ManagedTexture::RecordUse(float value) {
     lastUseFrame = ownerManager->frameCount;
 }
 
-// 0x00510870: with a page, applies the render states, the colour key and
+// With a page, applies the render states, the colour key and
 // the page; otherwise the PCTextureMap behaviour.
 void ManagedTexture::Bind() {
     if (page) {
@@ -127,7 +118,6 @@ void ManagedTexture::Bind() {
     }
 }
 
-// 0x005108f0
 int ManagedTexture::SetAsTexture() {
     if (page)
         return page->SetAsTexture();
@@ -136,7 +126,6 @@ int ManagedTexture::SetAsTexture() {
     return 0;
 }
 
-// 0x00510910
 int ManagedTexture::RemapTexCoordsIfMoved(float* scale, float* offsetU, float* offsetV, float* u, float* v,
                                           int count, unsigned int stride) {
     if (*scale == pageScale && *offsetU == pageOffsetU && *offsetV == pageOffsetV)
@@ -145,12 +134,10 @@ int ManagedTexture::RemapTexCoordsIfMoved(float* scale, float* offsetU, float* o
     return 1;
 }
 
-// 0x00510980
 int ManagedTexture::IsResident() {
     return region != 0;
 }
 
-// 0x00510990
 int ManagedTexture::SizeLevel() {
     int size = textureWidth;
     int level = 0;
@@ -164,7 +151,6 @@ int ManagedTexture::SizeLevel() {
     return level;
 }
 
-// 0x005109b0
 float ManagedTexture::Unhappiness() {
     return largestUse - plannedLevel;
 }

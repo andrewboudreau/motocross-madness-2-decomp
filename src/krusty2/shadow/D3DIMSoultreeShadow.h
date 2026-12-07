@@ -29,12 +29,12 @@ extern D3DIMShadowVertex g_d3dimShadowVertices[3000];   // 0x00581eb8 (D3DIMSoul
 
 class D3DIMSoultreeShadow : public ShadowReceiver {
 public:
-    explicit D3DIMSoultreeShadow(int flags);                       // 0x00446840
-    D3DIMSoultreeShadow* Attach(int host, D3DIMSoultreeObject* caster, ProjectedShadow* shadow);  // 0x004468b0
+    explicit D3DIMSoultreeShadow(int flags);
+    D3DIMSoultreeShadow* Attach(int host, D3DIMSoultreeObject* caster, ProjectedShadow* shadow);
     virtual int Render3D();                         // 0x00447540 (render)
-    virtual int IsShadowVisible();                                // 0x004468f0
+    virtual int IsShadowVisible();
     virtual int UpdateTexelSize();                                // 0x00446bf0
-    virtual int NeedsShadowRender();                              // 0x00446c30
+    virtual int NeedsShadowRender();
     virtual void BuildShadowVertices();                            // 0x00446f40 slot 30 (near miss)
 
     D3DIMSoultreeObject* caster;   // +0x2c ctor 0; Attach stores its second argument (slot 27 reads +0x14c / calls 0x004fe850 on it)

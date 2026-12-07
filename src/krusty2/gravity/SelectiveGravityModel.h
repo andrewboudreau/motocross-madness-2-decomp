@@ -36,7 +36,7 @@ public:
 
 class SelectiveGravityModel : public GameObject {
 public:
-    explicit SelectiveGravityModel(int flags);                 // 0x004f9760
+    explicit SelectiveGravityModel(int flags);
     virtual ~SelectiveGravityModel();                          // slot 0, deleting 0x004f9790, core 0x004f97b0
     virtual int Tick(float dt);                                // 0x004f9860
     virtual int Step(float dt);             // 0x004f9890

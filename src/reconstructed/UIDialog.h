@@ -33,16 +33,16 @@ struct DialogSection {
 
 class UIDialog : public GameObject {
 public:
-    UIDialog(int flags, const char* resource);    // 0x00469db0
+    UIDialog(int flags, const char* resource);
     virtual ~UIDialog();                      // 0x0046a070 (deleting wrapper 0x00469ff0)
-    // 0x0046ebf0: the control whose .dtm section is `name` ("LstProfiles",
+    // The control whose .dtm section is `name` ("LstProfiles",
     // "ButLeft", ...), of control type `type` when nonzero.
     UIControl* FindControl(const char* name, int type);
 
     virtual int Release();                    // 0x0046a010 (gameui.cpp)
 
     // NetProcs.cpp and InGameProcs.cpp (provisional names).
-    virtual int Tick(float frameTime);                 // 0x0046ef00
+    virtual int Tick(float frameTime);
     virtual int RenderPre3D();                // 0x0046f1c0 (dlgprocs.cpp)
     virtual int Render3D();       // 0x0046f300 (gameui.cpp)
     virtual int RenderPost3D();               // 0x0046f320 (gameui.cpp)
@@ -50,71 +50,71 @@ public:
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);       // 0x0046a780 (SelectGamePicProcs.cpp)
 
     // The dialog's own slots (gameui.cpp).
-    // 0x0046a300: creates the controls from the resource; this, or 0 when it fails.
+    // Creates the controls from the resource; this, or 0 when it fails.
     virtual UIDialog* Create(void* target, CameraRect* area, int menu, int flags,
                                            SoundGroup* sound, void* textures, const char* directory,
                                            UIDialog* parent, BackgroundImage* background,
                                            const char* font, int fontSize, GUIManager* gui,
                                            GUIUser* user, const char* name);
-    virtual void SendInitEvent(int initParam); // 0x0046e8c0: a kDialogInit event carrying it
+    virtual void SendInitEvent(int initParam); // a kDialogInit event carrying it
     virtual void HandleEvent(DialogEvent* event); // slot 29, 0x00470020: the dialog's procedure (controls report events here)
-    virtual void UnknownVirtualSlot30();      // 0x00470040
+    virtual void UnknownVirtualSlot30();
     // Slot 31, 0x00470050: UpdateBoundValues calls it after the controls'
     // SyncBoundValue; 1 stores the dialog's settings, 0 shows them.
     virtual void SyncValues(int value);
 
-    void UpdateBoundValues(int value);        // 0x0046ecc0: SyncBoundValue on every bound control, then SyncValues
-    // 0x0046e9a0: the object (a control, image or sound) built for the .dtm
+    void UpdateBoundValues(int value);        // SyncBoundValue on every bound control, then SyncValues
+    // The object (a control, image or sound) built for the .dtm
     // section `name`, else the GUI's (the control loader resolves "SoundNorm",
     // "FXAnimIn" and "Anchor" references through it).
     Sound* FindSectionObject(const char* name);
-    // 0x0046fce0: a UITimer `id` running every `time` ms; it tells `control`
+    // a UITimer `id` running every `time` ms; it tells `control`
     // (slot 60) or, when 0, sends the dialog a kDialogTimer event.
     void AddTimer(int id, int time, int control);
-    void RemoveTimers(int id);                // 0x0046fe40: removes the timers `id`
-    void EnableGroup(int group, int enable);  // 0x0046ea80: slot 49 on the controls of "GroupId" `group`
-    void ShowGroup(int group, int show);      // 0x0046eb30: Show on the controls of "GroupId" `group`
-    void EndDialog(int result);               // 0x0046ff30: stores `result` (+0x17c) and starts closing
-    void NotifyParent(int code, int kind);    // 0x0046ff70: sends the parent dialog an event
-    int RequestHover(UIControl* control, int previous, int update); // 0x00470000
-    GameObject* AddControl(GameObject* control, int group, int region); // 0x0046a8a0
+    void RemoveTimers(int id);                // removes the timers `id`
+    void EnableGroup(int group, int enable);  // slot 49 on the controls of "GroupId" `group`
+    void ShowGroup(int group, int show);      // Show on the controls of "GroupId" `group`
+    void EndDialog(int result);               // stores `result` (+0x17c) and starts closing
+    void NotifyParent(int code, int kind);    // sends the parent dialog an event
+    int RequestHover(UIControl* control, int previous, int update);
+    GameObject* AddControl(GameObject* control, int group, int region);
 
     // gameui.cpp (provisional names).
-    UIControl* SetupControl(UIControl* control, int group, int region); // 0x0046a840
-    void SetShown(int shown);    // 0x0046ea60
-    void EndControlDraw(void* dc);            // 0x0046eeb0: restores the font and releases `dc`
-    int LoadDialogResource(const char* name); // 0x0046a8e0: the .dtm `name` from the resource manager
-    int ReadDialogResource(void* stream, int offset); // 0x0046a920
-    // 0x0046f3c0: TextOutA, with a shadow one pixel up and left when `shadow`.
+    UIControl* SetupControl(UIControl* control, int group, int region);
+    void SetShown(int shown);
+    void EndControlDraw(void* dc);            // restores the font and releases `dc`
+    int LoadDialogResource(const char* name); // the .dtm `name` from the resource manager
+    int ReadDialogResource(void* stream, int offset);
+    // TextOutA, with a shadow one pixel up and left when `shadow`.
     void DrawShadowText(void* dc, int x, int y, const char* text, int length,
                         unsigned int color, int shadow, unsigned int shadowColor);
-    // 0x0046f420: the same with colored runs (`runs` ends with a null text).
+    // The same with colored runs (`runs` ends with a null text).
     void DrawTextRuns(void* dc, int x, int y, const char* text, int length,
                       struct UITextRun* runs, unsigned int color, int shadow,
                       unsigned int shadowColor);
-    // 0x0046f550: aligns the text in `rect` by `flags` and draws it.
+    // Aligns the text in `rect` by `flags` and draws it.
     void DrawAlignedText(void* dc, CameraRect* rect, const char* text, int length,
                          unsigned int color, int height, struct UITextRun* runs, int shadow,
                          unsigned int shadowColor, int flags, int transparent,
                          UIControl* control);
-    // 0x0046f6c0: draws `control`'s text inside its margins.
+    // Draws `control`'s text inside its margins.
     void DrawControlText(void* dc, UIControl* control, int transparent);
-    // 0x0046ed70: a DC for drawing `control` inside `rect`, with its font and clip region.
+    // a DC for drawing `control` inside `rect`, with its font and clip region.
     int BeginControlDraw(void** dc, CameraRect* rect, int* more, UIControl* control);
-    // 0x0046fc80: whether `position` is in a double-byte character of `text`.
+    // Whether `position` is in a double-byte character of `text`.
     int IsInDoubleByteCharacter(const char* text, const char* position, int length);
-    void UpdatePointerHover();             // 0x0046f120
-    void RemoveTimer(void* timer);            // 0x0046fec0: removes `timer`
-    void AbortWithoutNotify();             // 0x0046ff60
-    // 0x0046ffc0: stores popupAlignment; the loader passes a popup's "DlgAlignV"
+    void UpdatePointerHover();
+    void RemoveTimer(void* timer);            // removes `timer`
+    void AbortWithoutNotify();
+    // Stores popupAlignment; the loader passes a popup's "DlgAlignV"
     // (TOP 8, BOTTOM 0x20, else 0x10) or'd with "DlgAlignH" (RIGHT 4, LEFT 1,
     // else 2); see ReadDialogResource in GameUi.cpp.
     void SetPopupAlignment(int alignment);
-    void SetBackground(void* background); // 0x0046ffd0: the background, also for its parents
-    void SetModalPause(int pause, int dim, CameraRect* rect); // 0x00470070
-    void GrabBackground(int dim, CameraRect* rect); // 0x004700b0: grabs the screen behind it
-    void ReleaseBackgroundGrab();             // 0x00470110: releases the grab
-    // 0x0046f890: splits `text` into lines for a control; returns 0 when it fits on one.
+    void SetBackground(void* background); // the background, also for its parents
+    void SetModalPause(int pause, int dim, CameraRect* rect);
+    void GrabBackground(int dim, CameraRect* rect); // grabs the screen behind it
+    void ReleaseBackgroundGrab();             // releases the grab
+    // Splits `text` into lines for a control; returns 0 when it fits on one.
     char* SplitTextLines(char* text, unsigned int color, void* font, void* table, int* size);
 
     // The render target (GameObject +0x18) as the controls read it.
@@ -193,7 +193,7 @@ public:
 class TransDlg : public UIDialog {
 public:
     TransDlg() : UIDialog(1, "Trans.dtm") {}
-    void SetNextMenu(int menu);                   // 0x00455c40: stores +0x7f60
+    void SetNextMenu(int menu);                   // stores +0x7f60
     void HandleEvent(DialogEvent* event); // 0x00455b60 (dlgprocs.cpp)
     virtual int Tick(float frameTime);                    // 0x00455bd0 (dlgprocs.cpp)
 

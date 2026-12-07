@@ -15,7 +15,6 @@ static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-// 0x0052b920
 VehicleCamera::VehicleCamera(int flags) : FollowCamera(flags) {
     vehicle = 0;
     vehicleMode = true;
@@ -28,10 +27,9 @@ VehicleCamera::VehicleCamera(int flags) : FollowCamera(flags) {
     cachedTargetHeading = kVec3Zero;
 }
 
-// 0x0052b9d0: an explicit empty destructor (vptr store, then FollowCamera's).
+// An explicit empty destructor (vptr store, then FollowCamera's).
 VehicleCamera::~VehicleCamera() {}
 
-// 0x0052b9e0
 VehicleCamera* VehicleCamera::SetupVehicleCamera(void* context, float fieldOfViewEaseRate, float distanceEaseRate, float initialLookAhead,
                                                     float initialFollowHeight, float initialYawOffset, int capacity, int count,
                                                     const int* list) {
@@ -40,7 +38,7 @@ VehicleCamera* VehicleCamera::SetupVehicleCamera(void* context, float fieldOfVie
     return this;
 }
 
-// 0x0052ba30: the tracked point: the vehicle's in vehicle mode, else the
+// The tracked point: the vehicle's in vehicle mode, else the
 // first set target, else the global default.
 Vector3 VehicleCamera::GetTargetVelocity() {
     if (vehicleMode)
@@ -52,7 +50,6 @@ Vector3 VehicleCamera::GetTargetVelocity() {
     return kVec3Zero;
 }
 
-// 0x0052bac0
 Vector3 VehicleCamera::CachedTargetHeading() {
     if (vehicleMode) {
         targetHeadingCached = 0;
@@ -65,7 +62,7 @@ Vector3 VehicleCamera::CachedTargetHeading() {
     return cachedTargetHeading;
 }
 
-// 0x0052bb60: part 0 of the vehicle's +0x3bc in vehicle mode; else the first
+// Part 0 of the vehicle's +0x3bc in vehicle mode; else the first
 // target's model (its +0x140 child when set), the second target's +0x34
 // translation, the +0x38c translation, or the global default.
 Vector3 VehicleCamera::TargetPoint() {
@@ -97,7 +94,6 @@ static inline Vector3 Add(const Vector3& a, const Vector3& b) {
     return Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-// 0x0052bc50
 Vector3 VehicleCamera::CachedTargetPoint() {
     if (vehicleMode) {
         targetPointCached = 0;
@@ -110,7 +106,7 @@ Vector3 VehicleCamera::CachedTargetPoint() {
     return cachedTargetPoint;
 }
 
-// 0x0052bcf0: places the camera beside and behind the heading, leads it by
+// Places the camera beside and behind the heading, leads it by
 // the heading's climb (y / 32.2 * 1.5), keeps it above the base point and
 // derives the field of view (+0x258, 10..70) from the horizontal distance to
 // the raised target point, then aims at that point (Camera slot 29). Retail
@@ -148,7 +144,7 @@ void VehicleCamera::LookAtTargetPoint() {
     LookAt(target);
 }
 
-// 0x0052bfa0: preset; distance 17 in vehicle mode, else 60.
+// Preset; distance 17 in vehicle mode, else 60.
 void VehicleCamera::ApplyReverseViewPreset() {
     followPitch = 0.75f;
     followYaw = 3.1415927f;
@@ -156,7 +152,7 @@ void VehicleCamera::ApplyReverseViewPreset() {
     targetFieldOfView = 85.0f;
 }
 
-// 0x0052bff0: holds while the vehicle reports +0x444; otherwise cycles the
+// Holds while the vehicle reports +0x444; otherwise cycles the
 // state list in vehicle mode or resets to state 0.
 void VehicleCamera::SelectNextCameraState() {
     if (vehicleMode && vehicle && vehicle->crashState)
@@ -169,7 +165,7 @@ void VehicleCamera::SelectNextCameraState() {
     }
 }
 
-float FastInvSqrt(float value); // 0x00460c00
+float FastInvSqrt(float value);
 
 static inline Vector3 Sub(const Vector3& a, const Vector3& b) {
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -179,7 +175,7 @@ static inline float LengthSquared(const Vector3& v) {
     return v.z * v.z + ((v.x * v.x) + (v.y * v.y));
 }
 
-// 0x0052c030: the heading the camera follows (slot 10 stores it at +0x29c),
+// The heading the camera follows (slot 10 stores it at +0x29c),
 // flattened to the ground plane and normalised. The three normalisations are
 // written out with the squared length through LengthSquared: retail's slow
 // branch scales x as `fld x; fmul st(1)`, which an inline normalising helper
@@ -305,7 +301,7 @@ static inline Tire* PickCameraWheel(Vehicle* vehicle) {
     return (Tire*)vehicle->wheelList[0];
 }
 
-// 0x0052c510: the chase position: behind the vehicle along the heading
+// The chase position: behind the vehicle along the heading
 // (+0x29c) turned by +0x308 (and, in state 3, pitched by the vehicle's
 // +0x4c), at a distance scaled by the preset angles, zoom and speed, raised
 // by a share of the climb and eased up over the rider when the subject
@@ -385,7 +381,7 @@ Vector3 VehicleCamera::ComputeLookAheadPoint(unsigned char a, float dt) {
     return result;
 }
 
-// 0x0052ca10: 0x0052bb60's position, led by the tracked point (slot 33)
+// 0x0052bb60's position, led by the tracked point (slot 33)
 // scaled by dt (at most 0.2) while the camera is free to follow.
 Vector3 VehicleCamera::GetLeadTargetPoint(float dt) {
     Vector3 result = TargetPoint();
@@ -403,7 +399,7 @@ Vector3 VehicleCamera::GetLeadTargetPoint(float dt) {
     return result;
 }
 
-// 0x0052cb80: the vehicle's position 0, raised by 5.
+// The vehicle's position 0, raised by 5.
 Vector3 VehicleCamera::GetOnboardEyePosition() {
     Vector3 position;
     vehicle->modelNode->GetPositionIn(0, reinterpret_cast<Vec3*>(&position));
@@ -411,7 +407,7 @@ Vector3 VehicleCamera::GetOnboardEyePosition() {
     return position;
 }
 
-// 0x0052cbd0: the vehicle's +0x45c; also turns +0x23c by pi when the vehicle
+// The vehicle's +0x45c; also turns +0x23c by pi when the vehicle
 // flags +0x464.
 float VehicleCamera::GetCrashYaw() {
     float value = vehicle->crashYaw;
@@ -420,7 +416,7 @@ float VehicleCamera::GetCrashYaw() {
     return value;
 }
 
-// 0x0052cc00: +0x308 from the fov/zoom ratio and the vehicle's +0x43c.
+// +0x308 from the fov/zoom ratio and the vehicle's +0x43c.
 void VehicleCamera::UpdateTurnYaw(bool flag) {
     float ratio = fieldOfView / maxFieldOfView;
     if (cameraState != kCameraRider) {
@@ -433,7 +429,7 @@ void VehicleCamera::UpdateTurnYaw(bool flag) {
     }
 }
 
-// 0x0052cc80: FollowCamera slot 36 with vehicle tolerances: while the
+// FollowCamera slot 36 with vehicle tolerances: while the
 // vehicle's +0x434 is above 0.1 a point within 10 of the current values is
 // accepted, otherwise within 0.01. The two `result` joins are retail's
 // shapes: a constant `return` gets an immediate +0x277 store and shares the
@@ -490,12 +486,10 @@ bool VehicleCamera::TrySettleOnPoint(const Vector3& point, bool enable, bool for
     return false;
 }
 
-// 0x0052cec0
 float VehicleCamera::GetRoll() {
     return vehicle->savedRoll;
 }
 
-// 0x0052d010
 bool VehicleCamera::ShouldFollowSubject() {
     return FollowCamera::ShouldFollowSubject() || IsSubjectUncrashed();
 }

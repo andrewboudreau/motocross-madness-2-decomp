@@ -2,7 +2,7 @@
 // the Vec3 default constructor into a call.
 #include "math/Math3D.h"
 
-// 0x00515600. CrossProduct(const Vec3&, const Vec3&), cdecl, hidden result first.
+// CrossProduct(const Vec3&, const Vec3&), cdecl, hidden result first.
 // Retail's body is the out-of-line COMDAT of d3dvec.inl-style CrossProduct. The
 // compound form (r.x = ...; r.x -= ...) is what reproduces its operand order under VC6;
 // the single-expression form in Math3D.h gets the second product's operands swapped.

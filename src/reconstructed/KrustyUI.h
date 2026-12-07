@@ -37,17 +37,17 @@ struct KrustyUITrackEntry {
 // Only the members TrackGame calls are declared.
 class KrustyUI : public GameObject {
 public:
-    explicit KrustyUI(int flags);                                  // 0x004987f0
+    explicit KrustyUI(int flags);
     virtual ~KrustyUI();                      // 0x0049b470 (deleting wrapper 0x00498880)
-    virtual void Disable();                   // 0x00499ad0
-    virtual void Enable();                    // 0x00499ac0
-    virtual int Tick(float frameTime);                 // 0x00499ae0
-    virtual int OnActivate();                 // 0x00499af0
-    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);       // 0x00499a40
-    virtual int OnNetworkMessage(int type, void* data, int from, int to, int flags);     // 0x00499a70
-    virtual int AttachRenderContext(void* context);  // 0x00499980
-    void ShowScene(GameObject* parent); // 0x004999f0: shows the +0x464 scene
-    void HideScene();             // 0x00499a20: hides it
+    virtual void Disable();
+    virtual void Enable();
+    virtual int Tick(float frameTime);
+    virtual int OnActivate();
+    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
+    virtual int OnNetworkMessage(int type, void* data, int from, int to, int flags);
+    virtual int AttachRenderContext(void* context);
+    void ShowScene(GameObject* parent); // shows the +0x464 scene
+    void HideScene();             // hides it
     // 0x0049b560 / 0x0049b7f0 (bikerace.cpp passes TrackGame+0x1f2c and
     // +0x1f6c): copy `name` to `text` (`size` bytes) and return 1 when it is
     // an archive entry or a file (in "Res" when it has no directory; then
@@ -55,29 +55,29 @@ public:
     // rider (+0x58) name and they return 0.
     int ResolveBikeFile(const char* name, char* text, int size);
     int ResolveRiderFile(const char* name, char* text, int size);
-    void ShowCursors();             // 0x00499b00
-    void HideCursors();             // 0x00499b10
-    void OpenExitDialog();             // 0x0049a4a0: opens the exit dialog
-    // 0x0049b020: fills `names` with `count` distinct random short strings.
+    void ShowCursors();
+    void HideCursors();
+    void OpenExitDialog();             // opens the exit dialog
+    // Fills `names` with `count` distinct random short strings.
     void MakeRandomNames(const char** names, int count);
-    // 0x0049b0d0: picks `count` distinct random bikes and riders for the AI
+    // Picks `count` distinct random bikes and riders for the AI
     // racers (bikes near the player's class).
     void PickRandomRacers(int* bikeChoices, int count, int* riderChoices);
-    // 0x0049ba70: appends an entry to +0x60; returns its index.
+    // Appends an entry to +0x60; returns its index.
     int AddEntry(int directoryIndex, int scene, int series, const char* name, int fileTime, int fileSize);
-    void Shutdown();             // 0x004999b0: shutdown (the destructor's first step)
-    void ClearEntries();             // 0x0049bb80: frees +0x60
-    void LoadGarageTables();             // 0x0049a540: loads the garage tables
-    void LoadBikesAndRiders();                // 0x0049a8b0: bikes.pb and riders.pb
-    GameObject* Create(RenderTarget* target, int showIntro); // 0x004988a0
-    void BuildGarageScene(int value);                         // 0x00498cf0
-    void OpenMenu(int menu);                                       // 0x00499b20: opens a menu
-    void StepProgressBar();                                  // 0x0049b530
-    // 0x0049bbb0: records the finished race in the high-score tables
+    void Shutdown();             // shutdown (the destructor's first step)
+    void ClearEntries();             // frees +0x60
+    void LoadGarageTables();             // loads the garage tables
+    void LoadBikesAndRiders();                // bikes.pb and riders.pb
+    GameObject* Create(RenderTarget* target, int showIntro);
+    void BuildGarageScene(int value);
+    void OpenMenu(int menu);                                       // opens a menu
+    void StepProgressBar();
+    // Records the finished race in the high-score tables
     // (TrackGame+0x3400): table 0, then 1 and 2 by laps (5, 10) or, in
     // modes 0 and 4, by the +0x140 setting (5.0, 10.0).
     void RecordRaceResults();
-    void RecordHighScoreTable(int table);                          // 0x0049bc50
+    void RecordHighScoreTable(int table);
 
     KrustyUIGuiManager* gui;                  // +0x2c: the GUIManager (constructor 0x00485190)
     int returnMenu;                           // +0x30: DlgProcs.cpp saves currentMenu here (events 0x104/0x105) and reopens it

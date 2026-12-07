@@ -45,30 +45,30 @@ class VCRFile;
 
 class VCRInterface : public GameObject {
 public:
-    VCRInterface();                       // 0x004e77f0
+    VCRInterface();
     virtual ~VCRInterface();              // 0x004e78b0 (deleting wrapper 0x004e7890)
-    virtual int Tick(float frameTime);                 // 0x004e7d60
+    virtual int Tick(float frameTime);
 
-    // 0x004e7a00: signals `event` and polls every `interval` ms until the
+    // Signals `event` and polls every `interval` ms until the
     // worker acknowledges (+0xc8).
     void SignalAndWait(HANDLE event, DWORD interval);
-    // 0x004e7a90: creates the ring (`size`), the events and the worker, then
+    // Creates the ring (`size`), the events and the worker, then
     // starts `mode` (0, 1 or 2); 0 on failure.
     int Start(int callback, int header, int headerSize, int mode, int fileName,
               unsigned int size, VCRFile* owner);
-    // 0x004e86d0: stores the header for worker event 9 (rewrite it, close
+    // Stores the header for worker event 9 (rewrite it, close
     // the file) and signals it, waiting for the worker with `wait`.
     void CloseFile(int header, int headerSize, int wait);
-    // 0x004e8720: queues `size` bytes of `data` behind a (type, id, size) header;
+    // Queues `size` bytes of `data` behind a (type, id, size) header;
     // 0 when full or stopped. Types: 1, 10, 13 and 0x87 bike/net messages, -1 the
     // tick record; id: the sender's network id.
     int QueueRecord(int type, int id, const void* data, unsigned int size);
-    // 0x004e8810: takes the next queued record and its ring position; 0..4.
+    // Takes the next queued record and its ring position; 0..4.
     int TakeRecord(int* type, int* id, int* position, void* data, unsigned int* size, int signal);
-    void StopReading();                   // 0x004e8990: signals stopReadingEvent
-    void RestartReverseRead();            // 0x004e89c0: empties the ring, signals readReverseEvent
-    void Seek(unsigned int milliseconds); // 0x004e8a20: signals seekEvent, +0xd0 = seconds
-    void Rewind();                        // 0x004e8a70: clears the positions, signals rewindEvent
+    void StopReading();                   // signals stopReadingEvent
+    void RestartReverseRead();            // empties the ring, signals readReverseEvent
+    void Seek(unsigned int milliseconds); // signals seekEvent, +0xd0 = seconds
+    void Rewind();                        // clears the positions, signals rewindEvent
 
     HANDLE workerThread;                    // worker thread
     HANDLE writeEvent;                    // +0x30: worker event 0, writes the filled ring slots (events: CreateEventA, auto-reset)

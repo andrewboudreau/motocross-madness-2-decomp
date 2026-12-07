@@ -6,10 +6,10 @@
 // Names are provisional.
 class Point2D {
 public:
-    Point2D(float x, float y);                   // 0x004d28b0
-    Point2D(const Point2D& other);               // 0x004d28f0
-    virtual ~Point2D();                          // 0x004d2910
-    Point2D& operator=(const Point2D& other);    // 0x004d2920
+    Point2D(float x, float y);
+    Point2D(const Point2D& other);
+    virtual ~Point2D();
+    Point2D& operator=(const Point2D& other);
 
     float x;
     float y;
@@ -22,10 +22,10 @@ public:
 // TextService.cpp use is declared; names are provisional.
 class Rectangle2D {
 public:
-    Rectangle2D(float x1, float y1, float x2, float y2); // 0x004e8ad0: points (x1, y1) and (x2, y2)
-    Rectangle2D(const Rectangle2D& other);       // 0x004e8b60
-    virtual ~Rectangle2D();                      // 0x004e8bc0
-    Rectangle2D& operator=(const Rectangle2D& other); // 0x004e8c20
+    Rectangle2D(float x1, float y1, float x2, float y2); // points (x1, y1) and (x2, y2)
+    Rectangle2D(const Rectangle2D& other);
+    virtual ~Rectangle2D();
+    Rectangle2D& operator=(const Rectangle2D& other);
 
     // Inline (TextService.cpp's constructor addresses the rectangle once).
     void SetCorners(float x1, float y1, float x2, float y2) {

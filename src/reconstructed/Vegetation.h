@@ -10,9 +10,9 @@ struct Vector3;
 
 class Vegetation : public QuadTreeObject {
 public:
-    Vegetation();                             // 0x00456650
-    virtual short ComputeSortKey();          // 0x00456690: view depth as a sort key
-    virtual unsigned int ComputeQuadTreeCode(QuadTree* tree);        // 0x00456720: cell code
+    Vegetation();
+    virtual short ComputeSortKey();          // view depth as a sort key
+    virtual unsigned int ComputeQuadTreeCode(QuadTree* tree);        // cell code
 
     // 0x004567a0 / 0x004567e0: place the object (quantised or world
     // coordinates); the first argument (EcoSystem::textureManager) is not used.
@@ -22,15 +22,15 @@ public:
     void Place(TextureMapManager* textures, unsigned char definition,
                                const Vector3* position, unsigned char heightParameter,
                                unsigned char radiusParameter);
-    // 0x00456890: distance test against the current detail band.
+    // Distance test against the current detail band.
     void TestDistance(int* billboard, int* fade);
-    // 0x00456a10: switches between the 3D geometry and the billboard.
+    // Switches between the 3D geometry and the billboard.
     void SetBillboard(int billboard, int fade);
-    void DrawGeometry(RenderTarget* target);          // 0x00457000: draws the geometry
-    int GetCollisionCount();                  // 0x00457080: the definition's collision count
-    // 0x004570a0: the definition's collision object `index`, placed here.
+    void DrawGeometry(RenderTarget* target);          // draws the geometry
+    int GetCollisionCount();                  // the definition's collision count
+    // The definition's collision object `index`, placed here.
     CollisionObject* GetCollisionObject(int index);
-    float GetRadius();                        // 0x00457230: the radius
+    float GetRadius();                        // the radius
 
     EcoQuantizedPosition quantizedPosition;  // in EcoSystem::unitsPerCoordinate units
     unsigned char definitionIndex;            // definition index

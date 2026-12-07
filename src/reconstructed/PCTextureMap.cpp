@@ -10,7 +10,6 @@
 #include "D3DConstants.h"
 #include "Quantize.h"
 
-// 0x004c5f00
 PCTextureMap::PCTextureMap(TextureMapManager* manager, int value) : TextureMap(manager, value) {
     systemSurface = 0;
     textureSurface = 0;
@@ -18,7 +17,7 @@ PCTextureMap::PCTextureMap(TextureMapManager* manager, int value) : TextureMap(m
     videoDecoder = 0;
 }
 
-// 0x004c5f50: frees the decoder, takes the system-memory surface's size
+// Frees the decoder, takes the system-memory surface's size
 // (bytes per pixel x height x width, 4/3 more with mip levels) off the
 // DirectX memory count and releases it, then releases the texture surface.
 PCTextureMap::~PCTextureMap() {
@@ -43,7 +42,6 @@ PCTextureMap::~PCTextureMap() {
     }
 }
 
-// 0x004c6040
 void PCTextureMap::RecreateIfLost() {
     if (textureSurface && textureSurface->IsLost()) {
         ReleaseTextureSurface();
@@ -64,7 +62,7 @@ static inline int ReadRows(FileStream* stream, void* bits, int rowSize, int rows
     return stream->Read(bits, rowSize, rows) == rows;
 }
 
-// 0x004c6080: reads the texture from `stream`. Files with mip levels hold a
+// Reads the texture from `stream`. Files with mip levels hold a
 // table of level offsets (relative to where each entry is read) and the
 // levels from 1x1 up, each either raw or compressed (a zero size means the
 // size follows); levels at least `minimumSize` wide are converted into the
@@ -240,7 +238,7 @@ int PCTextureMap::LoadSurface(FileStream* stream, int width, int height, int min
                          surfacePalette, 1, 0, srcBlend, destBlend, 0, alphaThreshold, key);
 }
 
-// 0x004c68e0: tries `formats` in turn (0-terminated) until the display
+// Tries `formats` in turn (0-terminated) until the display
 // creates +0x70 from `desc` in one the render target accepts (flag 4 skips
 // that check), then counts the surface (4/3 more with mip levels) in DirectX
 // memory.
@@ -269,7 +267,7 @@ static inline void AppendRenderStatePair(TextureMap* map, int state, int value) 
     map->statePairCount++;
 }
 
-// 0x004c69c0: sets the texture up from `bits` (or empty): picks the format,
+// Sets the texture up from `bits` (or empty): picks the format,
 // counts the mip levels down to `minimumSize`, reuses a shared surface or
 // creates one (trying formats in order), converts the bits into it, builds
 // the mip levels and records the alpha or colour-key render states.
@@ -500,7 +498,7 @@ failed:
     return 0;
 }
 
-// 0x004c71c0: a copy of the texture (a ManagedTexture registered with this
+// a copy of the texture (a ManagedTexture registered with this
 // one's cache, or a PCTextureMap of the game's manager), filled from +0x70
 // through its slot 4 and given the same colour key; 0 on failure.
 // Not exact (333 of 600 bytes, 590 compiled: VC6 keeps the constant 1 in ebp
@@ -558,7 +556,6 @@ TextureMap* PCTextureMap::Clone() {
     return 0;
 }
 
-// 0x004c7420
 int PCTextureMap::RestoreTextureSurface() {
     if (textureSurface && textureSurface->IsLost()) {
         textureSurface->Release();
@@ -570,12 +567,11 @@ int PCTextureMap::RestoreTextureSurface() {
     return 1;
 }
 
-// 0x004c7470
 int PCTextureMap::IsResident() {
     return textureSurface != 0;
 }
 
-// 0x004c7480: creates the texture surface from +0x70 (or shares +0x70 when
+// Creates the texture surface from +0x70 (or shares +0x70 when
 // it is already in non-local video memory and `localVideo` is clear, or
 // when Game+0x2d0 is set); `asRenderTarget` adds DDSCAPS_3DDEVICE and
 // `upload` then asks slot 9 to upload it.
@@ -619,7 +615,6 @@ failed:
     return 0;
 }
 
-// 0x004c7610
 void PCTextureMap::ReleaseTextureSurface() {
     if (textureSurface) {
         textureSurface->Release();
@@ -629,7 +624,7 @@ void PCTextureMap::ReleaseTextureSurface() {
     }
 }
 
-// 0x004c7640: with partial texture blits (Display+0x5bc) or a positive
+// With partial texture blits (Display+0x5bc) or a positive
 // `mode`, copies `rect` (or the whole texture) down the mip chain with
 // BltFast, halving it per level; otherwise lets the device Load it. Then
 // applies the colour key. The level loop tests its two sizes in separate
@@ -684,7 +679,7 @@ int PCTextureMap::Upload(Win32Rect* rect, int mode) {
     return 0;
 }
 
-// 0x004c77d0: fills each mip level by downsampling the level above it.
+// Fills each mip level by downsampling the level above it.
 int PCTextureMap::BuildMipLevels(int filter) {
     DirectDrawSurface* level;
     void* sourceBits;
@@ -730,7 +725,6 @@ failed:
     return 0;
 }
 
-// 0x004c7970
 int PCTextureMap::SetAsTexture() {
     if (textureSurface &&
         !((PCRenderTarget*)g_TrackGame->renderTarget)->device->SetTexture(0, textureSurface))
@@ -738,14 +732,12 @@ int PCTextureMap::SetAsTexture() {
     return 0;
 }
 
-// 0x004c79a0
 void PCTextureMap::Bind() {
     SetAsTexture();
     for (int i = 0; i < statePairCount; i++)
         g_TrackGame->renderTarget->SetRenderState(statePairs[i].state, statePairs[i].value, 0);
 }
 
-// 0x004c79e0
 void* PCTextureMap::LockSurface(void* rect, long* pitch, int flags) {
     DDSurfaceDesc2 desc;
     memset(&desc, 0, sizeof(desc));
@@ -757,12 +749,10 @@ void* PCTextureMap::LockSurface(void* rect, long* pitch, int flags) {
     return desc.surface;
 }
 
-// 0x004c7a50
 int PCTextureMap::UnlockSurface(void* rect) {
     return !systemSurface->Unlock(rect);
 }
 
-// 0x004c7a70
 void* PCTextureMap::LockLevel(int level) {
     DirectDrawSurface* surface = FindMipLevel(level);
     if (surface) {
@@ -775,7 +765,6 @@ void* PCTextureMap::LockLevel(int level) {
     return 0;
 }
 
-// 0x004c7ad0
 int PCTextureMap::UnlockLevel(int level) {
     DirectDrawSurface* surface = FindMipLevel(level);
     if (surface && !surface->Unlock(0))
@@ -783,7 +772,6 @@ int PCTextureMap::UnlockLevel(int level) {
     return 0;
 }
 
-// 0x004c7b00
 int PCTextureMap::BlitTo(void* destinationRect, DirectDrawSurface* destination,
                                         void* sourceRect, int flags, int skip) {
     if (!skip)
@@ -791,7 +779,7 @@ int PCTextureMap::BlitTo(void* destinationRect, DirectDrawSurface* destination,
     return 0;
 }
 
-// 0x004c7b40: copies `rect` of +0x70 to (x, y) in `destination`. Without a
+// Copies `rect` of +0x70 to (x, y) in `destination`. Without a
 // table this is BltFast; with one, both surfaces are locked and each
 // destination pixel becomes table[source << 8 | destination], clipped to
 // the destination. Every non-8-bit format follows the WORD path and reads
@@ -878,7 +866,7 @@ static inline void SetRenderStatePair(TextureMap* map, int state, int value) {
     }
 }
 
-// 0x004c7e30: converts a 24-bit colour to the texture's format (555, 565 or
+// Converts a 24-bit colour to the texture's format (555, 565 or
 // a palette index) and stores it as the colour key.
 void PCTextureMap::SetColorKey(unsigned int color) {
     int key;
@@ -893,7 +881,7 @@ void PCTextureMap::SetColorKey(unsigned int color) {
     colorKeyValue = colorKeyHighValue = key;
 }
 
-// 0x004c7ef0: replaces magenta in `surface` with `color` and makes `color`
+// Replaces magenta in `surface` with `color` and makes `color`
 // (converted to the texture's format) the colour key. Magenta itself only
 // sets the key, except in format 8888, where the key pixels also lose
 // their alpha.
@@ -955,7 +943,7 @@ failed:
     return 0;
 }
 
-// 0x004c81d0: for 555, 565, 24-bit and 1555 formats, applies colour `color` as the
+// For 555, 565, 24-bit and 1555 formats, applies colour `color` as the
 // key on every level (0x004c7ef0), re-uploads, sets the surfaces' colour key
 // and records render states 0x29 = 1 and 0x1b = 0.
 int PCTextureMap::ApplyColorKey(unsigned int color) {
@@ -993,7 +981,7 @@ int PCTextureMap::ApplyColorKey(unsigned int color) {
     return 1;
 }
 
-// 0x004c83a0: follows the attached mip surfaces, halving the width, until it
+// Follows the attached mip surfaces, halving the width, until it
 // reaches `width`. (`next` shares the dead parameter's stack slot, as in
 // retail.)
 DirectDrawSurface* PCTextureMap::FindMipLevel(int width) {
@@ -1018,7 +1006,7 @@ DirectDrawSurface* PCTextureMap::FindMipLevel(int width) {
     return 0;
 }
 
-// 0x004c8430: dumps every mip level (0x004c84e0).
+// Dumps every mip level (0x004c84e0).
 int PCTextureMap::DumpAllLevels() {
     if (systemSurface) {
         DumpLevel(systemSurface, 0);
@@ -1042,7 +1030,7 @@ int PCTextureMap::DumpAllLevels() {
     return 1;
 }
 
-// 0x004c84e0: locks a level and writes it to a file (0x004c8550).
+// Locks a level and writes it to a file (0x004c8550).
 int PCTextureMap::DumpLevel(DirectDrawSurface* surface, const char* name) {
     DDSurfaceDesc2 desc;
     memset(&desc, 0, sizeof(desc));
@@ -1053,7 +1041,7 @@ int PCTextureMap::DumpLevel(DirectDrawSurface* surface, const char* name) {
     return 1;
 }
 
-// 0x004c8550: writes a locked level to C:\temp\<name><nnn>.bmp (8-bit) or
+// Writes a locked level to C:\temp\<name><nnn>.bmp (8-bit) or
 // .tga (anything else, converted to 32-bit first), taking the first number
 // with no existing file. `name` defaults to "tex".
 void PCTextureMap::WriteLevel(DDSurfaceDesc2* desc, const char* name) {
@@ -1091,7 +1079,7 @@ void PCTextureMap::WriteLevel(DDSurfaceDesc2* desc, const char* name) {
     }
 }
 
-// 0x004c86e0: formats the name of a DirectDraw result into a local buffer.
+// Formats the name of a DirectDraw result into a local buffer.
 // Nothing reads the text, `file` or `line` in retail (the output was
 // presumably compiled out). Cases are in retail's body order.
 void ReportDirectDrawError(long result, const char* file, int line) {

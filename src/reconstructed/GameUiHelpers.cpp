@@ -10,7 +10,6 @@
 
 #include "BikeRace.h"
 
-// 0x0047b670
 int CrossesGate(Vector3* from, Vector3* to, RaceGate* gate, int direction)
 {
     float u;
@@ -54,7 +53,6 @@ int CrossesGate(Vector3* from, Vector3* to, RaceGate* gate, int direction)
     return 1;
 }
 
-// 0x0047b800
 int IntersectLines(float p0x, float p0y, float d0x, float d0y,
                           float p1x, float p1y, float d1x, float d1y,
                           float* t, float* u)
@@ -75,7 +73,6 @@ int IntersectLines(float p0x, float p0y, float d0x, float d0y,
     return 1;
 }
 
-// 0x0047b8a0
 float ReadIniFloat(const char* section, const char* key, double defaultValue,
                             const char* path)
 {
@@ -88,7 +85,6 @@ float ReadIniFloat(const char* section, const char* key, double defaultValue,
     return atof(text);
 }
 
-// 0x0047b930
 void ReadIniString(const char* section, const char* key, const char* defaultValue,
                            char* buffer, int size, const char* file)
 {
@@ -104,7 +100,6 @@ void ReadIniString(const char* section, const char* key, const char* defaultValu
     GetPrivateProfileStringA(section, key, defaultValue, buffer, size, path);
 }
 
-// 0x0047b9e0
 int ReadIniInt(const char* section, const char* key, int defaultValue,
                           const char* file)
 {
@@ -120,7 +115,6 @@ int ReadIniInt(const char* section, const char* key, int defaultValue,
     return GetPrivateProfileIntA(section, key, defaultValue, path);
 }
 
-// 0x0047ba80
 void WriteIniString(const char* section, const char* key, const char* value,
                            const char* file)
 {

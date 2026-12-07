@@ -31,7 +31,6 @@ unsigned long g_RequiredDXVersion = 0x700;
         dst[count] = 0;                    \
     }
 
-// 0x004a05e0
 BOOL CALLBACK RestoreRunningInstanceProc(HWND window, LPARAM found)
 {
     char title[0x80];
@@ -44,7 +43,6 @@ BOOL CALLBACK RestoreRunningInstanceProc(HWND window, LPARAM found)
     return TRUE;
 }
 
-// 0x004a0680
 int WINAPI WinMainBody(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine,
                        int showCommand)
 {
@@ -149,7 +147,7 @@ int WINAPI WinMainBody(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine
     }
 }
 
-// 0x004a0bc0: crashes in the start-up and the game loop end in the error log.
+// Crashes in the start-up and the game loop end in the error log.
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, int showCommand)
 {
     int result = -1;
@@ -160,7 +158,6 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
     return result;
 }
 
-// 0x004a0c50
 int CreateMainWindow(HINSTANCE instance, int showCommand)
 {
     WNDCLASS windowClass;
@@ -190,7 +187,6 @@ int CreateMainWindow(HINSTANCE instance, int showCommand)
     return 1;
 }
 
-// 0x004a0d50
 LRESULT CALLBACK MainWindowProc(HWND window, UINT message, WPARAM wParam,
                                 LPARAM lParam)
 {

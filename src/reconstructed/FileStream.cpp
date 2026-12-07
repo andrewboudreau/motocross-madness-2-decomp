@@ -40,7 +40,7 @@ static inline FileStream* InnermostStream(FileStream* stream)
     return stream;
 }
 
-// 0x00460d10. The buffer pointer is named before the argument store: only then does VC6
+// The buffer pointer is named before the argument store: only then does VC6
 // load the argument at entry (edx) and keep the buffer address in ecx for both pointer
 // stores, as retail does.
 FileStream::FileStream(ResourceManager* manager)
@@ -64,7 +64,6 @@ FileStream::FileStream(ResourceManager* manager)
     bufferEnd = buffer;
 }
 
-// 0x00460d60
 FileStream::~FileStream()
 {
     if (fileHandle) {
@@ -72,7 +71,6 @@ FileStream::~FileStream()
     }
 }
 
-// 0x00460d70
 FileStream* FileStream::FindArchive(const char* name)
 {
     if (archives) {
@@ -99,7 +97,7 @@ static inline int HeaderMatches(FileStream* stream)
     return 1;
 }
 
-// 0x00460db0: 1 when the file starts with the header; the file is closed when a
+// 1 when the file starts with the header; the file is closed when a
 // seek fails. The header bytes are read undecoded.
 // Both fseek calls take the handle from a local, as 0x004618e0 does: a named
 // local takes no turn in VC6's eax/ecx/edx rotation for expression temporaries,
@@ -134,7 +132,7 @@ int FileStream::CheckHeader()
     return 1;
 }
 
-// 0x00460e70. The NULL test guards the rest, so its message comes last.
+// The NULL test guards the rest, so its message comes last.
 int FileStream::IsValidFile(const char* path)
 {
     char message[0x184];
@@ -162,7 +160,7 @@ int FileStream::IsValidFile(const char* path)
     return 0;
 }
 
-// 0x00460f50: opens `path` with fopen `mode` ("r"/"a" read, "w" write) or as a
+// Opens `path` with fopen `mode` ("r"/"a" read, "w" write) or as a
 // slice of an archive (0x00460d70); `encoded` asks for the "FAOE" encoding (a
 // write mode gains '+'). The messages go to a local buffer that is never shown;
 // _splitpath reuses the read branch's buffer for the name. Three source forms
@@ -277,7 +275,6 @@ int FileStream::Open(const char* path, const char* mode, int encoded)
     return 1;
 }
 
-// 0x00461310
 int FileStream::SetBufferSize(int unused)
 {
     FILE* file = InnermostStream(this)->fileHandle;
@@ -414,7 +411,6 @@ int FileStream::Seek(int offset, int origin, int flag)
     return result;
 }
 
-// 0x00461600
 int FileStream::Tell()
 {
     FileStream* stream = InnermostStream(this);
@@ -436,7 +432,7 @@ static inline void DecodeBytes(FileStream* stream, char* p, int count)
     }
 }
 
-// 0x00461640: reads `count` items of `size` bytes, from the buffer first, and
+// Reads `count` items of `size` bytes, from the buffer first, and
 // returns how many it read. Near miss (545 of 663, 663 bytes; every
 // instruction is retail's): the four fread calls take the handle through
 // FileOf, which gives retail's eax/ebx for it (edx before, 467) and keeps the
@@ -542,7 +538,7 @@ int FileStream::Read(void* buffer, int size, int count)
     return count;
 }
 
-// 0x004618e0: writes `count` items of `size` bytes. An encoded file first seeks to
+// Writes `count` items of `size` bytes. An encoded file first seeks to
 // its own position (the C rule for switching an update stream from reading to
 // writing) and writes through the running key.
 // The file handle goes through a local for ftell, fseek and fwrite. VC6 hands
@@ -612,7 +608,6 @@ int FileStream::ReadByte()
 }
 #pragma inline_depth()
 
-// 0x00461a60
 int FileStream::WriteByte(int c)
 {
     FileStream* stream = InnermostStream(this);
@@ -685,7 +680,7 @@ static inline int PutHeader(FileStream* stream)
     return 1;
 }
 
-// 0x00461b90: writes the header and seeds the key from the file name (name plus
+// Writes the header and seeds the key from the file name (name plus
 // extension). Near miss (90%): the loop body matches with the name byte in a
 // temporary. Seeding the key after `p = name` sets up the name pointer right
 // after strlen as retail does (seeding before strlen hoists the pointer into
@@ -749,7 +744,7 @@ static inline int FileTimes(FileStream* stream, int* time, int* size)
     return result;
 }
 
-// 0x00461cb0. Writing the _fstat call inline keeps the recursion a call;
+// Writing the _fstat call inline keeps the recursion a call;
 // through FileTimes VC6 turns it into the loop retail has.
 int FileStream::GetFileTimes(int* time, int* size)
 {
@@ -762,7 +757,7 @@ int FileStream::GetFileTimes(int* time, int* size)
     return FileTimes(this, time, size);
 }
 
-// 0x00461d40: fprintf.
+// fprintf.
 int FilePrintf(FILE* file, const char* format, ...)
 {
     va_list arguments;

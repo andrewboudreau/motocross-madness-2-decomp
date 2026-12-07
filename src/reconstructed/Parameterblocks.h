@@ -27,9 +27,9 @@ struct ParameterSection {
     char mode;           // the stream's text-mode byte at the header
 };
 
-// 0x004b6f30: 2 if `text` has a letter, 1 if it has a '.', else 0.
+// 2 if `text` has a letter, 1 if it has a '.', else 0.
 int ClassifyParameterValue(const char* text);
-// 0x004b6fb0: classifies and parses `text` into `value`.
+// Classifies and parses `text` into `value`.
 void ParseParameterValue(const char* text, ParameterValue* value);
 // 0x004b7040/0x004b7080/0x004b70c0: convert a value to int, float or text.
 void ParameterValueToInt(ParameterValue value, int* out);
@@ -40,9 +40,9 @@ void ParameterValueToString(ParameterValue value, char* out);
 // `delete` it through 0x004b7190 and the plain operator delete.
 class ParameterBlock {
 public:
-    ParameterBlock();                         // 0x004b7130
-    ~ParameterBlock();                        // 0x004b7190
-    // 0x004b7220: opens `name` through the stream's archives, else the stream itself.
+    ParameterBlock();
+    ~ParameterBlock();
+    // Opens `name` through the stream's archives, else the stream itself.
     void OpenFromArchives(FileStream* stream, const char* name,
                                const char* path, int index);
     int ScanSection(const char* name);     // loads a section by scanning

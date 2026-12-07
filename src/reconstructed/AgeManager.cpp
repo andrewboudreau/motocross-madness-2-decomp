@@ -5,7 +5,6 @@
 
 #include "DebugAlloc.h"
 
-// 0x00401000
 AgeManager::AgeManager() {
     entryCount = 0;
     entryCapacity = 0;
@@ -14,18 +13,15 @@ AgeManager::AgeManager() {
     totalBytes = 0;
 }
 
-// 0x00401020
 AgeManager::~AgeManager() {
     if (entryList)
         DebugFree(entryList, __FILE__, 17);
 }
 
-// 0x00401040
 void AgeManager::AdvanceAge() {
     currentAge++;
 }
 
-// 0x00401050
 void AgeManager::Register(AgeEntry* entry, int (*callback)(void* owner, int context),
                                        void* owner, int context, int size) {
     if (entryCount == entryCapacity) {
@@ -46,7 +42,6 @@ void AgeManager::Register(AgeEntry* entry, int (*callback)(void* owner, int cont
     totalBytes += size;
 }
 
-// 0x004010d0
 void AgeManager::Unregister(AgeEntry* entry) {
     if (entryList && entryCount) {
         for (int i = 0; i < entryCount; i++) {
@@ -63,7 +58,6 @@ void AgeManager::Unregister(AgeEntry* entry) {
     }
 }
 
-// 0x00401130
 int AgeManager::TotalSize(int* stale) {
     if (stale) {
         *stale = 0;
@@ -76,7 +70,7 @@ int AgeManager::TotalSize(int* stale) {
     return totalBytes;
 }
 
-// 0x00401180: qsort comparator, most recently used first. Not `static`: VC6
+// Qsort comparator, most recently used first. Not `static`: VC6
 // defers a static function until after its first caller (it would follow
 // EvictStale), while retail has it before EvictStale, in source order
 // (docs/UNIT_LAYOUT.md).
@@ -87,7 +81,6 @@ int CompareByRecentUse(const void* a, const void* b) {
     return delta != 0;
 }
 
-// 0x004011b0
 int AgeManager::EvictStale(int limit) {
     if (totalBytes < limit)
         return 0;
@@ -111,7 +104,6 @@ int AgeManager::EvictStale(int limit) {
     return freed;
 }
 
-// 0x00401250
 void AgeManager::MarkUsed(AgeEntry* entry) {
     entry->age = currentAge;
 }

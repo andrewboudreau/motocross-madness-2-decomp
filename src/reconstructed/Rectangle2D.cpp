@@ -6,22 +6,18 @@
 
 #include "Rectangle2D.h"
 
-// 0x004e8ad0
 Rectangle2D::Rectangle2D(float x1, float y1, float x2, float y2) : topLeft(x1, y1), bottomRight(x2, y2)
 {
 }
 
-// 0x004e8b60
 Rectangle2D::Rectangle2D(const Rectangle2D& other) : topLeft(other.topLeft), bottomRight(other.bottomRight)
 {
 }
 
-// 0x004e8bc0
 Rectangle2D::~Rectangle2D()
 {
 }
 
-// 0x004e8c20
 Rectangle2D& Rectangle2D::operator=(const Rectangle2D& other)
 {
     if (this != &other) {

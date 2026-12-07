@@ -20,14 +20,12 @@
 // NationalRace : BaseQuarryEvent (vtable 0x00555354) and the overridden
 // slots 0, 10, 27, 29 and 30. Member and function names are provisional.
 
-// 0x004aa7f0
 NationalRace::NationalRace(int flags) : BaseQuarryEvent(flags) {
     runwayLights = 0;
     finishTextShown = 0;
     finishText = 0;
 }
 
-// 0x004aa850
 NationalRace* NationalRace::Create(RenderTarget* target, LoadProgressFn progress) {
     if (!BaseQuarryEvent::Create(target, progress))
         return 0;
@@ -36,7 +34,6 @@ NationalRace* NationalRace::Create(RenderTarget* target, LoadProgressFn progress
     return this;
 }
 
-// 0x004aa890
 int NationalRace::Create3DObjects(const TextureContext* textures) {
     char message[0x104];
 
@@ -51,7 +48,6 @@ int NationalRace::Create3DObjects(const TextureContext* textures) {
     return 1;
 }
 
-// 0x004aa970
 void NationalRace::CreateOverlays() {
     char name[128];
     char message[128];
@@ -64,13 +60,11 @@ void NationalRace::CreateOverlays() {
         sprintf(message, "Drop Text Overlay not created.\n");
 }
 
-// 0x004aaa50
 void NationalRace::AttachOverlays() {
     BaseQuarryEvent::AttachOverlays();
     AppendChild(finishText, -1);
 }
 
-// 0x004aaa70
 int NationalRace::Tick(float frameTime) {
     BaseQuarryEvent::Tick(frameTime);
     if (g_TrackGame->mode.raceSettings.raceMode && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace &&

@@ -5,8 +5,8 @@
 
 // Both arrays are in retail .data zero-fill, beyond its initialized raw bytes.
 // InitFastMath fills them before Game creates the physics and rendering objects.
-unsigned long g_FastSqrtTable[256];       // 0x005dafe0
-unsigned char g_FastInvSqrtTable[128];    // 0x005daf5c
+unsigned long g_FastSqrtTable[256];
+unsigned char g_FastInvSqrtTable[128];
 
 // The same unit (tier 2 by position: inside 0x00460ad0..0x00460d06, before the stream
 // code at 0x00460d10, all on the same tables) also builds the tables and has an estimate-only variant.
@@ -15,12 +15,12 @@ unsigned char g_FastInvSqrtTable[128];    // 0x005daf5c
 // declaration.
 #include <math.h>
 
-float g_TrigTableScale;          // 0x005dafdc: table entries per radian
-float g_SinTable[0x10000];       // 0x0061b3e0
-float g_CosTable[0x10000];       // 0x005db3e0
-float g_TanTable[0x10000];       // 0x0059af5c
+float g_TrigTableScale;          // table entries per radian
+float g_SinTable[0x10000];
+float g_CosTable[0x10000];
+float g_TanTable[0x10000];
 
-// 0x00460ae0: fills the 256-entry square root mantissa table from sqrt over
+// Fills the 256-entry square root mantissa table from sqrt over
 // two exponent octaves ([1,2) at i, [2,4) at i + 0x80), keeping the result's
 // top 7 mantissa bits in place.
 void InitFastSqrtTable()
@@ -39,7 +39,7 @@ void InitFastSqrtTable()
 void InitFastInvSqrtTable();
 void InitTrigTables();
 
-// 0x00460ad0: builds all three tables; called once from 0x0046799c.
+// Builds all three tables; called once from 0x0046799c.
 void InitFastMath()
 {
     InitFastSqrtTable();
@@ -47,7 +47,7 @@ void InitFastMath()
     InitTrigTables();
 }
 
-// 0x00460b50. Returns 0 for x == 0; otherwise the result is assembled bit-wise from the
+// Returns 0 for x == 0; otherwise the result is assembled bit-wise from the
 // halved exponent and the table entry indexed by the top 8 bits of the mantissa (with the
 // exponent's parity folded into bit 23).
 float FastSqrt(float x)
@@ -64,7 +64,7 @@ float FastSqrt(float x)
     return x;
 }
 
-// 0x00460bb0: fills the 128-entry reciprocal square root table from 1 / sqrt over one
+// Fills the 128-entry reciprocal square root table from 1 / sqrt over one
 // exponent octave (mantissa top bits | 0x1f80 << 17), rounded to 8 mantissa bits.
 void InitFastInvSqrtTable()
 {
@@ -78,7 +78,7 @@ void InitFastInvSqrtTable()
     g_FastInvSqrtTable[0x40] = 0xff;
 }
 
-// 0x00460c00. Table estimate then two Newton steps y = 0.5 * y * (3 - x*y*y).
+// Table estimate then two Newton steps y = 0.5 * y * (3 - x*y*y).
 float FastInvSqrt(float x)
 {
     unsigned long bits = *(unsigned long*)&x;
@@ -90,7 +90,7 @@ float FastInvSqrt(float x)
     return 0.5f * y * (3.0f - x * y * y);
 }
 
-// 0x00460c70: the table estimate of FastInvSqrt without the Newton steps.
+// The table estimate of FastInvSqrt without the Newton steps.
 float FastInvSqrtEstimate(float x)
 {
     unsigned long bits = *(unsigned long*)&x;
@@ -100,7 +100,7 @@ float FastInvSqrtEstimate(float x)
     return x;
 }
 
-// 0x00460cb0: 65536-entry sine, cosine and tangent tables over one turn.
+// 65536-entry sine, cosine and tangent tables over one turn.
 void InitTrigTables()
 {
     g_TrigTableScale = 10430.21875f;

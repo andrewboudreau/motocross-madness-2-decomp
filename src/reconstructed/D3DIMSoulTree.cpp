@@ -18,7 +18,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// 0x0043f160
 D3DIMSoultreeObject::D3DIMSoultreeObject(int flags)
     : SoultreeObject(flags)
 {
@@ -63,7 +62,6 @@ D3DIMSoultreeObject::D3DIMSoultreeObject(int flags)
     visible = 1;
 }
 
-// 0x0043f2b0
 D3DIMSoultreeObject::~D3DIMSoultreeObject()
 {
     if (materialTable)
@@ -92,7 +90,6 @@ D3DIMSoultreeObject::~D3DIMSoultreeObject()
         g_ResourceManager->SetItemObject(item, 0);
 }
 
-// 0x0043f4b0
 GameObject* D3DIMSoultreeObject::LoadModel(void* owner, const char* path, const LightManager* lights, const TextureContext* textures,
                                            int useOptions)
 {
@@ -177,7 +174,6 @@ GameObject* D3DIMSoultreeObject::LoadModel(void* owner, const char* path, const 
     return this;
 }
 
-// 0x0043f950
 void D3DIMSoultreeObject::LoadHierarchy(FileStream* stream)
 {
     SoultreeObject::LoadHierarchy(stream);
@@ -254,7 +250,6 @@ void D3DIMSoultreeObject::LoadHierarchy(FileStream* stream)
     ComputeAllBounds();
 }
 
-// 0x0043fe40
 void D3DIMSoultreeObject::LoadHierarchyFromParameters()
 {
     parameterBlock->SelectSection("Materials");
@@ -285,7 +280,7 @@ void D3DIMSoultreeObject::LoadHierarchyFromParameters()
     UpdateMaterialTexelRatios();
 }
 
-// 0x00440060: reads the levels of detail from the .slt keys; returns 1
+// Reads the levels of detail from the .slt keys; returns 1
 // when a surface has no material (slot 3 then adds an untextured one).
 // The surface array is allocated through a second name for the level
 // (`levelRef`); with `level->` there VC6 forms the s-loop surface address
@@ -450,7 +445,7 @@ static inline float Length(const Vector3& v)
     return 1.0f / FastInvSqrt(squared);
 }
 
-// 0x00440810: for every surface of the current level of detail, the
+// For every surface of the current level of detail, the
 // largest ratio of edge length to texture-coordinate length over its
 // faces, divided by the texture height, raises each textured material's
 // +0xcc. The corner positions are copied per component (as from a
@@ -522,7 +517,7 @@ void D3DIMSoultreeObject::UpdateMaterialTexelRatios()
     }
 }
 
-// 0x00440d40: the source group is read through a second name for the
+// The source group is read through a second name for the
 // surface (`surfaceRef`); with `surface->` VC6 forms its address as
 // `groups + offset`, retail `offset + groups`.
 void D3DIMSoultreeObject::TransformVertexGroups(int lod)
@@ -581,7 +576,7 @@ public:
     int TestBox(Camera* camera, const float* matrix, const float* center,
                 const float* extent, int* screenRect, int* cornersInside, int* unused);
 };
-extern VisibilityClipper* g_visibilityClipper;   // 0x00575a98
+extern VisibilityClipper* g_visibilityClipper;
 
 struct SoultreeD3DMatrix {
     union {
@@ -703,7 +698,7 @@ static inline LightEmitter* FindLight(LightManager* lights)
     return light;
 }
 
-// 0x00440f30. Not exact: 2288/7856 strict (was 753), 1728/1897 insns aligned,
+// Not exact: 2288/7856 strict (was 753), 1728/1897 insns aligned,
 // 171 insn diffs, frame 0x9d8 vs 0x9e8. Inferred from the bytes: vertex and
 // vector copies are written per component (ring/lines in mode 5, the vertex
 // position in mode 2), because a Vector3 struct copy compiles to a lea esi/edi
@@ -1138,7 +1133,6 @@ static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-// 0x00442f70
 void D3DIMSoultreeObject::DrawWireframe(SoultreeSurface* surface)
 {
     ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_FILLMODE, D3DFILL_WIREFRAME, 1);
@@ -1149,7 +1143,7 @@ void D3DIMSoultreeObject::DrawWireframe(SoultreeSurface* surface)
     ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_FILLMODE, D3DFILL_SOLID, 1);
 }
 
-// 0x00442fe0: a line from every vertex of the surface's vertex groups
+// a line from every vertex of the surface's vertex groups
 // along its normal, scaled by the function-local static 0x00568944 (0.5),
 // which puts the scale before the normal in each fmul. As in
 // DrawVertexCrosses the group is re-indexed at each use and the points are
@@ -1192,7 +1186,7 @@ void D3DIMSoultreeObject::DrawNormals(SoultreeSurface* surface)
     ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_COPY, 0);
 }
 
-// 0x004431f0: a six-point cross (+-size on each axis, red lines) at every
+// a six-point cross (+-size on each axis, red lines) at every
 // vertex of the surface's vertex groups. The group is read through
 // surface->groups[i] at each use (a group pointer local gives VC6's
 // `offset + groups` add, retail adds `groups + offset`) and the transformed
@@ -1241,7 +1235,6 @@ void D3DIMSoultreeObject::DrawVertexCrosses(SoultreeSurface* surface)
     ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_COPY, 0);
 }
 
-// 0x004433f0
 void D3DIMSoultreeObject::GetPart(int surface, SoultreeVertex** vertices,
                                                 int* vertexCount, unsigned short** indices, int* indexCount,
                                                 int unused, int lod)
@@ -1256,14 +1249,12 @@ void D3DIMSoultreeObject::GetPart(int surface, SoultreeVertex** vertices,
     *indices = lodTable[lod].surfaces[surface].indices;
 }
 
-// 0x00443490
 int D3DIMSoultreeObject::Tick(float frameTime)
 {
     lastFrameTime = frameTime;
     return GameObject::Tick(frameTime);
 }
 
-// 0x004434b0
 void D3DIMSoultreeObject::ComputeSubtreeBounds()
 {
     ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
@@ -1283,7 +1274,7 @@ void D3DIMSoultreeObject::ComputeSubtreeBounds()
         ((D3DIMSoultreeObject*)firstChild)->ComputeSubtreeBounds();
 }
 
-// 0x004435b0: the axis gizmo (three lines from the node's origin, drawn in
+// The axis gizmo (three lines from the node's origin, drawn in
 // world space). Each transformed point is copied into the vertex per
 // component; a Vector3 assignment lets VC6 copy from the call result and
 // schedule the index and point stores in another order.
@@ -1331,7 +1322,7 @@ void D3DIMSoultreeObject::DrawAxisGizmo()
         ((D3DIMSoultreeObject*)firstChild)->DrawAxisGizmo();
 }
 
-// 0x00443740: the outline of the box center +- extents (specular 0 when
+// The outline of the box center +- extents (specular 0 when
 // `flag` is set, red otherwise). The corners are stored per
 // component, which lets VC6 share each negated extent across corners
 // (retail's fchs/fst chains); Vector3 temporaries evaluate each corner apart.
@@ -1389,7 +1380,6 @@ void D3DIMSoultreeObject::DrawBoxOutline(Vector3 center, Vector3 extents, int fl
     ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_COPY, 0);
 }
 
-// 0x004439c0
 void D3DIMSoultreeObject::DrawScreenRect(SoultreeScreenRect* rect)
 {
     DDSurfaceDesc2 desc;
@@ -1410,7 +1400,7 @@ void D3DIMSoultreeObject::DrawScreenRect(SoultreeScreenRect* rect)
     ((PCRenderTarget*)renderContext)->renderSurface->Unlock(0);
 }
 
-// 0x00443aa0. Not exact (802 of 832 bytes: row 1 of the inline view
+// Not exact (802 of 832 bytes: row 1 of the inline view
 // matrix is bracketed in retail's addition order, which VC6 schedules
 // differently; docs/D3DIMSOULTREE.md forms tried).
 int D3DIMSoultreeObject::PrepareGeometry()
@@ -1466,7 +1456,7 @@ static inline float Magnitude(const Vector3& v)
     return FastSqrt(squared);
 }
 
-// 0x00443de0: picks the level of detail from the projected size of the
+// Picks the level of detail from the projected size of the
 // bounds (the node's own when either pointer is null) and sets each
 // mipmapped texture's level. The squared lengths are grouped
 // z*z + (x*x + y*y) and the scale products (scale * a) * b, as retail
@@ -1521,7 +1511,6 @@ void D3DIMSoultreeObject::SelectLod(Vector3* center, Vector3* extents)
 }
 
 
-// 0x00444030
 int D3DIMSoultreeObject::Render3D()
 {
     if (!visible)
@@ -1538,7 +1527,6 @@ int D3DIMSoultreeObject::Render3D()
     return 1;
 }
 
-// 0x004440a0
 void D3DIMSoultreeObject::CreateNode(SoultreeObject** out)
 {
     D3DIMSoultreeObject* copy = new (__FILE__, 0x7d5) D3DIMSoultreeObject(isEnabled);
@@ -1558,7 +1546,7 @@ static inline void Lower(float& bound, float value)
         bound = value;
 }
 
-// 0x00444140: the local bounds of the vertices this node owns in every
+// The local bounds of the vertices this node owns in every
 // level of detail (zero when it owns none). The centre sum is written per
 // component: through operator+ VC6 adds y and z high-first, retail
 // low-first; the valid flag is stored last.
@@ -1598,7 +1586,6 @@ void D3DIMSoultreeObject::UpdateLocalBounds()
     localBoundsValid = 1;
 }
 
-// 0x00444440
 void D3DIMSoultreeObject::ComputeAllBounds()
 {
     int count = CountNodes();
@@ -1612,14 +1599,12 @@ void D3DIMSoultreeObject::ComputeAllBounds()
     UpdateSubtreeBounds();
 }
 
-// 0x004444c0
 void D3DIMSoultreeObject::SetUseLighting(int value)
 {
     subtreeDirty = 1;
     useLighting = value;
 }
 
-// 0x004444e0
 void D3DIMSoultreeObject::ClearScreenRects()
 {
     screenRect.left = 0;
@@ -1633,21 +1618,19 @@ void D3DIMSoultreeObject::ClearScreenRects()
     SetFlag14c();
 }
 
-// 0x00444520
 void D3DIMSoultreeObject::Enable()
 {
     GameObject::Enable();
     ClearFlag14c();
 }
 
-// 0x00444540
 void D3DIMSoultreeObject::Disable()
 {
     GameObject::Disable();
     ClearScreenRects();
 }
 
-// 0x00444560: copies the source node. The node search reuses the
+// Copies the source node. The node search reuses the
 // CollectDescendants counter `index`; `to` is declared before `from`, and
 // `d` before `s`, which gives retail's register rotation (source ebx,
 // `from` edi, `to` ebp).
@@ -1736,7 +1719,6 @@ void D3DIMSoultreeObject::CloneFrom(SoultreeObject* sourceNode)
     ComputeAllBounds();
 }
 
-// 0x00444a40
 void D3DIMSoultreeObject::CopyMaterials(D3DIMSoultreeObject* source)
 {
     materialCount = source->materialCount;
@@ -1750,7 +1732,6 @@ void D3DIMSoultreeObject::CopyMaterials(D3DIMSoultreeObject* source)
     }
 }
 
-// 0x00444b60
 void D3DIMSoultreeObject::CopySubtree(SoultreeObject* sourceNode, SoultreeObject* targetNode)
 {
     SoultreeObject::CopySubtree(sourceNode, targetNode);
@@ -1773,7 +1754,6 @@ void D3DIMSoultreeObject::CopySubtree(SoultreeObject* sourceNode, SoultreeObject
     target->field_0x2a8 = source->field_0x2a8;
 }
 
-// 0x00444c70
 int D3DIMSoultreeObject::ReplaceMaterialTexture(int index, const char* name, TextureContext* textures)
 {
     if (index > materialCount)
@@ -1788,7 +1768,6 @@ int D3DIMSoultreeObject::ReplaceMaterialTexture(int index, const char* name, Tex
     return 1;
 }
 
-// 0x00444d00
 void D3DIMSoultreeObject::SetLod(int lod)
 {
     if (lod < lowestLod)
@@ -1801,7 +1780,6 @@ void D3DIMSoultreeObject::SetLod(int lod)
     }
 }
 
-// 0x00444d40
 void D3DIMSoultreeObject::SetLowestLod(int lod)
 {
     if (lod < 0)
@@ -1811,13 +1789,11 @@ void D3DIMSoultreeObject::SetLowestLod(int lod)
     lowestLod = lod;
 }
 
-// 0x00444d60
 void D3DIMSoultreeObject::SetLodThreshold(float value)
 {
     inverseLodThreshold = 1.0f / value;
 }
 
-// 0x00444d80
 void D3DIMSoultreeObject::AddModifier(GameObject* modifier)
 {
     modifierList = (GameObject**)DebugRealloc(modifierList, modifierCount * 4 + 4, __FILE__, 0x958);
@@ -1826,7 +1802,6 @@ void D3DIMSoultreeObject::AddModifier(GameObject* modifier)
     ((D3DIMSoultreeModifier*)modifier)->AddObject(this);
 }
 
-// 0x00444de0
 void D3DIMSoultreeObject::RemoveModifier(GameObject* modifier)
 {
     int found = 0;
@@ -1842,14 +1817,13 @@ void D3DIMSoultreeObject::RemoveModifier(GameObject* modifier)
     ((D3DIMSoultreeModifier*)modifier)->RemoveObject(this);
 }
 
-// 0x00444e80
 void D3DIMSoultreeObject::RemoveAllModifiers()
 {
     while (modifierCount)
         RemoveModifier(modifierList[0]);
 }
 
-// 0x00444eb0: appends to the second list (+0x270, count +0x26c; D3DIMSoulTree.CPP line 0x97f)
+// Appends to the second list (+0x270, count +0x26c; D3DIMSoulTree.CPP line 0x97f)
 void D3DIMSoultreeObject::AddSecondModifier(GameObject* modifier)
 {
     secondModifierList = (GameObject**)DebugRealloc(secondModifierList, secondModifierCount * 4 + 4, __FILE__, 0x97f);
@@ -1858,7 +1832,6 @@ void D3DIMSoultreeObject::AddSecondModifier(GameObject* modifier)
     ((D3DIMSoultreeModifier*)modifier)->AddObject(this);
 }
 
-// 0x00444f10
 void D3DIMSoultreeObject::RemoveSecondModifier(GameObject* modifier)
 {
     int found = 0;
@@ -1874,14 +1847,12 @@ void D3DIMSoultreeObject::RemoveSecondModifier(GameObject* modifier)
     ((D3DIMSoultreeModifier*)modifier)->RemoveObject(this);
 }
 
-// 0x00444fb0
 void D3DIMSoultreeObject::RemoveAllSecondModifiers()
 {
     while (secondModifierCount)
         RemoveSecondModifier(secondModifierList[0]);
 }
 
-// 0x00444fe0
 int D3DIMSoultreeObject::GetVertexCount()
 {
     int most = 0;
@@ -1897,7 +1868,6 @@ int D3DIMSoultreeObject::GetVertexCount()
     return most;
 }
 
-// 0x00445030
 int D3DIMSoultreeObject::GetSurfaceCount(int lod)
 {
     if (lod == -1)
@@ -1907,7 +1877,6 @@ int D3DIMSoultreeObject::GetSurfaceCount(int lod)
     return 0;
 }
 
-// 0x00445060
 int D3DIMSoultreeObject::NodeMovesVertices(SoultreeObject* node, int lod)
 {
     for (int i = 0; i < lodTable[lod].surfaceCount; i++) {
@@ -1920,7 +1889,6 @@ int D3DIMSoultreeObject::NodeMovesVertices(SoultreeObject* node, int lod)
     return 0;
 }
 
-// 0x004450c0
 void D3DIMSoultreeObject::ResetLocalMatrices()
 {
     int saved = currentLod;
@@ -1944,7 +1912,6 @@ void D3DIMSoultreeObject::ResetLocalMatrices()
         ComputeAllBounds();
 }
 
-// 0x004451e0
 void D3DIMSoultreeObject::ApplyLodSettings(int index)
 {
     SetLodThreshold(g_ActiveLodSettings[index].lodThreshold);

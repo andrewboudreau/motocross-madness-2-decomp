@@ -32,13 +32,13 @@ static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 // ABI: a reference and a pointer are both one address, and the Vector3/Vec3 views are
 // both three floats returned through a hidden pointer).
 float FastInvSqrt(float x);                                          // 0x00460c00 (FastMath.cpp)
-float Vec3Dot(const Vector3* a, const Vector3* b);                   // 0x0040ae30: a.b
-Vector3 CrossProduct(const Vector3* a, const Vector3* b);            // 0x00515600: a x b
-Vector3 GetMatrixRow(const Matrix4* m, int row);                     // 0x004a2350: row of m
-void AxisAngleMatrix(Matrix4* out, float x, float y, float z, float angle); // 0x0042de90
-void CollisionMatrixMultiply(Matrix4* out, const Matrix4* a, const Matrix4* b); // 0x00436500
+float Vec3Dot(const Vector3* a, const Vector3* b);                   // a.b
+Vector3 CrossProduct(const Vector3* a, const Vector3* b);            // a x b
+Vector3 GetMatrixRow(const Matrix4* m, int row);                     // row of m
+void AxisAngleMatrix(Matrix4* out, float x, float y, float z, float angle);
+void CollisionMatrixMultiply(Matrix4* out, const Matrix4* a, const Matrix4* b);
 
-// 0x00404e60: the out-of-line Vector3 constructor.
+// The out-of-line Vector3 constructor.
 struct MbVector3Call : Vector3 {
     MbVector3Call(float x, float y, float z);
 };
@@ -102,7 +102,6 @@ static inline void MbNormalizeOrZero(Vector3& v)
     }
 }
 
-// 0x004a3150
 MorphBastardModifier::MorphBastardModifier(int flags)
     : D3DIMSoultreeModifier(flags)
 {
@@ -115,7 +114,6 @@ MorphBastardModifier::MorphBastardModifier(int flags)
     onFirstModifierList = 0;
 }
 
-// 0x004a31a0
 MorphBastardModifier::~MorphBastardModifier()
 {
     if (morphObjects) {
@@ -167,7 +165,7 @@ inline void MorphBastardInvertRigidInPlace(Matrix4* m)
     m->m[3][2] = p.z;
 }
 
-// 0x004a33b0: reads the .mbf parameter file (KrustyBike.cpp loads "RiderMorph.mbf").
+// Reads the .mbf parameter file (KrustyBike.cpp loads "RiderMorph.mbf").
 // Not exact (1950 of 2046 bytes in place: the spilled scalars' stack homes and
 // the operand order of the channel inverse's products; docs/MORPHBASTARDMODIFIER.md).
 MorphBastardModifier* MorphBastardModifier::LoadParameterFile(void* renderContext, const char* path,
@@ -306,7 +304,6 @@ MorphBastardModifier* MorphBastardModifier::LoadParameterFile(void* renderContex
     return this;
 }
 
-// 0x004a3bb0
 int CompareTargets(const void* a, const void* b)
 {
     if (((const MorphBastardTarget*)a)->value > ((const MorphBastardTarget*)b)->value)
@@ -316,7 +313,6 @@ int CompareTargets(const void* a, const void* b)
     return 0;
 }
 
-// 0x004a3be0
 float AngleBetween(Vector3 a, Vector3 b)
 {
     float dot = a.z * b.z + a.x * b.x + a.y * b.y;
@@ -442,7 +438,6 @@ void MorphBastardModifier::ControllerAngles(MorphBastardChannel* channel, Matrix
     channel->currentValue2 = -angleY;
 }
 
-// 0x004a4bb0
 void MorphBastardModifier::UpdateChannels(MorphBastardObject* object)
 {
     Matrix4 m;
@@ -579,7 +574,6 @@ void MorphBastardModifier::ModifyMesh(D3DIMSoultreeObject* object, SoultreeSurfa
     *out = meshCopy;
 }
 
-// 0x004a5290
 void MorphBastardModifier::CopyMesh(SoultreeSurface* mesh)
 {
     meshCopy = new (__FILE__, 854) SoultreeSurface;

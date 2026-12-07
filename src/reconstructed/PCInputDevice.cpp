@@ -2,13 +2,12 @@
 
 #include "PCInputDevice.h"
 
-// 0x004c25f0
 PCInputDevice::PCInputDevice(int id) : InputDevice(id) {
     device = 0;
     memset(&deviceInfo, 0, sizeof(deviceInfo));
 }
 
-// 0x004c2650: method 8, then a release of the device.
+// Method 8, then a release of the device.
 PCInputDevice::~PCInputDevice() {
     if (device) {
         device->Unacquire();
@@ -19,7 +18,6 @@ PCInputDevice::~PCInputDevice() {
     }
 }
 
-// 0x004c26d0
 int PCInputDevice::SetAcquired(int acquire) {
     if (device) {
         if (acquire) {
@@ -33,7 +31,6 @@ int PCInputDevice::SetAcquired(int acquire) {
     return 0;
 }
 
-// 0x004c2710
 int PCInputDevice::SetDwordProperty(int property, unsigned long object, unsigned long how,
     unsigned long data) {
     if (!device)

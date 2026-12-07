@@ -5,16 +5,16 @@
 // Push(name) and Pop(previous). Names are provisional.
 class MemTagStack {
 public:
-    MemTagStack();                  // 0x004a2b00: one category, "Unclaimed"
-    ~MemTagStack();                 // 0x004a2b80: frees the arrays, clears g_MemTagStack
-    int Push(const char* tag);      // 0x004a2d00: returns the previous category
-    void Pop(int previous);         // 0x004a2d90
-    void CopyCurrentName(char* name);       // 0x004a2da0: copies the current category name
+    MemTagStack();                  // one category, "Unclaimed"
+    ~MemTagStack();                 // frees the arrays, clears g_MemTagStack
+    int Push(const char* tag);      // returns the previous category
+    void Pop(int previous);
+    void CopyCurrentName(char* name);       // copies the current category name
     void ReportTotals(const char* tag);  // 0x004a2bc0 (TrackGame slot 14: "In Game")
-    void AddDirectXBytes(int bytes);        // 0x004a2de0: adds to the current "in DirectX" count
-    void SubtractDirectXBytes(int bytes);        // 0x004a2e00: subtracts from the current "in DirectX" count
-    int FindOrAddTag(const char* tag);   // 0x004a2bf0: index of `tag`, added when new
-    int GetBytes(const char* tag);   // 0x004a2d20: bytes of `tag` (0 when unknown)
+    void AddDirectXBytes(int bytes);        // adds to the current "in DirectX" count
+    void SubtractDirectXBytes(int bytes);        // subtracts from the current "in DirectX" count
+    int FindOrAddTag(const char* tag);   // index of `tag`, added when new
+    int GetBytes(const char* tag);   // bytes of `tag` (0 when unknown)
 
     int count;                      // categories
     char (*names)[0x80];            // category names
@@ -25,4 +25,4 @@ public:
     int field_0x18;                 // -1 (constructor)
 };
 
-extern MemTagStack* g_MemTagStack;  // 0x0056df04
+extern MemTagStack* g_MemTagStack;

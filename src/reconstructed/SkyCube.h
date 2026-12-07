@@ -11,9 +11,9 @@
 
 class SkyCube : public DrawableCube {
 public:
-    explicit SkyCube(int flags);              // 0x004fb1e0
-    virtual int Tick(float frameTime);                 // 0x004fb260: recentres the cube
-    // 0x004fb230: DrawableCube's loader, then the height above the camera.
+    explicit SkyCube(int flags);
+    virtual int Tick(float frameTime);                 // recentres the cube
+    // DrawableCube's loader, then the height above the camera.
     SkyCube* Create(void* value, FileStream* stream, TextureContext* context,
                                    float height);
 

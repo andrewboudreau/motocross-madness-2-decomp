@@ -3,7 +3,6 @@
 #include "Camera.h"
 #include "TrackGame.h"
 
-// 0x004e8c50
 RenderTarget::RenderTarget() {
     targetDisplay = 0;
     currentCamera = 0;
@@ -18,15 +17,13 @@ RenderTarget::RenderTarget() {
     trianglesDrawn = 0;
 }
 
-// 0x004e8ca0
 void RenderTarget::SetDisplay(PCVideoCard* display) {
     targetDisplay = display;
 }
 
-// 0x004e8cb0
 RenderTarget::~RenderTarget() {}
 
-// 0x004e8cc0: unless the global's +0x0c object says otherwise, the frame index
+// Unless the global's +0x0c object says otherwise, the frame index
 // advances modulo frameModulus; the frame count always does.
 void RenderTarget::AdvanceFrame() {
     if (!g_TrackGame->display->freezeFrameIndex) {
@@ -36,7 +33,7 @@ void RenderTarget::AdvanceFrame() {
     frameCount++;
 }
 
-// 0x004e8cf0: a camera whose cached size differs from this target's is
+// a camera whose cached size differs from this target's is
 // refreshed through Camera 0x0042e550.
 void RenderTarget::SetCamera(Camera* camera) {
     currentCamera = camera;

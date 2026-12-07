@@ -214,7 +214,7 @@ Vehicle::Vehicle(int flags) : GameObject(1), SoultreePhysicsCharacter(flags)
     takeoffPosition = kVec3Zero;
 }
 
-// 0x00525a90: resets every wheel's contact state and vectors to defaults.
+// Resets every wheel's contact state and vectors to defaults.
 void Vehicle::ResetWheelContacts()
 {
     for (int i = 0; i < wheelCount; i++) {
@@ -250,7 +250,7 @@ void Vehicle::ResetWheelContacts()
     }
 }
 
-// 0x00525c60: runs virtual slot 0 (Shock::Reset) of every object in the two owned arrays.
+// Runs virtual slot 0 (Shock::Reset) of every object in the two owned arrays.
 void Vehicle::RunTickers()
 {
     for (int i = 0; i < earlyTickerCount; i++)
@@ -279,7 +279,7 @@ int Vehicle::AddLateTicker(VehicleTicker* t)
     return 0;
 }
 
-// 0x00525d30: appends a wheel (with its shock, an InlineShock or a RotatingShock, and optional aux
+// Appends a wheel (with its shock, an InlineShock or a RotatingShock, and optional aux
 // object) and registers its collision point (wheel + 0xb8) with the owner's contact array, with
 // contactThreshold as its penetration threshold (Bike passes 0).  The shocks stay int parameters:
 // typing them needs two forward declarations in VehicleCore.h, which moves BikeRace::CreateRacers
@@ -334,7 +334,7 @@ void VehicleHitBy(CollisionObject* self, CollisionObject* other)
     VehicleHit(self, other);
 }
 
-// 0x00525e20: the vehicle loader (`ret 0x94`; Bike's loader 0x004079c0 calls it directly).  Allocates the wheel and
+// The vehicle loader (`ret 0x94`; Bike's loader 0x004079c0 calls it directly).  Allocates the wheel and
 // ticker arrays and the two acceleration smoothers, builds the gearbox (0x004d2940) from
 // the caller's tables or with zeros, runs the base loader, then the spark emitter
 // (0x004b9830, registered as a child through its slot 27) and the steering control
@@ -527,7 +527,7 @@ int Vehicle::IsSpeedGainBelowLimit(float dt)
     return linearSpeed - prevSpeed < dt * speedGainLimit;
 }
 
-// 0x00526830: asks the shared stub 0x00478fe0 (always zero here) whether the vehicle crashed; when it
+// Asks the shared stub 0x00478fe0 (always zero here) whether the vehicle crashed; when it
 // did, the control state is cleared and the horizontal heading is recorded (tier 3 reading;
 // the result goes to crashState, see Bike slot 99).
 int Vehicle::CheckCrash()
@@ -1262,7 +1262,7 @@ void Vehicle::RemoveFromRace()
     reinterpret_cast<D3DIMSoultreeObject*>(modelNode)->ClearScreenRects();
 }
 
-// 0x00528400: average of the wheels' contact normals (+0xe4), normalised (tier 3 reading).
+// Average of the wheels' contact normals (+0xe4), normalised (tier 3 reading).
 Vec3* Vehicle::GetAverageGroundNormal(Vec3* out)
 {
     Vec3 sum = wheelList[0]->groundNormal;
@@ -1502,7 +1502,7 @@ void Vehicle::UpdateControlInput(float dt)
     throttleInput = 0.0f;
 }
 
-// 0x00528eb0: wheel placement pass.  Each wheel's shock is retracted by a quarter of the last
+// Wheel placement pass.  Each wheel's shock is retracted by a quarter of the last
 // step and the wheel is probed against the ground; a wheel that is not in contact is retracted
 // by three quarters and probed again, one in contact has its shock forces cleared.  The second
 // loop counts the wheels in contact (primary/secondary wheel = first/second), counts those with
@@ -1612,7 +1612,7 @@ int Vehicle::QueryControlInput(int control, int modifier)
 
 void Vehicle::InitForceFeedback() { forceFeedbackGain = 0.5f; }
 
-// 0x00529280: asks every wheel (slot 83) and ramps its +0x29c level toward 1 when the answer is
+// Asks every wheel (slot 83) and ramps its +0x29c level toward 1 when the answer is
 // non-zero, toward 0 otherwise. Returns the first non-zero answer.
 int Vehicle::UpdateWheelRampLevels()
 {
@@ -1650,7 +1650,7 @@ void Vehicle::UpdateWheelRolls()
         wheelList[i]->UpdateRoll(stepTime, distanceScale, noContact, allWheelsInContact, crashState, invMass);
 }
 
-// 0x005293e0: for every flagged wheel, its shock (primary, else secondary) applies the
+// For every flagged wheel, its shock (primary, else secondary) applies the
 // wheel load weight to the speed (0x004f9d30).
 void Vehicle::ApplyShockDamping(float* speed)
 {
@@ -1664,7 +1664,7 @@ void Vehicle::ApplyShockDamping(float* speed)
     }
 }
 
-// 0x005299e0: exact component-wise equality of two vectors. It stays before its caller
+// Exact component-wise equality of two vectors. It stays before its caller
 // ApplyShockForces (0x00529450), which needs its declaration.
 int __cdecl VehVec3Equal(const Vec3* a, const Vec3* b)
 {
@@ -1732,7 +1732,7 @@ struct ShockForceView {
     float impulseScale;   // +0x94 Shock::impulseScale
 };
 
-// 0x00529450: folds each wheel's shock forces into the accumulators.  For a wheel with a
+// Folds each wheel's shock forces into the accumulators.  For a wheel with a
 // shock (primary first, else the rotating one) the spring force projected on the ground
 // normal, scaled by leanCos, becomes scratchVector; a pending displacement impulse
 // (impulseScale * displacement, projected on the Y axis and scaled the same way) is added to
@@ -1780,7 +1780,7 @@ void Vehicle::ApplyShockForces(Vec3* force, Vec3* localTorque)
     }
 }
 
-// 0x00529a20: updates every wheel in contact against the body, otherwise resets its aux ramp.
+// Updates every wheel in contact against the body, otherwise resets its aux ramp.
 void Vehicle::UpdateWheelsInContact()
 {
     int i = 0;
@@ -1834,7 +1834,7 @@ void Vehicle::UpdateWheelDriveForces()
     }
 }
 
-// 0x00529c20: folds each in-contact wheel's contact vectors into the two accumulators.
+// Folds each in-contact wheel's contact vectors into the two accumulators.
 void Vehicle::AccumulateWheelContacts(Vec3* force, Vec3* localTorque, float torqueScale)
 {
     if (!airborne) {

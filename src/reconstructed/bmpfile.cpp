@@ -5,7 +5,6 @@
 
 #include "DebugAlloc.h"
 
-// 0x00424140
 BitmapFile* ReadBitmap(const char* name, BitmapFile* bitmap) {
     FILE* file;
     int stride;
@@ -74,7 +73,6 @@ BitmapFile* ReadBitmap(const char* name, BitmapFile* bitmap) {
     return 0;
 }
 
-// 0x00424380
 int WriteBitmap(BitmapFile* bitmap) {
     FILE* file;
     int stride;
@@ -124,7 +122,6 @@ int WriteBitmap(BitmapFile* bitmap) {
     return 0;
 }
 
-// 0x004245b0
 void FreeBitmap(BitmapFile* bitmap) {
     if (bitmap) {
         if (bitmap->bits)
@@ -133,7 +130,6 @@ void FreeBitmap(BitmapFile* bitmap) {
     }
 }
 
-// 0x004245f0
 void DescribeBitmap8(BitmapFile* bitmap, void* bits, unsigned char (*palette)[3], int width,
                      int height) {
     int i;

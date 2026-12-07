@@ -19,15 +19,15 @@ struct FontTextureNode {
 // other two-field constructors, e.g. TrackGame.h's 0x004676a0.
 class FontTextureManager {
 public:
-    FontTextureManager();                    // 0x004676a0
-    ~FontTextureManager();                   // 0x004676b0: deletes every font
+    FontTextureManager();
+    ~FontTextureManager();                   // deletes every font
 
-    void AddFont(FontTexture* font); // 0x004676c0: appends
-    // 0x00467760: unlinks `font` and deletes it (through 0x00467280);
+    void AddFont(FontTexture* font); // appends
+    // Unlinks `font` and deletes it (through 0x00467280);
     // nothing when it is not listed.
     void DeleteFont(FontTexture* font);
-    void DeleteFonts();             // 0x004677c0: deletes every font
-    // 0x004677f0: the node of the font named `name`, or 0.
+    void DeleteFonts();             // deletes every font
+    // The node of the font named `name`, or 0.
     FontTextureNode* FindFont(const char* name);
 
     FontTextureNode* firstNode;        // first node
@@ -46,5 +46,5 @@ public:
 // cannot be told apart, and either class could be the original FontTextureManager.
 class LoadedFontTextureManager : public FontTextureManager {
 public:
-    LoadedFontTextureManager();                      // 0x00467690
+    LoadedFontTextureManager();
 };

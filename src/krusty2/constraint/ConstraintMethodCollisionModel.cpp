@@ -49,14 +49,14 @@
 // its late sites (VC6 inline budget, docs/VC6_INLINE_BUDGET.md). Declared, not defined, so the
 // calls stay calls; the bindings map them to the retail copies. This unit does not include
 // math/Math3D.h, which defines them inline.
-Vec3 operator+(const Vec3& a, const Vec3& b);       // 0x00421cb0
-Vec3 operator*(const Vec3& v, float s);             // 0x005015b0
-Vec3 operator*(float s, const Vec3& v);             // 0x00428090
+Vec3 operator+(const Vec3& a, const Vec3& b);
+Vec3 operator*(const Vec3& v, float s);
+Vec3 operator*(float s, const Vec3& v);
 Vec3 operator/(const Vec3& v, float s);             // 0x0043c890 (v * (1/s))
-Vec3 CrossProduct(const Vec3& a, const Vec3& b);    // 0x00515600
+Vec3 CrossProduct(const Vec3& a, const Vec3& b);
 float Magnitude(const Vec3& v);                     // 0x00435ec0 (1.0 if |v|^2 == 1 else FastSqrt)
 Vec3 Vec3Normalize(const Vec3& v);                  // 0x005087b0 (src/reconstructed/Math3D.cpp)
-// 0x0043ca20: row vector times the upper 3x3 of m (x' = v.x*m00 + v.y*m10 + v.z*m20).
+// Row vector times the upper 3x3 of m (x' = v.x*m00 + v.y*m10 + v.z*m20).
 Vec3 RotateVector(const Vec3& v, const Matrix4& m);
 
 // The two callbacks slot 8 installs (CollisionObject.h, CollisionCallback).

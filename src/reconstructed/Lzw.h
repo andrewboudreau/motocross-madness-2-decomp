@@ -7,7 +7,7 @@
 // new strings from 259). The names below describe that behaviour, which the
 // retail code proves; the original identifiers are unknown.
 
-// 0x004a03d0: decodes the LZW stream at `input` into `output`. `size` sets
+// Decodes the LZW stream at `input` into `output`. `size` sets
 // the bit reader's limit (size * 8 bits); callers pass the decoded size.
 // The stream starts with a 32-bit word the decoder skips.
 void ExpandLzw(unsigned char* output, const void* input, int size);

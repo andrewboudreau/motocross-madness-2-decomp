@@ -21,14 +21,14 @@ struct ControlBinding;
 
 class ObjectPicker : public GameObject {
 public:
-    explicit ObjectPicker(int flags);     // 0x004b01c0
+    explicit ObjectPicker(int flags);
     virtual ~ObjectPicker();              // 0x004b0730 (deleting wrapper 0x004b01f0)
 
-    // 0x004b04c0: picks at the cursor's position (y counted from the bottom
+    // Picks at the cursor's position (y counted from the bottom
     // of the render target).
     int PickAtCursor();
-    int PickAt(int x, int y); // 0x004b0500: picks at (x, y)
-    // 0x004b0210: builds the pick ray and the cursor (unless `cursor` is
+    int PickAt(int x, int y); // picks at (x, y)
+    // Builds the pick ray and the cursor (unless `cursor` is
     // given); deletes itself and returns 0 when there is no cursor.
     ObjectPicker* Create(void* target, TextureMapManager* textures, CollisionCallback callback,
                                         GameCursor* cursor);

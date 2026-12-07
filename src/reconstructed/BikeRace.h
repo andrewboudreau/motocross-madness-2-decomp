@@ -192,7 +192,7 @@ public:
     // 0x004a9aa0 (FollowRacer.cpp): applies record kind 0x10 to a state (as
     // 0x004933e0).
     void ApplyReplayDelta(const TagBallStateDelta* delta, TagBallReceivedState* part);
-    void SetRecorder(KrustyVCR* vcr); // 0x004a9d10: keeps the recorder at +0x708
+    void SetRecorder(KrustyVCR* vcr); // keeps the recorder at +0x708
 
     unsigned char field_0x000[0x10a];
     unsigned char asleep;                     // +0x10a SoultreePhysicsBaseObject::asleep; cleared when the followed racer changes (0x004a9e80)
@@ -250,7 +250,7 @@ inline void BikeRace::FreeGateList() {
     }
 }
 
-// 0x00417b00: the debug picker's hit callback (slot 23 passes it to
+// The debug picker's hit callback (slot 23 passes it to
 // 0x004b0210); stores what was hit in the current race's picker.
 void PickerHitCallback(CollisionObject* self, CollisionObject* other);
 // Debug line end points and their flags, drawn by slot 14 (red 0xff when
@@ -260,11 +260,11 @@ void PickerHitCallback(CollisionObject* self, CollisionObject* other);
 // (0x004161e8..0x00416659); RaceStatus.cpp (0x004e5b38..) writes the gate
 // lines and BikeAI's path look-ahead 0x0040d200 (0x0040e30c..0x0040e347)
 // the target line.
-extern int g_ObstacleDebugUpperHit;         // 0x00577a00
-extern int g_ObstacleDebugHit;              // 0x00578da8
-extern int g_ObstacleDebugLowerHit;         // 0x00578dac
-extern int g_ObstacleDebugLeftHit;          // 0x00578df8
-extern int g_ObstacleDebugRightHit;         // 0x00578dd8
+extern int g_ObstacleDebugUpperHit;
+extern int g_ObstacleDebugHit;
+extern int g_ObstacleDebugLowerHit;
+extern int g_ObstacleDebugLeftHit;
+extern int g_ObstacleDebugRightHit;
 extern Vector3 g_ObstacleDebugUpperLine[2]; // 0x00578de0 the segment raised by 3
 extern Vector3 g_ObstacleDebugLine[2];      // 0x00577a30 the segment
 extern Vector3 g_ObstacleDebugLowerLine[2]; // 0x00577a48 the segment lowered by 1.5

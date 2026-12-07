@@ -34,7 +34,6 @@ static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
         destination[count] = 0;                                                         \
     }
 
-// 0x004d3480
 ProCircuit::ProCircuit()
 {
     FileStream* stream = new(__FILE__, 19) FileStream(g_ResourceManager);
@@ -130,7 +129,6 @@ ProCircuit::ProCircuit()
         delete stream;
 }
 
-// 0x004d39f0
 ProCircuit::~ProCircuit()
 {
     for (int i = 0; i < racerNameCount; i++)
@@ -140,7 +138,6 @@ ProCircuit::~ProCircuit()
         FreeSchedule(&schedules[j]);
 }
 
-// 0x004d3a60
 void ProCircuit::FreeSchedule(ProCircuitSchedule* schedule)
 {
     if (schedule->tracks) {
@@ -156,7 +153,6 @@ void ProCircuit::FreeSchedule(ProCircuitSchedule* schedule)
     }
 }
 
-// 0x004d3b00
 void ProCircuit::StartCareer(const char* name, int level, int classRule, int count)
 {
     racerCount = count;
@@ -248,7 +244,6 @@ found:
     DebugFree(used, __FILE__, 273);
 }
 
-// 0x004d4100
 int ProCircuit::LoadSaved(const char* path)
 {
     FILE* file = fopen(path, "rb");
@@ -260,7 +255,6 @@ int ProCircuit::LoadSaved(const char* path)
     return 0;
 }
 
-// 0x004d4150
 int ProCircuit::Save(const char* path)
 {
     FILE* file = fopen(path, "wb");
@@ -272,7 +266,6 @@ int ProCircuit::Save(const char* path)
     return 0;
 }
 
-// 0x004d41a0
 int ProCircuit::AdvanceAfterRace()
 {
     int id;
@@ -344,7 +337,6 @@ int ProCircuit::AdvanceAfterRace()
     return 1;
 }
 
-// 0x004d4420
 int ProCircuit::ReadSchedule(ParameterBlock* block,
                                                       ProCircuitSchedule* schedule,
                                                       const char* directory)
@@ -380,7 +372,6 @@ int ProCircuit::ReadSchedule(ParameterBlock* block,
     return 1;
 }
 
-// 0x004d4670
 void ProCircuit::PickComputerRacers()
 {
     KrustyUI* ui = g_TrackGame->ui;

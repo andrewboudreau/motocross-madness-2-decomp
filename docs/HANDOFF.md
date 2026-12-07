@@ -20,6 +20,7 @@ chronology. Replace this file when the state changes; don't append to it.
 | `tools/audit_bindings.py` | 227 files, 14449 bindings, 0 findings |
 | Full pytest suite (with private inputs) | 688 passed, 11 skipped, about 30 min (2026-11-29) |
 | `make test` (no private inputs) | 755 tests OK, 214 skipped |
+| Style lint `python tools/style_lint.py --summary` | 16,774 flagged lines in 452 of 465 files; static_check fails on any rise above `config/style_baseline.json` ([STYLE_LINT.md](STYLE_LINT.md)) |
 
 Every linked nonexact body but six has a differential emulation case in
 `tools/emu_cases/`. The linked-build census in FAR_MISS_TRIAGE.md found no
@@ -64,7 +65,12 @@ Pass a symbol substring that includes the class to `match_one.py`. For example,
 
 ### Pre-push routine
 
-1. `PYTHONPATH=. python tools/static_check.py`. Without PYTHONPATH it errors,
+`make prepush` (`PYTHONPATH=. python tools/prepush.py`) runs steps 1 to 5 in
+order and stops at the first failure ([TOOLCHAIN.md](TOOLCHAIN.md)). A fresh
+worktree needs `work/vc6-crt-atlas/atlas.json` copied in first, or the audit
+reports false data mismatches.
+
+1. `PYTHONPATH=. python tools/static_check.py` (includes the style lint). Without PYTHONPATH it errors,
    and a pipe can hide the error.
 2. `build_game.py` prints `Linked`.
 3. `audit_bindings` reports 0 findings.

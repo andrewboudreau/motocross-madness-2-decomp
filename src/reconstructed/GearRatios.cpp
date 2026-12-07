@@ -27,7 +27,6 @@ static inline float MaxFloat(float a, float b)
 // A random value in [0, 1).
 #define UNKNOWN_RANDOM_UNIT() (rand() * (1.0f / 32768.0f))
 
-// 0x004d2940
 EngineGearbox::EngineGearbox(const char* name, float unused, int* torqueTable, int rpmLow,
                              int rpmHigh, int rpmStep, int arg6, float riseRate, float fallRate)
 {
@@ -182,7 +181,6 @@ EngineGearbox::EngineGearbox(const char* name, float unused, int* torqueTable, i
     upShiftRpm = random * shiftWindowWidths[currentGear] + shiftRanges[currentGear].lowerRpm;
 }
 
-// 0x004d2f50
 void EngineGearbox::UpdateThrottle(float dt, int engaged, unsigned char disengaged)
 {
     if (engaged && shiftTimer == 0.0f) {
@@ -201,7 +199,7 @@ void EngineGearbox::UpdateThrottle(float dt, int engaged, unsigned char disengag
     currentRpm = rpmHighLimit * throttleFraction;
 }
 
-// 0x004d3030: shifts up past the randomised shift rpm and down below
+// Shifts up past the randomised shift rpm and down below
 // downShiftRpm.  Vehicle passes (throttleOn, linearSpeed); neither is read.
 void EngineGearbox::AutoShift(int throttleOn, float speed)
 {
@@ -231,7 +229,6 @@ void EngineGearbox::AutoShift(int throttleOn, float speed)
     lastUpdateRpm = currentRpm;
 }
 
-// 0x004d31b0
 void EngineGearbox::DriveForce(float speedRatio, const Vector3* direction, float scale,
                                char reversing, float reverseForce, Vector3* force,
                                float* magnitude)

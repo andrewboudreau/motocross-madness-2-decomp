@@ -126,25 +126,25 @@ struct KbBikeDeltaMessage {
 struct KbNetPacket { int header; char request; char pad_0x5[3]; int followedRacerId; };
 // On-screen message object (0x8C bytes; ctor 0x0051B200 takes the text and a display time).
 struct KbMessage { char data[0x8C]; KbMessage(const char* text, float seconds); };
-// 0x004BFA80: millisecond clock (timeGetTime-based; tier 3).
+// Millisecond clock (timeGetTime-based; tier 3).
 unsigned int ReadClock();
 // 0x004B5D00 (cdecl): forward/up axes from yaw, pitch and roll (tier 3 names; 0x00493660
 // pushes the message +0x14 angle last).
 int OrientationAxesFromAngles(Vector3* forward, Vector3* up, float yaw, float pitch, float roll);
-// 0x00460C70: 1/sqrt estimate (name from src/reconstructed/FastMath.bindings.json).
+// 1/sqrt estimate (name from src/reconstructed/FastMath.bindings.json).
 float FastInvSqrtEstimate(float v);
 // Network smoothing settings 0x00493660 reads; 0x0048fc80 loads them from the game config.
-extern int g_kbLatencyHiding;        // 0x0056CB3C
-extern int g_kbRateLimiting;         // 0x0056CB40
-extern int g_kbAllowWarping;         // 0x0056CB44
-extern int g_kbUseLatencyThreshold;  // 0x0067C3A0
-extern int g_kbUseExtrapLimit;       // 0x0056CB48
-extern float g_kbExtrapLimit;        // 0x0056CB4C
-extern float g_kbLatencyThreshold;   // 0x0056CB50
-extern float g_kbWarpThreshold;      // 0x0056CB54
-extern int g_kbUseTimeReceived;      // 0x0056CB58
-extern int g_kbAllowNegative;        // 0x0056CB5C
-extern int g_kbInterpolate;          // 0x0056CB60
+extern int g_kbLatencyHiding;
+extern int g_kbRateLimiting;
+extern int g_kbAllowWarping;
+extern int g_kbUseLatencyThreshold;
+extern int g_kbUseExtrapLimit;
+extern float g_kbExtrapLimit;
+extern float g_kbLatencyThreshold;
+extern float g_kbWarpThreshold;
+extern int g_kbUseTimeReceived;
+extern int g_kbAllowNegative;
+extern int g_kbInterpolate;
 extern float g_kbStallThreshold;     // 0x0056CB64  interval time at which slot 50 holds
 extern float g_kbStallHoldSec;       // 0x0056CB68  length of that hold
 
@@ -163,8 +163,8 @@ struct KbBonusTable {
 
 
 struct KbSink {                    // view of the wheel Shock (Suspension.h; vtable: 0 Reset, 1 ClearForces)
-    virtual void Reset();          // 0x004f9ba0
-    virtual void ClearForces();    // 0x004f9c70
+    virtual void Reset();
+    virtual void ClearForces();
 };
 
 // Element of the array at Bike+0x12c (count at +0x130).
@@ -202,7 +202,7 @@ struct KbPad {
     char pad_0x04[0x8];
     int deviceKind;  // +0x0c; 3 when force feedback is driven
 };
-extern int g_kbPadActive;   // 0x0067C3AC
+extern int g_kbPadActive;
 
 // Views of the rider-animation objects behind Bike+0x5c4 and Bike+0x604 (tier 3 names).
 struct KbAnim;

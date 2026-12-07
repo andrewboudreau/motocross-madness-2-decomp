@@ -26,7 +26,7 @@
 
 #include "../../reconstructed/TypeRegistry.h"   // g_TypeRegistry 0x00575744
 
-extern QuadTree* g_collisionQuadTree;                     // 0x0068aba4
+extern QuadTree* g_collisionQuadTree;
 
 // 0x00436500 (cdecl): out = b * a in the row-vector convention (collision area,
 // collision/CollisionObject.cpp).
@@ -122,7 +122,7 @@ static inline void RotateByRowsTo(Vec3* r, Vec3 v, const Matrix4& m)
     r->z = v.x * m._31 + v.y * m._32 + v.z * m._33;
 }
 
-// 0x004fb2b0. QuadTreeObject's inline constructor, then GameObject(a); identity local
+// QuadTreeObject's inline constructor, then GameObject(a); identity local
 // matrix, zero world matrix, empty links and bounds; both type-id bytes get the
 // "SoultreeObject" id.
 SoultreeObject::SoultreeObject(int flags)
@@ -174,7 +174,7 @@ SoultreeObject::~SoultreeObject()
     UnregisterNode();
 }
 
-// 0x004fb4f0. worldMatrix = localMatrix * parent->worldMatrix, refreshing the parent chain
+// worldMatrix = localMatrix * parent->worldMatrix, refreshing the parent chain
 // first; a root copies its local matrix.
 void SoultreeObject::UpdateWorldMatrix()
 {
@@ -189,7 +189,7 @@ void SoultreeObject::UpdateWorldMatrix()
     worldValid = 1;
 }
 
-// 0x004fb850. Marks the ancestors' subtree flag, then invalidates this node and its
+// Marks the ancestors' subtree flag, then invalidates this node and its
 // descendants if the world matrix was valid. (The siblings of THIS node are not touched.)
 void SoultreeObject::InvalidateWorldMatrix()
 {
@@ -201,7 +201,6 @@ void SoultreeObject::InvalidateWorldMatrix()
     }
 }
 
-// 0x004fb880.
 void SoultreeObject::InvalidateSiblingChain()
 {
     SoultreeObject* node = this;
@@ -232,7 +231,7 @@ inline void TransposeRotation3x3(Matrix4* m)
 void Vec3TransformNormalTranspose(Vec3* out, Vec3 v, const Matrix4* m);
 
 
-// 0x004fb8c0. Inverse direction of GetMatrixIn: makes this node's matrix equal *m given in
+// Inverse direction of GetMatrixIn: makes this node's matrix equal *m given in
 // 'frame' space. frame == this stores *m as the local matrix (0x004fca30); otherwise *m is
 // first carried into world space in place (*m = *m * frame->worldMatrix) and then
 // re-expressed relative to this node's parent. Tier 2 data flow, tier 3 names.
@@ -280,7 +279,6 @@ void SoultreeObject::SetMatrixIn(SoultreeObject* frame, Matrix4* m)
     InvalidateWorldMatrix();
 }
 
-// 0x004fbd10.
 void SoultreeObject::SetAxes(float zx, float zy, float zz, float yx, float yy, float yz,
                                  int orthogonalize, int keepZ)
 {
@@ -355,7 +353,7 @@ static inline Vec3 CrossOfYAndZ(const Vec3& z, const Vec3& y)
     return r;
 }
 
-// 0x004fc050. Inverse of GetAxesIn: builds a rotation whose row 2 is *axisZ and row 1 is
+// Inverse of GetAxesIn: builds a rotation whose row 2 is *axisZ and row 1 is
 // *axisY (both given in 'frame' space), row 0 = cross(row1, row2), and stores it into
 // localMatrix, keeping the old local translation. See SoultreeObject.h for the data flow.
 // EXACT 1171/1171. One Vec3 `x` at the block's scope holds the orthogonalising cross product and
@@ -433,7 +431,7 @@ void SoultreeObject::SetAxesIn(SoultreeObject* frame, const Vec3* axisZ, const V
     InvalidateWorldMatrix();
 }
 
-// 0x004fc4f0. Local rotation rows 2 and 1; either output may be null.
+// Local rotation rows 2 and 1; either output may be null.
 void SoultreeObject::GetAxes(Vec3* axisZ, Vec3* axisY)
 {
     if (axisZ) {
@@ -448,7 +446,7 @@ void SoultreeObject::GetAxes(Vec3* axisZ, Vec3* axisY)
     }
 }
 
-// 0x004fc540. World axes (rows 2 and 1 of the world matrix) in 'frame' space; (0,0,1) and
+// World axes (rows 2 and 1 of the world matrix) in 'frame' space; (0,0,1) and
 // (0,1,0) when frame == this. Either output may be null.
 void SoultreeObject::GetAxesIn(SoultreeObject* frame, Vec3* axisZ, Vec3* axisY)
 {
@@ -484,7 +482,7 @@ void SoultreeObject::GetAxesIn(SoultreeObject* frame, Vec3* axisZ, Vec3* axisY)
     }
 }
 
-// 0x004fc630. Sets the local translation (localMatrix row 3) and invalidates the world
+// Sets the local translation (localMatrix row 3) and invalidates the world
 // matrix. __thiscall, ret 0xc.
 void SoultreeObject::SetPosition(float x, float y, float z)
 {
@@ -494,7 +492,7 @@ void SoultreeObject::SetPosition(float x, float y, float z)
     InvalidateWorldMatrix();
 }
 
-// 0x004fc660. Same, from a vector.
+// Same, from a vector.
 void SoultreeObject::SetPosition(const Vec3& p)
 {
     localMatrix._41 = p.x;
@@ -503,7 +501,6 @@ void SoultreeObject::SetPosition(const Vec3& p)
     InvalidateWorldMatrix();
 }
 
-// 0x004fc690.
 void SoultreeObject::TranslateIn(SoultreeObject* frame, Vec3 delta)
 {
     if (frame == this) {
@@ -520,7 +517,6 @@ void SoultreeObject::TranslateIn(SoultreeObject* frame, Vec3 delta)
     SetPosition(delta);
 }
 
-// 0x004fc740.
 void SoultreeObject::SetPositionInFrame(SoultreeObject* frame, const Vec3* p)
 {
     Vec3 localPos;
@@ -544,7 +540,6 @@ void SoultreeObject::SetPositionInFrame(SoultreeObject* frame, const Vec3* p)
     SetPosition(localPos);
 }
 
-// 0x004fc850.
 void SoultreeObject::Translate(const Vec3* delta)
 {
     localMatrix._41 = delta->x + localMatrix._41;
@@ -553,7 +548,6 @@ void SoultreeObject::Translate(const Vec3* delta)
     InvalidateWorldMatrix();
 }
 
-// 0x004fc890.
 void SoultreeObject::SetPositionIn(SoultreeObject* frame, const Vec3* p)
 {
     Vec3 localDelta;
@@ -574,7 +568,7 @@ void SoultreeObject::SetPositionIn(SoultreeObject* frame, const Vec3* p)
     Translate(&localDelta);
 }
 
-// 0x004fc970. Writes the local translation to *out and returns out.
+// Writes the local translation to *out and returns out.
 Vec3* SoultreeObject::GetPosition(Vec3* out)
 {
     out->x = localMatrix._41;
@@ -583,7 +577,7 @@ Vec3* SoultreeObject::GetPosition(Vec3* out)
     return out;
 }
 
-// 0x004fc9a0. Position expressed in 'frame' space: the local translation when frame == this,
+// Position expressed in 'frame' space: the local translation when frame == this,
 // otherwise the world translation, converted through frame->WorldToLocalPoint when frame is
 // non-null. __thiscall, ret 8.
 void SoultreeObject::GetPositionIn(SoultreeObject* frame, Vec3* out)
@@ -602,20 +596,18 @@ void SoultreeObject::GetPositionIn(SoultreeObject* frame, Vec3* out)
         *out = frame->WorldToLocalPoint(*out);
 }
 
-// 0x004fca30.
 void SoultreeObject::SetLocalMatrix(const Matrix4* m)
 {
     localMatrix = *m;
     InvalidateWorldMatrix();
 }
 
-// 0x004fca60.
 void SoultreeObject::GetLocalMatrix(Matrix4* out)
 {
     *out = localMatrix;
 }
 
-// 0x004fca80. Frame == this: identity. Otherwise *out = world matrix; when 'frame' has a
+// Frame == this: identity. Otherwise *out = world matrix; when 'frame' has a
 // parent the result is re-expressed relative to that parent's world matrix: the rotation is
 // (parentWorld * transpose(R(world)))^T and the translation is (t - t_parent) rotated by the
 // parent's rows.
@@ -649,7 +641,6 @@ void SoultreeObject::GetMatrixIn(SoultreeObject* frame, Matrix4* out)
     }
 }
 
-// 0x004fcc70.
 void SoultreeObject::ResetMatrices()
 {
     worldValid = 0;
@@ -661,7 +652,7 @@ void SoultreeObject::ResetMatrices()
         firstChild->ResetMatrices();
 }
 
-// 0x004fcce0. Rotates the local matrix about the axis (x, y, z) (normalized here) by 'angle'
+// Rotates the local matrix about the axis (x, y, z) (normalized here) by 'angle'
 // radians: localMatrix = localMatrix * R(axis, angle), keeping the local translation.
 void SoultreeObject::RotateAbout(float x, float y, float z, float angle)
 {
@@ -679,7 +670,7 @@ void SoultreeObject::RotateAbout(float x, float y, float z, float angle)
     InvalidateWorldMatrix();
 }
 
-// 0x004fceb0. RotateAbout with the axis as a vector.
+// RotateAbout with the axis as a vector.
 void SoultreeObject::Rotate(Vec3 axis, float angle)
 {
     Matrix4* local = &localMatrix;
@@ -696,7 +687,7 @@ void SoultreeObject::Rotate(Vec3 axis, float angle)
     InvalidateWorldMatrix();
 }
 
-// 0x004fd090. Replaces the local rotation by the rotation about (x, y, z) by 'angle', keeping
+// Replaces the local rotation by the rotation about (x, y, z) by 'angle', keeping
 // the local translation.
 void SoultreeObject::SetRotation(float x, float y, float z, float angle)
 {
@@ -706,7 +697,7 @@ void SoultreeObject::SetRotation(float x, float y, float z, float angle)
     SetPosition(pos);
 }
 
-// 0x004fd1f0. The local point 'pivot' is converted to the parent's space (p = pivot * local,
+// The local point 'pivot' is converted to the parent's space (p = pivot * local,
 // translation included) and stored as the position; the node is then rotated by (axis, angle)
 // via Rotate; finally the position is set to p - pivot * R(new local), i.e. translation +
 // (-pivot) * rotation, so that the pivot keeps its place after the rotation.  Each row is one
@@ -790,7 +781,7 @@ void SoultreeObject::Scale(float x, float y, float z)
     InvalidateWorldMatrix();
 }
 
-// 0x004fd5c0. v * R(world): the upper 3x3 of the world matrix, no translation.
+// v * R(world): the upper 3x3 of the world matrix, no translation.
 Vec3 SoultreeObject::LocalToWorldDirection(const Vec3& v)
 {
     UpdateWorldMatrix();
@@ -807,7 +798,7 @@ Vec3 SoultreeObject::LocalToWorldDirection(const Vec3& v)
     return r;
 }
 
-// 0x004fd660. p * worldMatrix with the translation row added. x and y are accumulated
+// p * worldMatrix with the translation row added. x and y are accumulated
 // statement by statement like 0x004fd5c0; z is one expression whose first two products
 // are parenthesised (docs/VC6_OPERAND_ORDER.md section 3), which issues retail's
 // 'mov ecx,eax' (the result pointer) before the last faddp of z; z written as statements
@@ -857,7 +848,7 @@ static inline Vec3 RotateDirection(Vec3 v, const Matrix4& m)
     return r;
 }
 
-// 0x004fd710. v * inverse(worldMatrix) for a rigid transform, without the translation:
+// v * inverse(worldMatrix) for a rigid transform, without the translation:
 // the copy is inverted with the same InvertRigid as WorldToLocalPoint, and VC6 drops the
 // translation row that nothing reads. Retail loads v.x before m._11 in the x row; a bare
 // transpose loads m._11 first. Strong inference: the removed translation products read
@@ -880,7 +871,7 @@ static inline Vec3 TransformPoint(const Vec3& p, const Matrix4& m)
     return r;
 }
 
-// 0x004fd7f0. p * inverse(worldMatrix) for a rigid transform: copy worldMatrix, invert the
+// p * inverse(worldMatrix) for a rigid transform: copy worldMatrix, invert the
 // copy in place, transform the point.
 Vec3 SoultreeObject::WorldToLocalPoint(const Vec3& p)
 {
@@ -890,7 +881,6 @@ Vec3 SoultreeObject::WorldToLocalPoint(const Vec3& p)
     return TransformPoint(p, inverse);
 }
 
-// 0x004fd910.
 void SoultreeObject::AddChild(SoultreeObject* child)
 {
     if (child->parent)
@@ -902,7 +892,7 @@ void SoultreeObject::AddChild(SoultreeObject* child)
         firstChild->AppendSibling(child);
 }
 
-// 0x004fd960. Appends 'node' after the last sibling of this node.
+// Appends 'node' after the last sibling of this node.
 void SoultreeObject::AppendSibling(SoultreeObject* node)
 {
     if (nextSibling) {
@@ -913,7 +903,7 @@ void SoultreeObject::AppendSibling(SoultreeObject* node)
     }
 }
 
-// 0x004fd990. Unlinks 'child' from this node's child list. The list search has no null
+// Unlinks 'child' from this node's child list. The list search has no null
 // check (the child is assumed to be present). Each link is cleared only if it is set.
 void SoultreeObject::RemoveChild(SoultreeObject* child)
 {
@@ -935,7 +925,7 @@ void SoultreeObject::RemoveChild(SoultreeObject* child)
         node->prevSibling = 0;
 }
 
-// 0x004fda30. Nodes in this node's sibling chain and below it, this node included.
+// Nodes in this node's sibling chain and below it, this node included.
 int SoultreeObject::CountNodes()
 {
     int total = 0;
@@ -946,7 +936,6 @@ int SoultreeObject::CountNodes()
     return total + 1;
 }
 
-// 0x004fda60.
 void SoultreeObject::CollectDescendants(int* count, SoultreeObject** out)
 {
     SoultreeObject* child = firstChild;
@@ -959,7 +948,6 @@ void SoultreeObject::CollectDescendants(int* count, SoultreeObject** out)
         child->CollectDescendants(count, out);
 }
 
-// 0x004fdab0.
 void SoultreeObject::MarkSubtreeDirty()
 {
     subtreeDirty = 1;
@@ -967,7 +955,7 @@ void SoultreeObject::MarkSubtreeDirty()
         ancestor->subtreeDirty = 1;
 }
 
-// 0x004fdae0. Depth-first, case-insensitive: siblings before children.
+// Depth-first, case-insensitive: siblings before children.
 SoultreeObject* SoultreeObject::FindByName(const char* n)
 {
     SoultreeObject* found = 0;
@@ -983,19 +971,16 @@ SoultreeObject* SoultreeObject::FindByName(const char* n)
     return found;
 }
 
-// 0x004fdb40.
 void SoultreeObject::SetFlag14c()
 {
     hidden = 1;
 }
 
-// 0x004fdb50.
 void SoultreeObject::ClearFlag14c()
 {
     hidden = 0;
 }
 
-// 0x004fdb60.
 void SoultreeObject::LoadFromParameters(FileStream* stream, int offset)
 {
     parameterBlock = new(__FILE__, 0x346) ParameterBlock;
@@ -1005,7 +990,7 @@ void SoultreeObject::LoadFromParameters(FileStream* stream, int offset)
         delete parameterBlock;
 }
 
-// 0x004fdc00. Slot 2: reads a whole hierarchy from a binary stream: the node count, then per
+// Slot 2: reads a whole hierarchy from a binary stream: the node count, then per
 // node its name, local matrix and bounds fields (new nodes come from slot 4; node 0 is this
 // one), then one parent index per node (-1 = none, __FILE__ line 0x370).
 void SoultreeObject::LoadHierarchy(FileStream* stream)
@@ -1041,7 +1026,7 @@ void SoultreeObject::LoadHierarchy(FileStream* stream)
     }
 }
 
-// 0x004fddc0. Slot 3: reads the "Object Hierarchy" section of the parameter block
+// Slot 3: reads the "Object Hierarchy" section of the parameter block
 // parameterBlock: one row per node with its name, its parent's name and the 3x4 local matrix.
 // Rows whose parent is not "NONE" are attached to the node of that name.
 void SoultreeObject::LoadHierarchyFromParameters()
@@ -1085,7 +1070,7 @@ void SoultreeObject::LoadHierarchyFromParameters()
     parent = savedParent;
 }
 
-// 0x004fe020. Slot 4: the node factory used by the clone.
+// Slot 4: the node factory used by the clone.
 void SoultreeObject::CreateNode(SoultreeObject** out)
 {
     *out = new(__FILE__, 0x3aa) SoultreeObject(1);
@@ -1099,7 +1084,6 @@ void SoultreeObject::UpdateLocalBounds()
 {
 }
 
-// 0x004fe0a0.
 void SoultreeObject::GetLocalBounds(Vec3* center, Vec3* halfExtent)
 {
     if (!localBoundsValid)
@@ -1108,7 +1092,7 @@ void SoultreeObject::GetLocalBounds(Vec3* center, Vec3* halfExtent)
     *halfExtent = localBoundsHalfExtent;
 }
 
-// 0x004fe0f0. Bounding box of this node (local bounds as center +- half size, when
+// Bounding box of this node (local bounds as center +- half size, when
 // boundsFound is set) grown by every child's subtree, stored as center and half extents.
 void SoultreeObject::UpdateSubtreeBounds()
 {
@@ -1172,7 +1156,7 @@ static inline void FramePointTo(Vec3* r, Vec3 p, const Matrix4& m)
     r->z = p.x * m._31 + p.y * m._32 + p.z * m._33;
 }
 
-// 0x004fe2e0. Grows (*lo, *hi) by this node's local box expressed in frame's space (the box's
+// Grows (*lo, *hi) by this node's local box expressed in frame's space (the box's
 // world centre and half-axes moved into frame, the half extents as the sum of |axis|), then
 // recurses into the children. *have says whether the box already holds a point. The in-place
 // transforms (x row from the original, y and z rows from the by-value copy), the out-of-line
@@ -1215,7 +1199,6 @@ void SoultreeObject::AccumulateBounds(int* have, Vec3* lo, Vec3* hi, const Matri
         child->AccumulateBounds(have, lo, hi, frame);
 }
 
-// 0x004fe850.
 void SoultreeObject::GetSubtreeBounds(Vec3* center, Vec3* extents)
 {
     if (subtreeDirty)
@@ -1224,7 +1207,7 @@ void SoultreeObject::GetSubtreeBounds(Vec3* center, Vec3* extents)
     *extents = subtreeBoundsHalfExtent;
 }
 
-// 0x004fe8a0. World-space box of the subtree: the centre through the world matrix, the half
+// World-space box of the subtree: the centre through the world matrix, the half
 // extents as the sum of |axis| for the diagonal half-extent axes times its 3x3. The Math3D Vec3
 // axis locals (zero stores dead) give retail's frame (c, axes, w, a); w through the Vec3
 // constructor makes VC6 consume w in the hi adds and pop ext at the end; the nine |a| terms as
@@ -1273,14 +1256,14 @@ void SoultreeObject::GetWorldBounds(Vec3* lo, Vec3* hi)
     hi->z = ext.z + w.z;
 }
 
-// 0x004feb10. Slot 7: makes this node a parentless copy of src's subtree.
+// Slot 7: makes this node a parentless copy of src's subtree.
 void SoultreeObject::CloneFrom(SoultreeObject* src)
 {
     parent = 0;
     CopySubtree(src, this);
 }
 
-// 0x004feb30. Slot 8: copies src into dst, then clones src's later siblings and children
+// Slot 8: copies src into dst, then clones src's later siblings and children
 // through the factory (slot 4).
 void SoultreeObject::CopySubtree(SoultreeObject* src, SoultreeObject* dst)
 {
@@ -1306,7 +1289,7 @@ void SoultreeObject::CopySubtree(SoultreeObject* src, SoultreeObject* dst)
     }
 }
 
-// 0x004fec30. GameObject slot 25: forwards to the children first.
+// GameObject slot 25: forwards to the children first.
 int SoultreeObject::AttachRenderContext(void* context)
 {
     for (SoultreeObject* c = firstChild; c; c = c->nextSibling)
@@ -1314,7 +1297,7 @@ int SoultreeObject::AttachRenderContext(void* context)
     return GameObject::AttachRenderContext(context);
 }
 
-// 0x004fec70. Slot 6: identity local matrices for this node, its later siblings and its
+// Slot 6: identity local matrices for this node, its later siblings and its
 // descendants.
 void SoultreeObject::ResetLocalMatrices()
 {
@@ -1326,7 +1309,6 @@ void SoultreeObject::ResetLocalMatrices()
         firstChild->ResetLocalMatrices();
 }
 
-// 0x004fecd0.
 void SoultreeObject::UpdateQuadtreeCell()
 {
     Vec3 lo, hi;
@@ -1343,7 +1325,6 @@ void SoultreeObject::UpdateQuadtreeCell()
     }
 }
 
-// 0x004fed70.
 void SoultreeObject::RemoveFromQuadtree()
 {
     if (inQuadtree && g_collisionQuadTree && quadtreeCell != 15)
@@ -1352,7 +1333,7 @@ void SoultreeObject::RemoveFromQuadtree()
     quadtreeCell = 15;
 }
 
-// 0x004fedb0. Appends this node to the node array unless it is listed already; the array
+// Appends this node to the node array unless it is listed already; the array
 // grows by 20 entries (__FILE__ line 0x49b).
 void SoultreeObject::RegisterNode()
 {
@@ -1369,7 +1350,7 @@ void SoultreeObject::RegisterNode()
     g_soultreeNodeCount++;
 }
 
-// 0x004fee30. Removes this node from the node array (the last entry takes its place).
+// Removes this node from the node array (the last entry takes its place).
 void SoultreeObject::UnregisterNode()
 {
     int i;

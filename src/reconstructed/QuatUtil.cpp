@@ -18,9 +18,9 @@ static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);  // 0x00685070, $E 
 // them, QuatNormalize's result components land in other registers.
 #include "../krusty2/math/Quat.h"
 
-extern Quat g_QuatIdentity;   // 0x006850b0: loader-zero fallback; legacy name
+extern Quat g_QuatIdentity;   // loader-zero fallback; legacy name
 
-// 0x004a1d60: q / |q|, or the shared fallback for a zero quaternion.
+// q / |q|, or the shared fallback for a zero quaternion.
 Quat QuatNormalize(const Quat& q)
 {
     Quat result;
@@ -37,7 +37,7 @@ Quat QuatNormalize(const Quat& q)
     return result;
 }
 
-// 0x004a1e10: the rotation matrix of q (row vectors, D3D layout), scaled by
+// The rotation matrix of q (row vectors, D3D layout), scaled by
 // 2 / |q|^2 so that q need not be normalized.
 Matrix4 QuatToMatrix(const Quat& q)
 {
@@ -76,7 +76,7 @@ Matrix4 QuatToMatrix(const Quat& q)
     return m;
 }
 
-// 0x004a2040: the unit quaternion of the rotation in m's upper 3x3, from
+// The unit quaternion of the rotation in m's upper 3x3, from
 // the largest of the four squared components.
 Quat QuatFromMatrix(const Matrix4& m)
 {

@@ -175,24 +175,24 @@ struct SceneKeyword {
 // slots 0, 5, 7, 10, 14, 22 and 23. Field names are provisional.
 class Scene : public GameObject {
 public:
-    explicit Scene(int flags);                       // 0x004ea660
+    explicit Scene(int flags);
     virtual ~Scene();                                // 0x004ea880 (deleting 0x004ea7c0)
 
-    virtual void Enable();                           // 0x004eaa60
-    virtual void OnEnable();                         // 0x004eaab0
-    virtual int Tick(float frameTime);               // 0x004eab00
-    virtual int Render3D();              // 0x004f0040
+    virtual void Enable();
+    virtual void OnEnable();
+    virtual int Tick(float frameTime);
+    virtual int Render3D();
     virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
 
-    // 0x004ea7e0: stores the owner and settings, adds the sound group child.
+    // Stores the owner and settings, adds the sound group child.
     Scene* AttachSceneManager(SceneArchiveFinder* manager, int value, int unused,
                                  char probeMask);
-    // 0x004eaec0: the entry object named like `path`'s file name.
+    // The entry object named like `path`'s file name.
     CollisionCharacter* FindEntryByFileName(const char* path, int* index);
-    void EnableAutomaticSequence(int index);  // 0x004eafd0: sets entry `index`'s automaticSequence
-    void SetDetailLevel(int level);           // 0x004eff30: detail level (QuarryStuntEvent.cpp)
-    void RestartAllEntries(float time);       // 0x004eb000: RestartEntry(i, time, 1, 0) for every entry
+    void EnableAutomaticSequence(int index);  // sets entry `index`'s automaticSequence
+    void SetDetailLevel(int level);           // detail level (QuarryStuntEvent.cpp)
+    void RestartAllEntries(float time);       // RestartEntry(i, time, 1, 0) for every entry
     int RestartEntry(int index, float time, int force, int motion);
     // 0x004eb160/0x004eb300/0x004eb480: read "x,y,z", "r,g,b" and a Y/T/1
     // flag list from `block` (default: the scene file, parameters). Parameter names provisional.
@@ -202,11 +202,11 @@ public:
                               const char* def, int unused, ParameterBlock* block);
     int ReadFlags(char* out, int count, const char* section, const char* key,
                               const char* def, int unused, ParameterBlock* block);
-    int ReadFog();                        // 0x004ebdb0: the "Fog" section
-    int OpenResourceFiles();              // 0x004eca20: opens the "ResourceFiles" archives
+    int ReadFog();                        // the "Fog" section
+    int OpenResourceFiles();              // opens the "ResourceFiles" archives
     void AttachCasterShadows(ProjectedShadow* shadow, int flags); // shadows for the casters
-    void ReadStadium();                   // 0x004ecc10: the "Stadium" section
-    // 0x004ef9c0: one sound emitter's settings from `section`.
+    void ReadStadium();                   // the "Stadium" section
+    // One sound emitter's settings from `section`.
     void ReadSoundSettings(const char* section, char* file, int is3D,
                                DS3DBuffer* params, unsigned long* flags,
                                float* oneShotDistance, float* randomTriggerPercent,
@@ -222,30 +222,30 @@ public:
     // A second function folded into the same empty body: VC6 does not
     // cross-jump its calls with the ones above (0x004ebfc0).
     void LogDefaultParameter(const char* section, const char* key, const char* value);
-    // 0x004efb20: loads the scene: its file, the start and podium positions,
+    // Loads the scene: its file, the start and podium positions,
     // the environment, lights, fog, resources, stadium and the rest.
     int Load(void* owner, LightManager* lights, ParticleManager* particleManager, TextureMapManager* textureManager, const TextureContext* modelTextures,
                               const char* cubeDirectory, void (*progress)(int), int interval);
-    // 0x004ecd60: reads "StaticModels": a model per "Model<n>", with its
+    // Reads "StaticModels": a model per "Model<n>", with its
     // physics object, collision points and particle emitters or its
     // collision object, and its sound emitter. `progress` is called every
     // `interval` models.
     int ReadStaticModels(LightManager* lights, ParticleManager* particleManager, TextureMapManager* textureManager, const TextureContext* modelTextures, void (*progress)(int),
                               int interval);
-    // 0x004edfe0: reads "Animations": a key-framed character or a procedural
+    // Reads "Animations": a key-framed character or a procedural
     // car per "Animation<n>", with its motions and sound emitter, then the
     // "RandomSet<n>" sections.
     int ReadAnimations(LightManager* lights, TextureMapManager* textureManager, const TextureContext* modelTextures, void (*progress)(int),
                               int interval);           // near miss
-    int ReadSounds();                                // 0x004ef4c0: reads the "Sounds" section
-    int ReadEnvironment(const char* directory, const char* cubeDirectory); // 0x004ebfc0: "Environment"
-    int ReadLight(int index);             // 0x004eb570: reads "Light<index + 1>"
+    int ReadSounds();                                // reads the "Sounds" section
+    int ReadEnvironment(const char* directory, const char* cubeDirectory); // "Environment"
+    int ReadLight(int index);             // reads "Light<index + 1>"
     // 0x00464e80 is likewise a shared empty `ret 4` body (FollowCamera slot 52
     // among others), called with the formatted error text or "" (tier 3 name).
     void LogMessage(const char* message);
-    int CountObjects(int* count);         // 0x004f0d20: loads the scene file, counts its objects
+    int CountObjects(int* count);         // loads the scene file, counts its objects
     int ResolveSltPath(char* path);           // model path -> its SLT file
-    // 0x004f1130: counts the textures of the scene's models and animations
+    // Counts the textures of the scene's models and animations
     // by width (0x004f0390) and reads the terrain width, whether a cube file
     // is set and the ecosystem file path, without building anything.
     int CountTextures(unsigned long* counts, float* width, int* hasCube, char* ecosystem);
@@ -284,12 +284,12 @@ public:
 };
 
 
-// 0x004f0310: registers texture `name` with `manager` (see the definition).
+// Registers texture `name` with `manager` (see the definition).
 int AddResource(ResourceManager* manager, const char* name, const char* path);
-// 0x004f0390: counts the textures of the model file `path` into counts[0..3]
+// Counts the textures of the model file `path` into counts[0..3]
 // (0x004f00e0), loading them through `resources`; not reconstructed.
 int CountModelTextures(const char* path, ResourceManager* resources, unsigned long* counts);
-int FindKeyword(int* out, const char* name, const SceneKeyword* table); // 0x004e9980
-// 0x004f00e0: counts the texture by width (256, 128, 64 or 32) in counts[0..3];
+int FindKeyword(int* out, const char* name, const SceneKeyword* table);
+// Counts the texture by width (256, 128, 64 or 32) in counts[0..3];
 // "PROCEDURAL" textures count as 64.
 int CountTexture(SceneTextureRecord* texture, int* counts);

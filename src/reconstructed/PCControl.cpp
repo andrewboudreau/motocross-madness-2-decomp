@@ -9,7 +9,7 @@
 #include "PCMouseDevice.h"
 #include "TrackGame.h"
 
-// 0x004beef0: the effect GUID's name in `name` (empty and 0 when unknown).
+// The effect GUID's name in `name` (empty and 0 when unknown).
 // Placed here by address only: it directly precedes PCControlInterface.
 int GetForceFeedbackEffectName(Guid guid, char* name) {
     strcpy(name, "");
@@ -64,13 +64,12 @@ int GetForceFeedbackEffectName(Guid guid, char* name) {
     return 0;
 }
 
-// 0x004bf1f0
 PCControlInterface::PCControlInterface() {
     directInput = 0;
     devicesAcquired = 1;
 }
 
-// 0x004bf240: creates DirectInput (version 0x700), the keyboard and the
+// Creates DirectInput (version 0x700), the keyboard and the
 // mouse, then the attached joysticks; without any joystick, one is created
 // anyway. The first joystick becomes the active one.
 int PCControlInterface::CreateDevices() {
@@ -93,7 +92,7 @@ int PCControlInterface::CreateDevices() {
     return 1;
 }
 
-// 0x004bf3c0: opens each attached joystick, stopping at eight; a joystick
+// Opens each attached joystick, stopping at eight; a joystick
 // that fails to open is deleted.
 int __stdcall PCControlInterface::EnumJoystickCallback(const DIDeviceInstance* instance,
     void* context) {
@@ -111,7 +110,6 @@ int __stdcall PCControlInterface::EnumJoystickCallback(const DIDeviceInstance* i
     return 1;
 }
 
-// 0x004bf490
 void PCControlInterface::SetDevicesAcquired(int acquire) {
     devicesAcquired = acquire;
     if (keyboard)
@@ -124,7 +122,7 @@ void PCControlInterface::SetDevicesAcquired(int acquire) {
     }
 }
 
-// 0x004bf4f0: `control` on one device: kind 0 the keyboard, 1 the mouse,
+// `control` on one device: kind 0 the keyboard, 1 the mouse,
 // 2 and 3 joystick `device`; 0 when that device is missing.
 int PCControlInterface::IsDeviceButtonDown(int control, int kind, int modifier, int device) {
     switch (kind) {
@@ -145,7 +143,7 @@ int PCControlInterface::IsDeviceButtonDown(int control, int kind, int modifier, 
     return 0;
 }
 
-// 0x004bf560: `control` on the keyboard, the active joystick or the mouse.
+// `control` on the keyboard, the active joystick or the mouse.
 int PCControlInterface::IsControlDown(int control, int modifier) {
     if (keyboard && keyboard->IsControlDown(control, modifier, 0))
         return 1;
@@ -156,14 +154,12 @@ int PCControlInterface::IsControlDown(int control, int modifier) {
     return 0;
 }
 
-// 0x004bf5e0
 int PCControlInterface::ModifierHolds(int modifier) {
     if (keyboard)
         return keyboard->ModifierHolds(modifier);
     return 0;
 }
 
-// 0x004bf600
 PCControlInterface::~PCControlInterface() {
     delete keyboard;
     for (int i = 0; i < 8; i++)
@@ -213,7 +209,7 @@ PCControlInterface::~PCControlInterface() {
 #define DI_TRUNCATED                  8
 #define DI_EFFECTRESTARTED            4
 
-// 0x004bf6a0: formats "DirectInput Error %s in file %s at line %d\n" (0x0056fc84) with a
+// Formats "DirectInput Error %s in file %s at line %d\n" (0x0056fc84) with a
 // result's name, __FILE__ and __LINE__ (the text is not used further). Placed in PCControl.cpp by address only.
 void ReportDirectInputError(long result, const char* file, int line) {
     char name[256];

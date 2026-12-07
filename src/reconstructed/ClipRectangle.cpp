@@ -8,10 +8,10 @@
 // rejected segment and ClipPolygon uses them to track winding.
 int s_outcodeRegion[11] = {0, 1, 5, -1, 3, 2, 4, -1, 7, 8, 6};
 
-static ClipRectangle s_clipRectangle;         // 0x00579730
+static ClipRectangle s_clipRectangle;
 ClipRectangle* g_clipRectangle = &s_clipRectangle;
 
-// 0x004312f0. Retail never stores top (+0x0c) here, although the corners
+// Retail never stores top (+0x0c) here, although the corners
 // assume it is FLT_MAX.
 ClipRectangle::ClipRectangle()
 {
@@ -48,7 +48,6 @@ ClipRectangle::~ClipRectangle()
 {
 }
 
-// 0x00431350
 void ClipRectangle::Set(float left_, float bottom_, float right_, float top_)
 {
     left = left_;
@@ -63,7 +62,6 @@ void ClipRectangle::Set(float left_, float bottom_, float right_, float top_)
         corners[i + 4] = corners[i];
 }
 
-// 0x004313d0
 int ClipRectangle::Outcode(ClipPoint point)
 {
     int code = 0;
@@ -78,7 +76,7 @@ int ClipRectangle::Outcode(ClipPoint point)
     return code;
 }
 
-// 0x00431430: moves the outside end of the segment's line onto the edge
+// Moves the outside end of the segment's line onto the edge
 // named by one outcode bit and returns that edge (1 left, 2 bottom,
 // 3 right, 4 top).
 int ClipRectangle::IntersectEdge(const ClipSegment* segment, int outcode, ClipPoint* out)
@@ -114,7 +112,7 @@ int ClipRectangle::IntersectEdge(const ClipSegment* segment, int outcode, ClipPo
     return side;
 }
 
-// 0x004314e0: returns 0 when the segment is inside, -1 when it was clipped
+// Returns 0 when the segment is inside, -1 when it was clipped
 // into *out, and the start outcode when it is rejected. The edge outputs
 // are the IntersectEdge sides for a clipped segment and the outcode regions
 // for a rejected one.
@@ -158,7 +156,7 @@ int ClipRectangle::ClipLine(const ClipSegment* segment, ClipSegment* out, int* e
     }
 }
 
-// 0x00431680: clips a closed polygon (points[count] is overwritten with
+// Clips a closed polygon (points[count] is overwritten with
 // points[0]) and returns the output vertex count. Corners are inserted
 // where the polygon leaves through one edge and re-enters through another;
 // a polygon that never enters but winds around the rectangle becomes the

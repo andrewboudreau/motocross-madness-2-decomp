@@ -28,7 +28,7 @@ static inline int AdvanceTimer(UITimer* timer, int elapsed) {
     return 0;
 }
 
-// 0x0046ef00: runs the timers and the joystick focus moves.
+// Runs the timers and the joystick focus moves.
 int UIDialog::Tick(float frameTime) {
     if (lastFrameTime != 0.0f)
         lastFrameTime = frameTime;

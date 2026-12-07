@@ -15,7 +15,7 @@ public:
     int count;      // +0x04 resolution + 1: table length, loop bound and scale in Lookup
 };
 
-// 0x0056ece0: points at the file's static object (0x006886e8); EcoSystem weighs slope and
+// Points at the file's static object (0x006886e8); EcoSystem weighs slope and
 // altitude with it. Tier 3 name.
 extern NormalDistribution* g_SharedNormalDistribution;
 

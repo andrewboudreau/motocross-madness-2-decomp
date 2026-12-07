@@ -15,9 +15,9 @@ class FileStream;
 // loaded as.
 class ResourceItem : public BaseObject {
 public:
-    ResourceItem();                       // 0x004e8d70
+    ResourceItem();
     virtual ~ResourceItem();              // 0x004e8e10 (deleting 0x004e8dc0)
-    void Reset();         // 0x004e8de0: empty name, no archive
+    void Reset();         // empty name, no archive
 
     char* name;                           // +0x08 name (DebugMalloc'd)
     int nameSize;                         // +0x0c name size including the NUL
@@ -33,18 +33,18 @@ public:
 // arrays: the items and the archives they come from.
 class ResourceManager {
 public:
-    ResourceManager();             // 0x004e8e80
-    ~ResourceManager();            // 0x004e8ea0
+    ResourceManager();
+    ~ResourceManager();
 
-    // 0x004e8f40: when an item named like `item` exists, moves `item`'s
+    // When an item named like `item` exists, moves `item`'s
     // location onto it (deleting the old archive when unused) and returns
     // 1; 0 when there is none or the existing item's archive chain has a
     // nonzero fileEncoded.
     int MergeWithExisting(ResourceItem* item);
-    // 0x004e9010: records `object` on `entry`; drops the entry when both
+    // Records `object` on `entry`; drops the entry when both
     // the object and its archive are gone.
     void SetItemObject(void* entry, void* object);
-    // 0x004e9030: opens the "RS2" archive `path` and adds its items.
+    // Opens the "RS2" archive `path` and adds its items.
     FileStream* AddArchive(const char* path, int flags);
     ResourceItem* FindItem(const char* name, int seek); // finds `name`
     void* FindItemByObject(void* object);       // the item recording `object`
@@ -73,5 +73,5 @@ public:
     ResourceItem** items;                 // +0x14 items
 };
 
-extern ResourceManager g_GlobalResourceManager;  // 0x00689c78
-extern ResourceManager* g_ResourceManager;       // 0x00572b44
+extern ResourceManager g_GlobalResourceManager;
+extern ResourceManager* g_ResourceManager;

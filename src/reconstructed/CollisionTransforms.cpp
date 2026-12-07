@@ -12,7 +12,7 @@ inline void TransformPointPtrInline(Vec3* out, const Vec3* v, const Matrix4* m)
     out->y = v->x * m->_12 + v->y * m->_22 + v->z * m->_32 + m->_42;
     out->z = v->z * m->_33 + v->y * m->_23 + v->x * m->_13 + m->_43;
 }
-// 0x00428db0.  Grows the box (center, halfExtents) in place to also contain itself moved by m.
+// Grows the box (center, halfExtents) in place to also contain itself moved by m.
 void MoveBox(Vec3* center, Vec3* halfExtents, const Matrix4* m)
 {
     Vec3 hx(halfExtents->x, 0.0f, 0.0f);
@@ -56,7 +56,7 @@ void MoveBox(Vec3* center, Vec3* halfExtents, const Matrix4* m)
     *halfExtents = grown;
 }
 
-// 0x0042e2b0. Transpose rotation before computing all three translated
+// Transpose rotation before computing all three translated
 // components, then store them; the input/output matrix is the same object.
 void InvertRigidTransform(Matrix4* matrix)
 {

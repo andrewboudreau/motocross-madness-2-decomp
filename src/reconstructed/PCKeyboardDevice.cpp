@@ -2,10 +2,9 @@
 
 #include "TrackGame.h"
 
-// 0x004c43c0
 PCKeyboardDevice::PCKeyboardDevice() {}
 
-// 0x004c4460: creates the system keyboard device with the keyboard data
+// Creates the system keyboard device with the keyboard data
 // format, cooperative level 6 and a 16-entry buffer, then acquires it; on
 // any failure the device is released.
 int PCKeyboardDevice::CreateDevice() {
@@ -32,7 +31,7 @@ failed:
     return 0;
 }
 
-// 0x004c4520: `control` through the mapping table, then slot 5.
+// `control` through the mapping table, then slot 5.
 int PCKeyboardDevice::IsControlDown(int control, int modifier, InputButtonState* entry) {
     ControlMapping* mapping = g_TrackGame->controlInterface->mapping;
     if (!mapping)
@@ -43,7 +42,7 @@ int PCKeyboardDevice::IsControlDown(int control, int modifier, InputButtonState*
     return IsButtonDown(control, modifier, entry);
 }
 
-// 0x004c4570: whether `key` is down with `modifier` held; copies its entry.
+// Whether `key` is down with `modifier` held; copies its entry.
 int PCKeyboardDevice::IsButtonDown(int key, int modifier, InputButtonState* entry) {
     if (ModifierHolds(modifier) && keyStates[key].state == 1) {
         if (entry) {
@@ -58,7 +57,7 @@ int PCKeyboardDevice::IsButtonDown(int key, int modifier, InputButtonState* entr
     return 0;
 }
 
-// 0x004c45e0: reads the keyboard. A lost device is re-acquired; NumLock
+// Reads the keyboard. A lost device is re-acquired; NumLock
 // (0x45) is taken from the immediate state, every other key from the
 // buffered events, which are queued on the ControlInterface. Then the key
 // repeat runs for the six lists and the modifiers are refreshed.
@@ -118,7 +117,7 @@ int PCKeyboardDevice::Update(int value) {
     return 1;
 }
 
-// 0x004c4830: bit 0 left Shift, 1 right Shift, 2 left Ctrl, 3 right Ctrl,
+// Bit 0 left Shift, 1 right Shift, 2 left Ctrl, 3 right Ctrl,
 // 4 left Alt, 5 right Alt (DirectInput key codes), 7 the grave key.
 void PCKeyboardDevice::RefreshModifierState() {
     modifierState = 0;

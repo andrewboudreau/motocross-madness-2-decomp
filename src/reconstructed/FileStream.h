@@ -9,27 +9,27 @@ class ResourceManager;
 
 class FileStream {
 public:
-    FileStream(ResourceManager* manager);              // 0x00460d10
-    ~FileStream();                  // 0x00460d60
-    int Open(const char* path, const char* mode, int encoded); // 0x00460f50: opens `path`
-    int Seek(int offset, int origin, int flag); // 0x00461340: seeks
+    FileStream(ResourceManager* manager);
+    ~FileStream();
+    int Open(const char* path, const char* mode, int encoded); // opens `path`
+    int Seek(int offset, int origin, int flag); // seeks
     int Tell();
     int Read(void* buffer, int size, int count);
-    int ReadByte();              // 0x00461980: reads a byte
-    int ReadLine(char* buffer, int size); // 0x00461aa0: reads a line (CarProcedural.cpp)
-    int GetFileTimes(int* time, int* size); // 0x00461cb0: _fstat times (SceneManager 0x004ea0fd)
-    // 0x00460e70: 1 when `path` opens and passes 0x00460db0's check; the
+    int ReadByte();              // reads a byte
+    int ReadLine(char* buffer, int size); // reads a line (CarProcedural.cpp)
+    int GetFileTimes(int* time, int* size); // _fstat times (SceneManager 0x004ea0fd)
+    // 1 when `path` opens and passes 0x00460db0's check; the
     // file is closed again (ResourceManager.cpp passes it to 0x00460f50).
     int IsValidFile(const char* path);
-    // 0x00460d70: the archive holding `name` (its offset and length go to
+    // The archive holding `name` (its offset and length go to
     // +0x130 and +0x04), or 0 (FileStream.cpp).
     FileStream* FindArchive(const char* name);
-    int CheckHeader();              // 0x00460db0: checks the "FAOE" header
-    int SetBufferSize(int unused);    // 0x00461310: binary mode
-    int Write(const void* buffer, int size, int count); // 0x004618e0: writes
-    int WriteByte(int c);         // 0x00461a60: writes a byte
-    int WriteHeader(const char* path); // 0x00461b90: writes the header, keyed by the name
-    // 0x00461d20: recursive accessor; SelectSection inlines its outer steps.
+    int CheckHeader();              // checks the "FAOE" header
+    int SetBufferSize(int unused);    // binary mode
+    int Write(const void* buffer, int size, int count); // writes
+    int WriteByte(int c);         // writes a byte
+    int WriteHeader(const char* path); // writes the header, keyed by the name
+    // Recursive accessor; SelectSection inlines its outer steps.
     void ResetTextMode()
     {
         if (innerStream)

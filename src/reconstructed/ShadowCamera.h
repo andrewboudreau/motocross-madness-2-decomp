@@ -10,7 +10,7 @@
 // references; the TU is not established.
 class ShadowCamera : public PCCamera {
 public:
-    explicit ShadowCamera(int flags); // 0x004da520
+    explicit ShadowCamera(int flags);
 
     virtual int Tick(float frameTime);
 

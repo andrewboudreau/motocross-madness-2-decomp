@@ -39,7 +39,6 @@ static inline UIListBox* DropDownListBox(UIControl* dropDown)
     return static_cast<UIDropDownList*>(dropDown)->listPart;
 }
 
-// 0x004b2000
 void OptGameSettingsDlg::HandleEvent(DialogEvent* event)
 {
     switch (event->kind) {
@@ -84,7 +83,6 @@ void OptGameSettingsDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004b22d0
 void OptGameSettingsDlg::SyncValues(int save)
 {
     if (save) {
@@ -121,7 +119,6 @@ void OptGameSettingsDlg::SyncValues(int save)
     }
 }
 
-// 0x004b23b0
 void OptGraphicsDlg::HandleEvent(DialogEvent* event)
 {
     char text[128];
@@ -187,7 +184,6 @@ void OptGraphicsDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004b2670
 void OptGraphicsDlg::SyncValues(int save)
 {
     if (save)
@@ -196,7 +192,6 @@ void OptGraphicsDlg::SyncValues(int save)
         DropDownListBox(FindControl("DisplayResolutionDropDown", kControlDropDownList))->SelectRowByData(g_EditedGraphicsSettings.displayMode);
 }
 
-// 0x004b26c0
 void OptAdvancedGraphicsDlg::HandleEvent(DialogEvent* event)
 {
     int* settings = g_TrackGame->mode.videoSettings;
@@ -271,7 +266,6 @@ void OptAdvancedGraphicsDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004b2b20
 void OptSoundDlg::HandleEvent(DialogEvent* event)
 {
     switch (event->kind) {
@@ -308,7 +302,6 @@ void OptSoundDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004b2ce0
 void OptSoundDlg::SyncValues(int save)
 {
     if (save) {
@@ -320,7 +313,6 @@ void OptSoundDlg::SyncValues(int save)
     }
 }
 
-// 0x004b2d40
 void OptSoundDlg::ApplySoundSettings()
 {
     UpdateBoundValues(1);
@@ -332,7 +324,6 @@ void OptSoundDlg::ApplySoundSettings()
     guiManager->soundVolume = (g_EditedSoundSettings.uiSounds ? (g_EditedSoundSettings.uiVolume - 100) * 25 : -10000) - 200;
 }
 
-// 0x004b2e00
 void OptControlsDlg::HandleEvent(DialogEvent* event)
 {
     char text[128];
@@ -442,7 +433,6 @@ void OptControlsDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004b3410
 void OptControlsDlg::ListMappedKeys()
 {
     char text[128];
@@ -454,7 +444,6 @@ void OptControlsDlg::ListMappedKeys()
     }
 }
 
-// 0x004b3470
 void OptControlsDlg::SyncValues(int save)
 {
     if (save) {
@@ -467,7 +456,6 @@ void OptControlsDlg::SyncValues(int save)
     }
 }
 
-// 0x004b3500
 void OptGarageDlg::HandleEvent(DialogEvent* event)
 {
     switch (event->kind) {
@@ -534,7 +522,6 @@ void OptGarageDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004b38f0
 void OptGarageDlg::FillCurveList()
 {
     char format[32];
@@ -558,7 +545,6 @@ void OptGarageDlg::FillCurveList()
     curves->SelectRowByData((&g_EditedGameSettings.garageCurveChoice.curve125cc)[BikeClassOf(g_EditedGarageSettings.engineSize)]);
 }
 
-// 0x004b3aa0
 void OptGarageDlg::EqSliderMoved(UIControl* slider)
 {
     int bikeClass = BikeClassOf(g_EditedGarageSettings.engineSize);
@@ -573,7 +559,6 @@ void OptGarageDlg::EqSliderMoved(UIControl* slider)
     ShowCurve();
 }
 
-// 0x004b3bc0
 void OptGarageDlg::ShowCurve()
 {
     char name[128];
@@ -613,7 +598,6 @@ void OptGarageDlg::ShowCurve()
     FindControl("HPUnused", kControlAny)->SetText(text);
 }
 
-// 0x004b3e70
 void OptGarageDlg::SyncValues(int save)
 {
     if (save) {
@@ -633,7 +617,6 @@ void OptGarageDlg::SyncValues(int save)
     }
 }
 
-// 0x004b40a0
 void OptMessagesDlg::HandleEvent(DialogEvent* event)
 {
     if (event->kind == kDialogInit) {
@@ -686,7 +669,6 @@ static inline char (*MessagesOf(TrackGame* game))[128]
     return game->mode.resourceStrings;
 }
 
-// 0x004b4280
 void OptionsDlg::HandleEvent(DialogEvent* event)
 {
     switch (event->kind) {
@@ -848,7 +830,6 @@ void OptionsDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004b4ab0
 void OptionsDlg::OpenPage(int page)
 {
     CameraRect area;
@@ -922,7 +903,6 @@ void OptionsDlg::OpenPage(int page)
 
 extern "C" __declspec(dllimport) int __stdcall CopyFileA(const char* from, const char* to, int failIfExists);
 
-// 0x004b4e70
 void GlobalSettingsDlg::HandleEvent(DialogEvent* event)
 {
     switch (event->kind) {
@@ -973,7 +953,6 @@ void GlobalSettingsDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004b51a0
 void GlobalSettingsDlg::ListOtherProfiles()
 {
     char name[260];
@@ -1007,7 +986,6 @@ void GlobalSettingsDlg::ListOtherProfiles()
     }
 }
 
-// 0x004b5380
 void ConfirmRestoreDlg::HandleEvent(DialogEvent* event)
 {
     switch (event->kind) {
@@ -1037,7 +1015,6 @@ void ConfirmRestoreDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004b54c0
 void OptControlsDlg::ColorListRows()
 {
     UIListBox* list;
@@ -1059,7 +1036,6 @@ void OptControlsDlg::ColorListRows()
     }
 }
 
-// 0x004b5570
 int GetInputText(int row, int kind, int code, char* text)
 {
     strcpy(text, "");
@@ -1068,7 +1044,6 @@ int GetInputText(int row, int kind, int code, char* text)
     return g_TrackGame->controlSetup->FormatAssignmentName(kind, code, text);
 }
 
-// 0x004b55d0
 int OptControlsDlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
 {
     if (!waitingForInput)
@@ -1076,7 +1051,6 @@ int OptControlsDlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
     return 1;
 }
 
-// 0x004b5600
 int OptControlsDlg::OnControlRelease(ControlEvent* event, InputButtonState* entry)
 {
     int other;
@@ -1106,7 +1080,6 @@ int OptControlsDlg::OnControlRelease(ControlEvent* event, InputButtonState* entr
     return 1;
 }
 
-// 0x004b5760
 void OptControlsDlg::MapMovedInput()
 {
     JoystickDevice* joystick = g_TrackGame->controlInterface->activeJoystick;
@@ -1182,7 +1155,6 @@ found:
     EndInputWait();
 }
 
-// 0x004b5a20
 void OptControlsDlg::EndInputWait()
 {
     waitingForInput = 0;

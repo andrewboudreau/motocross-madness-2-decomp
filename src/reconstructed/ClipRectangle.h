@@ -25,7 +25,7 @@ struct ClipSegment {
 
 class ClipRectangle {
 public:
-    ClipRectangle();    // 0x004312f0
+    ClipRectangle();
     ~ClipRectangle();   // empty, folded into 0x00464e90
 
     // 0x00431350 (ret 0x10)

@@ -15,7 +15,7 @@ class PCCamera : public Camera {
 public:
     // No destructor is declared: retail's 0x004624d0 is the compiler-generated
     // one (a tail jump to ~Camera with no PCCamera vptr store).
-    explicit PCCamera(int flags); // 0x004bed80
+    explicit PCCamera(int flags);
 
     virtual int RenderPre3D();
     virtual void TakeScreenshot();

@@ -15,10 +15,10 @@ class KrustyBike;
 // survive between cameras.
 class KrustyBikeCamera : public BikeCamera {
 public:
-    explicit KrustyBikeCamera(int flags); // 0x00497cb0
+    explicit KrustyBikeCamera(int flags);
     virtual ~KrustyBikeCamera();          // 0x00497d80 (deleting wrapper 0x00497d60)
 
-    // 0x00497d90: BikeCamera's setup (0x00416e80), then the "FlybyCam.vue"
+    // BikeCamera's setup (0x00416e80), then the "FlybyCam.vue"
     // frames; this or 0.
     KrustyBikeCamera* SetupFlyby(void* context, float fieldOfViewEaseRate, float distanceEaseRate, float initialLookAhead,
                                             float initialFollowHeight, float initialYawOffset, int capacity, int count,

@@ -22,13 +22,11 @@ TypeRegistry::TypeRegistry() {
     names = 0;
 }
 
-// 0x00521e80
 TypeRegistry::~TypeRegistry() {
     if (names)
         DebugFree(names, __FILE__, 19);
 }
 
-// 0x00521ea0
 char TypeRegistry::FindTypeId(const char* name) {
     int i;
 

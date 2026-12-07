@@ -19,13 +19,11 @@
 ResourceManager g_GlobalResourceManager;
 ResourceManager* g_ResourceManager = &g_GlobalResourceManager;
 
-// 0x004e8d70
 ResourceItem::ResourceItem()
 {
     Reset();
 }
 
-// 0x004e8de0
 void ResourceItem::Reset()
 {
     nameSize = 1;
@@ -37,14 +35,12 @@ void ResourceItem::Reset()
     size = 0;
 }
 
-// 0x004e8e10
 ResourceItem::~ResourceItem()
 {
     if (name)
         DebugFree(name, __FILE__, 42);
 }
 
-// 0x004e8e80
 ResourceManager::ResourceManager()
 {
     itemCount = 0;
@@ -55,7 +51,6 @@ ResourceManager::ResourceManager()
     archiveCapacity = 0;
 }
 
-// 0x004e8ea0
 ResourceManager::~ResourceManager()
 {
     int i;
@@ -82,7 +77,6 @@ ResourceManager::~ResourceManager()
     archiveCapacity = 0;
 }
 
-// 0x004e8f40
 int ResourceManager::MergeWithExisting(ResourceItem* item)
 {
     for (int i = 0; i < itemCount; i++) {
@@ -106,7 +100,6 @@ int ResourceManager::MergeWithExisting(ResourceItem* item)
     return 0;
 }
 
-// 0x004e9010
 void ResourceManager::SetItemObject(void* entry, void* object)
 {
     ResourceItem* item = (ResourceItem*)entry;
@@ -116,7 +109,7 @@ void ResourceManager::SetItemObject(void* entry, void* object)
         ReleaseItem(item);
 }
 
-// 0x004e9030: opens an "RS2" archive and adds its items.
+// Opens an "RS2" archive and adds its items.
 // Not exact (120 of 804 bytes, 798 compiled: retail homes the archive in
 // the `new` temporary's stack slot and returns it from there, VC6 keeps it
 // in ebx; docs/RESOURCEMANAGER.md lists the forms tried).
@@ -176,7 +169,6 @@ FileStream* ResourceManager::AddArchive(const char* path, int flags)
     return 0;
 }
 
-// 0x004e9360
 ResourceItem* ResourceManager::FindItem(const char* name, int seek)
 {
     for (int i = 0; i < itemCount; i++) {
@@ -190,7 +182,6 @@ ResourceItem* ResourceManager::FindItem(const char* name, int seek)
     return 0;
 }
 
-// 0x004e93f0
 void* ResourceManager::FindItemByObject(void* object)
 {
     for (int i = 0; i < itemCount; i++) {
@@ -200,7 +191,6 @@ void* ResourceManager::FindItemByObject(void* object)
     return 0;
 }
 
-// 0x004e9430
 int ResourceManager::AddLooseFile(const char* name, const char* path)
 {
     char buffer[0x104];
@@ -249,7 +239,6 @@ int ResourceManager::AddLooseFile(const char* name, const char* path)
     return 0;
 }
 
-// 0x004e96b0
 int ResourceManager::AddObject(const char* name, void* object)
 {
     if (itemCount + 1 > itemCapacity) {
@@ -278,7 +267,7 @@ int ResourceManager::AddObject(const char* name, void* object)
     return 1;
 }
 
-// 0x004e9830: refuses (0) while another holder references one of the
+// refuses (0) while another holder references one of the
 // archive's items; the archive itself is not deleted here.
 int ResourceManager::RemoveArchiveItems(FileStream* archive)
 {
@@ -313,7 +302,6 @@ int ResourceManager::RemoveArchiveItems(FileStream* archive)
     return 1;
 }
 
-// 0x004e9900
 void ResourceManager::ReleaseItem(ResourceItem* item)
 {
     for (int i = 0; i < itemCount; i++) {

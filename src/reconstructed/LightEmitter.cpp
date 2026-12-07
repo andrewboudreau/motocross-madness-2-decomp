@@ -17,17 +17,14 @@ static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-// 0x0049de70
 void UnknownLightEmitterTarget::SetRgbColor(unsigned int color) {
     rgbColor = color & 0xffffff;
 }
 
-// 0x0049de90
 void UnknownLightEmitterTarget::SetPosition(const Vector3* position) {
     targetPosition = *position;
 }
 
-// 0x0049deb0
 LightEmitter::LightEmitter(int flags) : GameObject(flags) {
     lightType = 0;
     debugSphere = 0;
@@ -59,7 +56,6 @@ LightEmitter::LightEmitter(int flags) : GameObject(flags) {
     lastColor = 0;
 }
 
-// 0x0049dfc0
 LightEmitter::~LightEmitter() {
 }
 
@@ -68,13 +64,11 @@ int LightEmitter::PrepareGeometry() {
     return 1;
 }
 
-// 0x0049dfd0
 unsigned int LightEmitter::PackedColor() {
     return (((((int)(colorRGBA[3] * 255.0f) << 8) | (int)(colorRGBA[0] * 255.0f)) << 8 |
              (int)(colorRGBA[1] * 255.0f)) << 8) | (int)(colorRGBA[2] * 255.0f);
 }
 
-// 0x0049e020
 void LightEmitter::SetColor(unsigned int color) {
     if (color == lastColor)
         return;
@@ -96,7 +90,6 @@ void LightEmitter::SetColor(unsigned int color) {
         manager->MarkChanged();
 }
 
-// 0x0049e0f0
 void LightEmitter::SetRange(float range) {
     if (range == 0.0f || range > (float)sqrt(FLT_MAX))
         range = (float)sqrt(FLT_MAX);
@@ -107,7 +100,6 @@ void LightEmitter::SetRange(float range) {
     }
 }
 
-// 0x0049e150
 void LightEmitter::SetPosition(const Vector3* position) {
     if (position->x != lightPosition.x || position->y != lightPosition.y || position->z != lightPosition.z) {
         if (debugSphere)
@@ -120,7 +112,6 @@ void LightEmitter::SetPosition(const Vector3* position) {
     }
 }
 
-// 0x0049e1e0
 void LightEmitter::SetDirection(const Vector3* direction) {
     if (direction->x != lightDirection.x || direction->y != lightDirection.y || direction->z != lightDirection.z) {
         lightDirection = *direction;
@@ -129,7 +120,6 @@ void LightEmitter::SetDirection(const Vector3* direction) {
     }
 }
 
-// 0x0049e230
 LightEmitter* LightEmitter::Create(void* context, int type, unsigned int color,
                                                   const Vector3* position, const Vector3* direction,
                                                   float range, int sphere, int a8, TextureMapManager* flareTextures, const char* flareName,
@@ -173,7 +163,6 @@ LightEmitter* LightEmitter::Create(void* context, int type, unsigned int color,
     return this;
 }
 
-// 0x0049e390
 LightManager::LightManager(int flags) : GameObject(flags) {
     lightCount = 0;
     vertexCapacity = 0;
@@ -186,7 +175,6 @@ LightManager::LightManager(int flags) : GameObject(flags) {
     changeCount = 0;
 }
 
-// 0x0049e400
 LightManager::~LightManager() {
     if (vertexRed)
         DebugFree(vertexRed, __FILE__, 271);
@@ -197,14 +185,12 @@ GameObject* LightManager::SetRenderContext(void* context) {
     return GameObject::SetRenderContext(context);
 }
 
-// 0x0049e470
 void LightManager::AddLight(LightEmitter* light) {
     lights[lightCount] = light;
     light->manager = this;
     lightCount++;
 }
 
-// 0x0049e490
 void LightManager::MarkChanged() {
     changeCount++;
 }
@@ -514,7 +500,7 @@ void LightManager::LightVertices(void* matrix, int count, void* vertices, void* 
     }
 }
 
-// 0x0049e6b0: any number of lights. The first ambient light seeds the
+// Any number of lights. The first ambient light seeds the
 // per-vertex sums (zero without one); point, positional and directional
 // lights add their rounded diffuse terms where they face the vertex; the sums
 // are clamped and packed.
@@ -608,12 +594,11 @@ void LightManager::LightAny(const Matrix4* matrix, int count, void* normals, voi
     }
 }
 
-// 0x0049f180
 Vector3 operator-(const Vector3& v) {
     return Vector3(-v.x, -v.y, -v.z);
 }
 
-// 0x0049f1c0: a single light writes the diffuse colours directly (the
+// a single light writes the diffuse colours directly (the
 // per-vertex sums are left alone). Point and positional lights leave
 // back-facing vertices unwritten; a directional light writes every vertex,
 // back-facing ones with negative terms (retail does not clamp them).
@@ -721,7 +706,7 @@ static __forceinline void LightingOverAmbient(LightManager* manager, void* buffe
     }
 }
 
-// 0x0049f8d0: two lights, one of them ambient (the caller guarantees it).
+// Two lights, one of them ambient (the caller guarantees it).
 // The colours of both are taken where the search finds the ambient one; each
 // light type then has its own vertex loop, as in retail.
 void LightManager::LightAmbientPlusOne(const Matrix4* matrix, int count, void* normals,
@@ -799,7 +784,6 @@ void LightManager::LightAmbientPlusOne(const Matrix4* matrix, int count, void* n
     }
 }
 
-// 0x004a0190
 LightEmitter* LightManager::FindLightOfType(int type) {
     int i;
 

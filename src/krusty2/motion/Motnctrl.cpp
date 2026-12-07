@@ -36,7 +36,7 @@ extern "C" char* _strupr(char*);   // 0x00535d3d
 MotionManager* g_pMotionManager = new(__FILE__, 9) MotionManager();
 
 // owner: bracket only (qsort callback of 0x004a6b10)
-// 0x004a56b0: orders pose records by descending node index.
+// Orders pose records by descending node index.
 int ComparePoses(const void* a, const void* b)
 {
     const CharacterPose* pa = (const CharacterPose*)a;
@@ -47,7 +47,7 @@ int ComparePoses(const void* a, const void* b)
 }
 
 // owner: bracket only (between the manager initialiser and the manager methods)
-// 0x004a56d0: advances a looping motion's frame cursor by the whole frames in *time and keeps the
+// Advances a looping motion's frame cursor by the whole frames in *time and keeps the
 // remainder in *time.  Returns 0 when the cursor wrapped past the last frame.
 int AdvanceLooping(Motion* motion, MotionPoseList** cursor, float* time)
 {
@@ -66,7 +66,7 @@ int AdvanceLooping(Motion* motion, MotionPoseList** cursor, float* time)
 }
 
 // owner: bracket only
-// 0x004a5750: non-looping variant; also returns the two frames to blend and the blend weight.
+// Non-looping variant; also returns the two frames to blend and the blend weight.
 // At the end of the motion it stops on the last frame (weight 1) and returns 0.
 int AdvanceClamped(Motion* motion, MotionPoseList** cursor, MotionPoseList** from, MotionPoseList** to,
                    float* time, float* weight)
@@ -89,7 +89,6 @@ int AdvanceClamped(Motion* motion, MotionPoseList** cursor, MotionPoseList** fro
 }
 
 // owner: Motnctrl.cpp (__FILE__ 0x56e034): the class's Release/Load reference it
-// 0x004a5840
 MotionManager::MotionManager()
 {
     count = 0;
@@ -101,7 +100,7 @@ MotionManager::MotionManager()
 }
 
 // owner: Motnctrl.cpp (__FILE__ 0x56e034, line 0x12a)
-// 0x004a5860: drops one reference; the last one frees the motion and removes it from the table.
+// Drops one reference; the last one frees the motion and removes it from the table.
 void MotionManager::Release(Motion* motion)
 {
     int index = 0;
@@ -122,7 +121,7 @@ void MotionManager::Release(Motion* motion)
 }
 
 // owner: Motnctrl.cpp (__FILE__ 0x56e034, lines 0x159, 0x18c, 0x18e)
-// 0x004a5900: returns the motion described by the character's .slt section 'section', loading it
+// Returns the motion described by the character's .slt section 'section', loading it
 // (.VUE or .MOT) when no motion of that name is cached.
 Motion* MotionManager::Load(Character* character, const char* section)
 {
@@ -187,7 +186,7 @@ Motion* MotionManager::Load(Character* character, const char* section)
 }
 
 // owner: Motnctrl.cpp (__FILE__ 0x56e034, lines 0x19e, 0x1b2, 0x1b6)
-// 0x004a5c30: binary .MOT file: frame count, poses per frame, then per pose a node index byte and
+// Binary .MOT file: frame count, poses per frame, then per pose a node index byte and
 // the two axes and the position (0x24 bytes).
 int MotionManager::LoadMot(Character* character, const char* path, Motion* motion)
 {
@@ -221,7 +220,7 @@ int MotionManager::LoadMot(Character* character, const char* path, Motion* motio
     return 1;
 }
 // owner: Motnctrl.cpp (__FILE__ 0x56e034, lines 0x1c9, 0x1ec, 0x1f9, 0x22a)
-// 0x004a5e40: text .VUE file.  A first pass counts the TRANSFORM lines of the first frame (and those
+// Text .VUE file.  A first pass counts the TRANSFORM lines of the first frame (and those
 // naming a node of this character); the second pass reads one frame per line group, swapping y and z.
 // Not exact (505/1090): retail keeps the file in ebx and poses (sharing the zero constant) in ebp, the
 // candidate swaps ebx/ebp and esi/edi.  poses initialised first and the frame index stored before the
@@ -298,7 +297,7 @@ int MotionManager::LoadVue(Character* character, const char* path, Motion* motio
 }
 
 // owner: bracket only (MotionManager method between Motnctrl.cpp xrefs)
-// 0x004a6290: case-insensitive name lookup; the second argument is unused.
+// Case-insensitive name lookup; the second argument is unused.
 Motion* MotionManager::Find(const char* name, int unused)
 {
     for (int i = 0; i < count; i++) {
@@ -374,7 +373,7 @@ void Character::LoadMir()
 }
 
 // owner: Motnctrl.cpp (__FILE__ 0x56e034, line 0x2d2)
-// 0x004a66c0: loads the .slt sections "MOTION 1".."MOTION n" through the manager.
+// Loads the .slt sections "MOTION 1".."MOTION n" through the manager.
 int Character::LoadMotions()
 {
     char section[0x50];
@@ -428,7 +427,7 @@ Character::Character(int flags)
 }
 
 // owner: bracket only
-// 0x004a6910: GameObject slot 8's body on the virtual base; the second argument is unused.
+// GameObject slot 8's body on the virtual base; the second argument is unused.
 void Character::SetCharacterRenderContext(int renderContext, int unused)
 {
     GameObject::SetRenderContext((void*)renderContext);
@@ -465,7 +464,7 @@ Character::~Character()
 }
 
 // owner: bracket only
-// 0x004a6a60: stores the current node pose of every frame of 'motion' (slot 3 per frame).
+// Stores the current node pose of every frame of 'motion' (slot 3 per frame).
 void Character::CaptureMotion(Motion* motion)
 {
     ApplyRestPose();
@@ -475,7 +474,7 @@ void Character::CaptureMotion(Motion* motion)
 }
 
 // owner: bracket only
-// 0x004a6ab0: sorts the pose records of every frame of 'motion'.
+// Sorts the pose records of every frame of 'motion'.
 void Character::SortMotion(Motion* motion)
 {
     for (int i = 0; i < motion->frameCount; i++)
@@ -484,7 +483,7 @@ void Character::SortMotion(Motion* motion)
 }
 
 // owner: bracket only
-// 0x004a6b10: sorts a pose list by descending node index.
+// Sorts a pose list by descending node index.
 void Character::SortPoseList(void* poseList)
 {
     MotionPoseList* list = (MotionPoseList*)poseList;
@@ -492,14 +491,14 @@ void Character::SortPoseList(void* poseList)
 }
 
 // owner: bracket only
-// 0x004a6b30: looks a motion up by name in the global manager.
+// Looks a motion up by name in the global manager.
 Motion* Character::FindMotion(const char* name, int unused)
 {
     return g_pMotionManager->Find(name, unused);
 }
 
 // owner: bracket only
-// 0x004a6b50: row of the node called 'name' (case-insensitive), 0xff when there is none.
+// Row of the node called 'name' (case-insensitive), 0xff when there is none.
 unsigned char Character::FindNode(const char* name)
 {
     for (int i = 0; i != nodeCount; i++) {
@@ -1062,7 +1061,7 @@ void InterpolatePose(CharacterPose* a, CharacterPose* b, CharacterPose* out, flo
 }
 
 // owner: bracket only
-// 0x004a8a80: passes every record of 'list' to slot 4.
+// Passes every record of 'list' to slot 4.
 void Character::ApplyPoseList(MotionPoseList* list, const int* rowMask)
 {
     for (int i = 0; i < list->count; i++)
@@ -1070,7 +1069,7 @@ void Character::ApplyPoseList(MotionPoseList* list, const int* rowMask)
 }
 
 // owner: bracket only
-// 0x004a8ac0: passes every record of 'list' to slot 6.
+// Passes every record of 'list' to slot 6.
 void Character::ApplyFullPoseList(MotionPoseList* list, const int* rowMask)
 {
     for (int i = 0; i < list->count; i++)
@@ -1078,21 +1077,21 @@ void Character::ApplyFullPoseList(MotionPoseList* list, const int* rowMask)
 }
 
 // owner: bracket only
-// 0x004a8b00: applies the rest pose list.
+// Applies the rest pose list.
 void Character::ApplyRestPose()
 {
     ApplyFullPoseList(&poseList, 0);
 }
 
 // owner: bracket only
-// 0x004a8b10: switches to the motion called 'name'.
+// Switches to the motion called 'name'.
 void Character::SetMotionByName(const char* name)
 {
     SetMotion(g_pMotionManager->Find(name, 1));
 }
 
 // owner: bracket only
-// 0x004a8b40: switches to 'motion' at its first frame without blending.
+// Switches to 'motion' at its first frame without blending.
 void Character::SetMotion(Motion* motion)
 {
     motionStopped = 0;
@@ -1102,14 +1101,14 @@ void Character::SetMotion(Motion* motion)
 }
 
 // owner: bracket only
-// 0x004a8b60: blends to 'motion' over its own transition time.
+// Blends to 'motion' over its own transition time.
 void Character::BlendToMotion(Motion* motion)
 {
     BlendToMotion(motion, motion->transitionTime);
 }
 
 // owner: bracket only
-// 0x004a8b80: blends from the current motion to 'motion' over 'time' when blending is enabled and
+// Blends from the current motion to 'motion' over 'time' when blending is enabled and
 // both motions have the same number of poses per frame; otherwise switches directly.
 void Character::BlendToMotion(Motion* motion, float time)
 {
@@ -1127,7 +1126,7 @@ void Character::BlendToMotion(Motion* motion, float time)
 }
 
 // owner: bracket only
-// 0x004a8bf0: samples 'handle' (a Motion*) at 'phase' and applies that frame's pose list.
+// Samples 'handle' (a Motion*) at 'phase' and applies that frame's pose list.
 // The frame is rounded with retail's inline-asm fistp helper (math/FloatToIntFistp.h;
 // docs/INLINE_ASM_FLOATTOINT.md), which also gives the function its ebp frame.  Strict exact
 // (81/81): the position is the helper's argument expression and `frame` is only its
@@ -1343,7 +1342,7 @@ void Character::CopyStateFrom(int other)
 }
 
 // owner: Motnctrl.cpp (__FILE__ 0x56e034, lines 0x5a5, 0x5a7)
-// 0x004a9a30: frees a motion's frames and the motion.
+// Frees a motion's frames and the motion.
 void FreeMotion(Motion* motion)
 {
     if (motion->frames) {

@@ -58,10 +58,10 @@ struct EaxReverbProperties {
 
 class RaceSound : public GameObject {
 public:
-    explicit RaceSound(int flags);        // 0x004e1fb0
+    explicit RaceSound(int flags);
     virtual ~RaceSound();                 // 0x004e21b0 (deleting wrapper 0x004e2190)
-    virtual int Tick(float frameTime);                                                    // 0x004e3730
-    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);       // 0x004e44e0
+    virtual int Tick(float frameTime);
+    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
     virtual int OnActivate();                 // 0x00499af0 (folded with KrustyUI's)
 
     // 0x004e23f0 (thiscall, ret 0x10; bikerace.cpp 0x00419628 passes its
@@ -69,32 +69,32 @@ public:
     // loads every sample; returns this.
     RaceSound* Create(void* owner, BikeRace* view, KrustyBikeCamera* camera,
                                      int racers);
-    // 0x004e3430: assigns the racers to channels and resets the listener and
+    // Assigns the racers to channels and resets the listener and
     // the 3D distances.
     void AssignChannels();
-    int UpdateRacerSounds(float frameTime); // 0x004e39b0: per-racer sounds
+    int UpdateRacerSounds(float frameTime); // per-racer sounds
     // 0x004e42e0 / 0x004e43a0: plays a random "wreck%02d.wav" (wreckSounds)
     // or "fall%02d.wav" (fallSounds) sound at `racer`; the index, or 0 after ten busy tries.
     int PlayWreckSound(KrustyBike* racer);
     int PlayFallSound(KrustyBike* racer);
-    // 0x004e4460: the ground distance between two points, 500 when either
+    // The ground distance between two points, 500 when either
     // axis is further apart than that.
     float GroundDistance(Vector3* a, Vector3* b);
-    void StartStream();         // 0x004e4a30: starts the stream
-    void RefillStream();         // 0x004e4d10: refills a half
-    // 0x004e5500: reads the raw sample `name` from Audio.res into a new
+    void StartStream();         // starts the stream
+    void RefillStream();         // refills a half
+    // Reads the raw sample `name` from Audio.res into a new
     // buffer; its size goes to *size (both 0 on failure).
     void ReadSample(const char* name, void** data, int* size);
-    // 0x004e5660: loads `name` from Audio.res into `sound`.
+    // Loads `name` from Audio.res into `sound`.
     int LoadSound(Sound* sound, const char* name, int flags, int controls);
-    // 0x004e5780: plays `sound` while sound is on (`network` sounds only in
+    // Plays `sound` while sound is on (`network` sounds only in
     // network games); `stop` rewinds it first.
     void PlayIfEnabled(Sound* sound, int network, int stop, int loop, int unused);
-    void PlayScoreSounds(KrustyBike* racer, float score); // 0x004e57d0
+    void PlayScoreSounds(KrustyBike* racer, float score);
     // 0x004de580 (ret 0xc): KrustyBike's contact callbacks report each impulse
     // to the race sound; the body is empty (an identical-COMDAT fold).
     void NotifyContactImpulse(void* racer, float impulse, int eventKind);
-    void PlayItSound();         // 0x004e5860: plays itSound
+    void PlayItSound();         // plays itSound
     // 0x004e5880 (qsort callback): orders channels by cameraDistance.
     static int CompareChannels(const void* a, const void* b);
 

@@ -17,7 +17,6 @@
 // references 0x00689110).
 static TextureMap* g_UnknownOverlayTexture689110;
 
-// 0x004b5e20
 Overlay::Overlay(int flags, int layOutOnRender) : GameObject(flags) {
     overlayTexture = 0;
     backingTexture = 0;
@@ -60,7 +59,6 @@ int Overlay::Tick(float frameTime) {
     return GameObject::Tick(frameTime);
 }
 
-// 0x004b5f50
 Overlay* Overlay::Attach(RenderTarget* target, TextureMap* texture,
                                         const OverlayRect* rect, int scaleRect,
                                         const OverlayRect* source, float depth,
@@ -105,7 +103,7 @@ Overlay* Overlay::Attach(RenderTarget* target, TextureMap* texture,
     return this;
 }
 
-// 0x004b61a0: draws the quad with the overlay texture, saving and restoring
+// Draws the quad with the overlay texture, saving and restoring
 // texture stage 0 state 0xc.
 int Overlay::Render3D() {
     int saved;
@@ -156,7 +154,7 @@ int Overlay::Render3D() {
     return 1;
 }
 
-// 0x004b6380. The screen rectangle is in 640x480 units when +0xe4 is set;
+// The screen rectangle is in 640x480 units when +0xe4 is set;
 // the quad is clipped (with its texture coordinates) to the right and
 // bottom of the camera viewport and to the render target.
 void Overlay::LayOutQuad() {
@@ -267,7 +265,7 @@ void Overlay::LayOutQuad() {
     quadVertices[3].color = color;
 }
 
-// 0x004b6710. A rectangle as wide as the texture is copied in one block.
+// A rectangle as wide as the texture is copied in one block.
 // Not exact (105 of 365 bytes: the same instructions with other registers;
 // docs/OVERLAY_RESTORE_RECT.md).
 int Overlay::RestoreRect(const OverlayRect* rect) {
@@ -314,7 +312,6 @@ int Overlay::RestoreRect(const OverlayRect* rect) {
     return 1;
 }
 
-// 0x004b6880
 int Overlay::TintRows(int row, int count, unsigned short color) {
     long sourcePitch, pitch;
     void* source = sharedTexture->LockSurface(0, &sourcePitch, DDLOCK_WAIT | DDLOCK_NOSYSLOCK);

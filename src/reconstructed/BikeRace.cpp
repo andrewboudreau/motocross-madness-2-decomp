@@ -79,7 +79,6 @@ static inline Vector3 operator-(const Vector3& a, const Vector3& b) {
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-// 0x00417b00
 void PickerHitCallback(CollisionObject* self, CollisionObject* other) {
     BikeRace* race = g_TrackGame->eventManager->FindRaceView();
     if (race != 0 && race->objectPicker != 0) {
@@ -87,7 +86,6 @@ void PickerHitCallback(CollisionObject* self, CollisionObject* other) {
     }
 }
 
-// 0x00417b30
 void SortDescending(int* keys, int* values, int count) {
     int swapped = 1;
     for (int pass = 0; pass <= count && swapped; pass++) {
@@ -106,7 +104,6 @@ void SortDescending(int* keys, int* values, int count) {
     }
 }
 
-// 0x00417bc0
 void BikeRace::RankByPoints(int* order) {
     int points[11];
     for (int i = 0; i < racerCount; i++) {
@@ -116,7 +113,6 @@ void BikeRace::RankByPoints(int* order) {
     SortDescending(points, order, racerCount);
 }
 
-// 0x00417c30
 BikeRace::BikeRace(int flags) : GraphicsTest(flags) {
     startProbe.nextGate = 0;
     finishProbe.nextGate = 0;
@@ -234,7 +230,7 @@ static inline Vector3 ScaledVector(const Vector3& v, float scale) {
     return Vector3(v.x * scale, v.y * scale, v.z * scale);
 }
 
-// 0x00417ed0. Not exact (6758 of 6768 bytes with the jump table): every
+// Not exact (6758 of 6768 bytes with the jump table): every
 // instruction is retail's; one store in the girl offset copy (0x0041885d,
 // girlOffset.z) is scheduled after the box offset's fadd where retail puts it
 // before. The shared `length` local of the girl block keeps CreateRacers in
@@ -670,7 +666,7 @@ static inline BikeRaceManufacturerRecord& UiRider(int i) {
     return ((BikeRaceManufacturerRecord*)g_TrackGame->ui->riders)[i];
 }
 
-// 0x00419970. Not exact (13400 of 13428 strict, linked 1.0): one prologue
+// Not exact (13400 of 13428 strict, linked 1.0): one prologue
 // store slot, register choices at 0x00419b0d and 0x00419b39, a load/store
 // order at 0x00419bf0, the SIB order of one curve copy (0x0041b124) and the
 // own texture pair swapped in the frame. The order of `xor edi, edi` and
@@ -1328,7 +1324,6 @@ int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* te
     return 1;
 }
 
-// 0x0041cf30
 BikeRace::~BikeRace() {
     if (racerSlots != 0) {
         delete racerSlots;
@@ -1371,7 +1366,6 @@ BikeRace::~BikeRace() {
     }
 }
 
-// 0x0041d0d0
 int BikeRace::AppendNode(int index, RaceGatePose* source,
                          RaceGate*** tail, float scale, float height) {
     RaceGate* node =
@@ -1396,7 +1390,6 @@ int BikeRace::AppendNode(int index, RaceGatePose* source,
     return 1;
 }
 
-// 0x0041d170
 int BikeRace::BuildNodeList(RaceGateEvent* owner) {
     int count = owner->gateCount;
     RaceGatePose* sources = owner->gateSources;
@@ -1410,7 +1403,6 @@ int BikeRace::BuildNodeList(RaceGateEvent* owner) {
     return 1;
 }
 
-// 0x0041d1e0
 int BikeRace::UpdateTrackSeparation() {
     if (raceTrack != 0 && raceTrack->DistanceAlong(finishProbe.trackPos, startProbe.trackPos) > 0.0f) {
         startBeforeFinish = 0;
@@ -1420,7 +1412,6 @@ int BikeRace::UpdateTrackSeparation() {
     return startBeforeFinish;
 }
 
-// 0x0041d260
 int BikeRace::SetPaused(int value) {
     GameObject::SetPaused(value);
     JoystickDevice* joystick = g_TrackGame->controlInterface->activeJoystick;
@@ -1430,7 +1421,6 @@ int BikeRace::SetPaused(int value) {
     return 1;
 }
 
-// 0x0041d2a0
 void BikeRace::SetSceneTime(float time) {
     raceScene->RestartAllEntries(time);
 }
@@ -1439,7 +1429,6 @@ static inline float MaxFloat(float a, float b) {
     return a > b ? a : b;
 }
 
-// 0x0041d2b0
 int BikeRace::Tick(float frameTime) {
     if (!g_TrackGame->uiInteractionBlocked) {
         if (raceCamera->vehicleMode &&
@@ -1936,7 +1925,6 @@ int BikeRace::Tick(float frameTime) {
     return 1;
 }
 
-// 0x0041ea10
 int BikeRace::AnyRacerRemote() {
     if (g_TrackGame->playerCount > 1) {
         for (int i = 0; i < g_TrackGame->mode.racerCount; i++) {
@@ -1948,7 +1936,6 @@ int BikeRace::AnyRacerRemote() {
     return 0;
 }
 
-// 0x0041ea60
 void BikeRace::ReplaceMeshId(D3DIMSoultreeCharacter* character, int from, int to) {
     for (int i = 0; i < reinterpret_cast<D3DIMSoultreeObject*>(character->modelNode)->lodCount; i++) {
         for (int j = 0; j < reinterpret_cast<D3DIMSoultreeObject*>(character->modelNode)->lodTable[i].surfaceCount; j++) {
@@ -1961,7 +1948,6 @@ void BikeRace::ReplaceMeshId(D3DIMSoultreeCharacter* character, int from, int to
     }
 }
 
-// 0x0041eb20
 int BikeRace::AimCamera(int caster) {
     if (raceCamera->vehicleMode) {
         targetKind = 0xff;
@@ -2072,7 +2058,7 @@ inline KrustyBike* BikeRace::RacerAtIndex(int index) {
     return aiRacers[index - g_TrackGame->playerCount];
 }
 
-// 0x0041f1d0. Not exact (887 bytes against 881, 313 strict, linked 0.829):
+// Not exact (887 bytes against 881, 313 strict, linked 0.829):
 // retail keeps 0 in edx from the first instruction (re-zeroed after calls)
 // and has three copies of the AimCamera tail call; the branches and calls
 // are retail's (docs/BIKERACE.md).
@@ -2197,7 +2183,6 @@ void BikeRace::NextCameraTarget(int forward, int racers, int objects) {
     AimCamera(caster);
 }
 
-// 0x0041f550
 void BikeRace::ToggleReplayPause(int pauseOnly) {
     if (pauseOnly) {
         if (replayPaused) {
@@ -2210,7 +2195,6 @@ void BikeRace::ToggleReplayPause(int pauseOnly) {
     g_TrackGame->paused = replayPaused;
 }
 
-// 0x0041f590
 int BikeRace::OnChar(int character) {
     if (chatOpen && chatOverlay != 0 && chatOverlay->HandleChatKey(character, &character)) {
         if (character == 0) {
@@ -2221,7 +2205,6 @@ int BikeRace::OnChar(int character) {
     return 0;
 }
 
-// 0x0041f5e0
 int BikeRace::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     int result;
     if (g_TrackGame->network != 0 && event->kind == 0) {
@@ -2488,7 +2471,6 @@ int BikeRace::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     return 0;
 }
 
-// 0x00420040
 int BikeRace::OnNetworkMessage(int type, void* data, int from, int to, int flags) {
     int count;
     if (GameObject::OnNetworkMessage(type, data, from, to, flags)) {
@@ -2594,7 +2576,6 @@ int BikeRace::OnNetworkMessage(int type, void* data, int from, int to, int flags
     return 0;
 }
 
-// 0x004204e0
 KrustyBike* BikeRace::NextBike(int* iterator) {
     KrustyBike* racer = 0;
     if (g_TrackGame->uiInteractionBlocked) {
@@ -2627,7 +2608,6 @@ KrustyBike* BikeRace::NextBike(int* iterator) {
     return racer;
 }
 
-// 0x00420590
 void BikeRace::HandlePlayerLeft(int player) {
     if (g_TrackGame->uiInteractionBlocked) {
         return;
@@ -2649,7 +2629,6 @@ void BikeRace::HandlePlayerLeft(int player) {
     }
 }
 
-// 0x00420650
 void BikeRace::RestartRace(int mode, char* path, char* description) {
     if (g_TrackGame->network != 0) {
         return;
@@ -2758,7 +2737,6 @@ void BikeRace::RestartRace(int mode, char* path, char* description) {
     }
 }
 
-// 0x00420b00
 void BikeRace::SaveReplay(char* path, char* description) {
     g_TrackGame->ui->replayAvailable = 0;
     if (replayVcr != 0) {
@@ -2778,7 +2756,6 @@ void BikeRace::SaveReplay(char* path, char* description) {
     }
 }
 
-// 0x00420bd0
 void BikeRace::RestartReplay() {
     if (ghostVcr != 0) {
         ghostVcr->Unlink();
@@ -2853,7 +2830,6 @@ void BikeRace::RestartReplay() {
     AppendChild(ghostVcr, -1);
 }
 
-// 0x00421050
 void BikeRace::ResetStartCountdown() {
     if (g_TrackGame->playingReplay) {
         startCountdown = 0.0f;
@@ -2897,7 +2873,7 @@ static inline Vector3 Scale(const Vector3& v, float s) {
     return Vector3(s * v.x, s * v.y, s * v.z);
 }
 
-float Vec3Dot(const Vector3* a, const Vector3* b); // 0x0040ae30: (a.y*b.y + a.x*b.x) + a.z*b.z
+float Vec3Dot(const Vector3* a, const Vector3* b); // (a.y*b.y + a.x*b.x) + a.z*b.z
 // 0x005015b0 (cdecl, hidden result pointer): v * s; linked to Vec3ScaleCall.
 Vector3 Vec3ScaleCall(const Vector3& v, float s);
 
@@ -2939,7 +2915,7 @@ static inline Vector3 SubCall(const Vector3& a, const Vector3& b) {
 Vector3 BikeRaceAddCall(const Vector3& a, const Vector3& b);
 Vector3 BikeRaceSubtractCall(const Vector3& a, const Vector3& b);
 
-// 0x004210f0. Not exact (2960 bytes against 2981, 466 strict, linked
+// Not exact (2960 bytes against 2981, 466 strict, linked
 // 0.981): the call sequence is retail's (17 out-of-line Vector3
 // constructors, six scales, four dots and inverse square roots); register
 // choice and scheduling differ (docs/BIKERACE.md).
@@ -3059,7 +3035,6 @@ static inline TagBall* Ball() {
     return g_TrackGame->tagEvent->ball;
 }
 
-// 0x00421d50
 int BikeRace::RecordFrame(int kind, void* data, int flag, int recorderId, int* keep, int time) {
     *keep = 0;
     lastRecordKind = kind;
@@ -3423,7 +3398,6 @@ int BikeRace::RecordFrame(int kind, void* data, int flag, int recorderId, int* k
     return 0;
 }
 
-// 0x00422ec0
 void BikeRace::ClearRacerParts() {
     KrustyBike* racer = localRacer;
     (Vector3&)racer->states[0]->position = kVec3Zero;
@@ -3441,7 +3415,6 @@ void BikeRace::ClearRacerParts() {
     }
 }
 
-// 0x00423040
 void BikeRace::ClearAiRacerParts(int index) {
     KrustyBike* racer = aiRacers[index];
     if (racer != 0) {
@@ -3452,7 +3425,6 @@ void BikeRace::ClearAiRacerParts(int index) {
     }
 }
 
-// 0x004230e0
 int RecorderCallback(int kind, void* data, int flag, int recorderId, int* keep, int time,
                      int* milliseconds) {
     BikeRace* race = g_TrackGame->eventManager->FindRaceView();
@@ -3460,7 +3432,6 @@ int RecorderCallback(int kind, void* data, int flag, int recorderId, int* keep, 
     return race->RecordFrame(kind, data, flag, recorderId, keep, time);
 }
 
-// 0x00423140
 void BikeRace::DrawTrack(Track* track) {
     TrackListItem* list = 0;
     TrackListItem* item =
@@ -3527,7 +3498,6 @@ void BikeRace::DrawTrack(Track* track) {
     }
 }
 
-// 0x00423410
 int BikeRace::Render3D() {
     Vector3 a;
     Vector3 b;
@@ -3596,7 +3566,6 @@ int BikeRace::Render3D() {
     return 1;
 }
 
-// 0x00423790
 void BikeRace::SetDetailLevel(int level) {
     g_ActiveLodSettings = g_TrackGame->bladeRenderer ? g_BladeLodSettings : g_NonBladeLodSettings;
     ((D3DIMSoultreeObject*)localRacer->modelNode)->ApplyLodSettings(level);
@@ -3613,7 +3582,6 @@ void BikeRace::SetDetailLevel(int level) {
     }
 }
 
-// 0x00423880
 int BikeRace::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
     if (TestInputEvent(DIK_5, 0, event, 0x80)) {
         drawChildren = 1 - drawChildren;

@@ -27,7 +27,7 @@ int CompareRowNumbersDescending(const void* a, const void* b);
 int CompareCashAscending(const void* a, const void* b);
 int CompareCashDescending(const void* a, const void* b);
 
-// 0x004d4ba0: opens the dialog the career's state calls for (KrustyUI
+// Opens the dialog the career's state calls for (KrustyUI
 // 0x0049a105 calls it too).
 void OpenCareerDialog();
 
@@ -37,7 +37,7 @@ struct CircuitPointsRank {
     int racer;                                // +0x04: racer
 };
 
-// 0x004d8c20: qsort order of CircuitPointsRank rows, most points first.
+// Qsort order of CircuitPointsRank rows, most points first.
 int CompareRankPoints(const void* a, const void* b);
 
 
@@ -45,7 +45,7 @@ int CompareRankPoints(const void* a, const void* b);
 class PCBonusTrackDlg : public UIDialog {
 public:
     PCBonusTrackDlg() : UIDialog(1, "PCDeal.dtm") {}
-    void HandleEvent(DialogEvent* event); // 0x004d9cd0
+    void HandleEvent(DialogEvent* event);
 };
 
 // RTTI: PCBailoutDlg : UIDialog (vtable 0x005573b0; 0x7f64 bytes): offers
@@ -53,7 +53,7 @@ public:
 class PCBailoutDlg : public UIDialog {
 public:
     PCBailoutDlg() : UIDialog(1, "PCDeal.dtm") {}
-    void HandleEvent(DialogEvent* event); // 0x004d8fc0
+    void HandleEvent(DialogEvent* event);
 
     int entryFee;                             // +0x7f58: the entry fee
     int playerCash;                           // +0x7f5c: the player's cash
@@ -65,14 +65,14 @@ public:
 class PCFinishedDlg : public UIDialog {
 public:
     PCFinishedDlg() : UIDialog(1, "PCFinish.dtm") {}
-    void HandleEvent(DialogEvent* event); // 0x004d94e0
+    void HandleEvent(DialogEvent* event);
 };
 
 // RTTI: PCBunnyDlg : UIDialog (vtable 0x0055732c; 0x7f64 bytes).
 class PCBunnyDlg : public UIDialog {
 public:
     PCBunnyDlg() : UIDialog(1, "PCDeal.dtm") {}
-    void HandleEvent(DialogEvent* event); // 0x004d9860
+    void HandleEvent(DialogEvent* event);
 
     int entryFee;                             // +0x7f58: the entry fee
     int playerCash;                           // +0x7f5c: the player's cash
@@ -83,7 +83,7 @@ public:
 class PCFailedDlg : public UIDialog {
 public:
     PCFailedDlg() : UIDialog(1, "PCTrans.dtm") {}
-    void HandleEvent(DialogEvent* event); // 0x004d9340
+    void HandleEvent(DialogEvent* event);
 };
 
 // RTTI: PCLastRaceDlg : UIDialog (vtable 0x00554a90): the last race's
@@ -91,22 +91,22 @@ public:
 class PCLastRaceDlg : public UIDialog {
 public:
     PCLastRaceDlg() : UIDialog(1, "PCLRace.dtm") {} // inline (KrustyUI 0x00499b20)
-    void HandleEvent(DialogEvent* event); // 0x004d8660
-    void PayOutRace();             // 0x004d8c40: pays out the race
+    void HandleEvent(DialogEvent* event);
+    void PayOutRace();             // pays out the race
 };
 
 // RTTI: PCCompleteDlg : UIDialog (vtable 0x00557014; 0x7f58 bytes).
 class PCCompleteDlg : public UIDialog {
 public:
     PCCompleteDlg() : UIDialog(1, "PCTrans.dtm") {}
-    void HandleEvent(DialogEvent* event); // 0x004da1b0
+    void HandleEvent(DialogEvent* event);
 };
 
 // RTTI: PCNewEventDlg : UIDialog (vtable 0x00556f90; 0x7f58 bytes).
 class PCNewEventDlg : public UIDialog {
 public:
     PCNewEventDlg() : UIDialog(1, "PCTrans.dtm") {}
-    void HandleEvent(DialogEvent* event); // 0x004d9fd0
+    void HandleEvent(DialogEvent* event);
 };
 
 // RTTI: PCCentralNextDlg : UIDialog (vtable 0x0055711c; 0x7f58 bytes): the
@@ -114,7 +114,7 @@ public:
 class PCCentralNextDlg : public UIDialog {
 public:
     PCCentralNextDlg() : UIDialog(1, "PCCNext.dtm") {}
-    void HandleEvent(DialogEvent* event); // 0x004d7f40
+    void HandleEvent(DialogEvent* event);
 };
 
 // RTTI: PCCentralBikeRiderDlg : UIDialog (vtable 0x005571a0; 0x7f9c bytes):
@@ -126,19 +126,19 @@ public:
 class PCCentralBikeRiderDlg : public UIDialog {
 public:
     PCCentralBikeRiderDlg() : UIDialog(1, "PCCBikeR.dtm") {}
-    virtual int Tick(float frameTime);                 // 0x004d72c0: turns the bike view
-    virtual int RenderPre3D();                // 0x004d77d0: applies the chosen bike and rider skins
-    virtual void MarkPendingRelease();        // 0x004d72a0: hides the bike view
+    virtual int Tick(float frameTime);                 // turns the bike view
+    virtual int RenderPre3D();                // applies the chosen bike and rider skins
+    virtual void MarkPendingRelease();        // hides the bike view
     // Slots 22 and 23: 0x0044fab0 and 0x0044fa00, folded with
     // SPBikeRiderDlg::OnControlRelease and OnControlPress.
     virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
-    void HandleEvent(DialogEvent* event); // 0x004d6770
-    void SyncValues(int apply);     // 0x004d7d70: stores the chosen bike and rider
-    void FillBikeRiderLists();             // 0x004d6fc0: fills the bike and rider lists
-    void PaintPlateNumber(int number);   // 0x004d71f0: paints the plate number on every bike
-    void ApplyChosenRider();             // 0x004d78c0: takes the chosen rider
-    void ApplyChosenBike();             // 0x004d7900: applies the chosen bike
+    void HandleEvent(DialogEvent* event);
+    void SyncValues(int apply);     // stores the chosen bike and rider
+    void FillBikeRiderLists();             // fills the bike and rider lists
+    void PaintPlateNumber(int number);   // paints the plate number on every bike
+    void ApplyChosenRider();             // takes the chosen rider
+    void ApplyChosenBike();             // applies the chosen bike
 
     Vector3 viewEye;                          // +0x7f58: the bike view's eye
     Vector3 viewTarget;                       // +0x7f64: and target
@@ -157,7 +157,7 @@ public:
 class PCCentralStandingsDlg : public UIDialog {
 public:
     PCCentralStandingsDlg() : UIDialog(1, "PCCStand.dtm") {}
-    void HandleEvent(DialogEvent* event); // 0x004d8380
+    void HandleEvent(DialogEvent* event);
 };
 
 // RTTI: PCCentralDlg : UIDialog (vtable 0x00554a0c; 0x7f64 bytes): the
@@ -165,8 +165,8 @@ public:
 class PCCentralDlg : public UIDialog {
 public:
     PCCentralDlg() : UIDialog(1, "PCC.dtm") {}
-    void HandleEvent(DialogEvent* event); // 0x004d5f70
-    void OpenPage(int page);     // 0x004d6570: opens page `page` (0..2)
+    void HandleEvent(DialogEvent* event);
+    void OpenPage(int page);     // opens page `page` (0..2)
 
     PCCentralNextDlg* nextPage;               // +0x7f58
     PCCentralBikeRiderDlg* bikeRiderPage;     // +0x7f5c
@@ -178,8 +178,8 @@ public:
 class PCNewDlg : public UIDialog {
 public:
     PCNewDlg() : UIDialog(1, "PCNew.dtm") {}
-    void HandleEvent(DialogEvent* event); // 0x004d5d20
-    // 0x004d5f40: where the answers go.
+    void HandleEvent(DialogEvent* event);
+    // Where the answers go.
     void SetAnswerTargets(char* name, int* difficulty, int* bikeClass, int* opponents);
 
     char* careerName;                         // +0x7f58: name (64 bytes)
@@ -193,12 +193,12 @@ public:
 class PCStartupDlg : public UIDialog {
 public:
     PCStartupDlg() : UIDialog(1, "PCStart.dtm") {} // 0x8074 bytes (PCCentralDlg 0x004d6125)
-    void HandleEvent(DialogEvent* event); // 0x004d4d20
-    void EnableButtons();             // 0x004d5600: enables the buttons
-    void FillLists();             // 0x004d56c0: fills the lists
-    // 0x004d59a0: adds `circuit` as row `row` of the lists.
+    void HandleEvent(DialogEvent* event);
+    void EnableButtons();             // enables the buttons
+    void FillLists();             // fills the lists
+    // Adds `circuit` as row `row` of the lists.
     void AddCircuitRow(ProCircuit* circuit, int row);
-    void FreeFileNames();             // 0x004d5ca0: frees the file names
+    void FreeFileNames();             // frees the file names
 
     char** careerFiles;                       // +0x7f58: career file names
     int careerFileCount;                      // +0x7f5c: their count

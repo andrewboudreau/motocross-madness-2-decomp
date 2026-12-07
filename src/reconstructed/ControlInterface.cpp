@@ -15,7 +15,6 @@ static inline float BindingMin(float a, float b) {
     return a < b ? a : b;
 }
 
-// 0x0043caa0
 int TestInputEvent(int control, int kind, const ControlEvent* event, int modifier) {
     if (event->control == control && event->kind == kind &&
         (!g_TrackGame->controlInterface->keyboard ||
@@ -24,12 +23,10 @@ int TestInputEvent(int control, int kind, const ControlEvent* event, int modifie
     return 0;
 }
 
-// 0x0043cae0
 ControlMapping::ControlMapping() {
     Clear();
 }
 
-// 0x0043caf0
 void ControlMapping::Clear() {
     for (int i = 0; i < 50; i++) {
         keys[i] = -1;
@@ -39,25 +36,21 @@ void ControlMapping::Clear() {
     }
 }
 
-// 0x0043cb30
 void ControlMapping::SetKey(int control, int key) {
     if (control >= 0 && control < 50)
         keys[control] = key;
 }
 
-// 0x0043cb50
 void ControlMapping::SetJoystickButton(int control, int button, int device) {
     if (control >= 0 && control < 50 && device < 8)
         joystickButtons[device][control] = button;
 }
 
-// 0x0043cb80
 void ControlMapping::SetMouseButton(int control, int button) {
     if (control >= 0 && control < 50)
         mouseButtons[control] = button;
 }
 
-// 0x0043cba0
 void ControlMapping::GetKey(int control, int* result) {
     if (control >= 0 && control < 50)
         *result = keys[control];
@@ -65,7 +58,6 @@ void ControlMapping::GetKey(int control, int* result) {
         *result = -1;
 }
 
-// 0x0043cbd0
 void ControlMapping::GetJoystickButton(int control, int* result, int device) {
     if (control >= 0 && control < 50 && device < 8)
         *result = joystickButtons[device][control];
@@ -73,7 +65,6 @@ void ControlMapping::GetJoystickButton(int control, int* result, int device) {
         *result = -1;
 }
 
-// 0x0043cc10
 void ControlMapping::GetMouseButton(int control, int* result) {
     if (control >= 0 && control < 50)
         *result = mouseButtons[control];
@@ -81,12 +72,10 @@ void ControlMapping::GetMouseButton(int control, int* result) {
         *result = -1;
 }
 
-// 0x0043cc40
 ControlBinding::ControlBinding() {
     Reset();
 }
 
-// 0x0043cc50
 ControlBinding::ControlBinding(float minimum, float maximum, float center,
                                              int id, int axis, float deadZone) {
     Reset();
@@ -100,7 +89,6 @@ ControlBinding::ControlBinding(float minimum, float maximum, float center,
     deadZoneLow = center - deadZone;
 }
 
-// 0x0043cca0
 void ControlBinding::Reset() {
     currentValue = 0;
     centerValue = 0;
@@ -119,23 +107,20 @@ void ControlBinding::Reset() {
     repeatInterval = 0;
 }
 
-// 0x0043cce0
 void ControlBinding::SetKeys(int first, int second) {
     firstKey = first;
     secondKey = second;
 }
 
-// 0x0043cd00
 ControlBinding::~ControlBinding() {
     Unbind();
 }
 
-// 0x0043cd10
 void ControlBinding::Recenter() {
     currentValue = centerValue;
 }
 
-// 0x0043cd20: maps value/range onto [min, max]; inside the dead zone the
+// Maps value/range onto [min, max]; inside the dead zone the
 // value snaps to the centre.
 void ControlBinding::SetFromAxis(float value, float range) {
     float mapped = (maxValue - minValue) * (value / range) + minValue;
@@ -144,19 +129,17 @@ void ControlBinding::SetFromAxis(float value, float range) {
     currentValue = BindingMin(BindingMax(mapped, minValue), maxValue);
 }
 
-// 0x0043cd90
 void ControlBinding::Adjust(float delta) {
     currentValue += delta;
     currentValue = BindingMin(BindingMax(currentValue, minValue), maxValue);
 }
 
-// 0x0043cde0: asks the owning device to drop bindings with this id.
+// Asks the owning device to drop bindings with this id.
 void ControlBinding::Unbind() {
     if (g_TrackGame->controlInterface && owner)
         owner->RemoveBindings(bindingId);
 }
 
-// 0x0043ce00
 ControlInterface::ControlInterface() {
     joystickCount = 0;
     activeJoystickIndex = 0;
@@ -169,10 +152,8 @@ ControlInterface::ControlInterface() {
     queuedEventCount = 0;
 }
 
-// 0x0043ce60
 ControlInterface::~ControlInterface() {}
 
-// 0x0043ce70
 int ControlInterface::SetMapping(ControlMapping* newMapping) {
     if (!newMapping)
         return 0;
@@ -180,17 +161,16 @@ int ControlInterface::SetMapping(ControlMapping* newMapping) {
     return 1;
 }
 
-// 0x0057985c: writable zero-filled storage, shared by every interface.
+// Writable zero-filled storage, shared by every interface.
 // The original name and translation unit ownership are not established.
 int g_LastBindingId;
 
-// 0x0043ce90: callers supply their ControlInterface in ecx, but this body
+// Callers supply their ControlInterface in ecx, but this body
 // accesses only the global counter and returns its incremented value.
 int ControlInterface::NextBindingId() {
     return ++g_LastBindingId;
 }
 
-// 0x0043cea0
 void ControlInterface::QueueEvent(int control, int kind, int pressed, int device) {
     events[queuedEventCount].control = control;
     events[queuedEventCount].device = device;
@@ -200,7 +180,7 @@ void ControlInterface::QueueEvent(int control, int kind, int pressed, int device
     queuedEventCount++;
 }
 
-// 0x0043cf00: has the keyboard, mouse and joysticks read their input, then
+// Has the keyboard, mouse and joysticks read their input, then
 // passes each queued event, stamped with the keyboard's modifier state, to
 // the global object (slot 13 for releases, 14 for presses) with the
 // device's entry for that control.
@@ -255,7 +235,6 @@ int ControlInterface::DispatchInput(int value) {
     return 1;
 }
 
-// 0x0043d080
 int DecodeTextureSize(int bits, int index, int byteIndex) {
     switch (bits >> (index * 2) >> (byteIndex * 8) & 3) {
     case 0:

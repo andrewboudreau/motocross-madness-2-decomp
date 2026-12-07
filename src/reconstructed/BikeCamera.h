@@ -10,10 +10,10 @@ class Bike;
 // the translation unit is not established.
 class BikeCamera : public VehicleCamera {
 public:
-    explicit BikeCamera(int flags); // 0x00416e20
+    explicit BikeCamera(int flags);
     virtual ~BikeCamera();          // 0x00416e70 (deleting wrapper 0x00416e50)
 
-    // 0x00416e80: VehicleCamera's setup (0x0052b9e0); this or 0.
+    // VehicleCamera's setup (0x0052b9e0); this or 0.
     BikeCamera* SetupBikeCamera(void* context, float fieldOfViewEaseRate, float distanceEaseRate, float initialLookAhead,
                                       float initialFollowHeight, float initialYawOffset, int capacity, int count,
                                       const int* list);

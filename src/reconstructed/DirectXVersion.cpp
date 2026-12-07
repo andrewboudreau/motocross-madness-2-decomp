@@ -39,10 +39,9 @@ typedef HRESULT(WINAPI* DIRECTINPUTCREATE)(HINSTANCE, DWORD, VOID**, IUnknown*);
 
 // The VC6 DDRAW.H is the DirectX 5 header; the two later interface IDs come
 // from DirectXGuids.cpp (retail values at the commented addresses).
-extern "C" const GUID IID_IDirectDrawSurface4; // 0x005560f0
-extern "C" const GUID IID_IDirectDraw7;        // 0x005560b0
+extern "C" const GUID IID_IDirectDrawSurface4;
+extern "C" const GUID IID_IDirectDraw7;
 
-// 0x00448560
 void GetDXVersion(DWORD* pdwDXVersion, DWORD* pdwDXPlatform, DWORD* pdwBlade)
 {
     HRESULT              hr;

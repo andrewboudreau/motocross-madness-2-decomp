@@ -11,7 +11,6 @@
 // 0x0052d0d0..0x0052d2bc; the vfwdeco.cpp code comes before it and the
 // next TU's initializers (0x0052d2e0..) after it. Names are provisional.
 
-// 0x0052d0d0
 void DeleteDisplays() {
     for (int i = 0; i < g_DisplayCount; i++) {
         if (g_Displays[i]) {
@@ -22,7 +21,6 @@ void DeleteDisplays() {
     g_DisplayCount = 0;
 }
 
-// 0x0052d120
 int CompareDisplayModes(const void* first, const void* second) {
     const DisplayMode* a = (const DisplayMode*)first;
     const DisplayMode* b = (const DisplayMode*)second;
@@ -39,7 +37,7 @@ int CompareDisplayModes(const void* first, const void* second) {
     return 0;
 }
 
-// 0x0052d180. The bit field and +0x68 are cleared before the two
+// The bit field and +0x68 are cleared before the two
 // 0x7fffffff times: that order puts retail's `xor esi, esi` ahead of the
 // bit-2 mask.
 VideoCard::VideoCard() {
@@ -63,18 +61,15 @@ VideoCard::VideoCard() {
     totalVideoMemory = 0;
 }
 
-// 0x0052d220
 void VideoCard::ReleaseResources() {
     if (displayModes)
         DebugFree(displayModes, __FILE__, 63);
 }
 
-// 0x0052d240
 VideoCard::~VideoCard() {
     ReleaseResources();
 }
 
-// 0x0052d250
 int VideoCard::FindDisplayMode(int width, int height, int bitDepth, int bufferCount, int refreshRate) {
     qsort(displayModes, displayModeCount, sizeof(DisplayMode), CompareDisplayModes);
     for (int i = 0; i < displayModeCount; i++) {

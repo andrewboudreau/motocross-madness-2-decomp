@@ -80,20 +80,20 @@ extern "C" void* __stdcall ImmAssociateContext(void* window, void* context);
 
 // Direct3D device GUIDs (their values are the DirectX IIDs of the same
 // names); 0x00556040 is the "Blade" renderer's, which is not a DirectX one.
-extern "C" const Guid IID_IDirect3DRampDevice;   // 0x00556190
-extern "C" const Guid IID_IDirect3DRGBDevice;    // 0x005561a0
-extern "C" const Guid IID_IDirect3DHALDevice;    // 0x005561b0
-extern "C" const Guid IID_IDirect3DMMXDevice;    // 0x005561c0
-extern "C" const Guid IID_IDirect3DRefDevice;    // 0x005561d0
-extern "C" const Guid IID_IDirect3DNullDevice;   // 0x005561e0
-extern const Guid g_BladeDeviceGuid;   // 0x00556040: storage in GraphicsState.cpp
+extern "C" const Guid IID_IDirect3DRampDevice;
+extern "C" const Guid IID_IDirect3DRGBDevice;
+extern "C" const Guid IID_IDirect3DHALDevice;
+extern "C" const Guid IID_IDirect3DMMXDevice;
+extern "C" const Guid IID_IDirect3DRefDevice;
+extern "C" const Guid IID_IDirect3DNullDevice;
+extern const Guid g_BladeDeviceGuid;   // storage in GraphicsState.cpp
 
 // Display set-up outside PCGame (cdecl; names provisional).
-int EnumerateDisplays(void* window);                // 0x004c9600: enumerates the displays
-// 0x004ccd60: chooses the display (and whether the Blade renderer is used).
+int EnumerateDisplays(void* window);                // enumerates the displays
+// Chooses the display (and whether the Blade renderer is used).
 PCVideoCard* ChooseDisplay(int flag, int useLast, int* blade);
-int ChooseJoystick(int useLast);                 // 0x004cd610: chooses the joystick
-// 0x005119c0: fills a pixel format for texture format `format`.
+int ChooseJoystick(int useLast);                 // chooses the joystick
+// Fills a pixel format for texture format `format`.
 void FillPixelFormat(int format, void* pixelFormat);
 
 // 0x00689940: a FILTERKEYS-sized structure (24 bytes) cleared by the
@@ -109,7 +109,7 @@ struct UnknownFilterKeys {
 };
 UnknownFilterKeys g_FilterKeys;
 
-// 0x004bfa80: the current time in milliseconds, read at 1 ms timer
+// The current time in milliseconds, read at 1 ms timer
 // resolution. It sits just before PCGame's constructor; its TU is inferred
 // from that position only.
 unsigned int ReadClock() {
@@ -119,7 +119,6 @@ unsigned int ReadClock() {
     return time;
 }
 
-// 0x004bfaa0
 PCGame::PCGame() {
     instanceHandle = 0;
     windowHandle = 0;
@@ -147,17 +146,15 @@ PCGame::PCGame() {
     g_FilterKeys.size = sizeof(g_FilterKeys);
 }
 
-// 0x004bfc20
 PCGame::~PCGame() {
     CoUninitialize();
 }
 
-// 0x004bfc40
 int PCGame::Initialize() {
     return Game::Initialize();
 }
 
-// 0x004bfc50: PCGame's start-up. Chooses the Direct3D device from the
+// PCGame's start-up. Chooses the Direct3D device from the
 // "Renderer" setting, enumerates and (re)profiles the displays, picks the
 // display and its feature flags and the joystick, then runs Game's
 // initialiser.
@@ -241,14 +238,13 @@ int PCGame::StartUp(char* message) {
     return Game::CreateObjects(message);
 }
 
-// 0x004c0230
 int PCGame::Shutdown() {
     int result = Game::Shutdown();
     ShowCursor(1);
     return result;
 }
 
-// 0x004c0250: while the window is active, hides the cursor (full screen),
+// While the window is active, hides the cursor (full screen),
 // restores lost surfaces and runs the root object's slot 18.
 int PCGame::OnActivate() {
     if (display && GetActiveWindow() == windowHandle) {
@@ -268,7 +264,6 @@ int PCGame::OnActivate() {
     return 1;
 }
 
-// 0x004c0310
 int PCGame::OnDeactivate() {
     if (rootObject)
         rootObject->OnDeactivate();
@@ -277,21 +272,19 @@ int PCGame::OnDeactivate() {
     return 1;
 }
 
-// 0x004c0340
 int PCGame::OnChar(int character) {
     if (inputSuspended)
         return 1;
     return rootObject->OnChar(character);
 }
 
-// 0x004c0370
 int PCGame::OnKeyDown(int key) {
     if (inputSuspended)
         return 1;
     return rootObject->OnKeyDown(key);
 }
 
-// 0x004c03a0: control 0xb7 released (kind 0) triggers the +0x10 object.
+// Control 0xb7 released (kind 0) triggers the +0x10 object.
 int PCGame::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
     if (Game::OnControlRelease(event, entry))
         return 1;
@@ -303,7 +296,7 @@ int PCGame::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
     return 0;
 }
 
-// 0x004c0400: with the debug bit, control 0x41 toggles the render target's
+// With the debug bit, control 0x41 toggles the render target's
 // fill mode between solid and wireframe.
 int PCGame::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (Game::OnControlPress(event, entry))
@@ -315,12 +308,11 @@ int PCGame::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     return 0;
 }
 
-// 0x004c0470
 void PCGame::SetWindowRect(const Win32Rect* rect) {
     windowRect = *rect;
 }
 
-// 0x004c04a0: switches to display mode `mode` (full screen) or back to
+// Switches to display mode `mode` (full screen) or back to
 // 640x480 (windowed), recreating the render target through slot 33, then
 // reattaches the camera.
 int PCGame::SwitchDisplayMode(int mode) {
@@ -354,7 +346,7 @@ int PCGame::SwitchDisplayMode(int mode) {
     return 1;
 }
 
-// 0x004c05a0: in full screen, drops duplicate modes ("HighestRefreshOnly"
+// In full screen, drops duplicate modes ("HighestRefreshOnly"
 // keeps the last of each), modes other than 16-bit, and modes the video
 // memory cannot hold with "MinimumTextureMB" left over.
 int PCGame::FilterDisplayModes(PCVideoCard* display) {
@@ -401,7 +393,6 @@ int PCGame::FilterDisplayModes(PCVideoCard* display) {
     return 1;
 }
 
-// 0x004c0760
 int PCGame::LimitDisplayModes(PCVideoCard* display, int width, int height) {
     if (fullScreen && !display->keepAllDisplayModes) {
         for (int i = 0; i < display->displayModeCount; i++) {
@@ -413,7 +404,7 @@ int PCGame::LimitDisplayModes(PCVideoCard* display, int width, int height) {
     return 1;
 }
 
-// 0x004c07d0: sets the render target's default render states and the
+// Sets the render target's default render states and the
 // device's texture stage 0 states, choosing dithering, antialiasing and the
 // filters from the "DriverInfo\<driver>\Allow..." bits (+0x2d4) and the
 // device capabilities.
@@ -468,7 +459,7 @@ int PCGame::SetRenderStates() {
     return 1;
 }
 
-// 0x004c0a90: creates the PCRenderTarget on the display's surface and
+// Creates the PCRenderTarget on the display's surface and
 // records the display's two mode values (+0x58, +0x5c).
 RenderTarget* PCGame::CreateRenderTarget() {
     int frames = display->renderSurface ? 1 : display->frameBufferCount;
@@ -496,7 +487,7 @@ RenderTarget* PCGame::CreateRenderTarget() {
     return target;
 }
 
-// 0x004c0c10: "lobby" on the command line (last match wins) starts the
+// "lobby" on the command line (last match wins) starts the
 // network object in mode 4.
 int PCGame::CheckLobbyLaunch() {
     if (__argc >= 2) {
@@ -513,7 +504,7 @@ int PCGame::CheckLobbyLaunch() {
     return 1;
 }
 
-// 0x004c0c60: records the window rectangle, then sets 640x480x16 (hiding
+// Records the window rectangle, then sets 640x480x16 (hiding
 // the cursor in full screen) and runs slot 33.
 int PCGame::InitializeDisplay() {
     GetWindowRect(windowHandle, &windowRect);
@@ -543,7 +534,7 @@ int PCGame::InitializeDisplay() {
         name = slash + 1;                          \
     }
 
-// 0x004c0d10: unless all cached profiles load, profiles every display: its mode
+// Unless all cached profiles load, profiles every display: its mode
 // list, whether windowed, full-screen, software and hardware rendering work,
 // its video memory, AGP, whether ten 256x256 textures fit and the partial
 // texture blit timing.
@@ -678,7 +669,7 @@ int PCGame::ProfileDisplays() {
     return 1;
 }
 
-// 0x004c1410: whether any display lacks a current profile (version 7 with
+// Whether any display lacks a current profile (version 7 with
 // an identical saved identifier).
 int PCGame::IsAnyProfileStale() {
     for (int i = 0; i < g_DisplayCount; i++) {
@@ -706,7 +697,7 @@ int PCGame::IsAnyProfileStale() {
     return 0;
 }
 
-// 0x004c1610: records the display's identifier under "DriverInfo\\<name>"
+// Records the display's identifier under "DriverInfo\\<name>"
 // and marks it profiled (version 7).
 int PCGame::SaveDisplayProfile(PCVideoCard* display) {
     char name[256];
@@ -719,14 +710,13 @@ int PCGame::SaveDisplayProfile(PCVideoCard* display) {
     return 1;
 }
 
-// 0x004c16b0
 int PCGame::ProfileEveryDisplay() {
     for (int i = 0; i < g_DisplayCount; i++)
         SaveDisplayProfile(g_Displays[i]);
     return 1;
 }
 
-// 0x004c16f0: loads the display's saved profile. Fails (0) unless the saved
+// Loads the display's saved profile. Fails (0) unless the saved
 // mode list matches the display's; marks the display disabled (+0xb74 bit 1)
 // when the profile says so. The retail function returns without freeing the
 // saved modes on the two disabled paths.
@@ -793,7 +783,7 @@ int PCGame::LoadDisplayProfile(PCVideoCard* display) {
     return 1;
 }
 
-// 0x004c1a00: deletes every display's cached data under DriverInfo (the
+// Deletes every display's cached data under DriverInfo (the
 // mode lists, "PartialTextureBlt" and the 32 "BltSpeed" entries), then the
 // display keys themselves.
 int PCGame::DeleteDisplayProfiles() {
@@ -832,7 +822,7 @@ int PCGame::DeleteDisplayProfiles() {
     return 1;
 }
 
-// 0x004c1c20: a DWORD setting.
+// a DWORD setting.
 int PCGame::GetRegistryInt(const char* name, int defaultValue) {
     unsigned long size = sizeof(int);
     char path[256];
@@ -848,7 +838,7 @@ int PCGame::GetRegistryInt(const char* name, int defaultValue) {
     return value;
 }
 
-// 0x004c1d50: a float setting, stored as a DWORD.
+// a float setting, stored as a DWORD.
 float PCGame::GetRegistryFloat(const char* name, float defaultValue) {
     unsigned long size = sizeof(float);
     char path[256];
@@ -864,7 +854,7 @@ float PCGame::GetRegistryFloat(const char* name, float defaultValue) {
     return value;
 }
 
-// 0x004c1e80: a boolean setting.
+// a boolean setting.
 int PCGame::GetRegistryFlag(const char* name, int defaultValue) {
     unsigned long size = sizeof(int);
     char path[256];
@@ -882,7 +872,7 @@ int PCGame::GetRegistryFlag(const char* name, int defaultValue) {
     return value;
 }
 
-// 0x004c1fc0: a string setting; copies the default when it is missing.
+// a string setting; copies the default when it is missing.
 int PCGame::GetRegistryString(const char* name, const char* defaultValue, char* buffer,
                               unsigned long* size) {
     char path[256];
@@ -902,7 +892,7 @@ int PCGame::GetRegistryString(const char* name, const char* defaultValue, char* 
     return result;
 }
 
-// 0x004c2110: a binary setting.
+// a binary setting.
 int PCGame::GetRegistryBinary(const char* name, void* data, unsigned long* size) {
     char path[256];
     UNKNOWN_SETTING_PATH(path, name)
@@ -965,7 +955,7 @@ int PCGame::SetRegistryFlag(const char* name, int value) {
     return result;
 }
 
-// 0x004c2370: writes a string setting.
+// Writes a string setting.
 int PCGame::SetRegistryString(const char* name, const char* value) {
     int result = 1;
     char path[256];
@@ -981,7 +971,7 @@ int PCGame::SetRegistryString(const char* name, const char* value) {
     return result;
 }
 
-// 0x004c24b0: writes a binary setting.
+// Writes a binary setting.
 int PCGame::SetRegistryBinary(const char* name, const void* data, unsigned long size) {
     int result = 1;
     char path[256];

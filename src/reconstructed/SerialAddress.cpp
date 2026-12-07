@@ -11,7 +11,7 @@
 #include "NetProcs.h"
 #include "DlgProcs.h"
 
-// 0x004ae2f0: "ButBaud" index to baud rate.
+// "ButBaud" index to baud rate.
 static int SerialBaudRate(int index) {
     switch (index) {
     case 0: return 4800;
@@ -28,7 +28,7 @@ static int SerialBaudRate(int index) {
     return 0;
 }
 
-// 0x004ae370: "ButStop" index to stop bits (ONESTOPBIT, ONE5STOPBITS, TWOSTOPBITS).
+// "ButStop" index to stop bits (ONESTOPBIT, ONE5STOPBITS, TWOSTOPBITS).
 static int SerialStopBits(int index) {
     switch (index) {
     case 0: return 0;
@@ -38,7 +38,7 @@ static int SerialStopBits(int index) {
     return 0;
 }
 
-// 0x004ae390: "ButParity" index (none, even, odd, mark) to NOPARITY,
+// "ButParity" index (none, even, odd, mark) to NOPARITY,
 // EVENPARITY, ODDPARITY, MARKPARITY.
 static int SerialParity(int index) {
     switch (index) {
@@ -50,7 +50,7 @@ static int SerialParity(int index) {
     return 0;
 }
 
-// 0x004ae3d0: "ButFlow" index to DPCPA_NOFLOW .. DPCPA_RTSDTRFLOW.
+// "ButFlow" index to DPCPA_NOFLOW .. DPCPA_RTSDTRFLOW.
 static int SerialFlowControl(int index) {
     switch (index) {
     case 0: return 0;
@@ -62,7 +62,6 @@ static int SerialFlowControl(int index) {
     return 0;
 }
 
-// 0x004ae410
 void BuildComPortAddress(SerialSettings* settings, NetComPortAddress* address) {
     address->port = settings->port + 1;              // "ButPort" index to COM number
     address->baudRate = SerialBaudRate(settings->baudRate);

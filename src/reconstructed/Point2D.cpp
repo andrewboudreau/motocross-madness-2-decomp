@@ -5,22 +5,18 @@
 
 #include "Rectangle2D.h"
 
-// 0x004d28b0
 Point2D::Point2D(float x, float y) : x(x), y(y)
 {
 }
 
-// 0x004d28f0
 Point2D::Point2D(const Point2D& other) : x(other.x), y(other.y)
 {
 }
 
-// 0x004d2910
 Point2D::~Point2D()
 {
 }
 
-// 0x004d2920
 Point2D& Point2D::operator=(const Point2D& other)
 {
     if (this != &other) {

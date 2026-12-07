@@ -88,8 +88,8 @@ void ResolveContactImpulse(float restitution, float invMass, SoultreeObject* nod
 // or returning Vec3 work unchanged.
 struct ContactVec3 : public Vec3 {
     ContactVec3() {}
-    ContactVec3(float x_, float y_, float z_);      // 0x00404e60
-    ContactVec3& operator+=(const ContactVec3& v);  // 0x00428060
+    ContactVec3(float x_, float y_, float z_);
+    ContactVec3& operator+=(const ContactVec3& v);
 };
 
 // Out-of-line Vec3 * float (0x005015b0) at the sites where retail calls it.
@@ -291,7 +291,7 @@ static void SoultreeStaticCollisionCallback(CollisionObject* self, CollisionObje
 // D:\aardvark\VC\krusty2\SoulTreePhysics.cpp, so the file argument is that literal.
 #define SP_FILE "D:\\aardvark\\VC\\krusty2\\SoulTreePhysics.cpp"
 
-extern int g_SoultreeInstanceCounter;      // 0x00689f14: cycles 0..5 (staggerPhase takes the old value)
+extern int g_SoultreeInstanceCounter;      // cycles 0..5 (staggerPhase takes the old value)
 
 // cdecl 0x004b5a60 is OrientationAnglesFromVectors (../common/Math3D.h).
 
@@ -424,7 +424,6 @@ GameObject* SoultreePhysicsBaseObject::InitializePhysics(int renderContext, int 
     return this;
 }
 
-// 0x00501230
 void SoultreePhysicsBaseObject::InstallCollisionCallbacks()
 {
     collisionObject->onHitCallback = SoultreeCollisionCallback;
@@ -937,10 +936,10 @@ struct SoultreeSinkObject {        // attachment pointEmitter target (type 4)
     // SteamParticleEmitter's setters (src/reconstructed/ParticleEmitters.h); the decoded
     // stores agree. Restart/Burst are that sample's provisional names.
     void SetPosition(Vec3 v);  // 0x004ba2c0 thiscall, callee pops 0xc: previousPosition = +0x48, then +0x48 = v
-    void Restart();            // 0x004ba300: +0x60 = 1, +0x44 = +0x40, +0x6c = 1
-    void Burst();              // 0x004ba320: +0x44 = 0.0001, +0x6c = +0x70 = 1
-    void StopEmitting();       // 0x004ba340: +0x60 = 0, previousPosition = position
-    void SetColor(int r, int g, int b);  // 0x004ba360: +0x478 = (r << 16) | (g << 8) | (b & 0xff)
+    void Restart();            // +0x60 = 1, +0x44 = +0x40, +0x6c = 1
+    void Burst();              // +0x44 = 0.0001, +0x6c = +0x70 = 1
+    void StopEmitting();       // +0x60 = 0, previousPosition = position
+    void SetColor(int r, int g, int b);  // +0x478 = (r << 16) | (g << 8) | (b & 0xff)
 };
 
 // The type-4 attachment target (pointEmitter).  Slot 21 reloads it at every use; caching it

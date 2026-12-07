@@ -6,8 +6,8 @@
 // Track.cpp, by position only. Names are provisional.
 class Tokenizer {
 public:
-    Tokenizer(char* text);                          // 0x00515dc0
-    char* NextToken(const char* delimiters);   // 0x00515df0: next token
+    Tokenizer(char* text);
+    char* NextToken(const char* delimiters);   // next token
 
     char* token;        // +0x00 current token
     char* rest;         // +0x04 rest of the text, 0 at the end

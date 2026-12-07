@@ -78,12 +78,11 @@ struct RacerResultsMessage {                  // type 0x86
     float totalTagRun;                             // +0x20: racer totalTagRun
 };
 
-// 0x0045c830
 RacerResult::RacerResult() {
     Reset();
 }
 
-// 0x0045c840: an empty entry in position 1.
+// An empty entry in position 1.
 void RacerResult::Reset() {
     playerId = 0;
     position = 1;
@@ -104,7 +103,7 @@ void RacerResult::Reset() {
     stuntEarnings = 0;
 }
 
-// 0x0045c8b0: the racer's results. A racer with +0x4a0 set is listed in
+// The racer's results. A racer with +0x4a0 set is listed in
 // position 99 with nothing else; in modes 0 and 4 every racer counts as
 // finished.
 void RacerResult::CopyFromRacer(KrustyBike* racer) {
@@ -148,7 +147,6 @@ void RacerResult::CopyFromRacer(KrustyBike* racer) {
     }
 }
 
-// 0x0045c9e0
 EventManager::EventManager(int flags) : GameObject(flags) {
     waitingForRacers = 0;
     keepAliveStarted = 0;
@@ -166,17 +164,15 @@ EventManager::EventManager(int flags) : GameObject(flags) {
     podiumPosition = Vector3(-1000.0f, -1000.0f, -1000.0f);
 }
 
-// 0x0045cae0
 EventManager::~EventManager() {}
 
-// 0x0045caf0
 GameObject* EventManager::SetRenderContext(void* context) {
     GameObject::SetRenderContext(context);
     keepAliveTimeout = (float)g_TrackGame->GetRegistryInt("KeepAliveTimeout", 20);
     return this;
 }
 
-// 0x0045cb20: adds *step to KrustyUI's "ProgressBar"; without a step it
+// Adds *step to KrustyUI's "ProgressBar"; without a step it
 // calls KrustyUI 0x0049b530. The Game pointer is re-read at each use: a
 // KrustyUI local gives the same code but with the two registers of the
 // final add swapped.
@@ -192,11 +188,11 @@ void LoadProgressCallback(int* step) {
     }
 }
 
-// 0x0059af54: seconds the event has run with no input dialog open;
+// Seconds the event has run with no input dialog open;
 // LoadEvent (0x0045cb70) clears it and CheckRaceOver ends the race at 315.
 float g_EventTimeoutClock;
 
-// 0x0045cb70: resets the event, loads the track's environment and scene
+// Resets the event, loads the track's environment and scene
 // and, for mode 0 (BaseQuarryEvent) or 2 (NationalRace), creates the race
 // object and adds it to the second root; 1 when a race-mode object exists.
 int EventManager::LoadEvent() {
@@ -235,7 +231,7 @@ int EventManager::LoadEvent() {
     return FindRaceMode() != 0;
 }
 
-// 0x0045cdc0: ends the race. With `mode` 1 (0x0045d480, before the podium
+// Ends the race. With `mode` 1 (0x0045d480, before the podium
 // scene) it only calls slot 4 on the race objects and racers. Otherwise it saves the replay (Record\\<scene>_<racer>_
 // <date>_<time>.vcr, filtered to file-name characters) and, in mode 4, the
 // ghost (.gho), then releases the first race-mode object.
@@ -337,7 +333,6 @@ void EventManager::CloseRace(int mode) {
     }
 }
 
-// 0x0045d270
 void EventManager::EnableRaceObjects() {
     TrackGameViewOwner* owner = FindRaceMode();
     if (!owner)
@@ -351,7 +346,6 @@ void EventManager::EnableRaceObjects() {
         target->Enable();
 }
 
-// 0x0045d2b0
 TrackGameViewOwner* EventManager::FindRaceMode() {
     if (g_TrackGame->supercrossEvent)
         return g_TrackGame->supercrossEvent;
@@ -364,7 +358,6 @@ TrackGameViewOwner* EventManager::FindRaceMode() {
     return g_TrackGame->tagEvent;
 }
 
-// 0x0045d2f0
 BikeRace* EventManager::FindRaceView() {
     if (g_TrackGame->supercrossEvent)
         return g_TrackGame->supercrossEvent->raceView;
@@ -379,7 +372,6 @@ BikeRace* EventManager::FindRaceView() {
     return 0;
 }
 
-// 0x0045d340
 TextQueueOverlay* EventManager::FindTextQueue() {
     if (g_TrackGame->supercrossEvent)
         return g_TrackGame->supercrossEvent->textQueue;
@@ -394,7 +386,6 @@ TextQueueOverlay* EventManager::FindTextQueue() {
     return 0;
 }
 
-// 0x0045d390
 int EventManager::HasRaceMode() {
     if (g_TrackGame->supercrossEvent || g_TrackGame->quarryEvent ||
         g_TrackGame->bajaEnduroEvent || g_TrackGame->nationalEvent ||
@@ -403,7 +394,6 @@ int EventManager::HasRaceMode() {
     return 0;
 }
 
-// 0x0045d3d0
 int CompareStandings(const void* a, const void* b) {
     const RacerStanding* first = (const RacerStanding*)a;
     const RacerStanding* second = (const RacerStanding*)b;
@@ -470,7 +460,7 @@ static inline int PodiumIsLastRace(ProCircuit* circuit) {
     return circuit->raceIndex == last;
 }
 
-// 0x0045d480. Exact (4247 bytes; the z-square spill comes from
+// Exact (4247 bytes; the z-square spill comes from
 // PodiumLength's shape, docs/EVENTMANAGER.md).
 // Builds the podium scene: the podium, a Winner.mcf character for each of
 // the first three places, the crowd loop and the camera.
@@ -665,7 +655,6 @@ int EventManager::CreatePodiumScene() {
     return 1;
 }
 
-// 0x0045e520
 void EventManager::ResetEntries() {
     for (int i = 0; i < 11; i++)
         results[i].Reset();
@@ -673,7 +662,6 @@ void EventManager::ResetEntries() {
     g_TrackGame->mode.raceSettings.races = 0;
 }
 
-// 0x0045e550
 void EventManager::WaitForRemoteRacers(float) {
     if (!waitingForRacers)
         return;
@@ -696,7 +684,6 @@ void EventManager::WaitForRemoteRacers(float) {
     }
 }
 
-// 0x0045e600
 void EventManager::EndRace() {
     if (g_TrackGame->network && waitingForRacers)
         return;
@@ -732,7 +719,7 @@ static inline void EnableToolTips(ToolTip* tip, int enabled) {
     tip->enabled = enabled;
 }
 
-// 0x0045e710: leaves the race for `menu`: restores the UI, the window's
+// Leaves the race for `menu`: restores the UI, the window's
 // input context and 640x480x16, and shows the transition dialog.
 // The tool tip option goes through the inline setter: its parameter is a
 // named local, so the option read takes no turn in VC6's eax/ecx/edx rotation
@@ -770,7 +757,6 @@ void EventManager::LeaveRaceForMenu(int menu) {
     ((PCSoundInterface*)g_TrackGame->soundInterface)->SetPrimaryVolume(0);
 }
 
-// 0x0045e930
 int CompareRankings(const void* a, const void* b) {
     const RacerTimeRank* first = (const RacerTimeRank*)a;
     const RacerTimeRank* second = (const RacerTimeRank*)b;
@@ -793,7 +779,7 @@ int CompareRankings(const void* a, const void* b) {
     return 1;
 }
 
-// 0x0045e9d0: ranks the racers by mode, copies them into the entries and
+// Ranks the racers by mode, copies them into the entries and
 // awards points; in mode 2 it also orders the standings and copies each
 // racer's place to its player's entry.
 void EventManager::RankRacers() {
@@ -936,7 +922,7 @@ void EventManager::RankRacers() {
     }
 }
 
-// 0x0045eef0: decides when the race is over (the frame time argument is
+// Decides when the race is over (the frame time argument is
 // unused; Game+0x2f0 is read instead). After 315 seconds without an open
 // menu item it always ends; otherwise by mode (TrackGame+0x2d74).
 void EventManager::CheckRaceOver(float frameTime) {
@@ -1016,7 +1002,6 @@ void EventManager::CheckRaceOver(float frameTime) {
     EndRace();
 }
 
-// 0x0045f180
 void EventManager::AddChampionshipPoints(KrustyBike* racer, int* points) {
     int table[10];
     table[0] = 20;
@@ -1033,7 +1018,7 @@ void EventManager::AddChampionshipPoints(KrustyBike* racer, int* points) {
         *points += table[racer->finishPosition - 1];
 }
 
-// 0x0045f200: per-frame update. While UI interaction is blocked it advances
+// Per-frame update. While UI interaction is blocked it advances
 // the block timer, ticks the podium characters and pans the camera; after 7
 // seconds it lifts the block.
 int EventManager::Tick(float frameTime) {
@@ -1063,7 +1048,6 @@ int EventManager::Tick(float frameTime) {
     return 1;
 }
 
-// 0x0045f3a0
 int EventManager::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
     if (GameObject::OnControlRelease(event, entry))
         return 1;
@@ -1080,7 +1064,6 @@ int EventManager::OnControlRelease(ControlEvent* event, InputButtonState* entry)
     return 0;
 }
 
-// 0x0045f440
 int EventManager::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (GameObject::OnControlPress(event, entry))
         return 1;
@@ -1089,7 +1072,7 @@ int EventManager::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     return 0;
 }
 
-// 0x0045f490: network messages. DPSYS_DESTROYPLAYERORGROUP and 0x89 mark a
+// Network messages. DPSYS_DESTROYPLAYERORGROUP and 0x89 mark a
 // player done (and in mode 2 without a race-mode object remove it), 0x86
 // updates a remote racer, 0xcc reports a player leaving (NetProcs sends it
 // for a keep-alive timeout) and 0x8e the host ending the event.
@@ -1203,7 +1186,7 @@ int EventManager::OnNetworkMessage(int type, void* data, int from, int to, int f
     return 0;
 }
 
-// 0x0045f9a0: once, sends the local racer's state and then each AI racer's
+// Once, sends the local racer's state and then each AI racer's
 // (type 0x86), and starts the network wait.
 void EventManager::SendRacerResults() {
     if (!g_TrackGame->network || keepAliveStarted)
@@ -1248,7 +1231,6 @@ void EventManager::SendRacerResults() {
     waitingForRacers = 1;
 }
 
-// 0x0045fbb0
 int CompareUnsigned(const void* a, const void* b) {
     unsigned int first = *(const unsigned int*)a;
     unsigned int second = *(const unsigned int*)b;
@@ -1257,7 +1239,7 @@ int CompareUnsigned(const void* a, const void* b) {
     return first != second;
 }
 
-// 0x0045fbd0: removes `player`, moving the last entry and record into its
+// Removes `player`, moving the last entry and record into its
 // place, then re-sorts the entries.
 void EventManager::RemovePlayer(int player) {
     if (g_TrackGame->playerCount < 2)
@@ -1285,7 +1267,6 @@ void EventManager::RemovePlayer(int player) {
 // overrides ComputeQuadTreeCode (0x00456720, ret 4) with the object's
 // quadtree code.
 
-// 0x0045fce0
 void EventManager::RemoveVegetationInRect(float x0, float z0, float x1, float z1) {
     struct {
         Vegetation* object;
@@ -1309,7 +1290,6 @@ void EventManager::RemoveVegetationInRect(float x0, float z0, float x1, float z1
     }
 }
 
-// 0x0045fdc0
 void EventManager::DisableCollisionObjectsInRect(float x0, float z0, float x1, float z1) {
     if (g_collisionQuadTree && g_collisionQuadTree->BeginQuery(x0, z0, x1, z1)) {
         QuadTreeObject* object;

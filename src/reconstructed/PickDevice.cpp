@@ -17,26 +17,26 @@
 #include "PCVideoCard.h"
 
 // The display window (0x00689a2c..0x00689a48).
-HWND g_DisplayWindow;          // 0x00689a30
-HWND g_DisplayOkButton;        // 0x00689a34
-HWND g_DisplayCancelButton;    // 0x00689a38
-HWND g_DisplayList;            // 0x00689a3c
-HWND g_DisplayLabel;           // 0x00689a40
-int g_DisplayChoice;           // 0x00689a2c: the chosen item's data
-int g_DisplayDone;             // 0x00689a44
-int g_DisplayCancelled;        // 0x00689a48
+HWND g_DisplayWindow;
+HWND g_DisplayOkButton;
+HWND g_DisplayCancelButton;
+HWND g_DisplayList;
+HWND g_DisplayLabel;
+int g_DisplayChoice;           // the chosen item's data
+int g_DisplayDone;
+int g_DisplayCancelled;
 
 // The controller window (0x00689a4c..0x00689a68).
-HWND g_ControllerWindow;       // 0x00689a4c
-HWND g_ControllerOkButton;     // 0x00689a50
-HWND g_ControllerCancelButton; // 0x00689a54
-HWND g_ControllerList;         // 0x00689a58
-HWND g_ControllerCheckBox;     // 0x00689a5c: the "UseLastController" check box
-HWND g_ControllerLabel;        // 0x00689a60: the title, then the note
-int g_ControllerChoice = -1;   // 0x00571654
-int g_UseLastController = 1;   // 0x00571658: the "UseLastController" check box
-int g_ControllerDone;          // 0x00689a64
-int g_ControllerCancelled;     // 0x00689a68
+HWND g_ControllerWindow;
+HWND g_ControllerOkButton;
+HWND g_ControllerCancelButton;
+HWND g_ControllerList;
+HWND g_ControllerCheckBox;     // the "UseLastController" check box
+HWND g_ControllerLabel;        // the title, then the note
+int g_ControllerChoice = -1;
+int g_UseLastController = 1;   // the "UseLastController" check box
+int g_ControllerDone;
+int g_ControllerCancelled;
 
 // Formats a GUID the way the registry "UseControllerId" value stores it.
 inline void FormatGuid(char* text, Guid guid)
@@ -46,7 +46,7 @@ inline void FormatGuid(char* text, Guid guid)
             guid.data4[5], guid.data4[6], guid.data4[7]);
 }
 
-// 0x004ccbd0: takes the selected display and closes the window.
+// Takes the selected display and closes the window.
 void AcceptDisplayChoice()
 {
     int index = SendMessage(g_DisplayList, LB_GETCURSEL, 0, 0);
@@ -55,7 +55,6 @@ void AcceptDisplayChoice()
     g_DisplayDone = 1;
 }
 
-// 0x004ccc20
 void CancelDisplayChoice()
 {
     g_DisplayCancelled = 1;
@@ -63,7 +62,7 @@ void CancelDisplayChoice()
     g_DisplayDone = 1;
 }
 
-// 0x004ccc50: the "VideoCardClass" window procedure.
+// The "VideoCardClass" window procedure.
 LRESULT CALLBACK DisplayWindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message) {
@@ -103,7 +102,7 @@ LRESULT CALLBACK DisplayWindowProc(HWND window, UINT message, WPARAM wParam, LPA
     return DefWindowProc(window, message, wParam, lParam);
 }
 
-// 0x004ccd60: chooses the display. Returns the single usable display
+// Chooses the display. Returns the single usable display
 // without asking (unless PCGame+0x544 forces the dialog), the display
 // "UseVideoCardIdx" names when `useLast` is set, or the dialog's choice;
 // `blade` is set when the software (Blade) entry was chosen.
@@ -244,7 +243,7 @@ PCVideoCard* ChooseDisplay(int flag, int useLast, int* blade)
     return 0;
 }
 
-// 0x004cd430: takes the selected controller and closes the window.
+// Takes the selected controller and closes the window.
 void AcceptControllerChoice()
 {
     int index = SendMessage(g_ControllerList, LB_GETCURSEL, 0, 0);
@@ -253,7 +252,6 @@ void AcceptControllerChoice()
     g_ControllerDone = 1;
 }
 
-// 0x004cd480
 void CancelControllerChoice()
 {
     g_ControllerCancelled = 1;
@@ -261,7 +259,7 @@ void CancelControllerChoice()
     g_ControllerDone = 1;
 }
 
-// 0x004cd4b0: the "InputDeviceClass" window procedure.
+// The "InputDeviceClass" window procedure.
 LRESULT CALLBACK ControllerWindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message) {
@@ -304,7 +302,7 @@ LRESULT CALLBACK ControllerWindowProc(HWND window, UINT message, WPARAM wParam, 
     return DefWindowProc(window, message, wParam, lParam);
 }
 
-// 0x004cd610: chooses the joystick. With `useLast`, returns the index of
+// Chooses the joystick. With `useLast`, returns the index of
 // the device whose instance GUID the registry "UseControllerId" names;
 // otherwise runs the dialog and returns its index (-2 on cancel or
 // failure), saving the GUID.

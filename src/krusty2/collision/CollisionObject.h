@@ -79,14 +79,14 @@ typedef void (*CollisionCallback)(CollisionObject* self, CollisionObject* other)
 
 class CollisionObject : public QuadTreeObject, public GraphicsTest {
 public:
-    CollisionObject(int flags);                     // 0x00431e70
+    CollisionObject(int flags);
     virtual ~CollisionObject();                 // slot 0 @12: 0x00431fd0 -> core 0x00432000
-    virtual int Tick(float dt);    // 0x00499ae0
+    virtual int Tick(float dt);
     virtual int Render3D();            // 0x00434540 (draw, then returns GameObject slot 14; ConstraintMethodCollisionModel overrides it again)
     virtual int OnControlPress(ControlEvent* a, InputButtonState* b);  // 0x00434970 (ret 8, returns GameObject slot 23)
 
     // Non-virtual members (this == complete object).
-    void FreeShape();                                        // 0x00432430
+    void FreeShape();
     // 0x004320f0 (ret 0x10): stores the three flags, then calls the GameObject slot 8
     // body (0x004692f0) on the GraphicsTest base with the opaque context pointer.
     void Configure(void* context, int useBroadphase, int collisionEnabled, int collidable);
@@ -108,13 +108,13 @@ public:
     void ResetHitState();            // 0x00434a10, resets the hit state and per-object query record
     void StoreHitResult();           // 0x00434bb0, publishes hitPoint/hitNormal after a hull/model test
     void StoreHitNormal();           // 0x00434cf0, normal-only variant of StoreHitResult
-    // 0x00435f10: SetTransform with the scene node's world matrix (0x004fca80 on the node of
+    // SetTransform with the scene node's world matrix (0x004fca80 on the node of
     // shape types 0..2; types 3/4 pass a null matrix).
     void SyncTransformFromNode();
     void UpdatePlacement();          // 0x00435fb0, SyncTransformFromNode, then UpdateQuadtreeCell when in the broadphase
     void UpdateQuadtreeCell();       // 0x00436080, refreshes the quadtree cell from the world bounds
-    void SnapPlacement();                                       // 0x00435fe0
-    // 0x00438e70: broad-phase candidates -> TestAgainst -> hit callbacks; returns hasContact.
+    void SnapPlacement();
+    // Broad-phase candidates -> TestAgainst -> hit callbacks; returns hasContact.
     int QueryCollisions();
     inline void ReportHit();                                  // inlined three times in 0x00438e70
     // 0x00435830, thiscall, ret 4 (tier 1): switches on the shape type shapeType (0..4,
@@ -141,20 +141,20 @@ public:
 
     // Narrow phase (CollisionShapeTests.cpp, names tier 3).  These are thiscall members that
     // mostly ignore `this`: the 0x00438b90 dispatchers forward ecx unchanged down the chain.
-    void GetWorldBounds(CollisionVec3* outMin, CollisionVec3* outMax);   // 0x00436100
-    int TestAgainst(CollisionObject* other);                             // 0x00436430
-    int HullVsHull(CollisionHullBody* a, CollisionHullBody* b, CollisionSweepQuery* q);        // 0x00436720
-    int HullVsHullSwept(CollisionHullBody* a, CollisionHullBody* b, CollisionSweepQuery* q);   // 0x00436af0
-    int HullVsModel(CollisionHullBody* a, CollisionModelBody* b, CollisionSweepQuery* q);      // 0x00436e50
-    int HullVsModelSwept(CollisionHullBody* a, CollisionModelBody* b, CollisionSweepQuery* q); // 0x004376f0
-    int HullVsSphere(CollisionHullBody* hull, CollisionSphereShape* sphere);                   // 0x004379c0
-    int HullVsCapsule(CollisionHullBody* hull, CollisionCapsuleShape* capsule);                // 0x00437aa0
-    int ModelVsHull(CollisionModelBody* a, CollisionHullBody* b, CollisionSweepQuery* q);      // 0x00437c20
-    int ModelVsHullSwept(CollisionModelBody* a, CollisionHullBody* b, CollisionSweepQuery* q); // 0x00437ef0
-    int ModelVsModel(CollisionModelBody* a, CollisionModelBody* b, CollisionSweepQuery* q);    // 0x00438280
-    int ModelVsModelSwept(CollisionModelBody* a, CollisionModelBody* b, CollisionSweepQuery* q); // 0x00438550
-    int ModelVsSphere(CollisionModelBody* model, CollisionSphereShape* sphere);                // 0x00438860
-    int ModelVsCapsule(CollisionModelBody* model, CollisionCapsuleShape* capsule);             // 0x004389b0
+    void GetWorldBounds(CollisionVec3* outMin, CollisionVec3* outMax);
+    int TestAgainst(CollisionObject* other);
+    int HullVsHull(CollisionHullBody* a, CollisionHullBody* b, CollisionSweepQuery* q);
+    int HullVsHullSwept(CollisionHullBody* a, CollisionHullBody* b, CollisionSweepQuery* q);
+    int HullVsModel(CollisionHullBody* a, CollisionModelBody* b, CollisionSweepQuery* q);
+    int HullVsModelSwept(CollisionHullBody* a, CollisionModelBody* b, CollisionSweepQuery* q);
+    int HullVsSphere(CollisionHullBody* hull, CollisionSphereShape* sphere);
+    int HullVsCapsule(CollisionHullBody* hull, CollisionCapsuleShape* capsule);
+    int ModelVsHull(CollisionModelBody* a, CollisionHullBody* b, CollisionSweepQuery* q);
+    int ModelVsHullSwept(CollisionModelBody* a, CollisionHullBody* b, CollisionSweepQuery* q);
+    int ModelVsModel(CollisionModelBody* a, CollisionModelBody* b, CollisionSweepQuery* q);
+    int ModelVsModelSwept(CollisionModelBody* a, CollisionModelBody* b, CollisionSweepQuery* q);
+    int ModelVsSphere(CollisionModelBody* model, CollisionSphereShape* sphere);
+    int ModelVsCapsule(CollisionModelBody* model, CollisionCapsuleShape* capsule);
     int TestHullAgainst(CollisionObject* other);                         // 0x00438b90 (this is type 0)
     int TestModelAgainst(CollisionObject* other);                        // 0x00438c10 (this is type 1)
     int TestMeshBounds(CollisionObject* other);                             // 0x004392c0 (bounds test used by TestMeshAgainst)
@@ -164,18 +164,18 @@ public:
     // DrawHull / DrawModel pass a hull's tree (+0x188 triangles or +0x18c points), its
     // transform (+0x48), the second matrix (+0x08) and its vertex array (+0x190).
     void DrawTree(CollisionTreeNode* node, int depth, const Matrix4* xf,
-                  const Vec3* verts);                                    // 0x00433240
+                  const Vec3* verts);
     void DrawTreeMotion(CollisionTreeNode* node, int depth, const Matrix4* xf,
-                        const Matrix4* motion, const Vec3* verts);       // 0x004334c0
+                        const Matrix4* motion, const Vec3* verts);
     void DrawPointTree(CollisionTreeNode* node, const Matrix4* xf,
-                       const Matrix4* motion);                           // 0x00433930
+                       const Matrix4* motion);
     void DrawTreeNormals(CollisionTreeNode* node, const Vec3* verts,
-                         const Matrix4* xf);                             // 0x00433be0
-    void DrawBoxTree(CollisionTreeNode* node, int depth, const Matrix4* xf); // 0x00434040
-    void DrawSegmentTree(CollisionTreeNode* node, const Matrix4* xf);       // 0x004341b0
-    void DrawSegmentTreeLevel(CollisionTreeNode* node, int depth, const Matrix4* xf); // 0x00434340
-    void DrawHull(CollisionHullBody* hull, int depth, int mode);         // 0x00432d30
-    void DrawModel(CollisionModelBody* model, int depth, int mode);      // 0x00432b30
+                         const Matrix4* xf);
+    void DrawBoxTree(CollisionTreeNode* node, int depth, const Matrix4* xf);
+    void DrawSegmentTree(CollisionTreeNode* node, const Matrix4* xf);
+    void DrawSegmentTreeLevel(CollisionTreeNode* node, int depth, const Matrix4* xf);
+    void DrawHull(CollisionHullBody* hull, int depth, int mode);
+    void DrawModel(CollisionModelBody* model, int depth, int mode);
 
     // +0x40 world bounding-sphere centre, written by SetTransform 0x00435830
     // and read by BoundingSpheresOverlap 0x0043a270. It belongs to this class.

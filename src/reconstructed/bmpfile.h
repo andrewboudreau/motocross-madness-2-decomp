@@ -42,15 +42,15 @@ struct BitmapFile {
     char name[0x80];                          // +0x43c, the file it was read from
 };
 
-// 0x00424140: reads the 8-bit bitmap `name` into `bitmap` (a new record when
+// Reads the 8-bit bitmap `name` into `bitmap` (a new record when
 // 0); 0 on failure, when the record is freed.
 BitmapFile* ReadBitmap(const char* name, BitmapFile* bitmap);
-// 0x00424380: writes `bitmap` (8-bit, or 24-bit from 16.16 components) to
+// Writes `bitmap` (8-bit, or 24-bit from 16.16 components) to
 // its `name`; 1 on success.
 int WriteBitmap(BitmapFile* bitmap);
-// 0x004245b0: frees a record and its pixels.
+// Frees a record and its pixels.
 void FreeBitmap(BitmapFile* bitmap);
-// 0x004245f0: describes an 8-bit width x height bitmap of `bits` with a
+// Describes an 8-bit width x height bitmap of `bits` with a
 // 256-entry RGB palette.
 void DescribeBitmap8(BitmapFile* bitmap, void* bits, unsigned char (*palette)[3], int width,
                      int height);

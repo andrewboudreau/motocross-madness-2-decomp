@@ -12,7 +12,7 @@
 #include "UIControlType.h"
 #include "UITextAlign.h"
 
-// 0x0051ee90: an empty name and no value.
+// An empty name and no value.
 TrackRecordEntry::TrackRecordEntry()
 {
     int sourceLength = strlen("");
@@ -22,7 +22,6 @@ TrackRecordEntry::TrackRecordEntry()
     score = 0.0f;
 }
 
-// 0x0051eed0
 int CompareRecordsAscending(const void* a, const void* b)
 {
     if (((TrackRecordEntry*)a)->score < ((TrackRecordEntry*)b)->score)
@@ -32,7 +31,6 @@ int CompareRecordsAscending(const void* a, const void* b)
     return 1;
 }
 
-// 0x0051ef00
 int CompareRecordsDescending(const void* a, const void* b)
 {
     if (((TrackRecordEntry*)a)->score < ((TrackRecordEntry*)b)->score)
@@ -42,7 +40,6 @@ int CompareRecordsDescending(const void* a, const void* b)
     return -1;
 }
 
-// 0x0051ef30
 TrackRecord::TrackRecord()
 {
     directoryList = new(__FILE__, 47) DirectoryList;
@@ -50,7 +47,6 @@ TrackRecord::TrackRecord()
     Clear();
 }
 
-// 0x0051efc0
 TrackRecord::~TrackRecord()
 {
     if (directoryList) {
@@ -59,7 +55,7 @@ TrackRecord::~TrackRecord()
     }
 }
 
-// 0x0051efe0: empties the table and restores the extensions.
+// Empties the table and restores the extensions.
 void TrackRecord::Clear()
 {
     recordCount = 0;
@@ -71,7 +67,7 @@ void TrackRecord::Clear()
     series = 0;
 }
 
-// 0x0051f0b0: reads `name` from one of TrackGameMode's directories.
+// Reads `name` from one of TrackGameMode's directories.
 int TrackRecord::ReadRecord(short directory, const char* name)
 {
     char path[260];
@@ -79,7 +75,7 @@ int TrackRecord::ReadRecord(short directory, const char* name)
     return Read(path);
 }
 
-// 0x0051f110: reads the table from `path` plus the current extension.
+// Reads the table from `path` plus the current extension.
 int TrackRecord::Read(const char* path)
 {
     char name[260];
@@ -95,7 +91,7 @@ int TrackRecord::Read(const char* path)
     return 1;
 }
 
-// 0x0051f1b0: writes the table to `path` plus the current extension.
+// Writes the table to `path` plus the current extension.
 int TrackRecord::Write(const char* path, int value)
 {
     char name[260];
@@ -111,7 +107,7 @@ int TrackRecord::Write(const char* path, int value)
     return 1;
 }
 
-// 0x0051f260: writes `name` into one of TrackGameMode's directories.
+// Writes `name` into one of TrackGameMode's directories.
 int TrackRecord::WriteRecord(short directory, const char* name, int value)
 {
     char path[260];
@@ -119,7 +115,7 @@ int TrackRecord::WriteRecord(short directory, const char* name, int value)
     return Write(path, value);
 }
 
-// 0x0051f2c0: reads `name` when the directory scan lists it; the first
+// Reads `name` when the directory scan lists it; the first
 // argument is unused.
 void TrackRecord::ReadListedRecord(int unused, const char* name)
 {
@@ -137,7 +133,7 @@ void TrackRecord::ReadListedRecord(int unused, const char* name)
         Read(path);
 }
 
-// 0x0051f3c0: enters `racer` as the last record and re-sorts the table;
+// Enters `racer` as the last record and re-sorts the table;
 // 0 when the value would not place. Kinds 0 and 4 rank higher values
 // first, the rest lower times first.
 int TrackRecord::AddRacer(short kind, int racer)
@@ -199,7 +195,7 @@ int TrackRecord::AddRacer(short kind, int racer)
     return 1;
 }
 
-// 0x0051f600: the dialog's messages: 5 sets it up, 1 handles the buttons
+// The dialog's messages: 5 sets it up, 1 handles the buttons
 // and tabs, 2 a track chosen in the list, 6 frees the rows.
 void TrackRecordDlg::HandleEvent(DialogEvent* event)
 {
@@ -383,7 +379,7 @@ void TrackRecordDlg::FreeRows()
     rowCount = 0;
 }
 
-// 0x0051ffe0: lists the tracks that have a high-score file. For series 1 and
+// Lists the tracks that have a high-score file. For series 1 and
 // 5 the last character of the name is a digit that selects the variant. The
 // scan result lives in `more`, which the loop condition reads again; that
 // later use is what makes VC6 test it against the ebx zero (`cmp eax, ebx`)
@@ -465,7 +461,7 @@ void TrackRecordDlg::ListHighScoreTracks(UIControl* list, DirectoryList* directo
     }
 }
 
-// 0x00520390: selects the series, then fills the track list; `event` is
+// Selects the series, then fills the track list; `event` is
 // unused.
 void TrackRecordDlg::FillLists(DialogEvent* event, int series)
 {

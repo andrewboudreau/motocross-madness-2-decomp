@@ -43,12 +43,12 @@ struct TrackGameViewOwner : public GameObject {
     // 0x004a9d20 (dlgprocs.cpp 0x004526b0): the host picks the racer to
     // follow (+0xa8) and tells the players and the recorder (FollowRacer.cpp).
     void PickFollowedRacer();
-    // 0x004a9e80: follows `racer` after `previous` (KrustyBike.cpp 0x00497986
+    // Follows `racer` after `previous` (KrustyBike.cpp 0x00497986
     // passes itself, 0, 1); `tell` lets the view's own racer know.
     void SetFollowedRacer(KrustyBike* racer, KrustyBike* previous, int tell);
-    // 0x004a9f90: lets every other racer know about the switch.
+    // Lets every other racer know about the switch.
     void AnnounceFollowedRacer(KrustyBike* racer, KrustyBike* previous);
-    // 0x00404df0: bikerace.cpp passes a racer's +0x7b8, +0x7bc and the racer
+    // bikerace.cpp passes a racer's +0x7b8, +0x7bc and the racer
     // (0x00420650 passes 0, 1): picks entries `a` and `b` at +0x420 after
     // flagging the two it leaves; `racer` is unused.
     void SelectLapGates(int gate, int nextGate, void* racer);
@@ -203,7 +203,7 @@ struct RacerChoice {
 // the count at +0x1be0 (EventManager 0x0045fbd0 copies whole records).
 // TrackGameMode's constructor builds them with 0x00521f30 (no destructor).
 struct RacerSlot {
-    RacerSlot();              // 0x00521f30
+    RacerSlot();
     // 0x00521fb0 (SelectGamePicProcs.cpp passes TrackGameMode+0x1974, +0x19b4 and +0x19f4).
     void SetBikeAndRiderNames(void* modelText, void* bikeText, void* riderText);
     void ClearLeft();                         // 0x00522050 (dlgprocs.cpp LoadingDlg): clears +0xc8
@@ -231,19 +231,19 @@ struct RacerSlot {
 // save/load code use offsets up to +0x2dbc (TrackGame+0x578..+0x3337).
 class TrackGameMode {
 public:
-    TrackGameMode();             // 0x00522060
+    TrackGameMode();
     int FindCdDirectory(); // 0x00523bf0 (TrackGame slot 1 retries until it passes)
     int FindDataDirectory(); // 0x00523c90 (TrackGame slot 1)
-    ~TrackGameMode();            // 0x005225f0
-    int GetSelectedSeries(); // 0x00524100
+    ~TrackGameMode();
+    int GetSelectedSeries();
     void SelectSeries(int series); // 0x005240e0 (TrackRecord.cpp 0x00520390)
     // 0x00523d30 (OptionProcs.cpp: "MCM2HELP"): opens `topic`'s .hlp file
     // with ShellExecuteA (passing `parameters`); 1 when found.
     int OpenHelp(const char* topic, const char* parameters);
     void ResetDefaults();             // 0x00522440 (OptionProcs.cpp)
     void LoadControllerChoice();             // 0x00523000 (OptionProcs.cpp)
-    void SaveControllerChoice();             // 0x00523130: saves the controller choice
-    int WaitForCd();              // 0x00523800: asks for the CD until it is found; 0 on cancel
+    void SaveControllerChoice();             // saves the controller choice
+    int WaitForCd();              // asks for the CD until it is found; 0 on cancel
     void SaveProfile();                           // 0x00523580 (TrackGame slot 15)
     int FindDataFile(const char* name, char* path); // 0x005238f0 (TrackGame slot 18)
     // 0x00522680 (TrackGame slot 4; SelectGamePicProcs.cpp's network start):
@@ -253,21 +253,21 @@ public:
     void ResetInterfaceOptions(TrackGameInterfaceOptions* options);
     void ResetSoundOptions(TrackGameSoundOptions* options);
     void ResetGraphicsOptions(TrackGameGraphicsOptions* options);
-    void ResetControlOptions(TrackGameControlOptions* options); // 0x00522800: +0xa68..+0xa94
+    void ResetControlOptions(TrackGameControlOptions* options); // +0xa68..+0xa94
     void ReloadResourceStrings(char (*names)[0x80]);   // reloads resourceStrings
     void CopyGarageTables(TrackGameGarageOptions* options);
-    void ResetSuspension(TrackGameGarageOptions* options); // 0x00522c70: all six at 0.5f
-    void ResetEngineOptions(TrackGameGarageOptions* options); // 0x00522c90: 250, two stroke, tables
-    void ResetGarageOptions(TrackGameGarageOptions* options); // 0x00522cb0: the two above
-    void ResetSettingsEntries();              // 0x00522cd0: raceSettings +0x14c
-    // 0x00522e20: picks the display mode (640x480x16 preferred) on the
+    void ResetSuspension(TrackGameGarageOptions* options); // all six at 0.5f
+    void ResetEngineOptions(TrackGameGarageOptions* options); // 250, two stroke, tables
+    void ResetGarageOptions(TrackGameGarageOptions* options); // the two above
+    void ResetSettingsEntries();              // raceSettings +0x14c
+    // Picks the display mode (640x480x16 preferred) on the
     // adapter whose GUID is `guid`, and stores the adapter GUID.
-    void ChooseDisplayMode(const void* guid, int* mode);  // 0x00522e20
+    void ChooseDisplayMode(const void* guid, int* mode);
     int CreateDirectoryLists();              // 0x00522d00 (TrackGame slot 4): creates the directory lists
     int LoadProfile();              // 0x005231f0 (TrackGame slot 4)
     void LoadBonusTrackNames();             // 0x00523e50 (KrustyUI 0x004988a0)
     void CopyCurrentSeriesDirectory(char* name);   // 0x00523b70 (SelectGamePicProcs.cpp)
-    int CopySeriesDirectory(short a, short b, char* name); // 0x00523bb0: copies the series' directory
+    int CopySeriesDirectory(short a, short b, char* name); // copies the series' directory
     // 0x00523a60 (near uiinfo.cpp's literals): finds `name`.`kind` (under
     // directory `subdirectory` when nonempty) and stores the directory it is in
     // (EventManager 0x0045cb70 asks for "env", OpenHelp for "hlp").
@@ -390,23 +390,23 @@ struct ControlAssignment {
 // no destructor). Methods in DeviceSetup.cpp; descriptive name (control.ctl "Setup").
 class ControlSetup {
 public:
-    ControlSetup();             // 0x00448960
+    ControlSetup();
     // OptionProcs.cpp's control mapping dialog (provisional roles).
-    void SetAssignment(int device, int row, int kind, int code); // 0x00448c90
-    int FindDuplicateAssignment(int row, int kind, int code, int* other);  // 0x00448cc0
-    void ApplyDevice(const char* path, int device);               // 0x00448e90
+    void SetAssignment(int device, int row, int kind, int code);
+    int FindDuplicateAssignment(int row, int kind, int code, int* other);
+    void ApplyDevice(const char* path, int device);
     void LoadControlFile(const char* path);                        // 0x00448990 (uiinfo.cpp 0x00523000)
     void SaveControlFile(const char* path);                        // 0x004489e0 (uiinfo.cpp 0x00523130)
     int ChooseDefaultDevice();                                         // 0x00449220 (uiinfo.cpp 0x00523000)
-    void GetAssignmentName(int device, int row, char* text);         // 0x00449350
-    int FormatAssignmentName(int kind, int code, char* text);            // 0x00449380
+    void GetAssignmentName(int device, int row, char* text);
+    int FormatAssignmentName(int kind, int code, char* text);
     // 0x00448a50 / 0x00448bc0: reads / writes "Controller<device>",
     // "Key<row>" of the control file `path`.
     void LoadAssignment(int device, int row, const char* path);
     void SaveAssignment(int device, int row, const char* path);
-    // 0x00448d30: binds an axis binding to the device of `kind`.
+    // Binds an axis binding to the device of `kind`.
     int BindAxis(ControlBinding* binding, int kind, int code, int code2);
-    // 0x00448df0: enters `code` for `control` in TrackGame's control mapping.
+    // Enters `code` for `control` in TrackGame's control mapping.
     int BindButton(int control, int code, int kind);
 
     int currentDevice;                        // +0x00: input device (OptionProcs.cpp "InputDeviceDDL")
@@ -446,7 +446,7 @@ struct ZoneRaceStatus {
 // FontTextureManager.cpp's literals.
 class MSZoneInterfaceBase {
 public:
-    MSZoneInterfaceBase();         // 0x004676a0
+    MSZoneInterfaceBase();
 
     // The constructor clears +0 and +4; 0x004aa350 sets them
     // (MSZoneInterface.cpp).
@@ -472,7 +472,7 @@ public:
 // MSZoneInterface.cpp's literals.
 class MSZoneInterface : public MSZoneInterfaceBase {
 public:
-    void SetDirectPlay(DirectPlay4A* a, DirectPlayLobby3A* b); // 0x004aa350
+    void SetDirectPlay(DirectPlay4A* a, DirectPlayLobby3A* b);
     // MSZoneInterface.cpp: 0x004aa360 / 0x004aa4e0 ask the lobby for the
     // preset / rank property and copy it into `buffer` (at most `size`
     // bytes); 0x004aa670 reports `count` players through a COM object.
@@ -481,7 +481,7 @@ public:
     int SubmitScores(unsigned int count, void* a, void* b);
     int ReportRaceToZone();                   // 0x0049c770 (EventManager 0x0045e550): reports the race to the Zone
     int ReadLobbyPreset(int* flags);          // 0x0049c2f0 (SelectGamePicProcs.cpp: TrackGameMode+0x1bd4)
-    void ConvertLobbyNumbering(int kind);     // 0x0049ca60
+    void ConvertLobbyNumbering(int kind);
     int WaitForLobbyRank();                   // 0x0049c600 (SelectGamePicProcs.cpp): waits up to 20 s for the lobby rank
 };
 
@@ -498,10 +498,10 @@ void SendDebugMessage(const char* format, ...);
 class DebugSocket {
 public:
     DebugSocket();           // 0x004ad3b0 (defined in Net.cpp)
-    ~DebugSocket();          // 0x004ad3d0
-    int Connect(const char* address, int port); // 0x004ad3e0: 1 on failure
-    int SendData(const char* data, int length);  // 0x004ad530
-    int SendText(const char* text);              // 0x004ad570
+    ~DebugSocket();
+    int Connect(const char* address, int port); // 1 on failure
+    int SendData(const char* data, int length);
+    int SendText(const char* text);
 
     unsigned int socketHandle;                // +0x00 WinSock socket
     int lastResult;                           // +0x04 last WinSock result
@@ -513,27 +513,27 @@ extern DebugSocket* g_DebugSocket;
 
 class TrackGame : public PCGame {
 public:
-    TrackGame();                              // 0x00520870
+    TrackGame();
     virtual ~TrackGame();                     // 0x00521ae0 (deleting wrapper 0x00520a90)
-    virtual int Startup();                    // 0x00520ab0: start-up checks and the EULA
-    virtual int Initialize();                 // 0x00520d00: PCGame's slot 2
-    virtual int OpenResources();              // 0x00520d10: opens the resource archives
-    virtual int CreateGameObjects();          // 0x00521050: creates the game objects
-    virtual int OnActivate();                 // 0x00521a50
-    virtual int Tick();                       // 0x00521660: Game's slot 10 as a flag
-    virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);     // 0x00521840
-    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);       // 0x00521670
-    virtual int Shutdown();                   // 0x00521a70: shutdown
-    virtual int FindDataFile(const char* name, char* path);         // 0x00521cb0
+    virtual int Startup();                    // start-up checks and the EULA
+    virtual int Initialize();                 // PCGame's slot 2
+    virtual int OpenResources();              // opens the resource archives
+    virtual int CreateGameObjects();          // creates the game objects
+    virtual int OnActivate();
+    virtual int Tick();                       // Game's slot 10 as a flag
+    virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);
+    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
+    virtual int Shutdown();                   // shutdown
+    virtual int FindDataFile(const char* name, char* path);
 
-    void MuteSound();             // 0x00521a30
-    void StopCDAudio();             // 0x00521a40
-    int InProCircuitCareer();              // 0x00521cd0: proCircuit set and KrustyUI playingDemo (+0x4a8) clear
+    void MuteSound();
+    void StopCDAudio();
+    int InProCircuitCareer();              // proCircuit set and KrustyUI playingDemo (+0x4a8) clear
 
-    // 0x00521970: loads string resource `id` into buffer (size bytes), or
+    // Loads string resource `id` into buffer (size bytes), or
     // "Resource String Unavailable"; 1 when loaded.
     int LoadResourceString(int id, char* buffer, int size);
-    // 0x00521860: opens (`open`) or closes the in-game menu `id`.
+    // opens (`open`) or closes the in-game menu `id`.
     void SetMenuOpen(int open, int id, int sound);
 
     // The event objects, one per mode.raceSettings.eventType: KrustyBikeCamera
@@ -578,4 +578,4 @@ public:
     int screenSaverWasActive;
 };
 
-extern TrackGame* g_TrackGame;   // 0x0056e26c: initialised to the TrackGame singleton 0x006851a0
+extern TrackGame* g_TrackGame;   // initialised to the TrackGame singleton 0x006851a0

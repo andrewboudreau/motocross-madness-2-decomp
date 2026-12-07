@@ -131,10 +131,8 @@ public:
     // provisional name: VehicleCamera returns targetPoint + rotated followHeading * distance *
     // lookAheadDistance; used while following.
     virtual Vector3 ComputeLookAheadPoint(unsigned char a, float dt) = 0;
-    // 0x00465000
     virtual bool TrySettleOnPoint(const Vector3& point, bool enable, bool force);
     virtual Vector3 GetTargetPoint();
-    // 0x004636e0
     virtual void SteerToKeepPointsOnScreen(float dt, bool blend, bool pitch);
     virtual float GetCrashYaw() = 0;
     virtual void SteerToKeepTargetOnScreen(float dt);
@@ -143,14 +141,14 @@ public:
     virtual void UpdateTurnYaw(bool flag) = 0;
     virtual void EaseTargetToward(const Vector3& value);
     virtual void EasePositionToward(const Vector3& value);
-    // 0x00463a30: keyboard/joystick camera controls; returns whether it moved.
+    // Keyboard/joystick camera controls; returns whether it moved.
     virtual bool ProcessCameraInput(bool active, float dt);
-    // 0x004654e0: builds the +0x344 orientation from a forward and an up vector.
+    // Builds the +0x344 orientation from a forward and an up vector.
     virtual void BuildOrientationBasis(Vector3* forward, Vector3* up);
-    // 0x00465720: plays back the loaded CAMERA records.
+    // Plays back the loaded CAMERA records.
     virtual bool PlayRecordedFrame(float dt, const Vector3* offset);
     virtual Vector3 SelectFollowPoint(int a, bool flag, float dt);
-    // 0x00464b30: the camera position for this frame.
+    // The camera position for this frame.
     virtual Vector3 ComputeCameraPosition(bool orbit, const Vector3& base, float dt);
     // Slot 50 (tier 2): ComputeCameraPosition's state 3 (the head view, see below) eye point;
     // BikeCamera returns the rider's "Head" node, VehicleCamera the vehicle raised by 5.
@@ -199,7 +197,7 @@ public:
     // VehicleCamera slot 75 inlines the same test.
     virtual bool ShouldFollowSubject() { return cameraState == 5 || cameraState == 2; }
 
-    // 0x00463450: writes entry `index` of the +0x2e4 table; each non-null
+    // Writes entry `index` of the +0x2e4 table; each non-null
     // pointer supplies one field. Returns false when index >= +0x2e0.
     bool SetTableEntry(int index, const Vector3* position, const float* distanceRate,
                        const float* raiseRate, const float* lowerRate, const float* tiltRate,
@@ -217,10 +215,10 @@ public:
     // of the text file `path` into frames/field_0x33c (FollowCam.cpp lines
     // 0x3c7, 0x3e1, 0x3e2).
     void LoadCameraFile(const char* path);
-    // 0x00463520: appends a table entry while below capacity.
+    // Appends a table entry while below capacity.
     bool AppendTableEntry(const Vector3& position, float distanceRate, float raiseRate,
                           float lowerRate, float tiltRate, float yawRate);
-    // 0x00463600: stores the subject and copies its +0x40.
+    // Stores the subject and copies its +0x40.
     void SetSubject(Terrain* subject);
 
     // The camera data is public: BikeRace, the quarry loader, the overlays,

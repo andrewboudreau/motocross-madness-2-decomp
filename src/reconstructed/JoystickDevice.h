@@ -10,11 +10,11 @@
 // established.
 class JoystickDevice : public PCInputDevice {
 public:
-    explicit JoystickDevice(int index); // 0x00489800
+    explicit JoystickDevice(int index);
 
-    virtual void RemoveBindings(int id); // 0x00489b70
+    virtual void RemoveBindings(int id);
     virtual ~JoystickDevice();          // 0x00489920 (deleting wrapper 0x00489900)
-    // 0x00489980: copies the state of a pressed button into `entry`.
+    // Copies the state of a pressed button into `entry`.
     virtual int IsButtonDown(int button, int modifier, InputButtonState* entry);
     virtual int GetPovAngle(int index, float* angle) = 0;
     virtual int GetPovDirection(int index, float* x, float* y) = 0;
@@ -41,13 +41,13 @@ public:
     virtual void DetectSubtype() = 0;
     virtual int Update(int value) = 0;
 
-    // 0x00489a20: attaches `binding` to the list for its axis.
+    // Attaches `binding` to the list for its axis.
     int AttachAxisBinding(ControlBinding* binding, float step, float interval);
-    // 0x00489c00: feeds an axis value to every binding on that axis.
+    // Feeds an axis value to every binding on that axis.
     void FeedAxis(int axis, float value, float range);
-    // 0x00489c60: state of `control` (negative: an axis direction).
+    // State of `control` (negative: an axis direction).
     int GetControlState(int control, int modifier, InputButtonState* entry);
-    float GetAxisValue(int axis);    // 0x00489e20: axis value (OptionProcs.cpp)
+    float GetAxisValue(int axis);    // axis value (OptionProcs.cpp)
 
     friend class ControlInterface; // reads the input entries
 

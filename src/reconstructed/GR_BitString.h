@@ -20,7 +20,7 @@ public:
 
 class GR_BitString : public GR_PixelString {
 public:
-    // 0x00423d50: wraps `bits` bits at `buffer`; byte-swaps the first word
+    // Wraps `bits` bits at `buffer`; byte-swaps the first word
     // into the reader's globals.
     GR_BitString(const void* buffer, int bits, int flag);
     // 0x00423dd0 (slot 4's scalar deleting destructor 0x00423d30 calls it).
@@ -38,9 +38,9 @@ public:
     // back, whole words first, then 0x004239c0 / 0x00423b70 for the rest.
     void ShiftTowardFront(int count);
     void ShiftTowardBack(int count);
-    void ShiftBitsTowardFront(int count);           // 0x004239c0: count < 32
-    void ShiftBitsTowardBack(int count);            // 0x00423b70: count < 32
-    // 0x00423ef0: reads the next `count` bits, most significant first.
+    void ShiftBitsTowardFront(int count);           // count < 32
+    void ShiftBitsTowardBack(int count);            // count < 32
+    // Reads the next `count` bits, most significant first.
     unsigned int ReadBits(int count);
 
     int bitCount;                                   // +0x04

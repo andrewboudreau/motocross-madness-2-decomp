@@ -13,7 +13,7 @@
 #include "math/FloatToIntFistp.h"
 
 extern "C" void qsort(void* base, unsigned int num, unsigned int width,
-                      int (*compare)(const void*, const void*));   // 0x00534426
+                      int (*compare)(const void*, const void*));
 
 
 extern "C" void* memset(void* dest, int c, unsigned int count);
@@ -26,7 +26,7 @@ static inline ParticleVec3 ParticleNormalize(const ParticleVec3& v)
     return v * FastInvSqrt(v.LengthSquared());
 }
 
-// 0x00689158: sprite-cell corner texture coordinates (61 cells; this file's .bss).
+// Sprite-cell corner texture coordinates (61 cells; this file's .bss).
 ParticleUVRect g_particleCellUVs[61];
 
 ParticleManager::ParticleManager(int flags) : GameObject(flags)
@@ -258,7 +258,6 @@ static inline Vector3 ParticleFrameCross(const Vector3& a, const Vector3& b)
     return Vector3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
 }
 
-// 0x004bac60
 int ParticleManager::Render3D()
 {
     int i;

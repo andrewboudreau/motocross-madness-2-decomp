@@ -33,19 +33,19 @@ static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-EcoSystem* g_EcoSystem;             // 0x0059aebc
-static int s_geometryRenderTicks;            // 0x0059aec0: slot 14 geometry draw ticks ("Render %d(3d:%d)")
+EcoSystem* g_EcoSystem;
+static int s_geometryRenderTicks;            // slot 14 geometry draw ticks ("Render %d(3d:%d)")
 static PeakHold s_prepareGeometryPeak(5000); // 0x0059aef0 ($E 0x00455db0, XCU 103): "PrepareGeometry %d %d" peak
 static PeakHold s_renderPeak(5000);   // 0x0059aec8 ($E 0x00455dd0, XCU 104): "Render" peak
-static int s_renderTicks;                    // 0x0059aee4: slot 14 draw ticks ("Render %d")
-static int s_prepareGeometryTicks;           // 0x0059aee8: classification ticks ("PrepareGeometry %d")
-static int g_UnknownGlobal59aefc;             // 0x0059aefc: textures were preloaded
-static Matrix4* g_UnknownGlobal59af00;        // 0x0059af00: the view matrix
-static int s_geometryDrawn;                  // 0x0059af04: geometry objects drawn ("Rendered ... 3D %d")
-static int s_billboardsDrawn;                // 0x0059af08: billboards drawn ("Rendered 2D %d")
-static int g_UnknownGlobal59af0c;             // 0x0059af0c: geometry blocks alive
-int g_UnknownGlobal59af10;                    // 0x0059af10: textures preloaded (BaseQuarryEvent::LoadEventObjects reads it)
-EcoDetailLevel* g_UnknownGlobal59af14; // 0x0059af14: the detail band table (Render3D and TestDistance read it)
+static int s_renderTicks;                    // slot 14 draw ticks ("Render %d")
+static int s_prepareGeometryTicks;           // classification ticks ("PrepareGeometry %d")
+static int g_UnknownGlobal59aefc;             // textures were preloaded
+static Matrix4* g_UnknownGlobal59af00;        // the view matrix
+static int s_geometryDrawn;                  // geometry objects drawn ("Rendered ... 3D %d")
+static int s_billboardsDrawn;                // billboards drawn ("Rendered 2D %d")
+static int g_UnknownGlobal59af0c;             // geometry blocks alive
+int g_UnknownGlobal59af10;                    // textures preloaded (BaseQuarryEvent::LoadEventObjects reads it)
+EcoDetailLevel* g_UnknownGlobal59af14; // the detail band table (Render3D and TestDistance read it)
 
 // The detail bands, by level: 0x0056a600 for the 1555 (software) path,
 // 0x0056a740 for 4444.
@@ -62,8 +62,8 @@ static EcoDetailLevel s_hardwareDetailLevels[10] = {
     {150, 75, 4444, 768, 1, 1, 1, 1},
 };
 
-static int s_debugPage = -1;                 // 0x0056a128: the "Ecosystem:%d objects" debug-overlay page
-static int s_drawEnabled = 1;                // 0x0056a12c: drawing enabled (slot 23 toggles it)
+static int s_debugPage = -1;                 // the "Ecosystem:%d objects" debug-overlay page
+static int s_drawEnabled = 1;                // drawing enabled (slot 23 toggles it)
 
 // Inline helper (shape only; the retail header is not attested): the
 // squared length, summed as z + (x + y) (the only order VC6 compiles to
@@ -78,7 +78,6 @@ static inline float EcoSquareMagnitude(const Vector3* v) {
 
 #define ECO_RGBA(r, g, b, a) ((unsigned int)(((a) << 24) | ((r) << 16) | ((g) << 8) | (b)))
 
-// 0x00455de0
 VegetationDefinition::VegetationDefinition() {
     name[0] = 0;
     billboardName[0] = 0;
@@ -107,7 +106,6 @@ VegetationDefinition::VegetationDefinition() {
     collisionDefinitions = 0;
 }
 
-// 0x00455e80
 VegetationDefinition::~VegetationDefinition() {
     int i;
     if (billboardTexture) {
@@ -131,31 +129,27 @@ VegetationDefinition::~VegetationDefinition() {
     g_UnknownGlobal59af10 = 0;
 }
 
-// 0x00455f50
 int VegetationDefinition::RandomParameter() {
     return rand() >> 8;
 }
 
-// 0x00455f60
 int VegetationDefinition::ParameterForHeight(float height) {
     return (int)(rand() * height / maxHeight) >> 8;
 }
 
-// 0x00455f90
 float VegetationDefinition::HeightForParameter(unsigned char parameter) {
     if (parameter < 0x80)
         return meanHeight - (meanHeight - minHeight) * parameter * (1.0f / 128.0f);
     return meanHeight + (maxHeight - meanHeight) * (255 - parameter) * (1.0f / 128.0f);
 }
 
-// 0x00455ff0
 float VegetationDefinition::RadiusForParameter(unsigned char parameter) {
     if (parameter < 0x80)
         return meanRadius - (meanRadius - minRadius) * parameter * (1.0f / 128.0f);
     return meanRadius + (maxRadius - meanRadius) * (255 - parameter) * (1.0f / 128.0f);
 }
 
-// 0x00456050: loads the billboard texture and the .slt model (vertices,
+// Loads the billboard texture and the .slt model (vertices,
 // faces and its texture); `modelFlags` is the detail band's model flag.
 int VegetationDefinition::LoadModel(TextureMapManager* textures, int modelFlags) {
     char path[0x104];
@@ -259,7 +253,6 @@ int VegetationDefinition::LoadModel(TextureMapManager* textures, int modelFlags)
     return 1;
 }
 
-// 0x00456650
 Vegetation::Vegetation() {
     quantizedPosition.x = 0;
     quantizedPosition.y = 0;
@@ -271,7 +264,6 @@ Vegetation::Vegetation() {
     objectTypeId = g_EcoSystem->vegetationTypeId;
 }
 
-// 0x00456690
 short Vegetation::ComputeSortKey() {
     Matrix4* view = g_UnknownGlobal59af00;
     float depth = ((quantizedPosition.z * (*view)(2, 2) + quantizedPosition.x * (*view)(0, 2)) *
@@ -286,7 +278,6 @@ short Vegetation::ComputeSortKey() {
     return sortKey;
 }
 
-// 0x00456720
 unsigned int Vegetation::ComputeQuadTreeCode(QuadTree* tree) {
     float radius = g_EcoSystem->definitionTable[definitionIndex]->RadiusForParameter(radiusParam);
     float x = quantizedPosition.x * g_EcoSystem->unitsPerCoordinate;
@@ -294,7 +285,6 @@ unsigned int Vegetation::ComputeQuadTreeCode(QuadTree* tree) {
     return tree->ComputeCode(x - radius, z - radius, x + radius, z + radius);
 }
 
-// 0x004567a0
 void Vegetation::PlaceQuantized(TextureMapManager* textures, unsigned char definition,
                                        const EcoQuantizedPosition* coordinates, unsigned char heightParameter,
                                        unsigned char radiusParameter) {
@@ -314,7 +304,7 @@ static inline float VectorX(const Vector3& v) { return v.x; }
 static inline float VectorY(const Vector3& v) { return v.y; }
 static inline float VectorZ(const Vector3& v) { return v.z; }
 
-// 0x004567e0: places the object at the world position `position`.
+// Places the object at the world position `position`.
 void Vegetation::Place(TextureMapManager* textures, unsigned char definition,
                                        const Vector3* position, unsigned char heightParameter,
                                        unsigned char radiusParameter) {
@@ -327,7 +317,6 @@ void Vegetation::Place(TextureMapManager* textures, unsigned char definition,
     isBillboard = 1;
 }
 
-// 0x00456850
 int EvictGeometry(void* owner, int context) {
     Vegetation* object = (Vegetation*)owner;
     DebugFree(object->geometryBlock, __FILE__, 0x1a1);
@@ -336,9 +325,9 @@ int EvictGeometry(void* owner, int context) {
     return 1;
 }
 
-float FastSqrt(float value);  // 0x00460b50
+float FastSqrt(float value);
 
-// 0x00456890: whether the object is beyond the detail band's 3D distance
+// Whether the object is beyond the detail band's 3D distance
 // (then `fade` is 255), else the fade between the band's two distances.
 // Not exact (356 of 369 bytes in place; docs/ECOSYSTEM.md).
 void Vegetation::TestDistance(int* billboard, int* fade) {
@@ -370,7 +359,7 @@ void Vegetation::TestDistance(int* billboard, int* fade) {
     }
 }
 
-// 0x00456a10: builds the lit geometry for `billboard` (a LOD index, or the
+// Builds the lit geometry for `billboard` (a LOD index, or the
 // billboard when it is past the LOD count) at the quantized position, rotated
 // to face the camera's horizontal direction. The vertex block (vertices, the
 // 4-byte-padded indices, then the AgeEntry) is registered with the
@@ -502,7 +491,6 @@ void Vegetation::SetBillboard(int billboard, int fade) {
     isBillboard = billboard;
 }
 
-// 0x00457000
 void Vegetation::DrawGeometry(RenderTarget* target) {
     VegetationDefinition* definition = g_EcoSystem->definitionTable[definitionIndex];
     definition->modelTexture->Bind();
@@ -514,7 +502,6 @@ void Vegetation::DrawGeometry(RenderTarget* target) {
         (AgeEntry*)((int*)geometryBlock + vertexCount * 8 + (indexCount + 1) / 2));
 }
 
-// 0x00457080
 int Vegetation::GetCollisionCount() {
     return g_EcoSystem->definitionTable[definitionIndex]->collisionCount;
 }
@@ -523,7 +510,6 @@ int Vegetation::GetCollisionCount() {
 #define ECO_CAPSULE ((EcoCapsuleShape*)object->shape)
 #define ECO_HULL ((EcoHullShape*)object->shape)
 
-// 0x004570a0
 // Not exact (103 of 386 bytes, 384 compiled; docs/VEGETATION_COLLISION_OBJECT.md):
 // retail keeps the definition-table entry in edi across the position
 // conversions.
@@ -561,12 +547,10 @@ CollisionObject* Vegetation::GetCollisionObject(int index) {
     return object;
 }
 
-// 0x00457230
 float Vegetation::GetRadius() {
     return g_EcoSystem->definitionTable[definitionIndex]->RadiusForParameter(radiusParam);
 }
 
-// 0x00457250
 EcoSystem::EcoSystem(int flags) : GameObject(flags) {
     totalObjects = 0;
     vegetation = 0;
@@ -588,7 +572,6 @@ EcoSystem::EcoSystem(int flags) : GameObject(flags) {
     coordinatesPerUnit = 1.0f;
 }
 
-// 0x00457330
 EcoSystem::~EcoSystem() {
     int i;
     for (i = 0; i < 256; i++) {
@@ -639,7 +622,7 @@ static inline Vector3 EcoSum(const Vector3& a, const Vector3& b) {
     return Vector3(a.x + b.x, a.y + b.y, a.z + EcoComponentZ(b));
 }
 
-// 0x00457480: reads the .est placement file.
+// Reads the .est placement file.
 // Not exact (561 of 2629 bytes in place, 2626 compiled; docs/ECOSYSTEM.md).
 int EcoSystem::ReadEst(char* path, FileStream* stream) {
     char name[0x104];
@@ -762,7 +745,7 @@ int EcoSystem::ReadEst(char* path, FileStream* stream) {
     return 0;
 }
 
-// 0x00457ed0: builds the definition's collision objects as children.
+// Builds the definition's collision objects as children.
 // Not exact (1105 of 1153 bytes in place; docs/ECOSYSTEM.md).
 void EcoSystem::BuildCollisionObjects(VegetationDefinition* definition) {
     Vector3 vertices[32];
@@ -832,7 +815,7 @@ void EcoSystem::BuildCollisionObjects(VegetationDefinition* definition) {
     g_MemTagStack->Pop(category);
 }
 
-// 0x00458360: reads a definition's "CollisionObject%i" entries. The keys
+// Reads a definition's "CollisionObject%i" entries. The keys
 // count from 1 over a zero-based loop (`i + 1`), and the profile defaults
 // are the empty string (the shared "" literal 0x00577738), not "NONE".
 void EcoSystem::ReadCollisionObjects(const char* path, int index, VegetationDefinition* definition) {
@@ -894,7 +877,7 @@ void EcoSystem::ReadCollisionObjects(const char* path, int index, VegetationDefi
     }
 }
 
-// 0x004587b0: writes the .esb next to the .est.
+// Writes the .esb next to the .est.
 int EcoSystem::WriteEsb(const char* path) {
     char name[0x104];
     unsigned char present;
@@ -992,7 +975,7 @@ int EcoSystem::WriteEsb(const char* path) {
     return 1;
 }
 
-// 0x00458da0: writes the placed objects as text next to the .est.
+// Writes the placed objects as text next to the .est.
 // Not exact (457 of 461 bytes in place; docs/ECOSYSTEM.md).
 void EcoSystem::WriteListing(const char* path) {
     char name[0x104];
@@ -1020,7 +1003,7 @@ void EcoSystem::WriteListing(const char* path) {
     fclose(file);
 }
 
-// 0x00458f70: reads the .esb (the stream's own, the archive's, or a new one).
+// Reads the .esb (the stream's own, the archive's, or a new one).
 int EcoSystem::ReadEsb(const char* path, FileStream* stream) {
     unsigned char present;
     unsigned char length;
@@ -1113,12 +1096,10 @@ int EcoSystem::ReadEsb(const char* path, FileStream* stream) {
     return 1;
 }
 
-// 0x004594c0
 void EcoSystem::SetDetailLevel(int level) {
     detailLevel = level;
 }
 
-// 0x004594d0
 EcoSystem* EcoSystem::Create(void* view, TextureMapManager* textures, Terrain* terrain,
                                             LightManager* lights, char* path, FileStream* stream,
                                             int textureFormat, int collisions, int level) {
@@ -1190,7 +1171,7 @@ EcoSystem* EcoSystem::Create(void* view, TextureMapManager* textures, Terrain* t
     return this;
 }
 
-// 0x004598d0: places the objects the .esb lists. The definition byte is
+// Places the objects the .esb lists. The definition byte is
 // widened to `int` right after its read (that hoists the zero-extension
 // into a register and spills the loop counter as retail does).
 int EcoSystem::PlaceStoredObjects() {
@@ -1225,7 +1206,7 @@ int EcoSystem::PlaceStoredObjects() {
     return 1;
 }
 
-// 0x00459b40: places the objects the PlacementBmp paints (one pixel per
+// Places the objects the PlacementBmp paints (one pixel per
 // terrain cell, the palette index selecting the definition). The cell
 // sizes are `extent; /= width` (that gives retail's `fld; fidiv` over the
 // shared conversion slot), the pixel pointer is taken before them, and the
@@ -1342,7 +1323,7 @@ static inline int EcoTgaIsSet(TgaFile* tga, float x, float z) {
     return 0;
 }
 
-// 0x00459ce0: the Auto method. Places the authored objects, then draws
+// The Auto method. Places the authored objects, then draws
 // random positions (in 5x5 / 6x6 "EcoGen" rings when the registry asks
 // for them) until TotalObjects are placed or 10000 draws in a row failed.
 // A draw picks a definition from the PercentBias table and must pass the
@@ -1554,7 +1535,6 @@ int EcoSystem::GenerateObjects(int checkCodes) {
     return 1;
 }
 
-// 0x0045a9a0
 void EcoSystem::LightingChanged() {
     LightEmitter* light = lightManager->FindLightOfType(6);
     if (light) {
@@ -1593,7 +1573,6 @@ void EcoSystem::LightingChanged() {
     lightDirection.z = length * lightDirection.z;
 }
 
-// 0x0045aad0
 int EcoSystem::PrepareGeometry() {
     if (!s_drawEnabled)
         return 1;
@@ -1669,7 +1648,7 @@ int EcoSystem::PrepareGeometry() {
     return 1;
 }
 
-// 0x0045ade0: the render and texture-stage states for `format`.
+// The render and texture-stage states for `format`.
 void EcoSystem::SetRenderStates(int format) {
     float alphaReference;
     if (format == 1555) {
@@ -1786,7 +1765,7 @@ static inline float EcoLightIntensity(const EcoSystem* eco, const Vector3* n) {
     return -(n->z * eco->lightDirection.z + (n->x * eco->lightDirection.x + n->y * eco->lightDirection.y));
 }
 
-// 0x0045b060: slot 14, the draw. The geometry list is drawn object by
+// Slot 14, the draw. The geometry list is drawn object by
 // object; the billboards are built 120 at a time into the vertex buffer as
 // view-aligned quads (or, when the band lights them, as three lit faces
 // folded towards the camera) and drawn in one call. The timings and counts
@@ -2035,7 +2014,7 @@ int EcoSystem::Render3D() {
     return GameObject::Render3D();
 }
 
-// 0x0045bfe0: the key toggling the drawing.
+// The key toggling the drawing.
 int EcoSystem::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (GameObject::OnControlPress(event, entry))
         return 1;

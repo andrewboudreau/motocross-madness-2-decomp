@@ -9,27 +9,27 @@
 // maps its texture coordinates into the page's region.
 class ManagedTexture : public PCTextureMap {
 public:
-    explicit ManagedTexture(TextureMapManager* manager); // 0x00510500: sets TextureMap+0x68 bit 0
+    explicit ManagedTexture(TextureMapManager* manager); // sets TextureMap+0x68 bit 0
     virtual ~ManagedTexture();                // 0x005105a0 (deleting wrapper 0x00510580)
-    virtual int IsResident();                 // 0x00510980: whether it is placed (+0x94)
-    virtual int CreateTextureSurface(int upload, int asRenderTarget, int localVideo); // 0x00510750: 0
-    virtual int SetAsTexture();               // 0x005108f0: binds the page or itself
-    virtual void Bind();                      // 0x00510870
+    virtual int IsResident();                 // whether it is placed (+0x94)
+    virtual int CreateTextureSurface(int upload, int asRenderTarget, int localVideo); // 0
+    virtual int SetAsTexture();               // binds the page or itself
+    virtual void Bind();
 
-    void UpdatePageCoords(int level);    // 0x00510610: takes the scale and offset of its region
-    void Reregister();             // 0x00510670: resets and re-adds itself to its group
-    void ReleasePage();             // 0x00510700: leaves its page
-    int CreateOwnSurface(int upload, int asRenderTarget, int localVideo); // 0x00510760: PCTextureMap's slot 8 (its own surface, not the page's)
-    // 0x00510780: maps `count` (u, v) pairs, `stride` bytes apart, from the
+    void UpdatePageCoords(int level);    // takes the scale and offset of its region
+    void Reregister();             // resets and re-adds itself to its group
+    void ReleasePage();             // leaves its page
+    int CreateOwnSurface(int upload, int asRenderTarget, int localVideo); // PCTextureMap's slot 8 (its own surface, not the page's)
+    // Maps `count` (u, v) pairs, `stride` bytes apart, from the
     // given scale/offset to this texture's, and returns its scale/offset.
     void RemapTexCoords(float* scale, float* offsetU, float* offsetV, float* u, float* v, int count,
                                unsigned int stride);
-    void RecordUse(float value);  // 0x00510820: records a use (value at most 9)
-    // 0x00510910: 0x00510780 unless the scale/offset are already this texture's.
+    void RecordUse(float value);  // records a use (value at most 9)
+    // 0x00510780 unless the scale/offset are already this texture's.
     int RemapTexCoordsIfMoved(float* scale, float* offsetU, float* offsetV, float* u, float* v, int count,
                               unsigned int stride);
-    int SizeLevel();              // 0x00510990: log2 of the width
-    float Unhappiness();                      // 0x005109b0: +0xa4 less +0xac; WriteDebugReport's "unhappy=%.2f"
+    int SizeLevel();              // log2 of the width
+    float Unhappiness();                      // +0xa4 less +0xac; WriteDebugReport's "unhappy=%.2f"
 
     CacheTexture* page;                       // +0x80 page it is placed on
     float pageScale;                          // +0x84 scale within the page

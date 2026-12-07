@@ -49,7 +49,6 @@ static inline float Length(Vector3 v)
     return FastSqrt(squared);
 }
 
-// 0x0042f390
 CarProcedural::CarProcedural(int flags) : GraphicsTest(flags)
 {
     started = 0;
@@ -100,7 +99,7 @@ CarProcedural::~CarProcedural()
         delete pathKeys;
 }
 
-// 0x0042f600: slot 27 sets the car up from its parameters: the model and
+// Slot 27 sets the car up from its parameters: the model and
 // its wheels, the two collision objects and the path.
 CarProcedural* CarProcedural::Create(void* renderContext, const char* name, const char* collisionFile,
                                      const LightManager* lights, const TextureContext* textures, void* ground, const char* pathFile,
@@ -179,7 +178,7 @@ CarProcedural* CarProcedural::Create(void* renderContext, const char* name, cons
     return this;
 }
 
-// 0x0042fa00: reads the path from `pathFile`: one key per "FRAME <n>" line,
+// Reads the path from `pathFile`: one key per "FRAME <n>" line,
 // whose position is the translation of the "transform" line naming the
 // model (in quotes). The file's y and z are swapped.
 void CarProcedural::ReadPath(const char* pathFile, const char* name)
@@ -230,8 +229,8 @@ int OrientationAxesFromAngles(Vector3* look, Vector3* up, float heading, float p
 
 // Out-of-line call views (docs/VC6_INLINE_BUDGET.md): the orthonormalisation
 // of the collider frame calls the COMDAT cross product and normalisation.
-Vector3 CarCrossCall(const Vector3& a, const Vector3& b);                 // 0x00515600
-Vector3 CarNormalizeCall(const Vector3& v);                               // 0x005087b0
+Vector3 CarCrossCall(const Vector3& a, const Vector3& b);
+Vector3 CarNormalizeCall(const Vector3& v);
 
 // d3dvec.inl's CrossProduct spelling (components through operator[]), as in
 // ObjectPlacement.cpp's PlacementCross: with the axis globals VC6 then loads
@@ -302,7 +301,7 @@ static inline float CarMax(float a, float b)
     return a > b ? a : b;
 }
 
-// 0x0042fd80: slot 10, the per-frame update along the path.
+// Slot 10, the per-frame update along the path.
 // Not exact (2840 of 2909 bytes in place, 2909 compiled, 771 of 782
 // instructions aligned, frame 0xdc as retail). Left: x87 operand order in the
 // `back` normalisation (x*x/y*y, the x product) and blend (the y product)
@@ -454,7 +453,7 @@ int CarProcedural::Tick(float frameTime)
     return result;
 }
 
-// 0x004308e0: searches, by bisection on the path parameter, for the offset
+// Searches, by bisection on the path parameter, for the offset
 // before `time` at which the path is `distance` long (at most 200 steps).
 float CarProcedural::FindOffsetAtDistance(float time, float distance)
 {
@@ -493,7 +492,7 @@ float CarProcedural::FindOffsetAtDistance(float time, float distance)
     return result;
 }
 
-// 0x00430b10: the path position at `time` (wrapped to the path's period):
+// The path position at `time` (wrapped to the path's period):
 // a cubic Hermite segment between the keys around it, whose tangents are
 // the neighbouring chords scaled by the key spacing.
 // Not exact (299 of 843 bytes in place: `this` in edi rather than esi and
@@ -547,7 +546,6 @@ Vector3 CarProcedural::PositionAtTime(float time)
     return kVec3Zero;
 }
 
-// 0x00430e60
 void CarProcedural::HermiteWeights(float t, float* h0, float* h1, float* h2, float* h3)
 {
     float t2 = t * t;

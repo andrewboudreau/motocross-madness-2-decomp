@@ -9,7 +9,6 @@
 #include "TrackGame.h"
 #include "ResourceEntry.h"
 
-// 0x004b6b30
 Palette8* Palette8::LoadShared(const char* name) {
     ResourceItem* entry = g_ResourceManager->FindItem(name, 0);
     Palette8* palette;
@@ -26,7 +25,7 @@ Palette8* Palette8::LoadShared(const char* name) {
     return palette;
 }
 
-// 0x004b6c00: the stream holds the first entry, the count, the mapper's
+// The stream holds the first entry, the count, the mapper's
 // name (length first) and 256 RGB entries. With a first entry of 10 the
 // palette keeps the system's 20 static colours; otherwise unused entries
 // are white.
@@ -86,7 +85,6 @@ Palette8::Palette8(FileStream* stream) {
     DebugFree(name, __FILE__, 170);
 }
 
-// 0x004b6ea0
 Palette8::~Palette8() {
     void* entry;
 

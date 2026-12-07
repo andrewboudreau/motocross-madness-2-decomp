@@ -40,7 +40,6 @@ float FastSqrt(float value);
 
 #define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)
 
-// 0x00484f10
 void GroundFogableObject::FogVertices(GroundFogVertex* vertices, int count) {
     GroundFog* fog;
     Camera* camera;
@@ -110,30 +109,25 @@ void GroundFogableObject::FogVertices(GroundFogVertex* vertices, int count) {
     }
 }
 
-// 0x00485100
 GUICursor::GUICursor(int flags) : GameCursor(flags) {
     cursorAnimation = 0;
 }
 
-// 0x00485140
 GUICursor::~GUICursor() {
 }
 
-// 0x00485150
 void GUICursor::SetAnimation(UIAnim* animation) {
     cursorAnimation = animation;
     if (!animation)
         currentFrame = 0;
 }
 
-// 0x00485170
 int GUICursor::RenderPost3D() {
     if (cursorAnimation)
         currentFrame = reinterpret_cast<int>(cursorAnimation->AdvancePastSounds());
     return GameCursor::RenderPost3D();
 }
 
-// 0x00485190
 GUIManager::GUIManager(int flags) : GameObject(flags) {
     int i;
 
@@ -180,7 +174,6 @@ GUIManager::GUIManager(int flags) : GameObject(flags) {
     drawGrabFirst = 0;
 }
 
-// 0x00485320
 GUIManager::~GUIManager() {
     ReleaseCursors();
     if (openedDialog)
@@ -192,7 +185,7 @@ GUIManager::~GUIManager() {
         windowClipper->Release();
 }
 
-// 0x004853b0.  `fontSize` is a short: VC6 copies a sub-int parameter at entry, so its
+// `fontSize` is a short: VC6 copies a sub-int parameter at entry, so its
 // slot is the second dead argument slot handed out (after `target`'s) and the
 // ControlInterface pointer lands there; with an int parameter the slot frees only at
 // the font-size store and the pointer takes `target`'s slot (docs/VC6_FRAME_LAYOUT.md).
@@ -269,7 +262,6 @@ GUIManager* GUIManager::SetUp(void* target, Palette8* palette, TextureMapManager
     return this;
 }
 
-// 0x004857f0
 int GUIManager::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     int previous = g_MemTagStack->Push("UI");
     int result = GameObject::OnControlPress(event, entry);
@@ -277,7 +269,6 @@ int GUIManager::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     return result;
 }
 
-// 0x00485830
 int GUIManager::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
     int previous = g_MemTagStack->Push("UI");
     int result = GameObject::OnControlRelease(event, entry);
@@ -285,7 +276,6 @@ int GUIManager::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
     return result;
 }
 
-// 0x00485870
 int GUIManager::Tick(float frameTime) {
     int previous = g_MemTagStack->Push("UI");
     GameObject::Tick(frameTime);
@@ -297,7 +287,6 @@ int GUIManager::Tick(float frameTime) {
     return 1;
 }
 
-// 0x004858d0
 int GUIManager::RenderPre3D() {
     CameraRect rect;
 
@@ -319,7 +308,6 @@ int GUIManager::RenderPre3D() {
     return 1;
 }
 
-// 0x00485970
 int GUIManager::RenderPost3D() {
     CameraRect rect;
 
@@ -350,7 +338,6 @@ int GUIManager::RenderPost3D() {
     return 1;
 }
 
-// 0x00485a70
 UIDialog* GUIManager::ShowDialog(UIDialog* dialog, int menu, int flags, CameraRect* area,
                                  UIDialog* parent, int initParam, const char* name, int wait) {
     CameraRect screen;
@@ -386,7 +373,6 @@ UIDialog* GUIManager::ShowDialog(UIDialog* dialog, int menu, int flags, CameraRe
     return 0;
 }
 
-// 0x00485bd0
 void GUIManager::AttachDialog(UIDialog* dialog, int initParam, int wait) {
     int visible = dialog->isEnabled;
 
@@ -406,7 +392,7 @@ void GUIManager::AttachDialog(UIDialog* dialog, int initParam, int wait) {
     dialog->SetShown(visible);
 }
 
-// 0x00485c80: opens `resource` as a plain UIDialog (0x7f58 bytes) with the
+// Opens `resource` as a plain UIDialog (0x7f58 bytes) with the
 // GUI's sound group, textures and directory, in Arial 14.
 int GUIManager::OpenDialogResource(const char* resource) {
     CloseDialogResource();
@@ -419,7 +405,6 @@ int GUIManager::OpenDialogResource(const char* resource) {
     return 0;
 }
 
-// 0x00485d50
 void GUIManager::CloseDialogResource() {
     if (openedDialog) {
         openedDialog->Release();
@@ -427,7 +412,6 @@ void GUIManager::CloseDialogResource() {
     }
 }
 
-// 0x00485d70
 void GUIManager::SetDialogDirectory(const char* directory) {
     int last = strlen(directory) - 1;
 
@@ -436,7 +420,6 @@ void GUIManager::SetDialogDirectory(const char* directory) {
         strcat(dialogDirectory, "\\");
 }
 
-// 0x00485df0
 UIDialog* GUIManager::FindInputDialog() {
     UIDialog* found = 0;
     UIDialog* dialog;
@@ -453,21 +436,18 @@ UIDialog* GUIManager::FindInputDialog() {
     return found;
 }
 
-// 0x00485ec0
 Sound* GUIManager::FindSectionObject(const char* name) {
     if (openedDialog)
         return openedDialog->FindSectionObject(name);
     return 0;
 }
 
-// 0x00485ee0
 int GUIManager::SwapModalDialog(int dialog) {
     int previous = modalDialog;
     modalDialog = dialog;
     return previous;
 }
 
-// 0x00485ef0
 void GUIManager::CreateBackground() {
     int i;
 
@@ -482,7 +462,6 @@ void GUIManager::CreateBackground() {
         GetUser(i)->CreateToolTip(renderContext, this);
 }
 
-// 0x00485fc0
 void GUIManager::ReleaseBackground() {
     UIDialog* dialog;
     int i;
@@ -501,7 +480,6 @@ void GUIManager::ReleaseBackground() {
         GetUser(i)->CreateToolTip(renderContext, this);
 }
 
-// 0x004860a0
 void GUIManager::GrabBackground(int dim) {
     ReleaseBackgroundGrab();
     screenGrab = CopyScreenToTexture(dim, 0);
@@ -512,7 +490,6 @@ void GUIManager::GrabBackground(int dim) {
     }
 }
 
-// 0x004860f0
 void GUIManager::ReleaseBackgroundGrab() {
     if (screenGrab)
         screenGrab->Release();
@@ -525,13 +502,12 @@ void GUIManager::ReleaseBackgroundGrab() {
     grabCopyFrames = 0;
 }
 
-// 0x00486150
 void GUIManager::SetGuiPalette(Palette8* palette) {
     paletteChanged = 1;
     guiPalette = palette;
 }
 
-// 0x00486170: copies the screen (or `rect` of it) into a new texture,
+// Copies the screen (or `rect` of it) into a new texture,
 // dimmed when `dim` is set.
 // Not exact (284 of 896 bytes, 888 compiled: retail keeps three more stack
 // locals and returns the new texture from edi; docs/GUI_SCREEN_TEXTURE.md
@@ -633,12 +609,10 @@ PCTextureMap* GUIManager::CopyScreenToTexture(int dim, CameraRect* rect) {
     return texture;
 }
 
-// 0x004864f0
 int GUIManager::IsPaletteLocked() {
     return paletteLocked;
 }
 
-// 0x00486500
 void GUIManager::RedrawFrame() {
     if (guiBackground) {
         guiBackground->ReleaseDc();
@@ -649,19 +623,16 @@ void GUIManager::RedrawFrame() {
     g_TrackGame->renderTarget->AdvanceFrame();
 }
 
-// 0x00486540
 GUIUser* GUIManager::GetUser(int index) {
     if (index < 4)
         return users[index];
     return 0;
 }
 
-// 0x00486560
 void GUIManager::SetWaitCursorImage(const char* image) {
     strcpy(waitCursorImage, image);
 }
 
-// 0x00486590
 void GUIManager::CreateCursors(const char* image, int visible) {
     int i;
 
@@ -671,7 +642,6 @@ void GUIManager::CreateCursors(const char* image, int visible) {
     }
 }
 
-// 0x004865e0
 void GUIManager::RecreateCursors(const char* image, int redraw) {
     int i;
 
@@ -681,7 +651,6 @@ void GUIManager::RecreateCursors(const char* image, int redraw) {
     }
 }
 
-// 0x00486630
 void GUIManager::ShowCursors(int show) {
     int count = userCount;
     GUIUser* user;
@@ -698,7 +667,6 @@ void GUIManager::ShowCursors(int show) {
     }
 }
 
-// 0x00486680
 void GUIManager::ReleaseCursors() {
     int i;
 
@@ -708,7 +676,6 @@ void GUIManager::ReleaseCursors() {
     }
 }
 
-// 0x004866c0
 void GUIManager::SetToolTipFont(const char* font) {
     strcpy(toolTipFontFace, font);
     if (toolTipFont)
@@ -724,7 +691,6 @@ struct FilledTexturePixel {
     unsigned char blue;
 };
 
-// 0x00486740
 PCTextureMap* GUIManager::CreateFilledTexture(int width, int height, unsigned long color) {
     PCTextureMap* texture = new(__FILE__, 1140) PCTextureMap(guiTextures, 1);
     FilledTexturePixel* bits;
@@ -748,7 +714,6 @@ PCTextureMap* GUIManager::CreateFilledTexture(int width, int height, unsigned lo
     return texture;
 }
 
-// 0x004868b0
 int GUIManager::EnableWindowClipper(int enable) {
     PCVideoCard* display;
 
@@ -775,7 +740,6 @@ int GUIManager::EnableWindowClipper(int enable) {
     return 1;
 }
 
-// 0x00486990
 ToolTip::ToolTip(int flags) : GameObject(flags) {
     shown = 0;
     textTexture = 0;
@@ -787,14 +751,12 @@ ToolTip::ToolTip(int flags) : GameObject(flags) {
     enabled = 1;
 }
 
-// 0x00486a10
 ToolTip* ToolTip::Create(void* target, GUIManager* gui) {
     GameObject::SetRenderContext(target);
     tipGui = gui;
     return this;
 }
 
-// 0x00486a30
 ToolTip::~ToolTip() {
     if (textTexture)
         textTexture->Release();
@@ -802,7 +764,6 @@ ToolTip::~ToolTip() {
         tipGui->guiBackground->ReleaseRegion(backgroundRegion);
 }
 
-// 0x00486ab0
 int ToolTip::Tick(float frameTime) {
     if (enabled && showDelay > 0.0f) {
         showDelay -= frameTime;
@@ -819,7 +780,7 @@ int ToolTip::Tick(float frameTime) {
     return 1;
 }
 
-// 0x00486b10: shows the control's tool tip 16 pixels below the pointer, or
+// Shows the control's tool tip 16 pixels below the pointer, or
 // centred under the control when its user has no pointer device.
 // The pointer branch copies the device's POINT and then moves it down. VC6
 // expands the copy into two loads and folds the `+= 16` into the second, and
@@ -841,7 +802,7 @@ void ToolTip::ShowControlToolTip(UIControl* control) {
     ShowText(control->toolTipText, (int*)&position, 1.0f);
 }
 
-// 0x00486b80: shows `text` at `position` for `time` seconds. The padded
+// Shows `text` at `position` for `time` seconds. The padded
 // width (clamped two pixels inside the target) and height are written back
 // into `size`; retail keeps those two dead stores, and the named limit gives
 // its `sub eax, 2`.
@@ -911,7 +872,6 @@ void ToolTip::ShowText(const char* text, int* position, float time) {
     showDelay = -1.0f;
 }
 
-// 0x00486db0
 int ToolTip::RenderPost3D() {
     CameraRect rect;
 
@@ -938,7 +898,6 @@ int ToolTip::RenderPost3D() {
     return 1;
 }
 
-// 0x00486e80
 GUIInputDevice::GUIInputDevice() : GameObject(1) {
     rangeMinX = 0;
     rangeMaxX = 0;
@@ -947,7 +906,6 @@ GUIInputDevice::GUIInputDevice() : GameObject(1) {
     ownerUser = 0;
 }
 
-// 0x00486f20
 GUIInputDevice::~GUIInputDevice() {
     if (inputDevice->deviceKind) {
         bindingX.Unbind();
@@ -955,7 +913,6 @@ GUIInputDevice::~GUIInputDevice() {
     }
 }
 
-// 0x00486fb0
 GUIInputDevice* GUIInputDevice::Bind(void* target, InputDevice* device, float minX, float maxX,
                                      float minY, float maxY) {
     float rangeX;
@@ -987,7 +944,6 @@ GUIInputDevice* GUIInputDevice::Bind(void* target, InputDevice* device, float mi
     return this;
 }
 
-// 0x00487150
 void GUIInputDevice::Rebind() {
     float rangeX;
     float rangeY;
@@ -1019,7 +975,6 @@ void GUIInputDevice::Rebind() {
     }
 }
 
-// 0x00487320
 int GUIInputDevice::Tick(float frameTime) {
     int kind;
 
@@ -1040,14 +995,12 @@ int GUIInputDevice::Tick(float frameTime) {
     return 1;
 }
 
-// 0x004873b0
 int GUIInputDevice::AttachRenderContext(void* context) {
     GameObject::AttachRenderContext(context);
     Rebind();
     return 1;
 }
 
-// 0x004873d0
 GUIUser::GUIUser() : GameObject(1) {
     int i;
 
@@ -1072,17 +1025,14 @@ GUIUser::GUIUser() : GameObject(1) {
         controlDown[i] = 0;
 }
 
-// 0x00487540
 GUIUser::~GUIUser() {
 }
 
-// 0x004875a0
 int GUIUser::Tick(float frameTime) {
     UpdateFocus(0);
     return GameObject::Tick(frameTime);
 }
 
-// 0x004875c0
 void GUIUser::UpdateFocus(int force) {
     if (pendingFocusControl) {
         MoveFocus(pendingFocusControl, 0);
@@ -1096,7 +1046,6 @@ void GUIUser::UpdateFocus(int force) {
     }
 }
 
-// 0x00487620
 int GUIUser::RenderPost3D() {
     GameObject::RenderPost3D();
     if (pointerDevice) {
@@ -1106,7 +1055,6 @@ int GUIUser::RenderPost3D() {
     return 1;
 }
 
-// 0x00487650
 GUIUser* GUIUser::Create(void* target, GUIManager* gui) {
     GameObject::SetRenderContext(target);
     userGui = gui;
@@ -1114,21 +1062,18 @@ GUIUser* GUIUser::Create(void* target, GUIManager* gui) {
     return this;
 }
 
-// 0x00487680
 void GUIUser::CreateToolTip(void* target, GUIManager* gui) {
     ReleaseToolTip();
     userToolTip = (ToolTip*)AppendChild(
         (new(__FILE__, 1639) ToolTip(1))->Create(target, gui), -1);
 }
 
-// 0x00487710
 void GUIUser::ReleaseToolTip() {
     if (userToolTip)
         userToolTip->Release();
     userToolTip = 0;
 }
 
-// 0x00487730
 int GUIUser::RequestHover(UIControl* control, UIControl** previous, int update) {
     if (pendingHoverControl && strstr(pendingHoverControl->classNames, "UIDDL"))
         return 0;
@@ -1140,7 +1085,6 @@ int GUIUser::RequestHover(UIControl* control, UIControl** previous, int update) 
     return 1;
 }
 
-// 0x00487790
 int GUIUser::RequestFocus(UIControl* control, UIControl** previous, int update) {
     if (pendingFocusControl && strstr(pendingFocusControl->classNames, "UIDDL"))
         return 0;
@@ -1153,7 +1097,6 @@ int GUIUser::RequestFocus(UIControl* control, UIControl** previous, int update) 
     return 1;
 }
 
-// 0x00487800
 int GUIUser::SetHoverControl(UIControl* control, UIControl** previous) {
     int result = 1;
 
@@ -1169,7 +1112,7 @@ int GUIUser::SetHoverControl(UIControl* control, UIControl** previous) {
     return result;
 }
 
-// 0x00487870: moves the focus to `control`; a digits-only edit box turns the
+// Moves the focus to `control`; a digits-only edit box turns the
 // IME off.
 int GUIUser::MoveFocus(UIControl* control, UIControl** previous) {
     int result = 1;
@@ -1200,7 +1143,6 @@ int GUIUser::MoveFocus(UIControl* control, UIControl** previous) {
     return result;
 }
 
-// 0x00487990
 void GUIUser::EnableImeInput(int enable) {
     POINT position;
     RECT area;
@@ -1261,7 +1203,6 @@ void GUIUser::EnableImeInput(int enable) {
     }
 }
 
-// 0x00487bf0
 int GUIUser::ClearFocus(UIControl** previous) {
     if (focusControl && !focusControl->pendingRelease)
         focusControl->KillFocus(0);
@@ -1271,7 +1212,6 @@ int GUIUser::ClearFocus(UIControl** previous) {
     return 1;
 }
 
-// 0x00487c30
 int GUIUser::AcceptDevice(GUIInputDevice* device) {
     if (device->ownerUser) {
         if (device->ownerUser != this)
@@ -1283,7 +1223,6 @@ int GUIUser::AcceptDevice(GUIInputDevice* device) {
     return 1;
 }
 
-// 0x00487d00
 void GUIUser::AcceptKeyboardAndJoysticks() {
     int i;
 
@@ -1293,7 +1232,6 @@ void GUIUser::AcceptKeyboardAndJoysticks() {
         AcceptDevice(userGui->joystickDevices[i]);
 }
 
-// 0x00487d60
 void GUIUser::ForgetDevices() {
     GUIInputDevice* device;
     int i = 0;
@@ -1303,7 +1241,6 @@ void GUIUser::ForgetDevices() {
     acceptedDevices.Clear();
 }
 
-// 0x00487dd0
 void GUIUser::CreateCursor(const char* image, int visible) {
     void* palette;
 
@@ -1339,7 +1276,6 @@ void GUIUser::CreateCursor(const char* image, int visible) {
     }
 }
 
-// 0x00487fb0
 void GUIUser::SetCursorAnimation(UIAnim* animation) {
     UIAnim* current;
 
@@ -1356,7 +1292,6 @@ void GUIUser::SetCursorAnimation(UIAnim* animation) {
     userCursor->SetAnimation(animation);
 }
 
-// 0x00488010
 void GUIUser::RecreateCursor(const char* image, int redraw) {
     int visible;
     int defaultImage;
@@ -1375,18 +1310,16 @@ void GUIUser::RecreateCursor(const char* image, int redraw) {
         userGui->RedrawFrame();
 }
 
-// 0x004880c0
 void GUIUser::ReleaseCursor() {
     if (!g_TrackGame->shuttingDown && userCursor)
         userCursor->Release();
     userCursor = 0;
 }
 
-// 0x00488110
 UIDlgContainer::~UIDlgContainer() {
 }
 
-// 0x00488120: hands the pointer to `device` unless another user owns it.
+// Hands the pointer to `device` unless another user owns it.
 // Not exact (46 of 52 bytes: retail materialises `device ? owner : 0` before
 // the zero test, VC6 threads its null arm; docs/GUI_POINTER_HELPERS.md lists
 // the forms tried).
@@ -1403,7 +1336,6 @@ int GUIUser::SetPointerDevice(GUIInputDevice* device) {
     return 1;
 }
 
-// 0x00488160
 int GUIUser::UsesDevice(InputDevice* device) {
     GUIInputDevice* candidate;
     int i;
@@ -1418,7 +1350,6 @@ int GUIUser::UsesDevice(InputDevice* device) {
     return 0;
 }
 
-// 0x004881d0
 int GUIUser::UsesEventDevice(ControlEvent* event) {
     if (event->kind == 0)
         return UsesDevice((InputDevice*)g_TrackGame->controlInterface->keyboard);
@@ -1429,7 +1360,6 @@ int GUIUser::UsesEventDevice(ControlEvent* event) {
     return 0;
 }
 
-// 0x00488240
 GUIInputDevice* GUIUser::FindDevice(InputDevice* device) {
     GUIInputDevice* candidate;
     int i;
@@ -1444,7 +1374,6 @@ GUIInputDevice* GUIUser::FindDevice(InputDevice* device) {
     return 0;
 }
 
-// 0x004882a0
 GUIInputDevice* GUIUser::FindEventDevice(ControlEvent* event) {
     if (event->kind == 0)
         return FindDevice((InputDevice*)g_TrackGame->controlInterface->keyboard);
@@ -1455,7 +1384,6 @@ GUIInputDevice* GUIUser::FindEventDevice(ControlEvent* event) {
     return 0;
 }
 
-// 0x00488310
 GUIInputDevice* GUIUser::GetAcceptedDevice(int index) {
     return acceptedDevices.Get(index);
 }
@@ -1464,7 +1392,6 @@ GUIInputDevice* GUIUser::GetAcceptedDevice(int index) {
 // at it).
 HiResMeter g_HiResMeterInstance(0);
 
-// 0x00488380
 HiResMeter::HiResMeter(int flags) : GameObject(flags) {
     overlayPage = -1;
     millisecondsPerCounterTick = 0;
@@ -1475,7 +1402,6 @@ HiResMeter::HiResMeter(int flags) : GameObject(flags) {
         counterUsable = 0;
 }
 
-// 0x00488430
 HiResMeter::~HiResMeter() {
 }
 
@@ -1513,7 +1439,6 @@ GameObject* HiResMeter::SetRenderContext(void* context) {
     return 0;
 }
 
-// 0x00488510
 void HiResMeter::ClearTickTimes() {
     int i;
 
@@ -1523,7 +1448,6 @@ void HiResMeter::ClearTickTimes() {
     }
 }
 
-// 0x00488540
 void HiResMeter::ResetTimerStats() {
     int i;
 
@@ -1541,7 +1465,6 @@ void HiResMeter::ResetTimerStats() {
     field_0x38 = 0;
 }
 
-// 0x00488580
 void HiResMeter::ClearTimers() {
     int i;
 
@@ -1561,7 +1484,6 @@ void HiResMeter::ClearTimers() {
     field_0x38 = 0;
 }
 
-// 0x004885c0
 int HiResMeter::Tick(float frameTime) {
     HiResMeterTimer* entry;
     int i;

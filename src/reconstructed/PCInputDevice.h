@@ -117,18 +117,18 @@ struct DIEffectInfo {
 };
 
 // Effect type GUIDs; the names are the literals 0x004beef0 reports for them.
-extern "C" const Guid GUID_ConstantForce;  // 0x00556b90
-extern "C" const Guid GUID_RampForce;      // 0x00556ba0
-extern "C" const Guid GUID_Square;         // 0x00556bb0
-extern "C" const Guid GUID_Sine;           // 0x00556bc0
-extern "C" const Guid GUID_Triangle;       // 0x00556bd0
-extern "C" const Guid GUID_SawtoothUp;     // 0x00556be0
-extern "C" const Guid GUID_SawtoothDown;   // 0x00556bf0
-extern "C" const Guid GUID_Spring;         // 0x00556c00
-extern "C" const Guid GUID_Damper;         // 0x00556c10
-extern "C" const Guid GUID_Inertia;        // 0x00556c20
-extern "C" const Guid GUID_Friction;       // 0x00556c30
-extern "C" const Guid GUID_CustomForce;    // 0x00556c40
+extern "C" const Guid GUID_ConstantForce;
+extern "C" const Guid GUID_RampForce;
+extern "C" const Guid GUID_Square;
+extern "C" const Guid GUID_Sine;
+extern "C" const Guid GUID_Triangle;
+extern "C" const Guid GUID_SawtoothUp;
+extern "C" const Guid GUID_SawtoothDown;
+extern "C" const Guid GUID_Spring;
+extern "C" const Guid GUID_Damper;
+extern "C" const Guid GUID_Inertia;
+extern "C" const Guid GUID_Friction;
+extern "C" const Guid GUID_CustomForce;
 
 // cdecl 0x004beef0: writes a name for a known effect GUID; nonzero if known.
 int GetForceFeedbackEffectName(Guid guid, char* name);
@@ -181,17 +181,17 @@ struct DIDevCaps {
 // GUID_SysKeyboard (...2B61...) and IID_IDirectInputDevice7A
 // ({57D7C6BC-2356-11D3-8E9D-00C04F6844AE}); the data formats have the sizes
 // of c_dfDIKeyboard (256 objects, 256 bytes) and c_dfDIMouse (7, 16).
-extern "C" const Guid GUID_SysMouse;              // 0x00556b20
-extern "C" const Guid GUID_SysKeyboard;           // 0x00556b30
-extern "C" const Guid IID_IDirectInputDevice7A;   // 0x00556a50
+extern "C" const Guid GUID_SysMouse;
+extern "C" const Guid GUID_SysKeyboard;
+extern "C" const Guid IID_IDirectInputDevice7A;
 extern "C" const Guid IID_IDirectInput7A;         // 0x005569e0 ({9A4CB684-236D-11D3-8E9D-00C04F6844AE})
 
 // dinput.dll import (thunk 0x005330e8).
 extern "C" long __stdcall DirectInputCreateEx(void* instance, unsigned long version,
                                               const Guid& iid, void** result,
                                               void* outer);
-extern "C" const DIDataFormat c_dfDIKeyboard;       // 0x00558f18
-extern "C" const DIDataFormat c_dfDIMouse;          // 0x00558f30
+extern "C" const DIDataFormat c_dfDIKeyboard;
+extern "C" const DIDataFormat c_dfDIMouse;
 
 // 16-byte buffered input event (DIDEVICEOBJECTDATA layout).
 struct DIDeviceObjectData {
@@ -225,24 +225,24 @@ struct DIPropRange {
 // Axis GUIDs, decoded from retail as the standard GUID_XAxis, GUID_YAxis,
 // GUID_ZAxis, GUID_RxAxis, GUID_RyAxis and GUID_RzAxis; the joystick data
 // format has the layout of c_dfDIJoystick (44 objects, 80 bytes).
-extern "C" const Guid GUID_XAxis;                 // 0x00556a70
-extern "C" const Guid GUID_YAxis;                 // 0x00556a80
-extern "C" const Guid GUID_ZAxis;                 // 0x00556a90
-extern "C" const Guid GUID_RxAxis;                // 0x00556aa0
-extern "C" const Guid GUID_RyAxis;                // 0x00556ab0
-extern "C" const Guid GUID_RzAxis;                // 0x00556ac0
-extern "C" const DIDataFormat c_dfDIJoystick;       // 0x00558f00
+extern "C" const Guid GUID_XAxis;
+extern "C" const Guid GUID_YAxis;
+extern "C" const Guid GUID_ZAxis;
+extern "C" const Guid GUID_RxAxis;
+extern "C" const Guid GUID_RyAxis;
+extern "C" const Guid GUID_RzAxis;
+extern "C" const DIDataFormat c_dfDIJoystick;
 
 // RTTI: PCInputDevice : InputDevice. PCInputDeviceType.cpp is the nearest
 // source reference; the TU is not established.
 class PCInputDevice : public InputDevice {
 public:
-    explicit PCInputDevice(int id); // 0x004c25f0
+    explicit PCInputDevice(int id);
     virtual ~PCInputDevice();       // 0x004c2650 (deleting wrapper 0x004c2630)
 
-    // 0x004c26d0: interface method 7 when nonzero, else method 8; 1 on success.
+    // Interface method 7 when nonzero, else method 8; 1 on success.
     int SetAcquired(int acquire);
-    // 0x004c2710: sets a one-value property through interface method 6.
+    // Sets a one-value property through interface method 6.
     int SetDwordProperty(int property, unsigned long object, unsigned long how,
         unsigned long data);
 

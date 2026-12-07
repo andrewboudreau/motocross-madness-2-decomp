@@ -16,7 +16,7 @@ struct CachedRenderState {
 // `result == 0`. Names are provisional.
 class PCRenderTarget : public RenderTarget {
 public:
-    PCRenderTarget();                    // 0x004c4ee0
+    PCRenderTarget();
     virtual ~PCRenderTarget();           // 0x004c5320 (deleting wrapper 0x004c4f60)
 
     virtual int BeginScene();
@@ -30,7 +30,7 @@ public:
     virtual long GetRenderState(int state, int* value);
     virtual void SetTextureBlend(int mode, int textureAlpha);
     virtual long ClearTexture(int stage);
-    virtual int Clear(const CameraRect* rect, int flags);                // 0x004c5510
+    virtual int Clear(const CameraRect* rect, int flags);
     virtual int SupportsTextureFormat(int format);
     virtual int SetViewport(void* viewport);
     virtual int DrawIndexedPrimitive(int type, int vertexFormat, int vertices, int vertexCount,
@@ -44,7 +44,7 @@ public:
     // 0x004c5d00 (PCCamera slot 27): saves the surface as the next free
     // "<computer name><5 digits>.TGA".
     void SaveScreenshot();
-    // 0x004c4f80: attaches the display (+0x04), the device GUID (+0x54), the
+    // Attaches the display (+0x04), the device GUID (+0x54), the
     // surface (+0x48) and the frame modulus (+0x14); returns the target or 0.
     RenderTarget* InitializeRenderTarget(PCVideoCard* display, const Guid* deviceId,
         DirectDrawSurface* surface, int wantZBuffer, int frames);

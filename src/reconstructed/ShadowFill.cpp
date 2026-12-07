@@ -147,7 +147,7 @@ static inline void FillSpan(short* cell, int count, unsigned long pair, short va
         cell[count - 1] = value;
 }
 
-// 0x00461e60: rasterises the triangle `points` (three {x, y}) into the
+// Rasterises the triangle `points` (three {x, y}) into the
 // (1 << shift)-wide buffer with the top-left fill convention; with `plotVertices`
 // the three corners are written first. A single-row triangle fills [min x, max x].
 // Returns 1 (retail sets eax at both exits); no caller reads it.

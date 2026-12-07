@@ -18,15 +18,15 @@ class KrustyVCR : public VCRInterface {
 public:
     KrustyVCR() {}
 
-    // 0x0049bf10: opens `name` in `file` through `callback` for recording
+    // Opens `name` in `file` through `callback` for recording
     // (mode 0) or playback (mode 1); 0 on failure.
     int OpenRecording(RecorderCallbackProc callback, int mode, char* name,
                               VCRFile* file);
-    float RecordedLength();            // 0x0049c000: the recorded length
-    void SetReplayLength(float time, int flag); // 0x0049bff0
-    // 0x0049c010: saves the recording with its length and description.
+    float RecordedLength();            // the recorded length
+    void SetReplayLength(float time, int flag);
+    // Saves the recording with its length and description.
     void SaveRecording(float length, char* description, int flag);
-    // 0x0049c070: describes a racer of the recording: its network id, AI
+    // Describes a racer of the recording: its network id, AI
     // index (a char), record slot, name, model files, bike and rider names,
     // engine size, four-stroke flag and plate number. GetRacer (0x0049c1e0) copies
     // record `index`'s fields back out.

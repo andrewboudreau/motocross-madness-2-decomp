@@ -37,7 +37,6 @@ static inline float RectHeight(const Rectangle2D& r) {
     return r.bottomRight.y - r.topLeft.y;
 }
 
-// 0x0050ac30
 TextService::TextService(unsigned int count, float x, float y, float width, float height)
     : currentFont(0), fonts(new(__FILE__, 22) EArray<FontTexture*>(count)), field_0x08(0.2f),
       vertexDepth(0.001f), bounds(0, 0, 0, 0) {
@@ -48,7 +47,6 @@ TextService::TextService(unsigned int count, float x, float y, float width, floa
         (*fonts)[i] = 0;
 }
 
-// 0x0050ad30
 TextService::~TextService() {
     unsigned int count;
     unsigned int i;
@@ -64,7 +62,7 @@ TextService::~TextService() {
     fonts = 0;
 }
 
-// 0x0050ade0: the count test and the match leave the loop by `return` and
+// The count test and the match leave the loop by `return` and
 // `break` (a `for` or `while (i < count)` loop is rotated).
 void TextService::SelectFont(const char* font) {
     unsigned int count;
@@ -82,12 +80,10 @@ void TextService::SelectFont(const char* font) {
     currentFont = (*fonts)[i];
 }
 
-// 0x0050ae60
 void TextService::SetFont(unsigned int index, FontTexture* font) {
     (*fonts)[index] = font;
 }
 
-// 0x0050ae80
 TextService* TextService::Create(const char* archive, const char** names, int count,
                                                               int format, TextureMapManager* manager, float x,
                                                               float y, float width, float height, TextureContext* textures) {
@@ -113,7 +109,7 @@ TextService* TextService::Create(const char* archive, const char** names, int co
     return text;
 }
 
-// 0x0050b080. Not exact (530 of 890 bytes: same instructions as retail, but VC6 keeps
+// Not exact (530 of 890 bytes: same instructions as retail, but VC6 keeps
 // glyphWidth in a stack slot and srcY in esi where retail has the reverse;
 // docs/TEXTSERVICE.md forms tried)
 int TextService::DrawTextInto(TextureMap* texture, int x, int y, const char* text, int color) {
@@ -171,7 +167,7 @@ int TextService::DrawTextInto(TextureMap* texture, int x, int y, const char* tex
     return end;
 }
 
-// 0x0050b400. Not exact (398 of 758 bytes: the same glyphWidth/srcY register and
+// Not exact (398 of 758 bytes: the same glyphWidth/srcY register and
 // stack-slot swap as DrawTextInto;
 // docs/TEXTSERVICE.md forms tried)
 int TextService::DrawText4444(TextureMap* texture, int x, int y, const char* text, unsigned short color) {
@@ -224,7 +220,7 @@ int TextService::DrawText4444(TextureMap* texture, int x, int y, const char* tex
     return end;
 }
 
-// 0x0050b700. Not exact (398 of 758 bytes: the same glyphWidth/srcY register and
+// Not exact (398 of 758 bytes: the same glyphWidth/srcY register and
 // stack-slot swap as DrawTextInto;
 // docs/TEXTSERVICE.md forms tried)
 int TextService::DrawText1555(TextureMap* texture, int x, int y, const char* text, unsigned short color) {
@@ -277,7 +273,7 @@ int TextService::DrawText1555(TextureMap* texture, int x, int y, const char* tex
     return end;
 }
 
-// 0x0050ba00. Cell rectangles are in texture coordinates of a 255-texel
+// Cell rectangles are in texture coordinates of a 255-texel
 // font texture.
 void* TextService::LayoutText(const OverlayRect* rect, const char* text,
                                      unsigned int color, int* count) {
@@ -361,7 +357,7 @@ void* TextService::LayoutText(const OverlayRect* rect, const char* text,
     return vertices;
 }
 
-// 0x0050bd30: texture stage 0 colour (state 0xc, restored afterwards) and
+// Texture stage 0 colour (state 0xc, restored afterwards) and
 // alpha blending per texture format: 4444 and 8888 also modulate alpha.
 void TextService::DrawVertices(RenderTarget* target, void* vertices, int count) {
     if (!currentFont || !vertices)

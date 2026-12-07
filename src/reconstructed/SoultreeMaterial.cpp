@@ -13,11 +13,10 @@ int g_ColorKeyRed = 0x80;
 int g_ColorKeyGreen = 0x80;
 int g_ColorKeyBlue = 0x80;
 
-// 0x00689ed0: texture stage 0 state 0xc (D3DTSS_ADDRESS), saved while a material
+// Texture stage 0 state 0xc (D3DTSS_ADDRESS), saved while a material
 // clamps and restored by RestoreRenderStates.
 int g_SavedTextureAddressMode;
 
-// 0x004fefe0
 SoultreeMaterial::SoultreeMaterial(int flags)
     : GameObject(flags)
 {
@@ -40,7 +39,7 @@ SoultreeMaterial::SoultreeMaterial(int flags)
     field_0xb8 = 1;
 }
 
-// 0x004ff0b0: returns this, like GameObject slot 8.
+// Returns this, like GameObject slot 8.
 SoultreeMaterial* SoultreeMaterial::Attach(RenderTarget* target, const TextureContext* options,
                                              TextureMapManager* manager, int format)
 {
@@ -63,7 +62,7 @@ SoultreeMaterial::~SoultreeMaterial()
     }
 }
 
-// 0x004ff180: the render states of the material. Cases 3 and 6 of the
+// The render states of the material. Cases 3 and 6 of the
 // mapping-type switch are separate identical statements that VC6 merges
 // (written as one case label pair, the last case picks the other vtable
 // register).
@@ -137,7 +136,6 @@ void SoultreeMaterial::ApplyRenderStates()
     }
 }
 
-// 0x004ff410
 void SoultreeMaterial::RestoreRenderStates()
 {
     if (mappingType == 8)
@@ -146,7 +144,6 @@ void SoultreeMaterial::RestoreRenderStates()
         ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ADDRESS, g_SavedTextureAddressMode);
 }
 
-// 0x004ff450
 void SoultreeMaterial::ReadSaved(FileStream* stream)
 {
     stream->Read(textureName, 0x40, 1);
@@ -177,7 +174,6 @@ void SoultreeMaterial::ReadSaved(FileStream* stream)
     stream->SetTextMode(mode);
 }
 
-// 0x004ff620
 void SoultreeMaterial::LoadTexture()
 {
     if (!surfaceMap)
@@ -244,7 +240,6 @@ void SoultreeMaterial::LoadTexture()
     }
 }
 
-// 0x004ff9e0
 void SoultreeMaterial::ReadKeys(ParameterBlock* block, int load)
 {
     char value[128];
@@ -368,7 +363,6 @@ void SoultreeMaterial::ReadKeys(ParameterBlock* block, int load)
         LoadTexture();
 }
 
-// 0x005000b0
 void SoultreeMaterial::MakeUntextured()
 {
     mappingType = 9;
@@ -382,7 +376,6 @@ void SoultreeMaterial::MakeUntextured()
     hasAlpha = 0;
 }
 
-// 0x005000f0
 void SoultreeMaterial::CopyFrom(const SoultreeMaterial* other)
 {
     strcpy(textureName, other->textureName);

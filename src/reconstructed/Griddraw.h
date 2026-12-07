@@ -189,8 +189,8 @@ public:
     // Writes *out in parent units, the leaf to *outNode and the rounded hit
     // coordinates to *outX/*outZ (each when non-null); returns 1 on a hit.
     virtual int IntersectSegment(Vec3* p0, Vec3* p1, Vec3* out, GridNode** outNode,
-                                 int* outX, int* outZ); // 0x00483d40
-    // 0x00484d70: the leaf whose grid position is (x, z), or 0 (GridNode.cpp).
+                                 int* outX, int* outZ);
+    // The leaf whose grid position is (x, z), or 0 (GridNode.cpp).
     GridNode* FindLeaf(int x, int z);
     // 0x00483910 (ret 0x14, GridNode.cpp): descends to the leaf holding sample
     // (x, z) and writes the four corner heights, normals and sample bytes of
@@ -267,7 +267,7 @@ public:
                                float* boundsMin, float* boundsMax); // 0x0047e600 (ret 0x28)
     virtual GridNode* CreateChildNode(FileStream* stream, int loadChildren, DrawableGridNode* parent,
                                       int level, int shift, int x, int z, int index,
-                                      void* boundsMin, void* boundsMax) { return 0; }   // 0x004806e0
+                                      void* boundsMin, void* boundsMax) { return 0; }
     virtual void SelectTexture(float distance) {}                // 0x004806f0 (shared)
     virtual void RequestTextureSize(int a) {}                  // 0x004806f0 (shared)
     virtual void ReadExtraData(FileStream* stream) {} // 0x004806f0 (shared)
@@ -276,10 +276,10 @@ public:
     virtual int GetBlockTextureSize(int a) { return 0; }        // 0x004da550 (shared)
 
     void ReleaseVertexBuffers(int recurse);                    // 0x0047edb0 (ret 4)
-    int WalkVisibleFromRoot();                                // 0x0047ef70
+    int WalkVisibleFromRoot();
     int WalkVisibleQuadrants(int x, int z, int size, int quad); // 0x0047ef80 (ret 0x10)
-    int RebuildBlockBuffers();                                // 0x0047f210
-    int RebuildWholeNodeBuffers();                                // 0x0047f840
+    int RebuildBlockBuffers();
+    int RebuildWholeNodeBuffers();
     int EmitDiagonalTriangles(int level, int n, int x, int z, int dx, int dz, int* closed); // 0x0047fce0 (ret 0x1c)
     void EmitLeafEdgeFan(int x, int z, int dx, int dz, int n); // 0x0047fe70 (ret 0x14)
     int EmitEdgeTriangles(int level, int n, int x, int z, int dx, int dz, int* closed); // 0x00480200 (ret 0x1c)
@@ -292,13 +292,13 @@ public:
                                int indexCount, int block);      // 0x00480c90 (ret 0x18)
     void SubmitLitRange(int detailPass, GridVertex* vertices, int vertexCount, unsigned short* indices,
                                int indexCount, int block);      // 0x00480fb0 (ret 0x18)
-    int WalkSlot4FromRoot();                                // 0x00481170: WalkSlot4Quadrants(0, 0, 16, 0)
+    int WalkSlot4FromRoot();                                // WalkSlot4Quadrants(0, 0, 16, 0)
     int WalkSlot4Quadrants(int x, int z, int size, int quad); // 0x00481180 (ret 0x10): quadrant walk calling slot 4
     int WalkSlot4Block(int x, int z, int size, int quad); // 0x00481300 (ret 0x10)
-    // 0x004813e0: counts seams where neighbouring children disagree (the
+    // Counts seams where neighbouring children disagree (the
     // count is never used) and recurses into the children.
     void CountEdgeDifferences();
-    void TestDroppableVertices();                               // 0x00481580: CanDropVertex over every leaf
+    void TestDroppableVertices();                               // CanDropVertex over every leaf
     int TestBlockFrustum(int quad);                        // 0x00481a20 (ret 4)
     float BlockDistance(int block);                     // 0x00481b30 (ret 4)
     float ComputeViewerDetail(int coarse);                    // 0x004815e0 (ret 4): from the viewer's distance to the bounds
@@ -311,17 +311,17 @@ public:
                                 int size, int depth, int path, int coarse);
     void UpdateLevelOfDetail(FileStream* stream, void* screenMatrix, int recurse,
                                int coarse);                     // 0x004824c0 (ret 0x10)
-    void PropagateFullMask();                               // 0x004826d0
-    void RetestChangedVertices();                               // 0x00482760
+    void PropagateFullMask();
+    void RetestChangedVertices();
     void TestVertex(int x, int z);                   // 0x00482a40 (ret 8)
-    void TestNodeVertices();                               // 0x00482ae0
+    void TestNodeVertices();
     void TestRectangleLevel(int x0, int z0, int width, int depth, int half, int start, int step,
                                int rowStep);                    // 0x00482b40 (ret 0x20)
     void PropagateVertexChange(int x, int z, int flag);         // 0x00482c90 (ret 0xc)
     void SetVertexDirection(int x, int z, int flag, int dir, GridBaseCell* origin); // 0x00482dd0 (ret 0x14)
     int RetestUnpinnedVertex(int x, int z);                    // 0x00482f00 (ret 8)
-    int ForceBlockCentres();                                // 0x00483040
-    int ReleaseBlockCentres();                                // 0x00483100
+    int ForceBlockCentres();
+    int ReleaseBlockCentres();
     void WalkBorderVertex(int x, int z, int flag, int dir, GridBaseCell* origin,
                           int minLevel);                   // 0x00483200 (ret 0x18)
     void PropagateBorderChange(DrawableGridNode* child, int x, int z, int flag, int dir,
@@ -336,7 +336,7 @@ public:
     Vec3 extent;                           // +0x50 half extents
 };
 
-// 0x0047ecc0: AgeManager eviction callback for a node's vertex buffers.
+// AgeManager eviction callback for a node's vertex buffers.
 int EvictNodeBuffers(void* owner, int context);
 
 // One link of the 17 x 17 vertex grid (0x006754e0, 32 bytes each). The
@@ -351,11 +351,11 @@ struct GridEdge {
     int dir0;                                   // +0x18 direction bit passed with (x0, z0)
     int dir1;                                   // +0x1c direction bit passed with (x1, z1)
 };
-extern GridEdge g_gridEdges[17 * 17];                   // 0x006754e0
+extern GridEdge g_gridEdges[17 * 17];
 
-// 0x0047e340: fills the neighbours of (x, z) for one subdivision step.
+// Fills the neighbours of (x, z) for one subdivision step.
 void FindEdgeNeighbours(int x, int z, int h, int v, int maskX, int maskZ, GridEdge* out);
-// 0x0047e430: one subdivision level of the edge table.
+// One subdivision level of the edge table.
 void BuildEdgeLevel(int half, int start, int step, int rowStep);
 
 // One cached vertex (32 bytes; tier 2 from 0x0047de90's stores).

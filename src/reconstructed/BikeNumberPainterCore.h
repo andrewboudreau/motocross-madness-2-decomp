@@ -14,12 +14,12 @@ class D3DIMSoultreeObject;
 // and ten digit widths at +0x04 (19 pixels, 13 for the digit 1).
 class BikeNumberPainter {
 public:
-    BikeNumberPainter(TextureMapManager* textures); // 0x00417500
-    ~BikeNumberPainter();                            // 0x00417570
-    // 0x00417580: copies the digit's 32x32 cell (a 4x3 grid, width from
+    BikeNumberPainter(TextureMapManager* textures);
+    ~BikeNumberPainter();
+    // Copies the digit's 32x32 cell (a 4x3 grid, width from
     // digitWidths) onto `target` at x + 4, y 4.
     void PaintDigit(int digit, int x, PCTextureMap* target);
-    // 0x00417670: paints `number` on the model's "PROCEDURAL" textures and
+    // Paints `number` on the model's "PROCEDURAL" textures and
     // fits the plate surfaces' texture coordinates to its digit count.
     void PaintNumber(D3DIMSoultreeObject* model, int number);
 

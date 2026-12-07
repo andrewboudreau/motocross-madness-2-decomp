@@ -3,7 +3,6 @@
 #include "TrackGame.h"
 #include "InputModifier.h"
 
-// 0x00489e30
 KeyboardDevice::KeyboardDevice() : PCInputDevice(0) {
     unsigned int stamp = ReadClock();
     buttonCount = 256;
@@ -19,7 +18,7 @@ KeyboardDevice::KeyboardDevice() : PCInputDevice(0) {
     modifierState = 0;
 }
 
-// 0x00489f80: attaches `binding` to this device's list for its axis and
+// Attaches `binding` to this device's list for its axis and
 // gives it the keys that step it down and up.
 int KeyboardDevice::BindKeys(ControlBinding* binding, int key, int key2,
                                           float step, float interval) {
@@ -31,7 +30,7 @@ int KeyboardDevice::BindKeys(ControlBinding* binding, int key, int key2,
     return 1;
 }
 
-// 0x0048a030: drops every binding with id `id`.
+// Drops every binding with id `id`.
 void KeyboardDevice::RemoveBindings(int id) {
     for (int list = 0; list < 6; list++) {
         for (int i = 0; i < axisBindings[list].m_count; i++) {
@@ -42,7 +41,7 @@ void KeyboardDevice::RemoveBindings(int id) {
     }
 }
 
-// 0x0048a0c0: while key +0x0c (or +0x10) is held, its timer advances by
+// While key +0x0c (or +0x10) is held, its timer advances by
 // the frame time and every elapsed interval steps the binding down (or up);
 // with neither key held the binding recentres.
 void KeyboardDevice::RepeatKeys(int list, int value) {
@@ -76,7 +75,7 @@ void KeyboardDevice::RepeatKeys(int list, int value) {
     }
 }
 
-// 0x0048a240: 0x3f always holds; with bit 2 of the global's +0x2d4 clear,
+// 0x3f always holds; with bit 2 of the global's +0x2d4 clear,
 // states with bit 7 never do. 0x80 also holds while DIK_GRAVE is down,
 // 0x80000000 means no modifier, and bit 6 asks for an exact match.
 int KeyboardDevice::ModifierHolds(int modifier) {

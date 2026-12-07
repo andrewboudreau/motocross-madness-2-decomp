@@ -10,15 +10,15 @@
 #include "PCVideoCard.h"
 #include "PCRenderTarget.h"
 
-extern "C" const Guid CLSID_FilterGraph;           // 0x00558ee0
-extern "C" const Guid IID_IGraphBuilder;           // 0x00558ef0
-extern "C" const Guid CLSID_AMMultiMediaStream;    // 0x00558ec0
-extern "C" const Guid IID_IAMMultiMediaStream;     // 0x00558ed0
-extern "C" const Guid MSPID_PrimaryVideo;          // 0x00558eb0
-extern "C" const Guid MSPID_PrimaryAudio;          // 0x00558ea0
-extern "C" const Guid IID_IDirectDrawMediaStream;  // 0x00558e90
-extern "C" const Guid IID_IDirectDraw;             // 0x00556080
-extern "C" const Guid IID_IDirectDrawSurface4;     // 0x005560f0
+extern "C" const Guid CLSID_FilterGraph;
+extern "C" const Guid IID_IGraphBuilder;
+extern "C" const Guid CLSID_AMMultiMediaStream;
+extern "C" const Guid IID_IAMMultiMediaStream;
+extern "C" const Guid MSPID_PrimaryVideo;
+extern "C" const Guid MSPID_PrimaryAudio;
+extern "C" const Guid IID_IDirectDrawMediaStream;
+extern "C" const Guid IID_IDirectDraw;
+extern "C" const Guid IID_IDirectDrawSurface4;
 
 // ActiveMovie streaming values from the VC98 AMSTREAM.H, MMSTREAM.H,
 // DDSTREAM.H and VFWMSGS.H, for the interfaces MediaControl.h declares.
@@ -33,7 +33,6 @@ extern "C" const Guid IID_IDirectDrawSurface4;     // 0x005560f0
 
 #define TARGET() ((PCRenderTarget*)renderContext)
 
-// 0x004a23d0
 int MediaControl::IsDirectShowInstalled()
 {
     DirectDrawSurface* graph;
@@ -45,7 +44,6 @@ int MediaControl::IsDirectShowInstalled()
     return 0;
 }
 
-// 0x004a2410
 MediaControl::MediaControl(int flags)
     : GameObject(flags)
 {
@@ -67,7 +65,6 @@ MediaControl::MediaControl(int flags)
     pausedTimeHigh = 0;
 }
 
-// 0x004a2490
 MediaControl::~MediaControl()
 {
     Stop();
@@ -105,7 +102,7 @@ MediaControl::~MediaControl()
     }
 }
 
-// 0x004a2560. The DirectShow SDK's multimedia-streaming open sequence
+// The DirectShow SDK's multimedia-streaming open sequence
 // (ShowStrm's OpenMMStream and RenderStreamToSurface, recalled from memory;
 // external context, see docs/PUBLISHED_SOURCES.md) with every result kept in
 // `hr`, as the SDK's CHECK_ERROR does. Holding the result in `hr` gives
@@ -237,7 +234,6 @@ void MediaControl::OnEnable()
     SetPaused(0);
 }
 
-// 0x004a27f0
 int MediaControl::Tick(float frameTime)
 {
     __int64 time;
@@ -265,21 +261,19 @@ int MediaControl::Tick(float frameTime)
     return 1;
 }
 
-// 0x004a28c0
 int MediaControl::OnDeactivate()
 {
     SetPaused(1);
     return GameObject::OnDeactivate();
 }
 
-// 0x004a28e0
 int MediaControl::OnActivate()
 {
     SetPaused(0);
     return GameObject::OnActivate();
 }
 
-// 0x004a2900. The break-out-of-do form places the shared `return 0` before
+// The break-out-of-do form places the shared `return 0` before
 // `return 1`, as retail does (jl, then jge over it); the &&, nested-if,
 // early-return, goto and result-flag forms all put `return 1` first.
 int MediaControl::Restart()
@@ -296,7 +290,6 @@ int MediaControl::Restart()
     return 0;
 }
 
-// 0x004a2940
 void MediaControl::Stop()
 {
     if (IsRunning() && multiMediaStream->SetState(STREAMSTATE_STOP) >= 0) {
@@ -304,7 +297,6 @@ void MediaControl::Stop()
     }
 }
 
-// 0x004a2970
 int MediaControl::SetPaused(int value)
 {
     if (value) {
@@ -320,19 +312,16 @@ int MediaControl::SetPaused(int value)
     return GameObject::SetPaused(value);
 }
 
-// 0x004a29f0
 int MediaControl::Seek(__int64 time)
 {
     return multiMediaStream->Seek(time) >= 0;
 }
 
-// 0x004a2a10
 int MediaControl::SeekToStart()
 {
     return Seek(0);
 }
 
-// 0x004a2a20
 int MediaControl::IsRunning()
 {
     int state;
@@ -342,19 +331,16 @@ int MediaControl::IsRunning()
     return 0;
 }
 
-// 0x004a2a50
 int MediaControl::GetPosition(__int64* time)
 {
     return multiMediaStream->GetTime(time) >= 0;
 }
 
-// 0x004a2a70
 int MediaControl::GetDuration(__int64* duration)
 {
     return multiMediaStream->GetDuration(duration) >= 0;
 }
 
-// 0x004a2a90
 long MediaControl::BlitFrame(DirectDrawSurface* destination, void* destinationRect,
                                          void* sourceRect, int flags)
 {

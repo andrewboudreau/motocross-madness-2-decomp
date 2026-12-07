@@ -40,29 +40,29 @@ struct DDDeviceIdentifier2 {
 // prints its mode and memory members.
 class PCVideoCard : public VideoCard {
 public:
-    PCVideoCard();                             // 0x004c9760
+    PCVideoCard();
     // Implicit destructor 0x004c9820 (jumps to VideoCard's; deleting wrapper 0x004c9800).
-    virtual void ReleaseResources();              // 0x004c9ba0: releases everything
+    virtual void ReleaseResources();              // releases everything
     virtual int SetDisplayMode(int width, int height, int bitDepth, int bufferCount, int refreshRate,
-                               int hardware, int c);      // 0x004c9ec0
-    virtual int Present();                        // 0x004ca270: presents a frame
-    virtual void RetryFlip(int value);            // 0x004ca4a0
-    // 0x004c9830: creates the DirectDraw object for `guid` (0: the primary
+                               int hardware, int c);
+    virtual int Present();                        // presents a frame
+    virtual void RetryFlip(int value);
+    // Creates the DirectDraw object for `guid` (0: the primary
     // display) and reads its identity, caps and modes; deletes itself and
     // returns 0 on failure.
     PCVideoCard* InitializeDisplay(Guid* guid, char* description, char* name,
         void* window);
-    int SetFullscreenCooperativeLevel();                // 0x004c9c90: full-screen setup
-    int SetWindowedCooperativeLevel(int x, int y, int width, int height); // 0x004c9d20: windowed
-    int CreateWindowedSurfaces(int width, int height, int hardware); // 0x004ca790
-    int SetFullscreenDisplayMode(int mode, int hardware); // 0x004ca900
-    int ProbeNonLocalTextureMemory(int* value, RenderTarget* target); // 0x004ca5a0
-    void RefreshDriverCaps();                           // 0x004c9b50: re-reads the caps
-    void ReleasePrimarySurface();                       // 0x004c9c10: releases the surfaces
-    int CreateFlipChain(int backBuffers);               // 0x004c9f30: flipping chain
-    int CreateSystemRenderSurface(int backBuffers);     // 0x004ca130
-    int CreateModeSurfaces(int hardware);               // 0x004ca520
-    int ProbePartialTextureUploads(RenderTarget* target);  // 0x004cab00: also stores +0x5bc
+    int SetFullscreenCooperativeLevel();                // full-screen setup
+    int SetWindowedCooperativeLevel(int x, int y, int width, int height); // windowed
+    int CreateWindowedSurfaces(int width, int height, int hardware);
+    int SetFullscreenDisplayMode(int mode, int hardware);
+    int ProbeNonLocalTextureMemory(int* value, RenderTarget* target);
+    void RefreshDriverCaps();                           // re-reads the caps
+    void ReleasePrimarySurface();                       // releases the surfaces
+    int CreateFlipChain(int backBuffers);               // flipping chain
+    int CreateSystemRenderSurface(int backBuffers);
+    int CreateModeSurfaces(int hardware);
+    int ProbePartialTextureUploads(RenderTarget* target);  // also stores +0x5bc
     int SetGDISurfaceVisible(int enable);               // 0x004cb5b0 (GUIManager.cpp 0x004868b0)
 
     DirectDraw* directDraw;    // +0x190: IDirectDraw7 (DirectDrawCreateEx)
@@ -107,10 +107,10 @@ extern PCVideoCard* g_Displays[4];
 extern int g_DisplayCount;
 
 // DirectX GUIDs (dxguid; the retail bytes are these interface IDs).
-extern "C" const Guid IID_IDirectDraw7;               // 0x005560b0
-extern "C" const Guid IID_IDirect3D7;                 // 0x00556180
-extern "C" const Guid IID_IDirectDrawGammaControl;    // 0x00556140
-extern "C" const Guid IID_IDirect3DHALDevice;         // 0x005561b0
+extern "C" const Guid IID_IDirectDraw7;
+extern "C" const Guid IID_IDirect3D7;
+extern "C" const Guid IID_IDirectDrawGammaControl;
+extern "C" const Guid IID_IDirect3DHALDevice;
 
 typedef int(__stdcall* DDEnumCallback)(Guid* guid, char* description, char* name,
                                             void* context);
@@ -129,7 +129,7 @@ struct DDBltFx {
     unsigned char field_0x54[0x64 - 0x54];
 };
 
-// 0x00570570: initialized, channel-specific gamma ramp. GraphicsState.cpp
+// Initialized, channel-specific gamma ramp. GraphicsState.cpp
 // preserves the retail values passed by CreateFlipChain (0x004c9f30).
 extern unsigned short g_GammaRamp[3][256];
 
@@ -138,18 +138,18 @@ extern unsigned short g_GammaRamp[3][256];
 void SaveImeStatus();
 void RestoreImeStatus();
 
-// 0x004c9600: enumerates the DirectDraw devices for `window` into
+// Enumerates the DirectDraw devices for `window` into
 // g_Displays; returns their count.
 int EnumerateDisplays(void* window);
 
-// 0x004ca9f0: copies the target's surface into the texture; 0 on failure.
+// Copies the target's surface into the texture; 0 on failure.
 int CopyRenderSurfaceToTexture(PCRenderTarget* target, TextureMap* texture);
 
-// 0x004cb330: the mean absolute channel difference (1/256 units) of two
+// The mean absolute channel difference (1/256 units) of two
 // 16-bit textures, or -1 when one cannot be locked.
 float MeanTextureChannelDifference(TextureMap* first, TextureMap* second);
 
-// 0x004caf70: one PartialTexBlt pass over `area` (see PCVideoCard.cpp).
+// One PartialTexBlt pass over `area` (see PCVideoCard.cpp).
 int TestPartialTextureUpload(PCRenderTarget* target, Win32Rect* area, PCTextureMap* image,
     PCTextureMap* expected, PCTextureMap* rendered, PCVideoCard* display,
     int present);

@@ -21,10 +21,10 @@ class CarProcedural;
 // slots 33, 35, 39, 41, 42, 50, 51, 57 and 74; names are provisional.
 class VehicleCamera : public FollowCamera {
 public:
-    explicit VehicleCamera(int flags); // 0x0052b920
+    explicit VehicleCamera(int flags);
     virtual ~VehicleCamera();          // 0x0052b9d0 (deleting wrapper 0x0052b9b0)
 
-    // 0x0052b9e0: FollowCamera's setup (0x00463140); returns this, or 0
+    // FollowCamera's setup (0x00463140); returns this, or 0
     // when it failed.
     VehicleCamera* SetupVehicleCamera(void* context, float fieldOfViewEaseRate, float distanceEaseRate, float initialLookAhead,
                                          float initialFollowHeight, float initialYawOffset, int capacity, int count,
@@ -35,7 +35,7 @@ public:
     // +0x392 / +0x391.
     Vector3 CachedTargetHeading();
     Vector3 CachedTargetPoint();
-    // 0x0052bb60: the position of the followed part or target.
+    // The position of the followed part or target.
     Vector3 TargetPoint();
 
     virtual Vector3 GetTargetVelocity();

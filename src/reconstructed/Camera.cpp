@@ -8,7 +8,7 @@
 #include "InputModifier.h"
 #include "DIKeyCodes.h"
 
-// 0x0042e340. The two trailing copies (+0x214 from +0x17c, +0x208 from +0x170)
+// The two trailing copies (+0x214 from +0x17c, +0x208 from +0x170)
 // are evidenced by retail reusing the registers that hold the first vectors'
 // components; constructing fresh vectors there emits extra stack temporaries.
 Camera::Camera(int flags) : GameObject(flags) {
@@ -40,7 +40,7 @@ Camera::Camera(int flags) : GameObject(flags) {
     previousEyePosition = eyePosition;
 }
 
-// 0x0042e500: after the GameObject version, 0x0042e550 must succeed or the
+// After the GameObject version, 0x0042e550 must succeed or the
 // camera releases itself and returns 0; otherwise slot 28 runs and, when
 // bit 0 is set, the owner is handed the camera.
 GameObject* Camera::SetRenderContext(void* context) {
@@ -55,7 +55,7 @@ GameObject* Camera::SetRenderContext(void* context) {
     return this;
 }
 
-// 0x0042e550: takes the owner's size, the current display mode's aspect
+// Takes the owner's size, the current display mode's aspect
 // ratio and a full-target viewport (+0x1a0: x, y, width, height and the
 // minimum/maximum depth 0.0f/1.0f), submits the viewport through the
 // owner's slot 14 and derives the height/width ratio from it.
@@ -110,7 +110,7 @@ static inline float Dot(const Vector3& a, const Vector3& b) {
     return a.z * b.z + (a.x * b.x + a.y * b.y);
 }
 
-// 0x0042e690: +0x200 is how far the position moved and +0x204 the angle the
+// +0x200 is how far the position moved and +0x204 the angle the
 // forward direction turned since the last frame (+0x208/+0x214 keep the
 // previous values). Unless bit 2 of +0x25 is set it then counts down
 // +0x1d0/+0x1cc, applies the field-of-view keys (0xc7/0xcf, when +0x1d4 is
@@ -156,7 +156,6 @@ int Camera::Tick(float frameTime) {
     return 1;
 }
 
-// 0x0042e8e0
 int Camera::ReapplyDefaultLimits() {
     if (farPlane != g_DefaultFarPlane || nearPlane != g_DefaultNearPlane) {
         ClampLimits(g_DefaultNearPlane, g_DefaultFarPlane);
@@ -165,14 +164,13 @@ int Camera::ReapplyDefaultLimits() {
     return 1;
 }
 
-// 0x0042e930: a zero value keeps the current +0x16c.
+// a zero value keeps the current +0x16c.
 void Camera::SetFieldOfView(float value) {
     if (value != 0.0)
         fieldOfView = value;
     projectionChangeFrames = Owner()->frameModulus + 1;
 }
 
-// 0x0042e960
 void Camera::ClampLimits(float minimum, float maximum) {
     nearPlane = (g_DefaultNearPlane > minimum) ? g_DefaultNearPlane : minimum;
     if (g_DefaultFarPlane < maximum)
@@ -203,7 +201,7 @@ CameraVec3Call::CameraVec3Call(float x_, float y_, float z_)
     z = z_;
 }
 
-float FastInvSqrt(float value); // 0x00460c00
+float FastInvSqrt(float value);
 
 // v scaled to unit length (unchanged when it already is).
 static inline Vector3 Normalize(const Vector3& v) {
@@ -213,7 +211,6 @@ static inline Vector3 Normalize(const Vector3& v) {
     return v * FastInvSqrt(squared);
 }
 
-// 0x0042e9b0
 void Camera::SetFrame(const Vector3* position, const Vector3* forward, const Vector3* up,
                                    const float* roll, const float* fov) {
     if (position)
@@ -258,7 +255,7 @@ static inline Vector3 NormalizeInline(const Vector3& v) {
     return CameraVec3Call(scale * v.x, scale * v.y, scale * v.z);
 }
 
-// 0x0042eb10: aims the camera at `target`. Returns 0 when the target is the
+// Aims the camera at `target`. Returns 0 when the target is the
 // camera position; otherwise the forward direction becomes the unit vector to
 // the target, the up vector is rebuilt from (0, 1, 0) through the right
 // vector (the x axis when looking straight up or down) and the projection is
@@ -316,7 +313,7 @@ int Camera::OnActivate() {
     return 1;
 }
 
-// 0x0042ee30: rebuilds the view and projection matrices from the camera
+// Rebuilds the view and projection matrices from the camera
 // frame, the field of view (degrees) and the viewport, the viewport-scaled
 // projection (+0x12c), its product with the view (+0xec) and the projection
 // scale +0x198.
@@ -351,7 +348,7 @@ void Camera::Disable() {
     GameObject::Disable();
 }
 
-// 0x0042f090: only when no child handled the GameObject search does it
+// Only when no child handled the GameObject search does it
 // consult 0x0043caa0; a nonzero answer runs slot 27.
 int Camera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     if (!GameObject::OnControlPress(event, entry)) {
@@ -363,7 +360,7 @@ int Camera::OnControlPress(ControlEvent* event, InputButtonState* entry) {
     return 0;
 }
 
-// 0x0042f0e0. The width is converted as unsigned and the height compared
+// The width is converted as unsigned and the height compared
 // unsigned against +0x1c8.
 int Camera::SetViewportWidth(int x, int width, int absolute) {
     if (absolute) {
@@ -381,7 +378,7 @@ int Camera::SetViewportWidth(int x, int width, int absolute) {
     return Owner()->SetViewport(viewport) != 0;
 }
 
-// 0x0042f190. Retail stores the width before y.
+// Retail stores the width before y.
 int Camera::SetViewport(int x, int y, int width, int height) {
     viewport[0] = x;
     viewport[2] = width;
@@ -395,7 +392,6 @@ int Camera::SetViewport(int x, int y, int width, int height) {
     return Owner()->SetViewport(viewport) != 0;
 }
 
-// 0x0042f210
 void Camera::GetViewportRect(CameraRect* rect) {
     rect->left = viewport[0];
     rect->right = viewport[0] + viewport[2];

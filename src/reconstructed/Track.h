@@ -103,7 +103,7 @@ public:
     float lapLength;                          // +0x04
 };
 
-// 0x00518640: formats whole seconds as "mm:ss".
+// Formats whole seconds as "mm:ss".
 void FormatMinutesSeconds(char* text, float seconds);
-// 0x00518690: formats a lap time as "m:ss.ss", or "--:--.--" when unset.
+// Formats a lap time as "m:ss.ss", or "--:--.--" when unset.
 void FormatLapTime(char* text, float seconds);

@@ -19,14 +19,14 @@
 #include "CarProcedural.h"
 #include "InputModifier.h"
 
-float FastInvSqrt(float x); // 0x00460c00
+float FastInvSqrt(float x);
 
 // dsound.h's IDirectSoundBuffer::Play flag, which Sound::PlayWithOptions
 // passes on as dwFlags (PCAudio.cpp declares the DirectSound interfaces).
 #define DSBPLAY_LOOPING 0x00000001
 
 
-// 0x004e9980: looks `name` up in a keyword table ended by an empty name.
+// Looks `name` up in a keyword table ended by an empty name.
 // Only SceneManager.cpp code (0x004eb602) calls it.
 int FindKeyword(int* out, const char* name, const SceneKeyword* table)
 {
@@ -41,7 +41,6 @@ int FindKeyword(int* out, const char* name, const SceneKeyword* table)
     return 0;
 }
 
-// 0x004e99d0
 SceneArchiveFinder::SceneArchiveFinder()
 {
     sceneDirectory[0] = 0;
@@ -56,7 +55,6 @@ SceneArchiveFinder::SceneArchiveFinder()
     waypointRaceCount = 0;
 }
 
-// 0x004e9a10
 int SceneArchiveFinder::CountSceneObjects(int* count)
 {
     Scene* scene = (new(__FILE__, 115) Scene(0))->AttachSceneManager(this, 0, 0, 0);
@@ -67,7 +65,6 @@ int SceneArchiveFinder::CountSceneObjects(int* count)
     return 1;
 }
 
-// 0x004e9ac0
 int SceneArchiveFinder::CountSceneTextures(unsigned long* counts, char* width, char* hasCube,
                                                   int ecosystem)
 {
@@ -83,13 +80,12 @@ int SceneArchiveFinder::CountSceneTextures(unsigned long* counts, char* width, c
     return result;
 }
 
-// 0x004e9b80
 void SceneArchiveFinder::SetSceneDirectory(char* path)
 {
     strncpy(sceneDirectory, path, 0x103);
 }
 
-// 0x004e9ba0: keeps the open archive when it already is `name`.
+// Keeps the open archive when it already is `name`.
 FileStream* SceneArchiveFinder::OpenSceneArchive(const char* name)
 {
     char scene[0x40];
@@ -119,7 +115,7 @@ FileStream* SceneArchiveFinder::OpenSceneArchive(const char* name)
     return sceneArchive;
 }
 
-// 0x004e9cd0: opens `name`'s file name and extension through `stream`. It
+// Opens `name`'s file name and extension through `stream`. It
 // succeeds only inside an archive (an inner stream at +0x1c), then copies the
 // opened name to `a` (a char buffer) when given. Otherwise it frees `stream`
 // and allocates a replacement that nothing keeps.
@@ -151,7 +147,7 @@ int SceneArchiveFinder::OpenArchiveFile(FileStream* stream, const char* name,
     return 0;
 }
 
-// 0x004e9e30: selects scene `name`.`kind` and reads whether it is named.
+// Selects scene `name`.`kind` and reads whether it is named.
 void SceneArchiveFinder::SelectScene(char* name, const char* kind, int value)
 {
     char sceneName[0x40];
@@ -175,7 +171,6 @@ void SceneArchiveFinder::SelectScene(char* name, const char* kind, int value)
     delete stream;
 }
 
-// 0x004e9f70
 void SceneArchiveFinder::SetSceneFileNames(const char* name)
 {
     char buffer[0x104];
@@ -189,7 +184,7 @@ void SceneArchiveFinder::SetSceneFileNames(const char* name)
     strncpy(estFile, buffer, 0x1f);
 }
 
-// 0x004ea010: as 0x004ea390 for scene `name` (with extension `kind` when
+// As 0x004ea390 for scene `name` (with extension `kind` when
 // it has none), opened through 0x004e9ba0.
 void SceneArchiveFinder::ReadSceneName(char* out, char* name, int index,
                                                       const char* kind, int* a, int* b)
@@ -249,7 +244,7 @@ void SceneArchiveFinder::ReadSceneName(char* out, char* name, int index,
     }
 }
 
-// 0x004ea390: reads the scene name (value 0) or waypoint race `value`'s
+// Reads the scene name (value 0) or waypoint race `value`'s
 // name from the scene's SceneInfo section; "NO NAME" when missing. The
 // archive is passed through Parameterblocks.h's view of the stream class.
 void SceneArchiveFinder::ReadCurrentSceneName(char* name, char* scene, int value)
@@ -294,7 +289,6 @@ void SceneArchiveFinder::ReadCurrentSceneName(char* name, char* scene, int value
     }
 }
 
-// 0x004ea660
 Scene::Scene(int flags) : GameObject(flags)
 {
     defaultStartPosition = Vector3(0.0f, 0.0f, 0.0f);
@@ -318,7 +312,6 @@ Scene::Scene(int flags) : GameObject(flags)
     holdAnimations = 0;
 }
 
-// 0x004ea7e0
 Scene* Scene::AttachSceneManager(SceneArchiveFinder* manager, int value, int,
                                     char probeMask)
 {
@@ -330,7 +323,6 @@ Scene* Scene::AttachSceneManager(SceneArchiveFinder* manager, int value, int,
     return this;
 }
 
-// 0x004ea880
 Scene::~Scene()
 {
     if (logFile)
@@ -373,7 +365,7 @@ Scene::~Scene()
     }
 }
 
-// 0x004eaa60: plays every listed sound, then the GameObject slot.
+// Plays every listed sound, then the GameObject slot.
 void Scene::Enable()
 {
     for (int i = 0; i < sounds.m_count; i++) {
@@ -384,7 +376,7 @@ void Scene::Enable()
     GameObject::Enable();
 }
 
-// 0x004eaab0: as slot 5, before the GameObject slot 7.
+// As slot 5, before the GameObject slot 7.
 void Scene::OnEnable()
 {
     for (int i = 0; i < sounds.m_count; i++) {
@@ -395,7 +387,7 @@ void Scene::OnEnable()
     GameObject::OnEnable();
 }
 
-// 0x004eab00: advances every "Animation<n>" entry, then (unless holdAnimations
+// Advances every "Animation<n>" entry, then (unless holdAnimations
 // is set) the "RandomSet<n>" picks, then runs GameObject::Tick.
 // Exact (958 bytes). Retail keeps the random-set loop's counter in the first
 // loop's frame slot, so one `i` serves both loops (separate i/j: 934), and it
@@ -517,7 +509,6 @@ int Scene::Tick(float frameTime)
     return GameObject::Tick(dt);
 }
 
-// 0x004eaec0
 CollisionCharacter* Scene::FindEntryByFileName(const char* path, int* index)
 {
     char name[0x104];
@@ -542,14 +533,12 @@ CollisionCharacter* Scene::FindEntryByFileName(const char* path, int* index)
     return 0;
 }
 
-// 0x004eafd0
 void Scene::EnableAutomaticSequence(int index)
 {
     if (animationTable && index < animationTable->entryCount)
         animationTable->entries[index].automaticSequence = 1;
 }
 
-// 0x004eb000
 void Scene::RestartAllEntries(float time)
 {
     if (animationTable) {
@@ -558,7 +547,7 @@ void Scene::RestartAllEntries(float time)
     }
 }
 
-// 0x004eb040: restarts entry `index` at `time` (at least 0.0001). A
+// Restarts entry `index` at `time` (at least 0.0001). A
 // character entry (bit 3) switches to its motion number `motion` (0 when out
 // of range) unless it is idle and `force` is clear; another entry's object
 // gets the time and, unless the time was clamped, one slot 10 step.
@@ -597,7 +586,6 @@ int Scene::RestartEntry(int index, float time, int force, int motion)
     return 0;
 }
 
-// 0x004eb160
 int Scene::ReadVector(Vector3* out, const char* section, const char* key,
                                  const char* def, int useDefault, ParameterBlock* block)
 {
@@ -631,7 +619,6 @@ int Scene::ReadVector(Vector3* out, const char* section, const char* key,
     return 0;
 }
 
-// 0x004eb300
 int Scene::ReadColor(unsigned long* out, const char* section, const char* key,
                                  const char* def, int, ParameterBlock* block)
 {
@@ -661,7 +648,6 @@ int Scene::ReadColor(unsigned long* out, const char* section, const char* key,
     return 0;
 }
 
-// 0x004eb480
 int Scene::ReadFlags(char* out, int count, const char* section, const char* key,
                                  const char* def, int, ParameterBlock* block)
 {
@@ -727,7 +713,7 @@ static inline const char* TF(char c)
     return c ? "T" : "F";
 }
 
-// 0x004eb570: reads section "Light<index + 1>" into light `index`. Without
+// Reads section "Light<index + 1>" into light `index`. Without
 // a scene file or section, light 0 becomes the default ambient light and
 // the others a shadow-casting point light far away.
 int Scene::ReadLight(int index)
@@ -858,7 +844,7 @@ int Scene::ReadLight(int index)
     return 1;
 }
 
-// 0x004ebdb0: creates fog from the "Fog" section. Retail range-checks
+// Creates fog from the "Fog" section. Retail range-checks
 // the visibility value again where it reads the haziness.
 int Scene::ReadFog()
 {
@@ -899,7 +885,7 @@ int Scene::ReadFog()
     return 1;
 }
 
-// 0x004ebfc0: allocates environment (+0xa4) and reads the "Environment" section
+// Allocates environment (+0xa4) and reads the "Environment" section
 // (file names relative to `directory`, the cube file to `cubeDirectory`),
 // the eight terrain zones and the four reverb zones. Retail reports the
 // terrain file as the ecosystem file and the particle texture as the detail
@@ -1057,7 +1043,6 @@ int Scene::ReadEnvironment(const char* directory, const char* cubeDirectory)
     return 1;
 }
 
-// 0x004eca20
 int Scene::OpenResourceFiles()
 {
     char key[0x40];
@@ -1092,7 +1077,6 @@ static const Vector3 s_UnknownVector689cb8 = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 s_UnknownVector689cc8 = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 s_UnknownVector689c98 = Vector3(0.0f, 0.0f, 1.0f);
 
-// 0x004ecc10
 void Scene::ReadStadium()
 {
     hasStadium = parameters.SelectSection("Stadium");
@@ -1158,7 +1142,7 @@ static inline int FindEmitter(const char* name, const SceneEmitterTypeKeyword* t
     return 0;
 }
 
-// 0x004ecd60: see the declaration. A model whose ".seg" name is the
+// See the declaration. A model whose ".seg" name is the
 // stadium's gets no collision object; its ".col" file is used when the
 // archive has one.
 int Scene::ReadStaticModels(LightManager* lights, ParticleManager* particleManager, TextureMapManager* textureManager, const TextureContext* modelTextures, void (*progress)(int),
@@ -1413,7 +1397,7 @@ int Scene::ReadStaticModels(LightManager* lights, ParticleManager* particleManag
 }
 
 
-// 0x004edf20: attaches a new shadow receiver for `shadow` to each caster and
+// Attaches a new shadow receiver for `shadow` to each caster and
 // adds it as a child.
 void Scene::AttachCasterShadows(ProjectedShadow* shadow, int flags)
 {
@@ -1426,7 +1410,7 @@ void Scene::AttachCasterShadows(ProjectedShadow* shadow, int flags)
     }
 }
 
-// 0x004edfe0: see the declaration. Reads "Animations": an entry per
+// See the declaration. Reads "Animations": an entry per
 // "Animation<n>", either a key-framed character (MCF file, motions and a
 // motion sequence) or a procedural car (SLT and VUE files), each with an
 // optional sound emitter; then the "RandomSet<n>" sections.
@@ -1760,7 +1744,7 @@ int Scene::ReadAnimations(LightManager* lights, TextureMapManager* textureManage
     return 0;
 }
 
-// 0x004ef4c0: reads the "Sounds" section: whether a crowd is present and
+// Reads the "Sounds" section: whether a crowd is present and
 // the "StaticSound<n>" sections, each an emitter placed in the scene or a
 // plain sound added to sounds. Needs the AuralScape (auralScape).
 int Scene::ReadSounds()
@@ -1834,7 +1818,7 @@ int Scene::ReadSounds()
     return 0;
 }
 
-// 0x004ef9c0: reads a sound's settings from `section` and appends ".wav" to
+// Reads a sound's settings from `section` and appends ".wav" to
 // `file` when it has no extension yet.
 void Scene::ReadSoundSettings(const char* section, char* file, int is3D,
                                   DS3DBuffer* params, unsigned long* flags,
@@ -1861,7 +1845,7 @@ void Scene::ReadSoundSettings(const char* section, char* file, int is3D,
     params->position = Vector3(FLT_MAX, FLT_MAX, FLT_MAX);
 }
 
-// 0x004efb20: loads the scene file into parameters and reads the
+// Loads the scene file into parameters and reads the
 // "SceneInfo" positions, the environment and the "Lights" section, creating
 // an emitter in `lights` for each light that emits; then the fog, resource
 // files, stadium and the 0x004ecd60/0x004edfe0/0x004ef4c0 parts. Returns 0
@@ -1936,7 +1920,7 @@ int Scene::Load(void* owner, LightManager* lights, ParticleManager* particleMana
     return 1;
 }
 
-// 0x004eff30: selects the detail table and applies `level` to every entry's
+// Selects the detail table and applies `level` to every entry's
 // object and to the shadow casters, re-enabling those without flag 2.
 void Scene::SetDetailLevel(int level)
 {
@@ -1969,7 +1953,6 @@ void Scene::SetDetailLevel(int level)
     }
 }
 
-// 0x004f0040
 int Scene::Render3D()
 {
     if (visible)
@@ -1977,7 +1960,7 @@ int Scene::Render3D()
     return 1;
 }
 
-// 0x004f0060: control 5 toggles visible; other events go to GameObject.
+// Control 5 toggles visible; other events go to GameObject.
 int Scene::OnControlRelease(ControlEvent* event, InputButtonState* entry)
 {
     if (TestInputEvent(DIK_4, 0, event, kModifierDebug)) {
@@ -1987,13 +1970,11 @@ int Scene::OnControlRelease(ControlEvent* event, InputButtonState* entry)
     return GameObject::OnControlRelease(event, entry) != 0;
 }
 
-// 0x004f00c0
 int Scene::OnControlPress(ControlEvent* event, InputButtonState* entry)
 {
     return GameObject::OnControlPress(event, entry) != 0;
 }
 
-// 0x004f00e0
 int CountTexture(SceneTextureRecord* texture, int* counts)
 {
     if (!_stricmp(texture->textureName, "PROCEDURAL")) {
@@ -2036,7 +2017,7 @@ int CountTexture(SceneTextureRecord* texture, int* counts)
     return 1;
 }
 
-// 0x004f0310: registers `name` with `manager`, taking it over from the
+// Registers `name` with `manager`, taking it over from the
 // global manager when that has it, else loading it from `path`; 0 when
 // `manager` already has it.
 int AddResource(ResourceManager* manager, const char* name, const char* path)
@@ -2064,7 +2045,7 @@ static inline void CopyPathPart(char* to, const char* from)
     to[count] = 0;
 }
 
-// 0x004f0390: see the declaration. The compiled ".slb" file holds the node
+// See the declaration. The compiled ".slb" file holds the node
 // records (skipped) and the materials; without it the ".slt" text file's
 // "Material - <n>" sections name the textures. 0 only when a texture cannot
 // be measured.
@@ -2192,7 +2173,7 @@ int CountModelTextures(const char* path, ResourceManager* resources, unsigned lo
     return 1;
 }
 
-// 0x004f0d20: loads the scene file into parameters and sets *count to its
+// Loads the scene file into parameters and sets *count to its
 // static model plus animation count (at least 1).
 int Scene::CountObjects(int* count)
 {
@@ -2228,7 +2209,7 @@ int Scene::CountObjects(int* count)
     return 1;
 }
 
-// 0x004f0ec0: replaces `path` (a model file) with the SLT file its "General
+// Replaces `path` (a model file) with the SLT file its "General
 // info" section names, prefixed with its content directory.
 int Scene::ResolveSltPath(char* path)
 {
@@ -2265,7 +2246,7 @@ int Scene::ResolveSltPath(char* path)
     return 1;
 }
 
-// 0x004f1130: see the declaration. Model and animation files are relative to
+// See the declaration. Model and animation files are relative to
 // "Res"; key-framed animations name an MCF file whose SLT file 0x004f0ec0
 // looks up.
 int Scene::CountTextures(unsigned long* counts, float* width, int* hasCube, char* ecosystem)

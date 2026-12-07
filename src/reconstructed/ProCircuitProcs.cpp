@@ -76,7 +76,6 @@ static inline void SetResourceText(UIControl* control, int id)
     control->SetTextFromResource(g_TrackGame->resourceInstance, id);
 }
 
-// 0x004d4b20
 int CompareCashAscending(const void* a, const void* b)
 {
     int first = atoi(((const UIListBoxRow*)a)->text + 1);
@@ -86,7 +85,6 @@ int CompareCashAscending(const void* a, const void* b)
     return first != second;
 }
 
-// 0x004d4b60
 int CompareCashDescending(const void* a, const void* b)
 {
     int first = atoi(((const UIListBoxRow*)a)->text + 1);
@@ -96,7 +94,6 @@ int CompareCashDescending(const void* a, const void* b)
     return first != second;
 }
 
-// 0x004d4ba0
 void OpenCareerDialog()
 {
     ProCircuit* circuit = g_TrackGame->proCircuit;
@@ -112,7 +109,6 @@ void OpenCareerDialog()
     }
 }
 
-// 0x004d4d20
 void PCStartupDlg::HandleEvent(DialogEvent* event)
 {
     switch (event->kind) {
@@ -218,7 +214,6 @@ void PCStartupDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004d5600
 void PCStartupDlg::EnableButtons()
 {
     UIListBox* list = static_cast<UIListBox*>(FindControl("LstRank", 3));
@@ -236,7 +231,6 @@ void PCStartupDlg::EnableButtons()
         FindControl("ButDoneDelete", 0)->Show(0, 1);
 }
 
-// 0x004d56c0
 void PCStartupDlg::FillLists()
 {
     ProCircuit circuit;
@@ -276,7 +270,6 @@ void PCStartupDlg::FillLists()
     }
 }
 
-// 0x004d59a0
 void PCStartupDlg::AddCircuitRow(ProCircuit* circuit, int row)
 {
     char name[64];
@@ -338,7 +331,6 @@ void PCStartupDlg::AddCircuitRow(ProCircuit* circuit, int row)
     }
 }
 
-// 0x004d5ca0
 void PCStartupDlg::FreeFileNames()
 {
     if (careerFiles) {
@@ -352,7 +344,6 @@ void PCStartupDlg::FreeFileNames()
     careerFiles = 0;
 }
 
-// 0x004d5d20
 void PCNewDlg::HandleEvent(DialogEvent* event)
 {
     char number[32];
@@ -396,7 +387,6 @@ void PCNewDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004d5f40
 void PCNewDlg::SetAnswerTargets(char* name, int* difficulty, int* bikeClass, int* opponents)
 {
     careerName = name;
@@ -405,7 +395,6 @@ void PCNewDlg::SetAnswerTargets(char* name, int* difficulty, int* bikeClass, int
     opponentsChoice = opponents;
 }
 
-// 0x004d5f70
 void PCCentralDlg::HandleEvent(DialogEvent* event)
 {
     switch (event->kind) {
@@ -497,7 +486,6 @@ void PCCentralDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004d6570
 void PCCentralDlg::OpenPage(int page)
 {
     CameraRect area;
@@ -539,7 +527,7 @@ void PCCentralDlg::OpenPage(int page)
     }
 }
 
-// 0x004d6770: as SPBikeRiderDlg slot 29 (dlgprocs.cpp 0x0044ef70); the
+// As SPBikeRiderDlg slot 29 (dlgprocs.cpp 0x0044ef70); the
 // engine sizes offered follow the circuit's bike class rule.
 void PCCentralBikeRiderDlg::HandleEvent(DialogEvent* event)
 {
@@ -667,7 +655,6 @@ void PCCentralBikeRiderDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004d6fc0
 void PCCentralBikeRiderDlg::FillBikeRiderLists()
 {
     int bike = 0;
@@ -718,7 +705,6 @@ void PCCentralBikeRiderDlg::FillBikeRiderLists()
         list->SelectRow(0);
 }
 
-// 0x004d71f0
 void PCCentralBikeRiderDlg::PaintPlateNumber(int number)
 {
     BikeNumberPainter painter(g_TrackGame->textureContext);
@@ -727,7 +713,6 @@ void PCCentralBikeRiderDlg::PaintPlateNumber(int number)
             reinterpret_cast<D3DIMSoultreeObject*>(g_TrackGame->ui->manufacturers[i].uiModel->modelNode), number);
 }
 
-// 0x004d72a0
 void PCCentralBikeRiderDlg::MarkPendingRelease()
 {
     g_TrackGame->ui->HideScene();
@@ -760,7 +745,7 @@ int PCCentralBikeRiderDlg::OnControlRelease(ControlEvent* event, InputButtonStat
     return UIDialog::OnControlRelease(event, entry);
 }
 
-// 0x004d72c0: as SPBikeRiderDlg slot 10 (dlgprocs.cpp 0x0044fae0). The (float) casts on
+// As SPBikeRiderDlg slot 10 (dlgprocs.cpp 0x0044fae0). The (float) casts on
 // the rotation angles emit nothing; without them each LookAt copy's `mov edi, esp` is
 // scheduled early (1237/1291). Inferred from the bytes; docs/PROCIRCUIT.md.
 int PCCentralBikeRiderDlg::Tick(float frameTime)
@@ -826,7 +811,6 @@ int PCCentralBikeRiderDlg::Tick(float frameTime)
 // The material replacement below consumes the canonical model declaration.
 #include "D3DIMSoulTree.h"
 
-// 0x004d77d0
 int PCCentralBikeRiderDlg::RenderPre3D()
 {
     if (bikeChanged) {
@@ -849,7 +833,6 @@ int PCCentralBikeRiderDlg::RenderPre3D()
     return UIDialog::RenderPre3D();
 }
 
-// 0x004d78c0
 void PCCentralBikeRiderDlg::ApplyChosenRider()
 {
     UIListBox* list = static_cast<UIDropDownList*>(FindControl("DDLRiders", 6))->listPart;
@@ -857,7 +840,7 @@ void PCCentralBikeRiderDlg::ApplyChosenRider()
     g_TrackGame->proCircuit->riderRow = list->GetRowData(-1);
 }
 
-// 0x004d7900: shows the chosen bike and loads its class's garage defaults.
+// Shows the chosen bike and loads its class's garage defaults.
 void PCCentralBikeRiderDlg::ApplyChosenBike()
 {
     char text[12];
@@ -913,7 +896,6 @@ void PCCentralBikeRiderDlg::ApplyChosenBike()
     plate->SetEditText(text);
 }
 
-// 0x004d7d70
 void PCCentralBikeRiderDlg::SyncValues(int apply)
 {
     if (!apply)
@@ -935,7 +917,6 @@ void PCCentralBikeRiderDlg::SyncValues(int apply)
            g_TrackGame->ui->riders[rider].modelFile);
 }
 
-// 0x004d7f40
 void PCCentralNextDlg::HandleEvent(DialogEvent* event)
 {
     ProCircuit* circuit = g_TrackGame->proCircuit;
@@ -1016,7 +997,6 @@ void PCCentralNextDlg::HandleEvent(DialogEvent* event)
     picture->SetImageFile(0, image);
 }
 
-// 0x004d8380
 void PCCentralStandingsDlg::HandleEvent(DialogEvent* event)
 {
     if (event->kind != kDialogInit)
@@ -1060,7 +1040,6 @@ void PCCentralStandingsDlg::HandleEvent(DialogEvent* event)
     rank->Sort(1);
 }
 
-// 0x004d8660
 void PCLastRaceDlg::HandleEvent(DialogEvent* event)
 {
     ProCircuit* circuit = g_TrackGame->proCircuit;
@@ -1136,7 +1115,6 @@ void PCLastRaceDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004d8c20
 int CompareRankPoints(const void* a, const void* b)
 {
     int first = ((const CircuitPointsRank*)a)->points;
@@ -1146,7 +1124,7 @@ int CompareRankPoints(const void* a, const void* b)
     return first != second;
 }
 
-// 0x004d8c40. Not exact (427 of 883 bytes, 886 compiled: same flow, calls and x87
+// Not exact (427 of 883 bytes, 886 compiled: same flow, calls and x87
 // code; in the per-racer update retail loads +0x0c before +0x08; docs/PROCIRCUIT.md
 // forms tried)
 void PCLastRaceDlg::PayOutRace()
@@ -1203,7 +1181,7 @@ void PCLastRaceDlg::PayOutRace()
         circuit->racers[order[i].racer].totalStats.rank = i + 1;
 }
 
-// 0x004d8fc0. Not exact (836 of 882 bytes: retail loads the event kind into ecx before
+// Not exact (836 of 882 bytes: retail loads the event kind into ecx before
 // the circuit and stores the fee member first; docs/PROCIRCUIT.md forms tried)
 void PCBailoutDlg::HandleEvent(DialogEvent* event)
 {
@@ -1258,7 +1236,6 @@ void PCBailoutDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004d9340
 void PCFailedDlg::HandleEvent(DialogEvent* event)
 {
     UIControl* label;
@@ -1287,7 +1264,6 @@ void PCFailedDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004d94e0
 void PCFinishedDlg::HandleEvent(DialogEvent* event)
 {
     ProCircuit* circuit = g_TrackGame->proCircuit;
@@ -1340,7 +1316,7 @@ void PCFinishedDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004d9860. Not exact (1068 of 1122 bytes: the prologue and init-store differences
+// Not exact (1068 of 1122 bytes: the prologue and init-store differences
 // of 0x004d8fc0; docs/PROCIRCUIT.md forms tried)
 void PCBunnyDlg::HandleEvent(DialogEvent* event)
 {
@@ -1405,7 +1381,7 @@ void PCBunnyDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004d9cd0: the bonus-track offer. Init pays the $3000 bonus and marks the
+// The bonus-track offer. Init pays the $3000 bonus and marks the
 // series' bonus track offered; accepting sets up the race on the circuit's
 // next track. The text buffer is declared in each case where it is used;
 // declared at the top of the function VC6 gives it another slot and picks
@@ -1475,7 +1451,6 @@ void PCBonusTrackDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004d9fd0
 void PCNewEventDlg::HandleEvent(DialogEvent* event)
 {
     ProCircuit* circuit = g_TrackGame->proCircuit;
@@ -1521,7 +1496,6 @@ void PCNewEventDlg::HandleEvent(DialogEvent* event)
     }
 }
 
-// 0x004da1b0
 void PCCompleteDlg::HandleEvent(DialogEvent* event)
 {
     ProCircuit* circuit = g_TrackGame->proCircuit;

@@ -23,9 +23,9 @@ static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 // use below; the Windows SDK headers lack the values): the score object's interface
 // and class (CoCreateInstance), the player GUID sent with both queries, the
 // application GUID (also used by Net.cpp) and the two property tags.
-extern const GUID g_ZoneScoreInterfaceGuid;   // 0x00556d80
-extern const GUID g_ZoneScoreClassGuid;       // 0x00556da0
-extern const GUID g_LobbyQueryPlayerGuid;     // 0x00556db0
+extern const GUID g_ZoneScoreInterfaceGuid;
+extern const GUID g_ZoneScoreClassGuid;
+extern const GUID g_LobbyQueryPlayerGuid;
 extern const GUID g_NetApplicationGuid;
 extern const GUID g_LobbyPresetPropertyGuid;  // 0x00556dd0 GetLobbyPreset
 extern const GUID g_LobbyRankPropertyGuid;    // 0x00556de0 GetLobbyRank
@@ -76,13 +76,12 @@ struct ZoneScoreInterface {
     virtual long __stdcall SendThroughLobby(DirectPlayLobby3A* lobby);
 };
 
-// 0x004aa350
 void MSZoneInterface::SetDirectPlay(DirectPlay4A* a, DirectPlayLobby3A* b) {
     directPlay = a;
     lobby = b;
 }
 
-// 0x004aa360: sends a GETPROPERTY request for the preset and waits up to
+// Sends a GETPROPERTY request for the preset and waits up to
 // 15 seconds for the answer. Returns 0 on failure; 1 otherwise (also when
 // another message arrives first). The response checks are separate `goto
 // failed` tests: that places the failure block right after the last test,
@@ -130,7 +129,7 @@ failed:
     return 1;
 }
 
-// 0x004aa4e0: the same for the rank property.
+// The same for the rank property.
 int MSZoneInterface::GetLobbyRank(char* buffer, unsigned int size) {
     DPLMsgGetPropertyResponse* response;
     DPLMsgGetProperty request;
@@ -174,7 +173,7 @@ failed:
     return 1;
 }
 
-// 0x004aa670: creates the score object, adds `count` players and sends the
+// Creates the score object, adds `count` players and sends the
 // result through the lobby.
 int MSZoneInterface::SubmitScores(unsigned int count, void* a, void* b) {
     ZoneScoreInterface* score = 0;

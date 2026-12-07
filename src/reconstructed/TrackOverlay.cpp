@@ -89,21 +89,21 @@ extern "C" __declspec(dllimport) void* __stdcall CreatePen(int style, int width,
 #define DT_NOCLIP 0x00000100
 #define DT_END_ELLIPSIS 0x00008000
 
-// 0x0057513c: the radar zoom level, 1..5 (RadarOverlay::OnControlPress
+// The radar zoom level, 1..5 (RadarOverlay::OnControlPress
 // clamps it; the map scale divides by it).
 static int s_radarZoom = 2;
 
-// 0x00575140: the bike's airborne flag from the previous frame. 0x0068a448:
+// The bike's airborne flag from the previous frame. 0x0068a448:
 // the speedometer value held while airborne, which decays by 0.5 a frame from
 // the take-off speed. The .bss placeholders keep their names: VC6 places .bss
 // statics by name, and renaming them moves their offsets (docs/NAMING.md).
 static int s_wasAirborne = 1;
 static float s_UnknownGlobal68a448;
 
-// 0x0068a440: never set; when set, StatsOverlay shows the end timer.
+// Never set; when set, StatsOverlay shows the end timer.
 static int s_UnknownGlobal68a440;
 
-// 0x0068a444: when set, ChatOverlay redraws all of its lines.
+// When set, ChatOverlay redraws all of its lines.
 int s_UnknownGlobal68a444;
 
 // 0x004dc4c0 (folded with ProjectedShadow's slot 23 and Terrain's slot 22)
@@ -112,14 +112,13 @@ int StatsOverlay::OnControlPress(ControlEvent*, InputButtonState*)
     return 0;
 }
 
-// 0x00518720
 InstrumentOverlay::InstrumentOverlay(int flags) : Overlay(flags, 1)
 {
     alphaBlended = 1;
     instrumentSource = 0;
 }
 
-// 0x00518770: loads the dial texture and places the needle for the
+// Loads the dial texture and places the needle for the
 // render target's size (the layout is for 640x480).
 InstrumentOverlay* InstrumentOverlay::Setup(RenderTarget* target, TextureMapManager* manager, KrustyBikeCamera* source)
 {
@@ -154,7 +153,7 @@ InstrumentOverlay* InstrumentOverlay::Setup(RenderTarget* target, TextureMapMana
     return this;
 }
 
-// 0x00518940: draws the dial and its needle.
+// Draws the dial and its needle.
 int InstrumentOverlay::Render3D()
 {
     if (g_TrackGame->uiInteractionBlocked) {
@@ -202,14 +201,13 @@ int InstrumentOverlay::Render3D()
     return 1;
 }
 
-// 0x00518c00
 InstrumentOverlay::~InstrumentOverlay()
 {
     if (overlayTexture)
         overlayTexture->Release();
 }
 
-// 0x00518c60: the needle from its tip to the dial centre.
+// The needle from its tip to the dial centre.
 void InstrumentOverlay::PlaceNeedle(GaugeNeedle* gauge, TLVertex* vertices)
 {
     vertices[0].sz = 0.00001f;
@@ -229,7 +227,7 @@ void InstrumentOverlay::PlaceNeedle(GaugeNeedle* gauge, TLVertex* vertices)
     PlaceNeedleTip(gauge, vertices);
 }
 
-// 0x00518cc0: the needle tip for the clamped value.
+// The needle tip for the clamped value.
 void InstrumentOverlay::PlaceNeedleTip(GaugeNeedle* gauge, TLVertex* vertex)
 {
     if (gauge->value > gauge->maximum)
@@ -246,7 +244,6 @@ void InstrumentOverlay::PlaceNeedleTip(GaugeNeedle* gauge, TLVertex* vertex)
     vertex->sy = gauge->centerY - (float)cos(angle) * gauge->length;
 }
 
-// 0x00518d50
 TrackOverlayRect::TrackOverlayRect()
 {
     left = 0;
@@ -255,7 +252,6 @@ TrackOverlayRect::TrackOverlayRect()
     bottom = 0;
 }
 
-// 0x00518d60
 TrackOverlayRect::TrackOverlayRect(int left, int right, int top, int bottom)
 {
     this->left = left;
@@ -272,7 +268,6 @@ static const Vector3 s_UnknownVector68a420 = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 s_UnknownVector68a430 = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 s_UnknownVector68a400 = Vector3(0.0f, 0.0f, 1.0f);
 
-// 0x00518d80
 NameOverlay::NameOverlay(int flags) : Overlay(flags, 1)
 {
     trackedRacer = 0;
@@ -289,12 +284,10 @@ NameOverlay::NameOverlay(int flags) : Overlay(flags, 1)
     fadeTime = 0.25f;
 }
 
-// 0x00518e20
 NameOverlay::~NameOverlay()
 {
 }
 
-// 0x00518e30
 NameOverlay* NameOverlay::Create(RenderTarget* target, TextureMap* texture,
                                                 const OverlayRect* rect, int scaleRect,
                                                 const OverlayRect* source, KrustyBike* racer,
@@ -343,7 +336,7 @@ int NameOverlay::Tick(float frameTime)
     return 1;
 }
 
-// 0x00519000: every fourth frame, tests whether `point` can be seen from the
+// Every fourth frame, tests whether `point` can be seen from the
 // camera (no terrain in between).
 int NameOverlay::IsPointVisible(const Vector3* point)
 {
@@ -360,13 +353,11 @@ int NameOverlay::IsPointVisible(const Vector3* point)
     return lastVisible;
 }
 
-// 0x00519080
 void NameOverlay::SetFixedPosition(Vector3 point)
 {
     fixedPosition = point;
 }
 
-// 0x005190a0
 void NameOverlay::SetRadarAnchor(Vector3 point, int leftOfAnchor, int outsideMap)
 {
     radarAnchor = point;
@@ -374,7 +365,7 @@ void NameOverlay::SetRadarAnchor(Vector3 point, int leftOfAnchor, int outsideMap
     anchorOutsideMap = outsideMap;
 }
 
-// 0x005190e0: draws the tag at a fixed point (no racer), at the racer's
+// Draws the tag at a fixed point (no racer), at the racer's
 // screen-space anchor (+0x15c), and above the racer's head.
 int NameOverlay::Render3D()
 {
@@ -445,7 +436,6 @@ int NameOverlay::Render3D()
     return 1;
 }
 
-// 0x00519370
 StatsOverlay::StatsOverlay(int flags) : Overlay(flags, 1)
 {
     largeFont = 0;
@@ -461,7 +451,6 @@ StatsOverlay::StatsOverlay(int flags) : Overlay(flags, 1)
     rowExtent.cx = 0;
 }
 
-// 0x00519420
 StatsOverlay::~StatsOverlay()
 {
     if (largeFont)
@@ -474,7 +463,7 @@ StatsOverlay::~StatsOverlay()
         backingTexture->Release();
 }
 
-// 0x005194b0: loads the panel texture for the event type, attaches the
+// Loads the panel texture for the event type, attaches the
 // overlay with the "arialsm" font and creates the large and small GDI fonts.
 // Two source forms give retail's frame: the face-name copy sits in each
 // branch (the second lfFaceName address use ranks the LOGFONT below the two
@@ -569,14 +558,13 @@ StatsOverlay* StatsOverlay::LoadPanel(RenderTarget* target, TextureMapManager* m
     return this;
 }
 
-// 0x00519880
 int StatsOverlay::SetStatsSource(BikeRace* source)
 {
     statsSource = source;
     return 1;
 }
 
-// 0x005198a0: redraws the panel for the view mode; 0 when that failed.
+// Redraws the panel for the view mode; 0 when that failed.
 int StatsOverlay::Redraw()
 {
     switch (g_TrackGame->mode.raceSettings.eventType) {
@@ -604,7 +592,6 @@ fail:
     return 0;
 }
 
-// 0x00519900
 int StatsOverlay::Tick(float frameTime)
 {
     Overlay::Tick(g_TrackGame->frameTime);
@@ -612,7 +599,6 @@ int StatsOverlay::Tick(float frameTime)
     return 1;
 }
 
-// 0x00519940
 int StatsOverlay::RenderPre3D()
 {
     if (timeSinceRedraw >= 1.0f) {
@@ -623,7 +609,6 @@ int StatsOverlay::RenderPre3D()
     return 1;
 }
 
-// 0x00519980
 int StatsOverlay::Render3D()
 {
     if (g_TrackGame->mode.showRaceStatistics) {
@@ -643,7 +628,6 @@ int StatsOverlay::Render3D()
     return 1;
 }
 
-// 0x005199f0
 int CompareScoresDescending(const void* a, const void* b)
 {
     const float* left = (const float*)a;
@@ -655,7 +639,7 @@ int CompareScoresDescending(const void* a, const void* b)
     return 1;
 }
 
-// 0x00519a20. Not exact (605 of 1002 bytes, 1004 compiled: retail keeps `this` in edi
+// Not exact (605 of 1002 bytes, 1004 compiled: retail keeps `this` in edi
 // and the view in ebp, here swapped, with the row index in edx;
 // docs/TRACKOVERLAY.md forms tried)
 // The standings, best score first: the time left (as a label), then a row
@@ -746,7 +730,7 @@ fail:
     return 1;
 }
 
-// 0x00519e10: the time left, in the first text row.
+// The time left, in the first text row.
 void StatsOverlay::DrawTimeLeft()
 {
     char text[0x80];
@@ -766,7 +750,7 @@ void StatsOverlay::DrawTimeLeft()
     }
 }
 
-// 0x00519ef0: the race panel of the other view modes; in mode 4 the lap
+// The race panel of the other view modes; in mode 4 the lap
 // times come from the view's own racer.
 int StatsOverlay::DrawViewModePanel()
 {
@@ -862,7 +846,7 @@ fail:
     return 1;
 }
 
-// 0x0051a480: the lap time, in the sixth text row.
+// The lap time, in the sixth text row.
 void StatsOverlay::DrawLapTime()
 {
     char text[0x80];
@@ -880,7 +864,7 @@ void StatsOverlay::DrawLapTime()
     textService->DrawVertices(Target(), laidOut, count);
 }
 
-// 0x0051a560: the race panel: position, lap, lap times and gate.
+// The race panel: position, lap, lap times and gate.
 int StatsOverlay::DrawRacePanel()
 {
     void* dc;
@@ -964,7 +948,7 @@ fail:
     return 1;
 }
 
-// 0x0051aa40: the tag standings (view mode 4): the time left, the racers
+// The tag standings (view mode 4): the time left, the racers
 // by score with the player's own row last, and in row 5 who holds the tag.
 int StatsOverlay::DrawTagStandings()
 {
@@ -1057,7 +1041,6 @@ fail:
     return 1;
 }
 
-// 0x0051ae80
 DropTextOverlay::DropTextOverlay(int flags) : GameObject(flags)
 {
     textFont = 0;
@@ -1069,7 +1052,6 @@ DropTextOverlay::DropTextOverlay(int flags) : GameObject(flags)
     elapsedTime = 1.0f;
 }
 
-// 0x0051aee0
 DropTextOverlay::~DropTextOverlay()
 {
     if (textFont)
@@ -1168,7 +1150,7 @@ int DropTextOverlay::Tick(float frameTime)
     return 1;
 }
 
-// 0x0051b0f0: draws the text twice through the surface's device context,
+// Draws the text twice through the surface's device context,
 // black one pixel down and right, then green on top.
 int DropTextOverlay::RenderPost3D()
 {
@@ -1193,14 +1175,12 @@ int DropTextOverlay::RenderPost3D()
     return 1;
 }
 
-// 0x0051b1f0
 void DropTextOverlay::ReshowText()
 {
     elapsedTime = 0.0f;
     visible = 1;
 }
 
-// 0x0051b200
 TextQueueMessage::TextQueueMessage(const char* text, float duration)
 {
     strcpy(line, text);
@@ -1209,7 +1189,6 @@ TextQueueMessage::TextQueueMessage(const char* text, float duration)
     showSeconds = duration;
 }
 
-// 0x0051b250
 TextQueueMessage::TextQueueMessage(const TextQueueMessage& other)
 {
     strcpy(line, other.line);
@@ -1218,7 +1197,6 @@ TextQueueMessage::TextQueueMessage(const TextQueueMessage& other)
     next = 0;
 }
 
-// 0x0051b2a0
 TextQueueOverlay::TextQueueOverlay(int flags) : GameObject(flags)
 {
     textFont = 0;
@@ -1230,14 +1208,12 @@ TextQueueOverlay::TextQueueOverlay(int flags) : GameObject(flags)
     textColor = 0xff00;
 }
 
-// 0x0051b300
 TextQueueOverlay::~TextQueueOverlay()
 {
     if (textFont)
         DeleteObject(textFont);
 }
 
-// 0x0051b320
 TextQueueOverlay* TextQueueOverlay::Setup(void* target, OverlayRect rect)
 {
     GameObject::SetRenderContext(target);
@@ -1261,7 +1237,7 @@ TextQueueOverlay* TextQueueOverlay::Setup(void* target, OverlayRect rect)
     return this;
 }
 
-// 0x0051b3f0: ages the head line and drops it once its time is up.
+// Ages the head line and drops it once its time is up.
 int TextQueueOverlay::Tick(float frameTime)
 {
     GameObject::Tick(g_TrackGame->frameTime);
@@ -1274,7 +1250,7 @@ int TextQueueOverlay::Tick(float frameTime)
     return 1;
 }
 
-// 0x0051b450: draws the head line, black in the shadow rectangle, then in
+// Draws the head line, black in the shadow rectangle, then in
 // the text colour one pixel up and left.
 int TextQueueOverlay::RenderPost3D()
 {
@@ -1299,7 +1275,7 @@ int TextQueueOverlay::RenderPost3D()
     return 1;
 }
 
-// 0x0051b540: replaces the head line with a copy of `message`.
+// Replaces the head line with a copy of `message`.
 void TextQueueOverlay::ReplaceHeadMessage(TextQueueMessage* message)
 {
     if (!queueHead) {
@@ -1312,7 +1288,7 @@ void TextQueueOverlay::ReplaceHeadMessage(TextQueueMessage* message)
     queueHead = copy;
 }
 
-// 0x0051b5e0: appends a copy of `message`.
+// Appends a copy of `message`.
 void TextQueueOverlay::AppendMessage(TextQueueMessage* message)
 {
     if (!queueHead) {
@@ -1328,7 +1304,6 @@ void TextQueueOverlay::AppendMessage(TextQueueMessage* message)
     last->next = new(__FILE__, 1476) TextQueueMessage(*message);
 }
 
-// 0x0051b670
 void TextQueueOverlay::DropHeadMessage()
 {
     TextQueueMessage* head = queueHead;
@@ -1338,7 +1313,6 @@ void TextQueueOverlay::DropHeadMessage()
     }
 }
 
-// 0x0051b690
 RadarOverlay::RadarOverlay(int flags) : Overlay(flags, 1)
 {
     radarCamera = 0;
@@ -1376,7 +1350,6 @@ RadarOverlay::RadarOverlay(int flags) : Overlay(flags, 1)
     frameRateSum = 0.0f;
 }
 
-// 0x0051b7d0
 RadarOverlay::~RadarOverlay()
 {
     if (overlayTexture)
@@ -1385,7 +1358,6 @@ RadarOverlay::~RadarOverlay()
         backingTexture->Release();
 }
 
-// 0x0051b840
 RadarOverlay* RadarOverlay::LoadMap(RenderTarget* target, TextureMapManager* manager,
                                                   KrustyBikeCamera* camera, OverlayRect screen)
 {
@@ -1444,7 +1416,7 @@ RadarOverlay* RadarOverlay::LoadMap(RenderTarget* target, TextureMapManager* man
     return this;
 }
 
-// 0x0051baf0: takes the racers from `view`.
+// Takes the racers from `view`.
 int RadarOverlay::TakeRacers(BikeRace* view, int chat)
 {
     int iterator;
@@ -1459,7 +1431,7 @@ int RadarOverlay::TakeRacers(BikeRace* view, int chat)
     return 1;
 }
 
-// 0x0051bb60: control 0x21 toggles the frame rate, 0x34 and 0x33 zoom.
+// Control 0x21 toggles the frame rate, 0x34 and 0x33 zoom.
 // Retail tests +0x178 before each scale update although both arms compute
 // the same value; the identical if/else keeps that test. The parenthesised
 // first quotient schedules fld/fmul/fidiv before that dead test, as retail
@@ -1491,7 +1463,6 @@ int RadarOverlay::OnControlPress(ControlEvent* event, InputButtonState* entry)
     return 0;
 }
 
-// 0x0051bc60
 int RadarOverlay::DrawForViewMode()
 {
     switch (g_TrackGame->mode.raceSettings.eventType) {
@@ -1513,7 +1484,6 @@ int RadarOverlay::DrawForViewMode()
     return 1;
 }
 
-// 0x0051bcd0
 int RadarOverlay::Tick(float frameTime)
 {
     Overlay::Tick(g_TrackGame->frameTime);
@@ -1522,7 +1492,6 @@ int RadarOverlay::Tick(float frameTime)
     return 1;
 }
 
-// 0x0051bd20
 int RadarOverlay::Render3D()
 {
     if (g_TrackGame->mode.showNameTags) {
@@ -1542,7 +1511,7 @@ int RadarOverlay::Render3D()
     return 1;
 }
 
-// 0x0051bdc0: averages the frame rate and draws it when enabled.
+// Averages the frame rate and draws it when enabled.
 void RadarOverlay::DrawFrameRate()
 {
     int count;
@@ -1561,7 +1530,7 @@ void RadarOverlay::DrawFrameRate()
     frameCount = 0.0f;
 }
 
-// 0x0051bed0. Not exact (1129 of 1160 bytes: retail puts the int-to-float slot of `outside`
+// Not exact (1129 of 1160 bytes: retail puts the int-to-float slot of `outside`
 // above `x` and schedules the distance products before the name and the pushes;
 // docs/TRACKOVERLAY.md forms tried)
 // Places the name tags and draws the map dots.
@@ -1659,7 +1628,6 @@ void RadarOverlay::DrawRacers(int mode)
         DrawGates();
 }
 
-// 0x0051c360
 int RadarOverlay::WorldToMap(Vector3 point, int* x, int* y, float* rimX, float* rimY)
 {
     float dx = point.x - mapOrigin.x;
@@ -1679,7 +1647,6 @@ int RadarOverlay::WorldToMap(Vector3 point, int* x, int* y, float* rimX, float* 
     return outside;
 }
 
-// 0x0051c460
 int RadarOverlay::LineThrough(const float* p0, const float* p1, float* nx, float* ny, float* d)
 {
     float dx = p1[0] - p0[0];
@@ -1709,7 +1676,7 @@ static inline Vector3 RadarCross(const Vector3& a, const Vector3& b)
     return r;
 }
 
-// 0x0051c4f0. One scratch float `s` holds the normal's scale, then the
+// One scratch float `s` holds the normal's scale, then the
 // discriminant, then its root: retail keeps all three in one frame slot and
 // adds proj + root with fld/faddp, which only the reused variable reproduces
 // (docs/TRACKOVERLAY.md).
@@ -1766,7 +1733,7 @@ int RadarOverlay::IntersectLineCircle(const float* a, const float* b, const floa
     return 2;
 }
 
-// 0x0051c720. Not exact (927 of 1016 bytes, 1014 compiled). The clip points are
+// Not exact (927 of 1016 bytes, 1014 compiled). The clip points are
 // float[3] like `circle`, which gives retail's 0x8c frame; only the child-link
 // loop differs: retail reloads the node through the list reference at the top
 // of each pass and uses one register less (docs/TRACKOVERLAY.md forms tried).
@@ -1878,7 +1845,6 @@ void RadarOverlay::DrawTrackOutline(int mode)
     }
 }
 
-// 0x0051cb20
 void RadarOverlay::DrawGates()
 {
     int mapX;
@@ -1919,7 +1885,6 @@ void RadarOverlay::DrawGates()
     }
 }
 
-// 0x0051cda0
 ChatOverlay::ChatOverlay(int flags) : Overlay(flags, 1)
 {
     chatCamera = 0;
@@ -1946,7 +1911,6 @@ ChatOverlay::ChatOverlay(int flags) : Overlay(flags, 1)
     typingEnabled = 0;
 }
 
-// 0x0051cee0
 ChatOverlay::~ChatOverlay()
 {
     if (chatFont)
@@ -1961,7 +1925,7 @@ ChatOverlay::~ChatOverlay()
         backingTexture->Release();
 }
 
-// 0x0051cf80: sets the chat overlay up: the chat and cue rectangles, the
+// Sets the chat overlay up: the chat and cue rectangles, the
 // texture, the side panels on wide screens, the pen, two fonts and the
 // thirteen name-tag rectangles.
 ChatOverlay* ChatOverlay::Setup(RenderTarget* target, TextureMapManager* manager, KrustyBikeCamera* camera,
@@ -2062,7 +2026,7 @@ ChatOverlay* ChatOverlay::Setup(RenderTarget* target, TextureMapManager* manager
     return this;
 }
 
-// 0x0051d730: both Create calls read `renderContext` in the argument list;
+// Both Create calls read `renderContext` in the argument list;
 // through the inline Target() accessor VC6 loads it ahead of the other
 // arguments (587 bytes).
 int ChatOverlay::CollectRacers(BikeRace* view)
@@ -2100,7 +2064,6 @@ int ChatOverlay::CollectRacers(BikeRace* view)
     return 1;
 }
 
-// 0x0051d980
 void ChatOverlay::ShowCueTag(int show)
 {
     if (g_TrackGame->mode.raceSettings.eventType == kEventStunt) {
@@ -2115,7 +2078,6 @@ void ChatOverlay::ShowCueTag(int show)
     }
 }
 
-// 0x0051d9c0
 void ChatOverlay::SetCueRacer(float squaredDistance, const char* name)
 {
     cueSquaredDistance = squaredDistance;
@@ -2127,7 +2089,6 @@ void ChatOverlay::SetCueRacer(float squaredDistance, const char* name)
     cueRacerName[length] = '\0';
 }
 
-// 0x0051da30
 int ChatOverlay::HandleChatKey(int key, int* result)
 {
     ChatMessage message;
@@ -2163,7 +2124,6 @@ int ChatOverlay::HandleChatKey(int key, int* result)
     return 0;
 }
 
-// 0x0051dce0
 int ChatOverlay::HandleChatInput(ControlEvent* event, InputButtonState* entry, int* result)
 {
     if (inputShown && typingEnabled && !event->kind)
@@ -2171,7 +2131,6 @@ int ChatOverlay::HandleChatInput(ControlEvent* event, InputButtonState* entry, i
     return 0;
 }
 
-// 0x0051dd10
 void ChatOverlay::ShowInputLine()
 {
     inputShown = 1;
@@ -2181,7 +2140,6 @@ void ChatOverlay::ShowInputLine()
     }
 }
 
-// 0x0051dd40
 void ChatOverlay::HideInputLine()
 {
     inputShown = 0;
@@ -2191,7 +2149,7 @@ void ChatOverlay::HideInputLine()
     }
 }
 
-// 0x0051dd70: names longer than ten characters are cut to eight and "..".
+// Names longer than ten characters are cut to eight and "..".
 void ChatOverlay::AddMessage(const char* name, int text, int value)
 {
     char shown[32];
@@ -2205,7 +2163,6 @@ void ChatOverlay::AddMessage(const char* name, int text, int value)
     chatInput->AddHistory(shown, (const char*)text, value);
 }
 
-// 0x0051de10
 int ChatOverlay::RedrawChat()
 {
     void* dc;
@@ -2279,7 +2236,6 @@ fail:
     return 1;
 }
 
-// 0x0051e200
 int ChatOverlay::Tick(float frameTime)
 {
     Overlay::Tick(g_TrackGame->frameTime);
@@ -2287,7 +2243,6 @@ int ChatOverlay::Tick(float frameTime)
     return 1;
 }
 
-// 0x0051e240
 int ChatOverlay::RenderPre3D()
 {
     OverlayRect rect;
@@ -2323,7 +2278,6 @@ int ChatOverlay::RenderPre3D()
     return 1;
 }
 
-// 0x0051e390
 int ChatOverlay::Render3D()
 {
     if (inputShown) {
@@ -2336,7 +2290,7 @@ int ChatOverlay::Render3D()
     return 1;
 }
 
-// 0x0051e3f0: draws name tag `index` into `dc`: the name line for the
+// Draws name tag `index` into `dc`: the name line for the
 // player's own tag, otherwise the position and the racer's name (or the
 // value at +0x4a4), centred, and sizes the tag to the text.
 // Two source shapes carry the scratch-register naming (each alone leaves 964-966):
@@ -2417,7 +2371,6 @@ void ChatOverlay::DrawNameTag(void* dc, int index)
     SelectObject(dc, font);
 }
 
-// 0x0051e7c0
 void ChatOverlay::CycleNameTagShade()
 {
     g_TrackGame->mode.nameTagShade++;
@@ -2426,7 +2379,6 @@ void ChatOverlay::CycleNameTagShade()
     RedrawNameTags(-1);
 }
 
-// 0x0051e800
 void ChatOverlay::RedrawNameLine()
 {
     OverlayRect rect;
@@ -2446,7 +2398,7 @@ void ChatOverlay::RedrawNameLine()
     }
 }
 
-// 0x0051e910: redraws name tag `index` (all of them for -1) into the shared
+// Redraws name tag `index` (all of them for -1) into the shared
 // texture, then colours it with a grey that darkens with the cycle
 // TrackGameMode+0x90 (nameTagShade).
 void ChatOverlay::RedrawNameTags(int index)
@@ -2476,7 +2428,6 @@ void ChatOverlay::RedrawNameTags(int index)
     overlayTexture->Upload(0, -1);
 }
 
-// 0x0051ea50
 ChatInput::ChatInput()
 {
     typedLine[0] = '\0';
@@ -2488,7 +2439,6 @@ ChatInput::ChatInput()
     historyCount = 0;
 }
 
-// 0x0051ea80
 void ChatInput::AppendChar(char c)
 {
     if (typedLength < 0x4a) {
@@ -2498,7 +2448,6 @@ void ChatInput::AppendChar(char c)
     }
 }
 
-// 0x0051eab0
 void ChatInput::Backspace()
 {
     if (typedLength > 0) {
@@ -2507,21 +2456,19 @@ void ChatInput::Backspace()
     }
 }
 
-// 0x0051ead0
 void ChatInput::ClearLine()
 {
     typedLine[0] = '\0';
     typedLength = 0;
 }
 
-// 0x0051eae0: the 3-byte `mov eax, ecx; ret`. Its only callers are
+// The 3-byte `mov eax, ecx; ret`. Its only callers are
 // RedrawChat's two calls (0x0051dae5, 0x0051db09).
 char* ChatInput::GetLine()
 {
     return typedLine;
 }
 
-// 0x0051eaf0
 char* ChatInput::GetLineTail()
 {
     if (typedLength >= 0x31)
@@ -2529,7 +2476,6 @@ char* ChatInput::GetLineTail()
     return typedLine;
 }
 
-// 0x0051eb10
 char* ChatInput::GetHistory(int index, int* value)
 {
     if (index < 4) {
@@ -2539,7 +2485,6 @@ char* ChatInput::GetHistory(int index, int* value)
     return 0;
 }
 
-// 0x0051eb40
 void ChatInput::AddHistory(const char* name, const char* text, int value)
 {
     char separator[8];

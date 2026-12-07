@@ -27,20 +27,20 @@
 
 class SoultreeMaterial : public GameObject {
 public:
-    explicit SoultreeMaterial(int flags);     // 0x004fefe0
+    explicit SoultreeMaterial(int flags);
     virtual ~SoultreeMaterial();               // 0x004ff120 (deleting wrapper 0x004ff090)
 
-    // 0x004ff0b0: attaches the render target and the texture options.
+    // Attaches the render target and the texture options.
     SoultreeMaterial* Attach(RenderTarget* target, const TextureContext* options,
                                TextureMapManager* manager, int format);
-    void ApplyRenderStates();                 // 0x004ff180: sets the render states
-    void RestoreRenderStates();               // 0x004ff410: restores them
-    void ReadSaved(FileStream* stream);             // 0x004ff450: reads a saved material
-    void LoadTexture();                       // 0x004ff620: (re)loads the texture
-    // 0x004ff9e0: reads the material keys; loads the texture when `load`.
+    void ApplyRenderStates();                 // sets the render states
+    void RestoreRenderStates();               // restores them
+    void ReadSaved(FileStream* stream);             // reads a saved material
+    void LoadTexture();                       // (re)loads the texture
+    // Reads the material keys; loads the texture when `load`.
     void ReadKeys(ParameterBlock* block, int load);
-    void MakeUntextured();                    // 0x005000b0: an untextured "NONE" material
-    void CopyFrom(const SoultreeMaterial* other);              // 0x005000f0: copies `other`
+    void MakeUntextured();                    // an untextured "NONE" material
+    void CopyFrom(const SoultreeMaterial* other);              // copies `other`
 
     char textureName[0x40];                   // texture name ("TextureMap")
     TextureMapManager* textureManager;        // loads named textures

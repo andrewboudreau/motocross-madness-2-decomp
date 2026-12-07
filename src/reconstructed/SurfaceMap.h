@@ -18,11 +18,11 @@ struct SurfaceMaterial {
 // Reconstruction grouping only: no original source filename is established.
 class SurfaceMap : public BaseObject {
 public:
-    SurfaceMap(TextureMap* texture, const SurfaceMaterial* material); // 0x005051f0
-    virtual ~SurfaceMap();                                         // 0x00505350
-    void SetTexture(TextureMap* texture);                           // 0x005052c0
-    int Apply();                                                   // 0x005052f0
-    void Select();                                                 // 0x00505310
+    SurfaceMap(TextureMap* texture, const SurfaceMaterial* material);
+    virtual ~SurfaceMap();
+    void SetTexture(TextureMap* texture);
+    int Apply();
+    void Select();
 
     TextureMap* texture;                  // +0x08, reference-counted
     SurfaceMaterial material;             // +0x0c, through +0x4f

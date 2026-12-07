@@ -3,13 +3,11 @@
 
 ArrowManager* g_ArrowManager = new (__FILE__, 4) ArrowManager(1);
 
-// 0x004019d0
 ArrowManager::ArrowManager(int flags) : GameObject(flags) {
     field_0x414 = 0;
     field_0x418 = 1.0f;
 }
 
-// 0x00401a20
 ArrowManager::~ArrowManager() {
 }
 

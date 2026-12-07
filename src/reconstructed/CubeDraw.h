@@ -58,20 +58,20 @@ struct CubeCellMapping {
 
 class DrawableCube : public GameObject {
 public:
-    explicit DrawableCube(int flags);         // 0x0043d910
+    explicit DrawableCube(int flags);
     virtual ~DrawableCube();                  // 0x0043e290 (deleting wrapper 0x0043d960)
-    virtual int PrepareGeometry();            // 0x0043e850: visibility, then texture use
+    virtual int PrepareGeometry();            // visibility, then texture use
     virtual int RenderPre3D();                // 0x00467ae0 (shared `return 1` body)
-    virtual int Render3D();       // 0x0043e4c0: draws the visible cells
+    virtual int Render3D();       // draws the visible cells
 
-    // 0x0043d980: reads the palettes and cubes listed in `stream`.
+    // Reads the palettes and cubes listed in `stream`.
     DrawableCube* Load(void* value, FileStream* stream,
                                         TextureContext* context);
-    int BuildFaceGeometry();              // 0x0043dc60: builds the face geometry
-    // 0x0043e0b0: loads the cube's textures and sets the cells' texture coordinates.
+    int BuildFaceGeometry();              // builds the face geometry
+    // Loads the cube's textures and sets the cells' texture coordinates.
     int LoadTexturesAndCoords(Cube* cube, TextureContext* context);
-    int RecordTextureUse();                   // 0x0043e210: records texture use
-    void MarkVisibleCells();             // 0x0043e330: marks the visible cells
+    int RecordTextureUse();                   // records texture use
+    void MarkVisibleCells();             // marks the visible cells
 
     RenderTarget* Target() const { return (RenderTarget*)renderContext; }
 

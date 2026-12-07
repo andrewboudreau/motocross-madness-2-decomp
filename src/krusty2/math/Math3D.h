@@ -161,7 +161,7 @@ Vec3 Vec3Normalize(const Vec3& v);
 //  * 0x00515600: CrossProduct(const Vec3&, const Vec3&), __cdecl, hidden result
 //    pointer first. Its components match the inline formula.
 //
-// 0x0042a1a0: 4x4 matrix product. __cdecl, a destination pointer first, then two
+// 4x4 matrix product. __cdecl, a destination pointer first, then two
 // Matrix4 BY VALUE (add esp,0x84 at the callers). SoultreeObject 0x004fc050 passes
 // &localMatrix straight in as the destination and does not copy afterwards, so
 // this is modelled as an out-parameter rather than a struct return (tier 2).

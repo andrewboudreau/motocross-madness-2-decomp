@@ -89,7 +89,7 @@ enum {
 
 DebugSocket* g_DebugSocket;
 
-// 0x00520820: the function right before this file's first (0x00520870),
+// The function right before this file's first (0x00520870),
 // after TrackRecord.cpp's last literal reference (0x0052022d); ownership by
 // position only. Formats `format` into 0x200 bytes and sends the text to
 // the debug socket when one is open.
@@ -104,7 +104,6 @@ void SendDebugMessage(const char* format, ...)
     }
 }
 
-// 0x00520870
 TrackGame::TrackGame() {
     sceneObject = 0;
     supercrossEvent = 0;
@@ -151,7 +150,7 @@ TrackGame::TrackGame() {
     g_DebugSocket = 0;
 }
 
-// 0x00520ab0: start-up checks: the first +0x578 check (error 0x13b3), the
+// Start-up checks: the first +0x578 check (error 0x13b3), the
 // second, retried until it passes or is cancelled (0x13b5), a warning below
 // 64 MB of available memory (0x14bb), then the EULA through EBUEula.dll.
 // On NT it also turns the screen saver off, remembering the setting.
@@ -215,12 +214,10 @@ int TrackGame::Startup() {
         return 0;                                                    \
     g_ResourceManager->AddArchive(path, 0);
 
-// 0x00520d00
 int TrackGame::Initialize() {
     return PCGame::Initialize();
 }
 
-// 0x00520d10
 int TrackGame::OpenResources() {
     char name[260];
     char path[260];
@@ -237,7 +234,7 @@ int TrackGame::OpenResources() {
     return 1;
 }
 
-// 0x00521050: creates the scene, profile list, record, audio (giving up
+// Creates the scene, profile list, record, audio (giving up
 // with a message when the sound device is unavailable), collision, input
 // mapping, KrustyUI and EventManager objects, and for network games the
 // debug connection and the race set-up.
@@ -321,12 +318,11 @@ int TrackGame::CreateGameObjects() {
     return 1;
 }
 
-// 0x00521660
 int TrackGame::Tick() {
     return Game::Tick() != 0;
 }
 
-// 0x00521670: input presses. With an IME open nothing happens. Control 0x1d
+// Input presses. With an IME open nothing happens. Control 0x1d
 // with modifier 0x45 or control 0x3d/0xc5 toggles menu 0x190, and control 1
 // opens menu 0x191 (in-game).
 int TrackGame::OnControlPress(ControlEvent* event, InputButtonState* entry) {
@@ -384,12 +380,10 @@ handled:
     return 0;
 }
 
-// 0x00521840
 int TrackGame::OnControlRelease(ControlEvent* event, InputButtonState* entry) {
     return PCGame::OnControlRelease(event, entry);
 }
 
-// 0x00521860
 void TrackGame::SetMenuOpen(int open, int id, int sound) {
     GameObject* menu = eventManager->FindRaceMode();
     if (!ui || !menu || uiInteractionBlocked)
@@ -423,7 +417,6 @@ void TrackGame::SetMenuOpen(int open, int id, int sound) {
     }
 }
 
-// 0x00521970
 int TrackGame::LoadResourceString(int id, char* buffer, int size) {
     if (!resourceInstance) {
         strcpy(buffer, "Resource String Unavailable");
@@ -438,18 +431,15 @@ int TrackGame::LoadResourceString(int id, char* buffer, int size) {
     return 1;
 }
 
-// 0x00521a30
 void TrackGame::MuteSound() {
     ((PCSoundInterface*)soundInterface)->SetPrimaryVolume(0);
 }
 
-// 0x00521a40
 void TrackGame::StopCDAudio() {
     if (cdAudio)
         cdAudio->Stop();
 }
 
-// 0x00521a50
 int TrackGame::OnActivate() {
     PCGame::OnActivate();
     if (quarryEvent)
@@ -457,7 +447,7 @@ int TrackGame::OnActivate() {
     return 1;
 }
 
-// 0x00521a70: deletes the +0x574 object, shuts down, then restores the
+// Deletes the +0x574 object, shuts down, then restores the
 // decimal separator saved at +0x3404.
 int TrackGame::Shutdown() {
     if (sceneObject) {
@@ -472,7 +462,7 @@ int TrackGame::Shutdown() {
     return 1;
 }
 
-// 0x00521ae0: opens the requested web pages, deletes the owned objects,
+// Opens the requested web pages, deletes the owned objects,
 // releases lang.dll and (on Windows NT) re-enables the screen saver.
 TrackGame::~TrackGame() {
     if (openStorePageOnExit)
@@ -500,12 +490,10 @@ TrackGame::~TrackGame() {
         SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, 1, 0, SPIF_SENDWININICHANGE);
 }
 
-// 0x00521cb0
 int TrackGame::FindDataFile(const char* name, char* path) {
     return mode.FindDataFile(name, path);
 }
 
-// 0x00521cd0
 int TrackGame::InProCircuitCareer() {
     if (proCircuit)
         return ui->playingDemo == 0;

@@ -10,12 +10,11 @@
 #define DIDEVTYPEMOUSE_TOUCHPAD    4
 #define DIDEVTYPEMOUSE_TRACKBALL   5
 
-// 0x004c48c0
 PCMouseDevice::PCMouseDevice() {
     memset(movement, 0, sizeof(movement));
 }
 
-// 0x004c4970: creates the system mouse device, records its axis and button
+// Creates the system mouse device, records its axis and button
 // counts, sets the mouse data format, cooperative level 5 and a 16-entry
 // buffer, then acquires it.
 int PCMouseDevice::CreateDevice() {
@@ -44,7 +43,7 @@ failed:
     return 0;
 }
 
-// 0x004c4a50: mouse subtypes 3-5 select modes 0-2 in +0x10.
+// Mouse subtypes 3-5 select modes 0-2 in +0x10.
 void PCMouseDevice::DetectSubtype() {
     int subtype = DEVICE_SUBTYPE(deviceInfo.deviceType);
     if (subtype == DIDEVTYPEMOUSE_FINGERSTICK)
@@ -55,7 +54,7 @@ void PCMouseDevice::DetectSubtype() {
         deviceSubtype = 2;
 }
 
-// 0x004c4a90: whether `button` is down (with `modifier` held, when there is
+// Whether `button` is down (with `modifier` held, when there is
 // a keyboard); copies its entry.
 int PCMouseDevice::IsButtonDown(int button, int modifier, InputButtonState* entry) {
     KeyboardDevice* keyboard = g_TrackGame->controlInterface->keyboard;
@@ -73,7 +72,7 @@ int PCMouseDevice::IsButtonDown(int button, int modifier, InputButtonState* entr
     return 0;
 }
 
-// 0x004c4b10: controls -2 to -5 are movement directions (beyond 30),
+// Controls -2 to -5 are movement directions (beyond 30),
 // -14 and -15 a double click of buttons 0 and 1 (presses under 175 apart),
 // and -16 to -19 a direction while button 0 is down; others go through the
 // mapping table to slot 5.
@@ -136,7 +135,7 @@ int PCMouseDevice::IsControlDown(int control, int modifier, InputButtonState* en
     return IsButtonDown(control, modifier, entry);
 }
 
-// 0x004c4cf0: reads the buffered button events (offsets 12-15, re-acquiring
+// Reads the buffered button events (offsets 12-15, re-acquiring
 // a lost device) and queues them on the ControlInterface, then reads the
 // movement into +0x2d8 and feeds x and y to the bindings.
 int PCMouseDevice::Update(int value) {

@@ -21,13 +21,13 @@
 
 class SoultreeQuadTreeRenderer : public GraphicsTest {
 public:
-    explicit SoultreeQuadTreeRenderer(int flags);                    // 0x00504490
+    explicit SoultreeQuadTreeRenderer(int flags);
     virtual ~SoultreeQuadTreeRenderer();                              // slot 0: deleting 0x00504500, core 0x00504520
     virtual GameObject* SetRenderContext(void* context);              // 0x004452e0 (shared body)
     virtual int Tick(float dt);                                       // 0x00504690
     virtual int PrepareGeometry();                                    // 0x00504620
     virtual int Render3D();                            // 0x00504570
-    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);                         // 0x005048d0
+    virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
 
     void InsertNodesInQuadtree();    // owner: SoultreeQuadTreeRenderer.cpp (__FILE__ line 0x63)
     void RemoveNodesFromQuadtree();    // owner: SoultreeQuadTreeRenderer.cpp (__FILE__ line 0x7f)

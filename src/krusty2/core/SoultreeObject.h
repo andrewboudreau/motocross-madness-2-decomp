@@ -46,25 +46,25 @@ public:
 
     // ---- transform helpers (all __thiscall, callee pops) --------------------
 
-    // 0x004fb4f0. Recomputes worldMatrix = localMatrix * parent->worldMatrix
+    // Recomputes worldMatrix = localMatrix * parent->worldMatrix
     // (recursing up the parent chain first) unless worldValid is set.
     void UpdateWorldMatrix();
 
-    // 0x004fb850. Clears worldValid on this node and invalidates the children.
+    // Clears worldValid on this node and invalidates the children.
     void InvalidateWorldMatrix();
 
-    // 0x004fd5c0. Local direction -> world: returns v * R(world) (3x3, no translation).
+    // Local direction -> world: returns v * R(world) (3x3, no translation).
     Vec3 LocalToWorldDirection(const Vec3& v);
 
-    // 0x004fd660. Local point -> world: returns p * worldMatrix (with translation).
+    // Local point -> world: returns p * worldMatrix (with translation).
     Vec3 LocalToWorldPoint(const Vec3& p);
 
-    // 0x004fd710. World direction -> local: returns v * transpose(R(world)), i.e.
+    // World direction -> local: returns v * transpose(R(world)), i.e.
     // the inverse rotation for an orthonormal world matrix. Copies worldMatrix to a
     // local and transposes it inline before the multiply.
     Vec3 WorldToLocalDirection(const Vec3& v);
 
-    // 0x004fd7f0. World point -> local: returns p * inverse(worldMatrix) where the
+    // World point -> local: returns p * inverse(worldMatrix) where the
     // inverse is the rigid-transform inverse (transposed rotation, translation
     // -(t * R^T)).
     Vec3 WorldToLocalPoint(const Vec3& p);
@@ -80,17 +80,17 @@ public:
     // which a by-value return does not reproduce under VC6 (tier 2).
     Vec3* GetPosition(Vec3* out);
 
-    // 0x004fc9a0. Position of this node expressed in 'frame' space: the local
+    // Position of this node expressed in 'frame' space: the local
     // translation when frame == this, else the world translation, transformed by
     // frame->WorldToLocalPoint when frame is non-null.
     void GetPositionIn(SoultreeObject* frame, Vec3* out);
 
-    // 0x004fc540. World matrix rows 2 (+0x118) and 1 (+0x108) expressed in 'frame'
+    // World matrix rows 2 (+0x118) and 1 (+0x108) expressed in 'frame'
     // space via frame->WorldToLocalDirection; (0,0,1) and (0,1,0) when frame == this.
     // Either output may be null. Semantic axis names are tier 3.
     void GetAxesIn(SoultreeObject* frame, Vec3* axisZ, Vec3* axisY);
 
-    // 0x004fdae0. Depth-first search by name (compares the string at +0x38),
+    // Depth-first search by name (compares the string at +0x38),
     // visiting nextSibling (+0x144) before firstChild (+0x140). Returns 0 if absent.
     SoultreeObject* FindByName(const char* name);
 
@@ -98,17 +98,17 @@ public:
     // 'frame' conventions: frame == this -> local space, frame == 0 -> world space,
     // otherwise the space of that node.
 
-    // 0x004fca80. *out = this node's matrix in frame space: identity when frame ==
+    // *out = this node's matrix in frame space: identity when frame ==
     // this, the world matrix when frame == 0, else world re-expressed in frame.
     // PhysicsRigidBody passes frame = 0 and feeds the result to QuatFromMatrix.
     void GetMatrixIn(SoultreeObject* frame, Matrix4* out);
 
-    // 0x004fb8c0. Sets this node's matrix so that it equals *m in frame space.
+    // Sets this node's matrix so that it equals *m in frame space.
     // frame == this copies *m to localMatrix (0x004fca30). Otherwise *m is
     // converted in place, so m is not const.
     void SetMatrixIn(SoultreeObject* frame, Matrix4* m);
 
-    // 0x004fc890. Despite the name (kept for the existing callers) this TRANSLATES: it
+    // Despite the name (kept for the existing callers) this TRANSLATES: it
     // converts the offset *p from 'frame' space (directions through
     // frame->LocalToWorldDirection and parent->WorldToLocalDirection; frame == 0 through
     // parent->WorldToLocalPoint when there is a parent) and adds it with Translate (0x004fc850).
@@ -130,29 +130,29 @@ public:
 
     // ---- hierarchy helpers (formerly helpers/SoultreeNode.h; names tier 3) ----
 
-    // 0x004fdab0. Sets subtreeDirty (+0x18c) on this node and on every ancestor.
+    // Sets subtreeDirty (+0x18c) on this node and on every ancestor.
     void MarkSubtreeDirty();
 
-    // 0x004fb880. Clears worldValid on this node and everything below it: recurses along
+    // Clears worldValid on this node and everything below it: recurses along
     // nextSibling first, then walks down firstChild while the flag was set.
     void InvalidateSiblingChain();
 
-    // 0x004fd910. Makes 'child' the last child of this node, detaching it from its old parent.
+    // Makes 'child' the last child of this node, detaching it from its old parent.
     void AddChild(SoultreeObject* child);
 
-    // 0x004fd960. Appends 'node' at the end of this node's sibling list (walks nextSibling).
+    // Appends 'node' at the end of this node's sibling list (walks nextSibling).
     void AppendSibling(SoultreeObject* node);
 
-    // 0x004fd990. Unlinks 'child' from this node's child list and clears its links. The
+    // Unlinks 'child' from this node's child list and clears its links. The
     // child's world matrix is invalidated first.
     void RemoveChild(SoultreeObject* child);
 
-    // 0x004fceb0. thiscall, ret 0x10: localMatrix = localMatrix * R(axis, angle) through
+    // Thiscall, ret 0x10: localMatrix = localMatrix * R(axis, angle) through
     // MatrixMultiply (0x0042a1a0), keeping the local translation; the axis is normalized
     // first (same inline axis-angle matrix as RotateAbout 0x004fcce0 and SetRotation 0x004fd090).
     void Rotate(Vec3 axis, float angle);
 
-    // 0x004fd1f0. thiscall, ret 0x1c. Rotates this node about the local-space point 'pivot'
+    // Thiscall, ret 0x1c. Rotates this node about the local-space point 'pivot'
     // so that the pivot stays where it was in the parent's space. Tier 3 name.
     void RotateAboutPoint(Vec3 pivot, Vec3 axis, float angle);
 
@@ -205,7 +205,7 @@ public:
 
     // ---- callees of SoultreePhysicsBaseObject (formerly SoultreePhysicsCallees.h) ----
 
-    // 0x004fe850. thiscall, ret 8: *center / *extents = subtreeBoundsCenter / subtreeBoundsHalfExtent, after
+    // Thiscall, ret 8: *center / *extents = subtreeBoundsCenter / subtreeBoundsHalfExtent, after
     // UpdateSubtreeBounds when subtreeDirty is set (SoultreePhysicsBaseObject slot 2 derives the
     // box inertia from the extents).
     void GetSubtreeBounds(Vec3* center, Vec3* extents);
@@ -233,7 +233,7 @@ public:
     // 0x004fca60, ret 4: *out = localMatrix.
     void GetLocalMatrix(Matrix4* out);
 
-    // 0x004fcc70: resets the local and world matrices of this node, its later siblings and
+    // Resets the local and world matrices of this node, its later siblings and
     // its descendants to identity (0x004a1410) and marks the world matrices stale.
     void ResetMatrices();
 
@@ -258,7 +258,7 @@ public:
     // localBoundsValid is 0.
     void GetLocalBounds(Vec3* center, Vec3* halfExtent);
 
-    // 0x004fe0f0: refreshes subtreeBoundsCenter and subtreeBoundsHalfExtent from this node's
+    // Refreshes subtreeBoundsCenter and subtreeBoundsHalfExtent from this node's
     // local bounds (when boundsFound is set) and every child's 0x004fe2e0.
     void UpdateSubtreeBounds();
 
@@ -270,11 +270,11 @@ public:
     // the world matrix and the half extents through |R(world)| (tier 2).
     void GetWorldBounds(Vec3* lo, Vec3* hi);
 
-    // 0x004fecd0: inserts this node in the global quadtree (0x0068aba4) or updates its range,
+    // Inserts this node in the global quadtree (0x0068aba4) or updates its range,
     // using GetWorldBounds; the quadtree code is kept in quadtreeCell (15 = none).
     void UpdateQuadtreeCell();
 
-    // 0x004fed70: removes this node from the quadtree when inQuadtree is set and resets
+    // Removes this node from the quadtree when inQuadtree is set and resets
     // inQuadtree / quadtreeCell.
     void RemoveFromQuadtree();
 

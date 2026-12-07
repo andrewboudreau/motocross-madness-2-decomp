@@ -48,7 +48,7 @@ int PCCamera::RenderPre3D() {
     return 1;
 }
 
-// 0x004beed0: saves a screenshot of the owner (0x004c5d00), then a tail call
+// Saves a screenshot of the owner (0x004c5d00), then a tail call
 // to 0x00468880 on the object at 0x0056e26c.
 void PCCamera::TakeScreenshot() {
     PCOwner()->SaveScreenshot();

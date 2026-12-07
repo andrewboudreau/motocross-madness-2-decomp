@@ -49,7 +49,7 @@ static inline Vector3 operator-(const Vector3& a, const Vector3& b) {
     return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-// 0x00462ee0. Not exact (100 of 564 bytes, 569 compiled: the volatile accesses
+// Not exact (100 of 564 bytes, 569 compiled: the volatile accesses
 // model retail's decoded write order before a guarded destination faults;
 // the plain store list reaches 511/564 but writes later fields first.
 // docs/FOLLOW_CAMERA_CONSTRUCTOR.md, docs/FOLLOW_CAMERA.md forms tried)
@@ -115,7 +115,7 @@ FollowCamera::FollowCamera(int flags) : PCCamera(flags) {
     distanceForMaximumFov = 20.0f;
 }
 
-// 0x00463140: Camera slot 8, then the +0x294/+0x298 values, presets, the
+// Camera slot 8, then the +0x294/+0x298 values, presets, the
 // point table and the state list (states 5-7 and values outside 0..7 are
 // dropped); releases itself when no state is left.
 FollowCamera* FollowCamera::SetupFollowCamera(void* context, float fieldOfViewEaseRate, float distanceEaseRate,
@@ -181,7 +181,6 @@ FollowCamera::~FollowCamera() {
         delete distanceEase;
 }
 
-// 0x00463450
 bool FollowCamera::SetTableEntry(int index, const Vector3* position, const float* distanceRate,
                                  const float* raiseRate, const float* lowerRate, const float* tiltRate,
                                  const float* yawRate) {
@@ -203,7 +202,6 @@ bool FollowCamera::SetTableEntry(int index, const Vector3* position, const float
     return false;
 }
 
-// 0x00463520
 bool FollowCamera::AppendTableEntry(const Vector3& position, float distanceRate, float raiseRate,
                                     float lowerRate, float tiltRate, float yawRate) {
     if (pointCount < pointCapacity) {
@@ -219,13 +217,12 @@ bool FollowCamera::AppendTableEntry(const Vector3& position, float distanceRate,
     return false;
 }
 
-// 0x00463600
 void FollowCamera::SetSubject(Terrain* newSubject) {
     subject = newSubject;
     subjectCellSize = newSubject->gridCellSize;
 }
 
-// 0x00463620: only while the two points are within a tenth of Camera's
+// Only while the two points are within a tenth of Camera's
 // +0x1c4/+0x1c8 in x and y, eases +0x220 toward a target that shrinks with
 // the source height (capped at 335), keeping it at 20 or more.
 void FollowCamera::UpdateFollowDistance(const Vector3& from, const Vector3& to, float dt) {
@@ -257,7 +254,7 @@ inline void FollowCameraTilt(float& angle, float step) {
         angle = -1.55f;
 }
 
-// 0x004636e0: projects every table entry. The first one off screen (0x0052f340
+// Projects every table entry. The first one off screen (0x0052f340
 // returns 0) steers the camera: +0x220 grows by its +0x0c rate and eases
 // through the +0x298 value, then the returned code turns the yaw at +0x234
 // (codes 1/2, wrapped to [-pi, pi]), changes +0x2d4 (codes 4/8) and, when
@@ -308,7 +305,7 @@ void FollowCamera::SteerToKeepPointsOnScreen(float dt, bool blend, bool pitch) {
         UpdateFollowDistance(nearest, second, dt);
 }
 
-// 0x004639f0: with a non-empty table, entry 0 takes the target point before
+// With a non-empty table, entry 0 takes the target point before
 // slot 38 runs.
 void FollowCamera::SteerToKeepTargetOnScreen(float dt) {
     if (pointCount > 0) {
@@ -343,7 +340,7 @@ inline void FollowCameraTiltBack(float& angle, float step) {
         angle = -1.55f;
 }
 
-// 0x00463a30. Inactive: clears +0x274. With the override on and +0x26c set
+// Inactive: clears +0x274. With the override on and +0x26c set
 // (slot 23), the keys and the joystick move the cached target (+0x2a8);
 // otherwise, outside states 3, 6 and 7, state 5 moves the camera position
 // (+0x170) and the other states turn the pitch (+0x22c, +-1.55), the yaw
@@ -552,20 +549,20 @@ void FollowCamera::SetOverrideActive(unsigned char value) {
     }
 }
 
-// 0x00464a10: the target point.
+// The target point.
 Vector3 FollowCamera::GetTargetPoint() {
     Vector3 result = targetPoint;
     return result;
 }
 
-// 0x00464a40: the target point raised by 3 (as slot 68 uses it).
+// The target point raised by 3 (as slot 68 uses it).
 Vector3 FollowCamera::GetStateFiveFollowPoint(float) {
     Vector3 result = targetPoint;
     result.y += 3.0f;
     return result;
 }
 
-// 0x00464a80: the point the camera follows, by state.
+// The point the camera follows, by state.
 Vector3 FollowCamera::SelectFollowPoint(int a, bool flag, float dt) {
     Vector3 result;
     if (cameraState == kCameraBirdsEye) {
@@ -584,7 +581,7 @@ Vector3 FollowCamera::SelectFollowPoint(int a, bool flag, float dt) {
     return result;
 }
 
-// 0x00464b30: in states 5 and 7 the camera keeps its position. Orbiting, the
+// In states 5 and 7 the camera keeps its position. Orbiting, the
 // +0x29c direction is pitched about its horizontal normal (by +0x22c, scaled
 // by its y and at least 0.8) and turned about y by +0x234 + +0x308, then
 // pushed +0x220 back from the target point (state 3 takes slot 50 instead);
@@ -696,7 +693,7 @@ void FollowCamera::EasePositionToward(const Vector3& value) {
     positionEaseZ->Set(value.z, rate);
 }
 
-// 0x00465000: when enabled and not forced, a point the +0x288..+0x290 values
+// When enabled and not forced, a point the +0x288..+0x290 values
 // already sit on (within 0.01) is fed through slot 44 and reported as
 // settled; +0x277 records that the check ran. The result is one variable
 // joined at a single return: retail's disabled exit stores the zero from al
@@ -726,12 +723,12 @@ bool FollowCamera::TrySettleOnPoint(const Vector3& point, bool enable, bool forc
 // Out-of-line vector helpers that slot 46's inline normalisation calls (VC6
 // did not expand them there). See src/krusty2/math/Math3D.h, whose call views
 // describe the same addresses; names here are provisional.
-float FastInvSqrt(float value);                          // 0x00460c00: 1/sqrt approximation
+float FastInvSqrt(float value);                          // 1/sqrt approximation
 struct Vec3;
-float Vec3DotCall(const Vec3* a, const Vec3* b);   // 0x0040ae30: dot product
-Vec3* Vec3ScaleCall(Vec3* out, const Vec3* v, float scale);      // 0x005015b0: v * scale
+float Vec3DotCall(const Vec3* a, const Vec3* b);   // dot product
+Vec3* Vec3ScaleCall(Vec3* out, const Vec3* v, float scale);      // v * scale
 #include "../krusty2/math/Vec3.h"
-Vec3 CrossProductCall(const Vec3& a, const Vec3& b); // 0x00515600: shared cross product
+Vec3 CrossProductCall(const Vec3& a, const Vec3& b); // shared cross product
 
 // Inline cross product (expanded by slot 46). The parenthesised first
 // products put each fsubp between the load and the store of the previous component's copy,
@@ -758,7 +755,7 @@ inline Vec3 FollowCameraCross(const Vec3& a, const Vec3& b) {
     return Vec3((a.y * b.z) - a.z * b.y, (a.z * b.x) - a.x * b.z, (a.x * b.y) - a.y * b.x);
 }
 
-// 0x004650e0. Not exact (429 of 1014 bytes, 980 compiled: the matrix
+// Not exact (429 of 1014 bytes, 980 compiled: the matrix
 // stores model retail's interleaved order; docs/FOLLOW_CAMERA_LOAD_FILE.md)
 // Each "CAMERA" line holds two skipped words, three skipped numbers, a
 // direction, an up hint and a position (each stored x, z, y) and one more
@@ -821,7 +818,7 @@ void FollowCamera::LoadCameraFile(const char* path) {
     delete stream;
 }
 
-// 0x004654e0: an orthonormal basis from `forward` and `up` (up is made
+// An orthonormal basis from `forward` and `up` (up is made
 // perpendicular to forward, both are normalised) stored with the side vector
 // as rows 0-2 of the +0x344 matrix.
 void FollowCamera::BuildOrientationBasis(Vector3* forward, Vector3* up) {
@@ -849,7 +846,7 @@ void FollowCamera::BuildOrientationBasis(Vector3* forward, Vector3* up) {
     orientation.m[3][3] = 1.0f;
 }
 
-// 0x00465720: while this is the owner's active camera, advances the clock,
+// While this is the owner's active camera, advances the clock,
 // wraps it to the loaded records and takes the record's matrix times +0x344 as
 // the view; the position (row 3, moved by `offset`) is kept 3.5 above the
 // subject's ground. Otherwise slot 54 runs. Always returns true. The products
@@ -949,7 +946,7 @@ void FollowCamera::LookAtTargetPoint() {
     LookAt(target);
 }
 
-// 0x00465c20. Not exact (3659 of 3672 bytes: retail computes the second
+// Not exact (3659 of 3672 bytes: retail computes the second
 // rotation's &direction before pushing &position, and places state 5's
 // argument slot after the two squares; docs/FOLLOW_CAMERA_TICK.md,
 // docs/FOLLOW_CAMERA.md forms tried)
@@ -1166,7 +1163,7 @@ void FollowCamera::RefreshCachedTarget() {
     EaseTargetToward(cachedTarget);
 }
 
-// 0x00466ad0: Camera's controls first; then, with the game's +0x2d4 bit 0,
+// Camera's controls first; then, with the game's +0x2d4 bit 0,
 // Ctrl+F toggles the override (slot 70) and, while it is on, Ctrl+Q flips
 // +0x26c and calls slot 69. Outside states 6 and 7 the raw keys numpad 0 and
 // numpad 5 leave or enter state 5 (numpad 5 otherwise advances, slot 72) and

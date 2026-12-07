@@ -18,13 +18,13 @@
 
 class Overlay : public GameObject {
 public:
-    // 0x004b5e20: GameObject(flags); `value` is kept at +0x118.
+    // GameObject(flags); `value` is kept at +0x118.
     Overlay(int flags, int layOutOnRender);
     virtual ~Overlay();                       // 0x004b5ec0 (deleting wrapper 0x004b5ea0)
-    virtual int Tick(float frameTime);                 // 0x00499ae0
-    virtual int Render3D();       // 0x004b61a0: draws the overlay quad
+    virtual int Tick(float frameTime);
+    virtual int Render3D();       // draws the overlay quad
 
-    // 0x004b5f50: binds the render target (slot 8), the texture (+0x2c), the
+    // Binds the render target (slot 8), the texture (+0x2c), the
     // screen rectangle (+0xe8) and an optional source rectangle (+0xf8).
     Overlay* Attach(RenderTarget* target, TextureMap* texture,
                                    const OverlayRect* rect, int scaleRect,
@@ -32,16 +32,16 @@ public:
                                    char withText, const char* textArchive, const char** fontNames,
                                    int fontCount, int textFormat, TextureContext* textures);
 
-    // 0x004b6710: copies `rect` of the backing texture (+0x30) into the
+    // Copies `rect` of the backing texture (+0x30) into the
     // overlay texture (ChatOverlay calls it before redrawing a line); 0 when
     // either texture does not lock.
     int RestoreRect(const OverlayRect* rect);
 
-    // 0x004b6380: lays the four vertices of the overlay quad out from the
+    // Lays the four vertices of the overlay quad out from the
     // screen and source rectangles, clipped to the camera viewport.
     void LayOutQuad();
 
-    // 0x004b6880: for `count` rows from `row`, every texel of the shared
+    // For `count` rows from `row`, every texel of the shared
     // texture (+0x34) whose low 15 bits are set is replaced by `color` in
     // the overlay texture (16-bit formats 4444 and 1555 only) and cleared.
     int TintRows(int row, int count, unsigned short color);

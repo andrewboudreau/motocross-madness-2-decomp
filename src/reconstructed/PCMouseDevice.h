@@ -7,7 +7,7 @@ class PCMouseDevice : public MouseDevice {
 public:
     // No destructor is declared: retail's 0x004c4910 is compiler-generated
     // (wrapper 0x004c48f0).
-    PCMouseDevice();              // 0x004c48c0
+    PCMouseDevice();
 
     virtual int CreateDevice();
     virtual void DetectSubtype();

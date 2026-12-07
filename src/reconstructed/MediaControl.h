@@ -98,7 +98,7 @@ struct AMMultiMediaStream {
 
 class MediaControl : public GameObject {
 public:
-    MediaControl(int flags);                      // 0x004a2410
+    MediaControl(int flags);
     virtual ~MediaControl();                  // 0x004a2490 (deleting wrapper 0x004a2470)
     // Slots 4..7: retail folds these with SoundGroup's identical bodies
     // (0x00401e20, 0x00401e40, 0x00401e60, 0x00401e80): the GameObject
@@ -107,25 +107,25 @@ public:
     virtual void Enable();
     virtual void OnDisable();
     virtual void OnEnable();
-    virtual int Tick(float frameTime);                 // 0x004a27f0: next frame, end of movie
-    virtual int SetPaused(int value);            // 0x004a2970: pauses (value != 0) or resumes
-    virtual int OnDeactivate();               // 0x004a28c0
-    virtual int OnActivate();                 // 0x004a28e0
+    virtual int Tick(float frameTime);                 // next frame, end of movie
+    virtual int SetPaused(int value);            // pauses (value != 0) or resumes
+    virtual int OnDeactivate();
+    virtual int OnActivate();
 
-    // 0x004a23d0: 1 when DirectShow's filter graph can be created.
+    // 1 when DirectShow's filter graph can be created.
     static int IsDirectShowInstalled();
-    // 0x004a2560: opens `file` for `target`; `done` is called with `owner`
+    // Opens `file` for `target`; `done` is called with `owner`
     // at its end. Releases itself and returns 0 when it fails.
     MediaControl* Open(void* target, const char* file, void (*done)(UIDialog* dialog),
                                         UIDialog* owner);
-    int Restart();              // 0x004a2900: restarts the movie
-    void Stop();             // 0x004a2940: stops the movie
-    int Seek(__int64 time);  // 0x004a29f0: seeks
-    int SeekToStart();              // 0x004a2a10: seeks to the start
-    int IsRunning();              // 0x004a2a20: 1 while running
-    int GetPosition(__int64* time); // 0x004a2a50
-    int GetDuration(__int64* duration); // 0x004a2a70
-    // 0x004a2a90: blits the frame into `destination`.
+    int Restart();              // restarts the movie
+    void Stop();             // stops the movie
+    int Seek(__int64 time);  // seeks
+    int SeekToStart();              // seeks to the start
+    int IsRunning();              // 1 while running
+    int GetPosition(__int64* time);
+    int GetDuration(__int64* duration);
+    // Blits the frame into `destination`.
     long BlitFrame(DirectDrawSurface* destination, void* destinationRect, void* sourceRect, int flags);
 
     DirectDrawSurface* frameSurface;    // +0x2c: the frame's surface (the display's DirectDraw)

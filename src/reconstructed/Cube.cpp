@@ -16,7 +16,7 @@ static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
-// 0x0043d0d0: skips `stream` forward to the next 0x800 boundary past `base`.
+// Skips `stream` forward to the next 0x800 boundary past `base`.
 static void SkipToSector(FileStream* stream, int base)
 {
     int padding = 0x800 - (stream->Tell() - base) % 0x800;
@@ -24,7 +24,6 @@ static void SkipToSector(FileStream* stream, int base)
         stream->Seek(padding, 1, 1);
 }
 
-// 0x0043d110
 void Cube::Reset()
 {
     textureDataOffset = 0;
@@ -52,13 +51,12 @@ void Cube::Reset()
     }
 }
 
-// 0x0043d1f0
 Cube::Cube()
 {
     Reset();
 }
 
-// 0x0043d230: reads the cube header from `stream`: the file format, the flags, the
+// Reads the cube header from `stream`: the file format, the flags, the
 // per-face texture masks and size codes, the three vectors, then (flags bit 2) the
 // per-face 0x88 tables, (bit 0) the per-face 0x48 tables and (bit 1) the 0x800
 // alignment skip; records the texture data offset. Returns 0 and releases the cube
@@ -122,7 +120,6 @@ Cube* Cube::Load(FileStream* stream, int a, ManagedTextureGroup* group,
     return this;
 }
 
-// 0x0043d400
 int Cube::SetVectors(const Vector3* newCenter, const Vector3* b, const Vector3* c)
 {
     if (newCenter)
@@ -134,7 +131,6 @@ int Cube::SetVectors(const Vector3* newCenter, const Vector3* b, const Vector3* 
     return 1;
 }
 
-// 0x0043d460
 int Cube::LoadTexture(int face, int index, ColorMapper* palette,
                                 TextureContext* context)
 {
@@ -164,7 +160,6 @@ int Cube::LoadTexture(int face, int index, ColorMapper* palette,
     return 1;
 }
 
-// 0x0043d630
 int Cube::LoadMissingTextures(ColorMapper* palette, TextureContext* context)
 {
     textureStream->Seek(textureDataOffset, 0, 1);
@@ -177,7 +172,6 @@ int Cube::LoadMissingTextures(ColorMapper* palette, TextureContext* context)
     return 1;
 }
 
-// 0x0043d6c0
 Cube::~Cube()
 {
     for (int face = 5; face >= 0; face--) {

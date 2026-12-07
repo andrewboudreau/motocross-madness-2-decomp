@@ -24,10 +24,10 @@
 // Reverses the byte order of a 32-bit value.
 #define UNKNOWN_SWAP_BYTES(x) (((x) >> 24) | (((x) >> 8) & 0xff00) | (((x) << 8) & 0xff0000) | ((x) << 24))
 
-// 0x00567f90: byte masks of the top 1..8 bits (no reference found).
+// Byte masks of the top 1..8 bits (no reference found).
 unsigned char g_ByteHighBitMasks[8] = {0x80, 0xc0, 0xe0, 0xf0, 0xf8, 0xfc, 0xfe, 0xff};
 
-// 0x00567f98: each byte with its bit order reversed.
+// Each byte with its bit order reversed.
 unsigned char g_BitReverseTable[256] = {
     0x00, 0x80, 0x40, 0xc0, 0x20, 0xa0, 0x60, 0xe0, 0x10, 0x90, 0x50, 0xd0, 0x30, 0xb0, 0x70, 0xf0,
     0x08, 0x88, 0x48, 0xc8, 0x28, 0xa8, 0x68, 0xe8, 0x18, 0x98, 0x58, 0xd8, 0x38, 0xb8, 0x78, 0xf8,
@@ -47,7 +47,7 @@ unsigned char g_BitReverseTable[256] = {
     0x0f, 0x8f, 0x4f, 0xcf, 0x2f, 0xaf, 0x6f, 0xef, 0x1f, 0x9f, 0x5f, 0xdf, 0x3f, 0xbf, 0x7f, 0xff,
 };
 
-// 0x00568098: the top 0..32 bits of a big-endian word, as stored in memory.
+// The top 0..32 bits of a big-endian word, as stored in memory.
 unsigned int g_WordHighBitMasks[33] = {
     0x00000000, 0x00000080, 0x000000c0, 0x000000e0, 0x000000f0, 0x000000f8, 0x000000fc, 0x000000fe,
     0x000000ff, 0x000080ff, 0x0000c0ff, 0x0000e0ff, 0x0000f0ff, 0x0000f8ff, 0x0000fcff, 0x0000feff,
@@ -56,7 +56,7 @@ unsigned int g_WordHighBitMasks[33] = {
     0xffffffff,
 };
 
-// 0x0056811c: bit 0..31 of a big-endian word, as stored in memory, then 0
+// Bit 0..31 of a big-endian word, as stored in memory, then 0
 // (no reference found).
 unsigned int g_WordBitMasks[33] = {
     0x00000080, 0x00000040, 0x00000020, 0x00000010, 0x00000008, 0x00000004, 0x00000002, 0x00000001,
@@ -66,7 +66,7 @@ unsigned int g_WordBitMasks[33] = {
     0x00000000,
 };
 
-// 0x005681a0: the low 0..32 bits of a host-order word.
+// The low 0..32 bits of a host-order word.
 unsigned int g_LowBitMasks[33] = {
     0x00000000, 0x00000001, 0x00000003, 0x00000007, 0x0000000f, 0x0000001f, 0x0000003f, 0x0000007f,
     0x000000ff, 0x000001ff, 0x000003ff, 0x000007ff, 0x00000fff, 0x00001fff, 0x00003fff, 0x00007fff,
@@ -75,7 +75,7 @@ unsigned int g_LowBitMasks[33] = {
     0xffffffff,
 };
 
-// 0x00568224: the table ReadBits reads its masks through.
+// The table ReadBits reads its masks through.
 unsigned int* g_LowBitMaskTable = g_LowBitMasks;
 
 // The sequential reader's state (0x00578e90..0x00578e9b): the current word in
@@ -84,7 +84,6 @@ unsigned int g_BitReaderWord;
 int g_BitReaderBitsUsed;
 unsigned int* g_BitReaderCursor;
 
-// 0x004238c0
 void GR_BitString::ShiftTowardFront(int count) {
     int remaining;
     int shiftWords;
@@ -118,7 +117,6 @@ void GR_BitString::ShiftTowardFront(int count) {
         ShiftBitsTowardFront(count);
 }
 
-// 0x00423940
 void GR_BitString::ShiftTowardBack(int count) {
     int words;
     int shiftWords;
@@ -151,7 +149,7 @@ void GR_BitString::ShiftTowardBack(int count) {
         ShiftBitsTowardBack(count);
 }
 
-// 0x004239c0: shifts the words toward the front by 1..31 bits (the caller
+// Shifts the words toward the front by 1..31 bits (the caller
 // moves whole words); zero and all-ones words take short paths.
 // Not exact (343 of 420 bytes: retail keeps `this` in ebp and `count` in ebx
 // and computes `32 - count` first; docs/BITSTRING_SHIFTS.md lists the forms tried).
@@ -191,7 +189,7 @@ void GR_BitString::ShiftBitsTowardFront(int count) {
         *dst |= ~g_WordHighBitMasks[carryShift];
 }
 
-// 0x00423b70: shifts the words toward the back by 1..31 bits, last word first.
+// Shifts the words toward the back by 1..31 bits, last word first.
 // Not exact (387 of 442 bytes: retail keeps `src` in esi and `dst` in edx and
 // leaves the `src = dst - 1` step unfolded; docs/BITSTRING_SHIFTS.md).
 void GR_BitString::ShiftBitsTowardBack(int count) {
@@ -231,7 +229,6 @@ void GR_BitString::ShiftBitsTowardBack(int count) {
         *--dst |= g_WordHighBitMasks[count];
 }
 
-// 0x00423d50
 GR_BitString::GR_BitString(const void* buffer, int bits, int flag) {
     bitCount = bits;
     fillWord = flag ? -1 : 0;
@@ -245,13 +242,11 @@ GR_BitString::GR_BitString(const void* buffer, int bits, int flag) {
     g_BitReaderWord = UNKNOWN_SWAP_BYTES(*g_BitReaderCursor);
 }
 
-// 0x00423dd0
 GR_BitString::~GR_BitString() {
     if (!borrowedBuffer && data)
         delete data;
 }
 
-// 0x00423df0
 void GR_BitString::ReverseBytes(int* value) {
     unsigned char* front;
     unsigned char* back;
@@ -273,7 +268,6 @@ void GR_BitString::ReverseBytes(int* value) {
     }
 }
 
-// 0x00423e70
 void GR_BitString::Reverse() {
     int shift;
 
@@ -281,7 +275,6 @@ void GR_BitString::Reverse() {
     Shift(shift);
 }
 
-// 0x00423e90
 void GR_BitString::Shift(int value) {
     if (data && bitCount) {
         if (value < 0)
@@ -291,7 +284,6 @@ void GR_BitString::Shift(int value) {
     }
 }
 
-// 0x00423ec0
 void GR_BitString::Invert() {
     unsigned int* p;
     int words;
@@ -306,7 +298,7 @@ void GR_BitString::Invert() {
     }
 }
 
-// 0x00423ef0: reads the next `count` (0..32) bits of the sequential reader,
+// Reads the next `count` (0..32) bits of the sequential reader,
 // eagerly loading the next word when the current one runs out.
 // The body is inline assembly in the original (docs/INLINE_ASM.md): retail
 // saves ebx/esi/edi in an ebp frame, byte-swaps the next word with bswap,

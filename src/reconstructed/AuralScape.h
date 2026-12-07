@@ -29,8 +29,8 @@ class Terrain;
 class AuralScapeListener {
 public:
     AuralScapeListener();  // folded body 0x004676a0
-    ~AuralScapeListener(); // 0x00402b20: releases the listener
-    // 0x00402b40: queries a listener and sets its doppler and rolloff
+    ~AuralScapeListener(); // releases the listener
+    // Queries a listener and sets its doppler and rolloff
     // factors and a distance factor of 0.3048 (feet).
     int Initialize(AuralScape* owner, float doppler, float rolloff);
     int CommitDeferredSettings();
@@ -50,28 +50,28 @@ public:
 // the scene; AuralScape decides which emitters get a Sound.
 class SoundEmitter : public GameObject {
 public:
-    SoundEmitter(AuralScape* scape, SoundGroup* group, int type, int flags); // 0x004020e0
+    SoundEmitter(AuralScape* scape, SoundGroup* group, int type, int flags);
     virtual ~SoundEmitter(); // 0x00402200 (deleting wrapper 0x004021e0)
-    // 0x004028d0: derives the velocity from the last move.
+    // Derives the velocity from the last move.
     virtual int Tick(float frameTime);
 
-    // 0x00402260: records the settings, checks `name` exists in the Res
+    // Records the settings, checks `name` exists in the Res
     // archive and joins the scape; releases itself and returns 0 on failure.
     SoundEmitter* Create(void* target, const char* name, DS3DBuffer params,
                                         unsigned long flags, float oneShotDistance,
                                         float randomTriggerPercent, int is2D, int force2D);
-    void SetSoundParameters(DS3DBuffer params); // 0x00402420
-    void SetPositionAndVelocity(Vector3* position, Vector3* velocity); // 0x00402470: either may be null
-    // 0x00402530: the distance to the nearest listener; sets bit 1 when
+    void SetSoundParameters(DS3DBuffer params);
+    void SetPositionAndVelocity(Vector3* position, Vector3* velocity); // either may be null
+    // The distance to the nearest listener; sets bit 1 when
     // the emitter can be heard.
     void UpdateListenerDistance(int count, AuralScapeListener** listeners);
-    int IsPlaying();             // 0x00402680: whether playing
-    int SetVolume(long volume);  // 0x00402690
-    int SetPan(long pan);     // 0x004026b0
-    int Stop();             // 0x004026d0: stops
-    int LoadSound(unsigned long flags); // 0x00402700: loads the sound
-    void ReleaseSound();            // 0x004027f0: releases the sound
-    int Play();             // 0x00402810: starts playing
+    int IsPlaying();             // whether playing
+    int SetVolume(long volume);
+    int SetPan(long pan);
+    int Stop();             // stops
+    int LoadSound(unsigned long flags); // loads the sound
+    void ReleaseSound();            // releases the sound
+    int Play();             // starts playing
 
     AuralScape* ownerScape;                   // +0x2c
     SoundGroup* emitterGroup;                 // +0x30
@@ -96,12 +96,12 @@ public:
 // follows a model part.
 class SoultreeSoundEmitter : public SoundEmitter {
 public:
-    SoultreeSoundEmitter(AuralScape* scape, SoundGroup* group, int type, int flags); // 0x00402980
+    SoultreeSoundEmitter(AuralScape* scape, SoundGroup* group, int type, int flags);
     // Implicit destructor 0x004029e0 (deleting wrapper 0x004029c0): a tail
     // jump to ~SoundEmitter without a vptr store.
-    virtual int Tick(float frameTime);                 // 0x00402a70
+    virtual int Tick(float frameTime);
 
-    // 0x004029f0: SoundEmitter's loader, then the part (and its child
+    // SoundEmitter's loader, then the part (and its child
     // `partName`) to follow.
     SoultreeSoundEmitter* CreateFollowing(void* target, const char* name, const char* partName,
                                                 SoultreeObject* part, DS3DBuffer params,
@@ -118,22 +118,22 @@ class Scene;  // SceneManager.h
 // (0x004dee5c..0x004deec4).
 class AuralScape : public GameObject {
 public:
-    explicit AuralScape(int flags); // 0x00402da0
+    explicit AuralScape(int flags);
     // Implicit destructor 0x00402e80 (deleting wrapper 0x00402e60): no vptr
     // store, then the four lists and ~GameObject.
-    // 0x00403710: updates the emitters, the reverb and the listeners, and
+    // Updates the emitters, the reverb and the listeners, and
     // fills the "Audio" debug page.
     virtual int Tick(float frameTime);
 
-    AuralScape* Create(void* target, int sounds); // 0x00402f00
-    int NextListenerNumber();                  // 0x00403000: next number
-    int AddListener(int index, float doppler, float rolloff); // 0x00403010
+    AuralScape* Create(void* target, int sounds);
+    int NextListenerNumber();                  // next number
+    int AddListener(int index, float doppler, float rolloff);
     void SetListener(int index, Vector3* position, Vector3* front, Vector3* top,
-                               Vector3* velocity); // 0x004030a0
-    void PickEmittersToPlay();                 // 0x00403150: picks the emitters to play
+                               Vector3* velocity);
+    void PickEmittersToPlay();                 // picks the emitters to play
     void UpdateListenerDistances();                // inline: each emitter's nearest listener
-    int AddEmitter(SoundEmitter* emitter); // 0x00403b20
-    int RemoveEmitter(SoundEmitter* emitter); // 0x00403bc0
+    int AddEmitter(SoundEmitter* emitter);
+    int RemoveEmitter(SoundEmitter* emitter);
 
     int listenerNumber;                       // +0x2c
     int soundBudget;                          // +0x30 sound budget
@@ -150,7 +150,7 @@ public:
     unsigned char reverbEnabled : 1;          // +0xa0 reverb enabled
 };
 
-// 0x00402070: volume (and pan, always 0) for a sound `distance` from the
+// volume (and pan, always 0) for a sound `distance` from the
 // listener: 0 inside `minDistance`, -2500 at `maxDistance` and beyond.
 void VolumeForDistance(Vector3* listener, Vector3* position, float distance, float minDistance,
                            float maxDistance, long* volume, long* pan);

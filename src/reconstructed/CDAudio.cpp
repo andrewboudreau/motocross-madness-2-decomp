@@ -10,7 +10,6 @@
 
 #include "CDAudio.h"
 
-// 0x00431050
 CDAudio::CDAudio()
 {
     opened = 0;
@@ -26,14 +25,12 @@ CDAudio::CDAudio()
     }
 }
 
-// 0x004310b0
 CDAudio::~CDAudio()
 {
     if (opened)
         Close();
 }
 
-// 0x004310c0
 int CDAudio::Initialize()
 {
     if (!Open())
@@ -42,14 +39,12 @@ int CDAudio::Initialize()
     return 1;
 }
 
-// 0x004310e0
 void CDAudio::Stop()
 {
     if (IsPlaying())
         mciSendCommand(device, MCI_STOP, 0, 0);
 }
 
-// 0x00431100
 int CDAudio::IsPlaying()
 {
     MCI_STATUS_PARMS status;
@@ -60,7 +55,7 @@ int CDAudio::IsPlaying()
     return 0;
 }
 
-// 0x00431140: both channels at percent of full scale.
+// Both channels at percent of full scale.
 int CDAudio::SetVolume(float percent)
 {
     float fraction = percent / 100.0f;
@@ -68,7 +63,6 @@ int CDAudio::SetVolume(float percent)
     return auxSetVolume(auxDevice, MAKELONG(level, level)) == 0;
 }
 
-// 0x00431180
 int CDAudio::GetVolume(float* percent)
 {
     DWORD volume;
@@ -80,7 +74,6 @@ int CDAudio::GetVolume(float* percent)
     return 1;
 }
 
-// 0x004311e0
 int CDAudio::Open()
 {
     MCI_OPEN_PARMS open;
@@ -99,7 +92,6 @@ failed:
     return 0;
 }
 
-// 0x00431270
 void CDAudio::Close()
 {
     if (IsPlaying())

@@ -7,7 +7,7 @@
 #include <string.h>
 #include "math/Math3D.h"
 
-// 0x004a13e0. rep stosd of a zeroed local, then a copy to the hidden result.
+// Rep stosd of a zeroed local, then a copy to the hidden result.
 Matrix4 MatrixZero()
 {
     Matrix4 m;
@@ -15,7 +15,7 @@ Matrix4 MatrixZero()
     return m;
 }
 
-// 0x004a1d10. Two-step Adams-Bashforth update. The constants are 3.0f (0x00550774)
+// Two-step Adams-Bashforth update. The constants are 3.0f (0x00550774)
 // and 0.5f (0x005507f4). Retail forms deriv + n before the n > 0 test
 // ('lea edx,[eax+esi*4]'), which the named 'prev' pointer reproduces. Indexing
 // deriv[n + i] directly does not.
@@ -28,7 +28,7 @@ void IntegrateAdamsBashforth2(float dt, int n, float* state, float* deriv)
     }
 }
 
-// 0x004a1f90. dq/dt = 0.5 * q (x) (0, w). The scalar part is scaled by -0.5f
+// Dq/dt = 0.5 * q (x) (0, w). The scalar part is scaled by -0.5f
 // (0x00550758) rather than negating the sum.
 Quat QuatDerivative(const Quat& q, const Vec3& w)
 {
@@ -40,7 +40,7 @@ Quat QuatDerivative(const Quat& q, const Vec3& w)
     return r;
 }
 
-// 0x005087b0. Unit vector using the table rsqrt. A vector whose squared length is
+// Unit vector using the table rsqrt. A vector whose squared length is
 // already exactly 1.0f is returned unchanged. Retail loads y, x, z into the FPU and
 // sums (x*x + y*y) + z*z. Only the explicit grouping below (or an equivalent
 // running sum) keeps VC6 from reassociating it to (z*z + x*x) + y*y. The

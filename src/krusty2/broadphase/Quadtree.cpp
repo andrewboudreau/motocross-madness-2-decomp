@@ -4,7 +4,7 @@
 #include <string.h>
 
 extern "C" void qsort(void* base, unsigned int num, unsigned int width,
-                      int (*compare)(const void*, const void*));   // 0x00534426
+                      int (*compare)(const void*, const void*));
 
 QuadTree* g_pQuadTree;
 float g_quadTreeInvScale;
@@ -750,7 +750,7 @@ void QuadTreeNode::AppendItemsBackToFront(int x0, int z0, int nodeX, int nodeZ, 
     g_pQuadTree->CollectItems(itemList);
 }
 
-// 0x004ddce0: debug-realloc the node to 0x24 bytes so the four child pointers live inline
+// Debug-realloc the node to 0x24 bytes so the four child pointers live inline
 // right behind it (tier 2), and clear them.
 QuadTreeNode* QuadTreeNode::Grow()
 {
