@@ -3,8 +3,8 @@
 // The records and views the racing motorbike's own code uses: its network messages, the
 // garage set-up it loads with, and views of objects it reaches through inherited members,
 // which it casts to where it uses them.
-#ifndef KRUSTYBIKE_TYPES_H
-#define KRUSTYBIKE_TYPES_H
+#ifndef KRUSTY_BIKE_TYPES_H
+#define KRUSTY_BIKE_TYPES_H
 
 struct KbBody;
 struct KbSink;

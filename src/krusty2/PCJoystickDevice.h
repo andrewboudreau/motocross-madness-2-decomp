@@ -2,7 +2,8 @@
 //
 // A DirectInput joystick, gamepad or wheel, with force-feedback effects when
 // the device has them.
-#pragma once
+#ifndef PC_JOYSTICK_DEVICE_H
+#define PC_JOYSTICK_DEVICE_H
 
 #include "JoystickDevice.h"
 
@@ -129,3 +130,5 @@ protected:
     int povValues[4];                          // -1 initially
     int povCount;
 };
+
+#endif

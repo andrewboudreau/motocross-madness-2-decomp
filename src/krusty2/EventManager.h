@@ -3,7 +3,8 @@
 // The event manager: it loads an event, decides when the race is over, ranks
 // the racers and keeps their results through a series, plays the podium
 // scene and takes the game back to the menus.
-#pragma once
+#ifndef EVENT_MANAGER_H
+#define EVENT_MANAGER_H
 
 #include "GameObject.h"
 #include "MatrixUtil.h"
@@ -178,3 +179,5 @@ public:
     int resumeArmed;                               // armed by OnControlPress, consumed by OnControlRelease
     EventAiRacerRecord aiRacers[11];              // one per racer slot, as results
 };
+
+#endif

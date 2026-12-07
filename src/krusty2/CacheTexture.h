@@ -1,4 +1,5 @@
-#pragma once
+#ifndef CACHE_TEXTURE_H
+#define CACHE_TEXTURE_H
 
 #include "PCTextureMap.h"
 
@@ -81,3 +82,5 @@ public:
     int field_0x188;                          // a blit happened without the display's +0x5bc
     int wantedTexels;                         // texels wanted on the page less its size (repacking; LeastWantedPage picks the lowest)
 };
+
+#endif

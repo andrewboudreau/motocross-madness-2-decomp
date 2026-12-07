@@ -1,4 +1,5 @@
-#pragma once
+#ifndef MANAGED_TEXTURE_H
+#define MANAGED_TEXTURE_H
 
 #include "CacheTexture.h"
 
@@ -47,3 +48,5 @@ public:
     int field_0xb4;
     int lastUseFrame;                         // manager frame of the last use
 };
+
+#endif

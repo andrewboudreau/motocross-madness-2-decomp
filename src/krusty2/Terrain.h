@@ -3,8 +3,8 @@
 // The terrain: a height field loaded from a .TRN file and drawn with a base
 // texture and a detail texture. QueryGround and CastSegment answer the game's
 // ground queries.
-#ifndef BROADPHASE_TERRAIN_H
-#define BROADPHASE_TERRAIN_H
+#ifndef TERRAIN_H
+#define TERRAIN_H
 
 #include "PeakHold.h"
 

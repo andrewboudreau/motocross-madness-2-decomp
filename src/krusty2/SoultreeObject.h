@@ -5,8 +5,8 @@
 // parent and a cached world matrix, bounds and a quadtree cell. soultree.cpp
 // defines it; the physics code (through Math3D.h) and the rendering code
 // (D3DIMSoulTree.h) share this declaration.
-#ifndef MCM2_PHYSICS_COMMON_SOULTREEOBJECT_H
-#define MCM2_PHYSICS_COMMON_SOULTREEOBJECT_H
+#ifndef SOULTREE_OBJECT_H
+#define SOULTREE_OBJECT_H
 
 class ParameterBlock;
 class FileStream;

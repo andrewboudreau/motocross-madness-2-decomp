@@ -4,8 +4,8 @@
 // the states it sends to the other players and the replay and rebuilds a remote bike from,
 // and the AI rider's settings. Units that only need the class include this file;
 // KrustyBike.h adds the records and views the bike's own code uses.
-#ifndef KRUSTYBIKE_H_CORE
-#define KRUSTYBIKE_H_CORE
+#ifndef KRUSTY_BIKE_CORE_H
+#define KRUSTY_BIKE_CORE_H
 
 #include "BikeCore.h"
 #include "KrustyBikeRecords.h"

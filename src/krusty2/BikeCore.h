@@ -1,7 +1,8 @@
-#pragma once
-
 // The motorbike: a Vehicle with two wheels and handlebars, a rider with his poses, and the
 // wrecker that takes the rider in a crash.
+#ifndef BIKE_CORE_H
+#define BIKE_CORE_H
+
 #include "VehicleCore.h"
 #include "TextureLoader.h"
 
@@ -165,3 +166,5 @@ public:
 };
 
 typedef char bike_assert_sizeof[(sizeof(Bike) == 0x738 + 0x2c) ? 1 : -1];
+
+#endif

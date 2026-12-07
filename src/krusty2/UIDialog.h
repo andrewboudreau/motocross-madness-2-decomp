@@ -1,4 +1,5 @@
-#pragma once
+#ifndef UI_DIALOG_H
+#define UI_DIALOG_H
 
 #include "CameraRect.h"
 #include "ContainerList.h"
@@ -228,3 +229,5 @@ public:
     int frameRan;                             // set once a frame has run (dlgprocs.cpp)
     int closeRequested;                       // a key or the "GoLink" button asks to close (dlgprocs.cpp)
 };
+
+#endif

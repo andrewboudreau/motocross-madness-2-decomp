@@ -4,7 +4,8 @@
 // the advanced graphics settings, and the settings restore with its message
 // box. Each dialog handles its messages in HandleEvent; SyncValues with 1
 // reads the controls back into the settings, with 0 shows the settings.
-#pragma once
+#ifndef OPTION_PROCS_H
+#define OPTION_PROCS_H
 
 #include "DialogProc.h"
 
@@ -167,3 +168,5 @@ public:
     virtual void HandleEvent(DialogEvent* event);
     // SyncValues is UIDialog's.
 };
+
+#endif

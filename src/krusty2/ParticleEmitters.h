@@ -4,8 +4,8 @@
 // one is a GameObject on a bike, a vehicle or the scene; every tick it adds
 // particles along the way it moved to the ParticleManager its Create was
 // given.
-#ifndef EFFECTS_PARTICLE_EMITTERS_H
-#define EFFECTS_PARTICLE_EMITTERS_H
+#ifndef PARTICLE_EMITTERS_H
+#define PARTICLE_EMITTERS_H
 
 #include "ParticleManager.h"
 

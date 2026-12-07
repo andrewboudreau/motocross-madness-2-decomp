@@ -4,8 +4,8 @@
 // is three floats; Matrix4 multiplies row vectors (v' = v * M) and keeps the
 // translation in its last row. Every file that includes this header gets its
 // own copy of the four vector constants.
-#ifndef MCM2_PHYSICS_COMMON_MATH3D_H
-#define MCM2_PHYSICS_COMMON_MATH3D_H
+#ifndef MATH3D_H
+#define MATH3D_H
 
 #include "Vec3.h"
 #include "Vec3Ops.h"

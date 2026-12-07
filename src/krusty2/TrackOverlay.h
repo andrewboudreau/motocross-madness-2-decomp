@@ -3,7 +3,8 @@
 // The in-race overlays of TrackOverlay.cpp: the instrument dial, the riders'
 // name tags, the race statistics panel, the drop text, the radar map and the
 // chat.
-#pragma once
+#ifndef TRACK_OVERLAY_H
+#define TRACK_OVERLAY_H
 
 #include "Overlay.h"
 #include "MatrixUtil.h"
@@ -331,3 +332,5 @@ public:
     TrackOverlayRect nameTagRects[13];
     int typingEnabled;                        // typed keys go to the input line; Enter clears it
 };
+
+#endif

@@ -3,8 +3,8 @@
 // The particle system: ParticleManager keeps up to 1000 sprites, ages and
 // moves them every tick, and draws each one as a lit, textured square facing
 // the camera. The emitters (ParticleEmitters.h) add the particles.
-#ifndef EFFECTS_PARTICLE_MANAGER_H
-#define EFFECTS_PARTICLE_MANAGER_H
+#ifndef PARTICLE_MANAGER_H
+#define PARTICLE_MANAGER_H
 
 #include "core/GameObject.h"
 #include "core/DebugAlloc.h"

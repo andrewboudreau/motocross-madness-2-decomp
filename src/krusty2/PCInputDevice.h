@@ -3,7 +3,8 @@
 // The DirectInput side of the input devices: the interfaces, parameter
 // blocks and constants the PC keyboard, mouse and joysticks use, and
 // PCInputDevice, the DirectInput device they share.
-#pragma once
+#ifndef PC_INPUT_DEVICE_H
+#define PC_INPUT_DEVICE_H
 
 #include "Guid.h"
 
@@ -250,3 +251,5 @@ protected:
     DIDeviceInstance deviceInfo;          // cleared by the constructor
     DirectInputDevice* device;
 };
+
+#endif

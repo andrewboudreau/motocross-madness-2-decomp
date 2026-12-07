@@ -5,8 +5,8 @@
 // the view frustum; the collision queries search it too. With the debug toggle
 // on it draws the visible nodes' boxes. VisibilityClipper holds the frustum
 // tests and projections the walk and other units use.
-#ifndef VISIBILITY_QUADTREE_H
-#define VISIBILITY_QUADTREE_H
+#ifndef VISIBILITY_QUAD_TREE_H
+#define VISIBILITY_QUAD_TREE_H
 
 #include "Quadtree.h"
 #include "core/GameObject.h"

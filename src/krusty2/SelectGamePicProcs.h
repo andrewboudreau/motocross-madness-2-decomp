@@ -3,7 +3,8 @@
 // The multiplayer lobby dialogs of SelectGamePicProcs.cpp. MultiPlayerDlg
 // hosts four pages: MPEventDlg, MPBikeRiderDlg, MPRaceInfoDlg and
 // MPOptionsDlg.
-#pragma once
+#ifndef SELECT_GAME_PIC_PROCS_H
+#define SELECT_GAME_PIC_PROCS_H
 
 #include "DialogProc.h"
 #include "MatrixUtil.h"
@@ -219,3 +220,5 @@ public:
     int builtForVariant;                      // track variant the page was built for
     char sceneName[0x40];                     // scene name ("Not Available" for "no name")
 };
+
+#endif

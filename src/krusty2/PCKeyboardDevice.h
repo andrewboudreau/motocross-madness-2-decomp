@@ -1,7 +1,8 @@
 // PCKeyboardDevice.h
 //
 // The DirectInput keyboard.
-#pragma once
+#ifndef PC_KEYBOARD_DEVICE_H
+#define PC_KEYBOARD_DEVICE_H
 
 #include "KeyboardDevice.h"
 
@@ -22,3 +23,5 @@ public:
     // Rebuilds modifierState from the keys.
     void RefreshModifierState();
 };
+
+#endif

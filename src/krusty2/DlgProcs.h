@@ -4,7 +4,8 @@
 // pages, the profile, intro, credits and loading screens, the ghost and
 // replay files, and their message boxes. Each dialog handles its messages in
 // HandleEvent.
-#pragma once
+#ifndef DLG_PROCS_H
+#define DLG_PROCS_H
 
 #include "DialogProc.h"
 #include "KrustyUI.h"
@@ -355,3 +356,5 @@ public:
     int filePathCount;                        // their count
     char editedDescription[0x20];             // the description being edited
 };
+
+#endif

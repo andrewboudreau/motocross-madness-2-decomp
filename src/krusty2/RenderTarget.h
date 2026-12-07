@@ -2,7 +2,8 @@
 //
 // A surface the game draws into, and the drawing calls the renderer makes on
 // it. PCRenderTarget implements it with Direct3D.
-#pragma once
+#ifndef RENDER_TARGET_H
+#define RENDER_TARGET_H
 
 #include "CameraRect.h"
 #include "PCVideoCard.h"
@@ -63,3 +64,5 @@ public:
     int linesDrawn;                           // lines drawn
     int trianglesDrawn;                       // triangles drawn
 };
+
+#endif

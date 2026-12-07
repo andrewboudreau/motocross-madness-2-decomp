@@ -8,7 +8,7 @@
 #include "ControlInterface.h"
 #include "SoultreeQuadTreeRenderer.h"
 
-#ifdef MCM2_PHYSICS_COMMON_SOULTREEOBJECT_H
+#ifdef SOULTREE_OBJECT_H
 #error "SoultreeQuadTreeRenderer.cpp declares its own polymorphic SoultreeObject view"
 #endif
 #include "CollisionObject.h"   // QuadTreeObject (objectTypeId at +8)

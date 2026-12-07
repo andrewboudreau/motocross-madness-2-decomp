@@ -15,8 +15,8 @@
 // includes); overrides use their signatures.  Every field named field_0xNN is
 // tier 3 (offset is tier 1/2 from decoded instructions, the type and any role
 // are guesses).
-#ifndef MCM2_PHYSICS_BIKE_H
-#define MCM2_PHYSICS_BIKE_H
+#ifndef BIKE_H
+#define BIKE_H
 
 #include "TrackGameGlobal.h"
 #include "Vehicle.h"

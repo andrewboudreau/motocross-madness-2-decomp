@@ -1,7 +1,8 @@
 // PCMouseDevice.h
 //
 // The DirectInput mouse.
-#pragma once
+#ifndef PC_MOUSE_DEVICE_H
+#define PC_MOUSE_DEVICE_H
 
 #include "MouseDevice.h"
 
@@ -21,3 +22,5 @@ public:
 protected:
     int movement[4];           // DIMOUSESTATE: x, y, the wheel and the buttons; the constructor clears it
 };
+
+#endif

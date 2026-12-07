@@ -3,7 +3,8 @@
 // The terrain's height field: a tree of GridNodes, each covering 16 x 16
 // cells of its parent, and DrawableGridNode, the node Griddraw.cpp draws.
 // The terrain and its renderer appear here as the nodes use them.
-#pragma once
+#ifndef GRIDDRAW_H
+#define GRIDDRAW_H
 
 #include "TrackGameGlobal.h"
 #include "Gridbase.h"
@@ -403,3 +404,5 @@ public:
     float unlitSpecular;  // the terrain's unlitSpecular bits, copied into unlit vertices
     float detailTexScale;  // g_gridDrawNormalScale (x16 at level 1): step of the detail coordinate pair
 };
+
+#endif

@@ -3,7 +3,8 @@
 // The game: the root objects, the display, sound, input and network
 // interfaces, the frame clock and tick, and the registry settings. PCGame
 // and TrackGame derive from it.
-#pragma once
+#ifndef GAME_H
+#define GAME_H
 
 #include "PCVideoCard.h"
 #include "FontTextureManager.h"
@@ -141,3 +142,5 @@ public:
     float frameTime;                          // seconds since the previous frame (Tick stores it; KeyboardDevice and Net.cpp timers add it)
     GameObject* rootObject;                   // root object; most methods forward to it
 };
+
+#endif
