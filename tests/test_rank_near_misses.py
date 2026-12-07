@@ -7,8 +7,8 @@ from pathlib import Path
 
 from tools.frame_layout import Insn
 from mcm2tool.coff import CoffRelocation, CoffSymbol
-from tools.rank_near_misses import (add_registry_option, compare, diff_counts, frame_size, lane_for, norm,
-                                    registry_rows, retail_extent, symbol_insns)
+from tools.rank_near_misses import (add_registry_option, blocks, compare, diff_counts, frame_size, lane_for, norm,
+                                    registry_rows, retail_extent, shape, symbol_insns)
 
 
 def insns(*lines):
@@ -43,7 +43,8 @@ def symbol(index, name, section):
 class RankNearMissesTests(unittest.TestCase):
     def test_rows_come_from_the_registry(self):
         measured = {'symbol': '?AddArchive@ResourceManager@@QAEPAVFileStream@@PBDH@Z', 'object': 'ResourceManager.obj',
-                    'score': 0.761, 'size': 802, 'first_divergence': None}
+                    'score': 0.761, 'size': 802, 'first_divergence': None,
+                    'shape': {'kind': 'structural', 'insns': [190, 193], 'diffs': [60, 50, 40, 30], 'calls': True}}
         functions = {
             '0x004e9030': {'unit': 'src/krusty2/ResourceManager.cpp', 'measured': measured},
             '0x00401000': {'unit': 'src/krusty2/Other.cpp', 'measured': dict(measured, symbol='?F@@YAXXZ')},
@@ -125,6 +126,67 @@ class RankNearMissesTests(unittest.TestCase):
         got, size = symbol_insns(FakeObject(code, relocs, [func, seh, glob]), func)
         self.assertEqual(size, len(code))
         self.assertEqual(norm(got), ['mov eax, dword ptr fs:[0]', 'mov eax, dword ptr [G]', 'ret '])
+
+
+class ShapeTests(unittest.TestCase):
+    """shape(), the measurement behind an R diagnosis (tools/function_registry.py)."""
+    # 0 cmp; 1 ja default; 2 jmp through the table; 3 case 0; 5 cases 1 and 2 (after case 0 falls
+    # through); 8 default
+    SWITCH = ('cmp eax, 2', 'ja 0x401020', 'jmp dword ptr [eax*4 + 0x401100]', 'mov ecx, 1', 'mov edx, 2',
+              'inc ecx', 'xor edx, edx', 'ret', 'xor eax, eax', 'ret')
+    TABLE = {0x401008: [0x40100c, 0x401014, 0x401014]}
+
+    def test_masks_name_the_kind(self):
+        retail = insns('push esi', 'mov esi, dword ptr [esp + 8]', 'mov eax, dword ptr [esi + 4]', 'pop esi', 'ret')
+        renamed = insns('push edi', 'mov edi, dword ptr [esp + 8]', 'mov eax, dword ptr [edi + 4]', 'pop edi', 'ret')
+        self.assertEqual(shape(renamed, retail),
+                         {'kind': 'reg-only', 'insns': [5, 5], 'diffs': [4, 4, 0, 0], 'calls': True})
+        moved = insns('push esi', 'mov esi, dword ptr [esp + 0xc]', 'mov eax, dword ptr [esi + 4]', 'pop esi', 'ret')
+        self.assertEqual(shape(moved, retail)['kind'], 'frame-only')
+        self.assertEqual(shape(retail, retail)['kind'], 'identical')
+
+    def test_trailing_filler_is_left_out(self):
+        retail = insns('mov eax, ecx', 'ret')
+        padded = insns('mov eax, ecx', 'ret', 'lea ecx, [ecx]', 'nop')
+        self.assertEqual(shape(padded, retail), {'kind': 'identical', 'insns': [2, 2], 'diffs': [0, 0, 0, 0],
+                                                 'calls': True})
+
+    def test_scheduling_is_another_order_inside_each_block(self):
+        retail = insns('mov eax, dword ptr [esp + 4]', 'xor ecx, ecx', 'add eax, ecx', 'ret')
+        swapped = insns('xor ecx, ecx', 'mov eax, dword ptr [esp + 4]', 'add eax, ecx', 'ret')
+        self.assertEqual(shape(swapped, retail),
+                         {'kind': 'scheduling', 'insns': [4, 4], 'diffs': [2, 2, 2, 2], 'calls': True})
+        # the same instructions, one moved below the branch into the next block: not scheduling
+        retail = insns('mov edx, 1', 'test eax, eax', 'je 0x401010', 'inc ecx', 'mov eax, ecx', 'ret')
+        sunk = insns('test eax, eax', 'je 0x401010', 'mov edx, 1', 'inc ecx', 'mov eax, ecx', 'ret')
+        self.assertEqual(shape(sunk, retail)['kind'], 'structural')
+
+    def test_jumps_must_enter_the_same_blocks(self):
+        # equal under every mask (norm() masks jump targets), but the two jumps trade targets
+        retail = insns('test eax, eax', 'je 0x40100c', 'jmp 0x401010', 'inc ecx', 'dec ecx', 'ret')
+        traded = insns('test eax, eax', 'je 0x401010', 'jmp 0x40100c', 'inc ecx', 'dec ecx', 'ret')
+        self.assertEqual(shape(traded, retail),
+                         {'kind': 'structural', 'insns': [6, 6], 'diffs': [0, 0, 0, 0], 'calls': True})
+
+    def test_other_calls_are_never_r(self):
+        retail = insns('push ecx', 'call 0x401234', 'ret')
+        self.assertEqual(shape(retail, retail, same_calls=False)['kind'], 'structural')
+
+    def test_switch_case_labels_come_from_the_tables(self):
+        retail = insns(*self.SWITCH)
+        within = list(self.SWITCH)
+        within[5:7] = within[6], within[5]            # inside case 1's block
+        across = list(self.SWITCH)
+        across[4:6] = across[5], across[4]            # case 0's store sunk past case 1's label
+        tables = (self.TABLE, self.TABLE)
+        self.assertEqual(shape(insns(*within), retail, tables=tables)['kind'], 'scheduling')
+        self.assertEqual(shape(insns(*across), retail, tables=tables)['kind'], 'structural')
+        # without the case labels a body jumping through a table is never scheduling
+        self.assertIsNone(blocks(retail))
+        self.assertEqual(shape(insns(*within), retail)['kind'], 'structural')
+        # a table that sends a case elsewhere is a difference even when every instruction is equal
+        other = {0x401008: [0x40100c, 0x40100c, 0x401014]}
+        self.assertEqual(shape(retail, retail, tables=(other, self.TABLE))['kind'], 'structural')
 
 
 if __name__ == '__main__':

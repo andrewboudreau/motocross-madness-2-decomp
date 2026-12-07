@@ -25,7 +25,11 @@ retail body is forwarder-shaped too.
 Each row also gives ``first_divergence``: where that alignment first leaves equal
 instructions, as the retail byte offset and the two normalised instructions
 (None for an equal body). tools/function_registry.py keeps it for every
-nonexact row.
+nonexact row, with ``shape``: rank_near_misses.shape of the two bodies, the
+masked comparison behind an R diagnosis (its kind, the instruction counts, the
+differing instructions as is and with frame displacements, registers or both
+masked, and whether the call targets are retail's in retail's order); None for
+an equal body.
 
     python tools/linked_accuracy.py [--build work/game-build/build-XXXX] [--min-size 64]
 
@@ -46,10 +50,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from mcm2tool.pe import PEImage  # noqa: E402
+from mcm2tool.pe import PEFormatError, PEImage  # noqa: E402
 from tools.audit_game_vtables import DEFAULT_RETAIL, latest_build, load_bindings  # noqa: E402
 from tools.frame_layout import disassemble  # noqa: E402
-from tools.rank_near_misses import norm  # noqa: E402
+from tools.rank_near_misses import JUMP_TABLE, norm, shape  # noqa: E402
 
 MAP_FUNC = re.compile(r'^\s*0001:[0-9a-fA-F]{8}\s+(\S+)\s+([0-9a-fA-F]{8})\s+f\s+(?:i\s+)?(\S+)\s*$')
 PAD = ('int3', 'nop')
@@ -141,6 +145,34 @@ def drop_tables(insns):
         return insns
     cut = min(tables)
     return [x for x in insns if x.address < cut]
+
+
+def jump_tables(pe: PEImage, insns) -> dict[int, list[int]]:
+    """The case labels of each switch jump of a body (``jmp [reg*4 + T]``), by the jump's address:
+    the table's entries in order, read from the image while they are addresses of the body's code
+    and before the next table (``drop_tables``'s operands) starts."""
+    if not insns:
+        return {}
+    start, end = insns[0].address, insns[-1].address + insns[-1].size
+    tables = sorted({int(m.group(1), 16) for x in insns if x.mnemonic in ('jmp', 'mov', 'movzx')
+                     for m in [TABLE_OPERAND.search(x.op_str)] if m})
+    out = {}
+    for x in insns:
+        m = JUMP_TABLE.search(x.op_str) if x.mnemonic == 'jmp' else None
+        if not m:
+            continue
+        table, entries = int(m.group(1), 16), []
+        stop = next((t for t in tables if t > table), table + 4 * 1024)
+        for at in range(table, stop, 4):
+            try:
+                entry = int.from_bytes(read_va(pe, at, 4), 'little')
+            except PEFormatError:
+                break
+            if not start <= entry < end:
+                break
+            entries.append(entry)
+        out[x.address] = entries
+    return out
 
 
 def body(pe: PEImage, va: int, size: int):
@@ -261,6 +293,14 @@ def callee_mismatch(built_calls, retail_calls, to_retail) -> tuple[list[int], li
     return unexpected, missing
 
 
+def same_calls(built_calls, retail_calls, to_retail) -> bool:
+    """Whether the built body calls what retail's body calls, in the same order: each built target
+    stands for (``to_retail``, as in ``callee_mismatch``) the retail VA at the same position. A
+    target no binding names is not known to be the same."""
+    return len(built_calls) == len(retail_calls) and all(
+        r in to_retail(b) for b, r in zip(built_calls, retail_calls))
+
+
 def score_build(build: Path, retail: Path, min_size: int, strict: bool,
                 libraries: bool = False) -> list[dict]:
     from tools.audit_game_vtables import function_size
@@ -308,12 +348,16 @@ def score_build(build: Path, retail: Path, min_size: int, strict: bool,
         b, via = compared_body(i, r, index, linked_body, funcs)
         s = similarity(b, r, strict)
         unexpected, missing = callee_mismatch(call_targets(b), call_targets(r), to_retail)
+        first = first_divergence(b, r, strict)
         row = dict(symbol=symbol, object=obj, retail_va=f'0x{rva:08x}', retail_bytes=rsize,
                    built_insns=len(b), retail_insns=len(r), score=round(s, 3),
                    weight=round(rsize * (1 - s), 1), via=via, other_bodies=[],
                    unexpected_calls=[f'0x{v:08x}' for v in unexpected],
                    missing_calls=[f'0x{v:08x}' for v in missing],
-                   first_divergence=first_divergence(b, r, strict))
+                   first_divergence=first,
+                   shape=None if first is None else shape(
+                       b, r, same_calls(call_targets(b), call_targets(r), to_retail),
+                       (jump_tables(built, b), jump_tables(ret, r))))
         # Several linked symbols can claim one retail VA (forwarders, renamed
         # stand-ins); the best-scoring body is taken as the implementation.
         prev = best.get(rva)

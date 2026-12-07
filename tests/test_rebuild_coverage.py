@@ -71,7 +71,8 @@ class PaddingTests(unittest.TestCase):
 class ParserTests(unittest.TestCase):
     def test_near_misses_and_quoted_extents_come_from_the_registry(self):
         measured = {'symbol': '?Tick@Camera@@UAEHM@Z', 'object': 'Camera.obj', 'score': 0.955, 'size': 690,
-                    'first_divergence': {'offset': 3, 'retail': 'push esi', 'built': 'push edi'}}
+                    'first_divergence': {'offset': 3, 'retail': 'push esi', 'built': 'push edi'},
+                    'shape': {'kind': 'reg-only', 'insns': [180, 180], 'diffs': [12, 12, 0, 0], 'calls': True}}
         registry = {
             'census': {'label': 'build-x', 'min_size': 32},
             'lanes': {},

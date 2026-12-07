@@ -8,257 +8,260 @@ named structural reason), a search record and a behaviour proof
 
 Scores and sizes come from the strict linked census (`tools/linked_accuracy.py --strict`):
 the score is the instruction similarity with registers and frame offsets kept, the size
-the retail extent in bytes.
+the retail extent in bytes. An R reason quotes the census's masked comparison of the body,
+which `--check` holds it to. Until a row has a reason, the reason column gives its note,
+what differs as the near-miss index said it.
 Census: build-osw5wfj0 at 3a28a501, bodies of 32 bytes or more.
 
-161 nonexact functions in 64 units, 316,889 retail bytes. Diagnosed:
-R 0, S 0, not yet 161. With a search record: 92.
+161 nonexact functions in 64 units, 316,889 retail bytes, 92 with a search record.
+
+Diagnosed: R 0, S 0, not yet 161.
 
 ## BackgroundImage.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004049d0` | BackgroundImage::GetDc | 0.807 | 678 |  |  | [VC6_ZERO_REGISTER.md](VC6_ZERO_REGISTER.md) |
+| `0x004049d0` | BackgroundImage::GetDc | 0.807 | 678 |  | note: block layout as retail; VC6 caches 0 in edi (`xor edi, edi`, `mov [esp + N], edi`) where retail stores immediates, which moves the region loop's registers; two counted zero stores (`surface`'s home, `copyDcNext`) with `edi` already pushed meet the cache threshold ([VC6_ZERO_REGISTER](VC6_ZERO_REGISTER.md)) | [VC6_ZERO_REGISTER.md](VC6_ZERO_REGISTER.md) |
 
 ## Bike.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00405190` | Bike::ApplyCollisionEvent | 0.773 | 2874 |  |  | [BIKE.md#applycollisionevent](BIKE.md#applycollisionevent) |
-| `0x004060c0` | Bike::DistributeContactForce | 0.998 | 1678 |  |  | [BIKE.md#distributecontactforce](BIKE.md#distributecontactforce) |
-| `0x00406ae0` | Bike::SelectRiderPose | 0.998 | 2396 |  |  | [BIKE.md#selectriderpose](BIKE.md#selectriderpose) |
-| `0x00407440` | Bike::UpdateRiderPose | 0.858 | 485 |  |  | [BIKE.md#updateriderpose](BIKE.md#updateriderpose) |
-| `0x004079c0` | Bike::LoadBike | 0.955 | 6745 |  |  | [BIKE.md#loadbike](BIKE.md#loadbike) |
-| `0x0040a520` | Bike::IntegrateSteerTorque | 0.810 | 2272 |  |  | [BIKE.md#integratesteertorque](BIKE.md#integratesteertorque) |
+| `0x00405190` | Bike::ApplyCollisionEvent | 0.773 | 2874 |  | note: 2865 B, the k ladder's 30-degree bound is the literal 0.5236f; aligned 710/742, frame 0xac: function-scope `r`, named copy `prev`, `tmp` reused for the angular copy and the slot 3 argument, uninitialised `otherVel` (provisional) with a statement-form `l14`, len2 as `z*z + (x*x + y*y)`; velA/blend/0x3ea temporary slot offsets | [BIKE.md#applycollisionevent](BIKE.md#applycollisionevent) |
+| `0x004060c0` | Bike::DistributeContactForce | 0.998 | 1678 |  | note: second contact loop loads `[eax + ecx]` where retail has `[ecx + eax]` (Vehicle slot 7's identical loop gets retail's order). Removing both `BikeWheelDistance` calls of the `mode > 1` branch flips it; one call, helper reshapes, named lenSq/sum/reference locals, dead int locals (0-11), declaration order, `i[arr]`, pointer arithmetic, a `pts` alias in the loop (before it: worse), a split declaration, a bracketed divide, a nested test, a named element pointer, a while or `continue` loop, a separate `int j` and `active--` first do not | [BIKE.md#distributecontactforce](BIKE.md#distributecontactforce) |
+| `0x00406ae0` | Bike::SelectRiderPose | 0.998 | 2396 |  | note: KrustyBike's SelectRiderPose shape (extent matches): retail's inline-asm fistp helper (FloatToIntFistp.h), each clamp taking its expression straight so VC6 keeps retail's repeated clamp arms, one function-scope idx, the steer lead named before the pose stores, `(lead * 3.99f) - idx`; left: one scheduling slip in the smoother reset BikeA644::Reset, shared with KrustyBike's override 0x0048e3e0 (2729/2744) and the exact ResetDynamicState (retail loads the smoother and 1.0f between `fld poseSmoothTime` and `fcom FLT_MAX`; VC6 SP3 keeps the pair adjacent in every helper and statement form tried, see [BIKE.md](BIKE.md#selectriderpose)) | [BIKE.md#selectriderpose](BIKE.md#selectriderpose) |
+| `0x00407440` | Bike::UpdateRiderPose | 0.858 | 485 |  | note: clamps are BikeMin(BikeMaxF(t,.25),.75) and BikeMaxF(BikeMin(a,32.2),-32.2), constants bound; left: retail's dead `cnt+=2` store (to the shared [esp+0x10] slot, tail-merged: the `idx > 2, idx != 10` arm also jumps into `add ecx, 2`), idx/next/step/cnt register roles swapped (declaration order of the four locals and `cnt += 2` placements in both arms are insensitive: VC6 drops the dead update), 0.0310559 read from the 0x550790 copy (binding gives 0x550ad0) | [BIKE.md#updateriderpose](BIKE.md#updateriderpose) |
+| `0x004079c0` | Bike::LoadBike | 0.955 | 6745 |  | note: wheel kind via an early-return lookup (esi), three named squares in the shock-arm distance, AddWheel as two merged calls, the wheel mass factor as a repeated subexpression; left: spill homes of the loop values, store scheduling of the local string tables and Vec3 constants, x87 stack homes of the rider/wheel inertia squares (operand orders, a box-gains helper and reusing the length square are inert or worse; see PHYSICS_VALIDATION.md) | [BIKE.md#loadbike](BIKE.md#loadbike) |
+| `0x0040a520` | Bike::IntegrateSteerTorque | 0.810 | 2272 |  | note: the left-bar arms store `offset` and dot `base` as retail (a behaviour fix found by `tools/emu_cases/bike_steer_torque.py`; it cost 28 positions from 2112); axis references and zero-first `if (d >= 0)` arms, the steerTorque update (gain float locals, named delta) and the angle product match; left: the operator return temporary and base swap slots, cross products load the first-stored multiplicand (spin.x, push.x) first where retail loads it second (operand order inert), the airborne `test al, al` is scheduled earlier | [BIKE.md#integratesteertorque](BIKE.md#integratesteertorque) |
 
 ## BikeAI.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0040eca0` | SimulateLookAhead | 0.522 | 17585 |  |  | [BIKEAI.md#simulatelookahead](BIKEAI.md#simulatelookahead) |
-| `0x00413200` | KrustyBike::SimulateAIFrame | 0.992 | 4112 |  |  | [BIKEAI.md#simulateaiframe](BIKEAI.md#simulateaiframe) |
-| `0x00414370` | KrustyBike::UpdateAIRacingLine | 0.922 | 4802 |  |  | [BIKEAI.md#updateairacingline](BIKEAI.md#updateairacingline) |
-| `0x00415640` | QuerySegmentObstacles | 0.969 | 6112 |  |  | [BIKEAI.md#querysegmentobstacles](BIKEAI.md#querysegmentobstacles) |
+| `0x0040eca0` | SimulateLookAhead | 0.522 | 17585 |  | note: 2026-11-30: the TerrainVec3 -> Vec3 fold moves it to 1763 (aligned 3613, 131 calls; see docs/BIKEAI.md). 2026-11-29: `accR -= vR * drag` with `float drag = 0.0f` reproduces retail's unfolded loop-head zero subtractions (1511), and `up` in the `!side` arm gives retail's call order up to the end site (1742, aligned 3655, frame 0x948 vs 0x93c); retail still loads up.x/up.z from a copy of the zero temporary (docs/BIKEAI.md). Older (2026-11-28): the unit form (1479) now has retail's 132 calls and frame 0x938 vs 0x93c with `vF += shared - fwd * aF`; reads the complete TrackGame (`g_TrackGame->mode.raceSettings.eventType`, `childRoot`, ...) with no cast: aligned 3731 of 3966, frame 0x968 vs 0x93c; dir2's double cross in the parenthesised Vec3-constructor form gives 1479 and aligned 3740, the y + z grouped penetration dots 1542 and aligned 3739 (candidate 17382 bytes). With the cast views of the shared pointer it was 1218 and aligned 3402; a pointer declared with the view type gave the 1561/3760 state below. Before that: aligned 3760 of 3966 instructions (206 diffs); `right` built in a named copy; prologue matches (frame/flag initialisations before the dt clamp); frame 0x968 vs retail 0x93c (re-read with the fixed frame_layout; function-scope ground/normal vectors reach 0x938 with retail's temporary regions but move the inline switch-over, a bare post-loop block reaches 0x92c/0x938 with identical code and no strict gain); the ~60 two-use operator temporaries are the same set in a different quicksort-tie order. Retail selects `side` by pointer and copies it to sideV and sideF at the merge (declaring sideF there: strict 1520 but aligned 3737 -> 3703, not kept) | [BIKEAI.md#simulatelookahead](BIKEAI.md#simulatelookahead) |
+| `0x00413200` | KrustyBike::SimulateAIFrame | 0.992 | 4112 |  | note: KrustyBike member: frame 0x74 and every slot exact, same size (lean as `aiInput.y` of a zeroed Vec3 copied into steer, named ShockVec3 suspension scale, placement vectors in the hit block, `ClampSubStepsOnCrash` in both non-crashed arms; see [BIKEAI.md](BIKEAI.md#simulateaiframe)); left: ground-branch lean clamp keeps the value on the FPU stack, scale/cross-row operand order at 0x5a9 and the rear lever x row | [BIKEAI.md#simulateaiframe](BIKEAI.md#simulateaiframe) |
+| `0x00414370` | KrustyBike::UpdateAIRacingLine | 0.922 | 4802 |  | note: KrustyBike member (candidate 4765 B, aligned 1188 of 1302; linked masked 0.951, strict 0.921; 2026-12-07: the re-picked roam target stored x, z, y and the run-up arm's direct `aiPath.count = 1` store, 782 -> 792, match_one aligned 1190 -> 1192, the run-up arm now retail's): the point loops are `for (t = T0, i = 0; t <= T1; t += 0.1f)` with a leading `if (i >= aiPath.count) break;` (count test heads the loop, `t <= T1` is the back edge as retail; the former `while (1)` with a bottom `t > T1` break 589 masked / 1092 aligned, the `for` 679 / 1157); the finished bike's off-track exit is the else of `if (onTrack)` that frees the list and returns 1, which VC6 defers past the next jump as retail does (1159 -> 1181 aligned; `if (!onTrack) goto done` 1159, if/else with the goto 1162); difficulty and the uninitialised trick delay are separate locals sharing one slot (`fld [esp+0x20]`, as the former union, +7 masked); kinds 1/5 store the point count through `path = &aiPath`, so statusNode is reloaded after it and the points[1] copy cross-jumps into the single-point arm as in retail (1181 -> 1188 aligned, linked strict 0.914 -> 0.921, linked masked 0.962 -> 0.951; memset through path inert, path-> counts elsewhere inert or worse, path->points 1091..1132); ruled out: per-use `statusNode->nextGate` in the gate-distance tail as retail reloads it (1151 aligned, difficulty moves into ebp), do/while point loops (1078 aligned), gate-tail dot helper swaps (inert or worse), declaration order (inert); left: VC6 reloads the terrain after the roam target's x store (+0x1f5, a whole-function register-pressure effect: cutting the kind 2/3 or the kind 1/5 code alone keeps it, both removes it; a `Terrain*` local 1493 strict but 1179 aligned), retail keeps difficulty in memory with ebp zero, holds count 1 in ebp and 40.0f in ebx in the kind 2/3 off-track path, reloads statusNode after the 3-point line's points[0] store (the candidate keeps it in edx), scales the random roam target through a stored temporary, and swaps the gate dot's x operands; roamTarget is a Vec3 copied whole; the roam offset is the function-scope `dir` (address-taken slot) | [BIKEAI.md#updateairacingline](BIKEAI.md#updateairacingline) |
+| `0x00415640` | QuerySegmentObstacles | 0.969 | 6112 |  | note: schedule and frame size match (squared distance and k dot grouped `z + ((x) + y)`, start-up zero vectors cleared with a chained assignment so they store z-first like retail); the one-use temporaries above +0x100 sit in other slots (retail orders the block locals tmp, v, v, p, the candidate p, v, v, tmp; hoisting any single block local is inert or worse); the retail extent includes one nop of padding (candidate 6111 bytes) | [BIKEAI.md#querysegmentobstacles](BIKEAI.md#querysegmentobstacles) |
 
 ## bikerace.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00417ed0` | BikeRace::Create | 0.999 | 6745 |  |  |  |
-| `0x00419970` | BikeRace::CreateRacers | 0.995 | 13428 |  |  |  |
-| `0x0041f1d0` | BikeRace::NextCameraTarget | 0.633 | 881 |  |  |  |
-| `0x004210f0` | BikeRace::WriteRelativePositions | 0.972 | 2981 |  |  |  |
+| `0x00417ed0` | BikeRace::Create | 0.999 | 6745 |  | note: Create, in src/krusty2/bikerace.cpp (extent with the jump table; 6746 against the former 6756): every instruction is retail's; the girlOffset.z copy store at +0x98d sits after the box offset's fadd where retail has it before. The vector lengths spill z*z as retail through named squares and a named x + y partial sum (docs/BIKERACE.md) |  |
+| `0x00419970` | BikeRace::CreateRacers | 0.995 | 13428 |  | note: CreateRacers, in the unit: every scalar slot is retail's (XOR EDI/MOV EBX at +538 depend on a TU-wide declaration count, currently in retail's order, BIKE_RACE_STATE_CONNECTIONS.md) and one function-scope recorded bike/rider pair serves both replay blocks; left are a prologue store slot, two early register choices, one load/store order, one SIB order and the own-texture 0x40-byte pair swapped (a use-count tie) |  |
+| `0x0041f1d0` | BikeRace::NextCameraTarget | 0.633 | 881 |  | note: NextCameraTarget, in the unit: retail keeps 0 in edx from the first instruction (`cmp [edi + 0x3430], edx`, `xor edx, edx` after calls) and has three 0x0041eb20 call copies; the objects scan's found path calls and returns (second copy) and the racer-slot helper re-reads the player count (887 bytes, linked 0.829) |  |
+| `0x004210f0` | BikeRace::WriteRelativePositions | 0.972 | 2981 |  | note: WriteRelativePositions, in the unit: retail's call sequence through the out-of-line Vector3 constructor (0x00404e60), dot (0x0040ae30), scale (0x005015b0) and operator+/- (0x00421cb0/0x00421d00); register choice and scheduling differ (2960 bytes, linked 0.981) |  |
 
 ## BoundingBoxTreeBuild.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0042c260` | GatherModelTriangles | 0.998 | 1627 |  |  |  |
+| `0x0042c260` | GatherModelTriangles | 0.998 | 1627 |  | note: one SIB byte: the remap pass reads `keep[corners[k]]` as `[offset + keep]` where retail has `[keep + offset]`. `remap = 0;` at the top of the function gave retail's reload order (numCorners before remap, was 1622); no second cleared local, loop variable or test spelling moves the last byte |  |
 
 ## BoundingBoxTreeQuery.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00425900` | BoxCapsuleOverlap | 0.759 | 4314 |  |  | [BOUNDINGBOXTREEQUERY.md#boxcapsuleoverlap](BOUNDINGBOXTREEQUERY.md#boxcapsuleoverlap) |
-| `0x00426be0` | BoxTriangleQuery | 0.709 | 2576 |  |  | [BOUNDINGBOXTREEQUERY.md#boxtrianglequery](BOUNDINGBOXTREEQUERY.md#boxtrianglequery) |
-| `0x00427c10` | SegmentTriangleQuery | 0.963 | 1101 |  |  | [BOUNDINGBOXTREEQUERY.md#segmenttrianglequery](BOUNDINGBOXTREEQUERY.md#segmenttrianglequery) |
-| `0x004280e0` | TreeTreeQueryNodes | 0.908 | 2160 |  |  | [BOUNDINGBOXTREEQUERY.md#treetreequerynodes](BOUNDINGBOXTREEQUERY.md#treetreequerynodes) |
-| `0x0042a640` | SegmentSegmentDistance | 0.622 | 1471 |  |  | [BOUNDINGBOXTREEQUERY.md#segmentsegmentdistance](BOUNDINGBOXTREEQUERY.md#segmentsegmentdistance) |
+| `0x00425900` | BoxCapsuleOverlap | 0.759 | 4314 |  | note: aligned 1283/1300: corner distances as float locals squared through QuerySquares, corner signs through an if/return QuerySigned, one componentwise axis normalised in place with a named result, each axis test as named `dist`/`ra` (QueryDot projections) plus the z-first half-segment dot, box tests reading a named extent first; left: retail also calls DotProduct in the seventh normalisation, two fxch, c1z's slot and a permuted frame (ruled-out forms in the unit doc); round 7 (2026-12-07): a named-result projection dot gives retail's calls and 1300/1300 aligned (2448) but breaks PointSegmentDistance in the shared helper, not kept ([BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#boxcapsuleoverlap)) | [BOUNDINGBOXTREEQUERY.md#boxcapsuleoverlap](BOUNDINGBOXTREEQUERY.md#boxcapsuleoverlap) |
+| `0x00426be0` | BoxTriangleQuery | 0.709 | 2576 |  | note: every instruction aligns in the masked comparison and the frame (0x164) matches; left: the stack slots of the transformed vertices and of the case 1..3 temporaries ([BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#boxtrianglequery)) | [BOUNDINGBOXTREEQUERY.md#boxtrianglequery](BOUNDINGBOXTREEQUERY.md#boxtrianglequery) |
+| `0x00427c10` | SegmentTriangleQuery | 0.963 | 1101 |  | note: natural operator form: retail's helper call sequence; one shared `return 1` and a `found` flag give retail's ebp constant and loop exit; the entry copy of segment[1] is scheduled differently ([BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#segmenttrianglequery)) | [BOUNDINGBOXTREEQUERY.md#segmenttrianglequery](BOUNDINGBOXTREEQUERY.md#segmenttrianglequery) |
+| `0x004280e0` | TreeTreeQueryNodes | 0.908 | 2160 |  | note: inline BoxOverlap copy: one constructor still expanded and the recursion tails cross-jumped differently (retail's leaf arms jump into the box branch's b-children tail; `else if` and an early `return 0` leaf layout ruled out) ([BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#treetreequerynodes)) | [BOUNDINGBOXTREEQUERY.md#treetreequerynodes](BOUNDINGBOXTREEQUERY.md#treetreequerynodes) |
+| `0x0042a640` | SegmentSegmentDistance | 0.622 | 1471 |  | note: retail homes floats in the dead d0/d1 argument slots (frame 0x60 vs 0x80); cross-product operand order of the x term ([BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#segmentsegmentdistance)) | [BOUNDINGBOXTREEQUERY.md#segmentsegmentdistance](BOUNDINGBOXTREEQUERY.md#segmentsegmentdistance) |
 
 ## CacheTexture.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x005102d0` | CacheTexture::CopyMipLevels | 0.954 | 558 |  |  |  |
+| `0x005102d0` | CacheTexture::CopyMipLevels | 0.954 | 558 |  | note: the failed Blt returns 0 from inside the second loop, so its result is no longer spilled and retested; every instruction up to the second loop's latch is retail's; left: retail places the shared `return 0` block right after that loop (`jle; jmp top`), VC6 among the epilogues (`jg top`) |  |
 
 ## CarProcedural.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0042fd80` | CarProcedural::Tick | 0.983 | 2909 |  |  |  |
-| `0x00430b10` | CarProcedural::PositionAtTime | 0.778 | 843 |  |  |  |
+| `0x0042fd80` | CarProcedural::Tick | 0.983 | 2909 |  | note: slot 10, linked by the game: frame and slots as retail (one look/up axis pair for the body and the wheels), min(max()) steering clamp, the sensor frame written out with the operator[] cross, `target` per component (604 -> 2840, 2909 B, 771 of 782 insns aligned); left: x87 operand order in the `back` normalisation/blend and the flat-axis dot, two copy stores scheduled early (docs/CARPROCEDURAL.md); round 7 (2026-12-07): about 30 forms, none kept; the dot's x order is a numbering lottery (a named dot scalar, a split `placement` declaration, a named `spin` in the wheel loop or an unused int local each give 2842) |  |
+| `0x00430b10` | CarProcedural::PositionAtTime | 0.778 | 843 |  | note: 9 code diffs (2026-12-07): the last `operator+` loads `t1 * time` first for y and z, and the four pops sit in the final products (the esp displacements after them shift); exact with the constructor-form `operator+` once the caller is larger (docs/CARPROCEDURAL.md) |  |
 
 ## CollisionObject.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00432260` | CollisionRelativeFrame | 0.992 | 458 |  |  | [COLLISIONOBJECT.md#collisionrelativeframe](COLLISIONOBJECT.md#collisionrelativeframe) |
-| `0x00434eb0` | CollisionObject::UpdateModelBounds | 0.695 | 1885 |  |  | [COLLISIONOBJECT.md#updatemodelbounds](COLLISIONOBJECT.md#updatemodelbounds) |
-| `0x00435830` | CollisionObject::SetTransform | 0.749 | 1676 |  |  | [COLLISIONOBJECT.md#settransform](COLLISIONOBJECT.md#settransform) |
-| `0x00436af0` | CollisionObject::HullVsHullSwept | 0.997 | 852 |  |  | [COLLISIONOBJECT.md#hullvshullswept](COLLISIONOBJECT.md#hullvshullswept) |
-| `0x00436e50` | CollisionObject::HullVsModel | 0.981 | 2205 |  |  | [COLLISIONOBJECT.md#hullvsmodel](COLLISIONOBJECT.md#hullvsmodel) |
-| `0x004376f0` | CollisionObject::HullVsModelSwept | 0.990 | 707 |  |  | [COLLISIONOBJECT.md#hullvsmodelswept](COLLISIONOBJECT.md#hullvsmodelswept) |
-| `0x00437c20` | CollisionObject::ModelVsHull | 0.995 | 716 |  |  | [COLLISIONOBJECT.md#modelvshull](COLLISIONOBJECT.md#modelvshull) |
-| `0x00437ef0` | CollisionObject::ModelVsHullSwept | 0.970 | 906 |  |  | [COLLISIONOBJECT.md#modelvshullswept](COLLISIONOBJECT.md#modelvshullswept) |
-| `0x00438280` | CollisionObject::ModelVsModel | 0.995 | 710 |  |  | [COLLISIONOBJECT.md#modelvsmodel](COLLISIONOBJECT.md#modelvsmodel) |
-| `0x00438550` | CollisionObject::ModelVsModelSwept | 0.968 | 783 |  |  | [COLLISIONOBJECT.md#modelvsmodelswept](COLLISIONOBJECT.md#modelvsmodelswept) |
-| `0x00439820` | SegmentTouchesObject | 0.936 | 1493 |  |  | [COLLISIONOBJECT.md#segmenttouchesobject](COLLISIONOBJECT.md#segmenttouchesobject) |
+| `0x00432260` | CollisionRelativeFrame | 0.992 | 458 |  | note: 2 code diffs: retail adds `mov [esp + N], eax`; retail lacks `mov [esp + N], eax`; slots differ | [COLLISIONOBJECT.md#collisionrelativeframe](COLLISIONOBJECT.md#collisionrelativeframe) |
+| `0x00434eb0` | CollisionObject::UpdateModelBounds | 0.695 | 1885 |  | note: UpdateModelBounds: call pattern, size and frame match (named `lo`, `continue`, inverse pointer, guarded do-while); retail clears i before the guard, ax/az slots swapped, minBound/maxBound among the temporaries | [COLLISIONOBJECT.md#updatemodelbounds](COLLISIONOBJECT.md#updatemodelbounds) |
+| `0x00435830` | CollisionObject::SetTransform | 0.749 | 1676 |  | note: SetTransform: per-element term order of the hull case's inline 4x4 product (retail 3,2,1,4 / 1,3,4,2 / ...; arena ordering, see VC6_OPERAND_ORDER.md 3.2; ~40 element-pointer, reference and bracketing forms in [COLLISIONOBJECT.md](COLLISIONOBJECT.md#settransform)); frame 0x30 both | [COLLISIONOBJECT.md#settransform](COLLISIONOBJECT.md#settransform) |
+| `0x00436af0` | CollisionObject::HullVsHullSwept | 0.997 | 852 |  | note: HullVsHullSwept: same size, frame and registers. contactCount is cleared before the relative-frame call, and the negated-rotation rows are grouped `(a + b) + c`, so the store sits between the pushes and the call as in retail. Left: one store of the zero temporary (zero.z) is scheduled one x87 instruction earlier than retail | [COLLISIONOBJECT.md#hullvshullswept](COLLISIONOBJECT.md#hullvshullswept) |
+| `0x00436e50` | CollisionObject::HullVsModel | 0.981 | 2205 |  | note: HullVsModel: same instructions as retail; the x87 tail of the inlined product (rel._43/_44) is scheduled after the first SweptBoxOverlap pushes. 2026-11-14 probe: the interleave shifts with the number of instructions in the block before the tail, period 80; retail behaves as if the block held 2..6 fewer before scheduling. Helper spellings, statement positions and debug flags tried ([COLLISIONOBJECT.md](COLLISIONOBJECT.md#hullvsmodel)) do not remove any | [COLLISIONOBJECT.md#hullvsmodel](COLLISIONOBJECT.md#hullvsmodel) |
+| `0x004376f0` | CollisionObject::HullVsModelSwept | 0.990 | 707 |  | note: HullVsModelSwept: mean as ModelVsHull; the enabled test nests outside the element-pointer local and call, which fixes the loop's loads and the mean copy registers. Left: the schedule of the first by-value box copy (`mov edx, esp` placement); locals for the box pointer or copies of its vectors do not move it. 2026-11-28: as ModelVsHull, exactly 4 dead probe stores at the function start align the schedule (pdiff 0) | [COLLISIONOBJECT.md#hullvsmodelswept](COLLISIONOBJECT.md#hullvsmodelswept) |
+| `0x00437c20` | CollisionObject::ModelVsHull | 0.995 | 716 |  | note: ModelVsHull: frame and slots match; mean written per component with `s` assigned inside the x product; the enabled test nests outside the element-pointer local and call (fixes the second push schedule and the mean copy registers). Left: one push schedule before 0x424730 (`push ecx` before `add eax, 4`); a box-pointer local or a half-extents pointer local does not move it; nor does reshaping the CollisionInvertRigid inline (float temporaries 183, row struct assignment 244, three row locals 220, unused locals unchanged); 2026-11-28: dead probe stores after the rel MatrixMultiply, k = 1..12, never align (pdiff 2..8), so the push order is not a block-count effect there. Exactly 4 dead probe stores at the start of the body block (after the swept forward, before the inline inverse) do align it (pdiff 0; k = 1..30 otherwise 2..44); inside the inverse they do not, and dead statements there (`;`, `(void)a;`, `{}`, `if (0) {}`, a dead pointer local) are inert. No code-free form found that does the same (inverse paren/cast/temporary/reference/in-place variants, xfA or rel pointer locals: 712 or worse) | [COLLISIONOBJECT.md#modelvshull](COLLISIONOBJECT.md#modelvshull) |
+| `0x00437ef0` | CollisionObject::ModelVsHullSwept | 0.970 | 906 |  | note: ModelVsHullSwept: frame 0x7c matches; mean and nested enabled test as ModelVsHull. Left: scheduling of the two box copies and one push; assignment after declaration, component-wise copies and the reversed declaration order do not move it | [COLLISIONOBJECT.md#modelvshullswept](COLLISIONOBJECT.md#modelvshullswept) |
+| `0x00438280` | CollisionObject::ModelVsModel | 0.995 | 710 |  | note: ModelVsModel: as ModelVsHull, with the same per-component mean; an element-pointer local before the call fixes the mean copy registers. Left: one by-value copy schedule (`sub esp, 0xc` placement); 2026-11-28: dead probe stores at three anchors give no k with an aligned schedule | [COLLISIONOBJECT.md#modelvsmodel](COLLISIONOBJECT.md#modelvsmodel) |
+| `0x00438550` | CollisionObject::ModelVsModelSwept | 0.968 | 783 |  | note: ModelVsModelSwept keeps the last contact (no averaging); an element-pointer local before the call fixes the loop registers. Left: scheduling of the two box copies (as 0x00437ef0); assignment after declaration, component-wise copies and the reversed declaration order do not move it | [COLLISIONOBJECT.md#modelvsmodelswept](COLLISIONOBJECT.md#modelvsmodelswept) |
+| `0x00439820` | SegmentTouchesObject | 0.936 | 1493 |  | note: SegmentTouchesObject: same instructions as retail; some temporaries in other frame slots, one `add esp` scheduled late; a struct copy of the inverse's translation moves p into retail's d slot (and fixes i/scaled) but reschedules the stores | [COLLISIONOBJECT.md#segmenttouchesobject](COLLISIONOBJECT.md#segmenttouchesobject) |
 
 ## ConstraintMethodCollisionModel.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0043bdb0` | ConstraintMethodCollisionModel::ApplyContactImpulse | 0.976 | 2619 |  |  | [CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse](CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse) |
+| `0x0043bdb0` | ConstraintMethodCollisionModel::ApplyContactImpulse | 0.976 | 2619 |  | note: ApplyContactImpulse, frame 0xb8, slot order and size match; termB's dot (ConDotGroupedY), vA's cross and rl x nl go through the fully parenthesised ConCrossParen; left: scheduling of the LocalToWorldPoint and rl struct copies, one dword move, the `test edi` of `if (other)` and one fld/fmul order in termB's cross | [CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse](CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse) |
 
 ## D3DIMSoulTree.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00440f30` | D3DIMSoultreeObject::DrawCurrentLod | 0.625 | 7851 |  |  | [D3DIMSOULTREE.md#drawcurrentlod](D3DIMSOULTREE.md#drawcurrentlod) |
-| `0x00443aa0` | D3DIMSoultreeObject::PrepareGeometry | 0.988 | 832 |  |  | [D3DIMSOULTREE.md#preparegeometry](D3DIMSOULTREE.md#preparegeometry) |
+| `0x00440f30` | D3DIMSoultreeObject::DrawCurrentLod | 0.625 | 7851 |  | note: DrawCurrentLod: all relocations bound and linked from the same body (Group5 bring-up, Vector3Call aliased to Vec3Call); every float-constant operation in retail's order (mode 2 half as two float locals, the scroll step added after lastScrollPosition is stored, mode 3 light position copied by value); 317 differing insns in the linked metric (was 342); frame (0x9b4 vs 0x9e8), `this` in ebx for esi, x87-held vector temporaries (retail pops 21 stack values, here 11) and register allocation left; [D3DIMSOULTREE.md](D3DIMSOULTREE.md#drawcurrentlod) | [D3DIMSOULTREE.md#drawcurrentlod](D3DIMSOULTREE.md#drawcurrentlod) |
+| `0x00443aa0` | D3DIMSoultreeObject::PrepareGeometry | 0.988 | 832 |  | note: 11 code diffs: retail lacks `fmul [eax + 0x10] ; fld [esp + N]`; retail lacks `faddp st(1)`; [D3DIMSOULTREE.md](D3DIMSOULTREE.md#preparegeometry) | [D3DIMSOULTREE.md#preparegeometry](D3DIMSOULTREE.md#preparegeometry) |
 
 ## D3DIMSoultreeShadow.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00446c30` | D3DIMSoultreeShadow::NeedsShadowRender | 0.970 | 771 |  |  | [D3DIMSOULTREESHADOW.md#needsshadowrender](D3DIMSOULTREESHADOW.md#needsshadowrender) |
+| `0x00446c30` | D3DIMSoultreeShadow::NeedsShadowRender | 0.970 | 771 |  | note: x87 term order of the inlined 4x4 product: the first term pair of _21 and _24 and where the box test's pushes fall in _41 ([D3DIMSOULTREESHADOW.md](D3DIMSOULTREESHADOW.md#needsshadowrender)); 739 with a `host` cast-pointer local; 2026-12-07: named row values (725..739), the product written in the body (703..719), retail-order bracketing of _21/_24 (708..739) and, as a diagnostic, dead top-local counts 1..26 with each of them all stay at or below 739; slot 27 stays exact with its own helper | [D3DIMSOULTREESHADOW.md#needsshadowrender](D3DIMSOULTREESHADOW.md#needsshadowrender) |
 
 ## dlgprocs.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0044b200` | MainDlg::HandleEvent | 0.956 | 5249 |  |  |  |
+| `0x0044b200` | MainDlg::HandleEvent | 0.956 | 5249 |  | note: references match retail since ButModem returns from its loop (three array destructor calls); left: frame 0xc64 vs 0x6c4 (the two ConnectionInfoType[5] arrays get separate slots) and retail's `edi = 1` in the MenuMulti block |  |
 
 ## EcoSystem.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00456890` | Vegetation::TestDistance | 0.991 | 369 |  |  |  |
-| `0x004570a0` | Vegetation::GetCollisionObject | 0.581 | 386 |  |  |  |
-| `0x00457480` | EcoSystem::ReadEst | 0.997 | 2629 |  |  | [VC6_ZERO_REGISTER.md](VC6_ZERO_REGISTER.md) |
-| `0x00457ed0` | EcoSystem::BuildCollisionObjects | 0.994 | 1153 |  |  |  |
-| `0x00458da0` | EcoSystem::WriteListing | 0.973 | 461 |  |  |  |
-| `0x00459ce0` | EcoSystem::GenerateObjects | 0.635 | 3257 |  |  |  |
-| `0x0045b060` | EcoSystem::Render3D | 0.851 | 3967 |  |  |  |
+| `0x00456890` | Vegetation::TestDistance | 0.991 | 369 |  | note: 2 code diffs: retail lacks `fmul [eax + 0x5a8]`; retail adds `fmul [eax + 0x5a8]`; redundant parentheses on the differences, products and detail-band casts (225 combinations) do not move it |  |
+| `0x004570a0` | Vegetation::GetCollisionObject | 0.581 | 386 |  | note: retail reloads the definition-table entry into `edi` after the object lookup (`mov edi, [eax + ecx*4 + 0x58]`); VC6 merges the two lookups in every spelling tried, and the shape stores' registers follow (docs/VEGETATION_COLLISION_OBJECT.md) |  |
+| `0x00457480` | EcoSystem::ReadEst | 0.997 | 2629 |  | note: 3 code diffs: `mov edi, 1 ; mov [esi + 0x30], edi` vs `mov dword ptr [esi + 0x30], 1`; `mov [esp + N], edi` vs `mov dword ptr [esp + N], 1` (the constant 1 of `method = 1` / `i = 1` kept in `edi`); VC6 over-caches: two counted stores with `edi` already pushed for the string expansions, reproduced by a probe ([VC6_ZERO_REGISTER](VC6_ZERO_REGISTER.md)) | [VC6_ZERO_REGISTER.md](VC6_ZERO_REGISTER.md) |
+| `0x00457ed0` | EcoSystem::BuildCollisionObjects | 0.994 | 1153 |  | note: retail reads the cylinder height right after the fild, before the `j` spill store; paren sweeps (216), statement orders and split cos/sin locals do not move it. Evidence only (2026-11-14): an int-typed height temporary read first in the body plus 2..7 more function-scope local definitions is byte exact, so the missing piece is an integer temporary and a definition count; no readable form gives the integer temporary (float local, reference, Vector3 member: x87 carry) |  |
+| `0x00458da0` | EcoSystem::WriteListing | 0.973 | 461 |  | note: four SIB operands `[esi + eax]` for `[eax + esi]`; the `name[length] = 0` byte store flips the later array-base/induction order (without it the loop has retail's order; each further variable-index byte store toggles it); no code-neutral form found (~60 forms incl. paren sweeps, zero-store spellings, loop shapes, 0..40 typedef shift). Round 10: the toggle is a late-folded test, not the byte access: any test of a non-const local with a known value before the loop (`int flag = 1; if (!flag) return;`, `fopen(name, flag ? "a" : "w")`, ...) gives 461/461 with no extra instruction; front-end-folded tests (literals, const/enum, repeated `if (!file)`) stay 457. Not applied: no evidence for which test retail had (forms in the sample header) |  |
+| `0x00459ce0` | EcoSystem::GenerateObjects | 0.635 | 3257 |  | note: aligned 745 of 904 (2026-12-07: a named `offset` in the mode-5 third arm gives retail's x87 and shared tail, 3255 bytes);  `attempt` declared before the GetHeightRange call (+13); the cluster test branches in place in each TGA format as retail (72 conditional jumps); left: scalar slot order, register choice, VC6 threads the `mode == 5/6` arms past `if (mode)` (retail repeats the test), cluster loop rotation |  |
+| `0x0045b060` | EcoSystem::Render3D | 0.851 | 3967 |  | note: same size and frame size (1033/1045 aligned; 2026-12-07, was 3714/1024: `offset0` advanced first in the latch, the zero locals declared `offset0`, `indexCount`, `vertexCount`): 141 instructions differ only in frame slots (retail homes the three lights with offset1/3/2 and gives x and depth their own slots), the first loop guard compares `remaining` with the zero register and stores the offsets after it, x87 scheduling in the lit-face block (+0x8d4..+0x931) and the four-vertex arm's alpha\|backColor load order at +0xc1c; the uScale quotient was inverted (logic fix) |  |
 
 ## FileStream.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00461340` | FileStream::Seek | 0.771 | 702 |  |  | [FILESTREAM.md#seek](FILESTREAM.md#seek) |
-| `0x00461640` | FileStream::Read | 0.931 | 663 |  |  | [FILESTREAM.md#read](FILESTREAM.md#read) |
-| `0x00461b90` | FileStream::WriteHeader | 0.990 | 282 |  |  | [FILESTREAM.md#writeheader](FILESTREAM.md#writeheader) |
+| `0x00461340` | FileStream::Seek | 0.771 | 702 |  | note: inline `FileOf(FileStream*)` accessor at the three ReadXorDecoded calls and the tail as a nested `if`; left: origin/offset in ebx/ebp swapped, plus the scratch rotation of the fseek/fclose arguments ([FILESTREAM.md](FILESTREAM.md#seek)) | [FILESTREAM.md#seek](FILESTREAM.md#seek) |
+| `0x00461640` | FileStream::Read | 0.931 | 663 |  | note: `FileOf` at the four fread calls and `if (!...) return count - 1; return count;` for the empty-buffer decoded read: every instruction is retail's, but one cross-jump keeps the other copy (36 return spellings and all 127 `FileOf` subsets tried) ([FILESTREAM.md](FILESTREAM.md#read)) | [FILESTREAM.md#read](FILESTREAM.md#read) |
+| `0x00461b90` | FileStream::WriteHeader | 0.990 | 282 |  | note: 3 code diffs: retail stores the 0xfa seed inside the inlined strcat and sets up the name pointer right after strlen ([FILESTREAM.md](FILESTREAM.md#writeheader)) | [FILESTREAM.md#writeheader](FILESTREAM.md#writeheader) |
 
 ## FollowCam.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00462ee0` | FollowCamera::FollowCamera | 0.913 | 564 |  |  | [FOLLOW_CAMERA.md#followcamera-constructor](FOLLOW_CAMERA.md#followcamera-constructor) |
-| `0x004650e0` | FollowCamera::LoadCameraFile | 0.561 | 1014 |  |  | [FOLLOW_CAMERA.md#followcameraloadcamerafile](FOLLOW_CAMERA.md#followcameraloadcamerafile) |
-| `0x00465c20` | FollowCamera::Tick | 0.998 | 3672 |  |  | [FOLLOW_CAMERA.md#followcameratick](FOLLOW_CAMERA.md#followcameratick) |
+| `0x00462ee0` | FollowCamera::FollowCamera | 0.913 | 564 |  | note: constructor: the canonical source keeps volatile accesses that model retail's write order before a guarded destination faults ([FOLLOW_CAMERA.md](FOLLOW_CAMERA.md#followcamera-constructor)); the post-call copies match; VC6 fills the +0x29c vector copy's load-delay slot with the +0x274/+0x2dc zero stores where retail uses +0x2e4/+0x276 (28 positions of the pair and 29 of the copy tried) | [FOLLOW_CAMERA.md#followcamera-constructor](FOLLOW_CAMERA.md#followcamera-constructor) |
+| `0x004650e0` | FollowCamera::LoadCameraFile | 0.561 | 1014 |  | note: frame 0x18c as retail (second cross product normalised straight from the call); retail keeps the first product's components in memory temporaries and reads them for the second; branch targets of the two `je` tests. Ruled out (2026-11-11): every inline side-cross spelling (Vec3 constructor, member stores, named float temporaries, operator[], by-value or out-reference helper) keeps the components in x87 registers (514-518); /Op reaches 553 but the sibling FollowCamera::Tick drops 3659 -> 293 under it, so it is not the original flag | [FOLLOW_CAMERA.md#followcameraloadcamerafile](FOLLOW_CAMERA.md#followcameraloadcamerafile) |
+| `0x00465c20` | FollowCamera::Tick | 0.998 | 3672 |  | note: 4 code diffs: retail adds `lea ecx, [esp + N]`; retail lacks `lea ecx, [esp + N]`; slots differ | [FOLLOW_CAMERA.md#followcameratick](FOLLOW_CAMERA.md#followcameratick) |
 
 ## FollowRacer.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004a9e80` | TrackGameViewOwner::SetFollowedRacer | 0.987 | 272 |  |  |  |
+| `0x004a9e80` | TrackGameViewOwner::SetFollowedRacer | 0.987 | 272 |  | note: retail pushes the three slot-50 arguments before the `fstp` into +0x760; VC6 stores after the first push (forms tried: docs/FOLLOWRACER.md) |  |
 
 ## gameui.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0046a920` | UIDialog::ReadDialogResource | 0.837 | 16120 |  |  | [GAMEUI.md#uidialogreaddialogresource](GAMEUI.md#uidialogreaddialogresource) |
-| `0x004734c0` | UIButton::ContainsPoint | 0.943 | 354 |  |  | [CONTROL_HIT_TEST.md#forms-tried](CONTROL_HIT_TEST.md#forms-tried) |
-| `0x004738a0` | UIEditBox::Draw | 0.643 | 973 |  |  | [EDIT_BOX_DRAW.md#forms-tried](EDIT_BOX_DRAW.md#forms-tried) |
-| `0x00474150` | UIEditBox::OnChar | 0.970 | 1005 |  |  | [EDIT_BOX_ON_CHAR.md#forms-tried](EDIT_BOX_ON_CHAR.md#forms-tried) |
-| `0x00477e90` | UIListBox::ButtonDown | 0.912 | 342 |  |  | [LIST_BOX_BUTTON_DOWN.md#forms-tried](LIST_BOX_BUTTON_DOWN.md#forms-tried) |
-| `0x00478e10` | UIMultiState::ContainsPoint | 0.939 | 329 |  |  | [CONTROL_HIT_TEST.md#forms-tried](CONTROL_HIT_TEST.md#forms-tried) |
-| `0x0047a400` | UIDropDownList::LayoutParts | 0.898 | 962 |  |  | [GAMEUI.md#uidropdownlistlayoutparts](GAMEUI.md#uidropdownlistlayoutparts) |
-| `0x0047b490` | TextureHasColor | 0.881 | 220 |  |  | [TEXTURE_HAS_COLOR.md#forms-tried](TEXTURE_HAS_COLOR.md#forms-tried) |
+| `0x0046a920` | UIDialog::ReadDialogResource | 0.837 | 16120 |  | note: 17 code diffs: `mov eax, 0x64` vs `mov ecx, 0x64 ; mov eax, 1 ; mov [esp +~`; `mov eax, 1` vs `mov [esp + N], eax`; frame 0x9bf4 vs 0x9c74, slot order differs | [GAMEUI.md#uidialogreaddialogresource](GAMEUI.md#uidialogreaddialogresource) |
+| `0x004734c0` | UIButton::ContainsPoint | 0.943 | 354 |  | note: retail's `opaque` is an address-exposed int with a separate result copy; two probe forms give 354/354 (a never-executed call taking `&opaque`, or a struct with the RECT) but need a redundant `else opaque = 0`, so they are recorded in [CONTROL_HIT_TEST.md](CONTROL_HIT_TEST.md#the-exposed-flag) and not applied | [CONTROL_HIT_TEST.md#forms-tried](CONTROL_HIT_TEST.md#forms-tried) |
+| `0x004738a0` | UIEditBox::Draw | 0.643 | 973 |  | note: one `redrawFrames = redraw` after the texture block (linked 0.873, aligned 215/310; the per-arm stores gave 206/975 strict but 0.830 linked); retail keeps the width and the redraw count in memory; the caret store now writes the member (the old 440 stored through a self-initialised pointer) | [EDIT_BOX_DRAW.md#forms-tried](EDIT_BOX_DRAW.md#forms-tried) |
+| `0x00474150` | UIEditBox::OnChar | 0.970 | 1005 |  | note: Backspace: retail gives the cursor eax, VC6 here edx; retail's cursor read is an in-arm read hoisted between the test and the branch (as the 1004 form has it), but that form builds the count before loading the text. Enter's eventCode register follows the Backspace form (eax only with the 339 form). One local (1004 length / 351 cursor), no locals (339), call as condition and swapped decrements (1002) are worse; every local placement, accessor and helper form lands on one of those four | [EDIT_BOX_ON_CHAR.md#forms-tried](EDIT_BOX_ON_CHAR.md#forms-tried) |
+| `0x00477e90` | UIListBox::ButtonDown | 0.912 | 342 |  | note: explicit y-before-x reads correct the old 322-position candidate's invalid-point fault order; full extent remains 342 bytes; see [behavior proof](LIST_BOX_BUTTON_DOWN.md) | [LIST_BOX_BUTTON_DOWN.md#forms-tried](LIST_BOX_BUTTON_DOWN.md#forms-tried) |
+| `0x00478e10` | UIMultiState::ContainsPoint | 0.939 | 329 |  | note: frame and head are retail's (the area is tested in place, no RECT copy); the opaque-result tail differs as in UIButton slot 28 `0x004734c0`; the same exposed-flag probe gives 318/329 (flag and format stores swapped), not applied | [CONTROL_HIT_TEST.md#forms-tried](CONTROL_HIT_TEST.md#forms-tried) |
+| `0x0047a400` | UIDropDownList::LayoutParts | 0.898 | 962 |  | note: the area bottom written from the list gives retail's store order; VC6 forms it with `lea edx, [edi + edx - 2]` (retail adds the scroll bottom's `sub eax, 2` value) and swaps ebx/edi, shifting later scratch registers | [GAMEUI.md#uidropdownlistlayoutparts](GAMEUI.md#uidropdownlistlayoutparts) |
+| `0x0047b490` | TextureHasColor | 0.881 | 220 |  | note: 75/84 insns aligned; the indexed row loop (`row = bits + y * width`) is retail's; left: VC6 ORs green and blue first and branches on the last `or` where retail ORs red and green, then blue, and tests; Unlock's result as neg/sbb/and where retail branches to a shared `return 0` (TEXTURE_HAS_COLOR.md) | [TEXTURE_HAS_COLOR.md#forms-tried](TEXTURE_HAS_COLOR.md#forms-tried) |
 
 ## GR_BitString.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004239c0` | GR_BitString::ShiftBitsTowardFront | 0.893 | 420 |  |  |  |
-| `0x00423b70` | GR_BitString::ShiftBitsTowardBack | 0.741 | 442 |  |  |  |
+| `0x004239c0` | GR_BitString::ShiftBitsTowardFront | 0.893 | 420 |  | note: `this` and `count` swap ebx/ebp (retail: this in ebp, count in ebx) and VC6 computes `32 - count` later; re-reading `data` for `src` fixes the allocation but adds a load (148/423, 7 differing instructions) (src/krusty2/GR_BitString.cpp) |  |
+| `0x00423b70` | GR_BitString::ShiftBitsTowardBack | 0.741 | 442 |  | note: same size and block layout; `dst` and `src` swap esi/edx (retail keeps `src` in esi) and two swap-macro ORs end in the other register (src/krusty2/GR_BitString.cpp) |  |
 
 ## GraphicsTest.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0047bd10` | GraphicsTest::DrawCircle | 0.949 | 917 |  |  |  |
+| `0x0047bd10` | GraphicsTest::DrawCircle | 0.949 | 917 |  | note: DrawCircle: x87 operand order of the second inline cross product (retail loads the axis copy first) and the x centre sum; the basis written through `basis(row, column)` gives the transform's matrix-first order (docs/GRAPHICSTEST.md) |  |
 
 ## Grid1.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0047caa0` | DrawableGridNodeSharedTextures::SelectTexture | 0.910 | 1712 |  |  |  |
-| `0x0047d780` | DrawableGridNodeSharedTextures::BuildBlockTexture | 0.524 | 977 |  |  |  |
+| `0x0047caa0` | DrawableGridNodeSharedTextures::SelectTexture | 0.910 | 1712 |  | note: slot 3 texture stage switch; with the terrain/extra casts 63 instructions differ, mostly after the stage ladder, whose fourth compare VC6 folds (20 bytes short) |  |
+| `0x0047d780` | DrawableGridNodeSharedTextures::BuildBlockTexture | 0.524 | 977 |  | note: 50 code diffs: `je @321 ; mov esi, [esp + N]` vs `je @315`; `mov eax, [esi]` vs `mov edi, [esp + N]`; slot order differs; 2026-12-07: 22 head and copy-back forms, none kept (GRID1.md) |  |
 
 ## Griddraw.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0047de90` | GridVertexCache::GetVertex | 0.867 | 1194 |  |  | [GRIDDRAW.md#gridvertexcachegetvertex](GRIDDRAW.md#gridvertexcachegetvertex) |
-| `0x0047f210` | DrawableGridNode::RebuildBlockBuffers | 0.876 | 1577 |  |  | [GRIDDRAW.md#drawablegridnoderebuildblockbuffers](GRIDDRAW.md#drawablegridnoderebuildblockbuffers) |
-| `0x004815e0` | DrawableGridNode::ComputeViewerDetail | 0.630 | 1082 |  |  | [GRIDDRAW.md#drawablegridnodecomputeviewerdetail](GRIDDRAW.md#drawablegridnodecomputeviewerdetail) |
-| `0x00481de0` | DrawableGridNode::WalkVisibilityQuadrants | 0.376 | 1750 |  |  | [GRIDDRAW.md#drawablegridnodewalkvisibilityquadrants](GRIDDRAW.md#drawablegridnodewalkvisibilityquadrants) |
+| `0x0047de90` | GridVertexCache::GetVertex | 0.867 | 1194 |  | note: 30 code diffs: retail lacks `mov esi, [esp + N]`; `mov edi, [ebp*N + N]` vs `mov edi, [esp + N]`; [GRIDDRAW.md](GRIDDRAW.md#gridvertexcachegetvertex) | [GRIDDRAW.md#gridvertexcachegetvertex](GRIDDRAW.md#gridvertexcachegetvertex) |
+| `0x0047f210` | DrawableGridNode::RebuildBlockBuffers | 0.876 | 1577 |  | note: 29 code diffs: retail adds `xor esi, esi`; retail lacks `xor edi, edi`; slot order differs; [GRIDDRAW.md](GRIDDRAW.md#drawablegridnoderebuildblockbuffers) | [GRIDDRAW.md#drawablegridnoderebuildblockbuffers](GRIDDRAW.md#drawablegridnoderebuildblockbuffers) |
+| `0x004815e0` | DrawableGridNode::ComputeViewerDetail | 0.630 | 1082 |  | note: retail keeps both axis deltas on the x87 stack across the near/far branch (`fcom`, spilled in the arms) and pushes edi after the coarse return; VC6 stores them, which shifts the frame (the 65535 clamps now branch as retail); [GRIDDRAW.md](GRIDDRAW.md#drawablegridnodecomputeviewerdetail) | [GRIDDRAW.md#drawablegridnodecomputeviewerdetail](GRIDDRAW.md#drawablegridnodecomputeviewerdetail) |
+| `0x00481de0` | DrawableGridNode::WalkVisibilityQuadrants | 0.376 | 1750 |  | note: register allocation (retail keeps `coarse` in ebx) and slots differ; session 25 set `coarse = 1` on the size-16 `b0` path and split the depth switch out of the visible branch (linked masked 0.663 -> 0.711); [GRIDDRAW.md](GRIDDRAW.md#drawablegridnodewalkvisibilityquadrants) | [GRIDDRAW.md#drawablegridnodewalkvisibilityquadrants](GRIDDRAW.md#drawablegridnodewalkvisibilityquadrants) |
 
 ## GridNode.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00483d40` | GridNode::IntersectSegment | 0.691 | 4140 |  |  |  |
+| `0x00483d40` | GridNode::IntersectSegment | 0.691 | 4140 |  | note: slot 1: rounds its four cell indices with retail's inline-asm fistp helper, called through its reconstruction (FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the ebp frame (aligned 1218/1387); `__ftol` stays for the other four casts, as retail; retail keeps p1 in its argument slot and nx/ny in ebx/edi |  |
 
 ## GUIManager.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00486170` | GUIManager::CopyScreenToTexture | 0.702 | 896 |  |  |  |
-| `0x00488120` | GUIUser::SetPointerDevice | 0.889 | 52 |  |  |  |
+| `0x00486170` | GUIManager::CopyScreenToTexture | 0.702 | 896 |  | note: 52 code diffs: retail lacks `xor ebx, ebx`; `cmp ecx, ebx` vs `xor ebx, ebx`; frame 0xa4 vs 0xb0, slot order differs |  |
+| `0x00488120` | GUIUser::SetPointerDevice | 0.889 | 52 |  | note: retail materialises `device ? owner : 0` before the zero test, VC6 threads the ternary's null arm (src/krusty2/GUIManager.cpp; docs/GUI_POINTER_HELPERS.md lists the forms tried) |  |
 
 ## Krusty3DObjects.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0048b100` | VisualCue::Tick | 0.936 | 2796 |  |  |  |
+| `0x0048b100` | VisualCue::Tick | 0.936 | 2796 |  | note: the field-of-view conversion keeps retail's two multiplies (0.5 then 0.01745329) through a parenthesised macro; one function-scope `direction` reused by the placement block and every mode gives retail's integer-move copy of the camera column; a function-scope `position`, scalar-first `+=` products and direct screenX/screenY reads give retail's frame and x87 order; left is register allocation: the build caches 0 in ebx for `cmp byte, bl` (retail edi, `finished` tested through cl, ebp for the PointAt copy); with that test as `== 2` (diagnostic) 2735/2796 |  |
 
 ## KrustyBike.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
 | `0x0048e3e0` | KrustyBike::SelectRiderPose | 0.999 | 2744 |  |  | [KRUSTYBIKE.md#selectriderpose](KRUSTYBIKE.md#selectriderpose) |
-| `0x0048eea0` | KrustyBike::UpdateRiderPose | 0.980 | 2920 |  |  | [KRUSTYBIKE.md#updateriderpose](KRUSTYBIKE.md#updateriderpose) |
-| `0x004919a0` | KrustyBike::IsSpeedGainBelowLimit | 0.865 | 229 |  |  | [KRUSTYBIKE.md#isspeedgainbelowlimit](KRUSTYBIKE.md#isspeedgainbelowlimit) |
-| `0x00491d10` | KrustyBike::FindPlacement | 0.867 | 1296 |  |  | [KRUSTYBIKE.md#findplacement](KRUSTYBIKE.md#findplacement) |
-| `0x00492ad0` | KrustyBike::SendStateDelta | 0.986 | 2315 |  |  | [KRUSTYBIKE.md#sendstatedelta](KRUSTYBIKE.md#sendstatedelta) |
-| `0x00493660` | KrustyBike::InterpolateNetworkState | 0.972 | 8545 |  |  | [KRUSTYBIKE.md#interpolatenetworkstate](KRUSTYBIKE.md#interpolatenetworkstate) |
+| `0x0048eea0` | KrustyBike::UpdateRiderPose | 0.980 | 2920 |  | note: slot 102, frame 0x50 exact, aligned 740 of 753 (was 732); the crash clamp is Bike's min(max(t, 0.25), 0.75) through the inline helpers, which spills t to the dt slot as retail does; left: VC6 cross-jumps the head-turn arms differently (retail keeps the + side hold block and the - side retarget tail), `jne call ; jmp skip` vs retail `je skip ; jmp call` in the trick-chain switch, the `+0x153c = 0` else block before the shared advance | [KRUSTYBIKE.md#updateriderpose](KRUSTYBIKE.md#updateriderpose) |
+| `0x004919a0` | KrustyBike::IsSpeedGainBelowLimit | 0.865 | 229 |  | note: 8 code diffs: retail adds `mov edx, [edx + 0x60c] ; fsub [ecx + 0x~`; retail lacks `fsub [ecx + 0xb8]`. 2026-12-07: mode/settings reference or pointer locals, a block around the test and a row pointer compile the same; TrackGame locals give 100; the block-scoped array lever does not apply (both tables are filled before the branch) | [KRUSTYBIKE.md#isspeedgainbelowlimit](KRUSTYBIKE.md#isspeedgainbelowlimit) |
+| `0x00491d10` | KrustyBike::FindPlacement | 0.867 | 1296 |  | note: every game read through g_TrackGame (retail reloads it after case 4's `*a3` store; aligned 275 -> 309); prologue, frame 0x20 and lim in ebp match (if/else flag/lim, mode 2/3 copy path breaks); the 2/3 normalise join sits after the invsqrt arm (retail after the zero arm), its query call is not cross-jumped into the shared call, and retail homes the case 0/4 call in case 4 (candidate in case 0); candidate 1288 bytes | [KRUSTYBIKE.md#findplacement](KRUSTYBIKE.md#findplacement) |
+| `0x00492ad0` | KrustyBike::SendStateDelta | 0.986 | 2315 |  | note: 10 code diffs (frame 0x34 exact): record-interval branch `je @end ; jmp @deltas` vs retail `jne @deltas ; jmp @end`, network branch conditional jump vs retail `push 0 ; jmp @end+1`, and the register choice it drags along | [KRUSTYBIKE.md#sendstatedelta](KRUSTYBIKE.md#sendstatedelta) |
+| `0x00493660` | KrustyBike::InterpolateNetworkState | 0.972 | 8545 |  | note: aligned 2203, 70 differing (frame 0x58 and slots exact; 2026-12-07: the wheel roll's \|v\| through a `KbMagnitude` helper summing z*z + (x*x + y*y) as Vec3Normalize does loads y, x, z as retail, 2349 -> 2351, aligned 2197 -> 2203); the poseBlend smoothing goes through a `VehicleSmoother* axis` local and the replay clock is read per arm (retail's entry registers); the lerps subtract the member read, which recomputes `c - b` and gives retail's 1-in-ebp/0-in-edi constant registers; left: `c` widened through its stack home (12 of the 13 extra bytes; the no-local form fixes it but returns the old allocation); the velocity AllowWarping load folded into its compare (the position block's `(len+50)^2` store already precedes its test; only the compare is scheduled earlier); the delta and position copy schedules; restating `to` in an arm of the byte lerps (the bool-in-bl lever) is inert in the first arm and worse in the others; pose bytes in 0x492670/0x492ad0 scale by 255.0f (0x551420), and 100.0f is 0x5505ec | [KRUSTYBIKE.md#interpolatenetworkstate](KRUSTYBIKE.md#interpolatenetworkstate) |
 
 ## KrustyBikeCamera.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00497e20` | KrustyBikeCamera::Tick | 0.800 | 352 |  |  |  |
+| `0x00497e20` | KrustyBikeCamera::Tick | 0.800 | 352 |  | note: 10 code diffs: `mov ecx, [A]` vs `mov edx, [A]`; retail lacks `lea eax, [esp + N] ; mov edx, [ecx + 0x~` |  |
 
 ## LightEmitter.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0049e6b0` | LightManager::LightAny | 0.553 | 2764 |  |  | [LIGHTEMITTER.md#lightmanagerlightany](LIGHTEMITTER.md#lightmanagerlightany) |
-| `0x0049f1c0` | LightManager::LightOne | 0.477 | 1808 |  |  | [LIGHTEMITTER.md#lightmanagerlightone](LIGHTEMITTER.md#lightmanagerlightone) |
-| `0x0049f8d0` | LightManager::LightAmbientPlusOne | 0.309 | 2235 |  |  | [LIGHTEMITTER.md#lightmanagerlightambientplusone](LIGHTEMITTER.md#lightmanagerlightambientplusone) |
+| `0x0049e6b0` | LightManager::LightAny | 0.553 | 2764 |  | note: LightAny, registered 2026-12-07 at its full extent (jump table to 0x0049f17c); 584 of 867 instructions aligned, candidate 2752 bytes; the colour cast is inline as in retail; clean in emu case grid_light_vertices ([LIGHTEMITTER.md](LIGHTEMITTER.md#lightmanagerlightany)) | [LIGHTEMITTER.md#lightmanagerlightany](LIGHTEMITTER.md#lightmanagerlightany) |
+| `0x0049f1c0` | LightManager::LightOne | 0.477 | 1808 |  | note: LightOne, registered 2026-12-07 (code to 0x0049f8b8 plus a 6-entry jump table); 406 of 590 instructions aligned; the candidate is 1624 bytes, 184 short of retail, so part of the body is structured differently (re-read the bytes); clean in emu case grid_light_vertices ([LIGHTEMITTER.md](LIGHTEMITTER.md#lightmanagerlightone)) | [LIGHTEMITTER.md#lightmanagerlightone](LIGHTEMITTER.md#lightmanagerlightone) |
+| `0x0049f8d0` | LightManager::LightAmbientPlusOne | 0.309 | 2235 |  | note: LightAmbientPlusOne, registered 2026-12-07; 544 of 697 instructions aligned, candidate 2232 bytes; clean in emu case grid_light_vertices ([LIGHTEMITTER.md](LIGHTEMITTER.md#lightmanagerlightambientplusone)) | [LIGHTEMITTER.md#lightmanagerlightambientplusone](LIGHTEMITTER.md#lightmanagerlightambientplusone) |
 
 ## MatrixUtil.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004a1a50` | ProjectPoints | 0.971 | 175 |  |  |  |
+| `0x004a1a50` | ProjectPoints | 0.971 | 175 |  | note: 1 code diffs: `fld [ecx + 4] ; fmul [eax + 0x28]` vs `fld [eax + 0x28] ; fmul [ecx + 4]` ; operator()/operator[] accessors give no gain either |  |
 
 ## MorphBastardModifier.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004a33b0` | MorphBastardModifier::LoadParameterFile | 0.893 | 2046 |  |  |  |
-| `0x004a3c80` | MorphBastardModifier::ControllerAngles | 0.948 | 3878 |  |  |  |
+| `0x004a33b0` | MorphBastardModifier::LoadParameterFile | 0.893 | 2046 |  | note: spill homes of the loop scalars and the two inverse temporaries; store scheduling at the end of the object's inverse; operand order of the m[3][0] products in the channel inverse |  |
+| `0x004a3c80` | MorphBastardModifier::ControllerAngles | 0.948 | 3878 |  | note: retail extent is 3878 bytes; size, frame 0x1fc and call sequence now retail's (the product as MatrixMultiply's by-value text, inline row/cross helpers in the x block, per-block angles, `x * (t * y)` products). Left: term order of four product sums, two cross-copy schedules, the x block's t*y/t*z reloads, one `add esp` before `fcomp` (MORPHBASTARDMODIFIER.md); round 7 (2026-12-07): named t*y/t*z locals 555..1535, uniform MbMultiply groupings 2543..2963, none kept |  |
 
 ## Motnctrl.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004a5e40` | MotionManager::LoadVue | 0.897 | 1090 |  |  | [MOTNCTRL.md#loadvue](MOTNCTRL.md#loadvue) |
-| `0x004a70c0` | Character::AdvanceMotionInterpolated | 0.532 | 3327 |  |  | [MOTNCTRL.md#advancemotioninterpolated](MOTNCTRL.md#advancemotioninterpolated) |
-| `0x004a7dc0` | RotatePose | 0.964 | 523 |  |  | [MOTNCTRL.md#rotatepose](MOTNCTRL.md#rotatepose) |
+| `0x004a5e40` | MotionManager::LoadVue | 0.897 | 1090 |  | note: register permutation: retail file in ebx, poses and the zero constant in ebp, path in esi; the candidate swaps ebx/ebp and esi/edi | [MOTNCTRL.md#loadvue](MOTNCTRL.md#loadvue) |
+| `0x004a70c0` | Character::AdvanceMotionInterpolated | 0.532 | 3327 |  | note: aligned 693/958 (was 342): two blend inlines (3 and 5 unused poses) give retail's 2/4 CharacterPose ctor calls, the playback extrapolation is an inline helper with retail's call order; left: `this` in edi vs esi, the blend loop's unused sums/extrapolation (retail calls operator-/*/*/+), the frame | [MOTNCTRL.md#advancemotioninterpolated](MOTNCTRL.md#advancemotioninterpolated) |
+| `0x004a7dc0` | RotatePose | 0.964 | 523 |  | note: 4 code diffs: `fld [esi + 0x20]` vs `mov [esp + N], ecx`; retail lacks `mov [esp + N], ecx`; slots differ | [MOTNCTRL.md#rotatepose](MOTNCTRL.md#rotatepose) |
 | `0x004a8c50` | Character::ApplyMotionBlendAtPhase | 0.772 | 1011 |  |  | [MOTNCTRL.md#applymotionblendatphase](MOTNCTRL.md#applymotionblendatphase) |
 | `0x004a9050` | Character::ApplyFourMotionBlendAtPhase | 0.411 | 2138 |  |  | [MOTNCTRL.md#applyfourmotionblendatphase](MOTNCTRL.md#applyfourmotionblendatphase) |
 
@@ -266,13 +269,13 @@ R 0, S 0, not yet 161. With a search record: 92.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004aced0` | NetworkInterface::DispatchMessages | 0.961 | 370 |  |  |  |
+| `0x004aced0` | NetworkInterface::DispatchMessages | 0.961 | 370 |  | note: ring slot addressed through a byte-offset helper (fixes every SIB order); retail loads `from` before `lea ebx, [edx + edi]` for the system-message pointer, VC6 forms the pointer first (`mov ebx, edi ; add ebx, ecx`) and pushes system[2] from edx instead of eax |  |
 
 ## overlay.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004b6710` | Overlay::RestoreRect | 0.475 | 365 |  |  |  |
+| `0x004b6710` | Overlay::RestoreRect | 0.475 | 365 |  | note: retail keeps `whole` and the byte count on the stack (6 slots), the destination in ebp and the row count in eax; VC6 keeps `whole` in edi, the byte count in ebp and the destination and row count on the stack |  |
 
 ## Particles.cpp
 
@@ -284,204 +287,204 @@ R 0, S 0, not yet 161. With a search record: 92.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004bdc00` | SoundMemoryManager::LoaderThreadProc | 0.761 | 483 |  |  |  |
-| `0x004be910` | PCSoundInterface::SetPrimaryFormat | 0.824 | 158 |  |  |  |
+| `0x004bdc00` | SoundMemoryManager::LoaderThreadProc | 0.761 | 483 |  | note: retail extent 483; `while (1)` gives retail's top-tested queue loop (155 insns); left: retail ebp=audio, ebx=&cs then loaded, edi=&sound cs, ready/bytes spilled (frame 0xc vs 8) |  |
+| `0x004be910` | PCSoundInterface::SetPrimaryFormat | 0.824 | 158 |  | note: 6 code diffs: retail adds `mov [esp + N], edx`; retail adds `mov [esp + N], edx` |  |
 
 ## PCGame.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004c0d10` | PCGame::ProfileDisplays | 0.998 | 1790 |  |  |  |
+| `0x004c0d10` | PCGame::ProfileDisplays | 0.998 | 1790 |  | note: retail stores the surface description's size right after the memset, VC6 after pushing the 0x005119c0 arguments ; helpers, a derived-struct constructor, pointer/format locals and sizeof spellings do not move it (retail stores it after the pushes in the matched 0x004c5950) |  |
 
 ## PCInputDeviceType.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004c3100` | PCJoystickDevice::ReadBufferedState | 0.979 | 1525 |  |  | [JOYSTICK_BUFFERED_STATE.md#identity-and-complete-extent](JOYSTICK_BUFFERED_STATE.md#identity-and-complete-extent) |
-| `0x004c3790` | PCJoystickDevice::ReadImmediateState | 0.993 | 454 |  |  | [JOYSTICK_IMMEDIATE_STATE.md#identity-and-complete-extent](JOYSTICK_IMMEDIATE_STATE.md#identity-and-complete-extent) |
+| `0x004c3100` | PCJoystickDevice::ReadBufferedState | 0.979 | 1525 |  | note: 1657 B at retail size, counts equal since FilterAxisSpike returns the spike value from inside the filter test (`return (...) ? current : value;`; was 102/1449 masked with an extra `push ebp`/`xor ebp, ebp`); left: the `mov reg, [edi]` load order in axis cases 0/1 and the frame-local order (axis/count/i/events). Before: Linked 0.915. Retail's arm-local spike temporaries (ebx/ebp, a separate `mov eax, [edi]` on the unfiltered path) leave no register for VC6's zero; FilterAxisSpike taking `const unsigned long&` gives aligned 314 of 416 (from 356); [JOYSTICK_BUFFERED_STATE.md](JOYSTICK_BUFFERED_STATE.md#identity-and-complete-extent) | [JOYSTICK_BUFFERED_STATE.md#identity-and-complete-extent](JOYSTICK_BUFFERED_STATE.md#identity-and-complete-extent) |
+| `0x004c3790` | PCJoystickDevice::ReadImmediateState | 0.993 | 454 |  | note: one instruction: retail pushes the zero register (`push ebp`) for the release arm's QueueEvent argument, the candidate pushes eax; `int pressed = buttonStates[i].state = state.buttons[i] >> 7;` took it from 373 (src/krusty2/PCInputDeviceType.cpp). The scratch rotation runs on from the axis block: retail's release arm starts one turn later than any form found (round 9 list in JoystickImmediateState.cpp); [JOYSTICK_IMMEDIATE_STATE.md](JOYSTICK_IMMEDIATE_STATE.md#identity-and-complete-extent) | [JOYSTICK_IMMEDIATE_STATE.md#identity-and-complete-extent](JOYSTICK_IMMEDIATE_STATE.md#identity-and-complete-extent) |
 
 ## PCTexMap.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004c69c0` | PCTextureMap::CreateSurface | 0.952 | 2033 |  |  |  |
-| `0x004c71c0` | PCTextureMap::Clone | 0.799 | 600 |  |  |  |
-| `0x004c7b40` | PCTextureMap::CopyRectTo | 0.861 | 750 |  |  |  |
+| `0x004c69c0` | PCTextureMap::CreateSurface | 0.952 | 2033 |  | note: 557/579 insns aligned (2036 compiled); a format list per fallback case gives retail's mip chain; the non-mip chain cross-jumps into its 4444 case where retail keeps the 565 case (PCTEXTUREMAP.md) |  |
+| `0x004c71c0` | PCTextureMap::Clone | 0.799 | 600 |  | note: retail extent 600 (538 is the masked comparable count), candidate 590; 43 code diffs, all in the 8-bit colour-key block: retail builds the key in edx with ebx as the byte scratch and loads the vtable late; the ebx/ebp swap of the cached 1 and the pointer |  |
+| `0x004c7b40` | PCTextureMap::CopyRectTo | 0.861 | 750 |  | note: 199/232 insns aligned (746 compiled); a walking source pointer (16-bit) and a `from - left` row pointer (8-bit) give retail's loops without volatile; left: `top`/`bottom` in edi/ebx where retail has ebx/edi, and the 8-bit loop spills `left - to` where retail spills the row pointer (TEXTURE_RECT_COPY.md) |  |
 
 ## PCVideoCard.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004ca520` | PCVideoCard::CreateModeSurfaces | 0.547 | 116 |  |  |  |
-| `0x004ca5a0` | PCVideoCard::ProbeNonLocalTextureMemory | 0.646 | 486 |  |  |  |
-| `0x004cab00` | PCVideoCard::ProbePartialTextureUploads | 0.786 | 1129 |  |  |  |
-| `0x004cb330` | MeanTextureChannelDifference | 0.868 | 629 |  |  |  |
+| `0x004ca520` | PCVideoCard::CreateModeSurfaces | 0.547 | 116 |  | note: Complete native-reviewed candidate; register allocation and load scheduling differ: retail forms `width * height` once and loads every field and the budget before the test (2026-12-07: 5 more forms, none closer). See DISPLAY_SURFACE_HELPERS.md. |  |
+| `0x004ca5a0` | PCVideoCard::ProbeNonLocalTextureMemory | 0.646 | 486 |  | note: Corrected full RET extent; complete native-reviewed candidate. See NONLOCAL_TEXTURE_MEMORY.md. |  |
+| `0x004cab00` | PCVideoCard::ProbePartialTextureUploads | 0.786 | 1129 |  | note: Complete native-reviewed standalone candidate; 425 since `expected = 0` precedes `rendered = 0` (prologue store order, 2026-11-28). See PARTIAL_TEXTURE_UPLOADS.md. Linked 0.826 (was 0.786): `int` return (single epilogue), created target assigned straight to `render` (esi shared with the mode index) and the cleanup after `if (render)` match retail to 0x4cac5c. Left: `this`/texture frame slots swapped, the first texture cached in ebx instead of the zero register, CreateTextureSurface success arm after the `ret`. Swapped arms 150, one FreeFile 397 |  |
+| `0x004cb330` | MeanTextureChannelDifference | 0.868 | 629 |  | note: 182/205 aligned, frame identical (2026-12-07; was 35/629): the three sums as `total += (float)fabs(...)` with the products parenthesised, untyped lock results walked by typed pointers and `textureWidth` read in place give retail's x87 sequence, frame and loops; the set-up block colours mapFormat, width and the two skips into other registers and the row latch reloads the skips into ecx/edx (retail edx/ebx). See DISPLAY_SURFACE_HELPERS.md. |  |
 
 ## Pixtrans.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004cdf10` | Halve8888 | 0.923 | 615 |  |  |  |
-| `0x004ce420` | Halve1555 | 0.746 | 456 |  |  |  |
+| `0x004cdf10` | Halve8888 | 0.923 | 615 |  | note: 182/203 aligned with `top = sourceRow + x * 2`; VC6 forms the lower row as `top + sourceStride` in edx where retail biases it to the alpha byte (+3) and spills it (2026-12-07: 18 more forms, none closer; PIXTRANS.md) |  |
+| `0x004ce420` | Halve1555 | 0.746 | 456 |  | note: frame 0x10 and the x loop match; VC6 loads `source` into ebp at entry (ebp pushed before the height guard) and forms the next source row in ebp where retail uses eax and copies it at the row head; first pixel's zero extension in ecx (retail edi) (2026-12-07: 11 more row-pointer forms, none closer; PIXTRANS.md) |  |
 | `0x004ce5f0` | Halve555 | 0.569 | 1055 |  |  |  |
 | `0x004cea10` | Halve565 | 0.569 | 1055 |  |  |  |
-| `0x004cee30` | Halve8 | 0.997 | 1133 |  |  |  |
-| `0x004cf2a0` | DitherConvert | 0.887 | 1759 |  |  |  |
+| `0x004cee30` | Halve8 | 0.997 | 1133 |  | note: after the keyed x loop retail reloads the source stride before the width |  |
+| `0x004cf2a0` | DitherConvert | 0.887 | 1759 |  | note: 534/566 aligned; abs() intrinsic, out-parameter quantize and y-derived row pointers; ebp push placement, y loop pointer setup order and the rotated loop entry differ: retail carries `output565 - output555` in edx across the y back edge and keeps the next source row in memory, VC6 carries the source row (2026-12-07: about 100 more forms, none closer; a named stepped row pointer gives retail's slot but is initialised before the height test; PIXTRANS.md) |  |
 
 ## ProCircuitProcs.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004d8fc0` | PCBailoutDlg::HandleEvent | 0.949 | 882 |  |  |  |
-| `0x004d9860` | PCBunnyDlg::HandleEvent | 0.961 | 1122 |  |  |  |
+| `0x004d8fc0` | PCBailoutDlg::HandleEvent | 0.949 | 882 |  | note: 12 instruction diffs: retail loads the message kind into ecx before the circuit (VC6 here: circuit first, kind in eax) and stores the fee member first with other registers |  |
+| `0x004d9860` | PCBunnyDlg::HandleEvent | 0.961 | 1122 |  | note: 13 instruction diffs: the prologue and init-store differences of `0x004d8fc0` |  |
 
 ## ProjectedShadow.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004da7b0` | ProjectedShadow::Init | 0.841 | 842 |  |  | [PROJECTEDSHADOW.md#init](PROJECTEDSHADOW.md#init) |
-| `0x004db0d0` | ProjectedShadow::ComputeBounds | 0.895 | 2020 |  |  | [PROJECTEDSHADOW.md#computebounds](PROJECTEDSHADOW.md#computebounds) |
-| `0x004db8c0` | ProjectedShadow::RenderShadow | 0.447 | 1136 |  |  | [PROJECTEDSHADOW.md#rendershadow](PROJECTEDSHADOW.md#rendershadow) |
-| `0x004dbd30` | ProjectedShadow::Present | 0.438 | 1400 |  |  | [PROJECTEDSHADOW.md#present](PROJECTEDSHADOW.md#present) |
-| `0x004dc2b0` | ProjectedShadow::TintCasterVertices | 0.983 | 352 |  |  | [PROJECTEDSHADOW.md#tintcastervertices](PROJECTEDSHADOW.md#tintcastervertices) |
+| `0x004da7b0` | ProjectedShadow::Init | 0.841 | 842 |  | note: block layout, both release-and-return blocks and the clip rectangle match (841/842 B); register choice in the sprintf/QueryFlag set-up and the saved render-target fields; [PROJECTEDSHADOW.md](PROJECTEDSHADOW.md#init) | [PROJECTEDSHADOW.md#init](PROJECTEDSHADOW.md#init) |
+| `0x004db0d0` | ProjectedShadow::ComputeBounds | 0.895 | 2020 |  | note: the nine row products are a float[3][3]: retail homes them at the array's offsets 0x68..0x84 over projection and never stores a[0][0] (131 of 189 frame accesses now at retail's offsets); the mode-1 diagonal is one chained assignment. Left: retail splits the extent copy by field over three 12-byte regions and gives hi and the mode-3 eye own slots, so the frame is 0xa8 against 0xc0; plus one load schedule; [PROJECTEDSHADOW.md](PROJECTEDSHADOW.md#computebounds) | [PROJECTEDSHADOW.md#computebounds](PROJECTEDSHADOW.md#computebounds) |
+| `0x004db8c0` | ProjectedShadow::RenderShadow | 0.447 | 1136 |  | note: rounds with retail's inline-asm fistp helper, called through its reconstruction (FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the ebp frame (aligned 197/375); the vertex helpers are inlined differently; [PROJECTEDSHADOW.md](PROJECTEDSHADOW.md#rendershadow) | [PROJECTEDSHADOW.md#rendershadow](PROJECTEDSHADOW.md#rendershadow) |
+| `0x004dbd30` | ProjectedShadow::Present | 0.438 | 1400 |  | note: per-format row loops and the three Duff's-device fills as retail; register assignment of the clip fields and the format-9 constants (retail uses byte ops on field_0x94's low byte; 2026-12-07: 8 constant-block forms, none closer, [PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#collisionpoint-and-projectedshadow)); [PROJECTEDSHADOW.md](PROJECTEDSHADOW.md#present) | [PROJECTEDSHADOW.md#present](PROJECTEDSHADOW.md#present) |
+| `0x004dc2b0` | ProjectedShadow::TintCasterVertices | 0.983 | 352 |  | note: rounds with retail's inline-asm fistp helper, called through its reconstruction (FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the ebp frame; 2 bytes left: the commutative base/index order of `vertexBuffer[totalVertices + i]` (`fld [edx+eax]` for retail's `fld [eax+edx]`, buffer base first; index, named-index, pointer, float* subscript, scope and declaration-order forms do not move it); any folded known-value test before the loads gives 352/352, but no plausible wording was found; [PROJECTEDSHADOW.md](PROJECTEDSHADOW.md#tintcastervertices) | [PROJECTEDSHADOW.md#tintcastervertices](PROJECTEDSHADOW.md#tintcastervertices) |
 
 ## Quadtree.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004dcac0` | QuadTree::Insert | 0.979 | 627 |  |  |  |
-| `0x004dcf20` | QuadTree::Remove | 0.676 | 331 |  |  |  |
+| `0x004dcac0` | QuadTree::Insert | 0.979 | 627 |  | note: x and z spill slots swapped (0x2c/0x30) |  |
+| `0x004dcf20` | QuadTree::Remove | 0.676 | 331 |  | note: i and cell cached in edi/edx where retail reads their slots; z in esi; slot order differs; a 48-form sweep and folded known-value tests leave it at 182 (src/krusty2/Quadtree.cpp) |  |
 
 ## QuarryStuntEvent.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004de590` | BaseQuarryEvent::LoadEventObjects | 0.978 | 7951 |  |  |  |
+| `0x004de590` | BaseQuarryEvent::LoadEventObjects | 0.978 | 7951 |  | note: the loader, in src/krusty2/QuarryStuntEvent.cpp: 2160/2209 insns align, 7947 bytes, frame 0x650 and spill homes equal since the key-framed arm declares its iterator at the top (2026-12-07); left: one register in the `needed` sum, the car arm's inner loop (an entry pointer, 4 bytes short of retail's full-path shape; full paths 6599 but 97 insn diffs), registers after the animation loop (docs/QUARRYSTUNTEVENT.md); round 7 (2026-12-07): `needed` sum spellings, initialised estimate locals and an arm-top entry pointer inert, a table local 5760, none kept |  |
 
 ## racesnd.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004e4d10` | RaceSound::RefillStream | 0.940 | 2032 |  |  |  |
+| `0x004e4d10` | RaceSound::RefillStream | 0.940 | 2032 |  | note: two blocks: retail reloads the remainder for the first half's `field_0x18 = rest` (cross-jumped); the second half's looping path keeps half in ebp and the remainder in edx |  |
 
 ## recorder.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004e6f80` | RecorderWorkerThread | 0.968 | 2101 |  |  |  |
-| `0x004e7d60` | VCRInterface::Tick | 0.857 | 2412 |  |  |  |
+| `0x004e6f80` | RecorderWorkerThread | 0.968 | 2101 |  | note: case 1 `goto opened` reproduces retail's jmp into case 2's tail; left: case 2's `[0xc8]=1; Leave` suffix still cross-jumps into case 4 (retail keeps it), and `name`/`headerSize` slots swap (0x08/0x10); real extent 2148 |  |
+| `0x004e7d60` | VCRInterface::Tick | 0.857 | 2412 |  | note: real extent 2412 (code to 0x004e869c, then a 12-entry jump table); the build is 2448, 710 of 808 instructions aligned; 99 code diffs: `jne @767 ; mov eax, [esi + 0x88] ; test~` vs `jne @761 ; mov ecx, [esi + 0x88] ; xor ~`; slot order differs |  |
 
 ## ResourceManager.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004e9030` | ResourceManager::AddArchive | 0.991 | 804 |  |  |  |
+| `0x004e9030` | ResourceManager::AddArchive | 0.991 | 804 |  | note: 5 code diffs, all from retail homing `archive` in the `new` temporary's slot: `mov [esp+0x14], ebx` after the EH state reset and `mov eax, [esp+0x14]` for the success return (the 6 missing bytes) |  |
 
 ## SceneManager.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004edfe0` | Scene::ReadAnimations | 0.973 | 5335 |  |  |  |
+| `0x004edfe0` | Scene::ReadAnimations | 0.973 | 5335 |  | note: instruction stream aligned, frame 0xcfc as retail (sound scalars local to the sound block, `automatic` local to the keyFramed block); left: the low scalar slots 4..0x20 (retail puts the random-set spill in fps's home at 8 and keeps i alone at 0x10; here the spill shares i's home at 4 and fps sits at 0x1c) and the [base + index] order of the two motionCount reads at the motions allocation |  |
 
 ## SelectGamePicProcs.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004f2340` | MultiPlayerDlg::SendStartMessage | 0.824 | 2120 |  |  | [SELECTGAMEPICPROCS.md#multiplayerdlgsendstartmessage](SELECTGAMEPICPROCS.md#multiplayerdlgsendstartmessage) |
-| `0x004f8220` | MPBikeRiderDlg::FillBikeRiderLists | 0.784 | 833 |  |  | [SELECTGAMEPICPROCS.md#mpbikeriderdlgfillbikeriderlists](SELECTGAMEPICPROCS.md#mpbikeriderdlgfillbikeriderlists) |
+| `0x004f2340` | MultiPlayerDlg::SendStartMessage | 0.824 | 2120 |  | note: retail keeps the racer total in memory and bikes/riders/names in edi/ebx/ebp, and tests `start` through the ax of the message.start store; `if (message.start)` and `!= 0` are inert | [SELECTGAMEPICPROCS.md#multiplayerdlgsendstartmessage](SELECTGAMEPICPROCS.md#multiplayerdlgsendstartmessage) |
+| `0x004f8220` | MPBikeRiderDlg::FillBikeRiderLists | 0.784 | 833 |  | note: 57 code diffs: `xor ebp, ebp` vs `xor edi, edi`; `mov [esp + N], ebp ; mov [esp + N], ebp` vs `mov [esp + N], edi ; mov [esp + N], edi`; slot order differs | [SELECTGAMEPICPROCS.md#mpbikeriderdlgfillbikeriderlists](SELECTGAMEPICPROCS.md#mpbikeriderdlgfillbikeriderlists) |
 
 ## ShadowFill.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00461e60` | ShadowFillTriangle | 0.700 | 1453 |  |  |  |
+| `0x00461e60` | ShadowFillTriangle | 0.700 | 1453 |  | note: ShadowFillTriangle, in src/krusty2/ShadowFill.cpp in the shape of Hecker's TextureMapTriangle: frame 0x64 and every slot, the sort, the corner plot, the three edge constructors, the left/right choice and both row loops are retail's; inside the three inlined span fills VC6 gives the cell pointer, the pair count and the last index other registers (retail: cell ebx, the block count formed in place in the pair count's register), and the inlined edge steps follow. Computing `pair` after the y loads took it from 627; span statement order, a reused pair count, row/left/right or named-width signatures, reference parameters and ProjectedShadow's FillShortsUnrolled form (449) do not move it |  |
 
 ## soultree.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004fb8c0` | SoultreeObject::SetMatrixIn | 0.990 | 1096 |  |  | [SOULTREE.md#setmatrixin](SOULTREE.md#setmatrixin) |
-| `0x004fd340` | SoultreeObject::Scale | 0.937 | 630 |  |  | [SOULTREE.md#scale](SOULTREE.md#scale) |
+| `0x004fb8c0` | SoultreeObject::SetMatrixIn | 0.990 | 1096 |  | note: 1 code diff: `lea ecx, [esp + N] ; push ecx` scheduled before the delta.y store where retail has it before the delta.z store. Same size, frame 0x90, calls and slot order since delta is built with the Vec3 constructor (both transposes call 0x004fefb0); the three component stores gave 262/1096 class b | [SOULTREE.md#setmatrixin](SOULTREE.md#setmatrixin) |
+| `0x004fd340` | SoultreeObject::Scale | 0.937 | 630 |  | note: rows _11.._13 written k = 1,3,2,4 and _14 k = 3,1,2,4; the s13 product of _11.._14 loads its operands the other way (retail m3j first) and two _44 products differ (src/krusty2/soultree.cpp) | [SOULTREE.md#scale](SOULTREE.md#scale) |
 
 ## SoulTreePhysics.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00500220` | ResolveContactImpulse | 0.770 | 639 |  |  | [SOULTREEPHYSICS.md#resolvecontactimpulse](SOULTREEPHYSICS.md#resolvecontactimpulse) |
-| `0x005004a0` | ContactSolveImpulse | 0.701 | 1062 |  |  | [SOULTREEPHYSICS.md#contactsolveimpulse](SOULTREEPHYSICS.md#contactsolveimpulse) |
-| `0x00501e90` | SoultreePhysicsBaseObject::AccumulateContactForces | 0.986 | 483 |  |  | [SOULTREEPHYSICS.md#accumulatecontactforces](SOULTREEPHYSICS.md#accumulatecontactforces) |
+| `0x00500220` | ResolveContactImpulse | 0.770 | 639 |  | note: size exact (SoultreeDot for the denominator, member-wise `scaled`, the y/z-parenthesised Vec3-constructor cross SoultreeCrossCtorYZ for the axis); left: retail swaps the WorldToLocal result and `scaled` slots (and the impulse temporaries that share them), and the axis cross loads the other operand first in two products; declaration orders and operand orders are inert | [SOULTREEPHYSICS.md#resolvecontactimpulse](SOULTREEPHYSICS.md#resolvecontactimpulse) |
+| `0x005004a0` | ContactSolveImpulse | 0.701 | 1062 |  | note: size and frame 0x60 exact (torque blocks at function scope, `(y*y') + x*x'`, torque B and uB via parenthesised Vec3-constructor crosses); temporaries in other frame slots; torque cross loads r before n (leaf age; n aliases inert), one tail mov/push schedule | [SOULTREEPHYSICS.md#contactsolveimpulse](SOULTREEPHYSICS.md#contactsolveimpulse) |
+| `0x00501e90` | SoultreePhysicsBaseObject::AccumulateContactForces | 0.986 | 483 |  | note: size exact (dword-wise SoultreeCopyBits for both normalForce copies, Math3D CrossProduct to WorldToLocalDirection, dot product kept in the member with no local: 450 -> 456; a named zero vector in the >= 0 branch: 456 -> 460, every cross term in retail's order); left: the zero branch's normalForceMagnitude = 0 store one temporary load late and its fstp st(0) before the y/z member stores (store after the copy 459, memberwise zero 454) | [SOULTREEPHYSICS.md#accumulatecontactforces](SOULTREEPHYSICS.md#accumulatecontactforces) |
 
 ## Terrain.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x005059d0` | Terrain::Load | 0.985 | 2116 |  |  | [TERRAIN.md#load](TERRAIN.md#load) |
-| `0x00507610` | Terrain::PrepareGeometry | 0.877 | 783 |  |  | [TERRAIN.md#preparegeometry](TERRAIN.md#preparegeometry) |
-| `0x00507c10` | Terrain::QueryGround | 0.970 | 2963 |  |  | [TERRAIN.md#queryground](TERRAIN.md#queryground) |
+| `0x005059d0` | Terrain::Load | 0.985 | 2116 |  | note: TRN loader, 28 differing instructions (2117 B): VC6 caches 3 in ebx where retail caches -1 after the palette branch (about 80 forms tried, dead end); the ownedObjects slot pointer is set before the loop guard; one colour-key move order | [TERRAIN.md#load](TERRAIN.md#load) |
+| `0x00507610` | Terrain::PrepareGeometry | 0.877 | 783 |  | note: Terrain::PrepareGeometry (slot 12), registered 2026-12-07 at its full 783-byte extent; 193 of 219 instructions aligned; the inline-asm FloatToIntFistp helper's float argument is homed with fld/fstp in retail and an integer move here (docs/INLINE_ASM_FLOATTOINT.md "The helper's argument copy"), which shifts the rest of the body; clean in emu case terrain_prepare_geometry | [TERRAIN.md#preparegeometry](TERRAIN.md#preparegeometry) |
+| `0x00507c10` | Terrain::QueryGround | 0.970 | 2963 |  | note: 2963 B, all 970 instructions aligned, 0 instruction diffs (was 1634/3063); rounds with retail's inline-asm fistp helper (FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md); one GetCellCorners call per arm, heights scaled per vertex, one function-scope face, `if (dot < 0) face = -face; *normal = face;` in an if/else against the smooth blend in every branch, and TerrainNormalize with \|v\|^2 through an inline TerrainLengthSq, a named inv and a named result (retail's cross-jumps, copy registers and inline budget); left: v and heights trade frame slots (29 bytes, docs/FAR_MISS_TRIAGE.md); differential emulation fixed two behaviour bugs earlier (the smooth (0,1,3) normal blends corners 0, 1, 2; heights add `(base + slope_x) + slope_z`), clean in emu case terrain_query_ground; retail's dead smooth-normal store in the even (0,1,3) flat-shaded branch is reproduced | [TERRAIN.md#queryground](TERRAIN.md#queryground) |
 
 ## TerrainShadow.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00508bc0` | TerrainShadow::IsShadowVisible | 0.979 | 3087 |  |  | [TERRAINSHADOW.md#isshadowvisible](TERRAINSHADOW.md#isshadowvisible) |
-| `0x00509aa0` | TerrainShadow::BuildShadowVertices | 0.990 | 1788 |  |  | [TERRAINSHADOW.md#buildshadowvertices](TERRAINSHADOW.md#buildshadowvertices) |
+| `0x00508bc0` | TerrainShadow::IsShadowVisible | 0.979 | 3087 |  | note: slot 27 footprint: frame and slots match (lensScale read once into a local; TerrainShadowCross parenthesises the x term's second and both y products); 18 differing instructions: mode 1 right/up copy scheduling, push order around ProjectVertices; the inline budget needs the per-mode accumulate/finish text repeated (macros); [TERRAINSHADOW.md](TERRAINSHADOW.md#isshadowvisible) | [TERRAINSHADOW.md#isshadowvisible](TERRAINSHADOW.md#isshadowvisible) |
+| `0x00509aa0` | TerrainShadow::BuildShadowVertices | 0.990 | 1788 |  | note: 3 instructions: the trivially-rejected test pairs outcodes[c1] & outcodes[c2] and tests c0 in retail, c0 & c1 then c2 in the build (no source order moves it); the shape and the forms tried are in [TERRAINSHADOW.md](TERRAINSHADOW.md#buildshadowvertices) and FAR_MISS_TRIAGE row 88 | [TERRAINSHADOW.md#buildshadowvertices](TERRAINSHADOW.md#buildshadowvertices) |
 
 ## TextService.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0050b080` | TextService::DrawTextInto | 0.802 | 890 |  |  |  |
-| `0x0050b400` | TextService::DrawText4444 | 0.754 | 758 |  |  |  |
-| `0x0050b700` | TextService::DrawText1555 | 0.754 | 758 |  |  |  |
+| `0x0050b080` | TextService::DrawTextInto | 0.802 | 890 |  | note: 30 differing instructions: w and v trade esi and a stack slot; row offsets in other registers |  |
+| `0x0050b400` | TextService::DrawText4444 | 0.754 | 758 |  | note: 31 differing instructions: w and v trade esi and a stack slot; row offsets in other registers |  |
+| `0x0050b700` | TextService::DrawText1555 | 0.754 | 758 |  | note: 31 differing instructions: w and v trade esi and a stack slot; row offsets in other registers |  |
 
 ## TextureCache.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0050c960` | ManagedTextureGroup::RepackWholePages | 0.924 | 3742 |  |  |  |
-| `0x0050dad0` | ManagedTextureGroup::RepackWithPartialBlits | 0.996 | 5020 |  |  |  |
+| `0x0050c960` | ManagedTextureGroup::RepackWholePages | 0.924 | 3742 |  | note: 5 code diffs: `sub esp, 0x80` vs `sub esp, 0x78`; `je @167` vs `je A` |  |
+| `0x0050dad0` | ManagedTextureGroup::RepackWithPartialBlits | 0.996 | 5020 |  | note: repack with partial blits: two of the 9-entry arrays are swapped and a few overlay rows load in another order (src/krusty2/TextureCache.cpp) |  |
 
 ## Tgafile.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00512990` | WriteTga | 0.820 | 1074 |  |  |  |
+| `0x00512990` | WriteTga | 0.820 | 1074 |  | note: shared `fclose; return 1` tail, the stride slot and the byte `descriptor` (its slot holds the pixels) are retail's; VC6 gives the 24-bit and 565 column counters ebx and reloads `file`, so the file slot and the row offsets differ |  |
 
 ## Tire.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x005135f0` | Tire::UpdateContactPatch | 0.990 | 1664 |  |  | [TIRE.md#updatecontactpatch](TIRE.md#updatecontactpatch) |
-| `0x00514550` | Tire::UpdateSuspensionProbe | 0.985 | 4258 |  |  | [TIRE.md#updatesuspensionprobe](TIRE.md#updatesuspensionprobe) |
+| `0x005135f0` | Tire::UpdateContactPatch | 0.990 | 1664 |  | note: UpdateContactPatch: Math3D Vec3 constructor crosses and a named projection give retail's frame slots; left: the lever `lea edi`/first load scheduled after the z product, second TireDot push earlier | [TIRE.md#updatecontactpatch](TIRE.md#updatecontactpatch) |
+| `0x00514550` | Tire::UpdateSuspensionProbe | 0.985 | 4258 |  | note: aligned 1176, frame 0xc0 matches (function-scope `rolled`); 0x53304c is stdcall D3DRMVectorRotate; the score as a statement before the n3 test gives retail's `fcom`; retail keeps four call/ctor temporaries in rolled's slot (disp32 leas, the whole 12-byte size gap; rolled is already first assigned at its single use, so this is slot order among tied 12-byte symbols, not liveness; block-scoping the frame matrix, moving rolled's declaration, copying through it or block-scoping it are inert or worse); left: owner branch loads the side pointer late (the reference forms that fix it commute the lateral cross instead), the lateral x products load b first, a few copy-store orders | [TIRE.md#updatesuspensionprobe](TIRE.md#updatesuspensionprobe) |
 
 ## Track.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00517340` | Track::PlaceNear | 0.626 | 1509 |  |  |  |
+| `0x00517340` | Track::PlaceNear | 0.626 | 1509 |  | note: 44 code diffs: retail lacks `mov [esp + N], 0`; `add esp, 0x24` vs `add esp, 0x20`; frame 0x24 vs 0x20 |  |
 
 ## TrackOverlay.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00519a20` | StatsOverlay::DrawStandings | 0.889 | 1002 |  |  | [TRACKOVERLAY.md#statsoverlaydrawstandings](TRACKOVERLAY.md#statsoverlaydrawstandings) |
-| `0x0051bed0` | RadarOverlay::DrawRacers | 0.951 | 1160 |  |  | [TRACKOVERLAY.md#radaroverlaydrawracers](TRACKOVERLAY.md#radaroverlaydrawracers) |
+| `0x00519a20` | StatsOverlay::DrawStandings | 0.889 | 1002 |  | note: 31 code diffs: `this` and the view swap edi/ebp, retail lacks the after-loop `cmp edi, edx ; jl` and reloads `this` elsewhere in the draw loop; compare-free forms hold `this` through the strcmp loop (docs/TRACKOVERLAY.md) | [TRACKOVERLAY.md#statsoverlaydrawstandings](TRACKOVERLAY.md#statsoverlaydrawstandings) |
+| `0x0051bed0` | RadarOverlay::DrawRacers | 0.951 | 1160 |  | note: 3 code diffs: retail lacks `add edx, 0x5e0 ; push edx ; push ecx`; retail adds `add edx, 0x5e0`; slots differ | [TRACKOVERLAY.md#radaroverlaydrawracers](TRACKOVERLAY.md#radaroverlaydrawracers) |
 
 ## uiinfo.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00522440` | TrackGameMode::ResetDefaults | 0.979 | 427 |  |  |  |
-| `0x005238f0` | TrackGameMode::FindDataFile | 0.958 | 355 |  |  |  |
+| `0x00522440` | TrackGameMode::ResetDefaults | 0.979 | 427 |  | note: 2 diffs: retail schedules the +0x2828 store after `mov edx, 2` and places the second 0x1ec-byte rep movsd after the +0x196c store; ~21,000 store-order/copy-form/zeroing variants swept |  |
+| `0x005238f0` | TrackGameMode::FindDataFile | 0.958 | 355 |  | note: block layout and the single `return 0` tail are retail's; retail keeps fopen's result in eax until the found block (`mov edx, eax` there), VC6 here gives `file` edx after each fopen |  |
 
 ## Vehicle.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x005257a0` | Vehicle::Vehicle | 0.993 | 745 |  |  | [VEHICLE.md#constructor](VEHICLE.md#constructor) |
-| `0x00527a20` | Vehicle::ApplyWheelDriveAndFriction | 0.996 | 870 |  |  | [VEHICLE.md#applywheeldriveandfriction](VEHICLE.md#applywheeldriveandfriction) |
-| `0x005286a0` | Vehicle::UpdateLeanFromNormal | 0.957 | 784 |  |  | [VEHICLE.md#updateleanfromnormal](VEHICLE.md#updateleanfromnormal) |
-| `0x0052a940` | Vehicle::SimulateFrame | 0.996 | 3254 |  |  | [VEHICLE.md#simulateframe](VEHICLE.md#simulateframe) |
+| `0x005257a0` | Vehicle::Vehicle | 0.993 | 745 |  | note: leanCos/wheelForwardAlignment written where VC6 picks the hoisted pair (after throttleAxis), so 0x4b0/0x4b4 go into the weightForce copy as in retail; left: the `mov eax, 0x3ccccccd` (0.025f) load is one store early (before leanAxis' 0x4fc store). The load is not distance-limited: it always follows the last remaining 1.0f store from eax (driveForceScale), whatever stores are added or removed around it, and the pair goes into the copy from any place between throttleAxis and stepTime; retail keeps the load below leanAxis' store. leanAxis before driveForceScale puts the load right but swaps those two stores (741, a different pair) | [VEHICLE.md#constructor](VEHICLE.md#constructor) |
+| `0x00527a20` | Vehicle::ApplyWheelDriveAndFriction | 0.996 | 870 |  | note: `normalLoad = 0` scheduled after the dword-wise zero copy (retail: between its second and third temporary loads); round 10: the store as a constructor argument of the zero vector and `Vec3(0.0f)` do not move it (837-841); round 15: the dot product kept in the member (SoulTreePhysics `0x00501e90` form) is 840-841, and a ruler shows the store's place is a block-distance effect, not statement order | [VEHICLE.md#applywheeldriveandfriction](VEHICLE.md#applywheeldriveandfriction) |
+| `0x005286a0` | Vehicle::UpdateLeanFromNormal | 0.957 | 784 |  | note: slot 56: two side-cross products load their multiplicands in the other order (retail side.y*a.z, a.x*side.z); source operand order has no effect; four named intermediates (facing, root, sine, cosine) give 762 | [VEHICLE.md#updateleanfromnormal](VEHICLE.md#updateleanfromnormal) |
+| `0x0052a940` | Vehicle::SimulateFrame | 0.996 | 3254 |  | note: 40 differing instructions (3257 B; backingUp and DriveForce's reversing are char). The lift tilt-axis arm is laid out after the Rotate(k) arm (30 control-flow forms, dead end); prevSpeed is loaded before the wheel-count store; some local slots differ | [VEHICLE.md#simulateframe](VEHICLE.md#simulateframe) |
 
 ## VisibilityQuadTree.cpp
 
@@ -493,4 +496,4 @@ R 0, S 0, not yet 161. With a search record: 92.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x005329e0` | Wrecker::PushProbesOutOfBox | 0.650 | 1312 |  |  |  |
+| `0x005329e0` | Wrecker::PushProbesOutOfBox | 0.650 | 1312 |  | note: every instruction equal; slot order only (retail keeps `push` nearest esp, then the y/x extent copies, `p`) |  |

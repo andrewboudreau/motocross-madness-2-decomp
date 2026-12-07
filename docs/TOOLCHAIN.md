@@ -255,7 +255,8 @@ fields are what a person decides:
   quote, with the headings that quote it.
 
 `measured` is what the census gives: the linked `symbol` and `object`, the
-strict `score`, the retail `size` in bytes and `first_divergence`. The census
+strict `score`, the retail `size` in bytes, `first_divergence` and `shape`
+([below](#diagnoses-and-the-measured-shape)). The census
 scores a body by aligning its normalised instructions with retail's (call and
 jump targets read `X`, absolute addresses `G`); `first_divergence` is where
 that alignment first leaves equal instructions: the retail byte offset from the
@@ -275,6 +276,7 @@ PYTHONPATH=. python tools/linked_accuracy.py --retail "$MCM2_EXE" --strict
 PYTHONPATH=. python tools/function_registry.py --check-census work/linked-accuracy/report.json
 PYTHONPATH=. python tools/function_registry.py --update work/linked-accuracy/report.json
 PYTHONPATH=. python tools/function_registry.py --import-legacy --dry-run
+PYTHONPATH=. python tools/function_registry.py --fill-r --dry-run
 PYTHONPATH=. python tools/function_registry.py --page             # docs/NONEXACT.md
 ```
 
@@ -283,7 +285,8 @@ bound by a `*.bindings.json` under `src/` or `samples/`, or by a `targets.json`
 entry's `candidate_symbol_contains` (the census's two ways to bind a body; the
 check names those rows); every unit present; every `doc` and extent citation a
 tracked doc and one of its headings, with the anchors of
-[doc lint](#doc-lint); and the page what `--page` writes.
+[doc lint](#doc-lint); every diagnosis what its measured shape allows (below);
+and the page what `--page` writes.
 `tools/linked_accuracy.py` writes `census.json` beside its report (the build,
 its source revision and the settings). `--check-census` refuses a masked census
 and reports a nonexact body without a row (`missing`), measured fields that
@@ -304,3 +307,37 @@ and every set field its source now contradicts; a second run changes nothing.
 nonexact rows (`--registry`, default `config/functions.json`), and
 `tools/rebuild_coverage.py` takes its near misses and the quoted extents from
 it.
+
+### Diagnoses and the measured shape
+
+`shape` is the census's masked comparison of the body with retail's
+(`shape()` in `tools/rank_near_misses.py`): its `kind`, the built and retail
+instruction counts (`insns`), the differing instructions of the aligned diff
+as is and with frame displacements, registers or both masked (`diffs`), and
+whether the body calls retail's functions in retail's order (`calls`).
+Trailing filler (`nop`, `int3`, the `lea ecx, [ecx]` before a cut jump table)
+is left out of both sides. The kind is `identical`, `frame-only`, `reg-only`
+or `frame+reg` when that mask leaves no difference; `scheduling` when each
+basic block holds retail's masked instructions in another order; `structural`
+otherwise. Blocks split at every jump target, the case labels of a switch
+included (the census reads them from the jump tables), and every kind but
+`structural` needs the same calls and each jump entering the same block, which
+the masks alone miss because they mask jump targets.
+
+Those five kinds are the R diagnosis, so no one types an R reason. `--fill-r`
+gives each row of an R shape whose diagnosis and reason are null the diagnosis
+`R` and the shape's clause as its reason, such as `registers only: 6 of 121
+instructions differ, none once registers are masked`, printing each row; it is
+the only mode that writes a diagnosis, and never an S row or a set reason. A
+reason may say more after the clause. `--check` holds every diagnosis to the
+stored shape: an R row's shape is an R shape and its reason contains the
+clause, an S row's shape is `structural`, and a diagnosis has a reason and a
+reason a diagnosis. A build that moves a row shows at prepush:
+`--check-census` names the changed measurement and the diagnosis the new shape
+contradicts (`diagnosis`), `--update` repeats it, and `--check` fails until
+the row is diagnosed again (for an R shape: set both fields null, run
+`--fill-r`). An S reason names the structural difference in one line, with
+offsets where they help; the census cannot check its words, only that the
+body still differs structurally. [NONEXACT.md](NONEXACT.md) gives a row's note
+in the reason column until it has a reason, and the totals of R, S and not
+yet.

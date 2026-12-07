@@ -3,9 +3,22 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from mcm2tool.pe import PEFormatError
 from tools.frame_layout import disassemble
 from tools.linked_accuracy import (callee_mismatch, compared_body, drop_tables, first_divergence, forward_target,
-                                   parse_functions, similarity, target_symbols)
+                                   jump_tables, parse_functions, same_calls, similarity, target_symbols)
+
+
+class FakeImage:
+    """The part of PEImage that read_va uses: one mapped range."""
+
+    def __init__(self, base, data):
+        self.base, self.data = base, data
+
+    def va_to_offset(self, va):
+        if not self.base <= va < self.base + len(self.data):
+            raise PEFormatError(f'{va:#x} not mapped')
+        return va - self.base
 
 
 MAP = """\
@@ -91,6 +104,30 @@ class LinkedAccuracyTest(unittest.TestCase):
         # a global array displacement outside the body is not a table
         load = disassemble(bytes.fromhex('8b048d00305000' 'c3'), 0x1000)
         self.assertEqual(drop_tables(load), load)
+
+    def test_jump_tables_give_the_case_labels_in_table_order(self):
+        # cmp eax,1; ja 0x1010; jmp [eax*4+0x1014]; inc ecx (case 0); dec ecx (case 1); ret; nop;
+        # xor eax,eax (default); ret; nop; then the table, and a dword that is no address of the body
+        code = bytes.fromhex('83f801' '770b' 'ff248514100000' '41' '49' 'c3' '90' '33c0' 'c3' '90') + \
+            bytes.fromhex('0c100000' '0d100000' '00000000')
+        insns = drop_tables(disassemble(code, 0x1000))
+        self.assertEqual(jump_tables(FakeImage(0x1000, code), insns), {0x1005: [0x100c, 0x100d]})
+        # a table that runs off the image ends there
+        self.assertEqual(jump_tables(FakeImage(0x1000, code[:0x18]), insns), {0x1005: [0x100c]})
+        self.assertEqual(jump_tables(FakeImage(0x1000, code), []), {})
+
+    def test_same_calls_need_each_target_in_retail_order(self):
+        bound = {0x2000: {0x500000}, 0x2010: {0x500100, 0x500200}}     # 0x2010: two folded functions
+
+        def to_retail(target):
+            return bound.get(target, set())
+
+        self.assertTrue(same_calls([0x2000, 0x2010], [0x500000, 0x500200], to_retail))
+        self.assertFalse(same_calls([0x2010, 0x2000], [0x500000, 0x500200], to_retail))     # another order
+        self.assertFalse(same_calls([0x2000], [0x500000, 0x500200], to_retail))             # one call fewer
+        self.assertFalse(same_calls([0x2000, 0x3000], [0x500000, 0x500200], to_retail))     # an unbound target
+        # callee_mismatch sees the same calls in another order as no mismatch at all
+        self.assertEqual(callee_mismatch([0x2010, 0x2000], [0x500000, 0x500200], to_retail), ([], []))
 
     def test_similarity_masks_frame_registers_and_ebp_frames(self):
         esp_frame = disassemble(bytes.fromhex('8b442404' 'c3'), 0)          # mov eax,[esp+4]; ret

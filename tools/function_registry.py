@@ -6,6 +6,7 @@ usage:
   PYTHONPATH=. python tools/function_registry.py --check-census REPORT
   PYTHONPATH=. python tools/function_registry.py --update REPORT [--dry-run]
   PYTHONPATH=. python tools/function_registry.py --import-legacy [--dry-run]
+  PYTHONPATH=. python tools/function_registry.py --fill-r [--dry-run]
   PYTHONPATH=. python tools/function_registry.py --page
 
 REPORT is the report.json of a strict linked census: tools/linked_accuracy.py --strict, which
@@ -13,23 +14,31 @@ writes census.json beside it (the build and source revision it scored, and its s
 
 The registry has a row per retail VA (`0x%08x`) that a person decides about or the census
 measures (docs/TOOLCHAIN.md, "Function registry"). A row's fields are of two kinds, kept apart so
-that --update never writes a hand field and --import-legacy never a measured one:
+that --update never writes a hand field, --import-legacy never a measured one, and --fill-r only
+an R diagnosis and reason that are null:
 
   hand      unit        the source unit that links the body, a repository path (src/krusty2/X.cpp)
             diagnosis   "R" (registers, frame slots or scheduling only), "S" (a named structural
                         reason) or null, not yet diagnosed (docs/ROADMAP.md, "Accepted near miss")
-            reason      one line saying why the row is R or S; null until it is
+            reason      one line saying why the row is R or S; null until it is. An R reason quotes
+                        the measured shape's clause (R_CLAUSES), such as "registers only: 6 of 121
+                        instructions differ, none once registers are masked"
             doc         the search record, DOC.md#anchor under docs/: the unit doc entry the
                         `//! nonmatching` tag at the definition links
             note        what differs, as the near-miss index said it; kept until a diagnosis
                         replaces it
             extent      {"end": "0x...", "docs": ["DOC.md#anchor", ...]}: the retail range
                         [VA, end) that docs quote, the extent of the unit or function starting at VA
-  measured  measured    {"symbol", "object", "score", "size", "first_divergence"}, copied from the
-                        census row: the linked symbol and object, the strict score (instruction
-                        similarity with registers and frame offsets kept), the retail size in bytes,
-                        and where the census's alignment first differs ({"offset", "retail",
-                        "built"}: the retail byte offset and the two instructions, normalised)
+  measured  measured    {"symbol", "object", "score", "size", "first_divergence", "shape"}, copied
+                        from the census row: the linked symbol and object, the strict score
+                        (instruction similarity with registers and frame offsets kept), the retail
+                        size in bytes, where the census's alignment first differs ({"offset",
+                        "retail", "built"}: the retail byte offset and the two instructions,
+                        normalised), and the shape of the difference ({"kind", "insns", "diffs",
+                        "calls"}, tools/rank_near_misses.py's shape: identical, frame-only, reg-only,
+                        frame+reg or scheduling, the R shapes, or structural; the built and retail
+                        instruction counts; the differing instructions as is, with frame offsets,
+                        registers or both masked; whether the calls are retail's in retail's order)
 
 A row with "measured" is a nonexact linked body, and every hand field but extent belongs to such
 a row. A row without it records a quoted extent only, and may start at a VA no binding names (a
@@ -42,16 +51,27 @@ that tools/rank_near_misses.py and tools/reference_diff.py group and filter rows
                    targets.json candidate_symbol_contains (it names those rows); every unit
                    (rows and lanes) is a .cpp or .c file that exists; every doc and extent citation
                    names a tracked Markdown file under docs/ and, after #, one of its headings
-                   (tools/doc_lint.py's anchors); and docs/NONEXACT.md is the page --page writes.
+                   (tools/doc_lint.py's anchors); a diagnosis has a reason and a reason a
+                   diagnosis; every R row's measured shape is an R shape and its reason quotes the
+                   shape's clause, and no S row's shape is an R shape; and docs/NONEXACT.md is the
+                   page --page writes. It names the undiagnosed rows --fill-r would diagnose.
   --check-census   Every nonexact row of the census (a score below 1.0, or a first divergence
                    that the score's rounding hides) has a measured row; every measured row equals
                    its census row; a row whose body the census finds exact, or does not list, is
-                   named for removal; and a unit whose object is not the census row's object is
-                   named. Exits 1 on any finding (tools/prepush.py runs it).
+                   named for removal; a unit whose object is not the census row's object is
+                   named; and so is a changed row whose diagnosis the census's measurement
+                   contradicts (as --check would). Exits 1 on any finding (tools/prepush.py runs
+                   it).
   --update         Writes the census into the measured fields: refreshes changed rows, adds a row
                    (hand fields null) for each new nonexact body, and drops the rows whose body is
                    exact now, printing each; a dropped row that holds an extent keeps its extent
-                   and unit. Rows the census does not list are kept and reported.
+                   and unit. Rows the census does not list are kept and reported, and so is every
+                   diagnosis the new measurement contradicts (an R row that measures structural
+                   now or whose counts moved, an S row that measures an R shape).
+  --fill-r         The only mode that writes a diagnosis: each measured row whose shape is an R
+                   shape and whose diagnosis and reason are null (or diagnosis R, reason null)
+                   becomes R with the shape's clause as its reason, printed per row. S rows and
+                   set reasons are never written.
   --import-legacy  Fills hand fields that are null, never one that is set, from the legacy
                    sources: the `//! nonmatching [-> DOC.md#anchor]` tags in src/ (doc; a tag is
                    placed through the definition after it and its unit's bindings, or the census
@@ -66,8 +86,8 @@ that tools/rank_near_misses.py and tools/reference_diff.py group and filter rows
                    something.
   --page           Writes docs/NONEXACT.md from the registry alone.
 
---update and --import-legacy also rewrite docs/NONEXACT.md when they change the registry;
---dry-run prints their changes and writes nothing. Exit 0 when the mode passed, 1 when
+--update, --import-legacy and --fill-r also rewrite docs/NONEXACT.md when they change the
+registry; --dry-run prints their changes and writes nothing. Exit 0 when the mode passed, 1 when
 --check or --check-census found something, 2 for unusable input or a registry the change would
 leave malformed.
 """
@@ -86,15 +106,28 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from tools.rank_near_misses import R_KINDS, SHAPE_KINDS  # noqa: E402
+
 REGISTRY = Path('config/functions.json')
 PAGE = Path('docs/NONEXACT.md')
 INDEX = Path('docs/NEAR_MISS_INDEX.md')
 ROW_HAND = ('unit', 'diagnosis', 'reason', 'doc', 'note')     # written on every measured row
 HAND_FIELDS = ROW_HAND + ('extent',)
 NONEXACT_FIELDS = ('diagnosis', 'reason', 'doc', 'note')       # only on a measured row
-MEASURED_FIELDS = ('symbol', 'object', 'score', 'size', 'first_divergence')
+MEASURED_FIELDS = ('symbol', 'object', 'score', 'size', 'first_divergence', 'shape')
 DIVERGENCE_FIELDS = ('offset', 'retail', 'built')
+SHAPE_FIELDS = ('kind', 'insns', 'diffs', 'calls')
 DIAGNOSES = ('R', 'S')
+# The measured clause an R reason quotes, per shape kind: {n} differing instructions (as is, or with
+# registers and frame offsets masked for scheduling) of the {m} retail instructions.
+R_CLAUSES = {
+    'identical': 'alignment filler only: the {m} instructions are retail\'s once trailing filler is left out',
+    'frame-only': 'frame slots only: {n} of {m} instructions differ, none once frame offsets are masked',
+    'reg-only': 'registers only: {n} of {m} instructions differ, none once registers are masked',
+    'frame+reg': 'registers and frame slots only: {n} of {m} instructions differ, none once both are masked',
+    'scheduling': ('scheduling only: {n} of {m} instructions differ with registers and frame offsets masked, '
+                   'each basic block holding the same instructions in another order'),
+}
 LANES = ('render', 'shell', 'rider', 'body')
 TOP_FIELDS = ('about', 'census', 'lanes', 'functions')
 UNIT_SUFFIXES = ('.cpp', '.c')
@@ -145,10 +178,16 @@ def read(path: Path) -> dict:
     return data
 
 
-def load(root: Path = ROOT, path: Path | None = None) -> dict:
-    """The validated registry (RegistryError naming the first problems otherwise)."""
+def load(root: Path = ROOT, path: Path | None = None, upgrade: bool = False) -> dict:
+    """The validated registry (RegistryError naming the first problems otherwise). With `upgrade`
+    (--update), measured rows written before the census measured shapes get a null shape, which the
+    update then replaces."""
     path = path or root / REGISTRY
     data = read(path)
+    if upgrade:
+        for row in (data.get('functions') or {}).values():
+            if isinstance(row, dict) and isinstance(row.get('measured'), dict):
+                row['measured'].setdefault('shape', None)
     problems = schema_problems(data)
     if problems:
         raise RegistryError(f'{path}: ' + '; '.join(problems[:3])
@@ -263,6 +302,27 @@ def measured_problems(measured) -> list[str]:
         elif not isinstance(first['offset'], int) or first['offset'] < 0 or not all(
                 v is None or isinstance(v, str) for v in (first['retail'], first['built'])):
             out.append('measured first_divergence is a byte offset and two instruction texts or nulls')
+    # null: not measured yet (a census before shapes); --check fails on it until --update
+    return out + (shape_problems(measured['shape']) if measured['shape'] is not None else [])
+
+
+def counts(value, n: int) -> bool:
+    return isinstance(value, list) and len(value) == n and all(
+        isinstance(v, int) and not isinstance(v, bool) and v >= 0 for v in value)
+
+
+def shape_problems(shape) -> list[str]:
+    if not isinstance(shape, dict) or set(shape) != set(SHAPE_FIELDS):
+        return [f'measured shape holds {", ".join(SHAPE_FIELDS)}']
+    out = []
+    if shape['kind'] not in SHAPE_KINDS:
+        out.append(f'measured shape kind {short(shape["kind"])} is not one of {", ".join(SHAPE_KINDS)}')
+    if not counts(shape['insns'], 2):
+        out.append('measured shape insns is [built, retail] instruction counts')
+    if not counts(shape['diffs'], 4):
+        out.append('measured shape diffs is four counts: as is, frame masked, registers masked, both')
+    if not isinstance(shape['calls'], bool):
+        out.append('measured shape calls is true or false')
     return out
 
 
@@ -271,7 +331,17 @@ def canonical_measured(measured: dict) -> dict:
     first = out['first_divergence']
     if isinstance(first, dict):
         out['first_divergence'] = {name: first.get(name) for name in DIVERGENCE_FIELDS}
+    if isinstance(out['shape'], dict):
+        out['shape'] = {name: out['shape'].get(name) for name in SHAPE_FIELDS}
     return out
+
+
+def r_clause(shape: dict | None) -> str | None:
+    """The measured clause an R reason quotes for `shape`; None when the shape is not R."""
+    if not shape or shape.get('kind') not in R_KINDS:
+        return None
+    n = shape['diffs'][3] if shape['kind'] == 'scheduling' else shape['diffs'][0]
+    return R_CLAUSES[shape['kind']].format(n=n, m=shape['insns'][1])
 
 
 def row_items(row: dict) -> list[tuple[str, object]]:
@@ -401,6 +471,8 @@ def read_census(report: Path) -> tuple[dict[int, dict], dict]:
             raise RegistryError(f'{report}: a row is not a census row: {str(row)[:80]}')
         if 'first_divergence' not in row:
             raise RegistryError(f'{report}: rows have no first_divergence; rerun tools/linked_accuracy.py --strict')
+        if 'shape' not in row:
+            raise RegistryError(f'{report}: rows have no shape; rerun tools/linked_accuracy.py --strict')
         out[int(row['retail_va'], 16)] = row
     return out, meta
 
@@ -412,7 +484,8 @@ def census_label(meta: dict) -> str:
 
 def measured_of(row: dict) -> dict:
     return canonical_measured({'symbol': row['symbol'], 'object': row['object'], 'score': row['score'],
-                               'size': row['retail_bytes'], 'first_divergence': row['first_divergence']})
+                               'size': row['retail_bytes'], 'first_divergence': row['first_divergence'],
+                               'shape': row['shape']})
 
 
 def is_nonexact(row: dict) -> bool:
@@ -431,7 +504,8 @@ def same_unit(unit: str, obj: str) -> bool:
 
 
 def census_findings(data: dict, census: dict[int, dict]) -> list[tuple[str, int, str]]:
-    """(kind, VA, text) where the registry and the census disagree: missing, changed, exact, absent, unit."""
+    """(kind, VA, text) where the registry and the census disagree: missing, changed, exact, absent, unit,
+    and diagnosis (a changed row whose diagnosis the census's measurement contradicts)."""
     functions = data['functions']
     out = []
     for va, crow in sorted(census.items()):
@@ -451,9 +525,61 @@ def census_findings(data: dict, census: dict[int, dict]) -> list[tuple[str, int,
         changes = measured_changes(row['measured'], measured_of(crow))
         if changes:
             out.append(('changed', va, '; '.join(changes)))
+            for problem in diagnosis_problems(va_key(va), {**row, 'measured': measured_of(crow)}):
+                out.append(('diagnosis', va, problem.split(': ', 1)[1]))
         if row.get('unit') and not same_unit(row['unit'], crow['object']):
             out.append(('unit', va, f'unit {row["unit"]} but the census links the body from {crow["object"]}'))
     return sorted(out, key=lambda f: (f[1], f[0]))
+
+
+def diagnosis_problems(key: str, row: dict) -> list[str]:
+    """Where a measured row's diagnosis disagrees with the row: a diagnosis needs its reason and a
+    reason its diagnosis; an R row needs an R shape (tools/rank_near_misses.py, shape) and a reason
+    that quotes the shape's measured clause; an S row needs a structural shape. The census so holds
+    every diagnosis to the body it measures."""
+    if 'measured' not in row:
+        return []
+    diagnosis, reason, shape = row.get('diagnosis'), row.get('reason'), row['measured']['shape']
+    if shape is None:
+        return [f'{key}: measured shape is null; run --update with a current strict census']
+    if diagnosis is None:
+        return [f'{key}: a reason without a diagnosis'] if reason is not None else []
+    if reason is None:
+        return [f'{key}: diagnosis {diagnosis} without a reason']
+    clause = r_clause(shape)
+    if diagnosis == 'S':
+        if clause is None:
+            return []
+        return [f'{key}: diagnosis S, but the census measures the body {shape["kind"]} ("{clause}"): the '
+                'structural difference is gone; set diagnosis and reason null and run --fill-r']
+    if clause is None:
+        if not shape['calls']:
+            why = 'the calls differ'
+        elif shape['diffs'][3] == 0 and shape['insns'][0] == shape['insns'][1]:
+            why = 'the same instructions once masked, but jumps enter other blocks'
+        else:
+            why = (f'{shape["diffs"][3]} of {shape["insns"][1]} instructions differ with registers and frame '
+                   f'offsets masked, {shape["insns"][0]} built')
+        return [f'{key}: diagnosis R, but the census measures the body {shape["kind"]} ({why}): diagnose it S '
+                'or set diagnosis and reason null']
+    if clause not in reason:
+        return [f'{key}: the R reason does not quote the census; it should contain "{clause}" (set the reason '
+                'null and run --fill-r)']
+    return []
+
+
+def fill_r(data: dict) -> list[str]:
+    """Diagnose R each measured row that the census measures R-shaped and that has no diagnosis and
+    no reason (or diagnosis R and no reason): the reason is the shape's clause. Returns a line per
+    row written; S rows and set reasons are never touched."""
+    out = []
+    for va, row in measured_rows(data):
+        clause = r_clause(row['measured']['shape'])
+        if clause is None or row.get('reason') is not None or row.get('diagnosis') not in (None, 'R'):
+            continue
+        row['diagnosis'], row['reason'] = 'R', clause
+        out.append(f'{va_key(va)}: R: {clause}')
+    return out
 
 
 def update(data: dict, census: dict[int, dict], meta: dict) -> tuple[list[str], list[str]]:
@@ -485,6 +611,8 @@ def update(data: dict, census: dict[int, dict], meta: dict) -> tuple[list[str], 
             else:
                 del functions[key]
                 changes.append(f'{key}: exact now ({crow["symbol"]}): row removed')
+    for va, row in measured_rows(data):
+        notes += [f'{problem} (--check fails until it is fixed)' for problem in diagnosis_problems(va_key(va), row)]
     if changes:
         data['census'] = {'label': census_label(meta), 'min_size': int(meta.get('min_size') or 0)}
     return changes, notes
@@ -585,6 +713,7 @@ def check(root: Path = ROOT) -> CheckResult:
             problem = citation and citation_problem(tree, citation)
             if problem:
                 errors.append(f'{key}: {name} {citation} {problem}')
+        errors += diagnosis_problems(key, row)
     for unit in sorted(data.get('lanes') or {}):
         if not (root / unit).is_file():
             errors.append(f'lanes: unit {unit} does not exist')
@@ -602,6 +731,12 @@ def check(root: Path = ROOT) -> CheckResult:
     if unbound_extents:
         info.append(f'{len(unbound_extents)} extent rows start at a VA no binding names (a unit start or a gap): '
                     + ', '.join(unbound_extents))
+    shaped = [(key, row) for key, row in sorted(data['functions'].items())
+              if 'measured' in row and r_clause(row['measured']['shape'])]
+    fillable = [key for key, row in shaped if row.get('diagnosis') is None and row.get('reason') is None]
+    if fillable:
+        info.append(f'{len(fillable)} undiagnosed rows measure an R shape; --fill-r diagnoses them: '
+                    + ', '.join(fillable))
     state = 'PASS' if not errors else f'FAIL ({len(errors)} problems)'
     verdict = (f'function-registry: {state}; {len(data["functions"])} rows, {measured} nonexact, '
                f'{extents} with a quoted extent')
@@ -635,11 +770,15 @@ def render_page(data: dict) -> str:
         '',
         'Scores and sizes come from the strict linked census (`tools/linked_accuracy.py --strict`):',
         'the score is the instruction similarity with registers and frame offsets kept, the size',
-        'the retail extent in bytes.',
+        'the retail extent in bytes. An R reason quotes the census\'s masked comparison of the body,',
+        'which `--check` holds it to. Until a row has a reason, the reason column gives its note,',
+        'what differs as the near-miss index said it.',
         f'Census: {census.get("label", "none")}, bodies of {census.get("min_size", 0)} bytes or more.',
         '',
-        f'{len(rows)} nonexact functions in {len(by_unit)} units, {size:,} retail bytes. Diagnosed:',
-        f'R {diagnosed["R"]}, S {diagnosed["S"]}, not yet {diagnosed[None]}. With a search record: {records}.',
+        f'{len(rows)} nonexact functions in {len(by_unit)} units, {size:,} retail bytes, {records} with a '
+        'search record.',
+        '',
+        f'Diagnosed: R {diagnosed["R"]}, S {diagnosed["S"]}, not yet {diagnosed[None]}.',
     ]
     for unit in sorted(by_unit, key=lambda u: (not u, Path(u).name.lower(), u)):
         lines += ['', f'## {Path(unit).name if unit else "Unit not assigned"}', '',
@@ -648,8 +787,11 @@ def render_page(data: dict) -> str:
         for va, row in by_unit[unit]:
             m, doc = row['measured'], row.get('doc')
             link = f'[{doc}]({doc})' if doc else ''
+            reason = row.get('reason')
+            if reason is None and row.get('note'):
+                reason = f'note: {row["note"]}'
             lines.append(f'| `{va_key(va)}` | {cell(function_name(m["symbol"]))} | {m["score"]:.3f} | '
-                         f'{m["size"]} | {cell(row.get("diagnosis"))} | {cell(row.get("reason"))} | {link} |')
+                         f'{m["size"]} | {cell(row.get("diagnosis"))} | {cell(reason)} | {link} |')
     return '\n'.join(lines) + '\n'
 
 
@@ -1026,8 +1168,10 @@ def main(argv=None, root: Path = ROOT) -> int:
     mode.add_argument('--check-census', type=Path, metavar='REPORT', help='compare with a strict census')
     mode.add_argument('--update', type=Path, metavar='REPORT', help='write a strict census into the measured fields')
     mode.add_argument('--import-legacy', action='store_true', help='fill null hand fields from the legacy sources')
+    mode.add_argument('--fill-r', action='store_true',
+                      help='diagnose R the undiagnosed rows whose measured shape is R, printing each')
     mode.add_argument('--page', action='store_true', help='write docs/NONEXACT.md')
-    ap.add_argument('--dry-run', action='store_true', help='--update, --import-legacy: print, write nothing')
+    ap.add_argument('--dry-run', action='store_true', help='--update, --import-legacy, --fill-r: print, write nothing')
     args = ap.parse_args(argv)
 
     if args.check:
@@ -1042,7 +1186,7 @@ def main(argv=None, root: Path = ROOT) -> int:
         if args.update and not path.exists():
             data = new_registry()
         else:
-            data = load(root)
+            data = load(root, upgrade=bool(args.update))
         census, meta = (read_census(args.check_census or args.update)
                         if (args.check_census or args.update) else (None, None))
     except RegistryError as exc:
@@ -1066,6 +1210,9 @@ def main(argv=None, root: Path = ROOT) -> int:
                 print(f'fix {", ".join(sorted(fixed))}: ' + FIX.format(report=report.as_posix()))
             if {'absent', 'unit'} & set(kinds):
                 print('fix absent and unit findings by hand: the binding, or the row\'s unit')
+            if 'diagnosis' in kinds:
+                print('fix diagnosis findings after the update: diagnose the row again (an R shape: set '
+                      'diagnosis and reason null and run --fill-r)')
             return 1
         return 0
 
@@ -1082,6 +1229,14 @@ def main(argv=None, root: Path = ROOT) -> int:
         for line in report.lines():
             print(line)
         return write(data, root, report.changed and not args.dry_run, args.dry_run)
+
+    if args.fill_r:
+        written = fill_r(data)
+        for line in written:
+            print(line)
+        print(f'{len(written)} row(s) diagnosed R from their measured shape'
+              + (' (dry run: nothing written)' if args.dry_run and written else ''))
+        return write(data, root, bool(written) and not args.dry_run, args.dry_run)
 
     if write_page(data, root):
         print(f'wrote {PAGE.as_posix()}')

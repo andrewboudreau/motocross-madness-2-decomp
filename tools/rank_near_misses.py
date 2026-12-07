@@ -36,6 +36,13 @@ kind: identical (equal once relocations are masked), frame-only, reg-only,
 frame+reg, or structural. "register only" means equal once general register
 names are masked; this is a proxy for a renaming, not a proof of one.
 
+`shape()` is the same comparison as the strict linked census measures it for
+every nonexact body (tools/linked_accuracy.py, the registry's measured
+`shape`): trailing filler left out, the call targets checked, and a further
+kind, scheduling, for a body whose basic blocks hold retail's instructions in
+another order. Its kinds but structural are the R diagnosis
+(tools/function_registry.py).
+
 A row's TU is its registry unit and its score the strict census score. Its
 lane is the registry's lane of that unit (`lanes`, render, shell, rider or
 body, imported from the directories the near-miss index's TUs named per the
@@ -172,6 +179,87 @@ def compare(cand, retail) -> dict:
                 diffs_frame_reg_masked=both[0], mnemonic_diffs=mnem[0], kind=kind,
                 cand_insns=len(cand), retail_insns=len(retail),
                 cand_frame=frame_size(cand), retail_frame=frame_size(retail))
+
+
+SHAPE_KINDS = ('identical', 'frame-only', 'reg-only', 'frame+reg', 'scheduling', 'structural')
+R_KINDS = SHAPE_KINDS[:-1]      # registers, frame slots or scheduling only (docs/ROADMAP.md, "Accepted near miss")
+BLOCK_END = re.compile(r'^(?:j|loop|ret|iret)')
+JUMP = re.compile(r'^(?:j|loop)')
+HEX = re.compile(r'^0x[0-9a-f]+$')
+FILLER = re.compile(r'^(?:lea (e[a-z]{2}), \[\1\]|mov (e[a-z]{2}), \2)$')
+
+
+def is_filler(x) -> bool:
+    """A no-op that pads code: nop, int3, or `lea ecx, [ecx]` before a 4-byte aligned jump table."""
+    return x.mnemonic in ('nop', 'int3') or bool(FILLER.match(f'{x.mnemonic} {x.op_str}'))
+
+
+def trim_filler(insns) -> list:
+    """`insns` without trailing filler. A body cut where its jump table starts keeps the table's
+    alignment filler, which the other side's extent may leave out."""
+    end = len(insns)
+    while end and is_filler(insns[end - 1]):
+        end -= 1
+    return list(insns[:end])
+
+
+def jump_target(x) -> int | None:
+    """Where a direct jump goes; None for any other instruction."""
+    return int(x.op_str, 16) if JUMP.match(x.mnemonic) and HEX.match(x.op_str) else None
+
+
+def blocks(insns, tables: dict[int, list[int]] | None = None) -> list[tuple] | None:
+    """The basic blocks of a body in layout order, registers and frame displacements masked: per
+    block, whether a jump of the body enters it, its instructions sorted, and the jump or return
+    that ends it, a jump naming its targets by the target blocks' numbers. `tables` gives the case
+    labels of each jump through a table, by the jump's address, in table order
+    (tools/linked_accuracy.py reads them from the image). None for a body that jumps through a
+    register or a table `tables` does not give: its targets are not in the instructions."""
+    tables = tables or {}
+    if any(x.mnemonic == 'jmp' and not HEX.match(x.op_str) and x.address not in tables for x in insns):
+        return None
+    texts = norm(insns, mask_frame=True, mask_reg=True)
+    targets = {jump_target(x) for x in insns}.union(*tables.values())
+    starts = [k for k, x in enumerate(insns)
+              if k == 0 or x.address in targets or BLOCK_END.match(insns[k - 1].mnemonic)]
+    number = {insns[k].address: n for n, k in enumerate(starts)}
+    out = []
+    for k, end in zip(starts, starts[1:] + [len(insns)]):
+        last, leave = insns[end - 1], None
+        if BLOCK_END.match(last.mnemonic):
+            target = jump_target(last)
+            if last.address in tables:
+                leave = f'jmp table {[number.get(t) for t in tables[last.address]]}'
+            elif target in number:
+                leave = f'{last.mnemonic} block {number[target]}'
+            else:
+                leave = texts[end - 1]
+            end -= 1
+        out.append((insns[k].address in targets, tuple(sorted(texts[k:end])), leave))
+    return out
+
+
+def shape(built, retail, same_calls: bool = True, tables: tuple[dict, dict] | None = None) -> dict:
+    """The measurement behind an R diagnosis: compare()'s kind of a body against retail's, with
+    trailing filler left out of both, `scheduling` for a body whose basic blocks (blocks(), with
+    `tables`, the built and the retail case labels) hold the same instructions as retail's in
+    another order and end in the same jumps to the same blocks, and `structural` for every other
+    difference. `same_calls` says whether the body calls the same functions in the same order
+    (tools/linked_accuracy.py maps the targets); without it no body is R-shaped.
+
+    {'kind', 'insns': [built, retail], 'diffs': [as is, frame masked, registers masked, both],
+     'calls': same_calls}"""
+    built_tables, retail_tables = tables or ({}, {})
+    b, r = trim_filler(built), trim_filler(retail)
+    diffs = [diff_counts(norm(b, frame, reg), norm(r, frame, reg))[0]
+             for frame, reg in ((False, False), (True, False), (False, True), (True, True))]
+    kind = 'structural'
+    # norm() masks jump targets, so even a body equal under every mask needs its blocks compared
+    layout = blocks(b, built_tables) if same_calls and len(b) == len(r) else None
+    if layout is not None and layout == blocks(r, retail_tables):
+        # compare()'s order, identical first; unequal under every mask: the same blocks reordered
+        kind = next((name for name, count in zip(R_KINDS, diffs) if count == 0), 'scheduling')
+    return {'kind': kind, 'insns': [len(b), len(r)], 'diffs': diffs, 'calls': bool(same_calls)}
 
 
 def candidates(root: Path) -> tuple[dict, dict]:

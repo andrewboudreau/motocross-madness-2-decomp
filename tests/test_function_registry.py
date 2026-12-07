@@ -32,10 +32,16 @@ BINDINGS = {'?DoThing@Unit@@QAEXH@Z': '0x00401000', '?Other@Unit@@QAEHXZ': '0x00
             '?Exact@Unit@@QAEXXZ': '0x00401180'}
 
 
-def census_row(va, symbol, score, size, first=DIV, obj='Unit.obj'):
+STRUCTURAL = {'kind': 'structural', 'insns': [10, 11], 'diffs': [4, 3, 3, 2], 'calls': True}
+REG_ONLY = {'kind': 'reg-only', 'insns': [10, 10], 'diffs': [3, 3, 0, 0], 'calls': True}
+REG_CLAUSE = 'registers only: 3 of 10 instructions differ, none once registers are masked'
+
+
+def census_row(va, symbol, score, size, first=DIV, obj='Unit.obj', shape=STRUCTURAL):
     return {'symbol': symbol, 'object': obj, 'retail_va': f'0x{va:08x}', 'retail_bytes': size,
             'built_insns': 10, 'retail_insns': 10, 'score': score, 'weight': 1.0, 'via': None,
-            'other_bodies': [], 'unexpected_calls': [], 'missing_calls': [], 'first_divergence': first}
+            'other_bodies': [], 'unexpected_calls': [], 'missing_calls': [], 'first_divergence': first,
+            'shape': None if first is None else shape}
 
 
 FIRST_CENSUS = [census_row(0x401000, '?DoThing@Unit@@QAEXH@Z', 0.9, 256),
@@ -99,7 +105,8 @@ class RegistryTestCase(unittest.TestCase):
 
 class SchemaTests(unittest.TestCase):
     def valid(self) -> dict:
-        measured = {'symbol': '?F@@YAXXZ', 'object': 'Unit.obj', 'score': 0.5, 'size': 64, 'first_divergence': DIV}
+        measured = {'symbol': '?F@@YAXXZ', 'object': 'Unit.obj', 'score': 0.5, 'size': 64, 'first_divergence': DIV,
+                    'shape': dict(REG_ONLY)}
         return {'about': 'x', 'census': {'label': 'build-x', 'min_size': 32}, 'lanes': {UNIT: 'body'},
                 'functions': {'0x00401000': {'unit': UNIT, 'diagnosis': 'R', 'reason': 'slots', 'doc': 'UNIT.md#x',
                                              'note': None, 'measured': measured},
@@ -132,6 +139,11 @@ class SchemaTests(unittest.TestCase):
             (lambda d: d['functions'][f].update(unit='src/krusty2/Unit.h'), 'is not a .cpp or .c path'),
             (lambda d: d['functions'][f]['measured'].update(score=1.0, first_divergence=None), 'is an exact body'),
             (lambda d: d['functions'][f]['measured'].pop('size'), 'measured holds exactly'),
+            (lambda d: d['functions'][f]['measured'].pop('shape'), 'measured holds exactly'),
+            (lambda d: d['functions'][f]['measured']['shape'].pop('calls'), 'measured shape holds kind'),
+            (lambda d: d['functions'][f]['measured']['shape'].update(kind='renamed'), 'is not one of identical'),
+            (lambda d: d['functions'][f]['measured']['shape'].update(diffs=[1, 0]), 'diffs is four counts'),
+            (lambda d: d['functions'][f]['measured']['shape'].update(insns=[1, -1]), 'insns is [built, retail]'),
             (lambda d: d['functions']['0x00402000'].update(note='x'), 'belong to a nonexact (measured) row'),
             (lambda d: d['functions']['0x00402000']['extent'].update(end='0x00401000'), 'not above the row VA'),
             (lambda d: d['functions'].update({'0x00405000': {'unit': UNIT}}), 'records an extent'),
@@ -159,7 +171,7 @@ class UpdateTests(RegistryTestCase):
         row = data['functions']['0x00401000']
         self.assertEqual({k: row[k] for k in FR.ROW_HAND}, dict.fromkeys(FR.ROW_HAND))
         self.assertEqual(row['measured'], {'symbol': '?DoThing@Unit@@QAEXH@Z', 'object': 'Unit.obj', 'score': 0.9,
-                                           'size': 256, 'first_divergence': DIV})
+                                           'size': 256, 'first_divergence': DIV, 'shape': STRUCTURAL})
         self.assertEqual(data['census'], {'label': 'build-test at abcdef12', 'min_size': 32})
         self.assertIn('wrote docs/NONEXACT.md', out)
 
@@ -211,6 +223,10 @@ class UpdateTests(RegistryTestCase):
         code, out = run(self.root, '--update', self.checkout.census(old, 'old'))
         self.assertEqual(code, 2)
         self.assertIn('no first_divergence', out)
+        unshaped = [{k: v for k, v in r.items() if k != 'shape'} for r in rows]
+        code, out = run(self.root, '--update', self.checkout.census(unshaped, 'unshaped'))
+        self.assertEqual(code, 2)
+        self.assertIn('no shape', out)
         (self.root / 'work/old/census.json').unlink()
         code, out = run(self.root, '--update', str(self.root / 'work/old/report.json'))
         self.assertEqual(code, 2)
@@ -330,6 +346,100 @@ class CheckTests(RegistryTestCase):
         self.assertIn('1 nonexact rows are bound by a targets.json candidate_symbol_contains', result.report)
 
 
+class DiagnosisTests(RegistryTestCase):
+    """An R diagnosis quotes the census's measured shape and stays true with it; --fill-r is the only
+    mode that writes one."""
+
+    def setUp(self):
+        super().setUp()
+        census = [census_row(0x401000, '?DoThing@Unit@@QAEXH@Z', 0.9, 256, shape=REG_ONLY), FIRST_CENSUS[1]]
+        self.report = self.checkout.census(census)
+        for argv in (('--update', self.report), ('--import-legacy',)):
+            code, out = run(self.root, *argv)
+            self.assertEqual(code, 0, out)
+
+    def errors(self, change) -> list[str]:
+        data = self.checkout.registry()
+        change(data['functions'])
+        FR.save(data, self.root)
+        FR.write_page(data, self.root)
+        return FR.check(self.root).errors
+
+    def test_fill_r_writes_only_null_diagnoses_of_r_shapes_and_prints_each(self):
+        self.assertIn('1 undiagnosed rows measure an R shape; --fill-r diagnoses them: 0x00401000',
+                      FR.check(self.root).report)
+        before = self.checkout.text()
+        code, out = run(self.root, '--fill-r', '--dry-run')
+        self.assertEqual(code, 0)
+        self.assertIn(f'0x00401000: R: {REG_CLAUSE}', out)
+        self.assertIn('1 row(s) diagnosed R from their measured shape (dry run: nothing written)', out)
+        self.assertEqual(self.checkout.text(), before)
+        code, out = run(self.root, '--fill-r')
+        self.assertEqual(code, 0, out)
+        rows = self.checkout.registry()['functions']
+        self.assertEqual((rows['0x00401000']['diagnosis'], rows['0x00401000']['reason']), ('R', REG_CLAUSE))
+        self.assertEqual((rows['0x00401100']['diagnosis'], rows['0x00401100']['reason']), (None, None))  # structural
+        self.assertTrue(FR.check(self.root).ok, FR.check(self.root).report)
+        self.assertIn('0 row(s) diagnosed R', run(self.root, '--fill-r')[1])
+        # an S diagnosis is never written over, even on an R shape (--check names it instead)
+        data = self.checkout.registry()
+        data['functions']['0x00401000'].update(diagnosis='S', reason='an inline boundary')
+        FR.save(data, self.root)
+        self.assertIn('0 row(s) diagnosed R', run(self.root, '--fill-r')[1])
+        self.assertEqual(self.checkout.registry()['functions']['0x00401000']['reason'], 'an inline boundary')
+
+    def test_check_holds_each_diagnosis_to_the_measured_shape(self):
+        run(self.root, '--fill-r')
+        cases = [
+            (lambda f: f['0x00401000'].update(reason='registers only'), 'the R reason does not quote the census'),
+            (lambda f: f['0x00401100'].update(diagnosis='R', reason=REG_CLAUSE),
+             '0x00401100: diagnosis R, but the census measures the body structural'),
+            (lambda f: f['0x00401000'].update(diagnosis='S', reason='an inline boundary'),
+             '0x00401000: diagnosis S, but the census measures the body reg-only'),
+            (lambda f: f['0x00401100'].update(diagnosis='S'), '0x00401100: diagnosis S without a reason'),
+            (lambda f: f['0x00401100'].update(reason='a guess'), '0x00401100: a reason without a diagnosis'),
+        ]
+        for change, expected in cases:
+            with self.subTest(expected=expected):
+                saved = self.checkout.text()
+                errors = self.errors(change)
+                self.assertTrue(any(expected in e for e in errors), errors)
+                (self.root / FR.REGISTRY).write_text(saved, encoding='utf-8')
+                FR.write_page(self.checkout.registry(), self.root)
+        # an R reason may say more than the clause it quotes; an S row of a structural shape passes
+        errors = self.errors(lambda f: (f['0x00401000'].update(reason=f'{REG_CLAUSE}: esi and edi swapped'),
+                                        f['0x00401100'].update(diagnosis='S', reason='an inline boundary')))
+        self.assertEqual(errors, [])
+
+    def test_a_census_that_contradicts_a_diagnosis_is_named_until_it_is_rediagnosed(self):
+        run(self.root, '--fill-r')
+        moved = [census_row(0x401000, '?DoThing@Unit@@QAEXH@Z', 0.85, 256, shape=STRUCTURAL), FIRST_CENSUS[1]]
+        report = self.checkout.census(moved, 'la2')
+        code, out = run(self.root, '--check-census', report)
+        self.assertEqual(code, 1)
+        self.assertRegex(out, r'diagnosis +0x00401000: diagnosis R, but the census measures the body structural')
+        self.assertIn('fix diagnosis findings after the update', out)
+        code, out = run(self.root, '--update', report)
+        self.assertEqual(code, 0, out)
+        self.assertIn('0x00401000: diagnosis R, but the census measures the body structural (2 of 11 instructions '
+                      'differ with registers and frame offsets masked, 10 built): diagnose it S or set diagnosis '
+                      'and reason null (--check fails until it is fixed)', out)
+        self.assertFalse(FR.check(self.root).ok)
+        self.assertEqual(run(self.root, '--check-census', report)[0], 0)      # measured fields are current
+        self.assertEqual(self.errors(lambda f: f['0x00401000'].update(diagnosis=None, reason=None)), [])
+        self.assertIn('0 row(s) diagnosed R', run(self.root, '--fill-r')[1])  # structural: stays undiagnosed
+
+    def test_update_measures_a_registry_written_before_shapes(self):
+        data = json.loads(self.checkout.text())
+        for row in data['functions'].values():
+            row.get('measured', {}).pop('shape', None)
+        (self.root / FR.REGISTRY).write_text(json.dumps(data), encoding='utf-8')
+        self.assertFalse(FR.check(self.root).ok)
+        code, out = run(self.root, '--update', self.report)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.checkout.registry()['functions']['0x00401000']['measured']['shape'], REG_ONLY)
+
+
 class PageTests(RegistryTestCase):
     def test_the_page_comes_from_the_registry_alone_and_must_be_fresh(self):
         data = self.imported()
@@ -337,8 +447,11 @@ class PageTests(RegistryTestCase):
         self.assertEqual(page, FR.render_page(data))
         self.assertIn('Census: build-test at abcdef12, bodies of 32 bytes or more.', page)
         self.assertIn('## Unit.cpp', page)
-        self.assertIn('| `0x00401000` | Unit::DoThing | 0.900 | 256 |  |  | [UNIT.md#dothing](UNIT.md#dothing) |', page)
-        self.assertIn('Diagnosed:\nR 0, S 0, not yet 2. With a search record: 1.', page)
+        # until a row has a reason, its note stands in the reason column
+        self.assertIn('| `0x00401000` | Unit::DoThing | 0.900 | 256 |  | note: frame slots ([UNIT](UNIT.md#other)) | '
+                      '[UNIT.md#dothing](UNIT.md#dothing) |', page)
+        self.assertIn('2 nonexact functions in 1 units, 384 retail bytes, 1 with a search record.\n\n'
+                      'Diagnosed: R 0, S 0, not yet 2.\n', page)
         # a hand edit of the registry leaves the page stale until --page
         data['functions']['0x00401100'].update(diagnosis='S', reason='an inline boundary')
         FR.save(data, self.root)

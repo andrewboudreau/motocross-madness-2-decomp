@@ -15,7 +15,8 @@ The steps (docs/HANDOFF.md, "Pre-push routine"):
   census        tools/linked_accuracy.py --retail $MCM2_EXE --strict: the strict linked
                 census of that build, written to work/linked-accuracy/      needs VC6_ROOT, MCM2_EXE
   registry      tools/function_registry.py --check-census on that census: the registry's
-                measured fields equal it                                     needs VC6_ROOT, MCM2_EXE
+                measured fields equal it, and no diagnosis contradicts its
+                measured shapes                                              needs VC6_ROOT, MCM2_EXE
   audit         tools/audit_bindings.py --retail $MCM2_EXE --vc6-root $VC6_ROOT;
                 passes with 0 findings                                         needs VC6_ROOT, MCM2_EXE
   sentinels     tools/sentinels.py                                             needs VC6_ROOT, MCM2_EXE
