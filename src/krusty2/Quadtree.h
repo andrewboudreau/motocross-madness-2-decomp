@@ -1,26 +1,14 @@
-// Quadtree.h -- collision broad phase: QuadTree / QuadTreeNode (Quadtree.cpp).
+// Quadtree.h
 //
-// Evidence (tier 1 unless noted; analysis/*.json + target bytes):
-//  * RTTI .?AVQuadTree@@ (vtable 0x0055763c, 2 slots) and .?AVQuadTreeNode@@
-//    (vtable 0x00557648, 3 slots); both roots (vtable_overrides relation "root"),
-//    primary vtable only (object_offset 0).
-//  * Scalar deleting dtors: QuadTree 0x004dda90 -> core 0x004dc840,
-//    QuadTreeNode 0x004dd0a0 -> core 0x004dd0c0 (deleting_destructors.json).
-//  * QuadTree has no out-of-line ctor: its only vptr write is inlined at 0x0052d35f.
-//  * Source: D:\aardvark\VC\krusty2\Quadtree.cpp (__FILE__ 0x00572040; lines 0x73,
-//    0x74, 0x7a, 0x85, 0x690 at the xrefs in the node factory / dtor / Grow).
-//  * operator new(0x14, __FILE__, 0x7a) in the node factory 0x004dc7e0, so
-//    sizeof(QuadTreeNode) == 0x14.  Grow (0x004ddce0) reallocs a node to 0x24 bytes
-//    (4 child pointers inline, tier 2).
-//
-// Semantics are tier 2/3; names other than field_0xNN / UnknownVirtualSlotN are tier 3
-// and justified in the .cpp.
+// The collision broad phase: a quadtree over the world's x/z rectangle. Each
+// object is filed under up to four neighbouring cells about its own size; a
+// query returns the objects of the cells that overlap a rectangle, each once.
 #ifndef QUADTREE_H
 #define QUADTREE_H
 
-#include "CollisionObject.h"   // QuadTreeObject (canonical)
+#include "CollisionObject.h"   // QuadTreeObject
 
-// Debug allocation forms (size/ptr, __FILE__, __LINE__): core/DebugAlloc.h.
+// The debug allocation calls, which record the file and line.
 #include "core/DebugAlloc.h"
 
 #include "BlockAllocator.h"

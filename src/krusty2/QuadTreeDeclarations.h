@@ -1,17 +1,21 @@
+// QuadTreeDeclarations.h
+//
+// The quadtree's classes and the records they link, declared apart from
+// Quadtree.h so that EcoSystem can use the tree without CollisionObject.h.
 #ifndef QUAD_TREE_DECLARATIONS_H
 #define QUAD_TREE_DECLARATIONS_H
 class QuadTreeObject;
 class BlockAllocator;
 class QuadTreeNode;
 
-// One block of a node's object list: next link + 4 object slots (pool element 0x14).
+// One block of a node's object list: a link and four object slots.
 struct QuadTreeItemLink {
     QuadTreeItemLink* next;
     QuadTreeObject* objects[4];
 };
 
 
-// Query result cell (pool element 8).
+// A cell of a query's result list: a node whose objects the query returns.
 struct QuadTreeResultLink {
     QuadTreeResultLink* next;
     QuadTreeNode* item;
@@ -19,85 +23,82 @@ struct QuadTreeResultLink {
 
 class QuadTreeNode {
 public:
-    virtual ~QuadTreeNode();                                     // 0x004dd0a0 -> core 0x004dd0c0
-    // Slots 1/2 (VisibilityQuadTreeNode's vtable 0x00558e08 keeps both entries) walk the
-    // node's four children back to front relative to the point (x0, z0); the child order is
-    // decoded in the .cpp (tier 2).  Arguments: query point, node origin, node half size.
-    // Provisional names: slot 1 hands each node's item list to QuadTree::CollectItems,
-    // slot 2 links every node that holds items into the result list (VisibilityQuadTreeNode's
-    // Traverse calls it for fully visible children).
-    virtual void AppendItemsBackToFront(int x0, int z0, int nodeX, int nodeZ, int size);   // 0x004ddab0 (ret 0x14)
+    virtual ~QuadTreeNode();
+    // The walks for drawing: they visit the node's children back to front from
+    // the point (x0, z0). nodeX, nodeZ: the node's corner; size: half its size.
+    // The first hands each node's objects to the tree's CollectItems, the second
+    // links every node that holds objects into a result list (VisibilityQuadTreeNode's
+    // Traverse calls it for a child that is wholly visible).
+    virtual void AppendItemsBackToFront(int x0, int z0, int nodeX, int nodeZ, int size);
     virtual QuadTreeResultLink* GatherNodesBackToFront(int x0, int z0, QuadTreeResultLink* tail,
-                                                       int nodeX, int nodeZ, int size);    // 0x004dd7a0 (ret 0x18)
+                                                       int nodeX, int nodeZ, int size);
 
     QuadTreeNode();
-    void AddObject(QuadTreeObject* obj);                         // 0x004dd130 (ret 4)
-    int RemoveObject(QuadTreeObject* obj);                       // 0x004dd1b0 (ret 4)
+    void AddObject(QuadTreeObject* obj);
+    int RemoveObject(QuadTreeObject* obj);                       // 0: the node is empty
     QuadTreeResultLink* Gather(QuadTreeResultLink* tail, int x0, int z0, int x1, int z1,
-                               int nodeX, int nodeZ, int size, int minSize);   // 0x004dd3e0 (ret 0x24)
-    QuadTreeResultLink* GatherAll(QuadTreeResultLink* tail);     // 0x004dd4f0 (ret 4)
+                               int nodeX, int nodeZ, int size, int minSize);
+    QuadTreeResultLink* GatherAll(QuadTreeResultLink* tail);
     QuadTreeNode* Grow();
-    void ExtendY(float y0, float y1);                            // inlined at 0x4dcb58 / 0x4dcc3f
+    void ExtendY(float y0, float y1);                            // takes [y0, y1] into the height interval
 
     QuadTreeNode** children;       // child array [4]
     QuadTreeItemLink* itemList;    // object list head
-    float yCenter;                // ctor 0
-    float yHalfExtent;                // ctor -FLT_MAX (0xff7fffff)
+    float yCenter;                // centre of the height interval of the objects below
+    float yHalfExtent;                // half its height; -FLT_MAX while empty
 };
 
 class QuadTree {
 public:
-    virtual ~QuadTree();                                         // 0x004dda90 -> core 0x004dc840
-    virtual QuadTreeNode* CreateNode();                 // 0x004dc7e0 node factory
+    virtual ~QuadTree();
+    virtual QuadTreeNode* CreateNode();                 // makes a node of the tree's kind
 
     void Reset();
-    unsigned int ComputeCode(float x0, float z0, float x1, float z1); // 0x004dc8c0 (ret 0x10)
-    void Insert(QuadTreeObject* obj, unsigned int code, float y0, float y1); // 0x004dcac0 (ret 0x10)
-    void UpdateRange(QuadTreeObject* obj, unsigned int code, float y0, float y1); // 0x004dcd40 (ret 0x10)
-    void Remove(QuadTreeObject* obj, unsigned int code);         // 0x004dcf20 (ret 8)
-    void ExtendRootY(float y0, float y1);                        // inlined at 0x4dcb58 / 0x4dcdca
-    int BeginQuery(float x0, float z0, float x1, float z1);      // 0x004dd270 (ret 0x10)
+    unsigned int ComputeCode(float x0, float z0, float x1, float z1);
+    void Insert(QuadTreeObject* obj, unsigned int code, float y0, float y1);
+    void UpdateRange(QuadTreeObject* obj, unsigned int code, float y0, float y1);
+    void Remove(QuadTreeObject* obj, unsigned int code);
+    void ExtendRootY(float y0, float y1);                        // the same on the root node
+    int BeginQuery(float x0, float z0, float x1, float z1);
     QuadTreeObject* NextObject();
     QuadTreeObject* NextObjectSorted();
     void RestartQuery();
     void EndQuery();
-    void CollectItems(QuadTreeItemLink* link);                   // 0x004ddd20 (ret 4)
-    int IsValidCode(unsigned int code);                          // 0x004ddd90 (ret 4)
-    void Init(float x0, float z0, float x1, float z1, float minCell); // 0x004dc670 (ret 0x14)
+    void CollectItems(QuadTreeItemLink* link);
+    int IsValidCode(unsigned int code);
+    void Init(float x0, float z0, float x1, float z1, float minCell);
 
-    // Layout (tier 2: offsets seen in the bodies; names tier 3 where commented).
-    int maxDepth;  // Init loop count-1 of the cell table; ComputeCode clamps depth to it; IsValidCode compares depth with it
-    int leafCellSize;  // Init: = cellSizes[maxDepth]; passed as minSize to root Gather in BeginQuery
-    float quantScale;  // Init: 32768 / max(extentX, extentZ); multiplies world coords into the 15-bit grid
-    int cellSizes[12];  // Init: cellSizes[d] = 0x4000 >> d; indexed by depth in Insert/Remove/ComputeCode
-    float worldMinX;                // world rectangle min x (Init arg 1)
-    float worldMaxX;                // max x (Init arg 3)
-    float worldMinZ;                // min z (Init arg 2)
-    float worldMaxZ;                // max z (Init arg 4)
+    int maxDepth;  // the deepest level
+    int leafCellSize;  // the cell size at the deepest level
+    float quantScale;  // world units to the 15-bit grid
+    int cellSizes[12];  // the cell size of each level, in grid units
+    float worldMinX;                // the world rectangle
+    float worldMaxX;
+    float worldMinZ;
+    float worldMaxZ;
     float extentX;                // x extent
     float extentZ;                // z extent
     int field_0x58;
-    QuadTreeNode* rootNode;        // root node (dtor calls its deleting dtor)
-    BlockAllocator* itemPool;        // pool of QuadTreeItemLink (0x14 elements)
-    BlockAllocator* resultPool;        // pool of QuadTreeResultLink (8 byte elements)
-    unsigned int stateFlags;         // bit 1 (2) = tree is being torn down
-    unsigned short queryStamp;  // ++ in BeginQuery/RestartQuery; compared with QuadTreeObject stamp (maxDepth) to return each object once
-    unsigned short pad_0x6e;      // no retail access: only word accesses to +0x6c (queryStamp)
-    QuadTreeResultLink* queryListHead;  // BeginQuery stores the Gather result; RestartQuery copies it to the cursor
-    QuadTreeResultLink* queryCursor;  // current result cell iterated by NextObject/NextObjectSorted
-    int itemSlotIndex;  // 0..3 index into the current item block, reset to 0 per block
-    QuadTreeItemLink* itemCursor;  // current QuadTreeItemLink block of the cell being iterated
-    int sortedCount;  // number of entries in the sorted stack sortedStack; popped with --
-    QuadTreeObject* sortedStack[500]; // sorted-query object stack (0x1f4 entries max)
-    int liveNodeCount;                 // live node count (QuadTreeNode ctor++/dtor--)
-    int statsId;                     // -1 from Reset; VisibilityQuadTree::PrepareGeometry takes a
-                                     // profiler log line into it for its "QuadTree" Memory/PrepareGeometry lines
-    int objectCount;  // Insert ++ / Remove -- (once per call, not per cell)
+    QuadTreeNode* rootNode;
+    BlockAllocator* itemPool;        // the nodes' item blocks
+    BlockAllocator* resultPool;        // the cells of query results
+    unsigned int stateFlags;         // 1: a query is running; 2: the tree is being torn down
+    unsigned short queryStamp;  // marks the objects the current query has returned
+    unsigned short pad_0x6e;      // not used
+    QuadTreeResultLink* queryListHead;  // the nodes the query found
+    QuadTreeResultLink* queryCursor;  // the node being read
+    int itemSlotIndex;  // the next slot of the item block being read
+    QuadTreeItemLink* itemCursor;  // the item block being read
+    int sortedCount;  // objects left in sortedStack
+    QuadTreeObject* sortedStack[500]; // one node's objects, sorted, for NextObjectSorted
+    int liveNodeCount;                 // nodes alive
+    int statsId;                     // the debug overlay's "QuadTree" lines; -1: none yet
+    int objectCount;  // objects in the tree, each counted once
     int field_0x860;
-    QuadTreeObject** resultArray;    // result array, freed with debug delete (line 0x85) by the dtor
+    QuadTreeObject** resultArray;    // where CollectItems puts the objects
     int field_0x868;
-    int resultCount;                 // result count
-    int resultCapacity;                 // result capacity
+    int resultCount;
+    int resultCapacity;
 };
 
 extern float g_quadTreeInvScale;     // 1 / quantScale set by Init

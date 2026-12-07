@@ -1,4 +1,8 @@
-// Quadtree.cpp -- reconstruction of D:\aardvark\VC\krusty2\Quadtree.cpp (broad phase).
+// Quadtree.cpp
+//
+// The collision quadtree: filing objects under their cells and taking them
+// out again, the rectangle queries that return them, and the back-to-front
+// walks the scene's tree draws with.
 #include "Quadtree.h"
 
 #include <string.h>
@@ -28,9 +32,10 @@ void QuadTree::Reset()
     resultCapacity = 0;
 }
 
-// Tier 3 semantics: field_0x40..0x4c = world rectangle (x0, x1, z0, z1), field_0x50/0x54
-// its extents, quantScale = 32768 / max extent (quantization scale), cellSizes[] = cell
-// size per depth (0x4000 >> depth) until the cell is no larger than minCell in grid units.
+// Sets the tree over the world rectangle (x0, z0)-(x1, z1). Positions are
+// quantised to a 15-bit grid over the larger extent; each level halves the
+// cell, down to the first cell no larger than minCell (twelve levels at most).
+//! codegen: the extents assigned in a chain and kept in locals -> QUADTREE.md#quadtreeinit
 void QuadTree::Init(float x0, float z0, float x1, float z1, float minCell)
 {
     rootNode = CreateNode();
@@ -38,8 +43,6 @@ void QuadTree::Init(float x0, float z0, float x1, float z1, float minCell)
     worldMaxX = x1;
     worldMinZ = z0;
     worldMaxZ = z1;
-    // The extents are kept in locals as well (chained assignment): retail stores z1 - z0 with
-    // fst into extentZ and spills the same value for the compare (0x4dc6c0).
     float spanX = extentX = x1 - x0;
     float spanZ = extentZ = z1 - z0;
 
@@ -72,9 +75,8 @@ QuadTreeNode* QuadTree::CreateNode()
     return new(__FILE__, 0x7a) QuadTreeNode;
 }
 
-// Tier 3: widens this node's Y interval (yCenter = centre, yHalfExtent = half extent)
-// to include [y0, y1]; skipped when y0 >= y1.  Arithmetic: c = (hi + lo) * 0.5,
-// h = (hi - lo) * 0.5 (0x4dcb92..0x4dcbae).
+// Widens the node's height interval to take in [y0, y1]; an empty range
+// (y0 >= y1) leaves it as it is.
 inline void QuadTreeNode::ExtendY(float y0, float y1)
 {
     if (y0 < y1) {
@@ -89,8 +91,8 @@ inline void QuadTreeNode::ExtendY(float y0, float y1)
     }
 }
 
-// Same as QuadTreeNode::ExtendY on the root node; retail reloads the root pointer for the
-// last store (0x4dce17), which is reproduced by writing the store through rootNode.
+// ExtendY on the root node.
+//! codegen: the last store goes through rootNode -> QUADTREE.md#quadtreeextendrooty
 inline void QuadTree::ExtendRootY(float y0, float y1)
 {
     QuadTreeNode* node = rootNode;
@@ -118,14 +120,12 @@ QuadTree::~QuadTree()
     delete resultPool;
 }
 
-// Tier 3 name: turns a world rectangle (x0, z0)-(x1, z1) into a "locational code" (0xf =
-// outside the tree).  Decoded behavior: coordinates are made relative to the tree origin
-// (field_0x40/0x48), rejected if outside [0, extent], clamped, quantized with
-// quantScale (32768 / extent), and the depth d is the deepest level whose cell size still
-// contains the rectangle.  Bits 0..3 = depth, 4..7 = flags (0x10 always, 0x20 if z range
-// is not a single cell, 0x40 if x range is not, 0x80 if both).  NOTE the retail clamps
-// compare against field_0x40/0x44/0x48/0x4c (the world min/max) even though the values are
-// already origin-relative; reproduced as decoded.
+// Turns the world rectangle (x0, z0)-(x1, z1) into a tree code: 0xf when it
+// lies outside the tree, else the level and grid corner of the block of two by
+// two cells, each about the rectangle's size, that covers it. Bits 0-3 hold the
+// level, bits 4-7 the cells of the block it covers: 0x10 the corner cell, 0x20
+// the next in z, 0x40 the next in x, 0x80 the diagonal one.
+//! retail-quirk: clamps the origin-relative corners against the world min and max
 unsigned int QuadTree::ComputeCode(float x0, float z0, float x1, float z1)
 {
     x0 -= worldMinX;
@@ -191,23 +191,9 @@ unsigned int QuadTree::ComputeCode(float x0, float z0, float x1, float z1)
     return (((ix0 << 12) | iz0) << 5) | flags | depth;
 }
 
-// Tier 3 name.  Inserts obj into every leaf cell selected by the code's flag bits
-// (0x10/0x20/0x40/0x80 = the (x,z), (x,z+cell), (x+cell,z), (x+cell,z+cell) cells at the
-// code's depth), creating nodes on the way down and widening their Y interval.
-// 620/627: only the x/z spill slots differ (retail homes z at frame 0x2c and x at 0x30,
-// VC6 here the reverse; definition, declaration, use, type and name orders do not move
-// them).  The children-present branch first, `child = 0` after Grow with one shared
-// factory block, cell after x/z, `node = child` before `parentIndex = index`, i before
-// bit in the for-init and a `kids` local each move it closer.
-// Round 5, flat at 620 (same two slots): unsigned x/z, one declaration for both,
-// `cell` first, the ternary as the left addend, `child`/`parentIndex`, `i`/`bit` and
-// `node`/`parent` declarations swapped, `level` declared outside the for, the index
-// sum reversed.  Worse: cz before cx (607) or z before x (609; both together 614:
-// they swap the shifts or the flag tests, never the homes), `fresh` folded into
-// `child` (619), `?: 2 : 0` in the index (461), `if (i & 2) cx += cell` forms (43),
-// `(i & 2) ? x + cell : x` (23), mask before cx/cz (304).
-// 2026-11-29: a folded known-value test (`int ok = 1; if (!ok) return;`) at the top, before
-// the loop, at the loop top or before the descent leaves it at 620.
+// Files obj under each cell the code selects, creating the nodes on the way
+// down and widening their height intervals.
+//! nonmatching -> QUADTREE.md#quadtreeinsert
 void QuadTree::Insert(QuadTreeObject* obj, unsigned int code, float y0, float y1)
 {
     if (code == 0xf)
@@ -265,9 +251,8 @@ void QuadTree::Insert(QuadTreeObject* obj, unsigned int code, float y0, float y1
     }
 }
 
-// Tier 3 name.  Re-walks the existing path of every cell selected by `code` and widens
-// the Y interval of each node it passes (no nodes are created).  obj (argument 1) is not
-// used by the decoded body.
+// Widens the height intervals along the existing path to each cell the code
+// selects; no node is created. obj is not used.
 void QuadTree::UpdateRange(QuadTreeObject* obj, unsigned int code, float y0, float y1)
 {
     if (code == 0xf)
@@ -302,20 +287,9 @@ void QuadTree::UpdateRange(QuadTreeObject* obj, unsigned int code, float y0, flo
     }
 }
 
-// Tier 3 name.  Removes obj from every cell selected by `code`; a leaf whose object
-// list becomes empty (RemoveObject returns 0) is deleted and unlinked from its parent.
-// 182/331: `node = rootNode` after cx/cz and `level = 0, parent = 0` in the inner
-// for-init give retail's `this` in ebp, code in ecx and its rotated outer loop (with
-// `parent = 0` as a statement or first in the for-init: 36-46).  Left: VC6 here keeps i
-// in edi and cell in edx where retail reads both from their slots, z lands in esi, and
-// the slot order differs.
-// 2026-11-29 sweep (48 forms), none moves i or cell to their slots: i/bit declared
-// together, apart or at function scope, `bit <<= 1, i++` (177), node/parent/index/level
-// at function scope, `parent = 0` placements, a found flag against
-// `node = kids ? kids[index] : 0; if (!node) break;` (163) or `goto next` (64), and a
-// folded known-value test at four places.  Retail homes i at 0x10, level 0x14, bit 0x18,
-// cell 0x1c, this 0x20, x 0x24, z 0x28 and index 0x2c and zeroes parent in edi early;
-// the difference is VC6's register-allocation weighting of the outer region.
+// Takes obj out of each cell the code selects; a node left with no objects and
+// no children is deleted and unlinked from its parent.
+//! nonmatching -> QUADTREE.md#quadtreeremove
 void QuadTree::Remove(QuadTreeObject* obj, unsigned int code)
 {
     if (code == 0xf)
@@ -392,11 +366,9 @@ QuadTreeNode::~QuadTreeNode()
     g_pQuadTree->liveNodeCount--;
 }
 
-// Tier 3 semantics.  Adds obj to the first free slot of this node's item-block list,
-// appending a new zeroed block (pool element 0x14) when every block is full.
-// The block is cleared with memset (VC6 inlines it as xor ecx,ecx + five stores through
-// a copy of the pointer).  `prev` is uninitialised when the list is empty; retail loads
-// an unrelated stack slot into it on that path (0x4dd165), which VC6 reproduces as is.
+// Puts obj in the first free slot of the node's item blocks, appending a
+// cleared block when all are full.
+//! retail-quirk: prev is left uninitialised for an empty list -> QUADTREE.md#quadtreenodeaddobject
 void QuadTreeNode::AddObject(QuadTreeObject* obj)
 {
     QuadTreeItemLink* prev;
@@ -420,7 +392,7 @@ void QuadTreeNode::AddObject(QuadTreeObject* obj)
         prev->next = fresh;
 }
 
-// Tier 3 semantics.  Clears obj out of the item blocks, freeing blocks that become empty.
+// Clears obj out of the item blocks, freeing blocks that become empty.
 // Returns nonzero while the node still holds objects or has a child.
 int QuadTreeNode::RemoveObject(QuadTreeObject* obj)
 {
@@ -460,9 +432,9 @@ int QuadTreeNode::RemoveObject(QuadTreeObject* obj)
     return 1;
 }
 
-// Tier 3 name.  Starts an AABB query over the world rectangle (x0, z0)-(x1, z1): builds the
-// list of overlapping nodes in queryListHead and arms the iteration state.  Returns 0 when the
-// rectangle misses the tree or a query is already active (flag bit 0).
+// Starts a query over the world rectangle (x0, z0)-(x1, z1): lists the nodes
+// that overlap it in queryListHead and sets up the reading position. Returns 0
+// when the rectangle misses the tree or a query is already running.
 int QuadTree::BeginQuery(float x0, float z0, float x1, float z1)
 {
     x0 -= worldMinX;
@@ -503,7 +475,7 @@ int QuadTree::BeginQuery(float x0, float z0, float x1, float z1)
     return 1;
 }
 
-// Tier 3 semantics.  Appends to `tail` the cell of every node overlapping the integer
+// Appends to `tail` the cell of every node overlapping the integer
 // rectangle (x0, z0)-(x1, z1); a node whose cell (origin nodeX/nodeZ, half size `size`)
 // lies completely inside the rectangle contributes its whole subtree via GatherAll.
 // Recursion stops (the node itself is appended) once size < minSize.
@@ -547,8 +519,8 @@ QuadTreeResultLink* QuadTreeNode::GatherAll(QuadTreeResultLink* tail)
     return cell;
 }
 
-// Tier 3 name.  Iterates the objects of the nodes found by BeginQuery, returning each object
-// once (the per-query stamp in QuadTreeObject::queryStamp is compared with queryStamp).
+// Returns the next object of the nodes BeginQuery found, each object once (the
+// objects carry the stamp of the last query that returned them).
 QuadTreeObject* QuadTree::NextObject()
 {
     if (!(stateFlags & 1))
@@ -582,7 +554,7 @@ QuadTreeObject* QuadTree::NextObject()
     return 0;
 }
 
-// qsort comparator for NextObjectSorted: orders objects by QuadTreeObject::sortKey (+0x06).
+// qsort comparator for NextObjectSorted: orders objects by sortKey.
 static int CompareObjectKey(const void* a, const void* b)
 {
     int order = (unsigned short)(*(QuadTreeObject**)a)->sortKey -
@@ -592,8 +564,8 @@ static int CompareObjectKey(const void* a, const void* b)
     return order != 0;
 }
 
-// Tier 3 name.  Like NextObject, but gathers the objects of one node at a time into the
-// sorted stack sortedStack (sorted by sortKey) and pops them from the back.
+// Like NextObject, but gathers the objects of one node at a time into
+// sortedStack, sorts them by sortKey and pops them from the back.
 QuadTreeObject* QuadTree::NextObjectSorted()
 {
     if (!(stateFlags & 1))
@@ -671,6 +643,10 @@ void QuadTree::EndQuery()
     }
 }
 
+// The back-to-front walks: from the point (x0, z0), each visits a node's
+// children farthest first, so the child that holds the point comes last. Child
+// k's corner is nodeX (+ size when k & 2) and nodeZ (+ size when k & 1), as in
+// Insert. This one links every node that holds objects after `tail`.
 QuadTreeResultLink* QuadTreeNode::GatherNodesBackToFront(int x0, int z0, QuadTreeResultLink* tail,
                                                          int nodeX, int nodeZ, int size)
 {
@@ -713,10 +689,7 @@ QuadTreeResultLink* QuadTreeNode::GatherNodesBackToFront(int x0, int z0, QuadTre
     return tail;
 }
 
-// Slots 1/2: back-to-front walk relative to the point (x0, z0).  Child k sits at
-// (nodeX or nodeX+size, nodeZ or nodeZ+size): index = 2 * xBit + zBit (same as Insert).
-// The child that contains the point is visited last (tier 2, decoded from the four
-// unrolled orders 0-1-2-3 / 1-0-3-2 / 2-3-0-1 / 3-2-1-0).
+// The same walk, handing each node's objects to the tree's CollectItems.
 void QuadTreeNode::AppendItemsBackToFront(int x0, int z0, int nodeX, int nodeZ, int size)
 {
     int midX = nodeX + size;
@@ -750,8 +723,8 @@ void QuadTreeNode::AppendItemsBackToFront(int x0, int z0, int nodeX, int nodeZ, 
     g_pQuadTree->CollectItems(itemList);
 }
 
-// Debug-realloc the node to 0x24 bytes so the four child pointers live inline
-// right behind it (tier 2), and clear them.
+// Reallocates the node with room for its four child pointers right behind it,
+// and clears them.
 QuadTreeNode* QuadTreeNode::Grow()
 {
     QuadTreeNode* node = (QuadTreeNode*)DebugRealloc(this, 0x24, __FILE__, 0x690);
@@ -763,7 +736,7 @@ QuadTreeNode* QuadTreeNode::Grow()
     return node;
 }
 
-// Tier 3 name.  Appends the not-yet-stamped objects of an item-block chain to the result
+// Appends the not-yet-stamped objects of an item-block chain to the result
 // array resultArray (capacity resultCapacity, count resultCount).
 void QuadTree::CollectItems(QuadTreeItemLink* link)
 {
@@ -782,8 +755,8 @@ void QuadTree::CollectItems(QuadTreeItemLink* link)
     }
 }
 
-// Tier 3 name: a code is valid when its depth is the deepest level and exactly one flag bit
-// (0x10, 0x20, 0x40 or 0x80) is set.
+// A code is valid when its level is the deepest one and it selects exactly one
+// cell (one of the bits 0x10, 0x20, 0x40 and 0x80).
 int QuadTree::IsValidCode(unsigned int code)
 {
     int depth = code & 0xf;
