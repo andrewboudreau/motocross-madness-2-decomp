@@ -6760,27 +6760,8 @@ int UICtlContainer::OnControlRelease(ControlEvent* event, InputButtonState* entr
     return 0;
 }
 
-// cdecl 0x0047b490: whether `texture` has a pixel of colour `key`. See
-// docs/TEXTURE_HAS_COLOR.md.
-// 0x0047b490 colour-key test (120/220): keeping the key pixel in the red
-//   term's variable (`pixel |= green | blue`) keeps it in a register and
-//   spills the row counter into the key's argument slot as retail does;
-//   VC6 still ORs green|blue first where retail ORs red|green then blue
-//   (no term order, parenthesisation or split changes the chain). The
-//   strict 120 form tests `x < width` after the inner loop; the
-//   structurally closest form (14 instruction diffs, 54 strict: the extent
-//   shifts) keeps `found = 1; break;` in the inner loop and walks a row
-//   pointer initialised in the for (`for (rows = .., row = bits; ..)`).
-//   It still differs in the OR chain, in retail's edi save inside the row
-//   loop (VC6 here copies the row pointer before the rows test, so edi is
-//   saved in the prologue) and in the row step (retail `lea eax, [edx +
-//   edx]; add edi, eax`, VC6 here `lea edi, [edi + edx*2]`; a char* step
-//   and `&row[width]` give the same). Retail places `return 0` before
-//   `return found` after Unlock; `if (!Unlock) return 0; return found;`
-//   becomes neg/sbb/and, early returns for a failed Lock duplicate the
-//   epilogue, and goto, result variable and while row loops do not give it.
-// Not exact (120 of 220 bytes strict, 220 compiled; the OR chain, the edi
-// save and the row step differ, see above).
+// cdecl 0x0047b490: whether `texture` has a pixel of colour `key`.
+// Not exact (119 of 220 bytes, 220 compiled; docs/TEXTURE_HAS_COLOR.md).
 int TextureHasColor(TextureMap* texture, int key) {
     int found = 0;
     unsigned short* bits = (unsigned short*)texture->LockSurface(0, 0, 0x11);
@@ -6798,15 +6779,14 @@ int TextureHasColor(TextureMap* texture, int key) {
         }
         pixel |= green | ((key >> 3) & 0x1f);
         if (pixel) {
-            for (int rows = texture->textureHeight; rows > 0; rows--) {
-                int x;
-                for (x = 0; x < texture->textureWidth; x++) {
-                    if (bits[x] == pixel)
+            for (int y = 0; y < texture->textureHeight; y++) {
+                unsigned short* row = bits + y * texture->textureWidth;
+                for (int x = 0; x < texture->textureWidth; x++) {
+                    if (row[x] == pixel) {
+                        found = 1;
                         break;
+                    }
                 }
-                if (x < texture->textureWidth)
-                    found = 1;
-                bits += texture->textureWidth;
             }
         }
 unlock:

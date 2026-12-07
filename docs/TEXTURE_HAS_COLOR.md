@@ -20,9 +20,10 @@ headline uses the correct full retail extent in this case.
 ## Functional build review
 
 `src/reconstructed/gameui.cpp` contains the unchanged complete readable
-candidate, at its retail position and marked `Not exact` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest). Authentic VC6 SP3 `/O2 /GR /GX /MT` emits **220 bytes with 120 matching
-positions** against the full retail body. It remains nonexact, with register
-allocation, OR ordering and loop/return placement differences. Its gameui.cpp
+candidate, at its retail position and marked `Not exact` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest). Authentic VC6 SP3 `/O2 /GR /GX /MT` emits **220 bytes with 119 matching
+positions** against the full retail body (120 before the 2026-12-07 row
+loop; 75 of 84 instructions aligned, was 49). It remains nonexact: the key's
+OR order and the Unlock result differ ([forms tried](#forms-tried)). Its gameui.cpp
 ownership is strong inference (the contiguous run between gameui.cpp `__FILE__`
 loads); bounded native behavior evidence does not establish byte identity.
 
@@ -130,3 +131,42 @@ Before the game linked, the isolated real link `work/game-build/build-cx_80xxq`
 compiled 229 translation units and removed exactly `TextureHasColor`: **321 to
 320 unresolved symbols**, with no new missing names. Source, header and
 configuration hashes bind this result to the reviewed composition.
+
+## Forms tried
+
+The row loop indexes each row from `y` (`row = bits + y * width`) and keeps
+`found = 1; break;` in the inner loop (2026-12-07). That is retail's loop
+instruction for instruction: the row count runs down in the key's argument
+slot, edi is saved inside the row loop after the rows test, and the row step
+is `lea eax, [edx + edx]; add edi, eax`. The walking-pointer forms (a `rows`
+count-down with `bits += width`, a row pointer initialised in the `for`, a
+`char*` step, `&row[width]`) save edi in the prologue and step with
+`lea edi, [edi + edx*2]`. Strict positions went from 120 to 119
+of 220, because the key's OR chain is two bytes shorter than retail's and
+shifts the loop; aligned instructions went from 49 to 75 of 84. The emu case
+`texture_has_color` (1600 runs at fpcw 0x27f and 0x7f) and the native
+131,899 scenarios agree.
+
+What is left:
+- The key. Retail ORs red and green, then blue, and tests the result with a
+  separate `test esi, esi`; VC6 ORs green and blue first and branches on the
+  last `or`. Keeping the key in the red term's variable (`pixel |= green |
+  blue`) keeps it in a register and spills the row count into the key's
+  slot as retail does. No term order, parenthesisation or split statement
+  changes the chain; a `red` variable ORed after the arms (36-50 of 84
+  aligned), blue computed in each arm (59-64) and the complete key in each
+  arm (227 bytes, 44-69) are worse.
+- The Unlock result. Retail branches to a `return 0` block it shares with
+  the Lock failure and has a separate `return found` block.
+  `if (!Unlock) return 0; return found;` becomes `neg/sbb/and`;
+  `if (Unlock) return found; return 0;` and a `goto` to a final `return 0`
+  give branches in the other block order (116 strict, 76 aligned); an `else`
+  arm or an `== 0` test changes nothing. Earlier: early returns for a failed
+  Lock duplicate the epilogue, and a result variable does not give it.
+
+Other row loops tried on 2026-12-07 (strict / aligned of 84):
+`found = 1; break;` with the `rows` count-down 54/67 (the same with the
+width in a local 54/66); breaking out of the row loop too 108/49; a row
+pointer initialised in the `for` 54/70 (the former closest form, 14
+differing instructions); a separate row pointer stepped after the inner loop
+54/67.

@@ -287,7 +287,8 @@ UIEditBox::Draw `0x004738a0` (76/973), UIEditBox::OnChar `0x00474150`
 (1018/1044), UIListBox::ButtonDown `0x00477e90` (320/342),
 UIMultiState::ContainsPoint `0x00478e10` (231/329),
 UIDropDownList::LayoutParts `0x0047a400` (887/962), TextureHasColor
-`0x0047b490` (120/220) and the resource parser `0x0046a920` (1615/16130).
+`0x0047b490` (119/220, forms in [TEXTURE_HAS_COLOR.md](TEXTURE_HAS_COLOR.md))
+and the resource parser `0x0046a920` (1615/16130).
 UIMultiState::Draw `0x00478570` became strict exact on 2026-11-28
 ([MULTI_STATE_DRAW.md](MULTI_STATE_DRAW.md)). The first five, UIMultiState::Draw and
 TextureHasColor were the `samples/ui/` fragments that the aggregate
