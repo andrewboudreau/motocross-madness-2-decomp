@@ -1,7 +1,7 @@
-// ParticleEmitter.cpp -- the four particle emitter classes of one retail unit (0x004b8a00..0x004b9f3f):
-// Dust, DirtChunk, DirtSpray and Spark, in retail order, closed by the unit's vector constants.
-// No __FILE__ anchor; the name follows UNATTRIBUTED.md and is provisional (see ParticleEmitters.h
-// and docs/ORIGINAL_UNITS.md).
+// ParticleEmitter.cpp
+//
+// Four of the particle emitters: dust, dirt chunks, dirt spray and sparks, followed by
+// the unit's vector constants.
 #include "TrackGameGlobal.h"
 #include "TrackGame.h"
 #include "ParticleEmitters.h"
@@ -46,8 +46,9 @@ int DustParticleEmitter::Create(void* context, ParticleManager* m)
     return 0;
 }
 
-// 0x004b8ab0.  Spawns dust along the segment the emitter moved this tick; the spacing and the
+// Spawns dust along the segment the emitter moved this tick; the spacing and the
 // particles' lifetime follow the speed (distance / dt, scaled by intensity when it is nonzero).
+//! codegen: dt, dead by then, holds the particle count -> PARTICLES.md#dustparticleemittertick
 int DustParticleEmitter::Tick(float dt)
 {
     if (g_TrackGame->paused == 0) {
@@ -81,7 +82,7 @@ int DustParticleEmitter::Tick(float dt)
         if (particleLifetime < 500.0f) particleLifetime = 500.0f;
         else if (particleLifetime > 1000.0f) particleLifetime = 1000.0f;
         float spacing = (speed + previousSpeed) * 0.3f;
-        dt = len / spacing;  // dt is dead here; retail keeps the particle count in its stack slot
+        dt = len / spacing;  // dt is dead here: it holds the particle count
         spacingRemainder = len - spacing * dt;
         float grow = (speed - previousSpeed) / dt;
         float inv = 1.0f / dt;
@@ -161,8 +162,9 @@ int DirtChunkParticleEmitter::Create(void* context, ParticleManager* m)
     return 0;
 }
 
-// 0x004b8f40.  Writes the particles straight into the manager's table: dt (plus the carried
+// Writes the particles straight into the manager's table: dt (plus the carried
 // remainder) times the rate is the number of particles, spread along the segment moved this tick.
+//! codegen: the scalar-first gravStep and its copy for each particle -> PARTICLES.md#dirtchunkparticleemittertick
 int DirtChunkParticleEmitter::Tick(float dt)
 {
     if (g_TrackGame->paused == 0) {
@@ -183,7 +185,6 @@ int DirtChunkParticleEmitter::Tick(float dt)
         float inv = 1.0f / n;
         ParticleVec3 step = d * inv;
         ParticleVec3 velStep = (dt * launchVelocity) * inv;
-        // The scalar-first form below gives velStep's first component retail's operand order.
         ParticleVec3 gravStep = inv * (dt * manager->gravity);
         int i;
         for (i = 0; (float)i < n; i++) {
@@ -193,9 +194,6 @@ int DirtChunkParticleEmitter::Tick(float dt)
             manager->particles[manager->activeCount]->frame = nextFrame;
             manager->particles[manager->activeCount]->size = randomTable[randomTableIndex];
             manager->particles[manager->activeCount]->lifetime = particleLifetime;
-            // Copying the step inside the loop makes its components newer leaves than the
-            // (n - i) scale, so the x product loads the component first like retail
-            // (`fld [esp+N]; fmul st(1)`); using gravStep directly gives `fld st(0); fmul`.
             ParticleVec3 g(gravStep.x, gravStep.y, gravStep.z);
             manager->particles[manager->activeCount]->velocity = launchVelocity + (n - (float)i) * g;
             manager->particles[manager->activeCount]->velocity.x = randomVectors[randomVectorIndex].x * manager->particles[manager->activeCount]->velocity.x;
@@ -264,8 +262,9 @@ int DirtSprayParticleEmitter::Create(void* context, ParticleManager* m)
     return 0;
 }
 
-// 0x004b9460.  Writes the particles straight into the manager's table: dt (plus the carried
+// Writes the particles straight into the manager's table: dt (plus the carried
 // remainder) times the rate is the number of particles, spread along the segment moved this tick.
+//! codegen: DirtChunk's gravStep shapes -> PARTICLES.md#dirtsprayparticleemittertick
 int DirtSprayParticleEmitter::Tick(float dt)
 {
     if (g_TrackGame->paused == 0) {
@@ -287,7 +286,6 @@ int DirtSprayParticleEmitter::Tick(float dt)
         float inv = 1.0f / spawnCount;
         ParticleVec3 step = travel * inv;
         ParticleVec3 velStep = (dt * launchVelocity) * inv;
-        // The scalar-first form below gives velStep's first component retail's operand order.
         ParticleVec3 gravStep = inv * (dt * manager->gravity);
         int i;
         for (i = 0; (float)i < spawnCount; i++) {
@@ -298,9 +296,6 @@ int DirtSprayParticleEmitter::Tick(float dt)
             manager->particles[manager->activeCount]->frame = nextFrame;
             manager->particles[manager->activeCount]->size = randomTable[randomTableIndex];
             manager->particles[manager->activeCount]->lifetime = particleLifetime;
-            // Copying the step inside the loop makes its components newer leaves than the
-            // (n - i) scale, so the x product loads the component first like retail
-            // (`fld [esp+N]; fmul st(1)`); using gravStep directly gives `fld st(0); fmul`.
             ParticleVec3 g(gravStep.x, gravStep.y, gravStep.z);
             manager->particles[manager->activeCount]->velocity = launchVelocity + (spawnCount - (float)i) * g;
             manager->particles[manager->activeCount]->velocity.x = randomVectors[randomVectorIndex].x * manager->particles[manager->activeCount]->velocity.x;
@@ -370,7 +365,8 @@ int SparkParticleEmitter::Create(void* context, ParticleManager* m)
     return 0;
 }
 
-// 0x004b99a0.  Like DirtChunk, but fires once while burstPending is set and then switches itself off.
+// Like DirtChunk, but fires once while burstPending is set and then switches itself off.
+//! codegen: DirtChunk's gravStep shapes -> PARTICLES.md#sparkparticleemittertick
 int SparkParticleEmitter::Tick(float dt)
 {
     if (g_TrackGame->paused == 0) {
@@ -394,7 +390,6 @@ int SparkParticleEmitter::Tick(float dt)
         float inv = 1.0f / n;
         ParticleVec3 step = d * inv;
         ParticleVec3 velStep = (dt * launchVelocity) * inv;
-        // The scalar-first form below gives velStep's first component retail's operand order.
         ParticleVec3 gravStep = inv * (dt * manager->gravity);
         int i;
         for (i = 0; (float)i < n; i++) {
@@ -409,9 +404,6 @@ int SparkParticleEmitter::Tick(float dt)
             manager->particles[manager->activeCount]->frame = nextFrame;
             manager->particles[manager->activeCount]->size = randomTable[randomTableIndex];
             manager->particles[manager->activeCount]->lifetime = particleLifetime;
-            // Copying the step inside the loop makes its components newer leaves than the
-            // (n - i) scale, so the x product loads the component first like retail
-            // (`fld [esp+N]; fmul st(1)`); using gravStep directly gives `fld st(0); fmul`.
             ParticleVec3 g(gravStep.x, gravStep.y, gravStep.z);
             manager->particles[manager->activeCount]->velocity = launchVelocity + (n - (float)i) * g;
             manager->particles[manager->activeCount]->velocity.x = randomVectors[randomVectorIndex].x;
@@ -442,14 +434,12 @@ void SparkParticleEmitter::SetPosition(ParticleVec3 p)
 
 // ---- Vector constants ----
 
-// The four TU-private constant vectors at 0x004b9e00..0x004b9f3f (.CRT$XCU 216-219), the set of
-// "vector constants" initialisers that opens or closes about 73 retail units; here it closes the
-// four emitter classes.  Globals at 0x00689128 (0,0,0), 0x00689138 (1,0,0), 0x00689148 (0,1,0)
-// and 0x00689118 (0,0,1); no reader.  Copy-initialisation gives retail's stack temporary plus copy.
+// The unit's own vector constants, zero and the three unit axes; nothing reads them.
 struct EmitterConstVec3 {
     float x, y, z;
     EmitterConstVec3(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
 };
+//! codegen: these four copy-initialised, for retail's stack temporary and copy -> PARTICLES.md#the-vector-constants
 static const EmitterConstVec3 kVec3Zero = EmitterConstVec3(0.0f, 0.0f, 0.0f);
 static const EmitterConstVec3 kVec3XAxis = EmitterConstVec3(1.0f, 0.0f, 0.0f);
 static const EmitterConstVec3 kVec3YAxis = EmitterConstVec3(0.0f, 1.0f, 0.0f);

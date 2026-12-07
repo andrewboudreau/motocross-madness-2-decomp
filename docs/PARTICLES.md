@@ -50,3 +50,42 @@ does nothing. Each constructor zeroes `position` and struct-copies it into
 constructor zeroes it changes the constructors (the constructor notes in
 `samples/physics/effects/targets.json`). ParticleEmitters.h tags the pair
 `//! codegen` in each class.
+
+## ParticleEmitter.cpp
+
+### DustParticleEmitter::Tick
+
+Exact. Once the spacing is known `dt` is dead, and the source stores the
+particle count in it: retail keeps the count in dt's stack slot.
+
+### DirtChunkParticleEmitter::Tick
+
+Exact. Two source shapes give retail's x87 code:
+
+- gravStep is written `inv * (dt * manager->gravity)`, through the free
+  `operator*(float, v)`. That gives velStep's first component retail's
+  operand order; with gravStep through the member operator*, it regresses.
+- The velocity product uses a copy of gravStep made for each particle,
+  `ParticleVec3 g(gravStep.x, gravStep.y, gravStep.z)`. Its components are
+  then newer leaves than the (n - i) scale, so the x product loads the
+  component first, as retail does (`fld [esp+N]; fmul st(1)`); gravStep
+  itself gives `fld st(0); fmul [esp+N]`. About 400 earlier variants used
+  gravStep directly (the target's note in
+  `samples/physics/effects/targets.json`).
+
+### DirtSprayParticleEmitter::Tick
+
+Exact, with DirtChunk's two shapes
+([DirtChunkParticleEmitter::Tick](#dirtchunkparticleemittertick)).
+
+### SparkParticleEmitter::Tick
+
+Exact, with DirtChunk's two shapes
+([DirtChunkParticleEmitter::Tick](#dirtchunkparticleemittertick)).
+
+### The vector constants
+
+The unit's own zero vector and unit axes, which nothing reads; they close
+the four emitter classes ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md),
+[INITIALIZERS.md](INITIALIZERS.md)). Each is copy-initialised from a
+constructor call, which gives retail's stack temporary and copy.
