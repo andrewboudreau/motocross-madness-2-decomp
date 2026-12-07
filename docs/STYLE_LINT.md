@@ -69,11 +69,14 @@ file's findings with what fired.
   count, nor does a body that opens and closes on one line
   (`int H() { return 2; }`). Preprocessor lines are skipped, so a function body
   inside a `#define` is not seen; both branches of an `#if`/`#else` are read as
-  code.
+  code. `tools/brace_own_line.py` moves exactly the braces this rule counts (it
+  calls the rule's own detection).
 - `pragma-once` and `include-guard`: a header with only `#pragma once` counts
   once under each rule, and a proper guard clears both. The guard must spell the
   file name once underscores are ignored: `CAMERA_STATE_H` and `CAMERASTATE_H`
   both fit CameraState.h; prefixes such as `MCM2_` or directory names do not.
+  `tools/include_guards.py` writes one spelling, an underscore between words
+  (`guard_name`; [SOURCE_STYLE.md](SOURCE_STYLE.md#braces-and-include-guards)).
 
 ## The ratchet
 

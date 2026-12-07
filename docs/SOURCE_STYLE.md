@@ -101,7 +101,7 @@ shadows, D3DIMSoulTree, Camera):
 - A tag comes from what a source comment said; none is invented from the docs.
   Its note stays under about 110 characters.
 - A source file starts with `// Name.cpp`, `//` and what the unit is for; a
-  header's comment goes above `#pragma once`. A comment far from what it
+  header's comment goes above its `#ifndef` guard. A comment far from what it
   describes moves to it; one that covers a global and a function is split.
 - Codegen notes leave function bodies, nonmatching ones included. A short
   "why" stays where the code looks wrong.
@@ -152,3 +152,29 @@ Docs that quote a moved source line number are updated in the same commit.
      `PYTHONPATH=. python tools/tests_for.py --oneline PATH...` lists.
 4. One commit per file; a class's header and source may share one. Files are
    CRLF: normalise anything a tool wrote with LF.
+
+## Braces and include guards
+
+Batch S4's layout rules, which two tools apply (dry runs without `--apply`;
+`--exclude` leaves files out):
+
+- A function definition whose body runs on past its first line opens its `{`
+  on a line of its own, indented like the signature: free functions, members,
+  constructors (below the initializer list) and inline members in a class. A
+  comment after the `{` stays on the brace's line. A body that opens and closes
+  on one line (`int Count() { return count; }`), control blocks, classes and
+  initializers keep theirs. `tools/brace_own_line.py` moves the braces the
+  `brace-same-line` rule counts; token_equiv proves the result.
+- A header is wrapped in `#ifndef NAME_H` / `#define NAME_H` ... `#endif`,
+  without `#pragma once`. NAME is the file name in capitals with an underscore
+  between its words, no prefix or directory: CameraState.h `CAMERA_STATE_H`,
+  Math3D.h `MATH3D_H`, GR_BitString.h `GR_BIT_STRING_H`, VCRfile.h
+  `VCR_FILE_H`. The header's comment comes first, the guard right below it;
+  `#endif` closes the file after a blank line and carries no comment.
+  `tools/include_guards.py` writes and respells the guards. It refuses two
+  headers whose NAME would be the same (case ignored), so DebugAlloc.h and
+  MemTag.h keep `#pragma once` beside the `core/` headers of the same names,
+  which stay because the number of included files is a compiler input
+  ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#23-practical-consequences)).
+  The directives are tokens, so objproof proves a guard change; it may move a
+  unit's RTTI COMDATs, which that section also describes.
