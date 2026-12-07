@@ -1,6 +1,7 @@
-// Value that holds its peak for a time (0x004cb670..0x004cb6d8; the TU is
-// not established). Game.cpp constructs ten as globals with a 5000 hold for
-// the slot 8 profile page. PeakHold is descriptive (no string names it).
+// PeakHold.h
+//
+// A value that holds its peak for a time: Game.cpp's frame-time profile
+// keeps ten, each held 5000 ms, and each managed texture group three.
 #ifndef PEAK_HOLD_H
 #define PEAK_HOLD_H
 

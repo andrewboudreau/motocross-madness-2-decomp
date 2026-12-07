@@ -1,6 +1,10 @@
+// PeakHold.cpp
+//
+// Values that hold their peak for a time.
+
 #include "PeakHold.h"
 
-// cdecl 0x004bfa80: the current time stamp.
+// The current time in milliseconds.
 unsigned int ReadClock();
 
 PeakHold::PeakHold(unsigned int hold)
