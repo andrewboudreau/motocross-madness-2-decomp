@@ -108,8 +108,9 @@ behaviour tests use it to link one function of a unit against retail.
 
 1. Capture a `linked_accuracy` report of the current tree.
 2. Move the definition to its retail position in the unit; merge its bindings.
-   Precede a nonexact body with a `// Not exact (...)` comment that gives the
-   matching positions and what differs.
+   Tag a nonexact body `//! nonmatching -> DOC.md#anchor` and give the
+   matching positions and what differs in that doc entry
+   ([SOURCE_STYLE.md](SOURCE_STYLE.md#which-kind)).
 3. Repoint calibration cases, emulator cases (`SOURCE`), tests, fixtures and
    `config/game_build.json` (remove the `candidate_sources` entry). Search for
    the bare stem too (`'RaceSound'`): many tests build paths from names.
