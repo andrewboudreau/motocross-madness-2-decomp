@@ -82,7 +82,7 @@ type stands for that class (or a base of it), not member by member.
 Current counts: 252 descriptors, 249 with a complete object locator
 (GR_PixelString, GroundFogableObject and MovingPart only as bases). 247 are
 defined in `src/`: NullManager and SphereManager only in a `.cpp`;
-D3DIMSoultreeObject and SoultreeObject twice. The five CRT
+D3DIMSoultreeObject twice. The five CRT
 classes (`type_info`, `exception`, `bad_cast`, `bad_typeid`,
 `__non_rtti_object`) are not. The 534 other names (539 definitions) are
 41 views (37 tied to 25 RTTI classes; BikeBodyObj, HitOwner, ShadowSettings

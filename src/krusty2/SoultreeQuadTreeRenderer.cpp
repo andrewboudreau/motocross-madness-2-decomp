@@ -7,33 +7,14 @@
 #include "ControlInterface.h"
 #include "SoultreeQuadTreeRenderer.h"
 
-#ifdef SOULTREE_OBJECT_H
-#error "SoultreeQuadTreeRenderer.cpp declares its own polymorphic SoultreeObject view"
-#endif
-#include "CollisionObject.h"   // QuadTreeObject
-
-// SoultreeObject as the renderer sees it: its real name and bases, so that
-// dynamic_cast finds it, and only the members the renderer uses. SoultreeObject.h
-// declares the same class for the physics; never include both.
-class SoultreeObject : public QuadTreeObject, public GameObject {
-public:
-    char pad_0x38[0x14c - 0x38];
-    int hidden;                       // PrepareGeometry skips hidden models
-    char pad_0x150[0x18c - 0x150];
-    int subtreeDirty;                 // the node moved; Tick re-files it
-    int drawsItself;                  // 0 while the node is in the quadtree
-    int inQuadtree;                   // set by InsertNodesInQuadtree
-    int quadtreeCell;                 // quadtree cell code
-    void UpdateQuadtreeCell();
-    void RemoveFromQuadtree();                 // releases the inQuadtree entry
-};
+#include "SoultreeObject.h"
 
 struct Vector3;
 
 // D3DIMSoultreeObject as the renderer sees it.
 class D3DIMSoultreeObject : public SoultreeObject {
 public:
-    char pad_0x19c[0x28c - 0x19c];
+    char pad_0x1a4[0x28c - 0x1a4];
     int lodTable;                     // D3DIMSoulTree.h's SoultreeLod*; only models with one go in the quadtree
     char pad_0x290[0x2d4 - 0x290];
     int visible;                      // set by PrepareGeometry before it picks the level of detail

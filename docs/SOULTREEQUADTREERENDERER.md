@@ -42,23 +42,21 @@ exact; the physics runner checks them
 
 ## Header
 
-The views of `SoultreeObject` and `D3DIMSoultreeObject` are local to the
-.cpp. RTTI `.?AVSoultreeObject@@` has the direct bases QuadTreeObject (+0)
-and GameObject (+12); the flat physics `SoultreeObject.h` lists the same
-offsets (tier 1). The views are polymorphic and carry the RTTI names, so
+The unit reads the scene nodes through SoultreeObject.h. RTTI
+`.?AVSoultreeObject@@` has the direct bases QuadTreeObject (+0) and
+GameObject (+12), as SoultreeObject.h declares them (tier 1), so
 `dynamic_cast` compiles to retail's `__RTDynamicCast` call and references the
 type descriptors `.?AVSoultreeObject@@` (`0x00568950`) and
 `.?AVD3DIMSoultreeObject@@` (`0x00568970`). `D3DIMSoultreeObject` derives
-from `SoultreeObject` with plain inheritance. The local view and the flat
-physics layout are two declarations of one retail class, so the .cpp stops
-with `#error` when SoultreeObject.h has been included. The views stay in the
-.cpp so that SoultreeQuadTreeRenderer.h can share a unit with the canonical
+from `SoultreeObject` with plain inheritance; the .cpp keeps a view of it with
+the members it reads. The view stays in the .cpp so that
+SoultreeQuadTreeRenderer.h can share a unit with the canonical
 D3DIMSoulTree.h and GameObjectIterator.h (QuarryStuntEvent.cpp includes it).
 
-The members the views name: `hidden` (+0x14c), `subtreeDirty` (+0x18c,
-SoultreeObject.h's name), `drawsItself` (tier 3), `inQuadtree` and
-`quadtreeCell` (SoultreeObject.h's names); `lodTable` (+0x28c, D3DIMSoulTree.h's
-SoultreeLod*, tier 2) and `visible` (+0x2d4, D3DIMSoulTree.h's name, tier 2).
+The members the renderer reads: `hidden` (+0x14c), `subtreeDirty` (+0x18c),
+`drawsItself` (+0x190, tier 3), `inQuadtree` and `quadtreeCell`;
+`lodTable` (+0x28c, D3DIMSoulTree.h's SoultreeLod*, tier 2) and `visible`
+(+0x2d4, D3DIMSoulTree.h's name, tier 2).
 `UpdateQuadtreeCell` and `RemoveFromQuadtree` are thiscall with a plain `ret`;
 `TransformVertexGroups` is `0x00440d40` (`ret 4`) and `SelectLod` `0x00443de0`
 (`ret 8`), both D3DIMSoulTree.cpp's.
