@@ -331,7 +331,7 @@
     "garage_material:src/reconstructed/ProCircuitProcs.cpp": {
       "covers": ["src/reconstructed/ProCircuitProcs.cpp"],
       "tests": ["tests/test_garage_material_connections.py"],
-      "value": {"sections": 365, "relocations": 2327, "sha256": "07a4d8317933c160a75bbfcf1f501eb0b0a968f8e3a00345ba20efaa9d0df85a"}
+      "value": {"sections": 365, "relocations": 2327, "sha256": "c3ae0a8d42d9d6989abdf81876be04d40b94f097071de74497b6cf358fb2ac17"}
     },
     "garage_material:src/reconstructed/dlgprocs.cpp": {
       "covers": ["src/reconstructed/dlgprocs.cpp"],
@@ -1032,7 +1032,7 @@
     "texture_history_timer:src/reconstructed/ProCircuitProcs.cpp": {
       "covers": ["src/reconstructed/ProCircuitProcs.cpp"],
       "tests": ["tests/test_texture_history_timer.py"],
-      "value": {"sections": 365, "relocations": 2327, "sha256": "9fe32a2f88f298c211bb0eb1daa60cc57096ad6019553717caceafcffd95140e"}
+      "value": {"sections": 365, "relocations": 2327, "sha256": "8c3bbf92af937116072f7ed45e683f2f332796144418a2cb53b5cb6755174368"}
     },
     "texture_history_timer:src/reconstructed/SceneManager.cpp": {
       "covers": ["src/reconstructed/SceneManager.cpp"],
@@ -1052,7 +1052,7 @@
     "texture_lzw:src/reconstructed/ProCircuitProcs.cpp": {
       "covers": ["src/reconstructed/ProCircuitProcs.cpp"],
       "tests": ["tests/test_texture_lzw_connection.py"],
-      "value": {"sections": 365, "relocations": 2327, "sha256": "07a4d8317933c160a75bbfcf1f501eb0b0a968f8e3a00345ba20efaa9d0df85a"}
+      "value": {"sections": 365, "relocations": 2327, "sha256": "c3ae0a8d42d9d6989abdf81876be04d40b94f097071de74497b6cf358fb2ac17"}
     },
     "uianim:src/reconstructed/GUIManager.cpp": {
       "covers": ["src/reconstructed/GUIManager.cpp"],
