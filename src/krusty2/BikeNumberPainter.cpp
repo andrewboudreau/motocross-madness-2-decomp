@@ -1,12 +1,17 @@
+// BikeNumberPainter.cpp
+//
+// The plate number painter, which paints a rider's number onto a bike
+// model's "PROCEDURAL" plate textures from a sheet of digits.
 #include <string.h>
 
 #include "BikeNumberPainter.h"
 #include "D3DConstants.h"
 #include "D3DIMSoulTree.h"
 #include "PCVideoCard.h"
-#include "SoultreeMaterial.h" // also declares the loader 0x0050a590
+#include "SoultreeMaterial.h" // also declares the texture loader
 
-// Retail stores the widths in this order (+0x08 last).
+// Loads the digit sheet. Every digit is 19 pixels wide but the 1 (13).
+//! codegen: the widths stored in retail's order, the 1 last -> BIKENUMBERPAINTER.md#constructor
 BikeNumberPainter::BikeNumberPainter(TextureMapManager* textures)
 {
     sheet = (PCTextureMap*)TerrainLoadTexture(textures, "BikeNumbers128.tga", 0x115c, 0, 0, 5, 6,

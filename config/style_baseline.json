@@ -17,8 +17,6 @@
     "src/krusty2/BikeCamera.cpp": {"reinterpret-cast": 6},
     "src/krusty2/BikeClassData.cpp": {"addr-comment": 1},
     "src/krusty2/BikeCore.h": {"placeholder-name": 3},
-    "src/krusty2/BikeNumberPainter.cpp": {"addr-comment": 1, "offset-comment": 1, "status-comment": 1},
-    "src/krusty2/BikeNumberPainterCore.h": {"addr-comment": 5, "offset-comment": 3},
     "src/krusty2/BikeRace.h": {"placeholder-name": 11},
     "src/krusty2/BikeRaceCore.h": {"placeholder-name": 3},
     "src/krusty2/BoundingBoxTreeBuild.cpp": {"addr-comment": 18, "offset-comment": 1, "status-comment": 11, "placeholder-name": 2, "reinterpret-cast": 16},

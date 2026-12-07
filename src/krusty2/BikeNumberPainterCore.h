@@ -1,3 +1,7 @@
+// BikeNumberPainterCore.h
+//
+// The plate number painter with only forward declarations, for
+// BikeNumberPainter.h and the menus that paint plates.
 #ifndef BIKE_NUMBER_PAINTER_CORE_H
 #define BIKE_NUMBER_PAINTER_CORE_H
 
@@ -5,14 +9,8 @@ class PCTextureMap;
 class TextureMapManager;
 class D3DIMSoultreeObject;
 
-// Provisional unit (tier 3 name and file): the plate number painter whose code
-// runs 0x00417500..0x00417aff, between BikeCamera's code and BikeRace's
-// constructor helpers at 0x00417b00. No __FILE__ or RTTI names the unit; the
-// "BikeNumbers128.tga" literal (0x005679dc) and the renderer's "PROCEDURAL"
-// (0x005679f0) sit among BikeAI.cpp's and bikerace.cpp's strings. Menu consumers share this same 0x2c-byte declaration.
-//
-// Layout (tier 1 from the constructor 0x00417500): the digit sheet at +0x00
-// and ten digit widths at +0x04 (19 pixels, 13 for the digit 1).
+// Paints a rider's number onto a bike model's "PROCEDURAL" plate textures
+// from a sheet of digits.
 class BikeNumberPainter {
 public:
     BikeNumberPainter(TextureMapManager* textures);
