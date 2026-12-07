@@ -57,7 +57,7 @@ unsigned __stdcall RecorderWorkerThread(void* parameters)
     events[10] = vcr->stopEvent;
     while ((result = WaitForMultipleObjects(11, events, FALSE, INFINITE)) != WAIT_FAILED) {
         switch (result) {
-        case 0: // write the queued records
+        case WAIT_OBJECT_0: // write the queued records
             if (vcr->frameRing->HasSlotToWrite()) {
                 void* data;
                 int size;
@@ -78,7 +78,7 @@ unsigned __stdcall RecorderWorkerThread(void* parameters)
             if (vcr->frameRing->HasSlotToWrite())
                 SetEvent(vcr->writeEvent);
             break;
-        case 1: // create the file and write the header
+        case WAIT_OBJECT_0 + 1: // create the file and write the header
             EnterCriticalSection(&vcr->lock);
             vcr->fileReady = 1;
             LeaveCriticalSection(&vcr->lock);
@@ -92,7 +92,7 @@ unsigned __stdcall RecorderWorkerThread(void* parameters)
                 goto done;
             }
             goto opened;
-        case 2: // reopen the file for appending
+        case WAIT_OBJECT_0 + 2: // reopen the file for appending
             EnterCriticalSection(&vcr->lock);
             vcr->fileReady = 1;
             LeaveCriticalSection(&vcr->lock);
@@ -113,7 +113,7 @@ unsigned __stdcall RecorderWorkerThread(void* parameters)
             vcr->workerAcknowledged = 1;
             LeaveCriticalSection(&vcr->lock);
             break;
-        case 3: // read the next record into the ring
+        case WAIT_OBJECT_0 + 3: // read the next record into the ring
             EnterCriticalSection(&vcr->lock);
             if (vcr->isBusy) {
                 LeaveCriticalSection(&vcr->lock);
@@ -159,7 +159,7 @@ unsigned __stdcall RecorderWorkerThread(void* parameters)
                     SetEvent(vcr->readForwardEvent);
             }
             break;
-        case 4: // open the file for playback
+        case WAIT_OBJECT_0 + 4: // open the file for playback
             EnterCriticalSection(&vcr->lock);
             vcr->fileReady = 1;
             LeaveCriticalSection(&vcr->lock);
@@ -182,7 +182,7 @@ unsigned __stdcall RecorderWorkerThread(void* parameters)
             vcr->workerAcknowledged = 1;
             LeaveCriticalSection(&vcr->lock);
             break;
-        case 5: // read the record at the next recorded position
+        case WAIT_OBJECT_0 + 5: // read the record at the next recorded position
             EnterCriticalSection(&vcr->lock);
             if (vcr->isBusy) {
                 LeaveCriticalSection(&vcr->lock);
@@ -245,7 +245,7 @@ unsigned __stdcall RecorderWorkerThread(void* parameters)
                     SetEvent(vcr->readReverseEvent);
             }
             break;
-        case 6: { // seek back to the previous recorded position
+        case WAIT_OBJECT_0 + 6: { // seek back to the previous recorded position
             int extra;
             int position;
 
@@ -261,7 +261,7 @@ unsigned __stdcall RecorderWorkerThread(void* parameters)
             SetEvent(vcr->readForwardEvent);
             break;
         }
-        case 7: { // rewind to the first recorded position
+        case WAIT_OBJECT_0 + 7: { // rewind to the first recorded position
             int position;
 
             ResetEvent(vcr->readForwardEvent);
@@ -275,7 +275,7 @@ unsigned __stdcall RecorderWorkerThread(void* parameters)
             SetEvent(vcr->readForwardEvent);
             break;
         }
-        case 8:
+        case WAIT_OBJECT_0 + 8:
             ResetEvent(vcr->readForwardEvent);
             ResetEvent(vcr->readReverseEvent);
             EnterCriticalSection(&vcr->lock);
@@ -283,7 +283,7 @@ unsigned __stdcall RecorderWorkerThread(void* parameters)
             vcr->fileReady = 1;
             LeaveCriticalSection(&vcr->lock);
             break;
-        case 9: // rewrite the header and close the file
+        case WAIT_OBJECT_0 + 9: // rewrite the header and close the file
             file->Seek(handle, 0, SEEK_SET);
             if (!file->Write(header, headerSize, 1, handle)) {
                 strcpy(message, "VCRtape file header write error\n");
@@ -295,7 +295,7 @@ unsigned __stdcall RecorderWorkerThread(void* parameters)
             LeaveCriticalSection(&vcr->lock);
             handle = -1;
             break;
-        case 10:
+        case WAIT_OBJECT_0 + 10:
             strcpy(message, "Received normal Kill message.\n");
             goto done;
         }
