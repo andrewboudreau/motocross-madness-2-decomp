@@ -1,12 +1,11 @@
-#include <windows.h>
+// KeyboardHook.cpp
+//
+// The Alt-Tab / Alt-Esc keyboard hook: while task switching is not allowed,
+// the hook procedure swallows Tab and Escape pressed with Alt, so the game
+// cannot be switched away from. KrustyUI's shutdown step calls
+// SetTaskSwitchAllowed with 0.
 
-// Alt-Tab / Alt-Esc keyboard hook, 0x005053b0..0x0050547b. No source string
-// attributes the unit; it sits between SurfaceMap (0x005051ed) and Terrain.cpp's
-// static initializers (0x00505480), so the file name is descriptive. The
-// cdecl entry 0x005053b0 is called by KrustyUI's shutdown step with 0
-// (docs/KRUSTYUI.md); the hook procedure swallows VK_TAB and VK_ESCAPE while
-// the ALT key is down (KF_ALTDOWN in the high word of lParam) so the game
-// cannot be task-switched away from while the flag is clear.
+#include <windows.h>
 
 static int g_taskSwitchAllowed = 1;
 static HHOOK g_taskSwitchHook;
@@ -25,14 +24,8 @@ void SetTaskSwitchAllowed(int allowed)
     }
 }
 
-// 0x005053d0 (WH_KEYBOARD hook procedure). The key flags are the high word
-// of lParam; retail shifts the signed LPARAM (sar) and tests the 32-bit
-// result, which is the WORD cast of the signed shift (the SDK HIWORD macro
-// casts to DWORD first and would shift unsigned; the plain
-// `(lParam >> 16) & KF_ALTDOWN` folds into one test against 0x20000000).
-// Retail emits it between SetTaskSwitchAllowed and InstallTaskSwitchHook, so
-// it is not static: VC6 would emit a static one after its caller
-// InstallTaskSwitchHook (docs/UNIT_LAYOUT.md).
+// The WH_KEYBOARD hook procedure; the key flags are the high word of lParam.
+//! codegen: `(WORD)` of the signed shift, and not static, so it keeps its place -> KEYBOARD_HOOK.md#taskswitchhookproc
 LRESULT CALLBACK TaskSwitchHookProc(int code, WPARAM wParam, LPARAM lParam)
 {
     if (!g_taskSwitchAllowed && code >= 0 && (wParam == VK_TAB || wParam == VK_ESCAPE)) {

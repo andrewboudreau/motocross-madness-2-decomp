@@ -147,7 +147,6 @@
     "src/krusty2/InGameProcs.cpp": {"addr-comment": 1, "offset-comment": 2},
     "src/krusty2/InGameProcs.h": {"addr-comment": 9, "offset-comment": 1},
     "src/krusty2/InlineShockAxis.cpp": {"reinterpret-cast": 2},
-    "src/krusty2/KeyboardHook.cpp": {"addr-comment": 5, "status-comment": 2},
     "src/krusty2/Krusty3DObjects.cpp": {"addr-comment": 10, "offset-comment": 5, "status-comment": 16, "placeholder-name": 7, "reinterpret-cast": 17},
     "src/krusty2/Krusty3DObjects.h": {"addr-comment": 19, "offset-comment": 15},
     "src/krusty2/KrustyBike.cpp": {"placeholder-name": 20, "reinterpret-cast": 17},
