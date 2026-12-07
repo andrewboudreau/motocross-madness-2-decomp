@@ -1,5 +1,6 @@
-// cube.cpp -- reconstruction of D:\aardvark\VC\krusty2\cube.cpp. See Cube.h
-// for the TU extent and the class.
+// cube.cpp
+//
+// The cube of textures: reading its header and textures from a stream.
 
 #include "Cube.h"
 
@@ -9,8 +10,7 @@
 #include "TextureMapManager.h"
 #include "Tgafile.h"
 
-// The four vector constants that open many retail files: 0x00579870,
-// 0x00579880, 0x00579890 and 0x00579860, built by 0x0043d750..0x0043d88b.
+// The zero vector and the three unit axes; Reset uses the zero vector.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 kVec3XAxis = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
@@ -57,14 +57,11 @@ Cube::Cube()
 }
 
 // Reads the cube header from `stream`: the file format, the flags, the
-// per-face texture masks and size codes, the three vectors, then (flags bit 2) the
-// per-face 0x88 tables, (bit 0) the per-face 0x48 tables and (bit 1) the 0x800
-// alignment skip; records the texture data offset. Returns 0 and releases the cube
-// when a read fails or `a` is set. The three argument stores come in the order
-// group, stream, baseOffset: VC6 hands the dead argument slots out in the order of
-// the arguments' first use, and that order homes `flags` in the group slot, the
-// face pointer in the stream slot and the face counter in the baseOffset slot
-// (docs/VC6_FRAME_LAYOUT.md).
+// per-face texture masks and size codes, the three vectors, then the per-face
+// field_0x88 tables (flags bit 2), the field_0x48 tables (bit 0) and the skip to
+// the next sector (bit 1); records the texture data offset. Returns 0 and
+// releases the cube when a read fails or `a` is set.
+//! codegen: the three argument stores in the order group, stream, baseOffset -> CUBE.md#cubeload
 Cube* Cube::Load(FileStream* stream, int a, ManagedTextureGroup* group,
                                   int baseOffset)
 {
