@@ -32,3 +32,21 @@ largest first. Render3D drops every vertex whose z lies outside 0 to 1, the
 Direct3D screen depth, which grows with the distance from the camera, so the
 sort puts the farthest particle first and the squares are drawn back to
 front.
+
+## ParticleEmitters.h
+
+The five emitters have no common base class: each RTTI chain is the emitter,
+GameObject and BaseObject, and their Create is one body the linker folded
+(`0x004ba040`) for all five vtables, which says nothing about a shared base.
+Each class declares its own Create ([NAMING.md](NAMING.md), the
+SceneParticleEmitterView row).
+
+### position and previousPosition
+
+In every emitter both are plain `ParticleVec3`, whose default constructor
+does nothing. Each constructor zeroes `position` and struct-copies it into
+`previousPosition`, which gives retail's shared-register
+`lea ecx, [previousPosition]; mov edx, eax`. A vector type whose default
+constructor zeroes it changes the constructors (the constructor notes in
+`samples/physics/effects/targets.json`). ParticleEmitters.h tags the pair
+`//! codegen` in each class.
