@@ -619,8 +619,8 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
                                                    dialogFontHeight);
                         dialogFont = CreateFontA(dialogFontHeight, 0, 0, 0, bold ? FW_BOLD : FW_MEDIUM, italic,
                                                          0, 0, DEFAULT_CHARSET, 0, 0, 2, 2, dialogFontFace);
-                        dialogFontItalic = italic;
                         dialogFontBold = bold;
+                        dialogFontItalic = italic;
                     }
                     if (LpGame->renderTarget->surfacePixelFormat == 8) {
                         int load = 1;

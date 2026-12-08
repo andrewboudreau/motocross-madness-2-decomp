@@ -162,9 +162,9 @@ its swap, 0.626 to 0.630); TerrainShadow 0x509aa0 and CarProcedural::Tick
 0x42fd80 are tie-breaks the bytes do not single out; SimulateLookAhead
 0x40eca0's edits lose strict bytes and have no anchor in retail, and its
 200-variant sweep found no keeper. ReadDialogResource 0x46a920's
-200-variant sweep has one supported swap for gameui.cpp's holder
-(`dialogFontBold = bold;` before `dialogFontItalic = italic;`: retail stores
-+0x10c at +0xf7c before +0x108 at +0xf82; strict kept, +0.0005). Levers the whitelist cannot express: one shared return
+200-variant sweep found one supported swap, now taken: the dialog font's
+flags are written bold first, which VC6 stores in retail's order
+([GAMEUI](GAMEUI.md#uidialogreaddialogresource)). Levers the whitelist cannot express: one shared return
 (0x4ca520), bool exits through the result register (0x47b490, 0x4734c0),
 zero-register caching (0x4049d0, 0x5329e0).
 PickFollowedRacer 0x4a9d20 and CreatePodiumScene

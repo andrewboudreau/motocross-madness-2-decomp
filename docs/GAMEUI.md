@@ -467,6 +467,14 @@ The four shapes:
 - The candidate caches 1 in ebx (ours +0x1e47, +0x2a0a), where retail
   pushes and stores immediates.
 
+The dialog font's two flags are written bold first, in declaration order.
+VC6 emits the two adjacent stores in reverse, which gives retail's order:
+italic (+0x10c) at +0xf7c, then bold (+0x108) at +0xf82. Written italic
+first, the candidate stores +0x108 first. The strict count is the same
+either way: by then the candidate runs 0x13 bytes ahead of retail (its
+stores are at +0xf69 and +0xf6f), so no store is compared at retail's
+offset (2026-12-08).
+
 Locals used only in dead code get no slot with 0x80-byte buffers either: a
 buffer used only under a local flag that is always 0, a `const int` flag, a
 loop that never runs, an inline expansion whose condition is a constant 0

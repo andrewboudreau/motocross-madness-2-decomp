@@ -556,12 +556,12 @@
     "edit_box_draw:src/krusty2/gameui.cpp": {
       "covers": ["src/krusty2/gameui.cpp"],
       "tests": ["tests/test_edit_box_draw.py", "tests/test_multi_state_draw.py"],
-      "value": {"sections": 742, "relocations": 3917, "sha256": "4d163440f246959875ba4a1dbd784a02d3b30cf25ef45f895e7ae790e5ff1b4d"}
+      "value": {"sections": 742, "relocations": 3917, "sha256": "946e29613ff7fe4e95cf1341ddd086f6ccc85229f60b16a29f8ee3261f89565b"}
     },
     "edit_box_on_char:src/krusty2/gameui.cpp": {
       "covers": ["src/krusty2/gameui.cpp"],
       "tests": ["tests/test_edit_box_on_char.py"],
-      "value": {"sections": 742, "relocations": 3917, "sha256": "ddb63d6f377ff7bad0bd0d0d939d58fb1d96a1ec7125b8f8149e3c9f015defee"}
+      "value": {"sections": 742, "relocations": 3917, "sha256": "ccc6d39c400ab0b1d498d649051f69f57d4a5edfc654ddc4e14345946cbc2869"}
     },
     "file_printf:src/krusty2/EcoSystem.cpp": {
       "covers": ["src/krusty2/EcoSystem.cpp"],
