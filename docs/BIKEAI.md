@@ -201,8 +201,8 @@ immediate store of bestT = 0.
 
 0x0040eca0 (17585 bytes, look-ahead simulation of the two wheels): the whole
 function is reconstructed; 1751 strict, aligned 3658 of 3966, census score 0.532, frame
-0x954 vs 0x93c (see the frame notes below), and all 132 calls are retail's, in retail's
-order (2026-12-07).
+0x954 vs 0x93c (see the frame notes below). It makes retail's 132 calls, in retail's order
+but for the end site's two (2026-12-07).
 
 The lean step (2026-12-07): the side axis's lean names the scaled
 acceleration, `Vec3 step = acc * dt;`, and adds it last, `Vec3 lean = sideV * 4.0f *
@@ -210,9 +210,11 @@ maxTime + step;`.  Retail writes that product to a 12-byte slot of its own
 (0x0041299a..0x004129bc), not back over acc (where SafeNormalize's result went,
 0x0041292b), and at 0x00412a44 loads step.z before the product's z, the order VC6 gives
 when step is the right operand.  With the extra declaration the inline budget runs out
-where retail's does: the sum expands at 0x00412a9c with the constructor called, the
-component-wise scale calls the constructor at 0x00412b08, and the end site `sideF *
-frontS + front` expands with its two constructor calls (0x00412e23/0x00412e79).
+where retail's does up to the end site: the sum expands at 0x00412a9c with the
+constructor called and the component-wise scale calls the constructor at 0x00412b08.
+The end site `sideF * frontS + front` still differs: retail expands it with two
+constructor calls (0x00412e23/0x00412e79), and the candidate calls `operator*`
+0x005015b0 and `operator+` 0x00421cb0 there (+0x4154/+0x4165).
 Census 0.522 -> 0.532, aligned 3613 -> 3658, strict 1763 -> 1751; step's slot grows the
 frame 0x948 -> 0x954.  Emu kb_look_ahead and kb_simulate_look_ahead (800 runs at each of
 0x27f and 0x7f): 1 of 1600 differs in each, the same input as in the base build (cases
@@ -237,10 +239,9 @@ the cause (the plain-division form gives the same 1763).  The 0x00411dbc site is
 same 1479 strict; emu kb_look_ahead 0/400).  Before the lean step above, the build made 131
 calls against retail's 132, and the sequence differed at two sites.  At index 104
 (0x00412a9c/0x00412b08) retail calls the out-of-line constructor twice where the build called
-operator+.  At index 115 (0x00412e23/0x00412e79) retail inlines `sideF * frontS + front` with two
-out-of-line constructor calls, and the candidate called 0x005015b0 and operator+.  With the lean
-step all 132 calls are retail's, in retail's order.  Tried at the second site before it, and
-worse or no better:
+operator+; the lean step closed that site.  At index 115 (0x00412e23/0x00412e79) retail inlines
+`sideF * frontS + front` with two out-of-line constructor calls, and the candidate still calls
+0x005015b0 and operator+.  Tried at that site before the lean step, and worse or no better:
 `front + sideF * frontS` (1466), `frontS * sideF + front` (1480, same calls), `contact = front;
 contact += ...` (1405), a named product temporary (1479) and no named `contact` (1508 but 131
 calls: an earlier site changes); writing vR or fwd component-wise moves earlier sites, so the
