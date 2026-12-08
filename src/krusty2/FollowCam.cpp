@@ -452,28 +452,28 @@ bool FollowCamera::ProcessCameraInput(bool active, float dt)
             } else {
                 if (FOLLOWCAMERA_KEY(0x48)) {
                     if (followDistance < 50.0)
-                        FollowCameraTilt(followPitch, (3.0f - followDistance * 0.04f) * turn * 0.01745329f);
+                        FollowCameraTilt(followPitch, (3.0f - followDistance / 25.0f) * turn * 0.01745329f);
                     else
                         FollowCameraTilt(followPitch, turn * 0.01745329f);
                     moved = true;
                 }
                 if (FOLLOWCAMERA_KEY(0x50)) {
                     if (followDistance < 50.0)
-                        FollowCameraTilt(followPitch, (3.0f - followDistance * 0.04f) * turn * -0.01745329f);
+                        FollowCameraTilt(followPitch, (3.0f - followDistance / 25.0f) * turn * -0.01745329f);
                     else
                         FollowCameraTiltBack(followPitch, turn * 0.01745329f);
                     moved = true;
                 }
                 if (FOLLOWCAMERA_KEY(0x4b)) {
                     if (followDistance < 50.0)
-                        FollowCameraTurn(followYaw, (3.0f - followDistance * 0.04f) * turn * 0.01745329f);
+                        FollowCameraTurn(followYaw, (3.0f - followDistance / 25.0f) * turn * 0.01745329f);
                     else
                         FollowCameraTurn(followYaw, turn * 0.01745329f);
                     moved = true;
                 }
                 if (FOLLOWCAMERA_KEY(0x4d)) {
                     if (followDistance < 50.0)
-                        FollowCameraTurn(followYaw, (3.0f - followDistance * 0.04f) * turn * -0.01745329f);
+                        FollowCameraTurn(followYaw, (3.0f - followDistance / 25.0f) * turn * -0.01745329f);
                     else
                         FollowCameraTurnBack(followYaw, turn * 0.01745329f);
                     moved = true;
@@ -496,11 +496,11 @@ bool FollowCamera::ProcessCameraInput(bool active, float dt)
                     if (FollowCameraJoystick(FOLLOWCAMERA_CONTROLS())
                             ->GetPovDirection(0, &x, &y)) {
                         if (followDistance < 50.0)
-                            FollowCameraTilt(followPitch, (3.0f - followDistance * 0.04f) * y * turn * 0.01745329f);
+                            FollowCameraTilt(followPitch, (3.0f - followDistance / 25.0f) * y * turn * 0.01745329f);
                         else
                             FollowCameraTilt(followPitch, y * turn * 0.01745329f);
                         if (followDistance < 50.0)
-                            FollowCameraTurn(followYaw, (3.0f - followDistance * 0.04f) * x * turn * -0.01745329f);
+                            FollowCameraTurn(followYaw, (3.0f - followDistance / 25.0f) * x * turn * -0.01745329f);
                         else
                             FollowCameraTurn(followYaw, x * turn * -0.01745329f);
                         if (x != 0.0 || y != 0.0f)

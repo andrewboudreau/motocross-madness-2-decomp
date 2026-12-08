@@ -1401,10 +1401,10 @@ int EcoSystem::GenerateObjects(int checkCodes)
     rangeX = g_collisionQuadTree->extentX;
     rangeZ = g_collisionQuadTree->extentZ;
     if (mode == 5) {
-        spacing = g_collisionQuadTree->extentX * (1.0f / 5.0f);
+        spacing = g_collisionQuadTree->extentX / 5.0f;
         rangeX = rangeZ = spacing;
     } else if (mode == 6) {
-        spacing = g_collisionQuadTree->extentX * (1.0f / 6.0f);
+        spacing = g_collisionQuadTree->extentX / 6.0f;
         rangeX = rangeZ = spacing;
     }
     if (mode) {

@@ -2329,7 +2329,7 @@ void KrustyBike::InterpolateNetworkState(float dt, int copyRaceProgress)
                     // warp when the change (in units of the 100/s rate) is below a frame's
                     // worth or beyond the warp threshold; otherwise move at the rate
                     if (g_kbAllowWarping
-                        && !KbWithinWarpBand(dist2 * 0.0001f, g_TrackGame->frameTime, g_kbWarpThreshold)) {
+                        && !KbWithinWarpBand(dist2 / 10000.0f, g_TrackGame->frameTime, g_kbWarpThreshold)) {
                         velocity += delta;
                     } else {
                         step = delta * 100.0f * g_TrackGame->frameTime;
@@ -3133,7 +3133,7 @@ void KrustyBike::InitForceFeedback()
         pad->CreateConstantForce(1, 10000, -1);
         pad = (KbPad*)inputMap->valueSource;
         pad->CreateConstantForce(0, (int)(g_TrackGame->mode.feedback * 83.333336f), 70000);
-        forceFeedbackGain = g_TrackGame->mode.feedback * 0.04f;
+        forceFeedbackGain = g_TrackGame->mode.feedback / 25.0f;
     }
 }
 

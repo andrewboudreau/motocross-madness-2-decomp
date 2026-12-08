@@ -636,8 +636,9 @@ emitted next to BikeCamera's code. It needs a named `bool` local for
 ### VehicleCamera::LookAtTargetPoint
 
 Slot 68 (`0x0052bcf0`, 684 bytes, exact) matches with two source facts:
-retail multiplies by 1/32.2 and by 1.5 separately (VC6 folds the constants
-of a plain `y * a * b`, so the first product is cast to `float`), and the
+retail divides by 32.2 and multiplies by 1.5 separately (VC6 folds the
+constants of a plain `y / a * b`, so the quotient is cast to `float`; the
+division reads the reciprocal `__real` at `0x00550790`), and the
 0.19 lift reads `(heading * lead).y`, the y of the vector product, not a
 fresh `heading.y * lead`.
 

@@ -411,7 +411,7 @@
     "character_motion_blend:src/krusty2/KrustyBike.cpp": {
       "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_character_motion_blend.py"],
-      "value": {"sections": 291, "relocations": 1587, "sha256": "126d5a4077789ae90c3a6ad1a80d38fdcb2d1e999c390cd987a62a812ed0bfc9"}
+      "value": {"sections": 291, "relocations": 1587, "sha256": "595a3c92ba72c4b948d62925ad1fb2fb8977533286a986b8f52e37fa82919927"}
     },
     "character_motion_blend:src/krusty2/Motnctrl.cpp": {
       "covers": ["src/krusty2/Motnctrl.cpp"],
@@ -431,7 +431,7 @@
     "clipper_global:src/krusty2/EcoSystem.cpp": {
       "covers": ["src/krusty2/EcoSystem.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 208, "relocations": 1149, "sha256": "10da02d141c63f325ba4f9df157a97a815caa92f3515462b3449ed37de99d3db"}
+      "value": {"sections": 208, "relocations": 1149, "sha256": "6b1de89eff31ccc669080b17013ab76d57348164b952be36b5ad5c70a0f031da"}
     },
     "clipper_global:src/krusty2/FollowCam.cpp": {
       "covers": ["src/krusty2/FollowCam.cpp"],
@@ -491,12 +491,12 @@
     "d3dim_vtable:src/krusty2/KrustyBike.cpp": {
       "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_d3dim_vtable_connections.py"],
-      "value": {"sections": 291, "relocations": 1587, "sha256": "126d5a4077789ae90c3a6ad1a80d38fdcb2d1e999c390cd987a62a812ed0bfc9"}
+      "value": {"sections": 291, "relocations": 1587, "sha256": "595a3c92ba72c4b948d62925ad1fb2fb8977533286a986b8f52e37fa82919927"}
     },
     "d3dim_vtable:src/krusty2/SoulTreePhysics.cpp": {
       "covers": ["src/krusty2/SoulTreePhysics.cpp"],
       "tests": ["tests/test_d3dim_vtable_connections.py"],
-      "value": {"sections": 164, "relocations": 802, "sha256": "c7f3108a2f500538a86296503805f6c07b9a0a0693021187353557efc74c816f"}
+      "value": {"sections": 164, "relocations": 802, "sha256": "08387a26c4293e4741eab185c625664861425ef6bec94a038c0bb18f905ee093"}
     },
     "d3dim_vtable:src/krusty2/Vehicle.cpp": {
       "covers": ["src/krusty2/Vehicle.cpp"],
@@ -516,7 +516,7 @@
     "eco_light:src/krusty2/EcoSystem.cpp": {
       "covers": ["src/krusty2/EcoSystem.cpp"],
       "tests": ["tests/test_eco_light_connections.py"],
-      "value": {"sections": 208, "relocations": 1149, "sha256": "4da8449608e1ed059981c1ca09cc74030115b00965bf814ce13615a050c0e593"}
+      "value": {"sections": 208, "relocations": 1149, "sha256": "5bae8db26e7950cf3cb22bf0865bf0be21490e120c089bc277c33dd51c759863"}
     },
     "eco_light:src/krusty2/LightEmitter.cpp": {
       "covers": ["src/krusty2/LightEmitter.cpp"],
@@ -541,7 +541,7 @@
     "eco_quadtree:src/krusty2/EcoSystem.cpp": {
       "covers": ["src/krusty2/EcoSystem.cpp"],
       "tests": ["tests/test_eco_quadtree_connections.py"],
-      "value": {"sections": 208, "relocations": 1149, "sha256": "4da8449608e1ed059981c1ca09cc74030115b00965bf814ce13615a050c0e593"}
+      "value": {"sections": 208, "relocations": 1149, "sha256": "5bae8db26e7950cf3cb22bf0865bf0be21490e120c089bc277c33dd51c759863"}
     },
     "eco_quadtree:src/krusty2/Quadtree.cpp": {
       "covers": ["src/krusty2/Quadtree.cpp"],
@@ -566,7 +566,7 @@
     "file_printf:src/krusty2/EcoSystem.cpp": {
       "covers": ["src/krusty2/EcoSystem.cpp"],
       "tests": ["tests/test_file_printf_connection.py"],
-      "value": {"sections": 208, "relocations": 1149, "sha256": "10da02d141c63f325ba4f9df157a97a815caa92f3515462b3449ed37de99d3db"}
+      "value": {"sections": 208, "relocations": 1149, "sha256": "6b1de89eff31ccc669080b17013ab76d57348164b952be36b5ad5c70a0f031da"}
     },
     "file_printf:src/krusty2/FileStream.cpp": {
       "covers": ["src/krusty2/FileStream.cpp"],
@@ -636,7 +636,7 @@
     "gameplay_defaults:src/krusty2/KrustyBike.cpp": {
       "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_gameplay_defaults.py"],
-      "value": {"sections": 291, "relocations": 1587, "sha256": "126d5a4077789ae90c3a6ad1a80d38fdcb2d1e999c390cd987a62a812ed0bfc9"}
+      "value": {"sections": 291, "relocations": 1587, "sha256": "595a3c92ba72c4b948d62925ad1fb2fb8977533286a986b8f52e37fa82919927"}
     },
     "gameplay_defaults:src/krusty2/Vehicle.cpp": {
       "covers": ["src/krusty2/Vehicle.cpp"],
@@ -756,7 +756,7 @@
     "gearbox:src/krusty2/KrustyBike.cpp:0x493660": {
       "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_bike_motion_connections.py", "tests/test_bike_network_connections.py", "tests/test_bike_text_connections.py", "tests/test_race_state_connections.py", "tests/test_vehicle_gearbox_connections.py"],
-      "value": {"candidate_size": 8551, "matching_positions": 2351, "sha256": "d76c73e91f094809ae372afbd4367ef742b48dca682bd9b6455135682053c9a5"}
+      "value": {"candidate_size": 8551, "matching_positions": 2351, "sha256": "5f0eff0f28d900f0950841961259976c0052857d9d20c9045e5481b3309954d8"}
     },
     "gearbox:src/krusty2/Vehicle.cpp:0x5257a0": {
       "covers": ["src/krusty2/Vehicle.cpp"],
@@ -812,7 +812,7 @@
     "krustybike_collision_overlay:src/krusty2/KrustyBike.cpp": {
       "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_krustybike_collision_overlay.py"],
-      "value": {"sections": 291, "relocations": 1587, "sha256": "6553cfdd37f20b5c926eed3cf3f4ab846b83da575982879b36b3b1916afa2a7e"}
+      "value": {"sections": 291, "relocations": 1587, "sha256": "cbaed2403cd050ea3d713cea1a680c3dcbf73573b20c47e73609be510f8de7d0"}
     },
     "multi_state_draw:src/krusty2/gameui.cpp#candidate": {
       "covers": ["src/krusty2/gameui.cpp"],
@@ -1257,7 +1257,7 @@
     "rider_motion_start:src/krusty2/KrustyBike.cpp": {
       "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_rider_motion_start_connections.py"],
-      "value": {"sections": 291, "relocations": 1587, "sha256": "6553cfdd37f20b5c926eed3cf3f4ab846b83da575982879b36b3b1916afa2a7e"}
+      "value": {"sections": 291, "relocations": 1587, "sha256": "cbaed2403cd050ea3d713cea1a680c3dcbf73573b20c47e73609be510f8de7d0"}
     },
     "scene_motion:src/krusty2/SceneManager.cpp": {
       "covers": ["src/krusty2/SceneManager.cpp"],
@@ -1532,7 +1532,7 @@
     "soultree_attachment_emitters:src/krusty2/SoulTreePhysics.cpp": {
       "covers": ["src/krusty2/SoulTreePhysics.cpp"],
       "tests": ["tests/test_soultree_attachment_emitters.py"],
-      "value": {"sections": 164, "relocations": 802, "sha256": "c7f3108a2f500538a86296503805f6c07b9a0a0693021187353557efc74c816f"}
+      "value": {"sections": 164, "relocations": 802, "sha256": "08387a26c4293e4741eab185c625664861425ef6bec94a038c0bb18f905ee093"}
     },
     "soultree_attachment_emitters:src/krusty2/SteamParticleEmitter.cpp": {
       "covers": ["src/krusty2/SteamParticleEmitter.cpp"],
@@ -1702,7 +1702,7 @@
     "vegetation_connections:src/krusty2/EcoSystem.cpp": {
       "covers": ["src/krusty2/EcoSystem.cpp"],
       "tests": ["tests/test_vegetation_connections.py"],
-      "value": {"sections": 208, "relocations": 1149, "sha256": "4da8449608e1ed059981c1ca09cc74030115b00965bf814ce13615a050c0e593"}
+      "value": {"sections": 208, "relocations": 1149, "sha256": "5bae8db26e7950cf3cb22bf0865bf0be21490e120c089bc277c33dd51c759863"}
     },
     "vehicle_input:src/krusty2/Bike.cpp": {
       "covers": ["src/krusty2/Bike.cpp"],
@@ -1722,7 +1722,7 @@
     "vehicle_input:src/krusty2/KrustyBike.cpp": {
       "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_vehicle_input_subtype.py"],
-      "value": {"sections": 291, "relocations": 1587, "sha256": "126d5a4077789ae90c3a6ad1a80d38fdcb2d1e999c390cd987a62a812ed0bfc9"}
+      "value": {"sections": 291, "relocations": 1587, "sha256": "595a3c92ba72c4b948d62925ad1fb2fb8977533286a986b8f52e37fa82919927"}
     },
     "vehicle_input:src/krusty2/Vehicle.cpp": {
       "covers": ["src/krusty2/Vehicle.cpp"],

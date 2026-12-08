@@ -325,7 +325,7 @@ GameObject* SoultreePhysicsBaseObject::InitializePhysics(int renderContext, int 
     // I_x = m/12 (sy^2 + sz^2) and so on.
     if (inertia) {
         if (shapeMode == 1) {
-            float inv = 1.0f / ((mass * 0.4f) * (radius * radius));
+            float inv = 1.0f / ((mass / 2.5f) * (radius * radius));
             inertia->x = inv;
             inertia->y = inv;
             inertia->z = inv;

@@ -53,9 +53,9 @@ int GridNode::GetCellCorners(int x, int z, float* heights, Vec3* normals, unsign
     if (lv == 0) {
         GridBaseCell* cell = &block->cells[g_gridRow17[z] + x];
         if (normals) {
-            float scale = reliefScale * (1.0f / 127.0f);
+            float scale = reliefScale / 127.0f;
             normals[0].x = cell->normal[0] * scale;
-            normals[0].y = cell->normal[1] * (1.0f / 127.0f);
+            normals[0].y = cell->normal[1] / 127.0f;
             normals[0].z = cell->normal[2] * scale;
             heights[0] = ((cell->height - block->baseHeight) * reliefScale + block->baseHeight) * heightScale;
             if (bytes) {
@@ -63,7 +63,7 @@ int GridNode::GetCellCorners(int x, int z, float* heights, Vec3* normals, unsign
             }
             cell++;
             normals[1].x = cell->normal[0] * scale;
-            normals[1].y = cell->normal[1] * (1.0f / 127.0f);
+            normals[1].y = cell->normal[1] / 127.0f;
             normals[1].z = cell->normal[2] * scale;
             heights[1] = ((cell->height - block->baseHeight) * reliefScale + block->baseHeight) * heightScale;
             if (bytes) {
@@ -71,7 +71,7 @@ int GridNode::GetCellCorners(int x, int z, float* heights, Vec3* normals, unsign
             }
             cell += 17;
             normals[3].x = cell->normal[0] * scale;
-            normals[3].y = cell->normal[1] * (1.0f / 127.0f);
+            normals[3].y = cell->normal[1] / 127.0f;
             normals[3].z = cell->normal[2] * scale;
             heights[3] = ((cell->height - block->baseHeight) * reliefScale + block->baseHeight) * heightScale;
             if (bytes) {
@@ -79,7 +79,7 @@ int GridNode::GetCellCorners(int x, int z, float* heights, Vec3* normals, unsign
             }
             cell--;
             normals[2].x = cell->normal[0] * scale;
-            normals[2].y = cell->normal[1] * (1.0f / 127.0f);
+            normals[2].y = cell->normal[1] / 127.0f;
             normals[2].z = cell->normal[2] * scale;
             heights[2] = ((cell->height - block->baseHeight) * reliefScale + block->baseHeight) * heightScale;
             if (bytes) {

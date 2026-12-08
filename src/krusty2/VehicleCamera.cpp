@@ -122,12 +122,12 @@ Vector3 VehicleCamera::CachedTargetPoint()
 // that is higher. The field of view, 10 to 70, widens as the horizontal
 // distance to the raised target point shrinks; the camera then looks at that
 // point.
-//! codegen: the climb's two products and the lift's y of heading * lead -> FOLLOW_CAMERA.md#vehiclecameralookattargetpoint
+//! codegen: the climb's cast quotient and the lift's y of heading * lead -> FOLLOW_CAMERA.md#vehiclecameralookattargetpoint
 void VehicleCamera::LookAtTargetPoint()
 {
     Vector3 heading = CachedTargetHeading();
     Vector3 base = CachedTargetPoint();
-    float lead = (float)(heading.y * 0.0310559f) * 1.5f;
+    float lead = (float)(heading.y / 32.2f) * 1.5f;
     Vector3 side(heading.z, 0.0f, -heading.x);
     eyePosition = Add(Add(Add(base, heading * lead), heading * -0.2f), side * 0.45f);
     subject->QueryGround(reinterpret_cast<Vec3*>(&eyePosition), NULL, 0, NULL);
