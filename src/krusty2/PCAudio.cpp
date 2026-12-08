@@ -1336,7 +1336,7 @@ int SoundDeviceRecord::ProbeSoundDevice(Guid* deviceGuid, const char* text)
         return 0;
     guid = *deviceGuid;
     strncpy(description, text, 0x7f);
-    DirectSound* sound = NULL;
+    IDirectSound* sound = NULL;
     if (DirectSoundCreate(deviceGuid, &sound, NULL) < 0)
         goto failed;
     caps.size = sizeof(caps);

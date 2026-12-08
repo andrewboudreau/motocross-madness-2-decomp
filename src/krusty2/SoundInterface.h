@@ -30,7 +30,7 @@ struct DirectSoundCaps;
 struct DirectSoundBufferDesc;
 struct DirectSoundBuffer;
 
-struct DirectSound {
+struct IDirectSound {
     virtual long __stdcall QueryInterface(const Guid& iid, void** result);
     virtual unsigned long __stdcall AddRef();
     virtual unsigned long __stdcall Release();
@@ -139,7 +139,7 @@ struct WaveFormatEx {
 };
 
 // dsound.dll imports.
-extern "C" long __stdcall DirectSoundCreate(const Guid* device, DirectSound** result, void* outer);
+extern "C" long __stdcall DirectSoundCreate(const Guid* device, IDirectSound** result, void* outer);
 extern "C" long __stdcall DirectSoundEnumerateA(int(__stdcall* callback)(Guid*, const char*, const char*,
                                                                          void*),
                                                 void* context);
@@ -205,7 +205,7 @@ public:
     unsigned char allowSoundEnumeration : 1;   // the "AllowSoundEnumeration" option
     unsigned char eaxAvailable : 1;            // EAX listener available
     unsigned char allowEAXExtension : 1;       // the "AllowEAXExtension" option
-    DirectSound* directSound;
+    IDirectSound* directSound;
     DirectSound3DListener* listener;
     DirectSoundBuffer* primaryBuffer;
     SoundMemoryManager* soundMemoryManager;
