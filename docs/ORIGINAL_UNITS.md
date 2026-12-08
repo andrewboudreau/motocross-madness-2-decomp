@@ -250,6 +250,31 @@ so they can move without it.
 | unnamed (`0x004a1d10..0x004a234f`) | `src/krusty2/Mechanics.cpp` | No `__FILE__` anchor; the quaternion helpers QuatNormalize, QuatToMatrix and QuatFromMatrix and the vector `_$E` set (`0x004a2210..0x004a234f`, `.CRT$XCU` 179-182) between MatrixUtil.cpp's code and Mechanism.cpp's. MatrixUtil.cpp's own set of the same four constants (XCU 175-178, `0x004a1bd0..0x004a1d0f`) lies before them, and one file cannot define the same statics twice, so they are another object (strong inference). Math3D.cpp's IntegrateAdamsBashforth2 `0x004a1d10` and QuatDerivative `0x004a1f90` lie among these functions, before the one set: one object (strong inference), so U4 merged Math3D.cpp in, in retail order. Named in MatrixUtil\|Mechanism (provisional; U4 renamed `QuatUtil.cpp`, which sorted after QuatState.cpp). `QuatState.cpp` merged in (U5, 2026-12-08; provisional): `g_QuatIdentity` `0x006850b0` directly follows the unit's `.bss` block (`0x00685070..0x006850ab`) and precedes MemTag.obj's (`0x006850c0`); Mechanism.cpp and MediaControl.cpp, linked between them, have no `.bss`, and of the three only this unit reads it (QuatNormalize), so adjacency and the user are the evidence ([QUATERNION_STORAGE.md](QUATERNION_STORAGE.md#owner)). |
 | unnamed (`0x0042e2b0..0x0042e33f`) | `src/krusty2/BoxTransform.cpp` | No `__FILE__` anchor; InvertRigidTransform, the out-of-line rigid-transform inverse CollisionObject calls, between BoundingBoxTreeBuild.cpp's code and Camera.cpp's. It reads no data. BoundingBoxTreeBuild's BuildModelBoxTree `0x0042dc90` inlines the same body, and retail has no initializer set between BoundingBoxTreeBuild's (`.CRT$XCU` 45-48) and Camera's (49-52), where this file's object has one (Math3D.h's): the copy may be BoundingBoxTreeBuild.cpp's tail or its pick-any copy of a header inline. Neither is proven, so it is not merged ([COLLISION_TRANSFORMS.md](COLLISION_TRANSFORMS.md)). Named in BoundingBoxTreeBuild\|Camera (provisional; U4 moved MoveBox to the query unit and renamed `CollisionTransforms.cpp`, which sorted after CollisionPoint.cpp). |
 
+## Files without an owning unit
+
+W4 U5 (2026-12-08) left these reconstruction files in place: retail gives
+their definitions no unit, or the owning unit needs more than a move of
+definitions. A pick-any COMDAT (a header inline's out-of-line copy, which
+every object that calls it emits) lands wherever the linker keeps its first
+copy, so its address names no owner; such bodies belong to their header
+(U6).
+
+| File | Why it stays |
+|---|---|
+| `VectorAddAssign.cpp` | `Vec3::operator+=` `0x00428060` is a pick-any copy inside BoundingBoxTree.cpp's code; BoundingBoxTree.obj, CollisionObject.obj and Vehicle.obj emit it. |
+| `VectorScaleAssign.cpp` | `Vec3::operator*=` `0x0040ae00` is a pick-any copy inside Bike.cpp's code; Terrain.obj emits it too. |
+| `VectorScaleLeft.cpp` | `operator*(float, const Vec3&)` `0x00428090` is a pick-any copy inside BoundingBoxTree.cpp's code; BikeAI.obj emits it too. |
+| `VectorValueArithmetic.cpp` | `operator+` `0x00421cb0` and `operator-` `0x00421d00` are pick-any copies inside bikerace.cpp's code; Bike, BikeAI, BoundingBoxTree, CollisionObject, Motnctrl and Terrain emit them. |
+| `CrossProduct.cpp` | `CrossProduct` `0x00515600` is a pick-any copy inside Tire.cpp's code; BikeAI, BoundingBoxTree and Motnctrl emit it. |
+| `CollisionVectorConstructor.cpp` | `Vec3::Vec3(float, float, float)` `0x00404e60` is the first of the pick-any copies after BackgroundImage.cpp's code, and seven units emit it; `CollisionVec3` is a call view with no class unit. |
+| `SoultreePhysicsMethods.cpp` | SoultreePhysicsBaseObject's small virtuals are inline members whose copies lie in the Bike, FollowCam, Motnctrl-to-MSZoneInterface and Terrain ranges. ResetBodyOrientation `0x004aa210` reads MSZoneInterface.obj's own `kVec3YAxis` (`0x00685190`), so retail compiled that copy in MSZoneInterface.cpp. Defined in SoulTreePhysics.cpp (the class's other methods and vtable) it would read that unit's vector instead; defined in MSZoneInterface.cpp it would be a matching-only form. The class header owns them (U6; [SOULTREE_PHYSICS_METHODS.md](SOULTREE_PHYSICS_METHODS.md)). |
+| `VehicleWheelAttachment.cpp` | `VehicleWheel::UpdateAttachment` is Tire.cpp's `Tire::UpdateAttachment` `0x00515660` under the wheel type Bike.cpp calls it through. Tire.cpp owns it, but lacks the `VehicleWheel` view, so the merge waits for the two types to meet (W6). |
+| `DeviceSetupState.cpp` | The PC-98 scan-code map `0x00568df8`, the keyboard subtype `0x005691f8` and the NT flag `0x0059ada8` are read only by the keyboard helpers at the end of DeviceSetup.cpp (`0x00449d40..0x00449e53`, TranslatePc98ScanCode to ValueUnlessPc98). The two tables are plain `.data` right after DeviceSetup.obj's strings (`0x00568da4..0x00568df5`) and before dirlist.obj's (`0x005691fc`), so they open the next object: the helpers and their data are likely an object of their own, linked between DeviceSetup.obj and dirlist.obj (provisional). Splitting DeviceSetup.cpp is not a move of definitions. |
+| `Rectangle2DState.cpp` | The four rectangle indices FontTexture::Load reads have adjacency only. |
+| `BikeClassData.cpp` | KrustyBike.cpp's by its `.data` (strong inference); it waits for the record that follows it ([KRUSTY_BIKE_STATE.md](KRUSTY_BIKE_STATE.md#owner)). |
+| `GraphicsState.cpp` | The blade device GUID heads the DirectX GUIDs (W6 T2); no reader lies near the detail presets and the active pointer ([GRAPHICS_STATE.md](GRAPHICS_STATE.md#owners)). |
+| `BikeRaceDebugState.cpp` | The six debug lines are BikeAI.cpp's, which declares five of them as `Vec3[2]` views ([BIKE_RACE_DEBUG_STATE.md](BIKE_RACE_DEBUG_STATE.md#owners)). |
+
 ## Physics unit evidence
 
 The attribution evidence of the physics units. Strings and
