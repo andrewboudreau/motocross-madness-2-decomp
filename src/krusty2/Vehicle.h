@@ -142,9 +142,7 @@ struct VehicleSmoother {
     float maxValue;                   // -FLT_MAX at construction
 };
 struct VehicleContactSet;            // the collision object's contact, as ApplyCollisionEvent reads it
-// The vehicle's name for its steering control.
 #include "SteeringControl.h"
-typedef SteeringControl VehicleSteerState;
 struct VehicleAxisSource {           // the InputDevice behind a control axis
     char pad_0x00[0xC];
     int kindCode;                  // ReadControlAxes cubes the steering for kinds 2 and 3
@@ -184,7 +182,7 @@ struct VehicleWheel {
     // Tire's constructor: the wheel's name, the model node, eleven tuning values, the steer
     // state of a steered wheel (else 0) and the track.
     VehicleWheel(const char* name, SoultreeObject* root, float rollFriction_, float sideFriction_,
-                 int field_0x298_, VehicleSteerState* steer, float slipThreshold_,
+                 int field_0x298_, SteeringControl* steer, float slipThreshold_,
                  float rollFrictionScale_, float sideFrictionScale_, float driveStrength_,
                  float driveTorqueScale_, float levelRiseRate_, float levelFallRate_, float blendWeight_,
                  Scene* track);

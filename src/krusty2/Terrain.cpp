@@ -331,16 +331,16 @@ int g_terrainTotalTicks;     // "Total" time
 int g_terrainDualTextureProbed;     // set once Render3D has decided on single-pass dual texturing
 int g_gridDrawMemory;          // the grid's buffer bytes, which Griddraw.cpp counts
 int g_gridDrawMemoryPeak;      // and their peak
-extern TerrainPeakHold g_terrainAgeTime0Peak;   // (TerrainSupport.cpp)
-extern TerrainPeakHold g_terrainAgeTime1Peak;
-extern TerrainPeakHold g_terrainSetupPeak;
-extern TerrainPeakHold g_terrainEvalPeak;
-extern TerrainPeakHold g_terrainMeshPeak;
-extern TerrainPeakHold g_terrainCacheCountPeak;
-extern TerrainPeakHold g_terrainCacheBytesPeak;
-extern TerrainPeakHold g_terrainPrepareGeometryPeak;
-extern TerrainPeakHold g_terrainRender3DPeak;
-extern TerrainPeakHold g_terrainTotalPeak;
+extern PeakHold g_terrainAgeTime0Peak;          // (TerrainSupport.cpp)
+extern PeakHold g_terrainAgeTime1Peak;
+extern PeakHold g_terrainSetupPeak;
+extern PeakHold g_terrainEvalPeak;
+extern PeakHold g_terrainMeshPeak;
+extern PeakHold g_terrainCacheCountPeak;
+extern PeakHold g_terrainCacheBytesPeak;
+extern PeakHold g_terrainPrepareGeometryPeak;
+extern PeakHold g_terrainRender3DPeak;
+extern PeakHold g_terrainTotalPeak;
 unsigned int ReadClock();
 
 // Draws the height field. Once per run, unless the software renderer is in use,

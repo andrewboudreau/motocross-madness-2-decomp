@@ -105,8 +105,6 @@ extern int g_terrainQualityValue;
 
 class PCCamera;
 
-// The profile page's peak-hold timers.
-typedef PeakHold TerrainPeakHold;
 // The render context as Load and OnControlPress use it: its display's
 // DirectDraw, which creates the terrain's palette, and its camera.
 struct TerrainPaletteEntry {

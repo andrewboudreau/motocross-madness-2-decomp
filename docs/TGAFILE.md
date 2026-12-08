@@ -47,7 +47,7 @@ sample.
 The stream is FileStream.h's `FileStream` (0x134 bytes; the
 constructor `0x00460d10`, destructor `0x00460d60` and `0x00460f50`, which
 opens a path, sit with its read helpers). src/krusty2's collision code
-calls the same `0x00460f50` as `CollisionFileStream::Open`.
+calls the same `0x00460f50` as `FileStream::Open`.
 
 The header reader allocates the file (line 354) when given none, seeks to
 the stream's +0x130 start (when it wraps an inner stream at +0x1c) or past

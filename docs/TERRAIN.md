@@ -59,8 +59,7 @@ python tools/run_physics_samples.py --strict --source src/krusty2/Terrain.cpp \
   0x50: slot 35 is SetTexture, slot 38 ValidateDevice. `TerrainRenderTarget`
   is PCRenderTarget, with the slot names of D3DIMSoultreeShadow.cpp; Render3D
   prints the differences of its transform and triangle counts over the call.
-- `TerrainPeakHold` is PeakHold (PeakHold.h); the alias keeps the timers'
-  roles open.
+- The profile page's peak-hold timers are PeakHolds (PeakHold.h).
 - `field_0xbe8` is the fourth dword of the file header, read after the
   palette; what is known of its role is in
   [NAMING.md](NAMING.md#left-for-wave-31).

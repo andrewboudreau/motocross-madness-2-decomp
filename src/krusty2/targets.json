@@ -556,7 +556,7 @@
     "target_va": "0x5054c0",
     "target_size": 5,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser jmp thunk #0",
+    "notes": "static PeakHold(5000) initialiser jmp thunk #0",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -566,7 +566,7 @@
     "target_va": "0x5054d0",
     "target_size": 16,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser body #0 (ctor 0x4cb670)",
+    "notes": "static PeakHold(5000) initialiser body #0 (ctor 0x4cb670)",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -576,7 +576,7 @@
     "target_va": "0x5054e0",
     "target_size": 5,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser jmp thunk #1",
+    "notes": "static PeakHold(5000) initialiser jmp thunk #1",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -586,7 +586,7 @@
     "target_va": "0x5054f0",
     "target_size": 16,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser body #1 (ctor 0x4cb670)",
+    "notes": "static PeakHold(5000) initialiser body #1 (ctor 0x4cb670)",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -596,7 +596,7 @@
     "target_va": "0x505500",
     "target_size": 5,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser jmp thunk #2",
+    "notes": "static PeakHold(5000) initialiser jmp thunk #2",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -606,7 +606,7 @@
     "target_va": "0x505510",
     "target_size": 16,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser body #2 (ctor 0x4cb670)",
+    "notes": "static PeakHold(5000) initialiser body #2 (ctor 0x4cb670)",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -616,7 +616,7 @@
     "target_va": "0x505520",
     "target_size": 5,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser jmp thunk #3",
+    "notes": "static PeakHold(5000) initialiser jmp thunk #3",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -626,7 +626,7 @@
     "target_va": "0x505530",
     "target_size": 16,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser body #3 (ctor 0x4cb670)",
+    "notes": "static PeakHold(5000) initialiser body #3 (ctor 0x4cb670)",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -636,7 +636,7 @@
     "target_va": "0x505540",
     "target_size": 5,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser jmp thunk #4",
+    "notes": "static PeakHold(5000) initialiser jmp thunk #4",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -646,7 +646,7 @@
     "target_va": "0x505550",
     "target_size": 16,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser body #4 (ctor 0x4cb670)",
+    "notes": "static PeakHold(5000) initialiser body #4 (ctor 0x4cb670)",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -656,7 +656,7 @@
     "target_va": "0x505560",
     "target_size": 5,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser jmp thunk #5",
+    "notes": "static PeakHold(5000) initialiser jmp thunk #5",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -666,7 +666,7 @@
     "target_va": "0x505570",
     "target_size": 16,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser body #5 (ctor 0x4cb670)",
+    "notes": "static PeakHold(5000) initialiser body #5 (ctor 0x4cb670)",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -676,7 +676,7 @@
     "target_va": "0x505580",
     "target_size": 5,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser jmp thunk #6",
+    "notes": "static PeakHold(5000) initialiser jmp thunk #6",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -686,7 +686,7 @@
     "target_va": "0x505590",
     "target_size": 16,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser body #6 (ctor 0x4cb670)",
+    "notes": "static PeakHold(5000) initialiser body #6 (ctor 0x4cb670)",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -696,7 +696,7 @@
     "target_va": "0x5055a0",
     "target_size": 5,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser jmp thunk #7",
+    "notes": "static PeakHold(5000) initialiser jmp thunk #7",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -706,7 +706,7 @@
     "target_va": "0x5055b0",
     "target_size": 16,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser body #7 (ctor 0x4cb670)",
+    "notes": "static PeakHold(5000) initialiser body #7 (ctor 0x4cb670)",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -716,7 +716,7 @@
     "target_va": "0x5055c0",
     "target_size": 5,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser jmp thunk #8",
+    "notes": "static PeakHold(5000) initialiser jmp thunk #8",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -726,7 +726,7 @@
     "target_va": "0x5055d0",
     "target_size": 16,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser body #8 (ctor 0x4cb670)",
+    "notes": "static PeakHold(5000) initialiser body #8 (ctor 0x4cb670)",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -736,7 +736,7 @@
     "target_va": "0x5055e0",
     "target_size": 5,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser jmp thunk #9",
+    "notes": "static PeakHold(5000) initialiser jmp thunk #9",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -746,7 +746,7 @@
     "target_va": "0x5055f0",
     "target_size": 16,
     "expect": "exact",
-    "notes": "static TerrainPeakHold(5000) initialiser body #9 (ctor 0x4cb670)",
+    "notes": "static PeakHold(5000) initialiser body #9 (ctor 0x4cb670)",
     "bindings": "TerrainSupport.bindings.json"
   },
   {
@@ -1406,7 +1406,7 @@
     "target_va": "0x00432800",
     "target_size": 164,
     "expect": "exact",
-    "notes": "Strict exact once the CollisionFileStream constructor 0x460d10 and destructor 0x460d60 are bound as its direct call targets.",
+    "notes": "Strict exact once the FileStream constructor 0x460d10 and destructor 0x460d60 are bound as its direct call targets.",
     "bindings": "CollisionObject.bindings.json"
   },
   {
@@ -1886,7 +1886,7 @@
     "target_va": "0x00439e10",
     "target_size": 178,
     "expect": "exact",
-    "notes": "thiscall member loaders on CollisionFileStream; owner: bracket only",
+    "notes": "thiscall member loaders on FileStream; owner: bracket only",
     "bindings": "CollisionObject.bindings.json"
   },
   {

@@ -17,7 +17,7 @@ public:
 
     SoultreeObject* node; // the turned node, created by the constructor
     float angle;          // set by SetAngle, accumulated by AddAngle; a tiny angle is flushed to zero
-    float maxAngle;                           // scale * t, t clamped to 0..1; the vehicle's steering limit (VehicleSteerState is this class)
+    float maxAngle;                           // scale * t, t clamped to 0..1; the vehicle's steering limit
     Vec3 axis;            // the steering axis in the frame's space, from SetAxisFromDirection or SetAxisFromPoints
 };
 

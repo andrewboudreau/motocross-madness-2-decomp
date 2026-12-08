@@ -330,7 +330,7 @@ extern ResourceManager* g_ResourceManager;
 // Shape from a .col file.
 void CollisionObject::LoadShape(void* node, const char* path)
 {
-    CollisionFileStream* file = new(__FILE__, 303) CollisionFileStream(g_ResourceManager);
+    FileStream* file = new(__FILE__, 303) FileStream(g_ResourceManager);
     file->Open(path, "rb", 0);
     ReadShape(node, file);
     delete file;
@@ -2549,7 +2549,7 @@ void SetCollisionBoxResult(CollisionBoxResult* result)
 }
 
 // Reads the shape type from a .col stream, then a hull or model payload.
-void CollisionObject::ReadShape(void* node, CollisionFileStream* stream)
+void CollisionObject::ReadShape(void* node, FileStream* stream)
 {
     FreeShape();
     stream->Read(&shapeType, 4, 1);
@@ -2572,13 +2572,13 @@ void CollisionObject::ReadShape(void* node, CollisionFileStream* stream)
     }
 }
 
-void ReadTriangleMesh(BoxTreeNode** tree, TreeVec3** vertices, CollisionFileStream* stream);
-void ReadPointNode(BoxTreeNode** tree, CollisionFileStream* stream);
+void ReadTriangleMesh(BoxTreeNode** tree, TreeVec3** vertices, FileStream* stream);
+void ReadPointNode(BoxTreeNode** tree, FileStream* stream);
 
 // Reads one hull payload: the 3x4 local transform (the w column is set to
 // 0, 0, 0, 1 here), the swept flag, then the triangle tree with its vertices and
 // the point tree, each behind a presence flag.
-void CollisionObject::ReadHullShape(CollisionFileStream* stream, CollisionHullBody* hull)
+void CollisionObject::ReadHullShape(FileStream* stream, CollisionHullBody* hull)
 {
     stream->Read(&hull->localTransform.m[0][0], 4, 1);
     stream->Read(&hull->localTransform.m[0][1], 4, 1);
@@ -2610,7 +2610,7 @@ void CollisionObject::ReadHullShape(CollisionFileStream* stream, CollisionHullBo
 
 // Reads a model payload. Each element names its scene node by its index in the
 // list of the scene tree's nodes.
-void CollisionObject::ReadModelShape(void* nodeArg, CollisionFileStream* stream, CollisionModelBody* model)
+void CollisionObject::ReadModelShape(void* nodeArg, FileStream* stream, CollisionModelBody* model)
 {
     CollisionSourceNode* node = (CollisionSourceNode*)nodeArg;
     while (node->parent)

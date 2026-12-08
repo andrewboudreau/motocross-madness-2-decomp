@@ -11,7 +11,6 @@
 
 class QuadTree;               // Quadtree.h
 class FileStream;
-typedef FileStream CollisionFileStream; // .col files are read through the archive stream
 class CollisionModelSource;   // a scene node, as the model setup reads it
 struct CollisionHullBody;      // CollisionShapeTests.h
 struct CollisionModelBody;
@@ -76,9 +75,9 @@ public:
     void SetHullShape(void* node, int buildPointTree, int swept, int c, int d);         // shape type 0, from a scene node
     void LoadShape(void* node, const char* path);               // from a .col file
     void SetTriangleMeshHullShape(const CollisionVec3* verts, const int* indices, int triCount, int vertCount);  // shape type 0, from vertex and index arrays
-    void ReadHullShape(CollisionFileStream* stream, CollisionHullBody* hull);                          // reads a hull payload
-    void ReadModelShape(void* node, CollisionFileStream* stream, CollisionModelBody* model);            // reads a model payload
-    void ReadShape(void* node, CollisionFileStream* stream);    // reads the shape type, then its payload
+    void ReadHullShape(FileStream* stream, CollisionHullBody* hull);                                   // reads a hull payload
+    void ReadModelShape(void* node, FileStream* stream, CollisionModelBody* model);                     // reads a model payload
+    void ReadShape(void* node, FileStream* stream);             // reads the shape type, then its payload
     void SetMeshShape(int count, void* points);                 // shape type 2, a static mesh
     // The translation of the shape's body transform. A capsule or a sphere leaves
     // *out alone.

@@ -20,8 +20,8 @@ CHECK_LAYOUT(wrecker_model_probes, offsetof(ConstraintMethodCollisionModel, prob
 CHECK_LAYOUT(wrecker_field, offsetof(Wrecker, character) == 0x34);
 CHECK_LAYOUT(car_field, offsetof(CarProcedural, carModel) == 0x34);
 
-CHECK_LAYOUT(stream_extent, sizeof(CollisionFileStream) == 0x134);
-CHECK_LAYOUT(stream_manager, offsetof(CollisionFileStream, archives) == 0x12c);
+CHECK_LAYOUT(stream_extent, sizeof(FileStream) == 0x134);
+CHECK_LAYOUT(stream_manager, offsetof(FileStream, archives) == 0x12c);
 CHECK_LAYOUT(quadtree_xextent, offsetof(QuadTree, extentX) == 0x50);
 CHECK_LAYOUT(quadtree_zextent, offsetof(QuadTree, extentZ) == 0x54);
 

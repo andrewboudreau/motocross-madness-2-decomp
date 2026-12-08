@@ -14,16 +14,16 @@
 // (0x00505490.. : the camera ctor + atexit, then ten 5000-tick PeakHolds in 0x20-byte
 // thunk/body pairs).  owner: Terrain.cpp bracket start.
 PCCamera g_terrainSharedState(1);   // 0x0068a090 (tier 2)
-TerrainPeakHold g_terrainAgeTime0Peak(5000);
-TerrainPeakHold g_terrainAgeTime1Peak(5000);
-TerrainPeakHold g_terrainSetupPeak(5000);
-TerrainPeakHold g_terrainEvalPeak(5000);
-TerrainPeakHold g_terrainMeshPeak(5000);
-TerrainPeakHold g_terrainCacheCountPeak(5000);
-TerrainPeakHold g_terrainCacheBytesPeak(5000);
-TerrainPeakHold g_terrainPrepareGeometryPeak(5000);
-TerrainPeakHold g_terrainRender3DPeak(5000);
-TerrainPeakHold g_terrainTotalPeak(5000);
+PeakHold g_terrainAgeTime0Peak(5000);
+PeakHold g_terrainAgeTime1Peak(5000);
+PeakHold g_terrainSetupPeak(5000);
+PeakHold g_terrainEvalPeak(5000);
+PeakHold g_terrainMeshPeak(5000);
+PeakHold g_terrainCacheCountPeak(5000);
+PeakHold g_terrainCacheBytesPeak(5000);
+PeakHold g_terrainPrepareGeometryPeak(5000);
+PeakHold g_terrainRender3DPeak(5000);
+PeakHold g_terrainTotalPeak(5000);
 
 // 0x00505600: takes the next pooled object (ownedObjectArray[ownedObjectArrayCount], parked behind
 // the live prefix by RetireOwnedObject) or, when the slot is empty, creates a new surface and

@@ -380,7 +380,7 @@ GameObject* Vehicle::LoadVehicle(int context, const char* engineName, const char
         sparkEmitter = new(__FILE__, 476) SparkParticleEmitter(1);
         GameObject::AppendChild((GameObject*)sparkEmitter->Create(renderContext, (ParticleManager*)particleManager), -1);
     }
-    steerState = new(__FILE__, 480) VehicleSteerState(steerScale, controlResponse[0], &startForward, &startUp);
+    steerState = new(__FILE__, 480) SteeringControl(steerScale, controlResponse[0], &startForward, &startUp);
     Vec3 down = startUp * -1.0f;
     steerState->SetAxisFromDirection(&down, modelNode);
     steerState->SetAngle(0, modelNode);
@@ -1083,7 +1083,7 @@ void Vehicle::ComputeGroundNormalAndTurn(Vec3* out, VehicleWheel* wheel)
 // wheelBase / sin(steer angle), the turn radius; 0 with the wheel straight.
 float Vehicle::GetTurnRadius(const Vec3* point, const Vec3* dir)
 {
-    VehicleSteerState* steer = steerState;
+    SteeringControl* steer = steerState;
     float absAngle = steer->angle;
     if (absAngle < 0.0f)
         absAngle = -absAngle;

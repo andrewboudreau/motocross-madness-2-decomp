@@ -21,7 +21,6 @@ struct VehicleWheel;
 //! codegen: AddWheel's engine type; removing it changes BikeRace::CreateRacers -> VEHICLE.md#header-shapes
 struct VehicleWheelAux;
 class SteeringControl;
-typedef SteeringControl VehicleSteerState;
 
 class Vehicle : public SoultreePhysicsCharacter {
 public:
@@ -177,7 +176,7 @@ public:
     //! codegen: a char; SimulateFrame stores IsReverseRequested's int as a byte -> VEHICLE.md#header-shapes
     char backingUp;                           // the rider pushes the bike backwards
     char pad_0x47B[0x1];
-    VehicleSteerState* steerState;  // the steering: handlebar node and steer angle
+    SteeringControl* steerState;    // the steering: handlebar node and steer angle
     EngineGearbox* engineState;  // the engine and gearbox
     int justLanded;  // set for the frame the vehicle lands
     Vec3 takeoffPosition;  // where the vehicle left the ground

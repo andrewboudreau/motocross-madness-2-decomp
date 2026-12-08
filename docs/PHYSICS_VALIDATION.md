@@ -838,7 +838,7 @@ Strict exact with the units' existing sources (registration pending):
   Also exact: the .col readers `0x00439ed0` (hull) and `0x0043a050` (model), the
   polyline-tree debug draws `0x004341b0` / `0x00434340` (segment leaves), the broad-phase
   query `0x00438e70` (quadtree, vegetation and game-object-tree paths; the three hit
-  blocks are one inline `ReportHit`), and `0x00432800` once the CollisionFileStream
+  blocks are one inline `ReportHit`), and `0x00432800` once the FileStream
   constructor/destructor are bound. Slot 14 `0x00434540` (1068 bytes) is exact too: the
   capsule's end points go through two transforms (registration notes in
   `src/krusty2/targets.json`).
