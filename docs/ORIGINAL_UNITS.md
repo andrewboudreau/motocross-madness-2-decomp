@@ -209,7 +209,7 @@ so they can move without it.
 | `Net.cpp` | `src/krusty2/Net.cpp` | `D:\aardvark\VC\krusty2\Net.cpp`. DispatchMessages `0x004aced0` moved in from its sample, in retail order, with its `MessageAt` helper; not exact. 86 cases exact. |
 | `NetThread.cpp` | `src/krusty2/NetThread.cpp` | `D:\aardvark\VC\krusty2\NetThread.cpp`. ReceiveMessages `0x004af8e0` moved in from its sample, in retail order; the buffer-size static `0x006886dc` is `s_ReceiveBufferSize`. All five functions exact. |
 | `PCAudio.cpp` | `src/krusty2/PCAudio.cpp` | `D:\aardvark\VC\krusty2\PCAudio.cpp`. The loader thread `0x004bdc00` and `SetPrimaryFormat` `0x004be910` moved in from their samples, in retail order; not exact. Every function of `0x004bb630..0x004bed40` is here; 76 cases exact. |
-| `GUIManager.cpp` | `src/krusty2/GUIManager.cpp` | `D:\aardvark\VC\krusty2\GUIManager.cpp`. CopyScreenToTexture `0x00486170` and SetPointerDevice `0x00488120` moved in from their samples, in retail order; not exact. HiResMeter::SetRenderContext `0x00488440` is strict exact. 103 cases exact. |
+| `GUIManager.cpp` | `src/krusty2/GUIManager.cpp` | `D:\aardvark\VC\krusty2\GUIManager.cpp`. CopyScreenToTexture `0x00486170` and SetPointerDevice `0x00488120` moved in from their samples, in retail order; not exact. HiResMeter::SetRenderContext `0x00488440` is strict exact. 103 cases exact. GroundFogableObject's constructor moved in from `GroundFogableObject.cpp` (U5, 2026-12-07; provisional, the class's unit): an identical-code fold at `0x004aae20`, outside any unit's span, shared with the ParserList and NetPendingList constructors; the unit holds the class's only other method, FogVertices `0x00484f10`, which the constructor now precedes ([TERRAIN_CELL_CONVERSION.md](TERRAIN_CELL_CONVERSION.md)). |
 | `ResourceManager.cpp` | `src/krusty2/ResourceManager.cpp` | `D:\aardvark\VC\krusty2\ResourceManager.cpp` (`__FILE__` `0x00572b64`). AddArchive `0x004e9030` moved in from its sample, in retail order; not exact. |
 | `recorder.cpp` | `src/krusty2/recorder.cpp` | `D:\aardvark\VC\krusty2\recorder.cpp`. The worker thread `0x004e6f80` (first in the unit) and slot 10 `Tick` `0x004e7d60` moved in from their samples, in retail order; not exact. 12 cases exact. The file keeps its old spelling for now. |
 | `BlockAllocator.cpp` | `src/krusty2/BlockAllocator.cpp` | `D:\aardvark\VC\krusty2\BlockAllocator.cpp` (`0x00568264`, loaded by AllocateBlock `0x00424079` and Clear `0x004240d8`; confirmed). The range `0x00423f70..0x0042413b`, between BitString.cpp and bmpfile.cpp's ReadBitmap `0x00424140`, is strong inference. All seven functions are exact in the linked game and in retail order (the destructor `0x00423fb0` moved up after the constructor). |
@@ -463,6 +463,7 @@ until U5) StatsOverlay::SetCueIndex in TrackOverlay.cpp
 (`StatsOverlayDefaults.cpp`) and CollisionObject::Tick in
 CollisionObject.cpp (`CollisionObjectTick.cpp`) and the ParserList and
 DriveList constructors in Parser.cpp and dirlist.cpp
-(`StartupListConstructors.cpp`) have no order either; UIStaticText's
+(`StartupListConstructors.cpp`) and GroundFogableObject's constructor in
+GUIManager.cpp (`GroundFogableObject.cpp`) have no order either; UIStaticText's
 predicate, at the address it shares with UIStatic's (`0x00478fe0`), heads
 UIStaticText's section, where the line order stays ascending.

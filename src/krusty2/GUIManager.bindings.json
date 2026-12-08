@@ -259,5 +259,6 @@
   "_kVec3Zero": "0x0067b438",
   "_strstr": "0x005362c0",
   "?DebugFree@@YAXPAXPBDH@Z": "0x004a2e60",
-  "__FILE__": "0x0056c3cc"
+  "__FILE__": "0x0056c3cc",
+  "??0GroundFogableObject@@QAE@XZ": "0x004aae20"
 }

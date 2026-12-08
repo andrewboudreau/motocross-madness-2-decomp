@@ -81,7 +81,10 @@ Load's next compiler-local EH label.
 The adjacent GroundFogableObject constructor now has a canonical source
 definition at the confirmed `0x004aae20`: its complete **nine bytes** are strict
 exact. Terrain and EcoSystem retain the shared four-byte base at `+0x2c`.
-The field name and reconstructed source grouping remain provisional. The
+The field name remains provisional. GUIManager.cpp defines the constructor,
+before the class's only other method, FogVertices (`GroundFogableObject.cpp`
+until W4 U5); that unit is provisional too, since `0x004aae20` is an
+identical-code fold outside any unit's span. The
 isolated real build `build-5te86usb` compiles **206/206 units**, removing only
 that missing constructor: **477 to 476**, with no new unresolved names.
 

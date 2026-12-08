@@ -249,8 +249,8 @@ CASES = [
     },
     {
         'name': 'Ground fog base constructor',
-        'bindings': 'src/krusty2/GroundFogableObject.bindings.json',
-        'source': 'src/krusty2/GroundFogableObject.cpp',
+        'bindings': 'src/krusty2/GUIManager.bindings.json',
+        'source': 'src/krusty2/GUIManager.cpp',
         'symbol': '??0GroundFogableObject@@QAE@XZ',
         'target_va': '0x004aae20',
         'target_size': 9,

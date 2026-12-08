@@ -41,6 +41,13 @@ float FastSqrt(float value);
 
 #define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)
 
+// The ground fog base: no GroundFog object found yet.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+GroundFogableObject::GroundFogableObject()
+{
+    groundFog = 0;
+}
+
 void GroundFogableObject::FogVertices(GroundFogVertex* vertices, int count)
 {
     GroundFog* fog;
