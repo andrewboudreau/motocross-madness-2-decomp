@@ -39,9 +39,6 @@ inline void MorphBastardInvertRigid(Matrix4& m)
     m.m[3][2] = t.z;
 }
 
-// The model's nodes, as the morph objects and their controllers use them.
-typedef SoultreeObject MorphBastardNode;
-
 // One target: the controller angle it belongs to and its vertex deltas. A
 // channel keeps its targets sorted by angle.
 struct MorphBastardTarget {
@@ -57,7 +54,7 @@ struct MorphBastardTarget {
 struct MorphBastardChannel {
     int axis;                         // axis 0..2
     Matrix4 inverseRestMatrix;        // inverse rest matrix of the controller
-    MorphBastardNode* controller;     // controller
+    SoultreeObject* controller;     // controller
     int* targetNumbers;               // target numbers; [0] is -1, the rest pose
     int targetCount;                  // their count
     MorphBastardTarget* targets;      // one per target number
@@ -75,7 +72,7 @@ struct MorphBastardObject {
     MorphBastardObject() {}
     int channelCount;                 // channel count
     MorphBastardChannel* channels;    // channels
-    MorphBastardNode* node;           // the morphed node
+    SoultreeObject* node;           // the morphed node
     Matrix4 inverseRestMatrix;        // its inverse rest matrix
 };
 

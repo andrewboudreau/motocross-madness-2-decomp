@@ -11,7 +11,6 @@ struct MorphBastardObject;
 struct Matrix4;
 struct Vector3;
 class SoultreeObject;
-typedef SoultreeObject MorphBastardNode;
 
 class MorphBastardModifier : public D3DIMSoultreeModifier {
 public:
@@ -24,7 +23,7 @@ public:
 
     // Sets the render context, then loads the parameter file at `path` with the
     // nodes of `model`.
-    MorphBastardModifier* LoadParameterFile(void* renderContext, const char* path, MorphBastardNode* model);
+    MorphBastardModifier* LoadParameterFile(void* renderContext, const char* path, SoultreeObject* model);
     // The controller's angles from its rest pose, in degrees.
     void ControllerAngles(MorphBastardChannel* channel, Matrix4 inverse);
     // Updates every channel of `object`.

@@ -164,7 +164,7 @@ inline void MorphBastardInvertRigidInPlace(Matrix4* m)
 // finding the nodes by name in `model`.
 //! nonmatching -> MORPHBASTARDMODIFIER.md#loadparameterfile
 MorphBastardModifier* MorphBastardModifier::LoadParameterFile(void* renderContext, const char* path,
-                                                                 MorphBastardNode* model)
+                                                                 SoultreeObject* model)
 {
     float targetValue;
     char section[0x100];
@@ -187,7 +187,7 @@ MorphBastardModifier* MorphBastardModifier::LoadParameterFile(void* renderContex
         sprintf(section, "MorphBastard %i", i);
         block->SelectSection(section);
         block->ReadString("ObjectName", objectName, -1);
-        MorphBastardNode* node = model->FindByName(objectName);
+        SoultreeObject* node = model->FindByName(objectName);
         morphObjects[i].node = node;
         node->GetMatrixIn(NULL, &morphObjects[i].inverseRestMatrix);
         MorphBastardInvertRigid(morphObjects[i].inverseRestMatrix);
@@ -199,7 +199,7 @@ MorphBastardModifier* MorphBastardModifier::LoadParameterFile(void* renderContex
             sprintf(section, "MorphBastard %i Target %i", i, j);
             block->SelectSection(section);
             block->ReadString("ControllerName", controllerName, -1);
-            MorphBastardNode* controller = model->FindByName(controllerName);
+            SoultreeObject* controller = model->FindByName(controllerName);
             int isNew = 1;
             for (int axis = 0; axis < 3; axis++) {
                 int found;
