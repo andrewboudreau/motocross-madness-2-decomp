@@ -120,13 +120,24 @@ More forms: [DISPLAY_SURFACE_HELPERS.md](DISPLAY_SURFACE_HELPERS.md#forms-tried)
 
 ### PCVideoCard::ProbeNonLocalTextureMemory
 
-`0x004ca5a0`, 486 bytes, to its final `ret 8`. Near miss: strict 66 of 490
-compiled, 109 of 148 instructions aligned (re-measured 2026-12-07). Retail
-keeps `target` in ebp, caches 480/16 in registers for the mode search and
-has one more 4-byte local; the flow (EH-guarded new PCRenderTarget, 128x128
-probe surface, caps bit 0x20000000) is as written. Retail's ebp holds
-`target` outside the mode loop (reloaded from its argument slot after it)
-and 480 inside it; VC6 here never pushes ebp. Tried (66 of 490 base):
+`0x004ca5a0`, 486 bytes, to its final `ret 8`. Near miss: strict 430 of 486,
+126 of 148 instructions aligned, census score 0.770 (2026-12-07). The mode
+search is a guarded do-while (`int i = 0; if (displayModeCount > 0) do ...
+i++; while (i < displayModeCount)`), the form SetGDISurfaceVisible's flip
+loop has; as a `for` it gave 66 of 490, 109 aligned and 0.646
+(`tools/mutation_search.py` found it; with registers and frame slots masked
+19 instructions differed, now 9). The body now equals retail's up to the
+loop's bottom test: retail branches back with `jl` and jumps out, the
+candidate leaves with `jge` and jumps back (+0x6d); after the loop the surface description
+takes other registers and schedules the 0x80 store and `add esp, 8` apart
+(+0xff..+0x12f).
+
+The notes on the `for` form: retail keeps `target` in ebp, caches 480/16 in
+registers for the mode search and has one more 4-byte local; the flow
+(EH-guarded new PCRenderTarget, 128x128 probe surface, caps bit 0x20000000)
+is as written. Retail's ebp holds `target` outside the mode loop (reloaded
+from its argument slot after it) and 480 inside it; VC6 with the `for` never
+pushed ebp. Tried (66 of 490 base):
 `if (!target) {loop} else render = target` (77), `render != target` or plain
 `!target` before each delete (65-85), `*value = 0` after the `render`
 declaration, `render = target` as the initialiser; none puts `target` in a

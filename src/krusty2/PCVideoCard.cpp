@@ -482,17 +482,21 @@ int PCVideoCard::ProbeNonLocalTextureMemory(int* value, RenderTarget* target)
     if (target) {
         render = target;
     } else {
-        for (int i = 0; i < displayModeCount; i++) {
-            if (displayModes[i].width == 640 && displayModes[i].height == 480 && displayModes[i].bitDepth == 16) {
-                if (SetFullscreenDisplayMode(i, 1)) {
-                    render = (new (__FILE__, 1185) PCRenderTarget)
-                                 ->InitializeRenderTarget(this, &IID_IDirect3DHALDevice, backBuffer, 1,
-                                                         frameBufferCount);
-                    if (!render)
-                        goto failed;
+        int i = 0;
+        if (displayModeCount > 0) {
+            do {
+                if (displayModes[i].width == 640 && displayModes[i].height == 480 && displayModes[i].bitDepth == 16) {
+                    if (SetFullscreenDisplayMode(i, 1)) {
+                        render = (new (__FILE__, 1185) PCRenderTarget)
+                                     ->InitializeRenderTarget(this, &IID_IDirect3DHALDevice, backBuffer, 1,
+                                                             frameBufferCount);
+                        if (!render)
+                            goto failed;
+                    }
+                    break;
                 }
-                break;
-            }
+                i++;
+            } while (i < displayModeCount);
         }
     }
     memset(&desc, 0, sizeof(desc));

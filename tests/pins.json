@@ -1412,7 +1412,7 @@
     "score:src/krusty2/PCVideoCard.cpp:0x4ca5a0": {
       "covers": ["src/krusty2/PCVideoCard.cpp"],
       "tests": ["tests/test_nonlocal_texture_memory_behavior.py"],
-      "value": {"size": 490, "strict": 66}
+      "value": {"size": 486, "strict": 430}
     },
     "score:src/krusty2/PCVideoCard.cpp:0x4cab00": {
       "covers": ["src/krusty2/PCVideoCard.cpp"],
