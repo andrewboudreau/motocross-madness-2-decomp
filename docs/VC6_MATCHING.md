@@ -10,12 +10,11 @@ commands. Current numbers and next
 targets are on the [progress page](DECOMPILATION_PROGRESS.md) and in
 [HANDOFF.md](HANDOFF.md); [ROADMAP.md](ROADMAP.md) has the plan to finish.
 
-On 2026-12-08, calibration has 3062 of 3063 target pairs strict exact in 3114
-cases, and the physics runner 1095 of 1155. In the linked game, 2695 of 2856
-bound functions of 32 bytes or more are strict exact (870,146 of 1,187,035
-bytes, 73.3%); [NONEXACT.md](NONEXACT.md) lists the other 161. All 202
-translation units compile and link
-([GAME_BUILD.md](GAME_BUILD.md)). A strict result is a whole-function check
+The [progress page](DECOMPILATION_PROGRESS.md#current-indicators) has the counts of calibration, the physics runner and the
+linked census, generated from `config/decompilation_progress.json`;
+[NONEXACT.md](NONEXACT.md) lists the linked functions that still differ, and
+every translation unit compiles and links ([GAME_BUILD.md](GAME_BUILD.md)).
+A strict result is a whole-function check
 with every relocation resolved. Clang checks are supplementary, not the
 compiler oracle. The legacy function manifest and work queue read clang
 reports, not VC6 results; use the VC6 reports for status.

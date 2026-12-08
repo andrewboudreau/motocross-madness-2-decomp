@@ -6,8 +6,31 @@
   "rtti_types": 252,
   "vc6_selected_targets": 3063,
   "vc6_exact_targets": 3062,
-  "notes": "3062 of 3063 unique retail address/extent pairs passed strict comparison in 3114 calibration cases using authentic VC6 SP3 (Windows, native CL.EXE). There are 3107 strict rows and 3099 distinct source/address/extent cases among them; multiple source definitions may share a retail address. Every strict comparison resolves all relocations or has no relocation bytes. The one nonexact pair is the MPFollow.cpp near miss SetFollowedRacer (0x4a9e80). The seven bindings-free CompilerShapeProbe rows have no strict comparison; they remain deliberate regression probes. The separately reviewed physics runner has 1095 strict exact results among 1155 comparisons; those results are not included in this calibration percentage. Neither suite is a census of retail functions. The whole-game figure is the linked-build census: 2695 of 2856 bound functions of at least 32 bytes (870,146 of 1,187,035 bytes, 73.3%) compare strict exact in the source-built game (2026-12-08). RTTI/source-path and .text figures retain their hash-pinned executable provenance.",
+  "notes": "3062 of 3063 unique retail address/extent pairs passed strict comparison in 3114 calibration cases using authentic VC6 SP3 (Windows, native CL.EXE). There are 3107 strict rows and 3099 distinct source/address/extent cases among them; multiple source definitions may share a retail address. Every strict comparison resolves all relocations or has no relocation bytes. The one nonexact pair is the MPFollow.cpp near miss SetFollowedRacer (0x4a9e80). The seven bindings-free CompilerShapeProbe rows have no strict comparison; they remain deliberate regression probes. RTTI/source-path and .text figures retain their hash-pinned executable provenance.",
   "vc6_case_count": 3114,
   "vc6_profile": "vc6_o2_mt",
-  "reviewed_commit": "calibration rerun after W7 round 6 (BuildNodeTexture, ModifyMesh and PayOutRace exact), 2026-12-07"
+  "reviewed_commit": "calibration rerun after W7 round 6 (BuildNodeTexture, ModifyMesh and PayOutRace exact), 2026-12-07",
+  "physics": {
+    "exact": 1095,
+    "comparisons": 1155
+  },
+  "live_runs": "A source build last ran on 2026-11-05: boot, menus, a race on the Donner Pass stunt quarry (rider, standings, radar and speedometer drawn), back to the menu, exit (640x480x16, hardware Direct3D under the runtime shim). The current build has not been run live since, and gameplay beyond that run is unverified.",
+  "linked_census": {
+    "as_of": "2026-12-08",
+    "build": "build-6vcml9xm",
+    "revision": "f300633e",
+    "functions": 2856,
+    "exact": 2695,
+    "bytes": 1187035,
+    "exact_bytes": 870146
+  },
+  "linked_census_all_sizes": {
+    "as_of": "2026-12-08",
+    "build": "build-6vcml9xm",
+    "revision": "f300633e",
+    "functions": 3550,
+    "exact": 3389,
+    "bytes": 1200498,
+    "exact_bytes": 883609
+  }
 }

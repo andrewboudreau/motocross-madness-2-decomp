@@ -13,11 +13,11 @@ chronology. Replace this file when the state changes; don't append to it.
 
 | Gate | Value |
 |---|---|
-| Calibration (`config/decompilation_progress.json`) | 3062/3063 exact pairs, 3114 cases, 3107 strict rows, 3099 distinct. The one nonexact pair is SetFollowedRacer 0x4a9e80. |
-| Linked census `python tools/linked_accuracy.py --strict` | 2695/2856 bound bodies of 32 bytes or more strict exact, 870,146 of 1,187,035 bytes (73.3%); 161 nonexact, 16 of them masked-exact. All sizes: 3389/3550, 73.6%. |
+| Calibration (`config/decompilation_progress.json`) | On the [progress page](DECOMPILATION_PROGRESS.md#current-indicators); the one nonexact pair is SetFollowedRacer 0x4a9e80. |
+| Linked census `python tools/linked_accuracy.py --strict` | On the [progress page](DECOMPILATION_PROGRESS.md#current-indicators), at 32 bytes and at every size (`--min-size 0`); `tools/decompilation_progress.py --census REPORT` copies a strict report into the config, and `tools/accuracy_diff.py` compares two reports. |
 | Function registry `python tools/function_registry.py --check` | 187 rows in `config/functions.json`: the 161 nonexact linked bodies, each citing its doc, and 26 doc-quoted extents. static_check checks the rows and their doc citations; prepush compares the measured fields with the census. Each nonexact row carries the census's measured shape and a diagnosis (R 57, S 104), and `--check` holds every R to its shape ([TOOLCHAIN.md](TOOLCHAIN.md#diagnoses-and-the-measured-shape)). Its page is [NONEXACT.md](NONEXACT.md) ([TOOLCHAIN.md](TOOLCHAIN.md#function-registry)) |
-| Physics runner `python tools/run_physics_samples.py --strict` | 1095/1155 strict exact |
-| Game build `python tools/build_game.py` | 202/202 TUs compile and link; no sample or bring-up code is linked. Last live run 2026-11-05; see ROADMAP W2. |
+| Physics runner `python tools/run_physics_samples.py --strict` | On the [progress page](DECOMPILATION_PROGRESS.md#current-indicators) |
+| Game build `python tools/build_game.py` | Every unit compiles and links ([progress page](DECOMPILATION_PROGRESS.md#current-indicators)); no sample or bring-up code is linked. Last live run 2026-11-05; see ROADMAP W2. |
 | `tools/audit_bindings.py` | 206 files, 14339 bindings, 0 findings; `tools/stale_bindings.py` finds no key that no built object names |
 | Data comparer `python tools/linked_data_accuracy.py` | Every bound data symbol equals retail: game 724, string literals 2,146, `__real` 340, GUIDs 89, RTTI records 1,266, EH tables 791, all bound (104 bytes unknown: funclet pointers in 5 nonexact functions), vtables and COL words 545 (36 bytes in 9 slots differ; none unknown). Unbound: 33 `.bss` header-static copies, 110 `__FILE__` paths, 20 GUIDs. 148 retail data runs no bound symbol covers, each with a class ([REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)) |
 | Full pytest suite (with private inputs) | 1173 passed, 11 skipped (2026-12-08, after the COMDAT selections; three shards, `test_emu_diff` about 22 min); `test_emu_diff` needs a game build in the checkout, or `vehicle_simulate_frame` faults on the retail side |
@@ -107,7 +107,7 @@ pytest suite, or `test_emu_diff` fails on retail-side faults.
 
 1. `PYTHONPATH=. python tools/static_check.py` (the style and doc lints and the function
    registry's check). Without PYTHONPATH it errors, and a pipe can hide the error.
-2. `tools/decompilation_progress.py --check`: the progress page is current.
+2. `tools/decompilation_progress.py --check`: the progress page and the README's status are current.
 3. `build_game.py` prints `Linked`.
 4. The strict linked census of that build (`tools/linked_accuracy.py --strict`, written to
    `work/linked-accuracy/`), and `tools/function_registry.py --check-census` on it: the

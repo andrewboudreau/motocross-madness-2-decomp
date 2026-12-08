@@ -45,15 +45,14 @@ and has all of these:
 4. A behaviour proof: its emu case passes at fpcw 0x27f and 0x7f with at least
    800 cases, every probe address is reached, and a planted mutation is caught.
 
-## Where things stand (2026-12-08)
+## Where things stand (2026-12-07)
+
+The game build, the linked census, calibration and the physics runner are
+measured on the [progress page](DECOMPILATION_PROGRESS.md#current-indicators), generated from `config/decompilation_progress.json`.
+The rest of this table is the plan's starting point.
 
 | Measure | Value |
 |---|---|
-| Game build | 202/202 TUs compile and link, all from `src/krusty2` (no bring-up, no sample) |
-| Linked census, bodies of 32 bytes or more | 2695/2856 strict exact; 870,146 of 1,187,035 bytes (73.3%); 161 nonexact, 16 of them masked-exact |
-| Linked census, all sizes | 3389/3550 strict exact (73.6% of bytes) |
-| Calibration | 3062/3063 pairs, 3114 cases (SetFollowedRacer only) |
-| Physics `--strict` | 1095/1154 |
 | `audit_bindings` | 222 files, 14351 bindings, 0 findings; `stale_bindings` 0 keys that no built object names |
 | Vtable audit | 7315/7317 slots ok, 2 informational |
 | Whole-image coverage | every byte of 0x401000..0x533040 attributed but 0x463a30 (now registered); no game code from retail bytes; nothing stubbed |
