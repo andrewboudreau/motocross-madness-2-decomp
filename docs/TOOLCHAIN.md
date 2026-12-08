@@ -423,6 +423,11 @@ once. Each variant is scored like the strict census: strict bytes in place,
 the census score (the strict instruction similarity of
 `tools/linked_accuracy.py`), aligned instructions and the shape kind, with
 every other function of the object whose code changed or whose score fell.
+Each variant also carries the shape's differing-instruction counts (as is,
+frame slots masked, registers masked, both masked). A variant that raises
+the frame-masked or the both-masked count is flagged `structure_worse` and
+ranks below every sound one: its census gain comes from slot numbers or
+registers lining up by chance, not from retail's form.
 A result is a lead: a form taken into the source still needs objproof, the
 build, the strict census and its unit doc entry. When many unrelated edits
 give the same small gain, the bytes do not single any of them out.

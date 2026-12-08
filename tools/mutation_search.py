@@ -2304,14 +2304,16 @@ class Scorer:
         census = self.la.similarity(body['insns'], self.retail, True)
         same = self.la.same_calls(body['calls'], self.la.call_targets(self.retail), self.to_retail)
         first = self.la.first_divergence(body['insns'], self.retail, True)
-        kind = 'identical' if first is None else \
-            self.R.measure(body, self.retail, self.retail_tables, same)['kind']
+        shape = self.R.measure(body, self.retail, self.retail_tables, same)
+        kind = 'identical' if first is None else shape['kind']
+        masked = [shape[k] for k in ('diffs', 'diffs_frame_masked', 'diffs_reg_masked', 'diffs_frame_reg_masked')]
         out = {'exact': row['exact'], 'matching': row['matching'], 'compared': row['compared'],
                'mode': row['mode'], 'census': round(census, 4), 'aligned': row['aligned'],
                'retail_insns': row['retail_insns'], 'insn_diffs': row['insn_diffs'], 'kind': kind,
-               'first_divergence': first, 'candidate_size': row['candidate_size']}
+               'masked_diffs': masked, 'first_divergence': first, 'candidate_size': row['candidate_size']}
         if base:
             self.base_obj = obj
+            self.base_masked = masked
             self.base_raw = {n: self._raw(o, s) for n, s in funcs.items() if n != t.symbol}
             out['functions'] = len(funcs)
             return out
@@ -2335,6 +2337,7 @@ class Scorer:
                 lowered.append({'symbol': name, 'base': round(before, 4), 'now': None if now is None else round(now, 4)})
         out['changed_others'] = changed
         out['lowered_others'] = lowered
+        out['structure_worse'] = structure_worse(masked, self.base_masked)
         return out
 
 
@@ -2391,8 +2394,20 @@ def load_types(obj: Path, qualified: str) -> tuple[dict, dict, dict]:
 # The search
 # --------------------------------------------------------------------------
 
+def structure_worse(masked: list[int], base: list[int]) -> bool:
+    """Whether a variant differs from retail in more instructions than the base once frame slots are
+    masked (masked[1]), or once frame slots and registers are masked (masked[3]); masked as
+    tools/rank_near_misses.py's compare() counts [as is, frame, registers, both]. Such a variant has moved
+    away from retail's instructions, so a higher census from it is slot numbers or registers lining up by
+    chance, not retail's form: wrecker.cpp's 0x005329e0 rose from 0.650 to 0.689 on a commute that took
+    the frame-masked count from 0 to 2."""
+    return masked[1] > base[1] or masked[3] > base[3]
+
+
 def key_of(r: dict) -> tuple:
-    return (bool(r.get('exact')), r.get('census', -1.0), r.get('matching', -1), r.get('aligned', -1))
+    """Exact first, then a variant whose masked structure is no worse than the base's, then the census."""
+    return (bool(r.get('exact')), not r.get('structure_worse', False), r.get('census', -1.0),
+            r.get('matching', -1), r.get('aligned', -1))
 
 
 class Search:
@@ -2550,7 +2565,8 @@ def main(argv=None) -> int:
     fn = parse_function(text, qualified, known_types(text, layouts), line=lo or None)
     env = TypeEnv(fn, local_types, layouts, returns)
     print(f'base: strict {base["matching"]}/{base["compared"]}{" exact" if base["exact"] else ""}, census '
-          f'{base["census"]:.4f}, aligned {base["aligned"]}/{base["retail_insns"]}, {base["kind"]}; first '
+          f'{base["census"]:.4f}, aligned {base["aligned"]}/{base["retail_insns"]}, {base["kind"]}, masked diffs '
+          f'{base["masked_diffs"]}; first '
           f'divergence at line {focus[0] if focus else "?"}: {base["first_divergence"]}')
     sites = SiteFinder(fn, env).find(kinds)
     prio = steering(target.row)
@@ -2595,12 +2611,14 @@ def main(argv=None) -> int:
         write_text(out / f'best_{rank}.cpp', rtext, newline)
         (out / f'best_{rank}.diff').write_text(unified(text, rtext, target.unit.name), encoding='utf-8')
         best.append({'rank': rank, 'index': r['index'], 'better': key_of(r) > key_of(base), 'edits': r['edits'],
-                     **{k: r[k] for k in ('exact', 'matching', 'compared', 'census', 'aligned', 'kind')},
+                     **{k: r[k] for k in ('exact', 'matching', 'compared', 'census', 'aligned', 'kind',
+                                          'masked_diffs', 'structure_worse')},
                      'changed_others': r.get('changed_others', []), 'lowered_others': r.get('lowered_others', [])})
         print(f'  #{rank} v{r["index"]:<4} strict {r["matching"]}/{r["compared"]}{" EXACT" if r["exact"] else ""}'
               f' census {r["census"]:.4f} (base {base["census"]:.4f}) aligned {r["aligned"]}/{r["retail_insns"]}'
-              f' {r["kind"]}; other functions changed {len(r.get("changed_others", []))}, lowered '
-              f'{len(r.get("lowered_others", []))}')
+              f' {r["kind"]}, masked diffs {r["masked_diffs"]} (base {base["masked_diffs"]})'
+              f'{" STRUCTURE WORSE" if r["structure_worse"] else ""}; other functions changed '
+              f'{len(r.get("changed_others", []))}, lowered {len(r.get("lowered_others", []))}')
         for e in r['edits']:
             print(f'       {e[:120]}')
     if failed:

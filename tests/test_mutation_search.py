@@ -2,8 +2,8 @@
 import unittest
 
 import tools.sweep_variants as S
-from tools.mutation_search import (KINDS, Part, Site, SiteFinder, _clash, apply_site, build_template,
-                                   parse_function, rank_sites, steering, tokenize)
+from tools.mutation_search import (KINDS, Part, Site, SiteFinder, _clash, apply_site, build_template, key_of,
+                                   parse_function, rank_sites, steering, structure_worse, tokenize)
 
 TYPES = frozenset({'Foo'})
 
@@ -255,6 +255,17 @@ class SteeringTests(unittest.TestCase):
                             {'commute': 0, 'swap': 1, 'loop': 1}, 10)
         self.assertEqual([(s.kind, s.first_line) for s in ranked],
                          [('commute', 10), ('commute', 50), ('loop', 11), ('swap', 12)])
+
+    def test_masked_structure_guards_the_census(self):
+        base = [50, 20, 40, 10]
+        self.assertFalse(structure_worse([30, 20, 25, 10], base))      # fewer differences as is, none masked
+        self.assertTrue(structure_worse([30, 21, 25, 10], base))       # frame slots masked: one more
+        self.assertTrue(structure_worse([30, 18, 41, 11], base))       # both masked: one more
+        self.assertFalse(structure_worse([60, 20, 45, 10], base))      # registers alone may move
+        sound = {'census': 0.70, 'structure_worse': False}
+        lucky = {'census': 0.75, 'structure_worse': True}
+        exact = {'census': 1.0, 'exact': True, 'structure_worse': False}
+        self.assertEqual(sorted([lucky, sound, exact], key=key_of, reverse=True), [exact, sound, lucky])
 
 
 if __name__ == '__main__':
