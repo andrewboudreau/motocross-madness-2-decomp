@@ -369,7 +369,7 @@ misses.
 | `0x00423ef0` | 125 (to padding) | bswap x1, cmp reg,0 x1 | scan + docs (`docs/BITSTRING_READ.md`) | strict exact (calibration) | BlockAllocator.cpp |
 | `0x00446f40` | 1524 (registered) | fistp x6 | scan + docs (`docs/INLINE_ASM_FLOATTOINT.md`) | strict exact (physics runner) | D3DIMSoultreeShadow.cpp |
 | `0x0045ff80` | 1290 (to padding) | mov fs:[4] x1 | scan + docs (`docs/EXCEPTIONHANDLER.md`) | strict exact (calibration) | EventManager.cpp |
-| `0x00461d60` | 251 (to padding) | cmp reg,0 x4, xor edx before idiv x2 | scan + docs (`docs/FILESTREAM.md`) | strict exact (calibration, src/krusty2/ShadowFill.cpp) | FollowCam.cpp |
+| `0x00461d60` | 251 (to padding) | cmp reg,0 x4, xor edx before idiv x2 | scan + docs (`docs/FILESTREAM.md`) | strict exact (calibration, src/krusty2/FillTriangle.cpp) | FollowCam.cpp |
 | `0x004685d0` | 683 (to padding) | rdtsc x2 | scan | strict exact (calibration, src/krusty2/Game.cpp) | Game.cpp |
 | `0x00483d40` | 4140 (registered) | fistp x4 | scan + docs (`docs/GRIDDRAW.md`) | registered near miss | GUIManager.cpp |
 | `0x00488440` | 196 (to padding) | rdtsc x2 | scan + docs (`docs/GUIMANAGER.md`) | strict exact (calibration, src/krusty2/GUIManager.cpp) | InGameProcs.cpp |

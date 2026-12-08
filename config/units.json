@@ -263,7 +263,7 @@
     {"path": "src/krusty2/SceneManager.cpp", "retail_name": "SceneManager.cpp", "evidence": "confirmed", "counts": {"anchor": 15, "between": 26, "class": 2, "doc": 1, "file_key": 1}, "span": ["0x004e99d0", "0x004f1735"], "functions": 44, "in_span": 43, "retail_order": 137, "planned": "src/krusty2/SceneManager.cpp", "plan": "keep"},
     {"path": "src/krusty2/SelectGamePicProcs.cpp", "retail_name": "SelectGamePicProcs.cpp", "evidence": "confirmed", "counts": {"anchor": 6, "between": 26, "class": 8, "doc": 1, "file_key": 1}, "span": ["0x004f17a0", "0x004f93b6"], "functions": 44, "in_span": 40, "retail_order": 138, "planned": "src/krusty2/SelectGamePicProcs.cpp", "plan": "keep"},
     {"path": "src/krusty2/SelectiveGravityModel.cpp", "retail_name": "SelectiveGravityModel.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "class": 4, "file_key": 1}, "span": ["0x004f9760", "0x004f9a5a"], "functions": 6, "in_span": 6, "retail_order": 139, "planned": "src/krusty2/SelectiveGravityModel.cpp", "plan": "keep"},
-    {"path": "src/krusty2/ShadowFill.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00461d60", "0x00461e5b"], "functions": 1, "in_span": 1, "retail_order": 47, "planned": "src/krusty2/ShadowFill.cpp", "plan": "unnamed"},
+    {"path": "src/krusty2/FillTriangle.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00461d60", "0x00461e5b"], "functions": 1, "in_span": 1, "retail_order": 47, "planned": "src/krusty2/FillTriangle.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/Shock.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004f9a60", "0x004fb1d8"], "functions": 19, "in_span": 19, "retail_order": 140, "planned": "src/krusty2/Shock.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/SkyCube.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004fb1e0", "0x004fb2ac"], "functions": 4, "in_span": 4, "retail_order": 141, "planned": "src/krusty2/SkyCube.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/soultree.cpp", "retail_name": "soultree.cpp", "evidence": "confirmed", "counts": {"anchor": 4, "between": 12, "class": 38, "doc": 1, "file_key": 1}, "span": ["0x004fb2b0", "0x004fee70"], "functions": 58, "in_span": 54, "retail_order": 142, "planned": "src/krusty2/soultree.cpp", "plan": "keep"},
@@ -316,8 +316,8 @@
   "baseline": {
     "retail_alphabetical": 0,
     "link_order": {
-      "current": 6,
-      "planned": 5
+      "current": 5,
+      "planned": 4
     },
     "line_order_total": 5,
     "line_order": {

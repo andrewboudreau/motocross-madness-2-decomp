@@ -150,7 +150,7 @@ accepts the demo EULA.
 
 ### W3. Completeness (M)
 
-- Shadow fill: done 2026-12-07. `src/krusty2/ShadowFill.cpp` holds the
+- Shadow fill: done 2026-12-07. `src/krusty2/FillTriangle.cpp` holds the
   edge constructor 0x461d60 (strict exact: a constructor around the inline-asm
   FloorDivMod) and the rasteriser 0x461e60 (compiled C, near miss 653/1636).
   `X87FloatToInt.h` is deleted, and AutoRaceTick left the game for the

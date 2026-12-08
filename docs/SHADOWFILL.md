@@ -1,6 +1,6 @@
-# ShadowFill.cpp
+# FillTriangle.cpp
 
-`src/krusty2/ShadowFill.cpp`: the shadow-map triangle fill that
+`src/krusty2/FillTriangle.cpp`: the shadow-map triangle fill that
 ProjectedShadow.h declares, the edge constructor `0x00461d60` and the
 rasteriser `0x00461e60`.
 
@@ -55,6 +55,6 @@ ProjectedShadow's FillShortsUnrolled form (449).
 Reproduce:
 
 ```bash
-PYTHONPATH=. python tools/match_one.py src/krusty2/ShadowFill.cpp 0x461e60 1636 ShadowFillTriangle -q
-PYTHONPATH=. python tools/match_one.py src/krusty2/ShadowFill.cpp 0x461d60 251 "??0ShadowEdge" -q
+PYTHONPATH=. python tools/match_one.py src/krusty2/FillTriangle.cpp 0x461e60 1636 ShadowFillTriangle -q
+PYTHONPATH=. python tools/match_one.py src/krusty2/FillTriangle.cpp 0x461d60 251 "??0ShadowEdge" -q
 ```

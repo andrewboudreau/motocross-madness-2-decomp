@@ -27636,9 +27636,9 @@ CASES = [
 
 CASES += [
     {
-        'name': 'ShadowFill.cpp 0x461d60 ShadowEdge::ShadowEdge',
-        'source': 'src/krusty2/ShadowFill.cpp',
-        'bindings': 'src/krusty2/ShadowFill.bindings.json',
+        'name': 'FillTriangle.cpp 0x461d60 ShadowEdge::ShadowEdge',
+        'source': 'src/krusty2/FillTriangle.cpp',
+        'bindings': 'src/krusty2/FillTriangle.bindings.json',
         'symbol': '??0ShadowEdge@@QAE@PBHHH@Z',
         'target_va': '0x00461d60', 'target_size': 251,
         'includes': ['src/krusty2'],

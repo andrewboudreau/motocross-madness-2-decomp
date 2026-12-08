@@ -50,7 +50,7 @@
     "src/krusty2/ResourceManager.cpp": "render",
     "src/krusty2/SceneManager.cpp": "shell",
     "src/krusty2/SelectGamePicProcs.cpp": "shell",
-    "src/krusty2/ShadowFill.cpp": "render",
+    "src/krusty2/FillTriangle.cpp": "render",
     "src/krusty2/soultree.cpp": "body",
     "src/krusty2/SoulTreePhysics.cpp": "body",
     "src/krusty2/Terrain.cpp": "body",
@@ -504,11 +504,11 @@
       "measured": {"symbol": "?WriteHeader@FileStream@@QAEHPBD@Z", "object": "FileStream.obj", "score": 0.99, "size": 282, "first_divergence": {"offset": 206, "retail": "mov byte ptr [ebx + 1], 0xfa", "built": null}, "shape": {"kind": "scheduling", "insns": [103, 103], "diffs": [2, 2, 2, 2], "calls": true, "misreads": 0}}
     },
     "0x00461e60": {
-      "unit": "src/krusty2/ShadowFill.cpp",
+      "unit": "src/krusty2/FillTriangle.cpp",
       "diagnosis": "S",
       "reason": "expression order: each of the three inlined span fills forms the block count (pairs + 15) >> 4 with `lea` into another register before the switch index pairs - 1 in ours (`lea ecx, [eax + 0xf]` +0x16c, `lea edi, [eax + 0xf]` +0x320, +0x499), where retail forms the index first and the block count in place in the pair count's register (`add ecx, 0xf` +0x16f, `add edx, 0xf` +0x322, +0x49b)",
       "doc": "SHADOWFILL.md#shadowfilltriangle",
-      "note": "ShadowFillTriangle, in src/krusty2/ShadowFill.cpp in the shape of Hecker's TextureMapTriangle: frame 0x64 and every slot, the sort, the corner plot, the three edge constructors, the left/right choice and both row loops are retail's; inside the three inlined span fills VC6 gives the cell pointer, the pair count and the last index other registers (retail: cell ebx, the block count formed in place in the pair count's register), and the inlined edge steps follow. Computing `pair` after the y loads took it from 627; span statement order, a reused pair count, row/left/right or named-width signatures, reference parameters and ProjectedShadow's FillShortsUnrolled form (449) do not move it",
+      "note": "ShadowFillTriangle, in src/krusty2/FillTriangle.cpp in the shape of Hecker's TextureMapTriangle: frame 0x64 and every slot, the sort, the corner plot, the three edge constructors, the left/right choice and both row loops are retail's; inside the three inlined span fills VC6 gives the cell pointer, the pair count and the last index other registers (retail: cell ebx, the block count formed in place in the pair count's register), and the inlined edge steps follow. Computing `pair` after the y loads took it from 627; span statement order, a reused pair count, row/left/right or named-width signatures, reference parameters and ProjectedShadow's FillShortsUnrolled form (449) do not move it",
       "measured": {"symbol": "?ShadowFillTriangle@@YAHHPAFFPAHH@Z", "object": "ShadowFill.obj", "score": 0.7, "size": 1453, "first_divergence": {"offset": 314, "retail": "mov eax, dword ptr [esp + 0x84]", "built": "mov ecx, dword ptr [esp + 0x84]"}, "shape": {"kind": "structural", "insns": [435, 435], "diffs": [190, 223, 66, 104], "calls": true, "misreads": null}}
     },
     "0x00462ee0": {

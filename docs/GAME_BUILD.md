@@ -339,7 +339,7 @@ clearly more faithful, the game now links the sample's text:
     shadow forwarders are link aliases (the `link_aliases` table below).
     `Group5_ShadowBridges.cpp` kept only `ShadowFillTriangle` 0x00461e60
     and its edge set-up until 2026-12-07; both are in
-    `src/krusty2/ShadowFill.cpp` now.
+    `src/krusty2/FillTriangle.cpp` now.
   - `Group3_FollowedRacer.cpp` (`SetFollowedRacer` is in `MPFollow.cpp`)
   - `Group2_UIDialogResource.cpp` (`ReadDialogResource` and `LayoutParts`
     are in `gameui.cpp`)

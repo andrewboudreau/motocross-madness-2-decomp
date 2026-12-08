@@ -9,7 +9,7 @@ and included by `TextureMap.h`.
 
 - The code runs from `0x00460d10` to `0x00461d57`.
   - Before it: the FastMath helpers.
-  - After it: the shadow fill, `src/krusty2/ShadowFill.cpp`. The edge
+  - After it: the shadow fill, `src/krusty2/FillTriangle.cpp`. The edge
     constructor `0x00461d60` (to `0x00461e58`, `ret 0xc`) has an ebp frame
     and two inline-asm floor-division blocks (`FloorDivMod`, see
     [INLINE_ASM.md](INLINE_ASM.md)); it is strict exact. The rasteriser

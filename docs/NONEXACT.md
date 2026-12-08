@@ -387,7 +387,7 @@ Diagnosed: R 57, S 104, not yet 0.
 | `0x004f2340` | MultiPlayerDlg::SendStartMessage | 0.824 | 2120 | S | operand form: retail tests `start` through the ax of the message.start store (`test ax, ax` +0x60d) where ours compares its slot (`cmp word ptr [esp + 0x9ac], 0` +0x5ea), and compares with the racer total in memory (`cmp eax, [esp + 0x1c]` +0x6d4) where ours holds it in ebp (+0x6e8); ours forms two sums with `add` and `lea` the other way round (+0x1ff, +0x607 against retail's `lea` +0x214 and `add` +0x600) and reloads ebp after two loops in blocks of their own (+0x4c0, +0x53d) | [SELECTGAMEPICPROCS.md#multiplayerdlgsendstartmessage](SELECTGAMEPICPROCS.md#multiplayerdlgsendstartmessage) |
 | `0x004f8220` | MPBikeRiderDlg::FillBikeRiderLists | 0.784 | 833 | S | constant register: retail zeroes edi to test the value it reloads at +0x230 and to push 0 (`xor edi, edi; cmp eax, edi` +0x234, `push edi` +0x244) where ours tests eax and pushes the immediate (+0x23c, +0x24a); retail also reloads the global at [0x56e26c] before reading `[eax + 0x3410]` (+0xee) where ours reuses eax | [SELECTGAMEPICPROCS.md#mpbikeriderdlgfillbikeriderlists](SELECTGAMEPICPROCS.md#mpbikeriderdlgfillbikeriderlists) |
 
-## ShadowFill.cpp
+## FillTriangle.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|

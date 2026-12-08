@@ -40,7 +40,7 @@ instruction markers.
 | `0x004d0d40` | `Convert555To8Fast` | src/krusty2/Pixtrans.cpp | strict 242/242 | dead `mov eax, 0` / `mov ecx, 0`; `push ebp; mov ebp, eax` as the group counter; locals in dead argument slots |
 | `0x004ce5f0` | `Halve555` | src/krusty2/Pixtrans.cpp | near miss, strict 364/1055 | packed loop sums into `[ebp+0x1c]` in memory and counts `dec dword ptr [ebp+0x24]`; the only ebp frames among the halvers |
 | `0x004cea10` | `Halve565` | src/krusty2/Pixtrans.cpp | near miss, strict 367/1055 | the same loop as Halve555 with the 565 masks |
-| `0x00461d60` | `ShadowEdge::ShadowEdge` | src/krusty2/ShadowFill.cpp | strict 251/251 | four `cmp reg, 0`; `xor edx, edx` before `idiv`; two homed copies of one floor-division block |
+| `0x00461d60` | `ShadowEdge::ShadowEdge` | src/krusty2/FillTriangle.cpp | strict 251/251 | four `cmp reg, 0`; `xor edx, edx` before `idiv`; two homed copies of one floor-division block |
 
 ### TransformPoints `0x004a1b00`
 

@@ -1,4 +1,4 @@
-// ShadowFill.cpp
+// FillTriangle.cpp
 //
 // Fills the triangles of a shadow map: an integer edge walker with an exact
 // error term, as in Chris Hecker's texture mapper, and 16-bit span fills.

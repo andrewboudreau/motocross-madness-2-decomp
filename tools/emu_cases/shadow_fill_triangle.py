@@ -9,7 +9,7 @@ import struct
 
 RETAIL_VA = 0x00461e60
 SYMBOL = '?ShadowFillTriangle@@YAHHPAFFPAHH@Z'
-SOURCE = 'src/krusty2/ShadowFill.cpp'
+SOURCE = 'src/krusty2/FillTriangle.cpp'
 FPCWS = (0x027f,)   # integer only
 
 
