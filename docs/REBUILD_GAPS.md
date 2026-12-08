@@ -724,13 +724,14 @@ libraries:
   GUID_XAxis... GUIDs inside the game GUID block.
 - So the link needs `dinput.lib` (DirectX 7) for `c_dfDI*`, and
   `strmiids.lib` and `amstrmid.lib` (both in VC6).
-- **Retail's three `amstrmid` GUIDs did not come from VC6's AMSTRMID.LIB.**
-  Its only member, `uuids.obj`, defines 22 GUIDs in one `.rdata` section, so
-  our link carries all 22. Retail holds 3 of them (0x00558e90, 0x00558ec0,
-  0x00558ed0, interleaved with `strmiids` GUIDs), and a byte search of the
-  whole image finds none of the other 19 (confirmed). The 3 must come from
-  a library whose GUIDs link one by one (strong inference). The provider is
-  unidentified.
+- **Retail's `amstrmid` GUIDs did not come from VC6's AMSTRMID.LIB.** Its
+  only member, `uuids.obj`, defines 25 GUIDs in one 400-byte `.rdata`
+  section, so our link carries all 25. Retail holds 5 of them, at
+  0x00558e90..0x00558ee0 before the `strmiids` GUIDs: IID_IDirectDrawMediaStream,
+  MSPID_PrimaryAudio, MSPID_PrimaryVideo, CLSID_AMMultiMediaStream and
+  IID_IAMMultiMediaStream. A byte search of the whole image finds none of
+  the other 20 (confirmed). So retail's come from a library whose GUIDs link
+  one by one (strong inference). The provider is unidentified.
 
 ### Byte attribution of `.rdata`, `.data` and `.bss`
 
@@ -952,7 +953,8 @@ thunks. An unknown vtable slot names a function without a binding.
   no bound function's prologue names them in both images. Three tables
   (FollowCam.obj, GUIManager.obj, MorphBastardModifier.obj) keep four funclet
   pointers unknown (16 B), because the funclet code normalises differently.
-- GUIDs: our link includes 19 AMSTRMID.LIB GUIDs that retail lacks
+- GUIDs: our link includes 20 AMSTRMID.LIB GUIDs that retail lacks, and
+  the 19 IIDs and CLSIDs among them are the unbound GUID rows
   ([Imports](#imports)).
 - Uncovered retail game data: 148 nonzero runs (6,353 B). Code refers to 115
   of them (4,086 B). The first version of this report counted 483 runs. Since
