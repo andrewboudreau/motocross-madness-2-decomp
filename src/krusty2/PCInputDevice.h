@@ -29,7 +29,7 @@ enum DIKeyCode {
 
 // A DirectInput device (PCInputDevice::device), with IDirectInputDevice2A's
 // methods in their order.
-struct DirectInputDevice {
+struct IDirectInputDevice7A {
     virtual long __stdcall QueryInterface(const struct Guid& iid, void** object);
     virtual long __stdcall AddRef();
     virtual long __stdcall Release();
@@ -157,7 +157,7 @@ struct DirectInput7 {
     virtual long __stdcall Initialize();
     virtual long __stdcall FindDevice();
     virtual long __stdcall CreateDeviceEx(const Guid& device, const Guid& iid,
-                                          DirectInputDevice** result, void* outer);
+                                          IDirectInputDevice7A** result, void* outer);
 };
 
 // A data format (DIDATAFORMAT's layout).
@@ -251,7 +251,7 @@ public:
 
 protected:
     DIDeviceInstance deviceInfo;          // cleared by the constructor
-    DirectInputDevice* device;
+    IDirectInputDevice7A* device;
 };
 
 #endif
