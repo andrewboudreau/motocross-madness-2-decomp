@@ -415,9 +415,9 @@
     "0x0044b200": {
       "unit": "src/krusty2/dlgprocs.cpp",
       "diagnosis": "S",
-      "reason": "frame: retail shares one slot between the two ConnectionInfoType[5] arrays (both at [ebp - 0x5ac], frame 0x6c4) where VC6 here gives each its own (0xc64), so every later frame offset differs; constant register: in the MenuMulti block retail keeps 1 in edi (`mov edi, 1` +0x24d, six `push edi`) where ours pushes and stores the immediate",
+      "reason": "frame: retail shares one slot between the two ConnectionInfoType[5] arrays (both at [ebp - 0x5ac], frame 0x6c4) where VC6 here gives each its own (0xc64), so every later frame offset differs; constant register: in the MenuSingle branch retail keeps 1 in edi (`mov edi, 1` +0x24d, six `push edi`, the movieRestartPending store at +0x268) where ours pushes and stores the immediate",
       "doc": "DIALOGPROCS.md#maindlghandleevent",
-      "note": "references match retail since ButModem returns from its loop (three array destructor calls); left: frame 0xc64 vs 0x6c4 (the two ConnectionInfoType[5] arrays get separate slots) and retail's `edi = 1` in the MenuMulti block",
+      "note": "references match retail since ButModem returns from its loop (three array destructor calls); left: frame 0xc64 vs 0x6c4 (the two ConnectionInfoType[5] arrays get separate slots) and retail's `edi = 1` in the MenuSingle branch",
       "measured": {"symbol": "?HandleEvent@MainDlg@@UAEXPAUDialogEvent@@@Z", "object": "dlgprocs.obj", "score": 0.956, "size": 5249, "first_divergence": {"offset": 21, "retail": "sub esp, 0x6c4", "built": "sub esp, 0xc64"}, "shape": {"kind": "structural", "insns": [1380, 1381], "diffs": [62, 13, 62, 13], "calls": true, "misreads": null}}
     },
     "0x00456890": {
@@ -519,7 +519,7 @@
     "0x004650e0": {
       "unit": "src/krusty2/FollowCam.cpp",
       "diagnosis": "S",
-      "reason": "inline boundary: retail expands the first side cross product (upHint x direction) inline with the up cross (12 fmul, +0x1d8..+0x2c9) and calls CrossProductCall 0x515600 only for the last side cross, where ours calls it for the first one too (+0x212) and expands only the up cross: 19 calls against 18, frame 0x198 against 0x18c",
+      "reason": "inline boundary: retail expands the first side cross product (upHint x direction) inline with the up cross (12 fmul, +0x1d8..+0x2c9) and calls CrossProductCall 0x515600 only for the last side cross, where ours calls it for the first one too (+0x212) and expands only the up cross: 19 calls against 18",
       "doc": "FOLLOW_CAMERA.md#followcameraloadcamerafile",
       "note": "retail keeps the first product's components in memory temporaries and reads them for the second; branch targets of the two `je` tests. Ruled out (2026-11-11): every inline side-cross spelling (Vec3 constructor, member stores, named float temporaries, operator[], by-value or out-reference helper) keeps the components in x87 registers (514-518); /Op reaches 553 but the sibling FollowCamera::Tick drops 3659 -> 293 under it, so it is not the original flag",
       "measured": {"symbol": "?LoadCameraFile@FollowCamera@@QAEXPBD@Z", "object": "FollowCam.obj", "score": 0.561, "size": 1014, "first_divergence": {"offset": 21, "retail": "sub esp, 0x18c", "built": "sub esp, 0x198"}, "shape": {"kind": "structural", "insns": [273, 283], "diffs": [199, 110, 190, 81], "calls": false, "misreads": null}}
