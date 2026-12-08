@@ -11,7 +11,7 @@ the score is the instruction similarity with registers and frame offsets kept, t
 the retail extent in bytes. An R reason quotes the census's masked comparison of the body,
 which `--check` holds it to. Until a row has a reason, the reason column gives its note,
 a line on what differs.
-Census: build-796nbtaw at fa28ff70, bodies of 32 bytes or more.
+Census: build-uum6ctkk at a43dc8f0, bodies of 32 bytes or more.
 
 161 nonexact functions in 64 units, 316,889 retail bytes, 161 with a search record.
 
@@ -120,7 +120,7 @@ Diagnosed: R 57, S 104, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0044b200` | MainDlg::HandleEvent | 0.956 | 5249 | S | frame: retail shares one slot between the two ConnectionInfoType[5] arrays (both at [ebp - 0x5ac], frame 0x6c4) where VC6 here gives each its own (0xc64), so every later frame offset differs; constant register: in the MenuSingle branch retail keeps 1 in edi (`mov edi, 1` +0x24d, six `push edi`, the movieRestartPending store at +0x268) where ours pushes and stores the immediate | [DIALOGPROCS.md#maindlghandleevent](DIALOGPROCS.md#maindlghandleevent) |
+| `0x0044b200` | MainDlg::HandleEvent | 0.984 | 5249 | S | constant register: in the MenuSingle branch retail keeps 1 in edi (`mov edi, 1` +0x24d, six more `push edi`, the movieRestartPending store at +0x268) where ours pushes and stores the immediate (+0x24b, +0x264); operand order: in the fifth 16-byte `repe cmpsd` test retail puts the constant GUID in esi and the variable in edi (+0xf59), ours the other way round (+0xf5e) | [DIALOGPROCS.md#maindlghandleevent](DIALOGPROCS.md#maindlghandleevent) |
 
 ## EcoSystem.cpp
 
@@ -316,7 +316,7 @@ Diagnosed: R 57, S 104, not yet 0.
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
 | `0x004ca520` | PCVideoCard::CreateModeSurfaces | 0.547 | 116 | S | code placement: retail loads the mode fields and the budget above the fullScreen test (+0xb, +0x14, +0x1e, before the je at +0x25) where ours loads them after it (+0x21, +0x36); expression shape: retail forms width*height once and reuses it (`imul eax, edi; mov edi, eax`) where ours recomputes it; block layout: retail shares one return-1 epilogue (+0x69) where ours duplicates it | [PCVIDEOCARD.md#pcvideocardcreatemodesurfaces](PCVIDEOCARD.md#pcvideocardcreatemodesurfaces) |
-| `0x004ca5a0` | PCVideoCard::ProbeNonLocalTextureMemory | 0.646 | 486 | S | constant register: retail pushes ebp (+0x20) to keep the second argument in it (+0x21, reloaded in a block of its own at +0xe3) and, in the display-mode search, the height 0x1e0 (`mov ebp, 0x1e0` +0x4b; `cmp [eax + 4], ebp` +0x5d), where ours compares the immediate (+0x57) and reloads the argument from its slot (+0x24, +0x18f); every frame offset after the push is 4 higher in retail | [PCVIDEOCARD.md#pcvideocardprobenonlocaltexturememory](PCVIDEOCARD.md#pcvideocardprobenonlocaltexturememory) |
+| `0x004ca5a0` | PCVideoCard::ProbeNonLocalTextureMemory | 0.770 | 486 | S | block layout: the mode search's bottom test branches back with `jl` and jumps out in retail (+0x6d, +0x6f) where ours leaves with `jge` and jumps back; after the loop the surface description takes edx and ecx where ours takes ecx and eax (+0xff..+0x107), and retail adds 8 to esp before loading 0x80 and stores the two 0x80 fields after `push 0` (+0x113..+0x129), ours the other way round | [PCVIDEOCARD.md#pcvideocardprobenonlocaltexturememory](PCVIDEOCARD.md#pcvideocardprobenonlocaltexturememory) |
 | `0x004cab00` | PCVideoCard::ProbePartialTextureUploads | 0.786 | 1129 | S | block layout: retail places the cleanup and the `ret 4` epilogue (+0x342..+0x3ae) before the CreateTextureSurface success arm (+0x3b1) and jumps back to them (+0x457), where ours places the success arm first and the cleanup last (+0x3e5..+0x450); zero register: ours caches the first texture in ebx (+0x194), so it pushes three immediate 0s and tests the cleanup pointers with `test`, where retail keeps ebx as its zero register (+0x34c..+0x366) | [PCVIDEOCARD.md#pcvideocardprobepartialtextureuploads](PCVIDEOCARD.md#pcvideocardprobepartialtextureuploads) |
 | `0x004cb330` | MeanTextureChannelDifference | 0.868 | 629 | R | scheduling only: 21 of 205 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [PCVIDEOCARD.md#meantexturechanneldifference](PCVIDEOCARD.md#meantexturechanneldifference) |
 

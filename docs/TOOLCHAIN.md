@@ -442,7 +442,9 @@ come in the new order; for a `loop` or `invert`, compare the loop's guards,
 counter and back edge and the order of the blocks. Of the first sweep's
 eight gains (2026-12-07), six failed this check and are recorded as leads
 not taken in their unit docs; the two taken changed retail's frame or
-prologue exactly (DIALOGPROCS.md, PCVIDEOCARD.md).
+prologue exactly (DIALOGPROCS.md, PCVIDEOCARD.md). Strict bytes in place,
+which alignment cannot fake, fell in five of the six and rose in both taken
+(66 -> 430 and 962 -> 972): a census gain with fewer strict bytes is suspect.
 
 ```bash
 PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --budget 48 -j 2

@@ -1,6 +1,6 @@
 {
   "about": "The function registry: a row per retail VA, hand fields a person decides (unit, diagnosis, reason, doc, note, extent) and the census measures (measured). tools/function_registry.py checks, updates and imports it and writes docs/NONEXACT.md; docs/TOOLCHAIN.md, \"Function registry\", has the rules.",
-  "census": {"label": "build-796nbtaw at fa28ff70", "min_size": 32},
+  "census": {"label": "build-uum6ctkk at a43dc8f0", "min_size": 32},
   "lanes": {
     "src/krusty2/BackgroundImage.cpp": "render",
     "src/krusty2/Bike.cpp": "rider",
@@ -418,10 +418,10 @@
     "0x0044b200": {
       "unit": "src/krusty2/dlgprocs.cpp",
       "diagnosis": "S",
-      "reason": "frame: retail shares one slot between the two ConnectionInfoType[5] arrays (both at [ebp - 0x5ac], frame 0x6c4) where VC6 here gives each its own (0xc64), so every later frame offset differs; constant register: in the MenuSingle branch retail keeps 1 in edi (`mov edi, 1` +0x24d, six `push edi`, the movieRestartPending store at +0x268) where ours pushes and stores the immediate",
+      "reason": "constant register: in the MenuSingle branch retail keeps 1 in edi (`mov edi, 1` +0x24d, six more `push edi`, the movieRestartPending store at +0x268) where ours pushes and stores the immediate (+0x24b, +0x264); operand order: in the fifth 16-byte `repe cmpsd` test retail puts the constant GUID in esi and the variable in edi (+0xf59), ours the other way round (+0xf5e)",
       "doc": "DIALOGPROCS.md#maindlghandleevent",
-      "note": "references match retail since ButModem returns from its loop (three array destructor calls); left: frame 0xc64 vs 0x6c4 (the two ConnectionInfoType[5] arrays get separate slots) and retail's `edi = 1` in the MenuSingle branch",
-      "measured": {"symbol": "?HandleEvent@MainDlg@@UAEXPAUDialogEvent@@@Z", "object": "dlgprocs.obj", "score": 0.956, "size": 5249, "first_divergence": {"offset": 21, "retail": "sub esp, 0x6c4", "built": "sub esp, 0xc64"}, "shape": {"kind": "structural", "insns": [1380, 1381], "diffs": [62, 13, 62, 13], "calls": true, "misreads": null}}
+      "note": "references match retail since ButModem returns from its loop (three array destructor calls); the frame is retail's 0x6c4 since the profile-delete buffers moved into their block (2026-12-07); left: retail's `edi = 1` in the MenuSingle branch and one `repe cmpsd` test's operands",
+      "measured": {"symbol": "?HandleEvent@MainDlg@@UAEXPAUDialogEvent@@@Z", "object": "dlgprocs.obj", "score": 0.984, "size": 5249, "first_divergence": {"offset": 587, "retail": null, "built": "push 1"}, "shape": {"kind": "structural", "insns": [1380, 1381], "diffs": [23, 11, 23, 11], "calls": true, "misreads": null}}
     },
     "0x00456890": {
       "unit": "src/krusty2/EcoSystem.cpp",
@@ -953,10 +953,10 @@
     "0x004ca5a0": {
       "unit": "src/krusty2/PCVideoCard.cpp",
       "diagnosis": "S",
-      "reason": "constant register: retail pushes ebp (+0x20) to keep the second argument in it (+0x21, reloaded in a block of its own at +0xe3) and, in the display-mode search, the height 0x1e0 (`mov ebp, 0x1e0` +0x4b; `cmp [eax + 4], ebp` +0x5d), where ours compares the immediate (+0x57) and reloads the argument from its slot (+0x24, +0x18f); every frame offset after the push is 4 higher in retail",
+      "reason": "block layout: the mode search's bottom test branches back with `jl` and jumps out in retail (+0x6d, +0x6f) where ours leaves with `jge` and jumps back; after the loop the surface description takes edx and ecx where ours takes ecx and eax (+0xff..+0x107), and retail adds 8 to esp before loading 0x80 and stores the two 0x80 fields after `push 0` (+0x113..+0x129), ours the other way round",
       "doc": "PCVIDEOCARD.md#pcvideocardprobenonlocaltexturememory",
       "note": "Corrected full RET extent; complete native-reviewed candidate. See NONLOCAL_TEXTURE_MEMORY.md.",
-      "measured": {"symbol": "?ProbeNonLocalTextureMemory@PCVideoCard@@QAEHPAHPAVRenderTarget@@@Z", "object": "PCVideoCard.obj", "score": 0.646, "size": 486, "first_divergence": {"offset": 32, "retail": "push ebp", "built": null}, "shape": {"kind": "structural", "insns": [146, 148], "diffs": [70, 59, 36, 19], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?ProbeNonLocalTextureMemory@PCVideoCard@@QAEHPAHPAVRenderTarget@@@Z", "object": "PCVideoCard.obj", "score": 0.77, "size": 486, "first_divergence": {"offset": 109, "retail": "jl X", "built": "jge X"}, "shape": {"kind": "structural", "insns": [148, 148], "diffs": [50, 48, 9, 9], "calls": true, "misreads": null}}
     },
     "0x004cab00": {
       "unit": "src/krusty2/PCVideoCard.cpp",

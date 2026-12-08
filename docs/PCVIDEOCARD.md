@@ -129,7 +129,9 @@ over a function-scope `i` or a `while` compile to that same code
 (`tools/mutation_search.py` found it; with registers and frame slots masked
 19 instructions differed, now 9). The body now equals retail's up to the
 loop's bottom test: retail branches back with `jl` and jumps out, the
-candidate leaves with `jge` and jumps back (+0x6d); after the loop the surface description
+candidate leaves with `jge` and jumps back (+0x6d), where the `for` gave retail's bottom
+(`jl` back, `jmp` out) but compared the immediate 0x1e0 and never pushed ebp: a form with
+both is the original's and is still to find. After the loop the surface description
 takes other registers and schedules the 0x80 store and `add esp, 8` apart
 (+0xff..+0x12f).
 

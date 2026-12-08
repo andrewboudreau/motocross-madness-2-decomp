@@ -330,7 +330,11 @@ re-read of the bytes, 5 unmeasured. The order:
    function is not plausible source, so it is not taken.
 8. The large structural rows (SimulateLookAhead, DrawCurrentLod,
    IntersectSegment, the motion blends, ParticleManager::Render3D,
-   WalkVisibilityQuadrants) after the tools below exist.
+   WalkVisibilityQuadrants): the mutation search swept each at 48 variants
+   on 2026-12-07 with no gain that holds at retail's bytes
+   (WalkVisibilityQuadrants' 0.376 -> 0.516 only pairs other blocks,
+   GRIDDRAW.md); SimulateLookAhead has a +0.002 lead. Their hundreds of
+   sites need larger budgets, steered by the lever scan.
 9. Diagnosis, 2026-12-07: `tools/linked_accuracy.py --strict` records each
    nonexact body's shape (masked differences, calls, blocks and the operands
    that read other values than retail's; [TOOLCHAIN.md](TOOLCHAIN.md#diagnoses-and-the-measured-shape)),
@@ -355,10 +359,13 @@ re-read of the bytes, 5 unmeasured. The order:
     SimulateLookAhead retail's 132 calls but for the end site's two. Nine
     rows record their forms without a change.
 
-Tools: a frame-slot inverse search on `frame_layout.py`; a register-web
-diagnosis from /Z7 debug records; a whitelisted plausible-mutation search on
-`sweep_variants.py`; a lever-propagation scanner that matches first-divergence
-signatures from closed cases; a shift-normalised score. The R rows need a
+Tools: done 2026-12-07, the whitelisted plausible-mutation search
+(`tools/mutation_search.py`, on `sweep_variants.py`) and the
+lever-propagation scanner (`tools/lever_scan.py`); two of the first sweep's
+eight gains held at retail's bytes (HANDOFF). Still to build: a frame-slot
+inverse search on `frame_layout.py`, a register-web diagnosis from /Z7 debug
+records, a shift-normalised score, and an order check that confirms a
+variant's stores and calls come in retail's order. The R rows need a
 search record and the behaviour proof, not more attempts.
 
 ### W8. Docs, tests and the finish (L)

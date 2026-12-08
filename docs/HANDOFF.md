@@ -20,8 +20,8 @@ chronology. Replace this file when the state changes; don't append to it.
 | Game build `python tools/build_game.py` | 218/218 TUs compile and link; no sample or bring-up code is linked. Last live run 2026-11-05; see ROADMAP W2. |
 | `tools/audit_bindings.py` | 222 files, 14351 bindings, 0 findings; `tools/stale_bindings.py` finds no key that no built object names |
 | Data comparer `python tools/linked_data_accuracy.py` | Every bound data symbol equals retail: game 736, string literals 2,146, `__real` 340, GUIDs 89, RTTI records 1,266, EH tables 791 (16 bytes unknown, in 4 funclets whose code differs), vtables and COL words 545 (80 bytes in 20 slots differ; 2,500 bytes in 625 slots name a function without a binding). Unbound: 45 `.bss` header-static copies, 110 `__FILE__` paths, 20 GUIDs, 222 FuncInfo tables. 148 retail data runs no bound symbol covers, each with a class ([REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)) |
-| Full pytest suite (with private inputs) | 1114 passed, 11 skipped (2026-12-07, after the W3 follow-ups; three shards, `test_emu_diff` about 22 min); `test_emu_diff` needs a game build in the checkout, or `vehicle_simulate_frame` faults on the retail side |
-| `make test` (no private inputs) | 1125 tests OK, 220 skipped |
+| Full pytest suite (with private inputs) | 1161 passed, 11 skipped (2026-12-07, after the W7 tools round; three shards, `test_emu_diff` about 22 min); `test_emu_diff` needs a game build in the checkout, or `vehicle_simulate_frame` faults on the retail side |
+| `make test` (no private inputs) | 1172 tests OK, 220 skipped |
 | Pin registry `python tools/pins.py --check` | 344 pins in 60 groups in `tests/pins.json`, all current. Candidate sizes, strict scores, case counts and relocation inventories of our build live there too: `tools/pins.py --update --for UNIT` repins them after a matching change ([TOOLCHAIN.md](TOOLCHAIN.md)) |
 | Nonexact behaviour proof `python tools/nonexact_proof.py` | All 161 nonexact rows proven, 316,889 of 316,889 bytes: no difference from retail at fpcw 0x27f and 0x7f, every probe reached, every planted mutation caught. 151 rows on d02ab4cb (build-vpacsd87, 71 min at `-j 4`); the six rows W7 round 7 changed again on its build (build-34ybsfi6, 212 s at `-j 4`), and the four round 8 changed on its build (build-796nbtaw, 241 s at `-j 4`). ReadAnimations runs without retail's own sltPath overflow ([NONEXACT_PROOF.md](NONEXACT_PROOF.md#writelisting-and-readanimations)). |
 | Doc lint `python tools/doc_lint.py --summary` | No dead path or anchor in the 301 tracked docs; static_check fails on any rise above `config/doc_lint_baseline.json` ([TOOLCHAIN.md](TOOLCHAIN.md#doc-lint)) |
@@ -44,6 +44,7 @@ reason cited from the aligned listing (ROADMAP W7).
 
 | Commit | Change |
 |---|---|
+| deecb833..a43dc8f0 | W7 tools: `tools/mutation_search.py` sweeps a nonexact body over whitelisted edits a developer plausibly writes either way (commuted operands, independent statement order, a temporary introduced or folded, loop and branch forms, compound assignment, increment and null-test spellings, declaration placement) and ranks any variant whose frame- or register-masked structure gets worse below the sound ones; `tools/lever_scan.py` matches the open S rows against 282 closed cases from the near-miss history, each a first-divergence signature with the lever that closed it ([TOOLCHAIN.md](TOOLCHAIN.md#mutation-search)). The first sweep, over the 83 S rows no agent held, raised eight census scores. Two forms are taken: MainDlg::HandleEvent 0x44b200 0.956 to 0.984 (the profile-delete buffers in their own block give retail's 0x6c4 frame) and ProbeNonLocalTextureMemory 0x4ca5a0 0.646 to 0.770 (a guarded do-while, the only plausible loop form with retail's prologue). The other six do their work in another order than retail and are recorded as leads not taken in their unit docs; TOOLCHAIN.md says how to check a lead at the bytes. |
 | d92f93a4..ffd4c398 | W3 follow-ups: Bike::UpdateRiderPose divides the lean by 32.2, so it reads retail's reciprocal constant at 0x00550790 (fmul at 0x0040754f; VehicleCamera reads it at 0x0052bd27), and its row's note loses that difference (score unchanged: the operand lies past the first divergence). PCKeyboardDevice::DetectSubtype and ConstraintMethodCollisionModel's slot 2 trade their crossed trivial bindings (retail's vtable words 0x00464e90 and 0x0044d710). MorphBastardModifier gets the Render3D override that only calls GameObject's, as retail's slot 14 stub 0x004de400 shows (strong inference). RaceSound's Disable and Enable and the Render3D of ProjectedShadow and TextureMapManager are held on branch `w3f-held-overrides`: their header declarations move declaration-count windows (Hazards). objproof: Bike.cpp gains the constant and one relocation, MorphBastardModifier.cpp the function and its slot. |
 | ff9da8cd..2d258100 | W8, the registry cut-over: `config/functions.json` and its page [NONEXACT.md](NONEXACT.md) are the one list of the 161 nonexact functions, every row with its doc and reason (two new extent rows, 187 in all). NEAR_MISS_INDEX.md is gone: its frame-scan method moved to VC6_FRAME_LAYOUT and its measuring commands to VC6_MATCHING, and the unit docs link NONEXACT.md. FAR_MISS_TRIAGE keeps its ranking, risks and next steps without the class column (it contradicted the census on 44 of the 76 rows still nonexact) and without its 16 exact rows. Sentences the aligned listings contradict are corrected (PushProbesOutOfBox, VisualCue::Tick's three merged epilogues, RepackWholePages, IntersectSegment's compare, IsSpeedGainBelowLimit, InterpolateNetworkState's bound constants, UpdateModelBounds, the KrustyBike strict counts and seven FAR_MISS_TRIAGE cells). No source changed. |
 | 5b55caee..90353406 | W3, the data pass: `tools/linked_data_accuracy.py` compares vtables with their COL words (23 slots in 16 vtables differ: 18 point to another identical copy of a trivial body, 5 to stubs that only jump to the base method our vtable names), RTTI records (all equal) and EH tables (all equal but 4 funclets whose code differs), and gives every retail data run no bound symbol covers a class: 483 runs before, 148 now. Six units divide where retail reads a reciprocal's `__real` (VC6 /O2 names the constant of `x / c` after the unrounded reciprocal, so it never shares the literal's name; objproof NAME-ONLY), and Grid1's row tables and ParticleManager's 127.5f are bound. The CRT atlas is regenerated with span attribution. The x87 span loops are the one Masm613 object beyond LIBCMT's 35, a game assembly module, and retail's five AMSTRMID GUIDs came from a library that links them one by one (both strong inference). |
@@ -140,7 +141,22 @@ For an edit meant to change no code (renames, comments, header tidying):
 
 ROADMAP W7 gives the order. The registry's diagnoses say where attempts can
 pay: an S row's reason names the structure to change, and an R row
-(registers, frame slots or scheduling only) needs no more attempts.
+(registers, frame slots or scheduling only) needs no more attempts. Start an
+S row with `tools/lever_scan.py --va VA` and `tools/mutation_search.py VA`
+([TOOLCHAIN.md](TOOLCHAIN.md#mutation-search)), and check every gain at
+retail's bytes before taking it: a statement swap must put retail's stores
+or calls in the new order, a loop or branch form must give retail's guards,
+counters and block order. Six of the first sweep's eight gains failed that
+check (2026-12-07). A gain is also a coincidence when its frame- or
+register-masked count rises, and no evidence for one form when unrelated
+edits give the same bytes. Leads from the first sweep, not yet checked at
+the bytes: Track::PlaceNear 0x517340 (one swap, +0.004), TerrainShadow
+0x509aa0 (+0.004, but four unrelated edits give the same bytes),
+CarProcedural::Tick 0x42fd80 (a named atan2 result, registers only),
+SimulateLookAhead 0x40eca0 (+0.002, calls unchecked). Levers the whitelist
+cannot express: one shared return (0x4ca520), bool exits through the result
+register (0x47b490, 0x4734c0), zero-register caching (0x4049d0, 0x5329e0).
+The 16-17 KB bodies had only 48 variants each.
 PickFollowedRacer 0x4a9d20 and CreatePodiumScene
 0x45d480 became exact on 2026-12-07; SetFollowedRacer 0x4a9e80, the ProCircuit
 dialogs 0x4d8fc0/0x4d9860 and the camera ticks 0x497e20/0x465c20 were probed
