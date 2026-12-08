@@ -61,7 +61,7 @@ public:
     int surfaceOwner;  // the track scene whose environment gives the grip; 0 for none
 };
 
-// Vector helpers of the collision code (CollisionVectorHelpers.cpp and CollisionPoint.cpp).
+// Vector helpers of the collision code (ConstraintMethodCollisionModel.cpp and CollisionPoint.cpp).
 CollisionVec3* CollisionRejectFrom(CollisionVec3* out, const CollisionVec3* a, const CollisionVec3* b);
 float CollisionLength(const CollisionVec3* v);
 CollisionVec3* CollisionDivide(CollisionVec3* out, const CollisionVec3* v, float len);

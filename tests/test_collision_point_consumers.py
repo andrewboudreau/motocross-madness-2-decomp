@@ -28,7 +28,7 @@ NODE = 'src/krusty2/soultree.cpp'
 VECTOR = 'src/krusty2/VectorCalls.cpp'
 MATH = 'src/krusty2/Math3D.cpp'
 FAST = 'src/krusty2/FastMath.cpp'
-DIVIDE = 'src/krusty2/CollisionVectorHelpers.cpp'
+DIVIDE = 'src/krusty2/ConstraintMethodCollisionModel.cpp'
 CTOR = 'src/krusty2/CollisionVectorConstructor.cpp'
 FIXTURE = 'tests/fixtures/collision_point_consumers.cpp'
 SLOT = '?UpdateContactStates@SoultreePhysicsBaseObject@@UAEXXZ'
@@ -164,6 +164,7 @@ class CollisionPointConsumersTests(unittest.TestCase):
             extracted = {
                 'slot': '#include "SoultreePhysicsBaseObject.h"\n#include "SoultreePhysicsContact.h"\n#include "CollisionPoint.h"\n' + definition((ROOT/SOUL).read_text(), 'SoultreePhysicsBaseObject::UpdateContactStates'),
                 'length': '#include "CollisionPoint.h"\n' + definition((ROOT/COLLISION).read_text(), 'CollisionLength'),
+                'divide': '#include "CollisionPoint.h"\n' + definition((ROOT/DIVIDE).read_text(), 'CollisionDivide'),
                 'scene': '#include "Vec3.h"\n#include "' + (ROOT/'src/krusty2/Matrix4.h').as_posix() + '"\n#include "SoultreeObject.h"\n' + '\n'.join(definition((ROOT/NODE).read_text(), n) for n in ('MatrixProduct', 'SoultreeObject::UpdateWorldMatrix', 'SoultreeObject::LocalToWorldPoint')),
             }
             sources = {}
@@ -205,7 +206,8 @@ class CollisionPointConsumersTests(unittest.TestCase):
                 self.assertTrue(compare(retail, objects[source], symbol, va, size,
                                        (ROOT/source).with_suffix('.bindings.json'))['strict_exact'], symbol)
                 strict += 1
-                extract = 'slot' if source==SOUL and symbol==SLOT else 'length' if source==COLLISION else 'scene' if source==NODE else None
+                extract = ('slot' if source==SOUL and symbol==SLOT else 'length' if source==COLLISION
+                           else 'scene' if source==NODE else 'divide' if source==DIVIDE else None)
                 if extract:
                     self.assertTrue(compare(retail, objects[extract], symbol, va, size,
                         (ROOT/source).with_suffix('.bindings.json'))['strict_exact'], (extract, symbol))
@@ -252,7 +254,7 @@ class CollisionPointConsumersTests(unittest.TestCase):
             executable, mapping = output/'consumers.exe', output/'consumers.map'
             result = subprocess.run([str(linker), '/nologo', '/subsystem:console', '/base:0x100000', '/fixed', '/opt:ref',
                 f'/out:{executable}', f'/map:{mapping}', f'/libpath:{libraries}', str(native_point),
-                *(str(paths[k]) for k in ('slot', 'length', 'scene', VECTOR, MATH, FAST, DIVIDE, CTOR, FIXTURE, 'layout')),
+                *(str(paths[k]) for k in ('slot', 'length', 'scene', VECTOR, MATH, FAST, 'divide', CTOR, FIXTURE, 'layout')),
                 'kernel32.lib'], cwd=ROOT, capture_output=True, text=True, encoding='latin1')
             self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
             addresses = {}

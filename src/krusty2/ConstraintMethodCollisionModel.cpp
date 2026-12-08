@@ -385,3 +385,20 @@ int ConstraintMethodCollisionModel::Render3D()
 {
     return CollisionObject::Render3D();
 }
+
+// v / len, as v times 1/len.
+CollisionVec3* CollisionDivide(CollisionVec3* out, const CollisionVec3* v, float len)
+{
+    *out = *v * (1.0f / len);
+    return out;
+}
+
+// v times the upper 3x3 of m: a row vector rotated, with no translation.
+//! codegen: returns out -> CONSTRAINTMETHODCOLLISIONMODEL.md#collisionrotatevector
+CollisionVec3* CollisionRotateVector(CollisionVec3* out, const CollisionVec3* v, const Matrix4* m)
+{
+    *(Vec3*)out = Vec3(v->z * m->_31 + v->y * m->_21 + v->x * m->_11,
+                       v->z * m->_32 + v->y * m->_22 + v->x * m->_12,
+                       v->z * m->_33 + v->y * m->_23 + v->x * m->_13);
+    return out;
+}

@@ -39,9 +39,27 @@ ApplyContactImpulse expands its early vector operations and calls the late
 ones out of line, as the inline budget allows
 ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)). The unit does not include
 Math3D.h, which defines the operators inline: it declares them, so the late
-calls stay calls, and the bindings map them to retail's copies. `operator/`
-(`0x0043c890`) and the rotation (`0x0043ca20`) are emitted with this unit
+calls stay calls, and the bindings map them to retail's copies.
+
+Two of those copies are the unit's own: `operator/` (`0x0043c890`) and the
+rotation (`0x0043ca20`) lie after Render3D (`0x0043c880..0x0043c884`), on
+either side of the unit's vector initialisers (`0x0043c8e0..0x0043ca1f`,
+`.CRT$XCU` 66 to 69), and ControlInterface.cpp follows at `0x0043caa0`
 ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence)).
+CollisionObject.cpp and CollisionPoint.cpp, linked earlier, call the divide
+too (`0x00437581`, `0x004376b2`, `0x0043aa1e`). Had they emitted their own
+copies of a header inline, LINK would have kept the first one in link order
+([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)), so the code here is this
+unit's, whether it was the header's inline or a plain definition (strong
+inference). The file defines both last, as CollisionDivide and
+CollisionRotateVector: the pointer forms the collision code calls, which the
+game build's link aliases join to `operator/` and `RotateVector`
+([GAME_BUILD.md](GAME_BUILD.md)). They came from `CollisionVectorHelpers.cpp`,
+merged in on 2026-12-07 (U3); every named section of the two objects is
+unchanged, and the merged file drops the other unit's copy of the Math3D
+vector set (four initialisers retail does not have). Retail emits the vector
+set's code between the two; the file defines the set at the top, before its
+user, so its initialisers come first in the object.
 
 ### Vector constants
 
@@ -127,3 +145,10 @@ whole struct (component copies put vB in the wrong frame slot).
 
 The forms tried are in
 [PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#applycontactimpulse-0x0043bdb0-forms-tried).
+
+### CollisionRotateVector
+
+`0x0043ca20`. It returns `out`: both calls (`0x0043c524`, `0x0043c75b`) are
+followed by a read of `eax` (`mov ecx, [eax]`, `push eax`). The form without
+a return value is 113 bytes, without the copy of the result pointer
+(`mov ecx, eax`), and matches 61 of the 115.

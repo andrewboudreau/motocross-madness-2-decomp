@@ -38,7 +38,7 @@ class CollisionHelperProviderTests(unittest.TestCase):
             self.assertEqual(instruction[0], 0xe8)
             self.assertEqual(site + 5 + struct.unpack('<i', instruction[1:])[0], target)
 
-        providers = ('CollisionQueries', 'CollisionVectorHelpers')
+        providers = ('CollisionQueries', 'ConstraintMethodCollisionModel')
         sources = {name: f'src/krusty2/{name}.cpp' for name in providers}
         sources.update({name: f'src/krusty2/{name}.cpp'
                         for name in ('CollisionObject', 'CollisionPoint')})
@@ -80,13 +80,25 @@ class CollisionHelperProviderTests(unittest.TestCase):
             self.assertIn(matched[0x43c890], imports(objects['CollisionPoint']))
             for name in providers:
                 obj = objects[name]
-                self.assertEqual({s.name for s in obj.symbols if s.section_number == 0},
-                                 {'__fltused'})
                 definitions = {s.name for s in obj.symbols
                                if s.storage_class == 2 and s.section_number > 0}
                 expected = {matched[va] for va in ((0x43a1e0, 0x43a270)
                             if name == 'CollisionQueries' else (0x43c890, 0x43ca20))}
                 self.assertTrue(expected <= definitions)
+                if name == 'ConstraintMethodCollisionModel':
+                    # The unit's ApplyContactImpulse calls the two as operator/ and
+                    # RotateVector, which the game build's link aliases join to them;
+                    # its four vector constants stay its only initializers.
+                    aliases = json.loads((ROOT / 'config/game_build.json').read_text())['link_aliases']
+                    for call, va in (('??K@YA?AUVec3@@ABU0@M@Z', 0x43c890),
+                                     ('?RotateVector@@YA?AUVec3@@ABU1@ABUMatrix4@@@Z', 0x43ca20)):
+                        self.assertIn(call, imports(obj))
+                        self.assertEqual(aliases[call], matched[va])
+                    self.assertEqual([(s.raw_size, s.reloc_count) for s in obj.sections
+                                      if s.name == '.CRT$XCU'], [(16, 4)])
+                    continue
+                self.assertEqual({s.name for s in obj.symbols if s.section_number == 0},
+                                 {'__fltused'})
                 # Header-generated vector storage and initializer entry points
                 # must remain private; no retail TU ownership is inferred here.
                 constants = [s for s in obj.symbols if s.name.startswith('_kVec3')]

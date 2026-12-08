@@ -140,11 +140,11 @@ slot. Counting every class whose table holds a body would also take 362
 base methods that derived tables inherit, 20 of them functions that load
 their unit's `__FILE__` (two of SoulTreePhysics.cpp's three).
 
-On 2026-12-07: 219 units, 109 named (105 confirmed, 4 strong), 110 unnamed
+On 2026-12-07: 218 units, 109 named (105 confirmed, 4 strong), 109 unnamed
 (36 without registered code). All 107 retail names have a unit; plans are
-107 keep, 2 merge, 110 unnamed. Retail's names sorted
+107 keep, 2 merge, 109 unnamed. Retail's names sorted
 case-insensitively are in string and first-load order (0 deviations). Link
-order: 32 units cannot sit where their name sorts today, 30 with the planned
+order: 31 units cannot sit where their name sorts today, 29 with the planned
 names. Line order: 5 definitions out of retail order in four units (the
 documented declare-before-use exceptions and `Camera::Enable`/`OnActivate`).
 `tests/test_unit_manifest.py` fails on a rise of any count, a unit missing
@@ -267,3 +267,14 @@ from or extra in the manifest, or a name that is not a retail spelling.
     tables are a data-only unit's, linked between Terrain.cpp and the
     TerrainShadow unit, where `TerrainQualityState.cpp` already links
     ([TERRAIN_QUALITY_STORAGE.md](TERRAIN_QUALITY_STORAGE.md#placement)).
+  - CollisionVectorHelpers into ConstraintMethodCollisionModel (done
+    2026-12-07): the divide and the rotation lie after the unit's last
+    method, on either side of its vector initialisers, and the earlier
+    units that call the divide did not supply the copy LINK kept
+    ([CONSTRAINTMETHODCOLLISIONMODEL.md](CONSTRAINTMETHODCOLLISIONMODEL.md#out-of-line-operators)).
+    Both are defined last, under their names; every named section is
+    unchanged, and the old unit's private copy of the Math3D vector set
+    goes. The consumer test, which links the divide into a test program,
+    now extracts it from the unit as it does CollisionLength. The tool
+    rewrote a "moved from" line in PHYSICS_VALIDATION.md, history it cannot
+    tell from a reference (fixed by hand).

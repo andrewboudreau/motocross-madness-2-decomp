@@ -21,23 +21,23 @@
   },
   {
     "class": "CollisionVectorHelpers",
-    "source": "../../../src/krusty2/CollisionVectorHelpers.cpp",
+    "source": "../../../src/krusty2/ConstraintMethodCollisionModel.cpp",
     "candidate_symbol_contains": "CollisionDivide",
     "target_va": "0x0043c890",
     "target_size": 71,
     "expect": "exact",
     "notes": "exact under vc6_o2_ml (no /G6); 77.6% under gate g6",
-    "bindings": "../../../src/krusty2/CollisionVectorHelpers.bindings.json"
+    "bindings": "../../../src/krusty2/ConstraintMethodCollisionModel.bindings.json"
   },
   {
     "class": "CollisionVectorHelpers",
-    "source": "../../../src/krusty2/CollisionVectorHelpers.cpp",
+    "source": "../../../src/krusty2/ConstraintMethodCollisionModel.cpp",
     "candidate_symbol_contains": "CollisionRotateVector",
     "target_va": "0x0043ca20",
     "target_size": 115,
     "expect": "exact",
     "notes": "returns out (both callers read eax after the call: 0x43c524 mov ecx,[eax], 0x43c75b push eax); the void form lacked the result-pointer copy mov ecx,eax (113 bytes, 61/115)",
-    "bindings": "../../../src/krusty2/CollisionVectorHelpers.bindings.json"
+    "bindings": "../../../src/krusty2/ConstraintMethodCollisionModel.bindings.json"
   },
   {
     "class": "ControlInterface",

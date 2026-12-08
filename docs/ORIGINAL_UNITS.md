@@ -280,7 +280,9 @@ sets and [UNATTRIBUTED.md](UNATTRIBUTED.md) the gap rows.
   calls them. Retail expands their constructor inside them but calls it out
   of line from ApplyContactImpulse (VC6's inline budget), which would need the
   original header's inline structure; the unit therefore declares them out of
-  line, and both are exact in `src/krusty2/CollisionVectorHelpers.cpp`.
+  line. It defines both at its end (exact) under the pointer-form names the
+  collision code calls, CollisionDivide and CollisionRotateVector
+  ([CONSTRAINTMETHODCOLLISIONMODEL.md](CONSTRAINTMETHODCOLLISIONMODEL.md#out-of-line-operators)).
 - **D3DIMSoultreeMotnctrl.cpp** (confirmed): string `0x00568b70`, 12 xrefs
   `0x004456e7..0x00445feb` (lines `0x64`..`0x12d`). Bracket
   D3DIMSoultreeModifier.cpp `0x0044544a` .. D3DIMSoultreeShadow.cpp

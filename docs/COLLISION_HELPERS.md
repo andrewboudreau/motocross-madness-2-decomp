@@ -1,7 +1,8 @@
 # Collision query and vector providers
 
 `src/krusty2/CollisionQueries.cpp` and
-`src/krusty2/CollisionVectorHelpers.cpp` supply four complete functions
+`src/krusty2/ConstraintMethodCollisionModel.cpp` (the vector helpers, defined
+at its end) supply four complete functions
 previously kept in samples. All four remain strict exact under VC6 SP3
 `/O2 /GR /GX /MT /Z7`, with complete compiler-reported extents and every
 relocation resolved. Function bodies, calling conventions and caller
@@ -25,18 +26,21 @@ The vector helpers preserve destination-pointer returns, reciprocal
 multiplication for division, and row-vector rotation without translation.
 
 Three exact-name unresolved symbols are supplied to the current production
-callers. The rotation helper's caller remains a partial constraint sample,
-so that fourth exact body is not counted as a new production connection.
-Both compiled provider objects have only the VC6 `__fltused` marker undefined;
-they introduce no missing game-code dependency.
+callers. ApplyContactImpulse, a near miss in the same unit, calls the divide
+and the rotation as `operator/` and `RotateVector`, which the game build's
+link aliases join to the two definitions. The CollisionQueries object has
+only the VC6 `__fltused` marker undefined; it introduces no missing
+game-code dependency.
 
 Original TU identity remains separate from these body and caller proofs. No
 literal assigns the sphere queries to either neighboring CollisionObject.cpp
 or CollisionPoint.cpp. The divide and rotation bodies flank the vector
 initializer set adjacent to ConstraintMethodCollisionModel.cpp, and its
 ApplyContactImpulse calls them; header-inline COMDAT emission with that unit
-is a strong inference. The reconstruction filenames and semantic names are
-ours. Each new unit also emits the existing Math3D header's four local vector
+is a strong inference, and that file defines them
+([CONSTRAINTMETHODCOLLISIONMODEL.md](CONSTRAINTMETHODCOLLISIONMODEL.md#out-of-line-operators)).
+The reconstruction filenames and semantic names are
+ours. CollisionQueries.cpp also emits the existing Math3D header's four local vector
 constants and initializer entries. Their storage is private to the object;
 no original retail ownership or linked initializer ordering is assigned to
 these additional copies. Four exact bodies do not mean whole-unit identity.
@@ -45,7 +49,8 @@ The existing physics target manifest routes the four checks to canonical
 source. `tests/test_collision_helper_providers.py` checks the verified retail
 hash and seven decoded direct-call instructions, recompiles both providers
 and the two real canonical caller units, checks strict bytes, verifies exact
-import names, and checks dependency and initializer scope.
+import names and the two link aliases, and checks dependency and initializer
+scope.
 
 ```powershell
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
