@@ -45,7 +45,7 @@ struct IDirectSound3DBuffer {
     virtual long __stdcall SetVelocity(float x, float y, float z, unsigned long apply);
 };
 
-struct DirectSoundNotify {
+struct IDirectSoundNotify {
     virtual long __stdcall QueryInterface(const Guid& iid, void** result);
     virtual unsigned long __stdcall AddRef();
     virtual unsigned long __stdcall Release();
@@ -154,7 +154,7 @@ public:
     static unsigned __stdcall RefillThreadProc(void* context);
 
     Sound* ownerSound;
-    DirectSoundNotify* notify;
+    IDirectSoundNotify* notify;
     HANDLE firstHalfEvent;             // first half played
     HANDLE secondHalfEvent;            // second half played
     HANDLE stopEvent;
