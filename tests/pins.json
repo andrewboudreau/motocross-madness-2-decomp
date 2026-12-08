@@ -1602,7 +1602,7 @@
     "terrain_connections:src/krusty2/Terrain.cpp:0x5059d0": {
       "covers": ["src/krusty2/Terrain.cpp"],
       "tests": ["tests/test_terrain_connections.py"],
-      "value": {"size": 2117, "sha256": "af84c06e4d88cdf52ef4a2b08332c54f22bf7f50c968bc31bf27587dd7febbfc"}
+      "value": {"size": 2117, "sha256": "55afe38751b856d6746d4cde85affe3a5beafdfe3ba92095206ff5215cae37ea"}
     },
     "terrain_connections:src/krusty2/Terrain.cpp:0x5059d0#raw": {
       "covers": ["src/krusty2/Terrain.cpp"],
@@ -1642,7 +1642,7 @@
     "texture_lzw:src/krusty2/PCTexMap.cpp": {
       "covers": ["src/krusty2/PCTexMap.cpp"],
       "tests": ["tests/test_texture_lzw_connection.py"],
-      "value": {"sections": 163, "relocations": 512, "sha256": "88c8ec04d24ebbef38bb4ee39faf6c90b6978ea18527e642603c6e65150d51fa"}
+      "value": {"sections": 163, "relocations": 512, "sha256": "1ebd7c2249d15fa38691ced8c969bcbf7bfc1581c43da14799ec16e9f734622d"}
     },
     "texture_lzw:src/krusty2/ProCircuitProcs.cpp": {
       "covers": ["src/krusty2/ProCircuitProcs.cpp"],
