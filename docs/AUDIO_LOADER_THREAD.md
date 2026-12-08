@@ -63,6 +63,14 @@ Lock/Unlock helpers, `loaded = 1` after Play (same strict score),
 swapped bitfield stores, `if (!loaded) continue;`, if-wrapping instead
 of `continue`, the ready test inline in the if.
 
+Not taken (2026-12-07): the mutation sweep paired the last two, `bufferReady
+= 1` before `loadQueued = 0` and `loaded = 1` after the Play test (census
+score 0.761 -> 0.831, strict 83/483). Retail sets `loaded` before the test
+(`mov ebx, 1` +0x152, ahead of `test al, 2` +0x157), as the source does;
+the swapped stores alone give 90/483 and 123 aligned, and neither order
+gives retail's sequence (it works on byte 0x1f5 first and stores 0x1f4
+first).
+
 ## Functional build review
 
 Authentic VC6 SP3 emits **478 bytes**, retaining 91 matching positions against

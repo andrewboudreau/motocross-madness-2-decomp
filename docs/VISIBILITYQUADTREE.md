@@ -94,7 +94,13 @@ retail's order in every product. VisibilityQuadTree.cpp tags it
 
 `0x0052f570`, near miss: strict 1000 of 1358 bytes, 388 of 464 instructions
 aligned, 1353 bytes compiled (re-measured 2026-12-07). VisibilityQuadTree.cpp
-tags it `//! nonmatching`. Griddraw.cpp and D3DIMSoultreeShadow.cpp call this
+tags it `//! nonmatching`. Not taken (2026-12-07): the first corner's y scale
+written `corner->y * ((float)camera->viewport[3] * inverse)`, the form the
+loop's x scale has, which the mutation sweep scored 0.816 -> 0.882 (strict
+984, 419 aligned). The first corner's own instructions are the same in both
+forms; the gain is in the screen-rectangle loop after them, and a copy of a
+corner field into a new local, which no one would write, gives almost the
+same gain (0.880). Griddraw.cpp and D3DIMSoultreeShadow.cpp call this
 body directly, as retail has a single function.
 
 Retail rounds the screen rectangle with its inline-asm fistp helper (current

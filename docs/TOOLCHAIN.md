@@ -432,6 +432,18 @@ A result is a lead: a form taken into the source still needs objproof, the
 build, the strict census and its unit doc entry. When many unrelated edits
 give the same small gain, the bytes do not single any of them out.
 
+A lead must also hold at retail's bytes, because the scores align
+instruction shapes: they cannot see which value an x87 `st(n)` operand or a
+renamed register holds, nor which loop a guard belongs to, so a form can
+line up more instructions while doing its work in another order than
+retail. Read both listings (`tools/match_one.py` on the variant). For a
+`swap`, find the two statements' stores or calls in retail and confirm they
+come in the new order; for a `loop` or `invert`, compare the loop's guards,
+counter and back edge and the order of the blocks. Of the first sweep's
+eight gains (2026-12-07), six failed this check and are recorded as leads
+not taken in their unit docs; the two taken changed retail's frame or
+prologue exactly (DIALOGPROCS.md, PCVIDEOCARD.md).
+
 ```bash
 PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --budget 48 -j 2
 PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --dry-run      # base, ranked sites, template

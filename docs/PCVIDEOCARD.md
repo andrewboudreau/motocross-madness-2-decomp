@@ -124,7 +124,8 @@ More forms: [DISPLAY_SURFACE_HELPERS.md](DISPLAY_SURFACE_HELPERS.md#forms-tried)
 126 of 148 instructions aligned, census score 0.770 (2026-12-07). The mode
 search is a guarded do-while (`int i = 0; if (displayModeCount > 0) do ...
 i++; while (i < displayModeCount)`), the form SetGDISurfaceVisible's flip
-loop has; as a `for` it gave 66 of 490, 109 aligned and 0.646
+loop has; as a `for` it gave 66 of 490, 109 aligned and 0.646, and a `for`
+over a function-scope `i` or a `while` compile to that same code
 (`tools/mutation_search.py` found it; with registers and frame slots masked
 19 instructions differed, now 9). The body now equals retail's up to the
 loop's bottom test: retail branches back with `jl` and jumps out, the

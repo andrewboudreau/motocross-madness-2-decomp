@@ -60,6 +60,14 @@ overlay.cpp and tagged `//! nonmatching`. Its instructions are the same, but
 the registers are allocated differently. The rectangle is read through a
 volatile view for retail's access order; the diagnosis and the forms tried
 are in [OVERLAY_RESTORE_RECT.md](OVERLAY_RESTORE_RECT.md#complete-target-and-access-order-repair).
+Not taken (2026-12-07): the mutation sweep's four edits (census score
+0.475 -> 0.607, strict 105 -> 63; with frame slots and registers masked 36
+instructions differ either way). Retail compares `cmp edi, [eax+0x14]`
+(`width == overlayTexture->textureWidth`), stores `whole = 0` after the
+byte count's call and steps the source before the destination, all as
+the source has them; an `int right` local gives retail's 0x18 frame only
+by spilling the width, where retail spills the byte count (`[esp+0x10]`
++0x4c, reloaded +0x111).
 
 ## Function names
 

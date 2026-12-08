@@ -309,6 +309,14 @@ the early return as `coarse != 0`, a goto past it or with `distance`
 declared first (the return still merges with the final epilogue).
 `double` deltas (2026-11-28) are worse: all four 34, the x pair 26, ax/az
 only 39 (frames 0x28/0x24/0x20 against 0x1c); the return count stays 4 vs 3.
+Not taken (2026-12-07): `az` computed beside `ax` and `bx` with the
+below-minimum arms storing the far distance first, which the mutation
+sweep scored 0.630 -> 0.762 (61 -> 43 instructions differing with frame
+slots and registers masked). Retail does neither: it computes `az` after
+the x branch (`fld [ecx+0x68]; fsub [edx+0x168]` +0x9d) and, in the
+below-minimum arm, spills bx and squares ax first (`fstp [esp+0x10]; fld
+st(0); fmulp` +0x2b). The variant only lines up the stack-relative shapes:
+its `fld st(0); fmulp` squares bx where retail's squares ax.
 
 ### DrawableGridNode::TestBlockFrustum
 
@@ -352,6 +360,14 @@ the `a7 != 0` exit). Writing that switch after the if/else under its own
 `if (visible)`, `if (visible && corners == 0) ... else if (visible)`, and
 the size branches swapped (`size <= 1` first) do not move the subdivision
 block ahead of the tests.
+Not taken (2026-12-07): the mutation sweep's `if (!visible)` first with the
+corners loop as a guarded do-while (census score 0.376 -> 0.516; the
+do-while alone gives 287 of 500 aligned against 186). Retail places the
+clearing loops last (+0x5d8, reached from +0xda and +0x358), as the
+visible-first form does, and its corners loop has the `for` loop's shape:
+one outer guard, no inner guard, a down-counted outer loop (+0x373 `jle`,
++0x3f2 `jl`, +0x40e `dec; jne`). The do-while adds an inner guard and an
+up-counted outer `jl`; its gain is the aligner pairing other blocks.
 An earlier pass (masked linked-style 0.675 -> 0.711, strict 143 -> 81/1750):
 - logic fix: on the size == 16 path with data->b0 set retail loads ebx = 1
   (0x481e8a), stores it to count/childMask/changed and then pushes ebx as

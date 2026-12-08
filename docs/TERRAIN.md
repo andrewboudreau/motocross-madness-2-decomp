@@ -188,6 +188,12 @@ texture peak-hold, `visibilityCamera` and `heightField` read again at each use
 copy as a struct assignment, and y and z divided through the member rather than
 through a pointer local.
 
+Not taken (2026-12-07): `last = now` moved after the mesh checks, which the
+mutation sweep scored 0.877 -> 0.915 (strict 571). The function's other
+three timings assign `last` right after the subtraction, retail copies the
+clock into edi straight after the call (+0x261) as for them, and with
+registers masked only one instruction fewer differs (15 -> 14).
+
 ### SelectQuality
 
 `0x00507960`. The if/else, not a `?:` expression: VC6 merges the two stores
