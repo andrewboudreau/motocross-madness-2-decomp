@@ -78,8 +78,10 @@ links them to the real definitions, and the five obstacle debug segments to
 
 Emu cases, all against the unit (`tools/emu_diff.py CASE`, 400 runs each):
 `kb_ai_racing_line`, `kb_ai_step`, `kb_look_ahead`, `kb_path_steering` and
-`kb_query_segment_obstacles` 0 mismatches; `kb_simulate_look_ahead` 1, the one run in
-which retail itself faults (the former bring-up gave the same).
+`kb_query_segment_obstacles` 0 mismatches; `kb_simulate_look_ahead` 1, case 130 at
+0x27f, which retail and the candidate both run to the 20M instruction limit with the
+shorter call log a prefix of the longer (emu_diff counts that run as the summary's one
+retail fault; the former bring-up gave the same).
 
 ```bash
 python tools/run_physics_samples.py --strict   --source src/krusty2/BikeAI.cpp   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
@@ -213,10 +215,11 @@ component-wise scale calls the constructor at 0x00412b08, and the end site `side
 frontS + front` expands with its two constructor calls (0x00412e23/0x00412e79).
 Census 0.522 -> 0.532, aligned 3613 -> 3658, strict 1763 -> 1751; step's slot grows the
 frame 0x948 -> 0x954.  Emu kb_look_ahead and kb_simulate_look_ahead (800 runs at each of
-0x27f and 0x7f): 1 of 1600 differs in each, the same input as in the base build, where
-both bodies loop until the instruction limit and the shorter call log is a prefix of
-the longer one ([NONEXACT_PROOF.md](NONEXACT_PROOF.md)); 1 retail fault each, as in the
-base.  Measured and not kept: `step + sideV * 4.0f *
+0x27f and 0x7f): 1 of 1600 differs in each, the same input as in the base build (cases
+482 and 130 at 0x27f), where both bodies stop at the 20M instruction limit and the
+candidate's call log (48680 and 33345 calls) is a prefix of retail's (48713 and 33346)
+([NONEXACT_PROOF.md](NONEXACT_PROOF.md)); that limit run is each summary's one "retail
+fault", since emu_diff counts every run that does not return.  Measured and not kept: `step + sideV * 4.0f *
 maxTime` (0.532, aligned 3655: VC6 loads the product first; naming the turn term as
 well gives the same bytes), `acc = acc * dt` kept with the turn named (0.522, retail's
 calls but the product stored back over acc), a
