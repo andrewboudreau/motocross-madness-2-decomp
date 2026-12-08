@@ -61,7 +61,7 @@ and has all of these:
 | Source | 467 files, 136,275 lines; 74% of comment lines are decompilation artifacts (addresses, offsets, match status) |
 | Units | 103 of the 107 confirmed unit entries carry their retail name in exact case (U1; the other four are U3 merges); 3220/3244 functions in retail order; 118/174 units identical in layout |
 | Placeholders | 325 `field_0x`, 134 padding members, 8 `UnknownVirtualSlotN`, 678 `reinterpret_cast`s, 76 link aliases |
-| Docs | 302 tracked Markdown files, no dead path or anchor (`tools/doc_lint.py`); the notes saying the game does not link were rewritten as history (2026-12-07) |
+| Docs | 301 tracked Markdown files, no dead path or anchor (`tools/doc_lint.py`); the notes saying the game does not link were rewritten as history (2026-12-07) |
 
 ## Workstreams
 
@@ -295,7 +295,7 @@ re-read of the bytes, 5 unmeasured. The order:
    buffers make VC6 reload through the address kept from the loop test).
    LoadEventObjects rose from 5876 to 6140 of 7952 (the racer iterator at the
    key-framed arm's top). IsSpeedGainBelowLimit stays at 151/230; its forms
-   are in NEAR_MISS_INDEX.
+   are in [KRUSTYBIKE.md](KRUSTYBIKE.md#isspeedgainbelowlimit).
 4. Probed 2026-12-07 without a change: CopyMipLevels (466/558; forms in
    CACHE_TEXTURE_MIPS.md) and SendStateDelta (192/2315; FAR_MISS_TRIAGE has
    the end-block probes).
@@ -340,9 +340,9 @@ re-read of the bytes, 5 unmeasured. The order:
    a structural reason cited from the aligned listing (block layout,
    operand order, code placement, expression shape, x87 operand form,
    frame, instruction selection, inline boundary, constant registers and
-   dead code). FAR_MISS_TRIAGE's class column disagrees with the
-   measurement on 44 of its 92 rows and 16 of its rows are exact today:
-   the registry cut-over retires the column.
+   dead code). FAR_MISS_TRIAGE's class column disagreed with the
+   measurement on 44 of the 76 rows still nonexact, and 16 of its rows were
+   exact: the registry cut-over retired the column and those rows.
 10. Round 8, 2026-12-07: LoadCameraFile 0x4650e0 rose from 429 to 483 of
     1014 (retail's frame). AdvanceMotionInterpolated 0x4a70c0 (census
     score 0.532 to 0.593), ApplyFourMotionBlendAtPhase 0x4a9050 (0.411 to
@@ -366,7 +366,15 @@ search record and the behaviour proof, not more attempts.
   done 2026-12-07: `config/functions.json` holds the near-miss rows and the
   quoted extents, `tools/function_registry.py` checks it in static_check and
   against the census in prepush, and [NONEXACT.md](NONEXACT.md) is its page.
-  Calibration cases and `targets.json` are slice 2.
+  The cut-over is done 2026-12-07: the registry and NONEXACT.md are the one
+  list of the nonexact functions, NEAR_MISS_INDEX.md is gone, and
+  FAR_MISS_TRIAGE keeps only its ranking and next steps. Calibration cases
+  and `targets.json` are slice 2. Doc parsers left: `unit_manifest.py`'s
+  ORIGINAL_UNITS status rows (no unit is named by them alone, so they can
+  go), `function_registry.py --import-legacy` (its index branch can go; the
+  mode retires when the registry is the extents' source) and
+  `rebuild_coverage.py`'s inline-asm mentions (four rows' evidence is still
+  only in docs: it moves into data first).
 - Tests: a shared compile cache, the pin registry, no hard-coded count asserts
   (done 2026-12-07: 120 measurements of our build in 87 modules moved into the
   registry), the 66 connection modules folded into about 12 per-subsystem

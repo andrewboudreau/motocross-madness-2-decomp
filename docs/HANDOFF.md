@@ -4,7 +4,7 @@ This is where matching and readability work stands. It gives the current gates,
 how to reproduce them and the hazards. The destination, the definition of done
 and the ordered workstreams are in [ROADMAP.md](ROADMAP.md). The standing rules
 are in [AGENTS.md](../AGENTS.md). Status per function is in
-[NONEXACT.md](NONEXACT.md) (the function registry's page), [NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md), [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md)
+[NONEXACT.md](NONEXACT.md) (the function registry's page), [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md)
 and [REBUILD_GAPS.md](REBUILD_GAPS.md). Source-shape levers are in
 [VC6_MATCHING.md](VC6_MATCHING.md#source-shape-levers). Git history holds the
 chronology. Replace this file when the state changes; don't append to it.
@@ -15,7 +15,7 @@ chronology. Replace this file when the state changes; don't append to it.
 |---|---|
 | Calibration (`config/decompilation_progress.json`) | 3062/3063 exact pairs, 3114 cases, 3107 strict rows, 3099 distinct. The one nonexact pair is SetFollowedRacer 0x4a9e80. |
 | Linked census `python tools/linked_accuracy.py --strict` | 2678/2839 bound bodies of 32 bytes or more strict exact, 867,982 of 1,184,871 bytes (73.3%); 161 nonexact, 16 of them masked-exact. All sizes: 3361/3522, 73.6%. |
-| Function registry `python tools/function_registry.py --check` | 185 rows in `config/functions.json`: the 161 nonexact linked bodies and 24 doc-quoted extents. static_check checks the rows and their doc citations; prepush compares the measured fields with the census. Each nonexact row carries the census's measured shape and a diagnosis (R 57, S 104), and `--check` holds every R to its shape ([TOOLCHAIN.md](TOOLCHAIN.md#diagnoses-and-the-measured-shape)). Its page is [NONEXACT.md](NONEXACT.md) ([TOOLCHAIN.md](TOOLCHAIN.md#function-registry)) |
+| Function registry `python tools/function_registry.py --check` | 187 rows in `config/functions.json`: the 161 nonexact linked bodies, each citing its doc, and 26 doc-quoted extents. static_check checks the rows and their doc citations; prepush compares the measured fields with the census. Each nonexact row carries the census's measured shape and a diagnosis (R 57, S 104), and `--check` holds every R to its shape ([TOOLCHAIN.md](TOOLCHAIN.md#diagnoses-and-the-measured-shape)). Its page is [NONEXACT.md](NONEXACT.md) ([TOOLCHAIN.md](TOOLCHAIN.md#function-registry)) |
 | Physics runner `python tools/run_physics_samples.py --strict` | 1095/1155 strict exact |
 | Game build `python tools/build_game.py` | 218/218 TUs compile and link; no sample or bring-up code is linked. Last live run 2026-11-05; see ROADMAP W2. |
 | `tools/audit_bindings.py` | 222 files, 14347 bindings, 0 findings; `tools/stale_bindings.py` finds no key that no built object names |
@@ -24,7 +24,7 @@ chronology. Replace this file when the state changes; don't append to it.
 | `make test` (no private inputs) | 1125 tests OK, 220 skipped |
 | Pin registry `python tools/pins.py --check` | 344 pins in 60 groups in `tests/pins.json`, all current. Candidate sizes, strict scores, case counts and relocation inventories of our build live there too: `tools/pins.py --update --for UNIT` repins them after a matching change ([TOOLCHAIN.md](TOOLCHAIN.md)) |
 | Nonexact behaviour proof `python tools/nonexact_proof.py` | All 161 nonexact rows proven, 316,889 of 316,889 bytes: no difference from retail at fpcw 0x27f and 0x7f, every probe reached, every planted mutation caught. 151 rows on d02ab4cb (build-vpacsd87, 71 min at `-j 4`); the six rows W7 round 7 changed again on its build (build-34ybsfi6, 212 s at `-j 4`), and the four round 8 changed on its build (build-796nbtaw, 241 s at `-j 4`). ReadAnimations runs without retail's own sltPath overflow ([NONEXACT_PROOF.md](NONEXACT_PROOF.md#writelisting-and-readanimations)). |
-| Doc lint `python tools/doc_lint.py --summary` | No dead path or anchor in the 302 tracked docs; static_check fails on any rise above `config/doc_lint_baseline.json` ([TOOLCHAIN.md](TOOLCHAIN.md#doc-lint)) |
+| Doc lint `python tools/doc_lint.py --summary` | No dead path or anchor in the 301 tracked docs; static_check fails on any rise above `config/doc_lint_baseline.json` ([TOOLCHAIN.md](TOOLCHAIN.md#doc-lint)) |
 | Style lint `python tools/style_lint.py --summary` | 1,701 flagged lines in 212 of 463 files; static_check fails on any rise above `config/style_baseline.json` ([STYLE_LINT.md](STYLE_LINT.md)) |
 
 Every nonexact body has a differential emulation case in `tools/emu_cases/`,
@@ -44,6 +44,7 @@ reason cited from the aligned listing (ROADMAP W7).
 
 | Commit | Change |
 |---|---|
+| ff9da8cd..2d258100 | W8, the registry cut-over: `config/functions.json` and its page [NONEXACT.md](NONEXACT.md) are the one list of the 161 nonexact functions, every row with its doc and reason (two new extent rows, 187 in all). NEAR_MISS_INDEX.md is gone: its frame-scan method moved to VC6_FRAME_LAYOUT and its measuring commands to VC6_MATCHING, and the unit docs link NONEXACT.md. FAR_MISS_TRIAGE keeps its ranking, risks and next steps without the class column (it contradicted the census on 44 of the 76 rows still nonexact) and without its 16 exact rows. Sentences the aligned listings contradict are corrected (PushProbesOutOfBox, VisualCue::Tick's three merged epilogues, RepackWholePages, IntersectSegment's compare, IsSpeedGainBelowLimit, InterpolateNetworkState's bound constants, UpdateModelBounds, the KrustyBike strict counts and seven FAR_MISS_TRIAGE cells). No source changed. |
 | 5b55caee..90353406 | W3, the data pass: `tools/linked_data_accuracy.py` compares vtables with their COL words (23 slots in 16 vtables differ: 18 point to another identical copy of a trivial body, 5 to stubs that only jump to the base method our vtable names), RTTI records (all equal) and EH tables (all equal but 4 funclets whose code differs), and gives every retail data run no bound symbol covers a class: 483 runs before, 148 now. Six units divide where retail reads a reciprocal's `__real` (VC6 /O2 names the constant of `x / c` after the unrounded reciprocal, so it never shares the literal's name; objproof NAME-ONLY), and Grid1's row tables and ParticleManager's 127.5f are bound. The CRT atlas is regenerated with span attribution. The x87 span loops are the one Masm613 object beyond LIBCMT's 35, a game assembly module, and retail's five AMSTRMID GUIDs came from a library that links them one by one (both strong inference). |
 | e7e92f60..ea1b1daa | W6 T1: every type has one definition (`tools/type_census.py`: 534 names, 534 definitions, and each RTTI class once). PlacementQueries.cpp reads CollisionVec3 and CollisionObject from their headers (its two type compares are `unsigned char`, as BikeAI's are), SoultreeQuadTreeRenderer.cpp the real SoultreeObject and D3DIMSoultreeObject, and D3DIMSoulTree.cpp VisibilityClipper.h; `Vector3Call.h` replaces three copies of the constructor-call view and `src/sdk/MemoryStatus.h` two MEMORYSTATUS records, and D3DIMSoultreeShadow.cpp takes its four constants from Math3D.h. objproof IDENTICAL for all nine units; census, sentinels and the vtable audit unchanged. |
 | 57f51ec8..613a0e6c | W4 U3 round 2: Vehicle's ten inline virtuals from VehicleMethods.cpp into Bike.cpp (VC6 emits a class's inline virtuals right after the first function that stores its table, and retail has them there), TerrainDrawState.cpp's twelve counters into Terrain.cpp (they lie in the unit's own .data and .bss), CollisionVectorHelpers.cpp into ConstraintMethodCollisionModel.cpp and UIDialogTick.cpp written into gameui.cpp: 220 units to 218. VectorCalls.cpp stays its own file, because its only anchor is a pick-any copy of a header inline, and the unit manifest gives an identical-code fold no owner. Two merges wait on branch `u3r2-held`, each adding casts the style lint's ratchet holds: TerrainSupport.cpp into Terrain.cpp (reinterpret casts 38 to 41) and InlineShockAxis.cpp into Shock.cpp (0 to 2); they land on the user's word or once W6 retires the views behind the casts. The round's files took S5 (118 decimal line numbers, 313 `NULL`s, 19 `min`/`max`) and the sweep's file openings and doc history, so the doc lint falls from 39 to 0. objproof IDENTICAL, or exactly the moved sections; census unchanged, `accuracy_diff` 0 regressions (12 functions moved object, 7 with the merged code and 5 identical copies the linker now takes from another object; 2 identical copies renamed). |
@@ -172,8 +173,10 @@ ratios times bytes; `match_one` byte counts are lower) are:
 - DistributeContactForce (SIB order)
 - Physics rows close to exact: Scale, the Vehicle constructor, CollisionRelativeFrame, the HullVsHull family, ApplyWheelDriveAndFriction, ResolveContactImpulse, RotatePose, SetMatrixIn and UpdateLeanFromNormal
 
-FAR_MISS_TRIAGE.md "Not worth another attempt" lists rows whose exhaustive
-sweeps ended in a register-allocation diagnosis.
+FAR_MISS_TRIAGE.md "Not worth another attempt" lists seven rows whose
+exhaustive sweeps found no plausible form; the registry diagnoses all seven
+S: constant register 0x457480 and 0x5059d0, zero register 0x4049d0, dead
+code 0x407440 and 0x47caa0, frame 0x44b200 and 0x46a920.
 
 ## Hazards
 
