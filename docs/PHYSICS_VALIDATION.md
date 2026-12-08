@@ -165,9 +165,9 @@ and appends to its receiver list at `+0x128`/`+0x12c` with its own
 ProjectedShadow.cpp allocation. Slot 28 reads the texture size and stores the
 reciprocal texel size at `0x0057efa4`; its `0.5f` and `1.0f` constants were
 checked at `0x005507f4` and `0x00550748`. The deleting wrapper `0x00446890`
-calls the 11-byte generated core `0x00508b70`, which writes the ShadowReceiver
-table and tail-calls GameObject's destructor, the teardown also emitted at
-`0x004477c0`; the RTTI-backed wrapper and the decoded vptr writes and calls
+calls the 11-byte destructor `0x00508b70`, which writes the ShadowReceiver
+table and tail-calls GameObject's destructor, like the inline `~ShadowReceiver`
+at `0x004477c0`; the RTTI-backed wrapper and the decoded vptr writes and calls
 support that binding, not the shared address. The four initializer thunks
 select the bodies `0x004477e0`, `0x00447830`, `0x00447880` and `0x004478d0`,
 whose writes put zero, X, Y and Z at `0x0057efa8`, `0x0057efb8`, `0x0057efc8`

@@ -23,6 +23,7 @@ extern D3DIMShadowVertex g_d3dimShadowVertices[3000];   // D3DIMSoultreeShadow.c
 class D3DIMSoultreeShadow : public ShadowReceiver {
 public:
     explicit D3DIMSoultreeShadow(int flags);
+    virtual ~D3DIMSoultreeShadow();
     D3DIMSoultreeShadow* Attach(int host, D3DIMSoultreeObject* caster, ProjectedShadow* shadow);
     virtual int Render3D();                         // draws the shadow vertices
     virtual int IsShadowVisible();

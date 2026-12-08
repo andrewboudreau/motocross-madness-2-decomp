@@ -21,6 +21,7 @@ struct TerrainShadowVertex {
 class TerrainShadow : public ShadowReceiver {
 public:
     explicit TerrainShadow(int flags);
+    virtual ~TerrainShadow();
     TerrainShadow* Attach(int host, Terrain* terrain, ProjectedShadow* shadow);  // like D3DIMSoultreeShadow's
     virtual int Render3D();
     virtual int IsShadowVisible();

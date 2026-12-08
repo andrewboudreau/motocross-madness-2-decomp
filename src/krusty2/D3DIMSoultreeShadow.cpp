@@ -41,6 +41,10 @@ D3DIMSoultreeShadow::D3DIMSoultreeShadow(int flags)
         g_d3dimShadowIndexTable[i] = (short)i;
 }
 
+// Nothing of its own to release.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+D3DIMSoultreeShadow::~D3DIMSoultreeShadow() {}
+
 // Puts the shadow `s` on model `c`, drawn through the render target `host`.
 // Returns this, or 0 without a shadow.
 D3DIMSoultreeShadow* D3DIMSoultreeShadow::Attach(int host, D3DIMSoultreeObject* c, ProjectedShadow* s)

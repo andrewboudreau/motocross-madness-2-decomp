@@ -29,8 +29,8 @@ python tools/run_physics_samples.py --strict --source src/krusty2/D3DIMSoultreeS
 The constructor `0x00446840` (`ret 4`) forwards its one argument to the
 GameObject constructor `0x00468ca0`, installs the vtable and zeroes the seven
 members at +0x2c..+0x44 (tier 2 extent). Overrides (vtable_overrides.json):
-slot 0 `0x00446890` (the deleting destructor; the class declares none, and
-the generated core `0x00508b70` tears down ShadowReceiver), Render3D (slot
+slot 0 `0x00446890` (the deleting destructor, over the empty destructor
+`0x00508b70`, which tears down ShadowReceiver), Render3D (slot
 14, `0x00447540`), IsShadowVisible (27, `0x004468f0`), UpdateTexelSize (28,
 `0x00446bf0`), NeedsShadowRender (29, `0x00446c30`) and BuildShadowVertices
 (30, `0x00446f40`); slot 8 is ShadowReceiver's `0x00447780`. Attach

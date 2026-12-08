@@ -39,10 +39,18 @@ COMDAT code with their users: the deleting destructor `0x004477a0` over the
 destructor body `0x004477c0` (set the vptr, jump to GameObject's) and the
 SetRenderContext override `0x00447780` (GameObject's called directly, then
 return this) lie in D3DIMSoultreeShadow.cpp's range, TerrainShadow's range has
-a second copy of the destructor body (`0x00508b70`), and slots 14 and 27 to 30
+a second copy of the destructor body (`0x00508b70`, the out-of-line destructors
+of TerrainShadow and D3DIMSoultreeShadow, folded), and slots 14 and 27 to 30
 point at one-line stubs shared with other classes (return 1, return 0, `ret`). UpdateTexelSize
 returns int: the base stub is `xor eax, eax; ret`, and the D3DIM override
 returns 0 in eax. The slot names are in [NAMING.md](NAMING.md).
+
+Retail emits SetRenderContext at the end of D3DIMSoultreeShadow.cpp's code,
+before ShadowReceiver's deleting destructor; our build emits it right after
+D3DIMSoultreeShadow's constructor. Defined out of line there, it would fold with ArrowManager's and
+FogOff's identical overrides, which retail keeps in another copy
+(`0x00462e30`, after FogOff's constructor), so it stays inline. Why retail
+emits it late is open.
 
 ## Functions
 

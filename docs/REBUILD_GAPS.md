@@ -956,6 +956,14 @@ thunks. An unknown vtable slot names a function without a binding.
     `python tools/comdat_selection.py [--build DIR]` checks the pairs in
     retail and lists the functions whose selection differs from the copy
     their binding or vtable slot names.
+
+    The rule places two destructors as well. `~ShadowReceiver` is inline (the
+    derived destructors expand it), and retail keeps its body at
+    `0x004477c0`, after ShadowReceiver's deleting destructor. TerrainShadow's
+    and D3DIMSoultreeShadow's destructors are the same 11 bytes in another
+    copy, `0x00508b70`, right after TerrainShadow's constructor, so they are
+    out of line (strong inference); their deleting destructors fold at
+    `0x00446890`.
   - So a slot that resolves to the other copy names a function whose
     selection differs in our source. Fixed on 2026-12-08: ShadowCamera's
     Tick, OnInputEvent and OnControlRelease are inline in `ShadowCamera.h`;

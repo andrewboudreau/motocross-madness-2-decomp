@@ -15,9 +15,16 @@ No `__FILE__` xref lies in `0x00508ae0..0x0050a58f`: Terrain.cpp's last is
 continues Terrain.cpp (tier 3). The file therefore has the class's name, not a
 retail path; the unit manifest lists it as unnamed
 ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#status)). It holds every function of
-the extent in retail order: the constructor, Attach, slots 27 to 30 and
-Render3D (slot 14). The unit also emits the empty `~ShadowReceiver` COMDAT
-that retail keeps at `0x00508b70`, and the TerrainShadow vtable.
+the extent in retail order: the constructor, the empty destructor
+(`0x00508b70`), Attach, slots 27 to 30 and Render3D (slot 14), and the
+TerrainShadow vtable. The destructor is out of line, and so is
+D3DIMSoultreeShadow's, which folds into it (strong inference): the inline
+`~ShadowReceiver` is the same 11 bytes at `0x004477c0`, and LINK folds an
+inline body only with inline ones
+([REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)). The two classes'
+deleting destructors fold at `0x00446890` too. Our link keeps
+D3DIMSoultreeShadow.obj's copy of the destructor rather than this unit's;
+which copy LINK keeps is open ([UNIT_LAYOUT](UNIT_LAYOUT.md)).
 
 IsShadowVisible reads two local views (tier 2 from the call sites; the
 canonical declarations are in VisibilityQuadTree.h and Terrain.h):

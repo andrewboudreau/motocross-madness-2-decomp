@@ -39,6 +39,9 @@ TerrainShadow::TerrainShadow(int flags)
     texelSize = 0.0078125f;
 }
 
+// Nothing of its own to release.
+TerrainShadow::~TerrainShadow() {}
+
 // Puts the shadow `s` on the terrain `c`, drawn through the render target
 // `host`. Returns this, or 0 without a shadow.
 TerrainShadow* TerrainShadow::Attach(int host, Terrain* c, ProjectedShadow* s)

@@ -92,6 +92,12 @@ Inference, not yet proven:
   `icf-held-inline`). Why LINK keeps the copy it places there is open.
 - ICF survivors do not simply come first in link order. `0x00462e30` lies
   between the units around `EventManager` and `FollowCam`.
+- MemTag.cpp's three free bodies (`0x004a2e60`, `0x004a3060`, `0x004a30c0`)
+  are identical, external and out of line, yet retail keeps all three where
+  our link folds them. LINK folds only COMDATs, so the unit may have been
+  compiled without `/Gy`: `/Ox` gives `/O2`'s code without `/Gy` and `/Gf`,
+  and its functions still start on 16-byte boundaries with nop padding (an
+  experiment). The build compiles it with `/O2`; this is open.
 
 ## Units that lay out exactly
 
