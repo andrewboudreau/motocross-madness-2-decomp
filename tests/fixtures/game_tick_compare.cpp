@@ -70,7 +70,7 @@ static void Touch(int kind) {
     game->frameClock += kind * 13;
     if (kind == 4) {
         game->inputSuspended = !game->inputSuspended;
-        game->network = (NetworkInterface*)(tokens + 160);
+        game->LpNetworkInterface = (NetworkInterface*)(tokens + 160);
     }
     if (kind == 6) {
         SelectMeter(1);
@@ -249,7 +249,7 @@ static void Run(int reference) {
     Game* game = CurrentGame();
     game->rootObject = (GameObject*)tokens; game->renderTarget = (RenderTarget*)(tokens + 224);
     game->controlInterface = scenario.controls ? (ControlInterface*)(tokens + 96) : 0;
-    game->network = scenario.network ? (NetworkInterface*)(tokens + 128) : 0;
+    game->LpNetworkInterface = scenario.network ? (NetworkInterface*)(tokens + 128) : 0;
     game->inputSuspended = scenario.suspended; game->stepOneFrame = scenario.step;
     game->previousFrameClock = scenario.clockMode ? 0 : 0xfffffff0u;
     game->frameClock = 73;
