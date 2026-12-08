@@ -66,7 +66,7 @@ struct IDirectSoundBuffer {
     virtual long __stdcall Restore();
 };
 
-struct DirectSound3DListener {
+struct IDirectSound3DListener {
     virtual long __stdcall QueryInterface(const Guid& iid, void** result);
     virtual unsigned long __stdcall AddRef();
     virtual unsigned long __stdcall Release();
@@ -175,7 +175,7 @@ public:
     // Device enumeration callback; records up to four devices.
     static int __stdcall EnumSoundDeviceCallback(Guid* guid, const char* description, const char* module,
         void* context);
-    DirectSound3DListener* QueryListener();
+    IDirectSound3DListener* QueryListener();
     int RefreshSoundCaps();
     int GetSoundCaps(DirectSoundCaps* caps);
     void FormatSoundCapsReport();
@@ -206,7 +206,7 @@ public:
     unsigned char eaxAvailable : 1;            // EAX listener available
     unsigned char allowEAXExtension : 1;       // the "AllowEAXExtension" option
     IDirectSound* directSound;
-    DirectSound3DListener* listener;
+    IDirectSound3DListener* listener;
     IDirectSoundBuffer* primaryBuffer;
     SoundMemoryManager* soundMemoryManager;
     SoundGroup* eaxProbeGroup;

@@ -1464,11 +1464,11 @@ int __stdcall PCSoundInterface::EnumSoundDeviceCallback(Guid* guid, const char* 
 }
 
 // A new listener interface from the primary buffer, or 0.
-DirectSound3DListener* PCSoundInterface::QueryListener()
+IDirectSound3DListener* PCSoundInterface::QueryListener()
 {
     if (!audioStarted && !primaryBuffer)
         return NULL;
-    DirectSound3DListener* listener = NULL;
+    IDirectSound3DListener* listener = NULL;
     long result = primaryBuffer->QueryInterface(IID_IDirectSound3DListener, (void**)&listener);
     return result < 0 ? NULL : listener;
 }

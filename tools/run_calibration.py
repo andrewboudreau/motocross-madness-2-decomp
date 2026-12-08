@@ -5177,7 +5177,7 @@ CASES = [
         'name': 'PCAudio PCSoundInterface listener 0x4be800',
         'bindings': 'src/krusty2/PCAudio.bindings.json',
         'source': 'src/krusty2/PCAudio.cpp',
-        'symbol': '?QueryListener@PCSoundInterface@@QAEPAUDirectSound3DListener@@XZ',
+        'symbol': '?QueryListener@PCSoundInterface@@QAEPAUIDirectSound3DListener@@XZ',
         'target_va': '0x004be800',
         'target_size': 66,
         'reason': 'IID_IDirectSound3DListener bytes',

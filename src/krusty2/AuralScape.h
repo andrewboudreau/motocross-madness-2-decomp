@@ -35,7 +35,7 @@ public:
     int SetVelocity(Vector3 velocity);
 
     AuralScape* ownerScape;
-    DirectSound3DListener* soundListener;
+    IDirectSound3DListener* soundListener;
 };
 
 // A named sound placed in the scene; AuralScape decides which emitters get
