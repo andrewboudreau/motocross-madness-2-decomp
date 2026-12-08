@@ -155,8 +155,8 @@ both 708..711.
 ### BuildShadowVertices
 
 Slot 30 `0x00446f40` (1524 bytes). Exact since 2026-11-29 (was 147/1524);
-FAR_MISS_TRIAGE.md row 85 and `tools/emu_cases/d3dim_shadow_slot30.py`
-(0/800 differ). TerrainShadow's BuildShadowVertices is its terrain twin.
+`tools/emu_cases/d3dim_shadow_slot30.py` checks it (0/800 differ).
+TerrainShadow's BuildShadowVertices is its terrain twin.
 
 The shape follows retail's loads:
 - The outcode loop indexes `g_d3dimShadowOutcodes[n]` and `s_shadowPoints[n]`:
