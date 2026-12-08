@@ -56,6 +56,12 @@ SceneArchiveFinder::SceneArchiveFinder()
     waypointRaceCount = 0;
 }
 
+// Empty: the scene archive stays open.
+//! retail-quirk: the destructor leaves the scene archive open -> EMPTY_LIFECYCLE_PROVIDERS.md#complete-body-and-independent-roles
+SceneArchiveFinder::~SceneArchiveFinder()
+{
+}
+
 int SceneArchiveFinder::CountSceneObjects(int* count)
 {
     Scene* scene = (new(__FILE__, 115) Scene(0))->AttachSceneManager(this, 0, 0, 0);

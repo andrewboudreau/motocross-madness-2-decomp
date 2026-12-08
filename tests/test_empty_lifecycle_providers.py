@@ -17,7 +17,8 @@ from tools.run_calibration import CASES
 ROOT = Path(__file__).resolve().parents[1]
 GUI = '?OnPaletteChanged@GUIManager@@QAEXXZ'
 FINDER = '??1SceneArchiveFinder@@QAE@XZ'
-PROVIDERS = {'SceneArchiveFinderLifetime': FINDER}
+# Each unit that defines one, with its class's other methods.
+PROVIDERS = (('GUIManager', GUI), ('SceneManager', FINDER))
 CALLERS = ('GUIManager', 'gameui', 'trkgame', 'SceneManager')
 
 
@@ -59,7 +60,7 @@ class EmptyLifecycleProviderTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory(prefix='mcm2-empty-lifecycle-') as directory:
             objects = {}
-            sources = ['src/krusty2/' + name + '.cpp' for name in (*PROVIDERS, *CALLERS)]
+            sources = ['src/krusty2/' + name + '.cpp' for name in CALLERS]
             fixture = 'tests/fixtures/empty_lifecycle_calls.cpp'
             for index, source in enumerate((*sources, fixture)):
                 path = Path(directory) / (str(index) + '.obj')
@@ -69,25 +70,15 @@ class EmptyLifecycleProviderTests(unittest.TestCase):
                     text=True, encoding='latin-1', env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 objects[source] = CoffObject(path)
-            for stem, symbol in PROVIDERS.items():
+            # GUIManager.cpp defines the GUI hook and SceneManager.cpp the finder's
+            # destructor: each a one-byte body with no relocation.
+            for stem, symbol in PROVIDERS:
                 obj = objects['src/krusty2/' + stem + '.cpp']
-                self.assertEqual({s.name for s in obj.symbols if s.storage_class == 2 and s.section_number > 0}, {symbol})
-                self.assertFalse([s for s in obj.symbols if s.storage_class == 2 and s.section_number == 0])
-                self.assertFalse([s for s in obj.sections if s.name.startswith('.CRT')])
-                self.assertFalse([r for r in obj.relocations if not obj.section(r.section_number).name.startswith('.debug')])
                 entry = obj.find_symbol(symbol)
                 self.assertEqual((entry.function_size, entry.extent_source), (1, 'coff_function_aux'))
-                body, extent, relocations = obj.symbol_extent(entry)
-                self.assertEqual((body, extent, relocations), (b'\xc3', 1, []))
+                self.assertEqual(obj.symbol_extent(entry), (b'\xc3', 1, []))
                 self.assertTrue(compare(retail, obj, symbol, 0x464e90, 1,
                     ROOT / ('src/krusty2/' + stem + '.bindings.json'))['strict_exact'])
-            # GUIManager.cpp defines the GUI hook with the class's other methods.
-            obj = objects['src/krusty2/GUIManager.cpp']
-            entry = obj.find_symbol(GUI)
-            self.assertEqual((entry.function_size, entry.extent_source), (1, 'coff_function_aux'))
-            self.assertEqual(obj.symbol_extent(entry), (b'\xc3', 1, []))
-            self.assertTrue(compare(retail, obj, GUI, 0x464e90, 1,
-                ROOT / 'src/krusty2/GUIManager.bindings.json')['strict_exact'])
             # Actual complete caller TUs retain calls to separate role-specific
             # symbols. No provider is an alias of the other or a wrapper.
             for caller, symbol in (('GUIManager', GUI), ('gameui', GUI), ('trkgame', FINDER)):

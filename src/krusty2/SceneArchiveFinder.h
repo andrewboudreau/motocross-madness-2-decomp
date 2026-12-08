@@ -2,8 +2,8 @@
 //
 // The game's scene finder: it opens a track's scene archive, finds files in
 // it, derives the scene's file names and reads the scene and waypoint race
-// names. SceneManager.cpp defines it, apart from the destructor
-// (SceneArchiveFinderLifetime.cpp).
+// names. SceneManager.cpp defines it, the empty destructor among its
+// methods.
 #ifndef SCENE_ARCHIVE_FINDER_H
 #define SCENE_ARCHIVE_FINDER_H
 

@@ -54,8 +54,8 @@ checkout prefixes and their compiler-generated string names for portability.
 Local relocation labels retain the destination section and exact offset.
 Private before/after evidence is `work/connections42/trial/proof.json`.
 
-The focused regression checks **59 strict comparisons**: all 51 registered
-Scene methods, plus independent full-TU and extracted-body checks for each of
+The focused regression checks **68 strict comparisons**: all 60 registered
+SceneManager.cpp cases, plus independent full-TU and extracted-body checks for each of
 the four bodies above. Each extracted function has identical complete bytes and
 relocation records to its canonical definition before native execution. The
 test also retains both direct call sites, constructor/store evidence and raw

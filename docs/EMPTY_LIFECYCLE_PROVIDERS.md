@@ -3,8 +3,10 @@
 Two missing providers now have their complete readable definitions:
 GUIManager.cpp defines `GUIManager::OnPaletteChanged()` with the class's other
 methods, before its caller Tick (`GUIManagerHooks.cpp` until W4 U5;
-provisional, the class's unit), and `SceneArchiveFinderLifetime.cpp` defines
-`SceneArchiveFinder::~SceneArchiveFinder()`.
+provisional, the class's unit), and SceneManager.cpp defines
+`SceneArchiveFinder::~SceneArchiveFinder()` after the finder's constructor,
+with its other methods (`SceneArchiveFinderLifetime.cpp` until W4 U5;
+provisional, the class's unit: the body is a fold that places no owner).
 Both bodies are empty because that is the complete observed retail behavior.
 They are separate C++ definitions, not aliases, wrappers or fallback dispatch.
 The GUI hook's original method name, the finder's original class name and their
@@ -41,9 +43,9 @@ The two selected roles have independent direct-call and lifecycle evidence:
 Both definitions remain out of line. Making them inline would erase calls
 and change already verified caller bytes. An out-of-line body in a caller's
 unit does not: with the hook defined before GUIManager::Tick, GUIManager.obj
-gains only the one-byte function and Tick keeps its call (objproof, U5). The
-finder's destructor stays in its own file, which includes only the class
-declaration.
+gains only the one-byte function and Tick keeps its call (objproof, U5). So
+does SceneManager.obj with the finder's destructor; its caller,
+TrackGame::Shutdown, is in trkgame.cpp.
 
 ## Verification
 
@@ -55,8 +57,7 @@ python -m unittest discover -s tests -p test_empty_lifecycle_providers.py -v
 
 Authentic VC6 SP3 emits each provider as a distinct public function with a
 one-byte COFF function extent and no relocation, exactly matching the complete
-retail body. The finder's object has no external imports, CRT initialization
-or non-debug relocations.
+retail body; the test checks each in its unit's object.
 The focused test decodes full caller bodies from their true entries before
 checking the receiver setup, direct call sites and separate deallocation.
 Actual caller objects must retain calls to the role-specific provider symbols.
@@ -64,7 +65,7 @@ Actual caller objects must retain calls to the role-specific provider symbols.
 Compile-only fixture functions independently check that a supplied pointer is
 passed unchanged in ECX to each distinct provider. They execute no unconstructed
 objects and do not infer lifecycle semantics from arbitrary receiver storage.
-The test preserves **501 complete strict checks**, including both new providers,
+The test preserves **530 complete strict checks**, including both providers,
 all GUIManager, GameUi, TrackGame and SceneManager calibration entries, and the
 existing scene-finder constructor. No identity of other functions sharing the
 same `RET` address is claimed.

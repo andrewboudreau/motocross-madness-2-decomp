@@ -27506,8 +27506,8 @@ CASES = [
     },
     {
         'name': 'Scene finder empty destructor',
-        'bindings': 'src/krusty2/SceneArchiveFinderLifetime.bindings.json',
-        'source': 'src/krusty2/SceneArchiveFinderLifetime.cpp',
+        'bindings': 'src/krusty2/SceneManager.bindings.json',
+        'source': 'src/krusty2/SceneManager.cpp',
         'symbol': '??1SceneArchiveFinder@@QAE@XZ',
         'target_va': '0x00464e90',
         'target_size': 1,

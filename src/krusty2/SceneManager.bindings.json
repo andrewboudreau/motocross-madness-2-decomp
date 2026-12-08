@@ -429,5 +429,6 @@
   "?CountNodes@SoultreeObject@@QAEHXZ": "0x004fda30",
   "?g_MemTagStack@@3PAVMemTagStack@@A": "0x0056df04",
   "__real@4@3ff98efa340000000000": "0x00550480",
-  "_strchr": "0x00535f10"
+  "_strchr": "0x00535f10",
+  "??1SceneArchiveFinder@@QAE@XZ": "0x00464e90"
 }

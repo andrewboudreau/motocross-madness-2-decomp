@@ -76,7 +76,7 @@ folded form at `0x004ec3c3`.
 `tests/test_scene_callbacks.py` compiles SceneManager.cpp, and a copy of the
 six definitions taken from its text after the class header, which it links
 with `tests/fixtures/scene_callbacks.cpp`. It verifies the six strict bodies
-in the unit and in the copy, the unit's 53 other cases, the 78 call
+in the unit and in the copy, the unit's 54 other cases, the 78 call
 boundaries, and **36,864 native calls**: 256 storage patterns, eight argument
 patterns, three receiver arrangements, and six methods. Every call checks the
 complete prepared Scene-sized storage and adjacent guards. Receiver arrangements
