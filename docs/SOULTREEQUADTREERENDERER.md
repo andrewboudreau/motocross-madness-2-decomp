@@ -12,9 +12,10 @@ exact; the physics runner checks them
   (`0x005046e0`) and RemoveNodesFromQuadtree (`0x005047f0`): the debug
   allocator's `new(__FILE__, 0x63)` and `new(__FILE__, 0x7f)` of the
   0x94-byte GameObjectIterator, at `0x00504719` and `0x00504829`.
-- Extent `0x00504490..0x005048cf`, between SoulTreePhysics.cpp and the next
-  unit. Every function in it either refers to the string or is a method of
-  the same class laid out with them.
+- Extent `0x00504490..0x0050493f`, between SoulTreePhysics.cpp and
+  Spheres.cpp (`0x00504940`): OnControlPress ends with its `ret 8` at
+  `0x00504932`, then nop padding. Every function in it either refers to the
+  string or is a method of the same class laid out with them.
 
 ## Class
 
