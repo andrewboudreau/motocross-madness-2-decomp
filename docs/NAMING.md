@@ -602,13 +602,15 @@ Blocked merges:
   six-argument Setup changes `LoadEventObjects`' bytes and relocations.
   The bring-up already corrects this.
 - `UnknownQuarryRaceObject` to `SoultreeQuadTreeRenderer`.
-  - SoultreeQuadTreeRenderer.h declares its own TU-local `SoultreeObject`
+  - SoultreeQuadTreeRenderer.h declared its own TU-local `SoultreeObject`
     and `D3DIMSoultreeObject`.
   - The loader and the sample include EventManager.h, LightEmitter.h and
     SceneManager.h, which reach D3DIMSoulTree.h's definitions of the same
-    classes, so the compiler reports C2011.
-  - `G3Q_QuadTreeRendererInsertNodes` therefore keeps
+    classes, so the compiler reported C2011.
+  - `G3Q_QuadTreeRendererInsertNodes` therefore kept
     Group3_QuarryLinkKrusty.cpp alive.
+  - Both local classes are gone since 2026-12-07: SoultreeQuadTreeRenderer.cpp
+    includes D3DIMSoulTree.h and reads the real classes.
 - `UnknownQuarryBikeCamera` to `KrustyBikeCamera`.
   - KrustyBikeCamera.h itself shares the loader unit without errors.
   - The loader writes nine VehicleCamera, BikeCamera and KrustyBikeCamera
@@ -1703,7 +1705,7 @@ tools/run_calibration.py were renamed with the types.
 | `UnknownDeviceObjectData`, `UnknownEffectParams`, `UnknownEffectInfo`, `UnknownDeviceInstance`, `UnknownObjectInstance`, `UnknownDataFormat`, `UnknownDeviceCaps`, `UnknownInputProperty`, `UnknownInputPropertyRange`, `UnknownEnvelope`, `UnknownPeriodic`, `UnknownJoystickState` | `DIDeviceObjectData`, `DIEffect`, `DIEffectInfo`, `DIDeviceInstance`, `DIDeviceObjectInstance`, `DIDataFormat`, `DIDevCaps`, `DIPropDword`, `DIPropRange`, `DIEnvelope`, `DIPeriodic`, `DIJoyState` | 2 | PCInputDevice.h and PCJoystickDevice.h: each layout and size is the DirectInput 7 structure the call that fills it takes (GetDeviceData, CreateEffect, GetEffectInfo, EnumDevices, EnumObjects, SetDataFormat with `c_dfDI*`, GetCapabilities, Get/SetProperty with DIPROP_* headers, GetDeviceState). `c_dfDIKeyboard`/`c_dfDIMouse`/`c_dfDIJoystick` are `extern "C"`, so their decorated names do not carry the type. |
 | `UnknownDeviceIdentifier`, `UnknownBltFx`, `UnknownEnumCallback`, `UnknownViewport`, `UnknownScreenVertex`, `UnknownMediaSurfaceDesc` | `DDDeviceIdentifier2`, `DDBltFx`, `DDEnumCallback`, `D3DViewport7`, `D3DTLVertex`, `DDSurfaceDesc` | 2 | The 0x430-byte GetDeviceIdentifier record, the Blt effects record, the DirectDrawEnumerateA callback, the SetViewport record, the FVF 0x1c4 vertex and MediaControl's 0x6c-byte (DirectX 6) surface description. Earlier waves' convention: `DDSurfaceDesc2`, `DDSCaps2`, `DDPixelFormat`. |
 | `UnknownFogBackdropVertex` | `FogBackdropVertex` | 3 | Fog.cpp's backdrop vertex; it is the D3DTLVERTEX layout, but PCVideoCard.cpp's `D3DTLVertex` is a separate local definition, so the role name avoids two definitions of one name. |
-| `UnknownLogFont`, `UnknownTextExtent`, `UnknownMemoryStatus`, `UnknownWaveFormat`, `UnknownPaletteEntry` | `LogFont`, `Win32Size`, `MemoryStatus`, `WaveFormatEx`, `PaletteEntry` | 2 | The CreateFontIndirectA record (0x3c bytes, three local definitions), GetTextExtentPoint32A's SIZE, GlobalMemoryStatus's record (two local definitions), the WAVEFORMATEX the primary buffer's SetFormat takes, and the PALETTEENTRY table. Win32Size follows Wave 14's `Win32Rect`. |
+| `UnknownLogFont`, `UnknownTextExtent`, `UnknownMemoryStatus`, `UnknownWaveFormat`, `UnknownPaletteEntry` | `LogFont`, `Win32Size`, `MemoryStatus`, `WaveFormatEx`, `PaletteEntry` | 2 | The CreateFontIndirectA record (0x3c bytes, defined in TrackOverlay.cpp), GetTextExtentPoint32A's SIZE, GlobalMemoryStatus's record (one stand-in, `src/sdk/MemoryStatus.h`), the WAVEFORMATEX the primary buffer's SetFormat takes, and the PALETTEENTRY table. Win32Size follows Wave 14's `Win32Rect`. |
 | `UnknownEaxListenerParameters` | `EaxReverbProperties` | 2 | The 16-byte {environment, volume, decayTime, damping} record RaceSound passes to PCSoundInterface `0x004bed40` (for example environment 9, volume 0.361, decay 7.0, damping 0.332): EAX 1.0's EAX_REVERBPROPERTIES. |
 | `UnknownLobbyGetProperty`, `UnknownLobbyGetPropertyResponse` | `DPLMsgGetProperty`, `DPLMsgGetPropertyResponse` | 2 | MSZoneInterface.cpp's lobby messages type 7 and type 8: DPLMSG_GETPROPERTY and DPLMSG_GETPROPERTYRESPONSE. |
 | `UnknownQuarryLeaveMessage` (QuarryStuntEvent.cpp), `UnknownPlayerLeftMessage` (SelectGamePicProcs.cpp only) | `DPMsgDestroyPlayerOrGroup` | 2 | System message 5 is DPSYS_DESTROYPLAYERORGROUP; both views read the player id at +0x08 (dpId) and leave +0x04 (dwPlayerType). Neither unit includes the other. |
@@ -2512,7 +2514,8 @@ Method:
   `LoadProgressCallback`, which is already the name of the function
   0x0045cb20 that is passed through it, so the typedef is `LoadProgressFn`.
   `UnknownSoultreeClipper` is the type of the extern `g_visibilityClipper`
-  in D3DIMSoulTreeNearMisses.cpp, so it keeps its name.
+  in D3DIMSoulTreeNearMisses.cpp, so it keeps its name. (The view is gone
+  since 2026-12-07: D3DIMSoulTree.cpp includes VisibilityClipper.h.)
 - work/naming/rename.py rewrote each name as an identifier and inside
   decorated names (`PAVOld@@`, `?Method@Old@@`, `??0Old@@`) across the
   tracked tree, .bindings.json keys, tools/run_calibration.py, tests and docs
@@ -3257,7 +3260,9 @@ Two proposed renames were reverted:
   the type is the type of the extern global `g_visibilityClipper`, so the
   global's decorated name changed. test_clipper_global_connections could then
   no longer resolve it to retail (`RelocationError: unresolved symbol`).
-  Renaming the type of a global is excluded, so it was reverted.
+  Renaming the type of a global is excluded, so it was reverted. The view
+  itself is gone since 2026-12-07: D3DIMSoulTree.cpp includes
+  VisibilityClipper.h.
 
 A check of every old object (work/naming/w28/datasyms.py, rttisyms.py) found
 that no data, RTTI, vtable or guard symbol name contains a renamed name.
@@ -5754,8 +5759,8 @@ view and its two casts in Bike.cpp and Vehicle.cpp remain.
 
 ## CollisionVec3 fold measured, not applied (2026-11-30)
 
-CollisionVec3 (CollisionTypes.h, plus a member-only copy in
-PlacementQueries.cpp) has Vec3's layout, but two traits differ: its
+CollisionVec3 (CollisionTypes.h; PlacementQueries.cpp's member-only copy
+is gone since 2026-12-07) has Vec3's layout, but two traits differ: its
 three-float constructor is declared only, so every construction calls
 0x00404e60 out of line, and its `-`, `+` and `* s` operators store the
 members into a local instead of returning through the constructor.

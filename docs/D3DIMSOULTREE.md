@@ -17,7 +17,7 @@ D3DIMSoultreeModifier.cpp. Its kVec3 `$E` set sits mid-file at
 large drawing function with a jump table; fnlist's starts inside it are
 false.
 
-In this tree, SoultreeObject is a view with real bases
+In this tree, SoultreeObject is the RTTI class with its real bases
 (`QuadTreeObject` from src/krusty2/QuadTreeObject.h, GameObject). Its primary hierarchy methods
 now share the [loading and cloning declarations](SOULTREE_HIERARCHY_CONNECTIONS.md)
 with the canonical soultree provider. Their slots remain 2, 3, 6, 7 and 8;

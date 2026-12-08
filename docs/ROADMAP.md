@@ -54,7 +54,7 @@ and has all of these:
 | Linked census, all sizes | 3361/3522 strict exact (73.6% of bytes) |
 | Calibration | 3062/3063 pairs, 3114 cases (SetFollowedRacer only) |
 | Physics `--strict` | 1095/1154 |
-| `audit_bindings` | 227 files, 14394 bindings, 0 findings; `stale_bindings` 0 keys that no built object names |
+| `audit_bindings` | 222 files, 14347 bindings, 0 findings; `stale_bindings` 0 keys that no built object names |
 | Vtable audit | 7315/7317 slots ok, 2 informational |
 | Whole-image coverage | every byte of 0x401000..0x533040 attributed but 0x463a30 (now registered); no game code from retail bytes; nothing stubbed |
 | Live runs | last source-build run 2026-11-05; 529 commits to `src/` since |
@@ -173,12 +173,19 @@ accepts the demo EULA.
   equals retail's 12,288 bytes once its six data-entry RVAs are taken relative
   to the section; it sits one page lower because `.data` is 0x800 bytes short
   ([GAME_BUILD](GAME_BUILD.md#resources)).
-- Data: compile through the retail `D:\aardvark\VC\krusty2\` path so the
-  `__FILE__` strings and their `??_C@` names match; bind the 64 unbound data
-  symbols and the 483 uncovered data runs; extend the comparer to RTTI, vtable
-  and EH tables.
-- Library identity: regenerate the CRT atlas with span attribution; identify or
-  exclude the x87 span loops 0x548b60/0x549038.
+- Data: the comparer covers vtables, RTTI and EH tables since 2026-12-07, and
+  each of the 148 retail data runs no bound symbol covers has a class (108 `__FILE__` paths, 24 GUIDs no code names, 10 unreferenced values, 3 library or assembly data, 2 table ends and 1 string tail;
+  [REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)). Left: compile
+  through the retail `D:\aardvark\VC\krusty2\` path so the `__FILE__`
+  strings and their `??_C@` names match (110 unbound paths); the 45 `.bss`
+  header-static copies (W4) and the 222 FuncInfo tables, which need their
+  functions bound; the 23 differing vtable slots; the 20 AMSTRMID GUIDs,
+  whose library is not VC6's.
+- Library identity: done 2026-12-07. The CRT atlas is regenerated with span
+  attribution ([VC6_CRT_ATLAS](VC6_CRT_ATLAS.md#span-attribution)). The x87
+  span loops 0x548b60/0x549038 are the one Masm613 object the Rich header
+  counts beyond the 35 linked LIBCMT ones, a game assembly module (strong
+  inference; its provider is unknown).
 
 ### W4. Original units (L, about 20 sessions)
 
@@ -257,7 +264,7 @@ offsets, one in FollowCamera.h and one in Recorder.h); S3 rewrites them.
 | Batch | Work |
 |---|---|
 | T0 | Done 2026-12-07: `tools/type_census.py` counts all 252 RTTI descriptors (247 defined in `src/`, the 5 CRT classes not) and sorts the 534 other type names by shape and evidence: 41 views (37 tied to 25 RTTI classes), 31 COM, 42 vector, 9 matrix, 411 plain ([CLASS_MODEL.md](CLASS_MODEL.md#type-census)). `tools/stale_bindings.py` classified 51 stale keys: 55 entries removed, 1 rekeyed, none left |
-| T1 | Unit-local duplicate types (8 names with several bodies) |
+| T1 | Done 2026-12-07: one definition per type (`tools/type_census.py`: 534 names, 534 definitions), every object IDENTICAL. Left for later batches: MorphBastardModifier's `MbVector3Call` is the same view under its own link alias (a rename), ProjectedShadow.cpp's four constants could come from Math3D.h, and `CollisionObject::ignoreList` (an `int` read as a pointer) and `QuadTreeObject::objectTypeId` (a `char` compared unsigned) go to T7 |
 | T2 | Typedef aliases and the duplicated DirectX 7 COM declarations |
 | T3 | `GameObject::renderContext` to `RenderTarget*` with its 41 `void*` parameters (removes about 275 casts); Tire's constructor types; `modelNode` downcasts to `static_cast` |
 | T4 | About 20 views that do not depend on vector types; view filler slots named from their target class (95 nameable) |
