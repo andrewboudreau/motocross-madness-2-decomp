@@ -537,6 +537,13 @@ int StatsOverlay::SetStatsSource(BikeRace* source)
     return 1;
 }
 
+// The quarry event passes its cue index to its stats overlay; the overlay
+// ignores it.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+void StatsOverlay::SetCueIndex(int)
+{
+}
+
 // Redraws the panel for the view mode; 0 when that failed.
 int StatsOverlay::Redraw()
 {

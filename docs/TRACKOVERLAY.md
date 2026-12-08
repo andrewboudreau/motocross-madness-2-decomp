@@ -47,7 +47,8 @@ at lines 2284 and 2294). Its +0x2d8 holds the racers' name tags.
 StatsOverlay::OnControlPress is the shared "return 0" body `0x004dc4c0`
 (folded with ProjectedShadow's slot 23 and Terrain's slot 22), and
 SetCueIndex is a shared empty `ret 4` body that QuarryStuntEvent.cpp
-(`0x004de4a3`) passes the visual cue index. QuarryStuntEvent.cpp calls
+(`0x004de4a3`) passes the visual cue index; both are defined here, with
+`//! order` tags ([STATS_OVERLAY_DEFAULT.md](STATS_OVERLAY_DEFAULT.md)). QuarryStuntEvent.cpp calls
 StatsOverlay::LoadPanel (`0x004e0a9c`), ChatOverlay::Setup (`0x004e0965`)
 and ChatOverlay::CollectRacers (`0x004e02c7`); bikerace.cpp calls
 HandleChatKey (`0x0041f5b1`). The chat message (type 0x85) is sent as 0x4e

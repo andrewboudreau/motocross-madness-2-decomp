@@ -136,7 +136,7 @@
     "case_count:tests/test_chat_name_tag_draw.py": {
       "covers": ["src/krusty2/TrackOverlay.cpp", "tests/test_chat_name_tag_draw.py", "tools/run_calibration.py"],
       "tests": ["tests/test_chat_name_tag_draw.py"],
-      "value": 102
+      "value": 103
     },
     "case_count:tests/test_collision_object_zero.py": {
       "covers": ["src/krusty2/CollisionObject.cpp", "tests/test_collision_object_zero.py"],
@@ -341,7 +341,7 @@
     "case_count:tests/test_terrain_connections.py": {
       "covers": ["src/krusty2/FileStream.cpp", "src/krusty2/Grid1.cpp", "src/krusty2/QuarryStuntEvent.cpp", "src/krusty2/Terrain.cpp", "src/krusty2/TerrainSupport.cpp", "src/krusty2/TrackOverlay.cpp", "src/krusty2/targets.json", "tests/test_terrain_connections.py", "tools/run_calibration.py"],
       "tests": ["tests/test_terrain_connections.py"],
-      "value": 203
+      "value": 204
     },
     "case_count:tests/test_terrain_draw_state.py": {
       "covers": ["src/krusty2/Griddraw.cpp", "src/krusty2/Terrain.cpp", "src/krusty2/targets.json", "tests/test_terrain_draw_state.py", "tools/run_calibration.py"],
@@ -421,7 +421,7 @@
     "chat_name_tag:src/krusty2/TrackOverlay.cpp": {
       "covers": ["src/krusty2/TrackOverlay.cpp"],
       "tests": ["tests/test_chat_name_tag_draw.py"],
-      "value": {"sections": 235, "relocations": 1043, "sha256": "afdf3086c37940d1aa54b1367d0d6ca2ad4be52d0ce1c90fa4189353d411407b"}
+      "value": {"sections": 236, "relocations": 1043, "sha256": "7d8120999fab4ed94335f97738c00089a0f5f3fc13a66c6bc93768e981705ee1"}
     },
     "clipper_global:src/krusty2/D3DIMSoultreeShadow.cpp": {
       "covers": ["src/krusty2/D3DIMSoultreeShadow.cpp"],
@@ -451,7 +451,7 @@
     "clipper_global:src/krusty2/TrackOverlay.cpp": {
       "covers": ["src/krusty2/TrackOverlay.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 235, "relocations": 1043, "sha256": "c9a6191afe38fb0b572d13b772063c6ce815459428e38742555475ab6458e98c"}
+      "value": {"sections": 236, "relocations": 1043, "sha256": "c9c86b27bd5c77187f2c260f2daf2c5d3847f87f0f2ef7b83efee7ececde92e0"}
     },
     "clipper_global:src/krusty2/VisibilityQuadTree.cpp": {
       "covers": ["src/krusty2/VisibilityQuadTree.cpp"],
@@ -822,7 +822,7 @@
     "object_totals:tests/test_clipper_global_connections.py": {
       "covers": ["src/krusty2/D3DIMSoultreeShadow.cpp", "src/krusty2/EcoSystem.cpp", "src/krusty2/FollowCam.cpp", "src/krusty2/Griddraw.cpp", "src/krusty2/Terrain.cpp", "src/krusty2/TrackOverlay.cpp", "src/krusty2/VisibilityQuadTree.cpp", "src/krusty2/cubedraw.cpp", "tests/test_clipper_global_connections.py"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 946, "relocations": 4672}
+      "value": {"sections": 947, "relocations": 4672}
     },
     "object_totals:tests/test_uianim_connections.py": {
       "covers": ["src/krusty2/GUIManager.cpp", "src/krusty2/dlgprocs.cpp", "tests/test_uianim_connections.py"],
@@ -1587,7 +1587,7 @@
     "stats_standings:src/krusty2/TrackOverlay.cpp": {
       "covers": ["src/krusty2/TrackOverlay.cpp"],
       "tests": ["tests/test_stats_standings_draw.py"],
-      "value": {"sections": 235, "relocations": 1043, "sha256": "afdf3086c37940d1aa54b1367d0d6ca2ad4be52d0ce1c90fa4189353d411407b"}
+      "value": {"sections": 236, "relocations": 1043, "sha256": "7d8120999fab4ed94335f97738c00089a0f5f3fc13a66c6bc93768e981705ee1"}
     },
     "stats_standings:src/krusty2/TrackOverlay.cpp#candidate": {
       "covers": ["src/krusty2/TrackOverlay.cpp"],
@@ -1747,7 +1747,7 @@
     "visibility:src/krusty2/TrackOverlay.cpp": {
       "covers": ["src/krusty2/TrackOverlay.cpp"],
       "tests": ["tests/test_visibility_connections.py"],
-      "value": {"sections": 235, "relocations": 1043, "sha256": "c9a6191afe38fb0b572d13b772063c6ce815459428e38742555475ab6458e98c"}
+      "value": {"sections": 236, "relocations": 1043, "sha256": "c9c86b27bd5c77187f2c260f2daf2c5d3847f87f0f2ef7b83efee7ececde92e0"}
     },
     "visibility:src/krusty2/VisibilityQuadTree.cpp": {
       "covers": ["src/krusty2/VisibilityQuadTree.cpp"],

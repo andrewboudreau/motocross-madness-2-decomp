@@ -52,8 +52,8 @@ CASES = [
      'reason': 'Complete no-argument constructor identified by full actual producer and receiver/field '
                'dataflow; class name and original TU provisional, no identity inference from shared body.'},
     {'name': 'StatsOverlay cue default method',
-     'source': 'src/krusty2/StatsOverlayDefaults.cpp',
-     'bindings': 'src/krusty2/StatsOverlayDefaults.bindings.json',
+     'source': 'src/krusty2/TrackOverlay.cpp',
+     'bindings': 'src/krusty2/TrackOverlay.bindings.json',
      'symbol': '?SetCueIndex@StatsOverlay@@QAEXH@Z',
      'target_va': '0x00464e80',
      'target_size': 3,

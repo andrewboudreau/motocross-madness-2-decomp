@@ -6,6 +6,13 @@ three-byte `RET 4` at `0x00464e80`, followed by thirteen alignment NOPs. The
 neighboring one-byte collision return at `0x00464e90` has a different calling
 convention. Neither method is identified solely by sharing an empty address.
 
+TrackOverlay.cpp defines it, after SetStatsSource (`StatsOverlayDefaults.cpp`
+until W4 U5). The unit is provisional, the class's unit: `0x00464e80` is an
+identical-code fold inside FollowCam.cpp's span, so it places no owner and the
+method's place in the file is unknown (an `//! order` tag). TrackOverlay.cpp
+holds every other out-of-line StatsOverlay method, including the folded
+OnControlPress, and its constructor writes the primary table.
+
 The complete strict 1,049-byte `BaseQuarryEvent::CreateOverlays` allocates
 `0x9b8` bytes, passes the primary pointer to the StatsOverlay constructor, and
 stores its result at event `+0x5c`. The complete strict 133-byte constructor
@@ -18,17 +25,16 @@ receiver on success, or null on failure. CreateOverlays stores that result
 back into event `+0x5c`. The complete strict 358-byte quarry tick checks the
 cue index against minus one, pushes it as the sole argument, loads the same
 primary receiver into ECX, and calls `0x00464e80` at `0x004de4a3`. It consumes
-no return value and performs no caller stack cleanup. The method name, precise
-semantic purpose and original translation unit remain provisional.
+no return value and performs no caller stack cleanup. The method name and its
+precise semantic purpose remain provisional.
 
-The provider object has only the 40-byte compiler directives and a 16-byte
-executable COMDAT containing the full return and padding. It adds no imports,
-nondebug relocations, storage, virtual table or CRT initializer. Existing
-headers, callers and compiler flags remain unchanged.
+In TrackOverlay.obj the method is one 16-byte executable COMDAT containing the
+full return and padding, with no relocation. (While it had a file of its own,
+that object held only the compiler directives and this COMDAT.)
 
 `tests/test_stats_overlay_default.py` retains five complete strict comparisons,
-the raw RTTI and allocation/return/caller chain, both complete provider sections
-including flags and payloads, and compiled size/member-offset checks. The
+the raw RTTI and allocation/return/caller chain, the method's complete section
+including flags and payload, and compiled size/member-offset checks. The
 calibration runner includes the full three-byte method. These checks establish
 the narrow provider and call ABI; they do not execute a complete quarry event
 or rendering lifetime.

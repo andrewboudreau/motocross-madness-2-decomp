@@ -77,11 +77,11 @@ class StatsOverlayDefaultTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
                 return CoffObject(path)
             targets = (
-                ('src/krusty2/StatsOverlayDefaults', ((SYMBOL, 0x464e80, 3),)),
                 ('src/krusty2/QuarryStuntEvent', (
                     ('?Tick@BaseQuarryEvent@@UAEHM@Z', 0x4de410, 358),
                     ('?CreateOverlays@BaseQuarryEvent@@UAEXXZ', 0x4e07c0, 1049))),
                 ('src/krusty2/TrackOverlay', (
+                    (SYMBOL, 0x464e80, 3),
                     ('??0StatsOverlay@@QAE@H@Z', 0x519370, 133),
                     ('?LoadPanel@StatsOverlay@@QAEPAV1@PAVRenderTarget@@PAVTextureMapManager@@PAVKrustyBikeCamera@@UOverlayRect@@@Z',
                      0x5194b0, 976))))
@@ -90,20 +90,15 @@ class StatsOverlayDefaultTests(unittest.TestCase):
                 for symbol, address, size in cases:
                     result = compare(retail, obj, symbol, address, size, ROOT/(source+'.bindings.json'))
                     self.assertTrue(result['strict_exact'], result)
-                if index == 0:
-                    sections = [s for s in obj.sections if not s.name.startswith('.debug')]
-                    self.assertEqual([(s.name, s.raw_size, s.characteristics) for s in sections],
-                                     [('.drectve', 40, 0x00100a00), ('.text', 16, 0x60501020)])
-                    expected = (b'-defaultlib:LIBCMT -defaultlib:OLDNAMES ', retail.bytes_at_va(0x464e80, 16))
-                    # VC6 pads the directives to four-byte alignment with spaces.
-                    for section, data in zip(sections, expected):
-                        self.assertEqual(obj.data[section.raw_ptr:section.raw_ptr+section.raw_size],
-                                         data.ljust(section.raw_size, b' '))
-                    self.assertFalse([r for r in obj.relocations
-                                      if not obj.section(r.section_number).name.startswith('.debug')])
-                    self.assertEqual([(s.name, s.value) for s in obj.symbols
-                                      if s.storage_class == 2 and s.section_number > 0], [(SYMBOL, 0)])
-                    self.assertFalse([s for s in obj.symbols if s.storage_class == 2 and s.section_number == 0])
+            # TrackOverlay.cpp defines the handler. Its COMDAT is retail's complete
+            # sixteen bytes (the return and the alignment NOPs), with no relocation.
+            entry = obj.find_symbol(SYMBOL)
+            self.assertEqual(entry.value, 0)
+            section = obj.sections[entry.section_number - 1]
+            self.assertEqual((section.name, section.raw_size, section.characteristics),
+                             ('.text', 16, 0x60501020))
+            self.assertEqual(obj.data[section.raw_ptr:section.raw_ptr + 16], retail.bytes_at_va(0x464e80, 16))
+            self.assertFalse([r for r in obj.relocations if r.section_number == entry.section_number])
             layout = out/'layout.cpp'
             layout.write_text('#include "TrackOverlay.h"\n#include "BaseQuarryEvent.h"\n#include <stddef.h>\n'+
                 '\n'.join('typedef char Check%d[(%s)?1:-1];' % (i, expression)
@@ -111,7 +106,7 @@ class StatsOverlayDefaultTests(unittest.TestCase):
                         'offsetof(BaseQuarryEvent,statsOverlay)==0x5c',
                         'sizeof(void (StatsOverlay::*)(int))==4')))+'\n')
             compile_source(layout, 'layout')
-        print('StatsOverlay default:5 full strict bodies; primary RTTI/allocation/caller chain; complete provider object')
+        print('StatsOverlay default:5 full strict bodies; primary RTTI/allocation/caller chain; complete provider section')
 
 
 if __name__ == '__main__':
