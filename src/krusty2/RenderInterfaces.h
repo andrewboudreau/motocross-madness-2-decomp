@@ -248,9 +248,8 @@ struct IDirectDrawClipper {
     virtual long __stdcall SetHWnd(unsigned long flags, void* window);
 };
 
-// The display's gamma control (IDirectDrawGammaControl-shaped, queried from
-// the primary surface).
-struct DirectDrawGammaControl {
+// The display's gamma control, queried from the primary surface.
+struct IDirectDrawGammaControl {
     virtual long __stdcall QueryInterface();
     virtual long __stdcall AddRef();
     virtual long __stdcall Release();

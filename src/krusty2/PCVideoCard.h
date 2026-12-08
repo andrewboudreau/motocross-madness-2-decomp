@@ -68,7 +68,7 @@ public:
     void* surfacePalette;
     IDirectDrawSurface7* primarySurface; // primary; PCGame's OnActivate restores it when lost
     IDirectDrawSurface7* backBuffer;     // back buffer; the render target draws to it when there is no renderSurface
-    DirectDrawGammaControl* gammaControl;
+    IDirectDrawGammaControl* gammaControl;
     IDirectDrawSurface7* renderSurface;  // windowed render surface
     IDirectDrawClipper* clipper;
     void* windowHandle;                        // window handle
