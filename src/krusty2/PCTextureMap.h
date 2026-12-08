@@ -29,7 +29,7 @@ extern DirectDrawSurface* g_SharedMipTextureSurfaces[10];
 extern DirectDrawSurface* g_SharedTextureSurfaces[10];
 
 // A debug switch: when set, CreateSurface dumps the first level of every
-// texture with DumpLevel. TextureSurfaceState.cpp defines it.
+// texture with DumpLevel. PCTexMap.cpp defines it.
 extern int g_DebugDumpTextureLevels;
 
 // Formats the name of a DirectDraw result; callers pass their __FILE__ and

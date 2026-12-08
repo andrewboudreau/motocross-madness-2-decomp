@@ -68,7 +68,8 @@ class GraphicsStateTests(unittest.TestCase):
         self.assert_data_provider('GraphicsState', sizes)
 
     def test_texture_dump_flag_loader_zero_storage_and_direct_reference(self):
-        self.assert_data_provider('TextureSurfaceState', {'g_DebugDumpTextureLevels': 4})
+        self.assert_data_provider('PCTexMap', {'g_DebugDumpTextureLevels': 4},
+                                  names={'?g_DebugDumpTextureLevels@@3HA'})
         retail = PEImage(EXE)
         va = 0x689968
         section = retail.section_for_rva(va - retail.image_base)
@@ -95,10 +96,13 @@ class GraphicsStateTests(unittest.TestCase):
             'g_Pc98ScanCodes': 256 * 4, 'g_KeyboardSubtype': 4, 'g_IsWindowsNT': 4,
         })
 
-    def assert_data_provider(self, stem, sizes):
+    def assert_data_provider(self, stem, sizes, names=None):
+        # names: a unit with code, checked for these of its data only.
         self.assertEqual(sha256_file(EXE),
                          '31fde4cc686a5ee89ef9095b90235325b195596867ecacefe511263e1509b874')
         bindings = json.loads((ROOT / f'src/krusty2/{stem}.bindings.json').read_text())
+        if names is not None:
+            bindings = {name: bindings[name] for name in names}
         retail = PEImage(EXE)
         with tempfile.TemporaryDirectory(prefix='mcm2-graphics-') as tmp:
             path = Path(tmp) / f'{stem}.obj'
@@ -113,7 +117,10 @@ class GraphicsStateTests(unittest.TestCase):
             self.assertEqual(obj.machine, 0x14c)
             definitions = {s.name: s for s in obj.symbols
                            if s.storage_class == 2 and s.section_number > 0}
-            self.assertEqual(set(definitions), set(bindings))
+            if names is None:
+                self.assertEqual(set(definitions), set(bindings))
+            else:
+                self.assertLessEqual(set(bindings), set(definitions))
             if stem == 'Rectangle2DState':
                 self.assertFalse([r for r in obj.relocations
                                   if not obj.section(r.section_number).name.startswith('.debug')])
@@ -123,19 +130,13 @@ class GraphicsStateTests(unittest.TestCase):
                 self.assertEqual(sorted((s.name, s.raw_size) for s in obj.sections
                                         if s.raw_size and s.name in ('.data', '.bss')),
                                  [('.bss', 4), ('.data', 12)])
-            if stem == 'TextureSurfaceState':
-                self.assertFalse([r for r in obj.relocations
-                                  if not obj.section(r.section_number).name.startswith('.debug')])
-                self.assertFalse(any(s.storage_class == 2 and s.section_number == 0
-                                     for s in obj.symbols))
-                self.assertFalse(any(s.name.startswith('.CRT') for s in obj.sections))
-                nondebug = [s for s in obj.sections
-                            if s.raw_size and not s.name.startswith('.debug')
-                            and s.name != '.drectve']
-                self.assertEqual([(s.name, s.raw_size, s.raw_ptr) for s in nondebug],
-                                 [('.bss', 4, 0)])
+            if stem == 'PCTexMap':
+                # The switch is the unit's only zero-filled data.
+                self.assertEqual([(s.raw_size, s.raw_ptr) for s in obj.sections if s.name == '.bss'],
+                                 [(4, 0)])
             # No dynamic initializer is needed for these constants and caches.
-            self.assertFalse(any(s.raw_size and s.characteristics & 0x20 for s in obj.sections))
+            if names is None:
+                self.assertFalse(any(s.raw_size and s.characteristics & 0x20 for s in obj.sections))
             for name, address in bindings.items():
                 with self.subTest(symbol=name):
                     symbol = definitions[name]

@@ -108,22 +108,25 @@ have existing storage providers. These are separate whole-body byte checks;
 the larger helpers are not executed by this scripted fixture.
 See `work/game-build/texture-create-provider-proof.json`.
 
-`src/krusty2/TextureSurfaceState.cpp` supplies the newly referenced
-`g_DebugDumpTextureLevels` as an ordinary mutable `int`. Its four retail bytes
-at `0x00689968` lie beyond raw data in the writable `.data` section's virtual
-tail and are zeroed by the PE loader. The sole encoded address occurrence
-across file-backed sections is operand `0x004c7097` of the full-DWORD load at
-`0x004c7096`. No other direct address reference was located; this does not
-exclude possible indirect writes. The definition preserves the nonzero dump
-branch and does not replace it with constant false.
+`src/krusty2/PCTexMap.cpp` defines `g_DebugDumpTextureLevels`, an ordinary
+mutable `int`, ahead of its code. Its four retail bytes at `0x00689968` lie
+beyond raw data in the writable `.data` section's virtual tail and are zeroed
+by the PE loader. The sole encoded address occurrence across file-backed
+sections is operand `0x004c7097` of the full-DWORD load at `0x004c7096`. No
+other direct address reference was located; this does not exclude possible
+indirect writes. The definition preserves the nonzero dump branch and does
+not replace it with constant false.
 
-The new data-only object has exactly four bytes of writable BSS, no imports,
-functions, CRT initializer or nondebug relocations. The separate file avoids
-changing VC6's existing GraphicsState BSS symbol order; that source and all
-its storage remain unchanged. Original TU ownership is unknown.
+The unit is provisional. The word lies after PCRenderTarget.obj's `.bss`
+(`s_screenshotIndex`, `0x0068995c`) and before AxisSettle.obj's
+(`0x00689970`..). Of the units linked between those two (PCTexMap.cpp,
+PCVideoCard.cpp, PeakHold.cpp), only PCTexMap.cpp uses it, and it also uses
+the word before it, `g_DebugCountTextureMemory` (`0x00689964`, still in
+GraphicsState.cpp). Until W4 U5 the switch was defined in a file of its own,
+`TextureSurfaceState.cpp`. In the unit's object it is the only `.bss` (four
+bytes); no code section changed when it moved in.
 `tests/test_graphics_state.py` verifies the full value, extent, section flags,
-loader-zero range and DWORD reference. Private object evidence is recorded in
-`work/game-build/texture-dump-storage-proof.json`.
+loader-zero range and DWORD reference.
 
 ```powershell
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
