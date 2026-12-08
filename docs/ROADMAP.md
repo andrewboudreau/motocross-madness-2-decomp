@@ -54,7 +54,7 @@ and has all of these:
 | Linked census, all sizes | 3361/3522 strict exact (73.6% of bytes) |
 | Calibration | 3062/3063 pairs, 3114 cases (SetFollowedRacer only) |
 | Physics `--strict` | 1095/1154 |
-| `audit_bindings` | 222 files, 14347 bindings, 0 findings; `stale_bindings` 0 keys that no built object names |
+| `audit_bindings` | 222 files, 14351 bindings, 0 findings; `stale_bindings` 0 keys that no built object names |
 | Vtable audit | 7315/7317 slots ok, 2 informational |
 | Whole-image coverage | every byte of 0x401000..0x533040 attributed but 0x463a30 (now registered); no game code from retail bytes; nothing stubbed |
 | Live runs | last source-build run 2026-11-05; 529 commits to `src/` since |
@@ -179,7 +179,9 @@ accepts the demo EULA.
   through the retail `D:\aardvark\VC\krusty2\` path so the `__FILE__`
   strings and their `??_C@` names match (110 unbound paths); the 45 `.bss`
   header-static copies (W4) and the 222 FuncInfo tables, which need their
-  functions bound; the 23 differing vtable slots; the 20 AMSTRMID GUIDs,
+  functions bound; the 20 differing vtable slots (16 point to another copy
+  of an identical trivial body, 4 wait on branch `w3f-held-overrides`,
+  whose declarations move declaration-count windows); the 20 AMSTRMID GUIDs,
   whose library is not VC6's.
 - Library identity: done 2026-12-07. The CRT atlas is regenerated with span
   attribution ([VC6_CRT_ATLAS](VC6_CRT_ATLAS.md#span-attribution)). The x87
