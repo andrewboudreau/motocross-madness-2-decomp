@@ -7,7 +7,9 @@ the physics runner score the samples and canonical files they compile, but not
 the body the game actually links. This tool reads the build's linker map,
 names each linked function, looks up the retail VA that ``*.bindings.json``
 files and calibration cases claim for that symbol (``load_bindings`` from the
-vtable audit), and compares the two bodies instruction by instruction.
+vtable audit), or that a manifest entry or calibration case claims for part of
+it (``target_symbols``, ``case_symbols``), and compares the two bodies
+instruction by instruction.
 
 Scores are a difflib ratio over normalised instructions with call/jump targets,
 absolute addresses, stack displacements and registers masked (``--strict``
@@ -51,7 +53,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from mcm2tool.pe import PEFormatError, PEImage  # noqa: E402
-from tools.audit_game_vtables import DEFAULT_RETAIL, latest_build, load_bindings  # noqa: E402
+from tools.audit_game_vtables import (DEFAULT_RETAIL, calibration_cases, latest_build,  # noqa: E402
+                                      load_bindings, manifest_paths)
 from tools.frame_layout import disassemble  # noqa: E402
 from tools.rank_near_misses import JUMP_TABLE, norm, shape  # noqa: E402
 
@@ -91,8 +94,8 @@ def retail_sizes(root: Path = ROOT) -> dict[int, int]:
                         out.setdefault(int(case['target_va'], 16), int(case['target_size']))
                     except (ValueError, TypeError):
                         pass
-    # Promoted units keep their reviewed extents in src/**/targets.json.
-    for path in sorted(p for base in ('samples', 'src') for p in (root / base).rglob('targets.json')):
+    # Promoted units keep their reviewed extents in their manifests.
+    for path in manifest_paths(root):
         try:
             data = json.loads(path.read_text(encoding='utf-8'))
         except ValueError:
@@ -103,25 +106,59 @@ def retail_sizes(root: Path = ROOT) -> dict[int, int]:
     return out
 
 
-def target_symbols(funcs, bindings, root: Path = ROOT) -> dict[str, int]:
-    """Linked symbol -> VA for targets.json entries named only by ``candidate_symbol_contains``.
+def unit_object(source: str | None) -> str | None:
+    """The object a source file compiles to, as the map names it (lower case)."""
+    return Path(source).stem.lower() + '.obj' if source else None
 
-    Reads samples/ and promoted units in src/; used only when exactly one unbound linked
-    symbol contains the substring.
+
+def fragment_symbol(text: str, obj: str | None, funcs, bindings) -> str | None:
+    """The one unbound linked function whose name contains ``text``: over the whole map, else
+    among the functions of ``obj``, the registration's own unit; None if there is not one."""
+    hits = {name for _, name, _ in funcs if text in name and name not in bindings}
+    if len(hits) != 1 and obj:
+        hits = {name for _, name, o in funcs if o.lower() == obj and text in name and name not in bindings}
+    return hits.pop() if len(hits) == 1 else None
+
+
+def target_symbols(funcs, bindings, root: Path = ROOT) -> dict[str, int]:
+    """Linked symbol -> VA for manifest entries named only by ``candidate_symbol_contains``.
+
+    Reads samples/ and promoted units in src/, ``targets.json`` and ``<Unit>.targets.json``
+    alike (an entry's unit is its ``source``, else that ``<Unit>.cpp``); see ``fragment_symbol``.
     """
     out: dict[str, int] = {}
-    for path in sorted(p for base in ('samples', 'src') for p in (root / base).rglob('targets.json')):
+    for path in manifest_paths(root):
         try:
             data = json.loads(path.read_text(encoding='utf-8'))
         except ValueError:
             continue
+        unit = path.name[:-len('.targets.json')] + '.cpp' if path.name.endswith('.targets.json') else None
         for t in data if isinstance(data, list) else []:
             sub = t.get('candidate_symbol_contains') if isinstance(t, dict) else None
             if not sub or not t.get('target_va'):
                 continue
-            hits = {name for _, name, _ in funcs if sub in name and name not in bindings}
-            if len(hits) == 1:
-                out[hits.pop()] = int(t['target_va'], 16)
+            hit = fragment_symbol(sub, unit_object(t.get('source') or unit), funcs, bindings)
+            if hit:
+                out[hit] = int(t['target_va'], 16)
+    return out
+
+
+def case_symbols(funcs, bindings, root: Path = ROOT) -> dict[str, int]:
+    """Linked symbol -> VA for calibration cases whose ``symbol`` is part of a name.
+
+    tools/run_calibration.py takes the one symbol of the case's object that contains
+    it (mcm2tool/coff.py's ``find_symbol``); here, ``fragment_symbol`` with the case's
+    ``source`` as its unit.
+    """
+    names = {name for _, name, _ in funcs}
+    out: dict[str, int] = {}
+    for case in calibration_cases(root):
+        text, va = case.get('symbol'), case.get('target_va')
+        if not text or not va or text in names:
+            continue
+        hit = fragment_symbol(text, unit_object(case.get('source')), funcs, bindings)
+        if hit:
+            out[hit] = int(va, 16)
     return out
 
 
@@ -308,8 +345,9 @@ def score_build(build: Path, retail: Path, min_size: int, strict: bool,
     built = PEImage(build / 'mcm2.exe')
     ret = PEImage(retail)
     bindings = load_bindings()
-    for symbol, va in target_symbols(funcs, bindings).items():
-        bindings.setdefault(symbol, set()).add(va)
+    for resolve in (target_symbols, case_symbols):
+        for symbol, va in resolve(funcs, bindings).items():
+            bindings.setdefault(symbol, set()).add(va)
     sizes = retail_sizes()
     index = {va: k for k, (va, _, _) in enumerate(funcs)}
     at_va: dict[int, list[int]] = {}

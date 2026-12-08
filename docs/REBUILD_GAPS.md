@@ -492,8 +492,14 @@ not link and its casts truncated. `link_aliases` and a `/QIfist` build now let
 the game link the sample
 ([GAME_BUILD.md](GAME_BUILD.md#projectedshadow-near-miss-bodies)).
 
-Targets named only by `candidate_symbol_contains` in a `targets.json` are bound
-too when exactly one otherwise unbound linked symbol contains the substring.
+Targets named only by part of a symbol, a manifest entry's
+`candidate_symbol_contains` (in `targets.json` or a unit's `<Unit>.targets.json`)
+or a calibration case's `symbol`, are bound too when exactly one otherwise
+unbound linked symbol contains the text, over the whole map or else among the
+functions of the entry's own unit, as calibration finds a case's symbol in its
+object. Until 2026-12-08 the census read neither unit manifests, case
+fragments, the second `CASES +=` block nor a unit's own functions: 17 exact
+bodies of 32 bytes or more (2,164 B) went unscored.
 On main c6e743e3 (2026-11-11) the tool scores 2,694 functions (1,126,560
 bytes); 801,185 of those bytes score 1.000 and the byte-weighted masked score
 is 0.986. It also lists linked bodies that
@@ -871,13 +877,17 @@ It places every data symbol of each object: publics and static functions from
 the static sections, EH funclets (`.text$x`) and FuncInfo tables (`.xdata$x`)
 included. A vtable's COL word, which no symbol names, becomes a
 `??_7... [COL]` row. It binds each symbol to a retail VA. The evidence,
-strongest first, is: unit bindings, link aliases, RTTI (the names VC6 gives
+strongest first, is: unit bindings (with the calibration cases, and the
+functions a manifest entry or case names by part of a symbol, resolved as the
+census resolves them), link aliases, RTTI (the names VC6 gives
 retail's parsed type descriptors, base class descriptors and arrays, hierarchy
 descriptors, locators and vtables), code (a FuncInfo or SEH scope table named
 by the prologue of a bound function in both images, or by the handler stub the
 census binds for it), imports/LIBCMT atlas, a VA
 in the name, a VA in the definition's comment, the retail value of a bound
-pointer, and unique content (string literals; GUIDs, the libraries' included).
+pointer, and unique content (string literals; GUIDs, the libraries' included;
+LIBCMT's `__purecall`, which the vtable audit finds with its call operand
+masked).
 It then compares the initialised bytes with relocations resolved. Vtable slots
 resolve through function bindings, and an adjustor thunk compares equal when
 retail's slot holds a thunk with the same adjustment to the bound target. A
@@ -899,14 +909,16 @@ Result for the 202-unit build (2026-12-08):
 | string literals | 2,146 | 30,853 (30,852) | 0 | 0 | 110 (local `__FILE__` paths) |
 | `__real` constants | 340 | 1,440 | 0 | 0 | 0 |
 | GUIDs | 89 | 1,104 | 0 | 0 | 20 (320 B) |
-| vtables and COL words | 545 (279 + 266) | 27,832 | 48 (12 slots, 8 vtables) | 2,520 (630 slots) | 0 |
+| vtables and COL words | 545 (279 + 266) | 30,364 | 36 (9 slots, 8 vtables) | 0 | 0 |
 | RTTI records | 1,266 | 26,134 | 0 | 0 | 0 |
 | EH tables | 791 | 18,792 | 0 | 104 | 0 |
 
 Binding evidence: 3,672 bindings, 1,249 RTTI, 406 pointer, 397 code, 14
 content. No symbol takes its VA from a name or a comment. Every object symbol
-is placed. Code resolved 762 funclet and handler pointers and 25 adjustor
-thunks. An unknown vtable slot names a function without a binding.
+is placed. Code resolved 762 funclet and handler pointers and 1 adjustor
+thunk. No vtable slot is unknown. Until 2026-12-08, 630 were: they named
+functions bound only by part of a symbol, which the comparer did not resolve,
+or `__purecall` (106 slots).
 
 - Fixed: `g_terrainQualityValue` (0x0057471c) starts at 1 in retail .data,
   so the detail pass is enabled until `SelectQuality` runs. Our build had 0 in
@@ -929,7 +941,11 @@ thunks. An unknown vtable slot names a function without a binding.
   pairs, Gridbase.obj's 0x0056c0c4/0x0056c108 among them, are in units whose
   source lacks the header statics. This is the same question as the `kVec3`
   copies, and the report lists them by unit.
-- Vtables: 12 slots differ (20 before 2026-12-08).
+- Vtables: 9 slots differ (20 before 2026-12-08). A slot compares by the
+  binding of the function its relocation names, else by the copy our link
+  keeps at its address. So a slot that names a bound function in the wrong
+  COMDAT selection compares equal, as ShouldRestartSteamEffect's does (below);
+  `tools/comdat_selection.py` lists those functions.
   - VC6 LINK folds identical functions (`/OPT:ICF`) only within one COMDAT
     selection type: an inline body (pick any, `i` in the map) never shares a
     copy with an out-of-line one (pick no duplicates). Two objects that each
@@ -971,15 +987,15 @@ thunks. An unknown vtable slot names a function without a binding.
     `PCKeyboardDevice::DetectSubtype` is out of line; and
     DrawableGridNodeSharedTextures overrides slot 5 (`ReadExtraData`) with
     an empty body of its own, since its retail slot holds `0x00464e80`
-    where DrawableGridNode's holds `0x004806f0`. Six entries, slot 12 of
-    Bike, Vehicle and the three SoultreePhysics tables and Terrain's slot
-    19, are now unknown pointers: no function in their fold has a binding.
-    DrawableGridNode's slot 8 (`0x004da550`) now compares equal through
-    ShadowCamera's.
+    where DrawableGridNode's holds `0x004806f0`. Slot 12 of Bike, Vehicle
+    and the three SoultreePhysics tables and Terrain's slot 19 compare equal
+    through the physics manifest's binding of `0x00507920`, and
+    DrawableGridNode's slot 8 (`0x004da550`) through ShadowCamera's.
   - Left: slot 4 of Game and PCGame (CreateGameObjects, inline in retail
-    with slot 3, OpenResources) and slots 24 and 25 of the three
-    SoultreePhysics tables (ShouldRestartSteamEffect and
-    ShouldBurstSteamEffect, inline in retail). W6 T2 and W4 U5b hold their
+    with slot 3, OpenResources) and slot 25 of the three SoultreePhysics
+    tables (ShouldBurstSteamEffect, inline in retail). Slot 24's
+    ShouldRestartSteamEffect is inline in retail too, but the physics
+    manifest binds it, so its slot compares equal. W6 T2 and W4 U5b hold their
     files, and ConstraintMethodCollisionModel's QuadTreeObject slot 2
     (inline in retail, `0x0044d710`; its slot compares equal by binding)
     waits for U5b too. BaseObject::GetRefCount, GameObject::Step and

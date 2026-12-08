@@ -10,10 +10,10 @@ commands. Current numbers and next
 targets are on the [progress page](DECOMPILATION_PROGRESS.md) and in
 [HANDOFF.md](HANDOFF.md); [ROADMAP.md](ROADMAP.md) has the plan to finish.
 
-On 2026-12-07, calibration has 3062 of 3063 target pairs strict exact in 3114
-cases, and the physics runner 1095 of 1155. In the linked game, 2678 of 2839
-bound functions of 32 bytes or more are strict exact (867,982 of 1,184,871
-bytes, 73.3%); [NONEXACT.md](NONEXACT.md) lists the other 161. All 222
+On 2026-12-08, calibration has 3062 of 3063 target pairs strict exact in 3114
+cases, and the physics runner 1095 of 1155. In the linked game, 2695 of 2856
+bound functions of 32 bytes or more are strict exact (870,146 of 1,187,035
+bytes, 73.3%); [NONEXACT.md](NONEXACT.md) lists the other 161. All 202
 translation units compile and link
 ([GAME_BUILD.md](GAME_BUILD.md)). A strict result is a whole-function check
 with every relocation resolved. Clang checks are supplementary, not the

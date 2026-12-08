@@ -656,9 +656,10 @@ class CheckResult:
 
 
 def bound_vas(root: Path) -> tuple[set[int], set[int]]:
-    """The VAs the census can bind a body to: (those a src/ or samples/ *.bindings.json binds,
-    those a targets.json entry binds through candidate_symbol_contains, the linked symbol holding
-    that text; tools/linked_accuracy.py's target_symbols)."""
+    """The VAs the census can bind a body to: (those a src/ or samples/ *.bindings.json or a
+    calibration case binds, those a manifest entry binds through candidate_symbol_contains, the
+    linked symbol holding that text; tools/linked_accuracy.py's target_symbols)."""
+    from tools.audit_game_vtables import calibration_cases, manifest_paths
     bindings, contains = set(), set()
 
     def va_of(value):
@@ -669,24 +670,29 @@ def bound_vas(root: Path) -> tuple[set[int], set[int]]:
 
     for tree in ('src', 'samples'):
         base = root / tree
-        for path in sorted(base.rglob('*.json')) if base.is_dir() else []:
-            if not path.name.endswith('.bindings.json') and path.name != 'targets.json':
-                continue
+        for path in sorted(base.rglob('*.bindings.json')) if base.is_dir() else []:
             try:
                 data = json.loads(path.read_text(encoding='utf-8'))
             except (OSError, ValueError):
-                continue
-            if path.name == 'targets.json':
-                for entry in data if isinstance(data, list) else []:
-                    if isinstance(entry, dict) and entry.get('candidate_symbol_contains'):
-                        va = va_of(entry.get('target_va'))
-                        if va is not None:
-                            contains.add(va)
                 continue
             for value in (data.values() if isinstance(data, dict) else []):
                 va = va_of(value)
                 if va is not None:
                     bindings.add(va)
+    for path in manifest_paths(root):
+        try:
+            data = json.loads(path.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            continue
+        for entry in data if isinstance(data, list) else []:
+            if isinstance(entry, dict) and entry.get('candidate_symbol_contains'):
+                va = va_of(entry.get('target_va'))
+                if va is not None:
+                    contains.add(va)
+    for case in calibration_cases(root):
+        va = va_of(case.get('target_va'))
+        if case.get('symbol') and va is not None:
+            bindings.add(va)
     return bindings, contains
 
 
@@ -724,8 +730,8 @@ def check(root: Path = ROOT) -> CheckResult:
             elif va in contains:
                 by_contains.append(key)
             else:
-                errors.append(f'{key}: no src/ or samples/ *.bindings.json binds it, and no targets.json '
-                              'entry names it by candidate_symbol_contains')
+                errors.append(f'{key}: no src/ or samples/ *.bindings.json binds it, no calibration case '
+                              'names it, and no manifest entry names it by candidate_symbol_contains')
         unit = row.get('unit')
         if unit and not (root / unit).is_file():
             errors.append(f'{key}: unit {unit} does not exist')

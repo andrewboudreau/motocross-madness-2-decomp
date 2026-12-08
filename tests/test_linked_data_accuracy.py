@@ -331,6 +331,37 @@ class TableTests(unittest.TestCase):
         self.assertEqual(bind_by_code(syms, bound, names, [('?F@@YAXXZ', 0x401000)], built.read, retail.read), 1)
         self.assertEqual(bound[0], Binding(0x55fd08, 'code'))
 
+    def test_fragments_bind_like_the_census(self):
+        import json
+        from tools.linked_data_accuracy import add_fragment_names
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'src').mkdir()
+            (root / 'tools').mkdir()
+            (root / 'src/targets.json').write_text(json.dumps([
+                {'candidate_symbol_contains': 'Build@Model', 'target_va': '0x00445a70'},
+                {'candidate_symbol_contains': 'Tick@', 'target_va': '0x00446000'},
+                {'candidate_symbol_contains': 'Bound@Model', 'target_va': '0x00447000'}]))
+            # A unit's own manifest falls back to that unit's functions.
+            (root / 'src/Model.targets.json').write_text(json.dumps([
+                {'candidate_symbol_contains': 'Tick@', 'target_va': '0x00446100'}]))
+            (root / 'tools/run_calibration.py').write_text(
+                "CASES = [{'symbol': '?Step@Model', 'source': 'src/Model.cpp', 'target_va': '0x00448000'}]\n")
+            map_text = '\n'.join(
+                f' 0001:{va - 0x401000:08x}       {sym:26} {va:08x} f   {obj}'
+                for va, sym, obj in ((0x401000, '?Build@Model@@UAEXXZ', 'Model.obj'),
+                                     (0x401010, '?Tick@A@@UAEXXZ', 'Model.obj'),
+                                     (0x401020, '?Tick@B@@UAEXXZ', 'Other.obj'),
+                                     (0x401030, '?Bound@Model@@UAEXXZ', 'Model.obj'),
+                                     (0x401040, '?Step@Model@@UAEXXZ', 'Model.obj')))
+            names = {'?Bound@Model@@UAEXXZ': ({0x401200}, 'bindings')}
+            self.assertEqual(add_fragment_names(names, map_text, root), 3)
+        self.assertEqual(names['?Build@Model@@UAEXXZ'], ({0x445a70}, 'bindings'))
+        self.assertEqual(names['?Tick@A@@UAEXXZ'], ({0x446100}, 'bindings'))
+        self.assertNotIn('?Tick@B@@UAEXXZ', names)          # two linked symbols contain 'Tick@'
+        self.assertEqual(names['?Step@Model@@UAEXXZ'], ({0x448000}, 'bindings'))
+        self.assertEqual(names['?Bound@Model@@UAEXXZ'], ({0x401200}, 'bindings'))
+
     def test_funcinfo_binds_through_a_handler_stub_or_the_units_initializer(self):
         built, retail = self.prologues()
         retail.blocks[0x54b100] = b'\xb8' + struct.pack('<I', 0x55fe00) + b'\xe9'
@@ -444,6 +475,8 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(s['by_category']['eh'].get('unbound', 0), 0)
         self.assertEqual(s['by_category']['eh'].get('different_bytes', 0), 0)
         self.assertGreater(s['by_category']['vtable']['equal_bytes'], 20_000)
+        # Every slot names a function the census binds, or __purecall.
+        self.assertEqual(s['by_category']['vtable'].get('unknown_pointer_bytes', 0), 0)
 
 
 if __name__ == '__main__':

@@ -45,13 +45,13 @@ and has all of these:
 4. A behaviour proof: its emu case passes at fpcw 0x27f and 0x7f with at least
    800 cases, every probe address is reached, and a planted mutation is caught.
 
-## Where things stand (2026-12-07)
+## Where things stand (2026-12-08)
 
 | Measure | Value |
 |---|---|
-| Game build | 218/218 TUs compile and link, all from `src/krusty2` (no bring-up, no sample) |
-| Linked census, bodies of 32 bytes or more | 2678/2839 strict exact; 867,982 of 1,184,871 bytes (73.3%); 161 nonexact, 16 of them masked-exact |
-| Linked census, all sizes | 3361/3522 strict exact (73.6% of bytes) |
+| Game build | 202/202 TUs compile and link, all from `src/krusty2` (no bring-up, no sample) |
+| Linked census, bodies of 32 bytes or more | 2695/2856 strict exact; 870,146 of 1,187,035 bytes (73.3%); 161 nonexact, 16 of them masked-exact |
+| Linked census, all sizes | 3389/3550 strict exact (73.6% of bytes) |
 | Calibration | 3062/3063 pairs, 3114 cases (SetFollowedRacer only) |
 | Physics `--strict` | 1095/1154 |
 | `audit_bindings` | 222 files, 14351 bindings, 0 findings; `stale_bindings` 0 keys that no built object names |
@@ -180,7 +180,7 @@ accepts the demo EULA.
   [REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)). Left: compile
   through the retail `D:\aardvark\VC\krusty2\` path so the `__FILE__`
   strings and their `??_C@` names match (110 unbound paths); the 33 `.bss`
-  header-static copies (W4); the 12 differing vtable slots (8 name functions that are
+  header-static copies (W4); the 9 differing vtable slots (5 name functions that are
   inline in retail, in files W6 T2 and W4 U5b hold; 4 wait on branch
   `w3f-held-overrides`, whose declarations move declaration-count windows,
   as do the inline bodies on branch `icf-held-inline`); the 20 AMSTRMID

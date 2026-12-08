@@ -281,9 +281,10 @@ PYTHONPATH=. python tools/function_registry.py --page             # docs/NONEXAC
 ```
 
 `--check` needs no private inputs. Rows must be well formed; every nonexact VA
-bound by a `*.bindings.json` under `src/` or `samples/`, or by a `targets.json`
-entry's `candidate_symbol_contains` (the census's two ways to bind a body; the
-check names those rows); every unit present; every `doc` and extent citation a
+bound by a `*.bindings.json` under `src/` or `samples/`, by a calibration
+case, or by a manifest entry's `candidate_symbol_contains` (the census's ways
+to bind a body; the check names the rows a manifest entry binds); every unit
+present; every `doc` and extent citation a
 tracked doc and one of its headings, with the anchors of
 [doc lint](#doc-lint); every diagnosis what its measured shape allows (below);
 and the page what `--page` writes.

@@ -584,6 +584,49 @@ def load_retail_names(root: Path, retail_pe=None) -> dict[str, tuple[set[int], s
     return names
 
 
+def add_fragment_names(names: dict[str, tuple[set[int], str]], map_text: str,
+                       root: Path = ROOT) -> int:
+    """Bind the functions a manifest entry or calibration case names only by part of a
+    symbol; returns the count.
+
+    The census resolves each such text against the build's linked functions
+    (``tools/linked_accuracy.py``'s ``target_symbols`` and ``case_symbols``: the one
+    unbound linked symbol that contains it, over the map or in the entry's own unit)
+    and scores it like a binding, so a vtable slot that names such a function
+    compares like any bound slot.
+    """
+    from tools.linked_accuracy import case_symbols, parse_functions, target_symbols
+    funcs = parse_functions(map_text)
+    bound = {n for n, (_, evidence) in names.items() if evidence == 'bindings'}
+    added = 0
+    for resolve in (target_symbols, case_symbols):
+        for sym, va in resolve(funcs, bound, root).items():
+            bound.add(sym)
+            if sym not in names:
+                names[sym] = ({va}, 'bindings')
+                added += 1
+    return added
+
+
+def add_purecall_name(names: dict[str, tuple[set[int], str]], funcs_by_va: dict[int, list[str]],
+                      built_pe, retail_pe) -> bool:
+    """Bind LIBCMT's ``__purecall``, too short for the CRT atlas, by its content.
+
+    The vtable audit's ``find_purecall`` looks for the built body in retail's
+    code with its call operand masked; a single hit binds it (evidence
+    ``content``), so the slots of pure virtual functions compare like any other.
+    """
+    from tools.audit_game_vtables import find_purecall
+    built = next((va for va, ns in funcs_by_va.items() if '__purecall' in ns), None)
+    if '__purecall' in names or built is None:
+        return False
+    found = find_purecall(retail_pe, built_pe, built)
+    if len(found) != 1:
+        return False
+    names['__purecall'] = (found, 'content')
+    return True
+
+
 def unit_bindings(root: Path) -> dict[str, dict[str, int]]:
     """``dir/Unit`` (lower case, no suffix) -> symbol -> VA, per ``dir/Unit.bindings.json``.
 
@@ -1202,6 +1245,8 @@ def analyse(build: Path, retail_path: Path, root: Path = ROOT, code_refs: bool =
     read_built = placed.word
 
     names = load_retail_names(root, retail_pe)
+    add_fragment_names(names, (build / 'mcm2.map').read_text(encoding='latin-1'), root)
+    add_purecall_name(names, funcs_by_va, placed.image.pe, retail_pe)
     strings = string_content_index(retail_pe)
     bound, why = bind_symbols(syms, names, comments, strings, unit_bindings(root))
     bind_col_slots(syms, bound)

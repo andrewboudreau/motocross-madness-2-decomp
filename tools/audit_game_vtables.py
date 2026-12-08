@@ -120,16 +120,31 @@ def load_bindings(root: Path = ROOT) -> dict[str, set[int]]:
             for symbol, va in data.items():
                 if isinstance(va, str) and va.startswith('0x'):
                     out.setdefault(symbol, set()).add(int(va, 16))
-    calibration = root / 'tools/run_calibration.py'
-    if calibration.is_file():
-        tree = ast.parse(calibration.read_text(encoding='utf-8'))
-        for node in tree.body:
-            if isinstance(node, ast.Assign) and any(
-                    isinstance(t, ast.Name) and t.id == 'CASES' for t in node.targets):
-                for case in ast.literal_eval(node.value):
-                    if case.get('symbol') and case.get('target_va'):
-                        out.setdefault(case['symbol'], set()).add(int(case['target_va'], 16))
+    for case in calibration_cases(root):
+        if case.get('symbol') and case.get('target_va'):
+            out.setdefault(case['symbol'], set()).add(int(case['target_va'], 16))
     return out
+
+
+def calibration_cases(root: Path = ROOT) -> list[dict]:
+    """Every case of tools/run_calibration.py, from its ``CASES = [...]`` and ``CASES += [...]``."""
+    path = root / 'tools/run_calibration.py'
+    if not path.is_file():
+        return []
+    cases = []
+    for node in ast.parse(path.read_text(encoding='utf-8')).body:
+        targets = (node.targets if isinstance(node, ast.Assign)
+                   else [node.target] if isinstance(node, ast.AugAssign) else [])
+        if any(isinstance(t, ast.Name) and t.id == 'CASES' for t in targets):
+            cases += [c for c in ast.literal_eval(node.value) if isinstance(c, dict)]
+    return cases
+
+
+def manifest_paths(root: Path = ROOT) -> list[Path]:
+    """Every manifest under src/ and samples/: each ``targets.json``, and each
+    ``<Unit>.targets.json`` that tools/run_samples.py compiles with ``<Unit>.cpp``."""
+    return sorted(p for base in ('samples', 'src') if (root / base).is_dir()
+                  for p in (root / base).rglob('*targets.json'))
 
 
 # ---------------------------------------------------------------- vtables

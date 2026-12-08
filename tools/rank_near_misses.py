@@ -1200,10 +1200,11 @@ def measure(body: dict, retail, retail_tables: dict, same_calls: bool) -> dict:
 
 def retail_of(bindings: dict[str, set[int]], root: Path = ROOT):
     """A candidate's call target, a symbol, -> the retail VAs it stands for: its bindings, else the
-    VA of the one targets.json entry whose `candidate_symbol_contains` it contains (as
+    VA of the one manifest entry whose `candidate_symbol_contains` it contains (as
     tools/linked_accuracy.py's target_symbols() binds such entries in a linked build)."""
+    from tools.audit_game_vtables import manifest_paths
     contains = []
-    for path in sorted(p for base in ('samples', 'src') for p in (root / base).rglob('targets.json')):
+    for path in manifest_paths(root):
         try:
             data = json.loads(path.read_text(encoding='utf-8'))
         except ValueError:

@@ -5,8 +5,10 @@ from pathlib import Path
 
 from mcm2tool.pe import PEFormatError
 from tools.frame_layout import disassemble
-from tools.linked_accuracy import (callee_mismatch, compared_body, drop_tables, first_divergence, forward_target,
-                                   jump_tables, parse_functions, same_calls, similarity, target_symbols)
+from tools.audit_game_vtables import load_bindings
+from tools.linked_accuracy import (callee_mismatch, case_symbols, compared_body, drop_tables, first_divergence,
+                                   forward_target, jump_tables, parse_functions, same_calls, similarity,
+                                   target_symbols)
 
 
 class FakeImage:
@@ -63,6 +65,30 @@ class LinkedAccuracyTest(unittest.TestCase):
             ]), encoding='utf-8')
             got = target_symbols(funcs, bindings, Path(tmp))
         self.assertEqual(got, {'?Insert@QuadTree@@QAEXPAX@Z': 0x4a0000, '?Pose@Bike@@UAEXM@Z': 0x4a0400})
+
+    def test_a_fragment_falls_back_to_its_own_unit(self):
+        # '?Draw@' is in two linked functions; a unit's manifest and a calibration case name
+        # the one in their unit, as run_calibration finds a case's symbol in its object.
+        funcs = [(0x401010, '?Draw@Foo@@QAEXXZ', 'Foo.obj'),
+                 (0x401020, '?Draw@Bar@@QAEXXZ', 'Bar.obj'),
+                 (0x401030, '?Step@Bar@@QAEXXZ', 'Bar.obj'),
+                 (0x401040, '?Full@Bar@@QAEXXZ', 'Bar.obj')]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'src').mkdir()
+            (root / 'tools').mkdir()
+            (root / 'src' / 'Foo.targets.json').write_text(json.dumps([
+                {'target_va': '0x4a0000', 'candidate_symbol_contains': '?Draw@'}]), encoding='utf-8')
+            (root / 'tools' / 'run_calibration.py').write_text(
+                "CASES = [{'symbol': '?Draw@', 'source': 'src/Bar.cpp', 'target_va': '0x4a0100'}]\n"
+                "CASES += [{'symbol': '?Step@Bar', 'source': 'src/Bar.cpp', 'target_va': '0x4a0200'},\n"
+                "          {'symbol': '?Full@Bar@@QAEXXZ', 'source': 'src/Bar.cpp', 'target_va': '0x4a0300'}]\n",
+                encoding='utf-8')
+            bindings = load_bindings(root)
+            self.assertEqual(bindings['?Full@Bar@@QAEXXZ'], {0x4a0300})     # the second block counts too
+            self.assertEqual(target_symbols(funcs, bindings, root), {'?Draw@Foo@@QAEXXZ': 0x4a0000})
+            self.assertEqual(case_symbols(funcs, bindings, root),
+                             {'?Draw@Bar@@QAEXXZ': 0x4a0100, '?Step@Bar@@QAEXXZ': 0x4a0200})
 
     def test_forwarder_is_followed_but_real_body_is_not(self):
         # mov eax,[esp+8]; push eax; mov ecx,[esp+8]; push ecx; call 0x2000; add esp,8; ret
