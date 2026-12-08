@@ -3,7 +3,7 @@
 The particle system. `ParticleManager` (`src/krusty2/ParticleManager.h`,
 `src/krusty2/Particles.cpp`) keeps up to 1000 sprites, and five emitter
 classes add them (`src/krusty2/ParticleEmitters.h`, defined in
-`src/krusty2/ParticleEmitter.cpp` and `src/krusty2/SteamParticleEmitter.cpp`).
+`src/krusty2/ParticleEmitter.cpp` and `src/krusty2/ParticleEmitterSteam.cpp`).
 
 ## Unit
 

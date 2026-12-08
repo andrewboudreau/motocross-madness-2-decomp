@@ -153,7 +153,7 @@
     "src/krusty2/SoultreeQuadTreeRenderer.cpp": {"placeholder-name": 1},
     "src/krusty2/SoultreeQuadTreeRenderer.h": {"placeholder-name": 1},
     "src/krusty2/Spheres.cpp": {"placeholder-name": 3},
-    "src/krusty2/SteamParticleEmitter.cpp": {"placeholder-name": 1},
+    "src/krusty2/ParticleEmitterSteam.cpp": {"placeholder-name": 1},
     "src/krusty2/SurfaceMap.cpp": {"reinterpret-cast": 3},
     "src/krusty2/SurfaceMap.h": {"placeholder-name": 1},
     "src/krusty2/Suspension.h": {"placeholder-name": 1},

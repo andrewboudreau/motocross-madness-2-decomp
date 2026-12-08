@@ -1,4 +1,4 @@
-// SteamParticleEmitter.cpp
+// ParticleEmitterSteam.cpp
 //
 // The steam emitter: pulses of puffs along the path the emitter moved.
 #include "TrackGameGlobal.h"

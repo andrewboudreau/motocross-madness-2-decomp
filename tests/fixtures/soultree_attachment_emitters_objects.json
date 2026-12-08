@@ -2,7 +2,7 @@
   "objects": [
     "src/krusty2/SoulTreePhysics.cpp",
     "src/krusty2/ParticleEmitter.cpp",
-    "src/krusty2/SteamParticleEmitter.cpp",
+    "src/krusty2/ParticleEmitterSteam.cpp",
     "src/krusty2/Bike.cpp",
     "src/krusty2/SceneManager.cpp"
   ],
@@ -335,37 +335,37 @@
       "extent": 31
     },
     {
-      "source": "src/krusty2/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/ParticleEmitterSteam.cpp",
       "symbol": "??0SteamParticleEmitter",
       "va": "0x004b9f40",
       "extent": 199
     },
     {
-      "source": "src/krusty2/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/ParticleEmitterSteam.cpp",
       "symbol": "?SetPosition@SteamParticleEmitter",
       "va": "0x004ba2c0",
       "extent": 49
     },
     {
-      "source": "src/krusty2/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/ParticleEmitterSteam.cpp",
       "symbol": "?Restart@SteamParticleEmitter",
       "va": "0x004ba300",
       "extent": 18
     },
     {
-      "source": "src/krusty2/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/ParticleEmitterSteam.cpp",
       "symbol": "?Burst@SteamParticleEmitter",
       "va": "0x004ba320",
       "extent": 19
     },
     {
-      "source": "src/krusty2/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/ParticleEmitterSteam.cpp",
       "symbol": "?StopEmitting@SteamParticleEmitter",
       "va": "0x004ba340",
       "extent": 30
     },
     {
-      "source": "src/krusty2/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/ParticleEmitterSteam.cpp",
       "symbol": "?SetColor@SteamParticleEmitter",
       "va": "0x004ba360",
       "extent": 34
@@ -385,31 +385,31 @@
       "extent": 31
     },
     {
-      "source": "src/krusty2/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/ParticleEmitterSteam.cpp",
       "symbol": "?SetPosition@SteamParticleEmitter",
       "va": "0x004ba2c0",
       "extent": 49
     },
     {
-      "source": "src/krusty2/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/ParticleEmitterSteam.cpp",
       "symbol": "?Restart@SteamParticleEmitter",
       "va": "0x004ba300",
       "extent": 18
     },
     {
-      "source": "src/krusty2/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/ParticleEmitterSteam.cpp",
       "symbol": "?Burst@SteamParticleEmitter",
       "va": "0x004ba320",
       "extent": 19
     },
     {
-      "source": "src/krusty2/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/ParticleEmitterSteam.cpp",
       "symbol": "?StopEmitting@SteamParticleEmitter",
       "va": "0x004ba340",
       "extent": 30
     },
     {
-      "source": "src/krusty2/SteamParticleEmitter.cpp",
+      "source": "src/krusty2/ParticleEmitterSteam.cpp",
       "symbol": "?SetColor@SteamParticleEmitter",
       "va": "0x004ba360",
       "extent": 34

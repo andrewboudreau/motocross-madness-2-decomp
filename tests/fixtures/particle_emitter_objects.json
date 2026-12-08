@@ -3,7 +3,7 @@
     "src/krusty2/Bike.cpp",
     "src/krusty2/Vehicle.cpp",
     "src/krusty2/ParticleEmitter.cpp",
-    "src/krusty2/SteamParticleEmitter.cpp"
+    "src/krusty2/ParticleEmitterSteam.cpp"
   ],
   "renames": {
     "??0BikeDustEmitter@@QAE@H@Z": "??0DustParticleEmitter@@QAE@H@Z",

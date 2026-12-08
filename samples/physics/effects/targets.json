@@ -201,93 +201,93 @@
   },
   {
     "class": "SteamParticleEmitter",
-    "source": "../../../src/krusty2/SteamParticleEmitter.cpp",
+    "source": "../../../src/krusty2/ParticleEmitterSteam.cpp",
     "candidate_symbol_contains": "??0SteamParticleEmitter",
     "target_va": "0x004b9f40",
     "target_size": 199,
     "expect": "exact",
     "notes": "Ownership uncertain (no __FILE__ reference; contiguous with Particles.cpp). ctor with one rand() fill loop. Exact with plain ParticleVec3 position/previousPosition, retail store order with previousPosition copied from the zeroed position, and the group of four filled by an inner `for (k = 0; k < 4; k++) t[k] = v;` (retail spills v once and copies it through eax; four explicit stores or chained assignments keep v on the x87 stack).",
-    "bindings": "../../../src/krusty2/SteamParticleEmitter.bindings.json"
+    "bindings": "../../../src/krusty2/ParticleEmitterSteam.bindings.json"
   },
   {
     "class": "SteamParticleEmitter",
-    "source": "../../../src/krusty2/SteamParticleEmitter.cpp",
+    "source": "../../../src/krusty2/ParticleEmitterSteam.cpp",
     "candidate_symbol_contains": "??_GSteamParticleEmitter",
     "target_va": "0x004ba010",
     "target_size": 30,
     "expect": "exact",
     "notes": "Ownership uncertain (no __FILE__ reference; contiguous with Particles.cpp). scalar deleting destructor",
-    "bindings": "../../../src/krusty2/SteamParticleEmitter.bindings.json"
+    "bindings": "../../../src/krusty2/ParticleEmitterSteam.bindings.json"
   },
   {
     "class": "SteamParticleEmitter",
-    "source": "../../../src/krusty2/SteamParticleEmitter.cpp",
+    "source": "../../../src/krusty2/ParticleEmitterSteam.cpp",
     "candidate_symbol_contains": "??1SteamParticleEmitter",
     "target_va": "0x004ba030",
     "target_size": 11,
     "expect": "exact",
     "notes": "Ownership uncertain (no __FILE__ reference; contiguous with Particles.cpp). dtor",
-    "bindings": "../../../src/krusty2/SteamParticleEmitter.bindings.json"
+    "bindings": "../../../src/krusty2/ParticleEmitterSteam.bindings.json"
   },
   {
     "class": "SteamParticleEmitter",
-    "source": "../../../src/krusty2/SteamParticleEmitter.cpp",
+    "source": "../../../src/krusty2/ParticleEmitterSteam.cpp",
     "candidate_symbol_contains": "?Tick@SteamParticleEmitter",
     "target_va": "0x004ba070",
     "target_size": 590,
     "expect": "exact",
     "notes": "Ownership uncertain (no __FILE__ reference; contiguous with Particles.cpp). update: spawns particles along the movement segment; lenSq is written z*z + (y*y + x*x), which is the term order VC6 needs",
-    "bindings": "../../../src/krusty2/SteamParticleEmitter.bindings.json"
+    "bindings": "../../../src/krusty2/ParticleEmitterSteam.bindings.json"
   },
   {
     "class": "SteamParticleEmitter",
-    "source": "../../../src/krusty2/SteamParticleEmitter.cpp",
+    "source": "../../../src/krusty2/ParticleEmitterSteam.cpp",
     "candidate_symbol_contains": "?SetPosition@SteamParticleEmitter",
     "target_va": "0x004ba2c0",
     "target_size": 49,
     "expect": "exact",
     "notes": "Ownership uncertain (no __FILE__ reference; contiguous with Particles.cpp). SetPosition(Vec3 by value)",
-    "bindings": "../../../src/krusty2/SteamParticleEmitter.bindings.json"
+    "bindings": "../../../src/krusty2/ParticleEmitterSteam.bindings.json"
   },
   {
     "class": "SteamParticleEmitter",
-    "source": "../../../src/krusty2/SteamParticleEmitter.cpp",
+    "source": "../../../src/krusty2/ParticleEmitterSteam.cpp",
     "candidate_symbol_contains": "?Restart@SteamParticleEmitter",
     "target_va": "0x004ba300",
     "target_size": 18,
     "expect": "exact",
     "notes": "Ownership uncertain (no __FILE__ reference; contiguous with Particles.cpp). ",
-    "bindings": "../../../src/krusty2/SteamParticleEmitter.bindings.json"
+    "bindings": "../../../src/krusty2/ParticleEmitterSteam.bindings.json"
   },
   {
     "class": "SteamParticleEmitter",
-    "source": "../../../src/krusty2/SteamParticleEmitter.cpp",
+    "source": "../../../src/krusty2/ParticleEmitterSteam.cpp",
     "candidate_symbol_contains": "?Burst@SteamParticleEmitter",
     "target_va": "0x004ba320",
     "target_size": 19,
     "expect": "exact",
     "notes": "Ownership uncertain (no __FILE__ reference; contiguous with Particles.cpp). ",
-    "bindings": "../../../src/krusty2/SteamParticleEmitter.bindings.json"
+    "bindings": "../../../src/krusty2/ParticleEmitterSteam.bindings.json"
   },
   {
     "class": "SteamParticleEmitter",
-    "source": "../../../src/krusty2/SteamParticleEmitter.cpp",
+    "source": "../../../src/krusty2/ParticleEmitterSteam.cpp",
     "candidate_symbol_contains": "?StopEmitting@SteamParticleEmitter",
     "target_va": "0x004ba340",
     "target_size": 30,
     "expect": "exact",
     "notes": "Ownership uncertain (no __FILE__ reference; contiguous with Particles.cpp). ",
-    "bindings": "../../../src/krusty2/SteamParticleEmitter.bindings.json"
+    "bindings": "../../../src/krusty2/ParticleEmitterSteam.bindings.json"
   },
   {
     "class": "SteamParticleEmitter",
-    "source": "../../../src/krusty2/SteamParticleEmitter.cpp",
+    "source": "../../../src/krusty2/ParticleEmitterSteam.cpp",
     "candidate_symbol_contains": "?SetColor@SteamParticleEmitter",
     "target_va": "0x004ba360",
     "target_size": 34,
     "expect": "exact",
     "notes": "Ownership uncertain (no __FILE__ reference; contiguous with Particles.cpp). packs r, g, b into color",
-    "bindings": "../../../src/krusty2/SteamParticleEmitter.bindings.json"
+    "bindings": "../../../src/krusty2/ParticleEmitterSteam.bindings.json"
   },
   {
     "class": "DirtChunkParticleEmitter",
@@ -321,13 +321,13 @@
   },
   {
     "class": "SteamParticleEmitter",
-    "source": "../../../src/krusty2/SteamParticleEmitter.cpp",
+    "source": "../../../src/krusty2/ParticleEmitterSteam.cpp",
     "candidate_symbol_contains": "?Create@SteamParticleEmitter",
     "target_va": "0x004ba040",
     "target_size": 43,
     "expect": "exact",
     "notes": "Ownership uncertain (no __FILE__ reference; contiguous with Particles.cpp). slot 27, ICF-folded with the other emitters",
-    "bindings": "../../../src/krusty2/SteamParticleEmitter.bindings.json"
+    "bindings": "../../../src/krusty2/ParticleEmitterSteam.bindings.json"
   },
   {
     "class": "EmitterConstVec3",

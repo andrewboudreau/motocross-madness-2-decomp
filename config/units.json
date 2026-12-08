@@ -234,6 +234,7 @@
     {"path": "src/krusty2/Parameterblocks.cpp", "retail_name": "Parameterblocks.cpp", "evidence": "confirmed", "counts": {"anchor": 7, "between": 14, "class": 5, "run": 1}, "span": ["0x004b6f30", "0x004b8465"], "functions": 27, "in_span": 27, "retail_order": 103, "planned": "src/krusty2/Parameterblocks.cpp", "plan": "keep"},
     {"path": "src/krusty2/Parser.cpp", "retail_name": "Parser.cpp", "evidence": "confirmed", "counts": {"anchor": 1, "class": 4, "run": 4}, "span": ["0x004b8470", "0x004b8715"], "functions": 14, "in_span": 9, "retail_order": 104, "planned": "src/krusty2/Parser.cpp", "plan": "keep"},
     {"path": "src/krusty2/ParticleEmitter.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004b8a00", "0x004b9df1"], "functions": 15, "in_span": 15, "retail_order": 105, "planned": "src/krusty2/ParticleEmitter.cpp", "plan": "unnamed"},
+    {"path": "src/krusty2/ParticleEmitterSteam.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004b9f40", "0x004ba382"], "functions": 8, "in_span": 8, "retail_order": 106, "planned": "src/krusty2/ParticleEmitterSteam.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/Particles.cpp", "retail_name": "Particles.cpp", "evidence": "confirmed", "counts": {"anchor": 1, "class": 4, "doc": 1, "file_key": 1}, "span": ["0x004ba390", "0x004bac18"], "functions": 6, "in_span": 5, "retail_order": 107, "planned": "src/krusty2/Particles.cpp", "plan": "keep"},
     {"path": "src/krusty2/PCAudio.cpp", "retail_name": "PCAudio.cpp", "evidence": "confirmed", "counts": {"anchor": 7, "between": 53, "class": 10, "doc": 1, "run": 4}, "span": ["0x004bb630", "0x004bed7d"], "functions": 74, "in_span": 74, "retail_order": 108, "planned": "src/krusty2/PCAudio.cpp", "plan": "keep"},
     {"path": "src/krusty2/PCCamera.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004bed80", "0x004beee3"], "functions": 6, "in_span": 6, "retail_order": 109, "planned": "src/krusty2/PCCamera.cpp", "plan": "unnamed"},
@@ -286,7 +287,6 @@
     {"path": "src/krusty2/Spheres.cpp", "retail_name": "Spheres.cpp", "evidence": "strong", "counts": {"file_key": 1}, "span": ["0x005049c0", "0x00504a1b"], "functions": 2, "in_span": 2, "retail_order": 147, "planned": "src/krusty2/Spheres.cpp", "plan": "keep"},
     {"path": "src/krusty2/StartupListConstructors.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": null, "functions": 0, "in_span": 0, "retail_order": null, "planned": "src/krusty2/StartupListConstructors.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/StatsOverlayDefaults.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": null, "functions": 0, "in_span": 0, "retail_order": null, "planned": "src/krusty2/StatsOverlayDefaults.cpp", "plan": "unnamed"},
-    {"path": "src/krusty2/SteamParticleEmitter.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004b9f40", "0x004ba382"], "functions": 8, "in_span": 8, "retail_order": 106, "planned": "src/krusty2/SteamParticleEmitter.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/SteeringControl.cpp", "retail_name": "SteeringControl.cpp", "evidence": "confirmed", "counts": {"anchor": 1, "class": 5, "file_key": 1}, "span": ["0x00504b60", "0x00504f65"], "functions": 6, "in_span": 6, "retail_order": 148, "planned": "src/krusty2/SteeringControl.cpp", "plan": "keep"},
     {"path": "src/krusty2/SurfaceMap.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x005051f0", "0x005053a6"], "functions": 5, "in_span": 5, "retail_order": 149, "planned": "src/krusty2/SurfaceMap.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/Terrain.cpp", "retail_name": "Terrain.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "between": 9, "doc": 1, "file_key": 1, "run": 3}, "span": ["0x005057d0", "0x00508964"], "functions": 14, "in_span": 14, "retail_order": 152, "planned": "src/krusty2/Terrain.cpp", "plan": "keep"},
@@ -332,8 +332,8 @@
   "baseline": {
     "retail_alphabetical": 0,
     "link_order": {
-      "current": 19,
-      "planned": 18
+      "current": 18,
+      "planned": 17
     },
     "line_order_total": 5,
     "line_order": {
