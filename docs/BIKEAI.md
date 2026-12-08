@@ -410,8 +410,8 @@ testing `airborne` instead of airborneOut after the store (no change).
 
 `0x00414370` (4802 bytes): 792 strict, candidate 4765 bytes. VC6 reloads the
 terrain after the roam target's x store and keeps `statusNode->nextGate` in edi
-where retail reloads it; [NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md) lists the other
-differences.
+where retail reloads it. The other differences are listed below and in
+[NONEXACT.md](NONEXACT.md#bikeaicpp).
 
 Shapes:
 

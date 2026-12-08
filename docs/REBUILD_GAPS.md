@@ -503,7 +503,8 @@ sample ([GAME_BUILD.md](GAME_BUILD.md#rider-pose-selection-rounding)).
 
 1. **Code that exists but does not match**: 320,804 near-miss bytes in 169
    registered functions (summary table; largest BikeAI `0x0040eca0`, 17.6 KB,
-   and BikeRace `0x00419970`, 13 KB). See [NEAR_MISS_INDEX](NEAR_MISS_INDEX.md).
+   and BikeRace `0x00419970`, 13 KB). [NONEXACT](NONEXACT.md) lists the 161
+   the linked census of 2026-12-07 finds nonexact, with a diagnosis for each.
    The linked bodies of these functions are what the game runs; the accuracy
    audit above ranks the ones whose code differs most from retail.
 2. **No registration**: none. The last five ranges (129 bytes) are

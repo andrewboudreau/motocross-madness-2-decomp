@@ -937,5 +937,5 @@ python tools/run_physics_samples.py --strict \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
-KrustyBike.cpp gives 77 of 82 strict exact (the 5 partials are the near misses
-listed above and in docs/NEAR_MISS_INDEX.md).
+KrustyBike.cpp gives 80 of 86 strict exact (2026-12-07); the 6 partials are
+the unit's rows in [NONEXACT.md](NONEXACT.md#krustybikecpp).

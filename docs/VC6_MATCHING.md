@@ -182,7 +182,7 @@ definition counts), [VC6_PATTERN_CORPUS](VC6_PATTERN_CORPUS.md) (x87 forms),
 [VC6_ZERO_REGISTER](VC6_ZERO_REGISTER.md), [VC6_SHRINK_WRAP](VC6_SHRINK_WRAP.md)
 and [VC6_INLINE_BUDGET](VC6_INLINE_BUDGET.md) (when VC6 calls an inline helper
 out of line). Current near misses are listed in
-[NEAR_MISS_INDEX](NEAR_MISS_INDEX.md).
+[NONEXACT](NONEXACT.md), with the linked census's diagnosis of each.
 
 Before changing the source:
 - Check which variable retail's instruction addresses before adding the uses

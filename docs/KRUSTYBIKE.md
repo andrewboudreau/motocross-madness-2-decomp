@@ -18,7 +18,9 @@ has the unit's promotion and the shapes measured on it.
 
 The `//!` tags in the source point at the entries below, which hold the
 evidence, the status and the forms tried. Scores are strict, relocations
-resolved, as [NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md) measured them. Reproduce:
+resolved, as the command below measures them;
+[NONEXACT.md](NONEXACT.md#krustybikecpp) has the linked census's diagnosis of
+each function not yet exact. Reproduce:
 
 ```bash
 python tools/run_physics_samples.py --strict --source src/krusty2/KrustyBike.cpp \
@@ -318,10 +320,15 @@ Shapes the match depends on:
 
 ### IsSpeedGainBelowLimit
 
-`0x004919a0`. Not exact: 151/230 (230 bytes against retail's 229). Only
-register allocation differs: retail keeps the game in eax and the `+0x60c`
-index in edx in the else arm, and loads `+0x60c` before the `setne` in the
-true arm. The two tables are function-local arrays.
+`0x004919a0`. Not exact: 151/230 (230 bytes against retail's 229).
+Registers and scheduling differ (linked census of 2026-12-07: 6 of 52
+instructions differ with registers masked, each block holding retail's
+instructions in another order). In the true arm retail loads the `+0x60c`
+index into edx and subtracts before the `xor eax, eax` (+0x68, +0x6e), where
+ours subtracts after it (+0x6a) and loads the index into esi after the `cmp`
+(+0x73). In the else arm retail keeps the game in eax and the index in edx
+(+0xa4, +0xaf), ours the other way round. The two tables are function-local
+arrays.
 
 - The base bytes (151): level and row int locals, a flat
   `(&b[0][0])[row * 3 + level - 1]` index, swapped products, an else arm;
@@ -343,9 +350,12 @@ true arm. The two tables are function-local arrays.
   speedGain or limit local and a conditional row pointer (123, 59, 26, 22), a
   named factor (93), `!= 3 ? 3 : 0` added to the flat index (95), a bool row
   (115).
+- The same code (2026-12-07): mode/settings reference or pointer locals, a
+  block around the test and a row pointer; TrackGame locals give 100. The
+  block-scoped array lever does not apply (both tables are filled before the
+  branch).
 
-The 168- and 84-variant sweeps are in its `targets.json` note, the forms
-tried on 2026-12-07 in its NEAR_MISS_INDEX row.
+The 168- and 84-variant sweeps are in its `targets.json` note.
 
 ### UpdateWheelDriveForces
 
@@ -457,7 +467,10 @@ player's, a replay's or a ghost's). Not exact: 2351/8558 (8551 bytes against
 retail's 8545); the frame (0x58) and stack slots match retail
 (`tools/frame_layout.py`), and 70 of 2203 aligned instructions differ.
 [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) item 1 has the triage and the latest
-rounds, NEAR_MISS_INDEX the constants the unit binds.
+rounds. The unit binds its float constants in
+`src/krusty2/KrustyBike.bindings.json`: 100.0f is `0x005505ec` (three `fmul`
+here), and the pose bytes of `0x00492670` and `0x00492ad0` scale by 255.0f at
+`0x00551420`.
 
 What fixed the shape so far:
 

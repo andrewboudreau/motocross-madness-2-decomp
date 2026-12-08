@@ -16,7 +16,7 @@ which also has the tables' layout and selector). The file's counters are in
 stands in.
 
 Every function is exact but Load, PrepareGeometry and QueryGround
-([NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md)). The `//!` tags in the source
+([NONEXACT.md](NONEXACT.md#terraincpp)). The `//!` tags in the source
 point at the entries below. Reproduce:
 
 ```bash
@@ -121,8 +121,8 @@ ebx where retail caches -1 after the palette branch; the `ownedObjects` slot
 pointer is set before the loop guard, and one colour-key move is in another
 order. About 80 forms were tried (a dead end); they are in the target's notes
 in `src/krusty2/targets.json`. Row 59 of
-[FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) and
-[NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md) hold the triage.
+[FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) holds the triage and
+[NONEXACT.md](NONEXACT.md#terraincpp) the census's reason.
 
 ### Render3D
 

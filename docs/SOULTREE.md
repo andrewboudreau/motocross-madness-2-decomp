@@ -31,8 +31,9 @@ direction transforms and their behaviour test),
 67 of the unit's 69 targets are strict exact under `vc6_o2_ml`, the vector
 initializers, the transpose COMDAT and SoultreeOolVec3's constructor among
 them; the two `//! nonmatching` functions, SetMatrixIn and Scale, are the
-rest. [NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md) and
-[FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) record their scores. The `//!` tags
+rest. [NONEXACT.md](NONEXACT.md#soultreecpp) records their scores and
+diagnoses, row 45 of [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) SetMatrixIn's
+triage. The `//!` tags
 in the source point at the entries under [Functions](#functions), and
 SoultreeObject.h's at [Header](#header).
 

@@ -13,7 +13,9 @@ and on Bike.cpp.
 
 The `//!` tags in the source point at the entries below, which hold the
 evidence, the status and the forms tried. Scores are strict, relocations
-resolved, as [NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md) measured them. Reproduce:
+resolved, as the command below measures them;
+[NONEXACT.md](NONEXACT.md#vehiclecpp) has the linked census's diagnosis of each
+function not yet exact. Reproduce:
 
 ```bash
 python tools/run_physics_samples.py --strict --source src/krusty2/Vehicle.cpp \

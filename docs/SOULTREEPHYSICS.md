@@ -19,9 +19,10 @@ Related pages: [SOULTREE_PHYSICS_METHODS.md](SOULTREE_PHYSICS_METHODS.md) and
 ## Status
 
 63 of the unit's 66 targets are strict exact under `vc6_o2_ml`; the three
-`//! nonmatching` functions are the rest. Their scores are strict bytes,
-relocations resolved, as [NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md) records
-them. The `//!` tags in the source point at the entries under
+`//! nonmatching` functions are the rest. Their scores below are strict
+bytes, relocations resolved; [NONEXACT.md](NONEXACT.md#soultreephysicscpp)
+has the linked census's diagnosis of each. The `//!` tags in the source
+point at the entries under
 [Functions](#functions).
 
 ```bash

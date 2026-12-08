@@ -232,7 +232,7 @@ the frame moves.
 ### UpdateSuspensionProbe
 
 `0x00514550`. Not exact: 2566 of 4258 bytes.
-[NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md) has the diagnosis, and row 12 of
+[NONEXACT.md](NONEXACT.md#tirecpp) has the diagnosis, and row 12 of
 [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) the instruction comparison and the
 next step. The shapes kept:
 

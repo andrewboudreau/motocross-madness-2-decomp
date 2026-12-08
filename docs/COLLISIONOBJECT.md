@@ -12,7 +12,9 @@ retail order ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#definition-order)).
 
 The `//!` tags in the source point at the entries below, which hold the
 evidence, the status and the forms tried. Scores are strict, relocations
-resolved, as [NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md) measured them. Reproduce:
+resolved, as the command below measures them;
+[NONEXACT.md](NONEXACT.md#collisionobjectcpp) has the linked census's diagnosis
+of each function not yet exact. Reproduce:
 
 ```bash
 python tools/run_physics_samples.py --strict --source src/krusty2/CollisionObject.cpp \
@@ -259,9 +261,11 @@ because the inline budget runs out there. The named `lo`, the `continue`, the
 measurements are in
 [VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md#how-to-read-a-near-miss).
 
-Left: retail clears i before the loop guard, which a for loop gives, but a for
-loop compiles its entry test as `cmp [ebx], 0` where retail loads the count.
-NEAR_MISS_INDEX lists the slot differences.
+Left: retail clears i before the loop guard (+0x93; ours after it, +0x103),
+which a for loop gives, but a for loop compiles its entry test as
+`cmp [ebx], 0` where retail loads the count. The rest is slot offsets and
+retail's `test eax, eax` before `fstp st(0)` (+0xfb)
+([NONEXACT.md](NONEXACT.md#collisionobjectcpp)).
 
 ### SetTransform
 
@@ -406,7 +410,8 @@ wrapper inline for both steps (521), block scopes (11), `/Zd`, `/Z7` or `/Zi`
 
 ### HullVsModelSwept
 
-`0x004376f0`. Not exact: 695/707; NEAR_MISS_INDEX has the diagnosis. rel is
+`0x004376f0`. Not exact: 695/707;
+[NONEXACT.md](NONEXACT.md#collisionobjectcpp) has the diagnosis. rel is
 the inverse of a's body transform times b's. The bounding boxes (a's box tree
 root against the model bounds) come first, then HullVsHullSwept for every
 enabled element of b, the contacts averaged into `q->contact`. Retail makes the
@@ -431,7 +436,8 @@ are each one scheduled instruction off and do not share a cause.
 
 ### ModelVsHullSwept
 
-`0x00437ef0`. Not exact: 857/906; NEAR_MISS_INDEX has the diagnosis. Like
+`0x00437ef0`. Not exact: 857/906;
+[NONEXACT.md](NONEXACT.md#collisionobjectcpp) has the diagnosis. Like
 ModelVsHull, but rel uses the hull's body transform, a copy of the model box
 (centre, half extents) is grown in place by GrowBoxByTransformedBox
 `0x004290d0` and kept in sweptCenter and sweptHalfExtents, and each enabled
@@ -439,13 +445,15 @@ element is tested with HullVsHullSwept.
 
 ### ModelVsModel
 
-`0x00438280`. Not exact: 705/710; NEAR_MISS_INDEX has the diagnosis. rel is the
+`0x00438280`. Not exact: 705/710;
+[NONEXACT.md](NONEXACT.md#collisionobjectcpp) has the diagnosis. rel is the
 inverse of a's body transform times b's; after the two model bounds, every
 element of b is tested against the whole model a with ModelVsHull.
 
 ### ModelVsModelSwept
 
-`0x00438550`. Not exact: 734/783; NEAR_MISS_INDEX has the diagnosis. As
+`0x00438550`. Not exact: 734/783;
+[NONEXACT.md](NONEXACT.md#collisionobjectcpp) has the diagnosis. As
 ModelVsModel with a's swept bounds (GrowBoxByTransformedBox) and
 ModelVsHullSwept for each element of b, but the result is the last hit's
 contact (copied out on each hit and back at the end), not the mean. Its rigid
@@ -500,7 +508,7 @@ with d twice is 2 bytes shorter.
 ### SegmentTouchesObject
 
 `0x00439820` (cdecl). Not exact: 1309/1493, with retail's size and
-instructions; NEAR_MISS_INDEX has the diagnosis.
+instructions; [NONEXACT.md](NONEXACT.md#collisionobjectcpp) has the diagnosis.
 
 - The closest-point pre-test is the inline helper SegmentPointDistance.
   Retail's frame (0xa8, each operator result in its own slot) comes from that

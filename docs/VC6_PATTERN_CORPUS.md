@@ -6,7 +6,8 @@ functions contain each shape. Their matched source shows the construct that
 produces it, and small probe files compiled with the calibrated profile
 (`vc6_o2_mt`) check the rule. "Exact" means strict exact in the calibration
 (2968) and physics (1072) gates of 2026-10-20. Near misses come
-from those gates and from [NEAR_MISS_INDEX](NEAR_MISS_INDEX.md).
+from those gates and from the near-miss list of that date; today's are in
+[NONEXACT](NONEXACT.md).
 
 Counts are of functions whose retail bytes contain the shape at least once.
 

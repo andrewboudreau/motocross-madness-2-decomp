@@ -15,7 +15,8 @@ and on Vehicle.cpp.
 
 The `//!` tags in the source point at the entries below, which hold the
 evidence, the status and the forms tried. Scores are strict, relocations
-resolved, as [NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md) measured them. Reproduce:
+resolved, as the command below measures them; [NONEXACT.md](NONEXACT.md#bikecpp)
+has the linked census's diagnosis of each function not yet exact. Reproduce:
 
 ```bash
 python tools/run_physics_samples.py --strict --source src/krusty2/Bike.cpp \
@@ -180,8 +181,8 @@ product creates them ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)).
 `0x004060c0`. Not exact: 1677/1678, one SIB order. The second contact loop's
 load addresses `[eax + ecx]` where retail has `[ecx + eax]`; Vehicle's
 DistributeContactForce gets retail's order from the same loop, and removing
-both BikeWheelDistance calls of the two-wheel branch flips it
-([NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md)). Forms tried, none better:
+both BikeWheelDistance calls of the two-wheel branch flips it. Forms tried,
+none better:
 
 - BikeContactDistance for one or both wheel distances (3/5) and
   BikeWheelDistance in the contact loop (55/79) are worse.
