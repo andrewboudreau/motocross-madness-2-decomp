@@ -890,15 +890,15 @@ mismatches, unbound symbols, and every retail game data run that no bound
 symbol covers, with a class, the objects around it and the functions that
 read it (the nearest bound function before each reference).
 
-Result for the 222-unit build (2026-12-07):
+Result for the 202-unit build (2026-12-08):
 
 | Category | Symbols | Equal bytes (initialised) | Different | Unknown pointer | Unbound |
 |---|---:|---:|---:|---:|---:|
-| game | 744 | 1,131,881 (10,115) | 0 | 0 | 53 (800 B, `.bss` header-static copies) |
+| game | 724 | 1,131,889 (10,115) | 0 | 0 | 33 (500 B, `.bss` header-static copies) |
 | string literals | 2,146 | 30,853 (30,852) | 0 | 0 | 110 (local `__FILE__` paths) |
 | `__real` constants | 340 | 1,440 | 0 | 0 | 0 |
 | GUIDs | 89 | 1,104 | 0 | 0 | 20 (320 B) |
-| vtables and COL words | 545 (279 + 266) | 27,820 | 80 (20 slots, 13 vtables) | 2,500 (625 slots) | 0 |
+| vtables and COL words | 545 (279 + 266) | 27,832 | 48 (12 slots, 8 vtables) | 2,520 (630 slots) | 0 |
 | RTTI records | 1,266 | 26,134 | 0 | 0 | 0 |
 | EH tables | 791 | 13,160 | 0 | 16 | 222 (5,720 B) |
 
@@ -928,15 +928,55 @@ thunks. An unknown vtable slot names a function without a binding.
   pairs, Gridbase.obj's 0x0056c0c4/0x0056c108 among them, are in units whose
   source lacks the header statics. This is the same question as the `kVec3`
   copies, and the report lists them by unit.
-- Vtables: 20 slots differ.
-  - 16 hold another byte-identical copy of a trivial body: `ret 4` (1),
-    `xor eax,eax; ret` (6), `xor eax,eax; ret 4` (6), `mov eax,1; ret` (2)
-    or `mov eax,1; ret 4` (1). Retail keeps several copies, and our slot's
-    function binds a different one. The bindings of
-    `PCKeyboardDevice::DetectSubtype` and slot 2 of
-    `ConstraintMethodCollisionModel`'s QuadTreeObject vftable, two `ret`
-    bodies, were crossed. They now bind the words the retail vtables hold,
-    0x00464e90 and 0x0044d710.
+- Vtables: 12 slots differ (20 before 2026-12-08).
+  - VC6 LINK folds identical functions (`/OPT:ICF`) only within one COMDAT
+    selection type: an inline body (pick any, `i` in the map) never shares a
+    copy with an out-of-line one (pick no duplicates). Two objects that each
+    define an out-of-line and an inline `xor eax,eax; ret 4` link to two
+    copies, one of each type, though DUMPBIN gives the four sections one
+    length and checksum. Retail agrees: each of the seven trivial bodies its
+    vtables use survives exactly twice. A copy that retail calls directly is
+    the out-of-line one, since `/Ob1` expands a direct call to an inline
+    body (strong inference), and its twin is then the inline one:
+
+    | Body | Inline copy | Out-of-line copy | Evidence |
+    |---|---|---|---|
+    | `ret` | `0x0044d710` | `0x00464e90` | 10 calls, 4 jumps |
+    | `ret 4` | `0x004806f0` | `0x00464e80` | 41 calls |
+    | `mov eax,1; ret` | `0x00468c90` | `0x00467ae0` | 1 call |
+    | `xor eax,eax; ret` | `0x004aa190` | `0x00478fe0` | 1 call |
+    | `mov eax,[ecx+4]; ret` | `0x00401940` | `0x004673b0` | 3 calls |
+    | `mov eax,1; ret 4` | `0x004da540` | `0x004627f0` | Fog::Tick sits at its definition's place in Fog.cpp, past the constructor's `??_G` and destructor |
+    | `xor eax,eax; ret 4` | `0x004da550` | `0x00507920` | `0x004da540..0x004da560` follow ShadowCamera's constructor in slot order |
+    | `xor eax,eax; ret 8` | `0x004da560` | `0x004dc4c0` | the same block |
+
+  - So a slot that resolves to the other copy names a function whose
+    selection differs in our source. Fixed on 2026-12-08: ShadowCamera's
+    Tick, OnInputEvent and OnControlRelease are inline in `ShadowCamera.h`;
+    `PCKeyboardDevice::DetectSubtype` is out of line; and
+    DrawableGridNodeSharedTextures overrides slot 5 (`ReadExtraData`) with
+    an empty body of its own, since its retail slot holds `0x00464e80`
+    where DrawableGridNode's holds `0x004806f0`. Six entries, slot 12 of
+    Bike, Vehicle and the three SoultreePhysics tables and Terrain's slot
+    19, are now unknown pointers: no function in their fold has a binding.
+    DrawableGridNode's slot 8 (`0x004da550`) now compares equal through
+    ShadowCamera's.
+  - Left: slot 4 of Game and PCGame (CreateGameObjects, inline in retail
+    with slot 3, OpenResources) and slots 24 and 25 of the three
+    SoultreePhysics tables (ShouldRestartSteamEffect and
+    ShouldBurstSteamEffect, inline in retail). W6 T2 and W4 U5b hold their
+    files, and ConstraintMethodCollisionModel's QuadTreeObject slot 2
+    (inline in retail, `0x0044d710`; its slot compares equal by binding)
+    waits for U5b too. BaseObject::GetRefCount, GameObject::Step and
+    RenderTarget's SetAlphaTest and DisableAlphaTest are inline in retail
+    as well, and their slots compare equal by binding. But every
+    combination of bodies in BaseObject.h, GameObject.h and RenderTarget.h
+    moves `ManagedTextureGroup::DrawSelection` (1834 of 1834 to 1025 of
+    1838; with TextureMapManager.h's held declaration too), and each also
+    moves `BikeRace::CreateRacers` (13400 to 13394) or
+    `PCStartupDlg::AddCircuitRow` (756 to 747): RenderTarget.h's alone or
+    BaseObject.h's and GameObject.h's together keep CreateRacers, and only
+    all three keep AddCircuitRow. They wait on branch `icf-held-inline`.
   - In the other 4, retail's slot holds a stub that only jumps to the
     GameObject function our vtable names. RaceSound slots 4 and 5 hold
     0x00499ad0 (`jmp GameObject::Disable`) and 0x00499ac0

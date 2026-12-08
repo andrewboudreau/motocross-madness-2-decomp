@@ -211,7 +211,13 @@ code 0x407440 and 0x47caa0, frame 0x44b200 and 0x46a920.
   BikeRace::CreateRacers from 13400 to 13394 (only none or all three keep
   it). The base-calling overrides retail's vtables show for those classes
   wait on branch `w3f-held-overrides` until a header arrangement (U6)
-  or a decision on CreateRacers' window lets them in.
+  or a decision on CreateRacers' window lets them in. So do the inline
+  bodies retail's COMDAT selections call for (2026-12-08):
+  BaseObject::GetRefCount, GameObject::Step and RenderTarget's
+  SetAlphaTest and DisableAlphaTest, on branch `icf-held-inline`. Every
+  combination of those headers' bodies moves DrawSelection and also
+  CreateRacers or AddCircuitRow
+  ([REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)).
 - **Member renames.** `tools/rename_members.py` rewrites a member access per
   line, so a line that also reads another struct's member of the same name
   gets that one renamed too; VC6 then names the other struct, and the line

@@ -83,10 +83,13 @@ Confirmed by strict byte comparison of the units below:
 Inference, not yet proven:
 
 - Retail `ArcadeObject.cpp` ends with `8b 41 04 c3` at `0x00401940`
-  (`BaseObject::GetRefCount`, slot 3). Our object does not produce it. If
-  `GetRefCount` is made inline in `BaseObject.h`, it is emitted right after the
-  constructor, not at the end of the unit. It may be an ICF survivor, a
-  separate object, or another emission rule. This is open.
+  (`BaseObject::GetRefCount`, slot 3). It is the inline copy: its
+  out-of-line twin `0x004673b0` is called directly, and LINK folds only
+  within one COMDAT selection
+  ([REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)). Inline in
+  `BaseObject.h`, `GetRefCount` is emitted right after the constructor, not
+  at the end of the unit, and it moves a declaration window (branch
+  `icf-held-inline`). Why LINK keeps the copy it places there is open.
 - ICF survivors do not simply come first in link order. `0x00462e30` lies
   between the units around `EventManager` and `FollowCam`.
 

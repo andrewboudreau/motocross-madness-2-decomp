@@ -128,8 +128,10 @@ zero-initialized storage.
   **PCMouseDevice** (`0x004c48c0`) clears four ints at +0x2d8 with `memset`.
   Both destructors (`0x004c4400`, `0x004c4910`) are compiler-generated.
   PCKeyboardDevice's slot 3 (DetectSubtype) is the one-byte empty body
-  `0x00464e90` that several classes share through identical-code folding
-  (`samples/pccontrol`).
+  `0x00464e90` that several classes share through identical-code folding.
+  It is defined out of line: retail calls that copy directly, and LINK folds
+  an out-of-line body only with out-of-line ones
+  ([REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)).
 - **PCJoystickDevice** (`0x004c2770`) repeats JoystickDevice's
   initialisation, including the `"JoyDirectionFlipped"` read. Its own fields
   are interleaved with it:

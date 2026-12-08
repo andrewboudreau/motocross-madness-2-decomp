@@ -110,7 +110,7 @@ begin.
 | Camera 14 | `0x00467ae0` | 6 | Returns 1 (shared body) |
 | Camera 23 | `0x0042f090` | 71 | If GameObject slot 23 finds nothing: cdecl `0x0043caa0(0xb7, 0, a, 0x80000000)`, then slot 27 and return 1 |
 | ShadowCamera constructor | `0x004da520` | 25 | `PCCamera(flags)`, then the ShadowCamera vptr |
-| ShadowCamera 10 | `0x004da540` | 8 | Returns 1, skipping Camera's update; GameObject's slot 11 (Step) shares the body |
+| ShadowCamera 10 | `0x004da540` | 8 | Returns 1, skipping Camera's update; GameObject's slot 11 (Step) shares the body. Inline, like 19 and 22 ([REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)) |
 | ShadowCamera 19, 22 | `0x004da550`, `0x004da560` | 5 each | Return 0 |
 | PCCamera 27 | `0x004beed0` | 19 | Owner helper `0x004c5d00`, then `0x00468880` on the object at `0x0056e26c`; Camera's slot 27 is `_purecall` |
 | Camera destructor core | `0x0042f020` | 37 | Camera vptr; `fclose(+0x1e4)` when set; GameObject destructor `0x00468d60` |

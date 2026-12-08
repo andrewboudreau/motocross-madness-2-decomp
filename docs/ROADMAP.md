@@ -178,12 +178,13 @@ accepts the demo EULA.
   each of the 148 retail data runs no bound symbol covers has a class (108 `__FILE__` paths, 24 GUIDs no code names, 10 unreferenced values, 3 library or assembly data, 2 table ends and 1 string tail;
   [REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)). Left: compile
   through the retail `D:\aardvark\VC\krusty2\` path so the `__FILE__`
-  strings and their `??_C@` names match (110 unbound paths); the 45 `.bss`
+  strings and their `??_C@` names match (110 unbound paths); the 33 `.bss`
   header-static copies (W4) and the 222 FuncInfo tables, which need their
-  functions bound; the 20 differing vtable slots (16 point to another copy
-  of an identical trivial body, 4 wait on branch `w3f-held-overrides`,
-  whose declarations move declaration-count windows); the 20 AMSTRMID GUIDs,
-  whose library is not VC6's.
+  functions bound; the 12 differing vtable slots (8 name functions that are
+  inline in retail, in files W6 T2 and W4 U5b hold; 4 wait on branch
+  `w3f-held-overrides`, whose declarations move declaration-count windows,
+  as do the inline bodies on branch `icf-held-inline`); the 20 AMSTRMID
+  GUIDs, whose library is not VC6's.
 - Library identity: done 2026-12-07. The CRT atlas is regenerated with span
   attribution ([VC6_CRT_ATLAS](VC6_CRT_ATLAS.md#span-attribution)). The x87
   span loops 0x548b60/0x549038 are the one Masm613 object the Rich header
