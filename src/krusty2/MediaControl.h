@@ -62,7 +62,7 @@ struct DirectDrawMediaStream {
 };
 
 // IMultiMediaStream / IAMMultiMediaStream.
-struct AMMultiMediaStream {
+struct IAMMultiMediaStream {
     virtual long __stdcall QueryInterface(const Guid* iid, void** object);
     virtual long __stdcall AddRef();
     virtual long __stdcall Release();
@@ -120,7 +120,7 @@ public:
     IDirectDrawSurface7* sampleSurface; // the sample's surface (IDirectDrawSurface4)
     int frameRect[4];
     IDirectDrawSurface7* field_0x4c;    // released by the destructor only
-    AMMultiMediaStream* multiMediaStream;
+    IAMMultiMediaStream* multiMediaStream;
     IDirectDraw7* directDraw; // IDirectDraw of the display's DirectDraw
     IDirectDraw7* displayDirectDraw; // the display's DirectDraw (not released)
     DirectDrawMediaStream* videoStream; // the primary video stream
