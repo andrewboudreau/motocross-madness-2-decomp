@@ -6,10 +6,14 @@ import unittest
 from pathlib import Path
 
 from mcm2tool.coff import CoffObject
+from types import SimpleNamespace
+
 from tools.linked_data_accuracy import (
-    REL_DIR32, Binding, DataSymbol, Reloc, bind_by_pointer, bind_symbols, comment_addresses,
-    compare, content_copies, interpret, is_text, object_data_symbols, padding_only, parse_map,
-    section_bases, uncovered_runs, unique_string)
+    REL_DIR32, SC_LABEL, Binding, DataSymbol, Reloc, Resolver, bind_by_code, bind_by_pointer,
+    bind_col_slots, bind_symbols, classify_run, code_labels, comment_addresses, compare,
+    content_copies, frame_table, guid_cluster, guid_shaped, interpret, is_text, msvc_number,
+    object_data_symbols, padding_only, parse_map, rtti_symbol_names, section_bases, short_name,
+    uncovered_runs, unique_string)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -229,6 +233,166 @@ class RetailNameTests(unittest.TestCase):
         self.assertEqual(names.get('??_R0?AVArcadeObject@@@8'), ({0x570abc}, 'rtti'))
         self.assertNotIn('??_R0.?AVArcadeObject@@@8', names)
 
+    def test_msvc_numbers(self):
+        self.assertEqual([msvc_number(v) for v in (0, 1, 4, 10, 11, 16, 0x40, -1)],
+                         ['A@', '0', '3', '9', 'L@', 'BA@', 'EA@', '?0'])
+
+    def test_rtti_symbol_names(self):
+        def base(decorated, mdisp, attr=0):
+            return SimpleNamespace(decorated=decorated, mdisp=mdisp, pdisp=-1, vdisp=0, attributes=attr)
+
+        def rec(col, offset, vtable):
+            return SimpleNamespace(complete_object_locator_va=col, object_offset=offset, vtables=[vtable])
+        x = SimpleNamespace(decorated='.?AVX@@', type_descriptor_va=0x100, class_hierarchy_va=0x200,
+                            bases=[base('.?AVX@@', 0, 0x40), base('.?AVA@@', 0), base('.?AVB@@', 8)],
+                            vtable_records=[rec(0x500, 0, 0x600), rec(0x510, 8, 0x700)])
+        y = SimpleNamespace(decorated='.?AUY@@', type_descriptor_va=0x110, class_hierarchy_va=0,
+                            bases=[], vtable_records=[rec(0x520, 0, 0x800)])
+        words = {0x20c: 0x300, 0x300: 0x400, 0x304: 0x410, 0x308: 0x420}
+        names = rtti_symbol_names([x, y], lambda va: words[va])
+        self.assertEqual(names['??_R0?AVX@@@8'], {0x100})
+        self.assertEqual(names['??_R3X@@8'], {0x200})
+        self.assertEqual(names['??_R2X@@8'], {0x300})
+        self.assertEqual(names['??_R1A@?0A@EA@X@@8'], {0x400})
+        self.assertEqual(names['??_R1A@?0A@A@A@@8'], {0x410})
+        self.assertEqual(names['??_R17?0A@A@B@@8'], {0x420})
+        # Two vtables: each qualified by a base at its offset; offset 0 also by the class.
+        self.assertEqual(names['??_7X@@6BA@@@'], {0x600})
+        self.assertEqual(names['??_7X@@6B0@@'], {0x600})
+        self.assertEqual(names['??_7X@@6BB@@@'], {0x700})
+        self.assertEqual(names['??_R4X@@6BB@@@'], {0x510})
+        self.assertNotIn('??_7X@@6B@', names)
+        self.assertEqual(names['??_7Y@@6B@'], {0x800})
+        self.assertEqual(names['??_R4Y@@6B@'], {0x520})
+        self.assertNotIn('??_R3Y@@8', names)
+
+
+def fake_obj(sections, symbols, relocs, size=64):
+    """A CoffObject stand-in: sections {n: (name, characteristics, raw_size)}, symbols
+    [(name, value, section, storage class)], relocs [(section, offset, symbol index)]."""
+    secs = {n: SimpleNamespace(index=n, name=name, characteristics=ch, raw_ptr=0, raw_size=sz)
+            for n, (name, ch, sz) in sections.items()}
+    syms = [SimpleNamespace(name=name, value=value, section_number=sec, storage_class=sc, type=0,
+                            aux_count=0) for name, value, sec, sc in symbols]
+    rels = [SimpleNamespace(section_number=sec, virtual_address=off, symbol_index=k, type=REL_DIR32)
+            for sec, off, k in relocs]
+    return SimpleNamespace(sections=list(secs.values()), section=secs.__getitem__, symbols=syms,
+                           relocations=rels, symbol_by_index=dict(enumerate(syms)), data=bytes(size))
+
+
+class TableTests(unittest.TestCase):
+    """Vtable COL slots, EH tables reached through labels, and their binding."""
+
+    def test_vtable_gets_a_col_row_bound_before_it(self):
+        obj = fake_obj({1: ('.rdata', 0x40301040, 12)},
+                       [('??_7X@@6B@', 4, 1, 2), ('??_R4X@@6B@', 0, 0, 2), ('?F@X@@UAEXXZ', 0, 0, 2)],
+                       [(1, 0, 1), (1, 4, 2)])
+        syms = object_data_symbols(obj, 'X.obj', {1: 0x5a0000})
+        self.assertEqual([(s.name, s.va, s.size, [r.target for r in s.relocs]) for s in syms],
+                         [('??_7X@@6B@ [COL]', 0x5a0000, 4, ['??_R4X@@6B@']),
+                          ('??_7X@@6B@', 0x5a0004, 8, ['?F@X@@UAEXXZ'])])
+        bound = {1: Binding(0x550414, 'rtti')}
+        self.assertEqual(bind_col_slots(syms, bound), 1)
+        self.assertEqual(bound[0], Binding(0x550410, 'rtti'))
+
+    def test_labels_place_funclets_and_funcinfo(self):
+        obj = fake_obj({1: ('.text', 0x60501020, 32), 2: ('.text$x', 0x60501020, 24),
+                        3: ('.xdata$x', 0x40401040, 32)},
+                       [('?F@@YAXXZ', 0, 1, 2), ('$L1', 0, 2, SC_LABEL), ('$L2', 8, 2, SC_LABEL),
+                        ('$T1', 0, 3, 3)],
+                       [(1, 3, 2), (2, 9, 3)])
+        built = FakeImage({0x401003: struct.pack('<I', 0x402008), 0x402009: struct.pack('<I', 0x560000)})
+        bases = section_bases(obj, {'?F@@YAXXZ': 0x401000}, built.word)
+        self.assertEqual(bases, {1: 0x401000, 2: 0x402000, 3: 0x560000})
+        self.assertEqual(code_labels(obj, bases), {0x402000: 8, 0x402008: 16})
+
+    def prologues(self):
+        built = FakeImage({0x401000: b'\x6a\xff\x68' + struct.pack('<I', 0x402000),
+                           0x402000: b'\xb8' + struct.pack('<I', 0x560000) + b'\xe9',
+                           0x560000: struct.pack('<I', 0x19930520),
+                           0x401100: b'\x55\x8b\xec\x6a\xff\x68' + struct.pack('<I', 0x561000) + b'\x68',
+                           0x401200: b'\x55\x8b\xec\x83\xec\x08'})
+        retail = FakeImage({0x4a0000: b'\x6a\xff\x68' + struct.pack('<I', 0x54b000),
+                            0x54b000: b'\xb8' + struct.pack('<I', 0x55fd08) + b'\xe9',
+                            0x55fd08: struct.pack('<I', 0x19930520)})
+        return built, retail
+
+    def test_frame_table(self):
+        built, _ = self.prologues()
+        self.assertEqual(frame_table(built.read, 0x401000), ('funcinfo', 0x560000))
+        self.assertEqual(frame_table(built.read, 0x401100), ('scopetable', 0x561000))
+        self.assertIsNone(frame_table(built.read, 0x401200))
+
+    def test_funcinfo_binds_through_its_function(self):
+        built, retail = self.prologues()
+        syms = [dsym('$T1', 0x560000, struct.pack('<I', 0x19930520))]
+        names = {'?F@@YAXXZ': ({0x4a0000}, 'bindings')}
+        bound = {}
+        self.assertEqual(bind_by_code(syms, bound, names, {'?F@@YAXXZ': 0x401000}, built.read, retail.read), 1)
+        self.assertEqual(bound[0], Binding(0x55fd08, 'code'))
+
+    def test_thunk_and_label_slots(self):
+        def thunk(va, adjust, target):
+            return {va: b'\x83\xe9' + bytes([adjust]) + b'\xe9' + struct.pack('<i', target - (va + 8))}
+        built = FakeImage(thunk(0x403000, 4, 0x401000))
+        retail = FakeImage({**thunk(0x4b0000, 4, 0x4a0000), **thunk(0x4b0010, 8, 0x4a0000)})
+        names = {'?F@X@@UAEXXZ': ({0x4a0000}, 'bindings')}
+        funcs = {0x401000: ['?F@X@@UAEXXZ'], 0x403000: ['?F@X@@W3AEXXZ']}
+        seen = []
+        resolver = Resolver([], {}, names, funcs, built, retail, {0x405000: 16},
+                            lambda b, r, n: seen.append((b, r, n)) or r == 0x4c0000)
+        slot = Reloc(0, REL_DIR32, '?F@X@@W3AEXXZ', False, 0)
+        self.assertEqual(resolver.expected(slot, 0x403000, 0x4b0000), 0x4b0000)
+        self.assertIsNone(resolver.expected(slot, 0x403000, 0x4b0010))     # another adjustment
+        label = Reloc(0, REL_DIR32, '$L5', True, 0)
+        self.assertEqual(resolver.expected(label, 0x405000, 0x4c0000), 0x4c0000)
+        self.assertIsNone(resolver.expected(label, 0x405000, 0x4c0040))
+        self.assertEqual(seen[0], (0x405000, 0x4c0000, 16))
+        self.assertEqual(resolver.resolved_by, {'thunk': 1, 'code label': 1})
+
+
+class RunClassTests(unittest.TestCase):
+    CTX = {'vtables': {0x550414}, 'guid_span': None, 'reals': {struct.pack('<f', 0.2)},
+           'bound_ends': {0x56cb80}}
+
+    def cls(self, va, piece, refs=0, game_refs=None, targets=(), text=False, before=0, path=False):
+        g = {'va': f'0x{va:08x}', 'size': len(piece), 'text': text, 'code_ref_count': refs,
+             'targets': [f'0x{t:08x}' for t in targets]}
+        if game_refs is not None:
+            g['game_refs'] = game_refs
+        return classify_run(g, piece, before, self.CTX, path)
+
+    def test_classes(self):
+        guid = bytes.fromhex('e00eb7d74043cf11b0630020af0b1e00')
+        self.assertEqual(self.cls(0x550410, b'\x10\xa7\x55\x00'), 'vtable COL slot')
+        self.assertEqual(self.cls(0x556050, guid + bytes(16)), 'GUID')
+        self.assertEqual(self.cls(0x568994, b'D:\\aardvark\\VC\\krusty2\\Arrow.cpp\0', text=True, path=True),
+                         '__FILE__ path')
+        self.assertEqual(self.cls(0x56c170, b'cpp\0', refs=3, game_refs=3, before=ord('.')), 'string tail')
+        self.assertEqual(self.cls(0x575adc, struct.pack('<f', 0.2), refs=1, game_refs=0),
+                         'library or assembly data')
+        self.assertEqual(self.cls(0x55258c, struct.pack('<f', 0.2), refs=1, game_refs=1), 'named constant')
+        self.assertEqual(self.cls(0x56cb80, struct.pack('<II', 0x67c374, 0), refs=4, game_refs=4,
+                                  targets=[0x56cb80]), 'end of previous table')
+        self.assertEqual(self.cls(0x56db20, struct.pack('<I', 7), refs=1, game_refs=1), 'referenced data')
+        self.assertEqual(self.cls(0x56b130, struct.pack('<I', 1)), 'unreferenced data')
+
+    def test_guid_cluster_and_names(self):
+        self.assertEqual(guid_cluster([0x556080, 0x556090, 0x5560f0, 0x5583a0]), (0x556080, 0x556100))
+        self.assertIsNone(guid_cluster([]))
+        self.assertTrue(guid_shaped(bytes.fromhex('e00eb7d74043cf11b0630020af0b1e00')))
+        self.assertFalse(guid_shaped(struct.pack('<4I', 0, 1, 2, 3)))
+        self.assertEqual(short_name('?Tick@ArcadeObject@@UAEHM@Z'), 'ArcadeObject::Tick')
+        self.assertEqual(short_name('?Convert24To555@@YAXPAEPAGH@Z'), 'Convert24To555')
+        self.assertEqual(short_name('_strnicmp'), 'strnicmp')
+
+    def test_runs_count_game_references(self):
+        retail = FakeImage({0x566000: struct.pack('<II', 5, 6)})
+        gaps = uncovered_runs(retail, [], [(0x566000, 0x566008)], [], {0x566000: [0x401000, 0x540000]},
+                              lambda va: 'Game::F' if va < 0x534426 else None, 0x534426)
+        self.assertEqual((gaps[0]['game_refs'], gaps[0]['functions'], gaps[0]['targets']),
+                         (1, ['Game::F'], ['0x00566000']))
+
 
 @unittest.skipUnless(os.environ.get('MCM2_EXE') and Path(os.environ['MCM2_EXE']).is_file(),
                      'MCM2_EXE (retail image) not set')
@@ -248,6 +412,11 @@ class IntegrationTests(unittest.TestCase):
         self.assertGreater(s['by_category']['string']['equal_bytes'], 30_000)
         # Every remaining difference is small: gameplay tables compare equal.
         self.assertLess(game.get('different_bytes', 0), 64)
+        # RTTI records and EH tables compare; vtables slot by slot.
+        self.assertEqual(s['by_category']['rtti'].get('different_bytes', 0), 0)
+        self.assertGreater(s['by_category']['rtti']['equal_bytes'], 20_000)
+        self.assertGreater(s['by_category']['eh']['equal_bytes'], 10_000)
+        self.assertGreater(s['by_category']['vtable']['equal_bytes'], 20_000)
 
 
 if __name__ == '__main__':
