@@ -188,8 +188,10 @@ in `src/krusty2/BikeClassData.cpp`: five 32-bit integers
 `125, 250, 400, 500, 600` at retail `0x0056cb6c`. Its existing declaration and
 six consuming translation units are unchanged. `tests/test_graphics_state.py`
 checks all 20 retail bytes, writable COFF data storage, the exported symbol
-and absence of dynamic initialization. The file groups reconstructed storage;
-it does not assert original translation-unit ownership.
+and absence of dynamic initialization. In retail the table lies inside
+KrustyBike.cpp's `.data` (strong inference); the file keeps it until that
+unit defines the record that follows it
+([KRUSTY_BIKE_STATE.md](KRUSTY_BIKE_STATE.md#owner)).
 
 ## DialogProc.h
 

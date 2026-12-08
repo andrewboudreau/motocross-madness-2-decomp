@@ -16,19 +16,30 @@ into KrustyBike.cpp, which defines them at the head of its file data, in
   own vector constants (`0x67c338..0x67c373`) and the TimeTo60 stopwatch
   (`0x67c3b0`, `0x67c3b4`). One object's `.bss` is contiguous, so they are
   the unit's (strong inference).
-- The twelve file-backed words (`0x56cb3c..0x56cb6b`) follow
-  Krusty3DObjects.obj's strings and precede the engine-size table
-  (`0x56cb6c`), an unbound word at `0x56cb80` whose value, `0x67c374`, is
-  an address in the unit's `.bss`, and the unit's own file data
-  (`s_KrustyTricks` `0x56cb88`).
-  VC6 puts an object's plain `.data` ahead of its strings, so they are not
-  Krusty3DObjects.obj's; no unit links between the two, and only
-  KrustyBike.cpp reads them. The position would also fit a data-only object
-  of its own, so this part is provisional (adjacency and the user).
+- The twelve file-backed words (`0x56cb3c..0x56cb6b`) lie inside the unit's
+  `.data`. In retail it opens at `0x56cab0`, the first 8-byte boundary after
+  Krusty3DObjects.obj's strings, with the unit's copies of the grid row
+  tables `g_gridRow16` and `g_gridRow17`: file statics of a shared header
+  that about fifty retail units carry, among them Krusty3DObjects.cpp and
+  KrustyBikeCamera.cpp on either side. This is the only copy between
+  Krusty3DObjects.obj's strings and the unit's own `s_KrustyTricks`
+  (`0x56cb88`), and one object's `.data` is contiguous, so everything between
+  is the unit's (strong inference): the twelve words, the engine-size table
+  `g_BikeClassEngineSizes` (`0x56cb6c`) and an unbound 8-byte record at
+  `0x56cb80` (a pointer to `0x67c374` in the unit's `.bss`, then a zero; no
+  code reads it). Only KrustyBike.cpp reads the twelve. The source does not
+  define the row tables or the record.
 
 VC6 places the twelve at `.data` offsets 0..44, ahead of `s_KrustyTricks`,
 and the two words in alignment padding of the unit's `.bss`; no code section
 changed, and the data comparer places all fourteen equal from KrustyBike.obj.
+
+The engine-size table stays in `BikeClassData.cpp` until KrustyBike.cpp
+defines the record after it. Moved without it (tried 2026-12-08), the table
+lands at offset 48 and VC6 pads it to `s_KrustyTricks`' 8-byte boundary at
+72; the data comparer, which measures a symbol up to the next one, then
+reads 24 bytes, the last four of them retail's pointer, and calls it
+different.
 
 ## Storage and runtime writes
 
