@@ -17,7 +17,7 @@ static BOOL WINAPI ProbeFreeLibrary(HMODULE module);
 #define LoadLibrary ProbeLoadLibrary
 #define GetProcAddress ProbeGetProcAddress
 #define FreeLibrary ProbeFreeLibrary
-#include "../../src/krusty2/DirectXVersion.cpp"
+#include "../../src/krusty2/DetectDirectX.cpp"
 #undef GetVersionEx
 #undef LoadLibrary
 #undef GetProcAddress

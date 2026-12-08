@@ -157,10 +157,10 @@
     {"path": "src/krusty2/D3DIMSoultreeMotnctrl.cpp", "retail_name": "D3DIMSoultreeMotnctrl.cpp", "evidence": "confirmed", "counts": {"anchor": 5, "between": 1, "class": 5, "file_key": 1, "run": 5}, "span": ["0x004455b0", "0x004466d8"], "functions": 17, "in_span": 16, "retail_order": 35, "planned": "src/krusty2/D3DIMSoultreeMotnctrl.cpp", "plan": "keep"},
     {"path": "src/krusty2/D3DIMSoultreeShadow.cpp", "retail_name": "D3DIMSoultreeShadow.cpp", "evidence": "confirmed", "counts": {"anchor": 1, "class": 2, "doc": 1, "file_key": 1, "run": 3}, "span": ["0x00446840", "0x0044777e"], "functions": 8, "in_span": 6, "retail_order": 36, "planned": "src/krusty2/D3DIMSoultreeShadow.cpp", "plan": "keep"},
     {"path": "src/krusty2/DebugOverlay.cpp", "retail_name": "DebugOverlay.cpp", "evidence": "confirmed", "counts": {"anchor": 1, "class": 11, "doc": 1, "file_key": 1}, "span": ["0x00447920", "0x0044855b"], "functions": 13, "in_span": 12, "retail_order": 37, "planned": "src/krusty2/DebugOverlay.cpp", "plan": "keep"},
+    {"path": "src/krusty2/DetectDirectX.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00448560", "0x00448953"], "functions": 1, "in_span": 1, "retail_order": 38, "planned": "src/krusty2/DetectDirectX.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/DeviceSetup.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00448960", "0x00449e54"], "functions": 19, "in_span": 19, "retail_order": 39, "planned": "src/krusty2/DeviceSetup.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/DeviceSetupState.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": null, "functions": 0, "in_span": 0, "retail_order": null, "planned": "src/krusty2/DeviceSetupState.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/DirectXGuids.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": null, "functions": 0, "in_span": 0, "retail_order": null, "planned": "src/krusty2/DirectXGuids.cpp", "plan": "unnamed"},
-    {"path": "src/krusty2/DirectXVersion.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00448560", "0x00448953"], "functions": 1, "in_span": 1, "retail_order": 38, "planned": "src/krusty2/DirectXVersion.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/dirlist.cpp", "retail_name": "dirlist.cpp", "evidence": "confirmed", "counts": {"anchor": 4, "between": 20, "class": 1, "doc": 1}, "span": ["0x00449e60", "0x0044b09a"], "functions": 25, "in_span": 25, "retail_order": 40, "planned": "src/krusty2/dirlist.cpp", "plan": "keep"},
     {"path": "src/krusty2/dlgprocs.cpp", "retail_name": "dlgprocs.cpp", "evidence": "confirmed", "counts": {"anchor": 19, "between": 36, "class": 1, "doc": 1, "file_key": 1, "run": 14}, "span": ["0x0044b0a0", "0x004555ac"], "functions": 85, "in_span": 70, "retail_order": 41, "planned": "src/krusty2/dlgprocs.cpp", "plan": "keep"},
     {"path": "src/krusty2/EcoSystem.cpp", "retail_name": "EcoSystem.cpp", "evidence": "confirmed", "counts": {"anchor": 10, "between": 20, "class": 1, "doc": 1, "file_key": 1, "run": 2}, "span": ["0x00455de0", "0x0045c823"], "functions": 33, "in_span": 33, "retail_order": 42, "planned": "src/krusty2/EcoSystem.cpp", "plan": "keep"},
@@ -332,8 +332,8 @@
   "baseline": {
     "retail_alphabetical": 0,
     "link_order": {
-      "current": 24,
-      "planned": 23
+      "current": 23,
+      "planned": 22
     },
     "line_order_total": 5,
     "line_order": {

@@ -1,12 +1,12 @@
 # DeviceSetup (DirectX probe and control layout)
 
 Canonical reconstruction: `src/krusty2/DeviceSetup.*` (control
-layout) and `src/krusty2/DirectXVersion.*` (the DirectX probe). Both
+layout) and `src/krusty2/DetectDirectX.*` (the DirectX probe). Both
 file names are ours.
 
 The unit has no RTTI and no `__FILE__` literal, so the following names are
 all ours (tier 3):
-- the file names `DeviceSetup.cpp` and `DirectXVersion.cpp`;
+- the file names `DeviceSetup.cpp` and `DetectDirectX.cpp`;
 - the object `ControlSetup` (declared in `TrackGame.h`);
 - every function name.
 
@@ -122,13 +122,13 @@ tags the first two `//! codegen`):
 ## Functional-build review
 
 The functional source build compiles the probe from `src/`; its
-calibration case is `DirectXVersion.cpp 0x448560 GetDXVersion` in
+calibration case is `DetectDirectX.cpp 0x448560 GetDXVersion` in
 `tools/run_calibration.py`. Byte identity does not claim translation-unit
 ownership.
 
 `tests/test_device_setup_behavior.py` compiles a native VC6 differential
 harness (`tests/fixtures/device_setup_compare.cpp`, which includes
-`src/krusty2/DirectXVersion.cpp` with the four APIs redirected) and reads the private hash-pinned executable. Four needed retail PE
+`src/krusty2/DetectDirectX.cpp` with the four APIs redirected) and reads the private hash-pinned executable. Four needed retail PE
 pages are placed at their original addresses inside test-only reserved
 storage; the four API IAT slots are redirected to deterministic mocks. It
 compares retail with the candidate source compiled against the same API
@@ -180,7 +180,7 @@ storage; current-Windows keyboard behavior still needs the runnable game.
 ```bash
 python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/krusty2/DeviceSetup.cpp -o work/DeviceSetup.obj
 python3 tools/run_calibration.py --exe "$MCM2_EXE" --compiler vc6 --vc6-root "$VC6_ROOT"
-python3 tools/match_one.py src/krusty2/DirectXVersion.cpp 0x00448560 1011 '?GetDXVersion@@YAXPAK00@Z' -q
+python3 tools/match_one.py src/krusty2/DetectDirectX.cpp 0x00448560 1011 '?GetDXVersion@@YAXPAK00@Z' -q
 python3 -m unittest discover -s tests -p test_device_setup_behavior.py -v
 ```
 

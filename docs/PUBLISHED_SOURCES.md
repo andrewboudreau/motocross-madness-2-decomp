@@ -61,8 +61,8 @@ Load-bearing forms, each measured as strict bytes:
 The DirectDraw7 block is the function's last. Its form still moves the zero
 constant between `edi` and `ebp` for the whole function.
 
-Source: `src/krusty2/DirectXVersion.cpp`. The file name is ours.
-Calibration case `DirectXVersion.cpp 0x448560 GetDXVersion`.
+Source: `src/krusty2/DetectDirectX.cpp`. The file name is ours.
+Calibration case `DetectDirectX.cpp 0x448560 GetDXVersion`.
 `tests/test_device_setup_behavior.py` compares 720 scenarios with retail.
 
 ## MediaControl::Open `0x004a2560`
@@ -159,7 +159,7 @@ Compared with the DirectX SDK samples (from memory) on 2026-11-29:
 ## Reproduce
 
 ```bash
-python tools/match_one.py src/krusty2/DirectXVersion.cpp 0x00448560 1011 '?GetDXVersion@@YAXPAK00@Z' -q
+python tools/match_one.py src/krusty2/DetectDirectX.cpp 0x00448560 1011 '?GetDXVersion@@YAXPAK00@Z' -q
 python tools/match_one.py src/krusty2/MediaControl.cpp 0x004a2560 646 '?Open@MediaControl@@QAEPAV1@PAXPBDP6AXPAVUIDialog@@@Z2@Z' -q
 python tools/match_one.py src/krusty2/NetThread.cpp 0x004af8e0 338 '?ReceiveMessages@@YAJI@Z' -q
 python -m unittest discover -s tests -p test_device_setup_behavior.py

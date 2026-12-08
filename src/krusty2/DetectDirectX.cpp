@@ -1,4 +1,4 @@
-// DirectXVersion.cpp
+// DetectDirectX.cpp
 //
 // The DirectX version check: the DirectX SDK's GetDXVersion sample, with a
 // third output that says whether the software rasterizer "Blade.dll" loads

@@ -7,7 +7,7 @@
 #define DEVICE_SETUP_H
 
 // The DirectX SDK's GetDXVersion sample with a "Blade.dll" probe
-// (DirectXVersion.cpp); the start-up code calls it.
+// (DetectDirectX.cpp); the start-up code calls it.
 void GetDXVersion(unsigned long* dxVersion, unsigned long* dxPlatform, unsigned long* blade);
 
 // Control-file helpers: each joins the current directory and `file`

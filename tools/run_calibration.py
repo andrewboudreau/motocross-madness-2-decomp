@@ -26185,9 +26185,9 @@ CASES = [
         'reason': 'strrchr(path, backslash) + 1, else the path',
     },
     {
-        'name': 'DirectXVersion.cpp 0x448560 GetDXVersion',
-        'bindings': 'src/krusty2/DirectXVersion.bindings.json',
-        'source': 'src/krusty2/DirectXVersion.cpp',
+        'name': 'DetectDirectX.cpp 0x448560 GetDXVersion',
+        'bindings': 'src/krusty2/DetectDirectX.bindings.json',
+        'source': 'src/krusty2/DetectDirectX.cpp',
         'symbol': '?GetDXVersion@@YAXPAK00@Z',
         'target_va': '0x00448560',
         'target_size': 1011,
