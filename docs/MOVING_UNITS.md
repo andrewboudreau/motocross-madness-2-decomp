@@ -192,3 +192,17 @@ from or extra in the manifest, or a name that is not a retail spelling.
     link-order count fell from 34 to 33, and no other plan changed (the
     evidence counts of nine other units fell, and Game.cpp's and
     ShadowCamera.cpp's spans no longer end or start at a fold).
+  - VectorCalls into SoulTreePhysics: not done. The plan's only evidence
+    (`between` 1) is Vec3ScaleCall `0x005015b0`, the out-of-line
+    `Vec3 * float`. 128 retail call sites in 18 units reach it, the first
+    in Bike.cpp (`0x0040a7d2`); SoulTreePhysics.cpp has one
+    (`0x00501f69`). Our build emits it as Vec3Ops.h's inline
+    `operator*`, a pick-any COMDAT that LINK keeps from BikeAI.obj. A
+    header inline's out-of-line copy survives in whichever object LINK
+    keeps ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)), so its place
+    names no owner. The file's other three bodies are copies of the same
+    kind in bikerace.cpp's range (`0x00421cb0`, `0x00421d00`, 66 and 54
+    call sites) and Bike.cpp's (`0x0040ae30`, 144)
+    ([UNIT_LAYOUT.md](UNIT_LAYOUT.md)). VectorCalls.cpp stays; the
+    manifest still plans the merge, as it cannot tell a header inline's
+    copy from a definition.

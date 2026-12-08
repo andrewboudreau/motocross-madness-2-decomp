@@ -28,7 +28,10 @@ parentheses preserve this grouping without an intermediate float store.
 
 These C++ names, explicit-output declarations and source grouping are
 reconstruction choices; they do not establish original exported names, a retail
-translation unit or the original vector type. Existing inline operator COMDATs
+translation unit or the original vector type. Each body is the out-of-line copy
+of a header inline operator that LINK kept in another unit's range, so none
+places this file in that unit; U3 left the planned merge into
+SoulTreePhysics.cpp undone ([MOVING_UNITS.md](MOVING_UNITS.md)). Existing inline operator COMDATs
 remain in other source objects under their own C++ names. This unit supplies
 the four formerly unresolved call signatures directly, with complete arithmetic
 bodies; it does not forward through wrappers or linker aliases. The probe-only
