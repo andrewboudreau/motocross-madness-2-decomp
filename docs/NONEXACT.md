@@ -59,13 +59,7 @@ Diagnosed: R 57, S 104, not yet 0.
 | `0x004239c0` | GR_BitString::ShiftBitsTowardFront | 0.893 | 420 | R | scheduling only: 8 of 150 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BITSTRING_SHIFTS.md#shiftbitstowardfront](BITSTRING_SHIFTS.md#shiftbitstowardfront) |
 | `0x00423b70` | GR_BitString::ShiftBitsTowardBack | 0.741 | 442 | R | scheduling only: 8 of 158 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BITSTRING_SHIFTS.md#shiftbitstowardback](BITSTRING_SHIFTS.md#shiftbitstowardback) |
 
-## BoundingBoxTreeBuild.cpp
-
-| VA | function | score | size | diagnosis | reason | search record |
-|---|---|---:|---:|---|---|---|
-| `0x0042c260` | GatherModelTriangles | 0.998 | 1627 | R | registers only: 1 of 495 instructions differ, none once registers are masked | [BOUNDINGBOXTREE.md#gathermodeltriangles](BOUNDINGBOXTREE.md#gathermodeltriangles) |
-
-## BoundingBoxTreeQuery.cpp
+## BoundingBoxTree.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
@@ -75,11 +69,11 @@ Diagnosed: R 57, S 104, not yet 0.
 | `0x004280e0` | TreeTreeQueryNodes | 0.908 | 2160 | S | block layout: retail cross-jumps the two leaf arms' second recursion into the box branch's tail (`jmp` +0x801, +0x822) where ours keeps a copy of the call and return in each (+0x812..+0x830, +0x84d..+0x86a), and ours expands the Vec3 constructor 0x404e60 that retail calls at +0x183: 633 instructions against 614, 43 calls against 42 | [BOUNDINGBOXTREEQUERY.md#treetreequerynodes](BOUNDINGBOXTREEQUERY.md#treetreequerynodes) |
 | `0x0042a640` | SegmentSegmentDistance | 0.622 | 1471 | S | frame: retail homes the plane parameters, clamps and the first length in the dead d0/d1 argument slots ([esp + 0x78..0x88]) in a 0x60 frame where ours uses a 0x80 frame, and copies the 0x5015b0 product twice (+0x13a..+0x179) where ours copies it once; x87 stack order: retail sums the offset dot as (x + y) + z with z loaded first (+0x292), ours with z loaded last (+0x2ab) | [BOUNDINGBOXTREEQUERY.md#segmentsegmentdistance](BOUNDINGBOXTREEQUERY.md#segmentsegmentdistance) |
 
-## CacheTexture.cpp
+## BoundingBoxTreeBuild.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x005102d0` | CacheTexture::CopyMipLevels | 0.954 | 558 | S | block layout: retail closes the second loop with jle past it and jmp back to the top (+0x1d1, +0x1d3) and places the shared return-0 epilogue right after it (+0x1d8..+0x1e1), where ours closes it with jg to the top (+0x1d1) and places that epilogue among the others (+0x20b..+0x216); the same 7 epilogue instructions | [CACHE_TEXTURE_MIPS.md#forms-tried](CACHE_TEXTURE_MIPS.md#forms-tried) |
+| `0x0042c260` | GatherModelTriangles | 0.998 | 1627 | R | registers only: 1 of 495 instructions differ, none once registers are masked | [BOUNDINGBOXTREE.md#gathermodeltriangles](BOUNDINGBOXTREE.md#gathermodeltriangles) |
 
 ## CarProcedural.cpp
 
@@ -156,12 +150,6 @@ Diagnosed: R 57, S 104, not yet 0.
 | `0x00462ee0` | FollowCamera::FollowCamera | 0.913 | 564 | S | expression shape: retail copies kVec3ZAxis into followHeading as one Vec3 assignment (`lea edx, [esi + 0x29c]` +0x77, integer moves +0x91..+0xad) where ours writes x and y straight to +0x29c/+0x2a0 (+0x85..+0x96) and z through the headingZ float (+0x9c, +0xae); retail also pushes the slot-71 argument at +0x42, ours just before the call (+0x130) | [FOLLOW_CAMERA.md#followcamera-constructor](FOLLOW_CAMERA.md#followcamera-constructor) |
 | `0x004650e0` | FollowCamera::LoadCameraFile | 0.594 | 1014 | S | inline boundary: retail expands the first side cross product (upHint x direction) inline with the up cross (12 fmul, +0x1d8..+0x2c9) and calls CrossProductCall 0x515600 only for the last side cross, where ours calls it for the first one too (+0x212) and expands only the up cross: 19 calls against 18 | [FOLLOW_CAMERA.md#followcameraloadcamerafile](FOLLOW_CAMERA.md#followcameraloadcamerafile) |
 | `0x00465c20` | FollowCamera::Tick | 0.998 | 3672 | R | scheduling only: 4 of 1036 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [FOLLOW_CAMERA.md#followcameratick](FOLLOW_CAMERA.md#followcameratick) |
-
-## FollowRacer.cpp
-
-| VA | function | score | size | diagnosis | reason | search record |
-|---|---|---:|---:|---|---|---|
-| `0x004a9e80` | TrackGameViewOwner::SetFollowedRacer | 0.987 | 272 | R | scheduling only: 2 of 78 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [FOLLOWRACER.md#trackgameviewownersetfollowedracer](FOLLOWRACER.md#trackgameviewownersetfollowedracer) |
 
 ## gameui.cpp
 
@@ -264,6 +252,12 @@ Diagnosed: R 57, S 104, not yet 0.
 | `0x004a7dc0` | RotatePose | 0.964 | 523 | R | scheduling only: 4 of 137 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [MOTNCTRL.md#rotatepose](MOTNCTRL.md#rotatepose) |
 | `0x004a8c50` | Character::ApplyMotionBlendAtPhase | 0.772 | 1011 | S | frame: retail keeps two otherwise unused CharacterPose temporaries, constructed by calls to 0x4a8930 at the top of the pose loop (+0x177, +0x182), where ours makes no call; their 2 x 0x2c bytes are the frame difference (0x1cc against 0x224) | [MOTNCTRL.md#applymotionblendatphase](MOTNCTRL.md#applymotionblendatphase) |
 | `0x004a9050` | Character::ApplyFourMotionBlendAtPhase | 0.439 | 2138 | S | frame and dead code: retail calls the CharacterPose constructor for seven unused pose locals (+0x260, +0x26b, +0x276, +0x4f6..+0x517) where ours makes no call, and its second blend expansion stores the three unused weighted sums into its first pose (nine stores, +0x6b5, +0x708, +0x758), which VC6 drops from ours; the frame difference, 0x3a4 against 0x4d8, is the seven poses (0x134) | [MOTNCTRL.md#applyfourmotionblendatphase](MOTNCTRL.md#applyfourmotionblendatphase) |
+
+## MPFollow.cpp
+
+| VA | function | score | size | diagnosis | reason | search record |
+|---|---|---:|---:|---|---|---|
+| `0x004a9e80` | TrackGameViewOwner::SetFollowedRacer | 0.987 | 272 | R | scheduling only: 2 of 78 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [FOLLOWRACER.md#trackgameviewownersetfollowedracer](FOLLOWRACER.md#trackgameviewownersetfollowedracer) |
 
 ## Net.cpp
 
@@ -443,6 +437,12 @@ Diagnosed: R 57, S 104, not yet 0.
 |---|---|---:|---:|---|---|---|
 | `0x0050c960` | ManagedTextureGroup::RepackWholePages | 0.924 | 3742 | S | frame: retail's locals are 8 bytes smaller (`sub esp, 0x78` against our 0x80, +0x1b): it lays the 12-byte format buffer and filled over dead scalar slots (format at [esp + 0x1c] against our [esp + 0x2c], +0xa2c; filled at [esp + 0x28] against [esp + 0x20], +0x989), so the 9-entry arrays sit 8 bytes lower (+0xe9) and most scalar slots differ; retail also hoists the level-count loop's bound into esi (+0x930, +0x972) where ours reloads it each pass (+0x97d) | [TEXTUREMAPMANAGER.md#repackwholepages](TEXTUREMAPMANAGER.md#repackwholepages) |
 | `0x0050dad0` | ManagedTextureGroup::RepackWithPartialBlits | 0.996 | 5020 | S | code placement: retail stores `dropped = 0` (`mov [esp + 0x28], ebx` +0xae) after the empty-list return, behind the managedTextures.First() call and its je, where ours stores it at +0x78, before the blitTextures clear, the call and the branch; the doc records that every source placement after the return spills managed; the rest is in-block order (+0x10d8, +0x1106, +0x1272) | [TEXTUREMAPMANAGER.md#repackwithpartialblits](TEXTUREMAPMANAGER.md#repackwithpartialblits) |
+
+## TextureCachePage.cpp
+
+| VA | function | score | size | diagnosis | reason | search record |
+|---|---|---:|---:|---|---|---|
+| `0x005102d0` | CacheTexture::CopyMipLevels | 0.954 | 558 | S | block layout: retail closes the second loop with jle past it and jmp back to the top (+0x1d1, +0x1d3) and places the shared return-0 epilogue right after it (+0x1d8..+0x1e1), where ours closes it with jg to the top (+0x1d1) and places that epilogue among the others (+0x20b..+0x216); the same 7 epilogue instructions | [CACHE_TEXTURE_MIPS.md#forms-tried](CACHE_TEXTURE_MIPS.md#forms-tried) |
 
 ## Tgafile.cpp
 

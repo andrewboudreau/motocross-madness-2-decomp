@@ -20,7 +20,7 @@
     "src/krusty2/BoundingBoxTreeBuild.cpp": {"placeholder-name": 2, "reinterpret-cast": 16},
     "src/krusty2/BoundingBoxTreeBuild.h": {"placeholder-name": 5},
     "src/krusty2/BoundingBoxTreeFunctions.h": {"placeholder-name": 2},
-    "src/krusty2/BoundingBoxTreeQuery.cpp": {"reinterpret-cast": 1},
+    "src/krusty2/BoundingBoxTree.cpp": {"reinterpret-cast": 1},
     "src/krusty2/CacheTexture.h": {"placeholder-name": 1},
     "src/krusty2/Camera.cpp": {"placeholder-name": 6, "reinterpret-cast": 1},
     "src/krusty2/Camera.h": {"placeholder-name": 6},
