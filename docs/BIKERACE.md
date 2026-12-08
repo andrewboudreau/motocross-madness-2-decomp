@@ -273,9 +273,9 @@ float arguments round each component), the dot `0x0040ae30` and scale
 `0x005015b0` in `Normalize`, and `operator+` / `operator-` (`0x00421cb0` /
 `0x00421d00`) for the Tag event (event type 4). The unit declares those as
 the helpers above the body, linked to their canonical symbols
-(`Vector3Call` to Vec3Call's constructor, the same body; `Vec3ScaleCall`;
-`BikeRaceAddCall` and `BikeRaceSubtractCall` to `Vec3AddCall` and
-`Vec3SubtractCall`). `ScaleCall`, `AddCall` and `SubCall` construct
+(`Vector3Call`, from Vector3Call.h, to Vec3Call's constructor, the same
+body; `Vec3ScaleCall`; `BikeRaceAddCall` and `BikeRaceSubtractCall` to
+`Vec3AddCall` and `Vec3SubtractCall`). `ScaleCall`, `AddCall` and `SubCall` construct
 through `Vector3Call`: the inline forms let VC6 keep a product in a
 register where retail rounds it.
 - `Normalize`: through the out-of-line dot the length is summed

@@ -102,12 +102,13 @@ shape: VC6 groups the three-term sums of an out-of-line body differently from
 the same sums written inline (`0x0042a450` adds z*m31 + y*m21 first, the
 inlined rotation in LightAmbientPlusOne adds x*m11 + z*m31 first), and each
 grouping rounds differently in the last bit, which can move a colour by one.
-LightEmitter.cpp declares the vector functions, and `Vector3Call` for the
-constructor; `config/game_build.json` links each declaration to its
-definition.
+LightEmitter.cpp declares the vector functions, and takes `Vector3Call` for
+the constructor from Vector3Call.h
+([VECTOR_CONSTRUCTORS.md](VECTOR_CONSTRUCTORS.md#vector3call));
+`config/game_build.json` links each declaration to its definition.
 
-LightEmitter.cpp tags `Vector3Call` and the helpers below `//! codegen`;
-adjacent helpers kept for one reason share a tag.
+LightEmitter.cpp tags the helpers below `//! codegen`; adjacent helpers kept
+for one reason share a tag.
 
 - `LightingDot` and `LightingTransformPointAny` are `__forceinline`: LightAny
   expands both at every site, but its later sites fall outside VC6's

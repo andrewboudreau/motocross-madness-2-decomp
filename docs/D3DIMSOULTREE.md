@@ -132,9 +132,9 @@ The shape, inferred from the bytes:
   mode 5 normalises into `direction` (load form and `fstp st(0)`, corpus rule
   6), not `around` in place (dup form).
 - The mode 8 and mode 2 normalisations return through the out-of-line Vector3
-  constructor `0x00404e60`, as retail does (`Vector3Call`, declared only; the
-  inline budget, with the constructor expanded in the mode 5 and 6
-  normalisations). `config/game_build.json` links it to Vec3Call's
+  constructor `0x00404e60`, as retail does (Vector3Call.h's `Vector3Call`,
+  declared only; the inline budget, with the constructor expanded in the mode
+  5 and 6 normalisations). `config/game_build.json` links it to Vec3Call's
   constructor in BoundingBoxTreeQuery.cpp, the same body.
 - Mode 2's world normal is one statement per component, each row summed in
   retail's order (the y row `(x m01 + z m21) + y m11` at

@@ -2907,12 +2907,8 @@ static inline Vector3 Scale(const Vector3& v, float s)
 float Vec3Dot(const Vector3* a, const Vector3* b); // (a.y*b.y + a.x*b.x) + a.z*b.z
 Vector3 Vec3ScaleCall(const Vector3& v, float s); // v * s
 
-// A Vector3 built by Vector3's out-of-line constructor, whose float
-// arguments round each component.
-//! codegen: the constructor called, not expanded -> BIKERACE.md#writerelativepositions
-struct Vector3Call : Vector3 {
-    Vector3Call(float x_, float y_, float z_);
-};
+// A Vector3 built by Vector3's out-of-line constructor.
+#include "Vector3Call.h"
 
 // v scaled to unit length (v itself when it already has unit length).
 //! codegen: the dot product and the scale called -> BIKERACE.md#writerelativepositions

@@ -83,7 +83,7 @@ Current counts: 252 descriptors, 249 with a complete object locator
 (GR_PixelString, GroundFogableObject and MovingPart only as bases). 247 are
 defined in `src/`, each once, NullManager and SphereManager only in a
 `.cpp`. The five CRT classes (`type_info`, `exception`, `bad_cast`,
-`bad_typeid`, `__non_rtti_object`) are not. The 534 other names (538
+`bad_typeid`, `__non_rtti_object`) are not. The 534 other names (536
 definitions) are 41 views (37 tied to 25 RTTI classes; BikeBodyObj,
 HitOwner, ShadowSettings and TerrainHost to none yet), 31 COM, 42 vector, 9
 matrix and 411 plain records. Eleven plain records are named or commented

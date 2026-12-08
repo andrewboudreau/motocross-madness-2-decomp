@@ -249,10 +249,7 @@ Vector3 Vec3ScaleCall(const Vector3& v, float s);
 // v times the upper 3x3 of m (BoundingBoxTreeQuery.cpp's).
 void Vec3TransformNormal(Vector3* out, Vector3 v, const Matrix4* m);
 // Vector3's constructor, out of line (Vec3Call's, the same body).
-//! codegen: the constructor called, not expanded -> LIGHTEMITTER.md#helpers
-struct Vector3Call : Vector3 {
-    Vector3Call(float x_, float y_, float z_);
-};
+#include "Vector3Call.h"
 
 // A lit vertex is 32 bytes: its position first, its packed diffuse colour 16
 // bytes in. The normals come through their own pointer and stride (the

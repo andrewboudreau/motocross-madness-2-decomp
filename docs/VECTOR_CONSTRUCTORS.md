@@ -22,6 +22,21 @@ and CollisionPoint share the actual `CollisionVec3` declaration in
 No declaration, inheritance, header, call-site cast or compiler pragma changes
 are required. Existing calls remain out of line under the calibrated profile.
 
+## Vector3Call
+
+`Vector3Call.h` declares `Vector3Call`, a Vector3 whose three-float
+constructor is declared only. bikerace.cpp, D3DIMSoulTree.cpp and
+LightEmitter.cpp construct through it where retail calls `0x00404e60`
+instead of expanding the constructor: the call rounds each float argument to
+binary32, where the expanded constructor can keep a product on the x87 stack
+([BIKERACE.md](BIKERACE.md#writerelativepositions),
+[D3DIMSOULTREE.md](D3DIMSOULTREE.md#drawcurrentlod),
+[LIGHTEMITTER.md](LIGHTEMITTER.md#helpers)). `config/game_build.json` links
+`??0Vector3Call@@QAE@MMM@Z` to Vec3Call's constructor, the same body. Each
+unit includes the header just above its first use, so the declarations
+before each function are what they were with a local copy: objproof finds
+the three objects IDENTICAL.
+
 ## Retail and ABI evidence
 
 The retail body comprises seven integer `mov` instructions and `ret 0xc`.

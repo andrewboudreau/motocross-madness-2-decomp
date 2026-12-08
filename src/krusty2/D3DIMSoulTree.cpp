@@ -615,11 +615,8 @@ static inline Vector3 NormalizedByCall(const Vector3& v)
     return Vector3(v.x * scale, v.y * scale, v.z * scale);
 }
 
-// The vector constructor's out-of-line copy.
-//! codegen: declared only, as retail calls it in two normalisations -> D3DIMSOULTREE.md#drawcurrentlod
-struct Vector3Call : Vector3 {
-    Vector3Call(float x_, float y_, float z_);
-};
+// The vector constructor's out-of-line copy, which two normalisations call.
+#include "Vector3Call.h"
 
 static inline Vector3 NormalizedCallingConstructor(const Vector3& v)
 {
