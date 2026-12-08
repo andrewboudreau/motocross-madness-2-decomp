@@ -33,8 +33,8 @@
 
 // The smaller and the larger of two ints, each operand computed once.
 //! codegen: these two are inline functions, not macros -> GAMEUI.md#minint-maxint-unknown_min-and-unknown_max
-static inline int MinInt(int a, int b) { return a < b ? a : b; }
-static inline int MaxInt(int a, int b) { return a < b ? b : a; }
+static inline int MinInt(int a, int b) { return min(a, b); }
+static inline int MaxInt(int a, int b) { return max(b, a); }
 
 // The same as macros, evaluating the chosen operand twice.
 //! codegen: these two are macros -> GAMEUI.md#minint-maxint-unknown_min-and-unknown_max
@@ -1045,7 +1045,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
                     }
                     parameters.GetInt("Default", defaultDefault, isDefault ? &defaultDefault : &value);
                     if (!isDefault) {
-                        int row = value - 1 < 0 ? 0 : value - 1;
+                        int row = max(0, value - 1);
                         static_cast<UIListBox*>(dropDownListBox)->SelectRow(row);
                         dropDownList->SetText(static_cast<UIListBox*>(dropDownListBox)->GetRowText(row));
                     }
@@ -2491,12 +2491,12 @@ int UIControl::Tick(float frameTime)
             ButtonHeld(heldButton, (int*)&position);
         }
     }
-    screenArea[0] = screenArea[0] < 0 ? 0 : screenArea[0];
-    screenArea[1] = screenArea[1] < 0 ? 0 : screenArea[1];
+    screenArea[0] = max(0, screenArea[0]);
+    screenArea[1] = max(0, screenArea[1]);
     int right = screenArea[2];
-    screenArea[2] = g_TrackGame->renderTarget->targetWidth < right ? g_TrackGame->renderTarget->targetWidth : right;
+    screenArea[2] = min(g_TrackGame->renderTarget->targetWidth, right);
     int bottom = screenArea[3];
-    screenArea[3] = g_TrackGame->renderTarget->targetHeight < bottom ? g_TrackGame->renderTarget->targetHeight : bottom;
+    screenArea[3] = min(g_TrackGame->renderTarget->targetHeight, bottom);
     return GameObject::Tick(frameTime);
 }
 
@@ -2525,8 +2525,8 @@ void UIControl::ScaleArea()
         screenArea[0] += owner->screenArea.left;
         screenArea[2] += owner->screenArea.left;
     }
-    visibleArea[0] = -screenArea[0] < 0 ? 0 : -screenArea[0];
-    visibleArea[1] = -screenArea[1] < 0 ? 0 : -screenArea[1];
+    visibleArea[0] = max(0, -screenArea[0]);
+    visibleArea[1] = max(0, -screenArea[1]);
     int width = right - left;
     int height = bottom - top;
     int over = screenArea[2] - g_TrackGame->renderTarget->targetWidth;
@@ -3625,7 +3625,7 @@ UIEditBox::UIEditBox(int id, CameraRect* area, UIDialog* owner, int size, int ke
     } else {
         int capacity = size + 1;
         int length = strlen(text);
-        textCapacity = length > capacity ? length : capacity;
+        textCapacity = max(length, capacity);
     }
     field_0x204 = keyClickSound;
     field_0x208 = fullTextSound;
@@ -3703,7 +3703,7 @@ int UIEditBox::Draw()
     do {
         if (textAlign & 1) {
             int offset = width - textWidth;
-            textScrollX = offset > 0 ? 0 : offset;
+            textScrollX = min(0, offset);
         } else if (textAlign & 2) {
             if (GetWidth() > textWidth)
                 textScrollX = width / 2 - textWidth / 2;
@@ -3713,7 +3713,7 @@ int UIEditBox::Draw()
             textScrollX = width - textWidth;
         } else {
             int offset = width - textWidth;
-            textScrollX = offset > 0 ? 0 : offset;
+            textScrollX = min(0, offset);
         }
         int x = screenArea[0] + textScrollX;
         int y;
@@ -4421,7 +4421,7 @@ int UIScrollBar::FollowList(UIListBox* list)
     unsigned int range = list->rowCount - list->lastPageRowCount;
     if (range) {
         float position = followedRow * (float)travel / range;
-        thumbOffset = position < travel ? position : travel;
+        thumbOffset = min(position, travel);
         return 1;
     }
     return 0;
@@ -4456,7 +4456,7 @@ int UIScrollBar::SetThumbPosition(int value, int range)
     if ((unsigned int)range > 0) {
         float limit = travel;
         float scaled = (double)(travel * position) / (unsigned int)range;
-        thumbOffset = scaled < limit ? scaled : limit;
+        thumbOffset = min(scaled, limit);
         return 1;
     }
     return 0;
@@ -4724,7 +4724,7 @@ UIListBox::UIListBox(int id, int rows, CameraRect* area, UIDialog* owner)
         visibleRowCount = 1;
     } else {
         int rowsShown = (screenArea[3] - screenArea[1]) / (fontHeight ? fontHeight : ownerDialog->dialogFontHeight);
-        visibleRowCount = rowsShown < 1 ? 1 : rowsShown;
+        visibleRowCount = max(1, rowsShown);
     }
 }
 
@@ -4980,7 +4980,7 @@ int UIListBox::ScrollToRow(int row, int updateScrollBars)
     int last = rowCount - lastPageRowCount;
     if (row < last)
         last = row;
-    firstVisibleRow = last < 0 ? 0 : last;
+    firstVisibleRow = max(0, last);
     if (visibleRowCount == 1)
         SetSelectedRow(firstVisibleRow);
     RequestRedraw();
@@ -5040,10 +5040,10 @@ int UIListBox::SetSelectedRow(int row)
         selectedRow = row;
         if (row >= firstVisibleRow) {
             int last = visibleRowCount + firstVisibleRow - 1;
-            if (row <= (last < 0 ? 0 : last))
+            if (row <= max(0, last))
                 goto shown;
             int first = row - visibleRowCount + 1;
-            row = first < 0 ? 0 : first;
+            row = max(0, first);
         }
         firstVisibleRow = row;
     shown:
@@ -5513,7 +5513,7 @@ void UIListBox::UpdateScrollBars()
         height += rowTable[i].height;
         lastPageRowCount++;
     }
-    lastPageRowCount = lastPageRowCount < 0 ? 0 : lastPageRowCount;
+    lastPageRowCount = max(0, lastPageRowCount);
     GameObjectIterator iterator(owner->controlContainer, 1, "UIControl");
     UIControl* control;
     while ((control = (UIControl*)iterator.Next()) != NULL) {
