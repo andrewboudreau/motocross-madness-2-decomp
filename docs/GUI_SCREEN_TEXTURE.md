@@ -134,3 +134,15 @@ python -m unittest discover -s tests -p test_gui_screen_texture_behavior.py -v
   `left * bytesPerPixel` +0x20. Still open: the ebx zero serving the
   null tests, `area.left` spilled where retail keeps it in edi, and the
   height in a register where retail reads it from memory.
+
+Left in the canonical body (110 of 286 instructions differ in the strict
+census, 61 with registers and frame offsets masked):
+
+- VC6 caches 0 in ebx from ours +0x2c for the three null tests
+  (`cmp ecx, ebx`, ours +0x41, +0xe0, +0x118), the Lock call's two
+  `push ebx` and a zero store. Retail tests with `test ecx, ecx`, pushes 0
+  and keeps its zero in edi (+0x139).
+- Retail's frame is 0xb0 against 0xa4: it takes the row-stride products
+  from memory and spills them (+0x182..+0x18c).
+- In the dim loop retail recomputes each row's end (+0x20c..+0x21a), where
+  ours steps it (ours +0x233).

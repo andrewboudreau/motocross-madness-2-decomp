@@ -217,16 +217,30 @@ inline's first statement.
 
 `0x0041f1d0`: 313 of 881 bytes (887-byte candidate; linked 0.829).
 bikerace.cpp tags it `//! nonmatching`, and its `RacerAtIndex` helper
-`//! codegen`. Control flow, the three branches and the shared tail call of
-`AimCamera` with the caster flag are retail's (the flag lives in the dead
+`//! codegen`. The three branches and the shared tail call of `AimCamera`
+with the caster flag are retail's (the flag lives in the dead
 third-argument slot). Retail keeps 0 in edx from the first instruction
-(`cmp [mem], edx`, re-zeroed after calls); the candidate tests with
-`test reg, reg` until the first call. Retail has three copies of the
-`AimCamera` call. The objects scan's found path calls it and returns
-(230 -> 266), and the racer-slot helper `RacerAtIndex` re-reads the player
-count at each test (266 -> 313): retail tests `playerCount > 1` again after
-the `index == 0` miss (`cmp ecx, 1` twice, at `0x0041f2f6` and
-`0x0041f304`), which a `players` local lets VC6 thread away.
+(`xor edx, edx` +0xa, then `cmp [mem], edx`, re-zeroed after calls); the
+candidate tests with `test reg, reg` until the first call. Retail has three
+copies of the `AimCamera(caster)` call. The objects scan's found path calls
+it and returns (230 -> 266), and the racer-slot helper `RacerAtIndex`
+re-reads the player count at each test (266 -> 313): retail tests
+`playerCount > 1` again after the `index == 0` miss (`cmp ecx, 1` twice, at
+`0x0041f2f6` and `0x0041f304`), which a `players` local lets VC6 thread
+away.
+
+The block layout is not retail's:
+
+- The racers loop's exit has its own `AimCamera(caster); return` copy in
+  retail (+0x165..+0x175), where the candidate jumps into the shared tail
+  call (+0x15b). The candidate has two copies of the call, not three.
+- The objects scan's flag tests branch the other way (+0x223..+0x2b1).
+  Retail falls through to its found-path call, which pushes the flag from
+  `[esp + 0x1c]` (+0x2a1). The candidate places that call after the scan's
+  returns and pushes the known 0 (`push 0`, ours +0x2bd).
+
+Tried:
+
 - A third explicit call after the racers loop makes VC6 push a constant
   0, which is worse.
 - These leave the zero register unchanged: explicit `!= 0` tests,
@@ -263,8 +277,7 @@ the helpers above the body, linked to their canonical symbols
 `BikeRaceAddCall` and `BikeRaceSubtractCall` to `Vec3AddCall` and
 `Vec3SubtractCall`). `ScaleCall`, `AddCall` and `SubCall` construct
 through `Vector3Call`: the inline forms let VC6 keep a product in a
-register where retail rounds it. Register choice and scheduling still
-differ.
+register where retail rounds it.
 - `Normalize`: through the out-of-line dot the length is summed
   (y + x) + z, and the inverse square root is rounded to float as the
   scale's argument. The TU-local `DotProduct` sums (z + y) + x, and an
@@ -278,6 +291,18 @@ differ.
 - The Nationals and Supercross slot step is scaled in place through a
   `Vector3&`: retail multiplies each component at `[eax]`, `[eax + 4]` and
   `[eax + 8]` (`0x00421453`).
+
+Left:
+
+- At the four Scale sites (retail +0x15a, +0x43a, +0x6ce, +0x9c3) the
+  candidate passes FastInvSqrt's result (`0x00460c00`) in that call's
+  spent argument slot (`fstp [esp]`). Retail spills it, reloads it and
+  pushes it: two instructions more per site.
+- Retail keeps the quotient on the x87 stack for `fcomp st(1)` (+0x7d3)
+  and stores it in the arm.
+
+Together these make the whole gap between 875 and 885 instructions; the
+rest is register choice and scheduling.
 
 ### RecordFrame
 

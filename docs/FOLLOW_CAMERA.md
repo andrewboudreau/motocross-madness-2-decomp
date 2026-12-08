@@ -372,12 +372,23 @@ volatile accesses that model retail's decoded write order before a guarded
 destination faults ([FOLLOW_CAMERA_CONSTRUCTOR.md](FOLLOW_CAMERA_CONSTRUCTOR.md));
 the plain store list reaches 511 of 564 but writes later fields first.
 
+Left in the canonical body (15 of 110 instructions differ in the strict
+census; the zero stores at +0x274 and +0x2dc sit where retail has them):
+
+- Retail copies kVec3ZAxis into followHeading as one Vec3 assignment
+  (`lea edx, [esi + 0x29c]` +0x77, then integer moves +0x8c..+0xad). The
+  candidate writes x and y straight to +0x29c/+0x2a0 (ours +0x85..+0x96)
+  and z through the `headingZ` float (`fld`, then `fstp [esi + 0x2a4]`,
+  ours +0x9c and +0xae).
+- Retail pushes the slot-71 call's argument early (`push ebx` +0x42), the
+  candidate just before the call (ours +0x130).
+
 Forms tried with the plain store list (564 bytes): every store value, offset
 and the slot-71 call, which binds statically to `0x00466e50` as in any
 constructor, are right. Storing the
 saved state and parameter before the +0x224 copy (120 orders of the five
 post-call copies) gives retail's second +0x16c load for +0x254 (418 ->
-511). Left: VC6 schedules two zero stores (+0x274, +0x2dc) into the
+511). Left in that form: VC6 schedules two zero stores (+0x274, +0x2dc) into the
 load-delay slot of the +0x29c global-vector copy, where retail placed
 +0x2e4/+0x276. Moving the pair to any of 28 positions (either order)
 fills the slot with whichever two stores precede `mov ecx, esi` (515 at
@@ -455,11 +466,17 @@ model: the matrix stores follow retail's interleaved order through a volatile
 view. Native evidence corrects first-cross float rounding and progressive
 matrix-store faults; see [FOLLOW_CAMERA_LOAD_FILE.md](FOLLOW_CAMERA_LOAD_FILE.md),
 which also lists every inline spelling tried. The previous candidate was 952
-bytes / 519 positions. Retail keeps the cross products' components in memory;
-normalising the second one straight from the call gives its frame 0x18c.
-Before it, `Vec3Normalize` (`0x005087b0`) normalises a copy out of line, and
-one cross product is written inline; where retail's inline boundary lies is
-the open question ([FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md), row 73).
+bytes / 519 positions. Retail keeps the cross products' components in memory.
+The candidate's first side cross (upHint x direction) goes through
+CrossProductCall (`0x00515600`, ours +0x212), which gives retail's float
+rounding there. Retail expands that cross inline with the up cross (12 fmul,
++0x1d8..+0x2c9) and calls CrossProductCall only for the last side cross. That
+inline boundary is the difference: 19 calls against 18, and frame 0x198
+against retail's 0x18c.
+In the candidate `Vec3Normalize` (`0x005087b0`) normalises a copy out of line,
+and one cross product is written inline; which source shape gives retail's
+inline boundary is the open question
+([FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md), row 73).
 
 ### FollowCamera::BuildOrientationBasis
 

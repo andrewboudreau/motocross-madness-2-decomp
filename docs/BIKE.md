@@ -112,7 +112,11 @@ it needs:
   not pi/6, and `ang < 0.0` compares with a double literal, as in retail.
 
 Left: the frame-slot offsets of the point velocities, `blend` and the scaled
-0x3ea temporary, and the second copy of the subtraction. Kind 0x65, the
+0x3ea temporary, and the second copy in the kind 0x3ea interpolation. Retail
+reads previousPoint from the body again for the subtraction and copies it a
+second time for the `+ prev` (+0x752..+0x7a2), where ours subtracts the named
+copy `prev` formed once (+0x761): 6 instructions against 9, the whole gap
+between 673 and 676 instructions in the strict census. Kind 0x65, the
 wrecker's tag, would reach the static solver with angScale unset; both
 callbacks drop that kind first. The forms tried, session by session, are in
 its `targets.json` note.
@@ -349,7 +353,11 @@ Left: the out-of-line operators' return temporary and `base` swap slots
 loads the multiplicand stored first (spin.x, push.x) second, where VC6 loads
 it first (all 64 operand orders and all 64 parenthesisations of a local cross
 helper compile the same); and the `test al, al` of the airborne test is
-scheduled earlier.
+scheduled earlier. Two products read their factors the other way round:
+ours `fld [esp + 0x20]; fmul [esp + 0x34]` at +0xa6 and `fld [esp + 0x20];
+fmul [esp + 0x30]` at +0xb4, retail the reverse. The masks hide this, but
+these four operands read other values than retail's (the census counts 4
+misreads), so this is an exchange of operands, not a renaming of slots.
 
 - Inert: the declaration order of push, base, torque and offset and of len
   and result; push declared per branch (1555); spin, d or lenSq at function

@@ -290,8 +290,10 @@ the length and again for the copy, which a function would do once.
 1366/1377; re-measured 2026-12-07). The same cases, calls and strings;
 retail shares one frame slot between the two ConnectionInfoType[5] arrays
 (frame 0x6c4), VC6 here gives each array its own slot (frame 0xc64), so
-every later frame offset differs. Retail also keeps the constant 1 in edi
-(`mov edi, 1`, then `push edi`) where VC6 here pushes it. One array at
+every later frame offset differs. In the MenuMulti block retail also keeps
+the constant 1 in edi (`mov edi, 1` +0x24d, then six `push edi` and the
+`mov [ebp + 0x7f78], edi` store at +0x268), where VC6 here pushes and
+stores the immediate. One array at
 function scope is constructed at entry
 (worse) and one array in a braced kDialogCommand case is worse. In probes VC6
 SP3 shares disjoint slots for POD arrays, constructor-only arrays and scalar

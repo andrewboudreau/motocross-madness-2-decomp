@@ -8,8 +8,11 @@ runs. The extent and the exact functions are in
 [BuildNodeTexture](#buildnodetexture) (`0x0047d470`) is exact. Slot 3
 [SelectTexture](#selecttexture) (`0x0047caa0`) and the block texture fill
 [BuildBlockTexture](#buildblocktexture) (`0x0047d780`) sit in the unit in
-retail order, tagged `//! nonmatching`. Both keep retail's control flow and
-calls and differ in register allocation. Scores are matching bytes under
+retail order, tagged `//! nonmatching`. Both keep retail's calls. Beyond
+register allocation, SelectTexture lacks retail's dead fourth stage-ladder
+compare, which VC6 folds out of the source, and BuildBlockTexture forms the
+head source pointer inside the arm, where retail forms it before the
+`x & mask` test. Scores are matching bytes under
 `vc6_o2_mt` with relocations resolved (213 of 1728, 228 of 1010; re-measured
 2026-12-07). Emu cases: `grid_select_texture`, `grid_build_node_texture`,
 `grid_build_block_texture`.

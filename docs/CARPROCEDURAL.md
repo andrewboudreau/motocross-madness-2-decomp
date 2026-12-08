@@ -130,10 +130,20 @@ Source forms the bytes single out (2026-12-02, 604 -> 2840):
 - `target` per component (retail moves `ground.y` through an integer
   register) and `CarLength` through `CarDot(v, v)`.
 
-Left (11 instructions, all positional): operand order of the `back`
-normalisation's x*x/y*y and x product, the blend's y product and the flat
-axis dot's x product, one store of the `back` copy and the `placement` copy
-scheduled earlier. These flip with unrelated edits (the blend's spelling,
+Left (11 instructions, all positional):
+
+- The order of the `back` normalisation's x*x and y*y (+0x35d), and the
+  flat axis dot's x product taking its two operands the other way round
+  (+0x900).
+- Two products in the other x87 operand form. After the FastInvSqrt call
+  the normalisation's x product takes the dup form in ours
+  (`fld st(0); fmul [esp + 0x20]`) where retail loads
+  (`fld [esp + 0x20]; fmul st(1)`, +0x3bb). The blend's y product is the
+  other way round: retail's dup form against our load form (+0x421).
+- One store of the `back` copy and the `placement` copy scheduled earlier
+  (+0x371, +0x9ca..+0x9fa).
+
+These flip with unrelated edits (the blend's spelling,
 the target's form, CarLength's body) without a form that fixes them all;
 the squared-sum order, a pointer or `*=` normalise, the blend's operand
 order and 0..19 unused locals are flat (a 0..63 typedef prefix was flat at

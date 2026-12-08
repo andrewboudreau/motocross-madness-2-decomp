@@ -12,7 +12,10 @@ The method remains **nonexact: 968 candidate bytes versus 973 retail bytes,
 path, which VC6 cross-jumps from one statement): the linked masked score rises
 from 0.830 to 0.873 (aligned 215 of 310 against 199 with the old per-arm
 stores, 975 bytes and 206 positions). Behavior is unchanged: every path
-restores the saved count.
+restores the saved count. Retail also cross-jumps the alignment arms: its
+centred arm ends with a `jmp` (+0x105) into the setg arm's
+`mov [esi + 0x200], eax` (+0x137), where the candidate stores in the
+centred arm (ours +0xf2) and jumps to the join.
 
 ## Identity and complete extent
 

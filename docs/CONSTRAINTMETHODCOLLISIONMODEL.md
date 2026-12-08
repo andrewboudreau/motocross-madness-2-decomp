@@ -116,8 +116,10 @@ sequence and every operand. What still differs:
 - the `test edi, edi` of `if (other)`: retail issues it inside termA's
   rotation, three instructions before the candidate (eight before rl x nl
   went through ConCrossParen);
-- one `fld`/`fmul st(2)` pair of termB's cross, which VC6 forms as
-  `fld st(1); fmul` (`0x0043c3ea`).
+- two products of termB's cross. Retail forms the second in the dup form,
+  `fld st(1); fmul [esp + 0x20]` (+0x63e, `0x0043c3ee`), where VC6 here
+  loads, `fld [esp + 0x20]; fmul st(2)`. The product before it takes its
+  two frame operands the other way round (+0x636, `0x0043c3e6`).
 
 Kept because the bytes need them: point = point + offset (offset's
 components load first), vn = normal . vRel, and the zero vector copied as a

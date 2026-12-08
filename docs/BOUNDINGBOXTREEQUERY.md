@@ -343,6 +343,10 @@ bytes compiled (re-measured 2026-12-07). BoundingBoxTreeQuery.cpp tags it
 Written with explicit call views. Retail homes the plane parameters, clamps and the
 first length in the dead d0/d1 argument slots (frame 0x60); VC6 here keeps them in a
 0x80 frame, and the inline cross products load a's components first in the x term.
+Retail also copies the `0x005015b0` product twice, to `[esp + 0x1c]` and again to
+`[esp + 0x34]` (the second copy at +0x168..+0x179), where VC6 copies it once. Before the
+first DotProduct call (+0x2e5) retail sums the offset dot as (x + y) + z with z loaded
+first (+0x292..+0x2e3), where VC6 loads z last (ours +0x2ab).
 
 - SegCross, SegNormalize and SegLength are written against the call views: the natural
   operator form expands more helpers than retail (VC6 there keeps DotProduct(n, n), the

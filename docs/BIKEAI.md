@@ -204,11 +204,13 @@ the frame notes below).  The TerrainVec3 -> Vec3 fold (2026-11-30) moved it from
 operator set, which moves where the inline budget runs out, and the call sequence now
 differs at indices 104 and 115 (retail calls the constructor twice at each; the build
 calls `operator+`, and `operator*` then `operator+`).  The reciprocal `operator/` is not
-the cause (the plain-division form gives the same 1763).  The call count is retail's (132) since
-the 0x00411dbc site is written `vF += shared - fwd * aF` (was `vF = vF + (shared - fwd * aF)`: one more
-call, frame 0x944, the same 1479 strict; emu kb_look_ahead 0/400).  The sequence differs at one
-site (0x00412e23/0x00412e79: retail inlines `sideF * frontS + front` with two out-of-line constructor
-calls, the candidate calls 0x005015b0 and operator+).  Tried there and worse or no better:
+the cause (the plain-division form gives the same 1763).  The 0x00411dbc site is written
+`vF += shared - fwd * aF` (`vF = vF + (shared - fwd * aF)` makes one more call, frame 0x944, the
+same 1479 strict; emu kb_look_ahead 0/400).  The build makes 131 calls against retail's 132, and
+the sequence differs at two sites.  At index 104 (0x00412a9c/0x00412b08) retail calls the
+out-of-line constructor twice where the build calls operator+.  At index 115
+(0x00412e23/0x00412e79) retail inlines `sideF * frontS + front` with two out-of-line constructor
+calls, and the candidate calls 0x005015b0 and operator+.  Tried at the second site and worse or no better:
 `front + sideF * frontS` (1466), `frontS * sideF + front` (1480, same calls), `contact = front;
 contact += ...` (1405), a named product temporary (1479) and no named `contact` (1508 but 131
 calls: an earlier site changes); writing vR or fwd component-wise moves earlier sites, so the
@@ -251,7 +253,7 @@ indexing, either branch order and `CrossProduct(up, fwd)` through the inline
 reference helpers (1559..1597: three to four more constructor calls; still folded) do
 not reproduce it.
 Remaining differences: those two `up` components, the order of a few temporaries and
-stores (0x00412883), the frame (0x948 vs 0x93c) and the end site above.
+stores (0x00412883), the frame (0x948 vs 0x93c) and the two call sites above.
 
 The game reads (race kind, tree collision, object root, difficulty, race mode) go
 through the complete TrackGame class, with no view cast: aligned 3731 of 3966, frame
@@ -406,15 +408,18 @@ Shapes:
   `fld [esp+0x20]`: 0.0 for difficulty 0, else a denormal just above 0, which keeps
   a trick timer of exactly 0 counting up for a frame.
 
-Left besides the terrain reload: retail keeps `invLen * dir.y` in the inline
-normalise (dir.y is the zero register's value) where VC6 folds it; by-value,
-`v * invLen` and operand-order helper forms do not change that. Writing the gate
-tail after the loop with gotos compiles to identical code: the block order comes
-from the flow graph, and retail's has an extra `xor ebp, ebp` re-zero edge after
-the loop (its tail stores avoidNearOnly from the zero register, the candidate an
-immediate). Both builds give the loop counter ebp (`xor ebp, ebp ; ... inc ebp`);
-retail then restores the zero web in ebp for the tail, the candidate ends the zero
-web at the loop.
+Left besides the terrain reload (ours +0x1f5):
+
+* In the kinds 2/3 arms VC6 clears ebp (ours +0xad2) for the zero tests and
+  stores and folds the count to immediates. Retail tests with `test`, stores
+  immediate zeros and holds the count 1 in ebp (`mov ebp, 1`, retail +0xc67).
+* Retail re-reads statusNode after the point stores (+0x667, +0x7e8, +0x8a4),
+  where VC6 keeps it in a register.
+
+The inline normalise's `invLen * dir.y` (+0x153) and the avoidNearOnly store
+from the zero register after the loop (retail +0x96c) are retail's. Writing
+the gate tail after the loop with gotos compiles to identical code: the block
+order comes from the flow graph.
 
 Tried in earlier states: declaring difficulty with the other locals, or kind as
 well, or splitting kind's declaration leaves edi and 394 strict; reading difficulty

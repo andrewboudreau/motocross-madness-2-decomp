@@ -422,13 +422,15 @@ UIControl constructor.
 ### UIDialog::ReadDialogResource
 
 Near miss, 1615 of 16130 bytes strict with the Set_Default FontName fix; the
-control flow, calls and constants follow retail. The resource parser
+calls (417 in each) and the constants follow retail, and so does the control
+flow but for the shapes listed below. The resource parser
 `0x0046a920` (16 KB) lists the resource's sections between "Set_Anim",
 "Set_Sound" and "Set_Control" markers into the dialog's named entries, then
 reads them in four passes ("Set_Info", images, sounds, then "Set_Default" and
 the controls). 92% of its instructions agree once stack offsets and
-relocations are ignored (74% raw); the differences are register allocation
-and the frame, 0x9c74 bytes in retail against 0x9bf4 here. Retail keeps the
+relocations are ignored (74% raw); the differences are register allocation,
+the frame (0x9c74 bytes in retail against 0x9bf4 here) and the four shapes
+listed after this paragraph. Retail keeps the
 current control in ebx across the section loop and the pass counter in
 memory; VC6 here gives ebx to the pass counter (and to the state and item
 counters), so the control is spilled. The frame rule
@@ -445,6 +447,22 @@ the candidate keeps in registers, and retail has one 0x80-byte local at
 `esp+0x2174` of the frame base (between `toolTip` and `fxSoundOut`) that no
 instruction references and that no source form reproduces (locals used only
 in dead code get no slot).
+
+The four shapes:
+
+- VC6 cross-jumps the three image/sound load sites the other way. The
+  candidate keeps the call and store at the first site (+0x13cc) and the
+  count tail after the third (+0x1490). Retail's first site jumps forward
+  into the second, which holds the call, store and tail (+0x1419..+0x144c),
+  and the third jumps back (+0x14cd).
+- The 10-entry loop counts up in the candidate (`cmp esi, 0xa`, +0xbd4);
+  retail counts a hidden copy down (+0xb99..+0xbe9).
+- Two x87 forms. Where retail adds `fiadd [ebp + 0xdc]` (+0xf14), the
+  candidate loads with `fild` and adds with `fadd st(1)` (then `fstp st(0)`,
+  ours +0xf4d). Where retail ends a sum with `fxch st(1); faddp` (+0x362b),
+  the candidate uses `fadd st(1); fstp st(0)`.
+- The candidate caches 1 in ebx (ours +0x1e47, +0x2a0a), where retail
+  pushes and stores immediates.
 
 Locals used only in dead code get no slot with 0x80-byte buffers either: a
 buffer used only under a local flag that is always 0, a `const int` flag, a

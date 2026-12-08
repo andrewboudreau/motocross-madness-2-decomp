@@ -120,7 +120,7 @@ diagnosis and the forms tried.
 | `0x00457480` | [`EcoSystem::ReadEst`](#ecosystemreadest), .est reader (2629 bytes) | 561/2629 | VC6 keeps the constant 1 of `method = 1` and `i = 1` in `edi` |
 | `0x00457ed0` | [`EcoSystem::BuildCollisionObjects`](#ecosystembuildcollisionobjects), collision objects (1150 bytes) | 1105/1153 | retail loads the cylinder height before the cosine |
 | `0x00458da0` | [`EcoSystem::WriteListing`](#ecosystemwritelisting), .txt listing | 457/461 | four SIB operands `[esi + eax]` for retail's `[eax + esi]` |
-| `0x00459ce0` | [`EcoSystem::GenerateObjects`](#ecosystemgenerateobjects), Auto-method generator (3257 bytes) | 524/3257 | the scalar frame slots, the repeated `if (mode)` test, the cluster loop rotation |
+| `0x00459ce0` | [`EcoSystem::GenerateObjects`](#ecosystemgenerateobjects), Auto-method generator (3257 bytes) | 524/3257 | the scalar frame slots, the repeated `if (mode)` test, the cluster loop rotation, the random placement's product order, 1 and 0 in edi/ebp |
 | `0x0045b060` | [`EcoSystem::Render3D`](#ecosystemrender3d), slot 14, the draw (3967 bytes) | 3728/3967 | the frame slots, the first loop guard, x87 scheduling in the lit-face block |
 
 With the three large functions decoded there are no unattempted functions
@@ -447,10 +447,20 @@ own slot). EcoSystem.cpp tags it `//! codegen`.
 instructions, 3255 bytes compiled; was 521/742 at 3266 bytes, 366 and 648
 before that; emu `eco_generate_objects` 0/600, and
 `tools/emu_cases/eco_generate_objects.py`: 0 of 1200 differ). EcoSystem.cpp
-tags it `//! nonmatching`. The control flow and every expression match; the
-frame (0xe14) is the same size and the arrays (`tgas`, `cumulative`, the
-rings) sit at retail's offsets, but the scalar slots differ, as do the
-repeated `if (mode)` test and the cluster loop's rotation.
+tags it `//! nonmatching`. The calls match; the frame (0xe14) is the same
+size and the arrays (`tgas`, `cumulative`, the rings) sit at retail's
+offsets, but the scalar slots differ, and so do:
+
+- the block layout: VC6 threads the mode 5 and 6 arms past the `if (mode)`
+  test that retail repeats (ours `jmp` +0x154 and +0x176; retail's arms
+  reach `test ebx, ebx` at +0x176), and retail enters the cluster loop
+  rotated (`jmp` +0x949) where ours falls in;
+- the random placement's products: ours multiplies each random coordinate
+  by its range before the 1/32768 (ours +0x47c, +0x49a), retail after it
+  (retail +0x46d, +0x4a2);
+- the constants before the placement test: ours holds 1 in edi and 0 in
+  ebp (+0x465..+0x478), retail forms them in eax and ecx and stores one
+  zero as an immediate.
 
 Audited against retail (2026-11-11): the rings, the cluster pick, the
 ComputeCode argument order, the threshold, the TGA clamps, the slope and

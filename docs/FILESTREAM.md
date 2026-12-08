@@ -70,9 +70,12 @@ that gave Seek retail's frame and callee-saved registers but for `origin` and
 other way round.
 
 Each miss comes down to one of:
-- register assignment, or
+- register assignment,
 - instruction scheduling (the 0xfa seed store and the name pointer in
-  `0x00461b90`).
+  `0x00461b90`), or
+- block layout: which copy of a shared block a jump enters (Seek's
+  failed-read `return -1`), or which way VC6 cross-jumps two identical
+  tails (Read's decoded reads).
 
 The control flow of each one is reconstructed. None is a strict byte match.
 Candidate extents above are measured from authentic VC6 SP3 COFF metadata with
@@ -140,7 +143,10 @@ and Read at its four `fread` calls. FileStream.cpp tags it `//! codegen`.
 `0x00461340`, near miss: 644 of 702 bytes strict, 702 compiled (re-measured
 2026-12-07). FileStream.cpp tags it `//! nonmatching`. Left: `origin` and
 `offset` are in each other's registers (ebx/ebp), and the scratch registers of
-the fseek, fclose and decoded-read arguments are rotated.
+the fseek, fclose and decoded-read arguments are rotated. One jump also
+enters the other copy of a block: the loop's failed-read test (`je` at
++0x21f) jumps to the `return -1` epilogue at +0x1a4 in ours and to its
+identical copy at +0x244 in retail.
 
 What the current form keeps:
 

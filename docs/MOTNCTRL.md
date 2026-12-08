@@ -139,21 +139,28 @@ otherwise: twice in the first expansion and four times in the second. One
 inline expanded in both loops always gives counts n and n - 1, so the two loops
 use two inlines with the same body and different numbers of unused poses
 (strong inference from the constructor calls; the local counts themselves are
-not observable). Three and five give retail's 2/4 split and the best alignment
+not observable). Three and five gave retail's 2/4 split and the best alignment
 (aligned instructions 342 to 675, together with ExtrapolatePose7); a single
 inline with four gave 3/2. The count sweep is in the target's notes in
-`src/krusty2/targets.json`. Retail computes the weighted sums at the end and
-never uses them.
+`src/krusty2/targets.json`. The linked build of 2026-12-07 splits them 1/4:
+at the playback blend the candidate constructs one pose temporary by call
+(ours +0x12d) where retail constructs two (+0x12f, +0x13b). Retail computes
+the weighted sums at the end and never uses them.
 
 ### BlendPose7B
 
 The blend loop's copy of [BlendPose7](#blendpose7), with five unused poses.
+Retail keeps the copies of its three unused weighted sums after each
+operator+ (+0x942, +0x99a, +0x9ee); VC6 drops them from the candidate.
 
 ### ExtrapolatePose7
 
 The playback loop's extrapolation. As an inline helper there it makes VC6 call
-PoseRotation, RotatePose, the Vec3 constructor for the delta and the
-`operator*`/`operator+` COMDATs in retail's order. One more unused pose in it
+PoseRotation, RotatePose and the Vec3 constructor for the delta as retail
+does. VC6 then expands the first `operator*` (`delta * ffps`) through a
+second Vec3 constructor call (ours +0x517..+0x554), where retail calls the
+`operator*` COMDAT `0x005015b0` (+0x54c). The second `operator*` and the
+`operator+` follow in retail's order. One more unused pose in it
 also matches their placement (aligned 705), but that local would be padding.
 The blend loop writes the same steps out: retail expands them there with
 `operator-` called too, and the helper would be called out of line once the
@@ -165,17 +172,20 @@ receive the separately rounded float fps
 ### AdvanceMotionInterpolated
 
 `0x004a70c0`, a Character virtual that D3DIMSoultreeCharacter inherits. Not
-exact: 307/3333; 3333 bytes compiled against retail's 3327. With the two blend
-inlines ([BlendPose7](#blendpose7)) the constructor calls split 2/4 as in
-retail, and the playback loop's extrapolation through
-[ExtrapolatePose7](#extrapolatepose7) calls the Vec3 constructor and the
-operator COMDATs in retail's order.
+exact: 307/3333; 3333 bytes compiled against retail's 3327. The two blend
+inlines ([BlendPose7](#blendpose7)) and the playback loop's extrapolation
+([ExtrapolatePose7](#extrapolatepose7)) give the constructor and operator
+calls. The call sequence differs at two places: the playback blend
+constructs one pose temporary by call where retail constructs two, and the
+extrapolation expands its first `operator*` where retail calls it. The frame
+is 0x2d0 against retail's 0x2dc.
 
 Left: `this` in edi (retail esi) in the prologue, with `&currentFrame` in esi
 (retail edi), and motionStopped compared in memory (retail loads it into eax
 first; `!= 0`, `== 1`, a named copy and the time-add spellings change
-neither); and the blend loop's unused sums and cross product and normalise
-calls. The blend loop's extrapolation calls the vector operators through the
+neither); and in the blend loop the unused sums (retail keeps their copies
+after each operator+, +0x942, +0x99a, +0x9ee, which VC6 drops) and the cross
+product and normalise calls. The blend loop's extrapolation calls the vector operators through the
 explicit call views, so that each step rounds to float as retail's does
 ([MOTION_PLAYBACK.md](MOTION_PLAYBACK.md#functional-build-review), which also
 has the native comparison). Row 22 of [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md)

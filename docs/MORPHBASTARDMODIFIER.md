@@ -132,8 +132,11 @@ channel-inverse swaps are 1950 or lower (next best 1946).
 ```
 
 Compiled behind 0..63 prepended typedefs, the loader has the same code at
-every count, so its differences are not a declaration-count effect
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) section 2).
+every count, so its differences do not depend on the number of file-scope
+declarations before it ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)
+section 2). That scan covers prepended typedefs only. Local declarations
+are another lever: two extra ones move four of
+[ControllerAngles](#controllerangles)' product sums.
 
 ### ControllerAngles
 
@@ -283,7 +286,8 @@ product are not a plausible source. The two cross-copy schedules and the
 
 Compiled behind 0..63 prepended typedefs, ControllerAngles has the same
 code at every count ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)
-section 2).
+section 2). Two extra declarations in the function do move four of its
+product sums (above); only prepended typedefs were scanned at file scope.
 
 ### ModifyMesh
 

@@ -171,14 +171,36 @@ jump table, 584 of 867 instructions aligned, candidate 2752 bytes
 (re-measured 2026-12-07). LightEmitter.cpp tags it `//! nonmatching`. Its
 forced inlines, groupings and inline colour cast are under
 [Helpers](#helpers). Its frame is 0x104 bytes against retail's 0xe8
-(`sub esp`, the linked build of 2026-12-07).
+(`sub esp`, the linked build of 2026-12-07). Besides the frame:
+
+- At both normalise sites the candidate passes FastInvSqrt's result to
+  Vec3ScaleCall in the slot it pushed (`fstp [esp]`, ours +0x575 and
+  +0x7a0, then `add esp, 0xc`). Retail stores it to `[ebp - 4]` and pushes
+  it again (`add esp, 0x10`).
+- Retail keeps a value on the x87 stack (+0x72, +0xcb).
+- Retail adds with a load, an add and a store, where the candidate writes
+  `add [eax + esi*4], ebx` (ours +0x83a, +0x86c).
+
+Which of the candidate's locals take the frame's extra 0x1c bytes is not
+established.
 
 ### LightManager::LightOne
 
 `0x0049f1c0`, near miss: strict 53 of 1808 bytes (code and a 6-entry jump
 table), 406 of 590 instructions aligned (re-measured 2026-12-07). The
-candidate is 1624 bytes, 184 short of retail, a structural gap: part of
-retail's body is structured differently, and the bytes need a re-read.
+candidate is 1624 bytes, 184 short of retail (554 instructions against
+581), a structural gap:
+
+- Retail's frame is 0xb4 against the candidate's 0x98.
+- Retail builds the rigid inverse inside its matrix copy, with more memory
+  temporaries: it swaps m01/m10, m02/m20 and m12/m21 (+0x79..+0x9a) and
+  writes the negated translation into row 3 (+0xed..+0xf8). The candidate
+  parks m12 in the dead `[ebp + 8]` home and keeps the rest on the x87
+  stack (6 fxch).
+- At both normalise sites the candidate passes FastInvSqrt's result in its
+  pushed slot (ours +0x1b1, +0x39b), where retail stores it and pushes it
+  again.
+
 LightEmitter.cpp tags it `//! nonmatching`. A retail quirk: a directional
 light writes back-facing vertices with negative terms, unclamped.
 
@@ -194,6 +216,23 @@ unrelated stack value as the index; the caller rules that out. In the
 directional case retail inlines the negation and the rotation, grouping the
 components as (x*m11 + z*m31) + y*m21, (z*m32 + y*m22) + x*m12 and
 (z*m33 + y*m23) + x*m13.
+
+What differs:
+
+- The directional rotation multiplies the negated light direction by the
+  inverse's words in the load form in the candidate (`fld [frame];
+  fmul st(N)`, ours +0xf4..+0x135, with two more `fstp st(0)`), where
+  retail takes the dup form (`fld st(N); fmul [frame]`, +0xfe..+0x13f).
+  A candidate cause, not confirmed: the named x/y/z locals and the inverse
+  written through the LightingInvertRigid reference
+  ([VC6_PATTERN_CORPUS.md](VC6_PATTERN_CORPUS.md) section 6, rules 3, 4
+  and 6).
+- Retail stores one more inverted-translation component before the
+  light-type switch (`fstp [ebp - 0x3c]`, +0xac). The candidate keeps it on
+  the x87 stack, so it adds from the stack (ours +0x3d6, +0x655) and pops
+  one more value per case.
+- The frame is 0xa8 against retail's 0xac: 4 bytes, the size of that
+  store's slot (inferred, not traced slot by slot).
 
 ## MSZoneInterface.cpp functions
 
