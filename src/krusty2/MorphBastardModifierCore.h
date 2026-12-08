@@ -17,6 +17,7 @@ class MorphBastardModifier : public D3DIMSoultreeModifier {
 public:
     explicit MorphBastardModifier(int flags);
     virtual ~MorphBastardModifier();
+    virtual int Render3D();
     // Blends the morph targets into a copy of the mesh, which is drawn instead.
     virtual void ModifyMesh(D3DIMSoultreeObject* object, SoultreeSurface* mesh,
                             SoultreeSurface** out);

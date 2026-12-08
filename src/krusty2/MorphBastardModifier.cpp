@@ -136,6 +136,12 @@ MorphBastardModifier::~MorphBastardModifier()
     }
 }
 
+//! retail-quirk: an override that only calls GameObject's -> MORPHBASTARDMODIFIER.md#render3d
+int MorphBastardModifier::Render3D()
+{
+    return GameObject::Render3D();
+}
+
 // The channel's rigid inverse: MorphBastardInvertRigid's transpose and negated
 // translation, through a pointer, with the x term summed last in x and y.
 //! codegen: a second copy, for the channel's term order and rounding -> MORPHBASTARDMODIFIER.md#loadparameterfile

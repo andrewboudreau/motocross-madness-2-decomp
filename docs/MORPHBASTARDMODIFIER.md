@@ -9,8 +9,8 @@ Evidence:
 - **`__FILE__`:** the literal at `0x0056df3c`, xrefs
   `0x004a3215..0x004a5447`.
 - **RTTI:** `MorphBastardModifier : D3DIMSoultreeModifier : GraphicsTest :
-  GameObject`, vtable `0x00555230`. It overrides slot 0 and the pure slot
-  27.
+  GameObject`, vtable `0x00555230`. It overrides slot 0, slot 14
+  ([Render3D](#render3d)) and the pure slot 27.
 - **Caller:** KrustyBike.cpp `0x004910de` allocates 0x58 bytes, constructs
   it, and loads "RiderMorph.mbf" through `0x004a33b0`.
 
@@ -49,6 +49,17 @@ D3DIMSoultreeModifier.h gives slot 27 its signature `(object, mesh, out)`,
 taken from the call site `0x00440ded`.
 
 ## Functions
+
+### Render3D
+
+An override that only calls GameObject's version. Retail's slot 14 holds
+`0x004de400`, a 5-byte `jmp` to GameObject's `0x00469360`, which the base
+classes D3DIMSoultreeModifier and GraphicsTest keep in that slot. That the
+source had the override is strong inference from that vtable word. The
+identical overrides of BaseQuarryEvent, Wrecker, ProjectedShadow and
+TextureMapManager share the address. Identical-code folding kept one copy,
+in QuarryStuntEvent.cpp's code, so the override's place in this file is not
+known. The source defines it after the destructor.
 
 ### LoadParameterFile
 
