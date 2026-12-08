@@ -51,16 +51,7 @@ extern "C" __declspec(dllimport) int __stdcall PostMessageA(void* window, unsign
                                                            unsigned int wParam, long lParam);
 
 // KERNEL32 MEMORYSTATUS.
-struct MemoryStatus {
-    unsigned long length;
-    unsigned long memoryLoad;
-    unsigned long totalPhys;
-    unsigned long availPhys;
-    unsigned long totalPageFile;
-    unsigned long availPageFile;
-    unsigned long totalVirtual;
-    unsigned long availVirtual;
-};
+#include "MemoryStatus.h"
 extern "C" __declspec(dllimport) void __stdcall GlobalMemoryStatus(MemoryStatus* status);
 
 // EBUEula.dll's entry point: shows the EULA for the registry key; nonzero

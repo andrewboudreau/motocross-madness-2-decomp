@@ -47,16 +47,7 @@ extern "C" __declspec(dllimport) long __stdcall RegQueryValueExA(void* key, cons
 extern "C" __declspec(dllimport) long __stdcall RegCloseKey(void* key);
 
 // KERNEL32 MEMORYSTATUS and its import (RenderFrame's memory page).
-struct MemoryStatus {
-    unsigned long length;
-    unsigned long memoryLoad;
-    unsigned long totalPhys;
-    unsigned long availPhys;
-    unsigned long totalPageFile;
-    unsigned long availPageFile;
-    unsigned long totalVirtual;
-    unsigned long availVirtual;
-};
+#include "MemoryStatus.h"
 extern "C" __declspec(dllimport) void __stdcall GlobalMemoryStatus(MemoryStatus* status);
 
 // Peak-held frame timings for RenderFrame's profile page.

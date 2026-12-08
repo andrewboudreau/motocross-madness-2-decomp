@@ -31,8 +31,13 @@ source tree follows it:
 
 The units spell DirectX, Win32 and multimedia values with the SDK's names,
 taken from `src/sdk/` where VC98's headers cannot supply them.
-`D3DConstants.h`, `DIKeyCodes.h`, `DirectPlayMessages.h`, `EAXProperties.h`
-and `Guid.h` stand in for parts of particular SDK headers. `SdkCompat.h` holds
+`D3DConstants.h`, `DIKeyCodes.h`, `DirectPlayMessages.h`, `EAXProperties.h`,
+`Guid.h` and `MemoryStatus.h` stand in for parts of particular SDK headers.
+MemoryStatus.h holds winbase.h's MEMORYSTATUS record, as `MemoryStatus`, for
+Game.cpp and trkgame.cpp: they declare their Win32 imports themselves,
+`GlobalMemoryStatus` among them, and include it beside that import. Its
+record does not clash with `<windows.h>`; the import would, which is why it
+stays in the units. `SdkCompat.h` holds
 the other names: those newer than VC98's DirectX 5 headers, and those a unit
 needs without including the SDK header (PCGame.cpp declares its Win32 imports
 itself). Each keeps the SDK's spelling and value, grouped by the SDK header
