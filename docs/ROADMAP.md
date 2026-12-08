@@ -336,6 +336,15 @@ re-read of the bytes, 5 unmeasured. The order:
    dead code). FAR_MISS_TRIAGE's class column disagrees with the
    measurement on 44 of its 92 rows and 16 of its rows are exact today:
    the registry cut-over retires the column.
+10. Round 8, 2026-12-07: LoadCameraFile 0x4650e0 rose from 429 to 483 of
+    1014 (retail's frame). AdvanceMotionInterpolated 0x4a70c0 (census
+    score 0.532 to 0.593), ApplyFourMotionBlendAtPhase 0x4a9050 (0.411 to
+    0.439) and SimulateLookAhead 0x40eca0 (0.522 to 0.532) moved on the
+    census score and the aligned instructions while their strict bytes in
+    place fell with their lengths: the motion blends now make retail's
+    pose constructor calls but for ApplyFourMotionBlendAtPhase's seven, and
+    SimulateLookAhead retail's 132 calls but for the end site's two. Nine
+    rows record their forms without a change.
 
 Tools: a frame-slot inverse search on `frame_layout.py`; a register-web
 diagnosis from /Z7 debug records; a whitelisted plausible-mutation search on
