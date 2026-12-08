@@ -27524,8 +27524,8 @@ CASES = [
     },
     {
         'name': 'BackgroundImage default surface hook',
-        'bindings': 'src/krusty2/BackgroundImageHooks.bindings.json',
-        'source': 'src/krusty2/BackgroundImageHooks.cpp',
+        'bindings': 'src/krusty2/BackgroundImage.bindings.json',
+        'source': 'src/krusty2/BackgroundImage.cpp',
         'symbol': '?DrawBackground@BackgroundImage@@UAEHPAUDirectDrawSurface@@@Z',
         'target_va': '0x004627f0',
         'target_size': 8,

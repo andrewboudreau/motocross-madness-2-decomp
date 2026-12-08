@@ -15,10 +15,24 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
+# Each provider: its unit's stem, the header a copy of it includes, the start
+# of its definition, its symbol, address and extent. The native run links
+# copies compiled from the units' text, since a whole unit does not link alone.
 PROVIDERS = (
-    ('ZoneInterfaceLifetime', '??0MSZoneInterfaceBase@@QAE@XZ', 0x4676a0, 16),
-    ('BackgroundImageHooks', '?DrawBackground@BackgroundImage@@UAEHPAUDirectDrawSurface@@@Z', 0x4627f0, 8),
+    ('ZoneInterfaceLifetime', 'TrackGame.h', 'MSZoneInterfaceBase::MSZoneInterfaceBase(',
+     '??0MSZoneInterfaceBase@@QAE@XZ', 0x4676a0, 16),
+    ('BackgroundImage', 'BackgroundImage.h', 'int BackgroundImage::DrawBackground(',
+     '?DrawBackground@BackgroundImage@@UAEHPAUDirectDrawSurface@@@Z', 0x4627f0, 8),
 )
+
+
+def function_text(source, signature):
+    start = source.index(signature)
+    end, depth = source.index('{', start) + 1, 1
+    while depth:
+        depth += (source[end] == '{') - (source[end] == '}')
+        end += 1
+    return source[start:end]
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -79,20 +93,28 @@ class StartupDefaultMethodsTests(unittest.TestCase):
             self.assertEqual(render[address], instruction)
         with tempfile.TemporaryDirectory(prefix='mcm2-startup-defaults-') as directory:
             output = Path(directory)
-            sources = ['src/krusty2/' + p[0] + '.cpp' for p in PROVIDERS]
-            sources += ['tests/fixtures/startup_default_methods.cpp']
-            objects = []
-            for index, source in enumerate(sources):
-                obj = output / ('unit%d.obj' % index)
-                result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
+            def compile_source(path):
+                obj = output / ('unit%d.obj' % len(list(output.glob('*.obj'))))
+                result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(path),
                     '-o', str(obj), '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
                     '--include', str(ROOT / 'src/krusty2')],
                     cwd=ROOT, capture_output=True, text=True, encoding='latin1')
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                objects.append(obj)
-            for obj, (name, symbol, va, size) in zip(objects, PROVIDERS):
-                self.assertTrue(compare(retail, CoffObject(obj), symbol, va, size,
-                    ROOT / ('src/krusty2/' + name + '.bindings.json'))['strict_exact'])
+                return obj
+            objects = []
+            for index, (stem, header, start, symbol, va, size) in enumerate(PROVIDERS):
+                source = ROOT / ('src/krusty2/' + stem + '.cpp')
+                unit = CoffObject(compile_source(source))
+                self.assertTrue(compare(retail, unit, symbol, va, size,
+                    source.with_suffix('.bindings.json'))['strict_exact'])
+                copy = output / ('provider%d.cpp' % index)
+                copy.write_text('#include "%s"\n%s\n' % (header, function_text(source.read_text(encoding='latin1'), start)))
+                objects.append(compile_source(copy))
+                provider = CoffObject(objects[-1])
+                body = unit.symbol_extent(unit.find_symbol(symbol))
+                self.assertEqual((body[1], body[2]), (size, []))
+                self.assertEqual(provider.symbol_extent(provider.find_symbol(symbol)), body)
+            objects.append(compile_source(ROOT / 'tests/fixtures/startup_default_methods.cpp'))
             compiler = Path(os.environ['VC6_ROOT'])
             executable = output / 'defaults.exe'
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')), '/nologo',

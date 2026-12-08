@@ -1,9 +1,12 @@
 # Startup and background default methods
 
 Two missing definitions now reproduce their complete retail bodies under
-authentic VC6 SP3. They have separate reconstructed source files; that grouping
-does not claim original translation-unit ownership. Their shared retail
-addresses do not identify them with unrelated classes using the same code.
+authentic VC6 SP3. The constructor has a reconstructed source file of its own,
+which does not claim original translation-unit ownership. BackgroundImage.cpp
+defines the hook with the class's other methods, before RenderPre3D
+(`BackgroundImageHooks.cpp` until W4 U5; provisional, the class's unit). Their
+shared retail addresses do not identify them with unrelated classes using the
+same code.
 
 | Definition | Retail body | Independent identity evidence |
 |---|---|---|
@@ -25,8 +28,9 @@ background receiver and either its `+0x3c` surface or the render target's
 
 `tests/test_startup_default_methods.py` checks the complete emitted function
 extents against retail with no ignored bytes, decodes the allocation/storage
-and rendering call paths, and checks the primary vtable entry. Its native VC6
-fixture links both actual production objects. Across 256 initial storage
+and rendering call paths, and checks the primary vtable entry. Each provider
+matches in its unit's object, and its native VC6 fixture links a copy of each
+compiled from the unit's text, with the same complete bytes. Across 256 initial storage
 patterns, placement construction changes only the first eight bytes of the
 complete object, preserving surrounding guards and all other fields. Another
 768 qualified hook calls return one and leave complete object storage intact,

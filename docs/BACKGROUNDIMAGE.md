@@ -82,9 +82,11 @@ scripted COM boundaries.
 
 ### DrawBackground
 
-Slot 27, the shared `return 1` body `0x004627f0`; BackgroundImageHooks.cpp
-defines it apart from this unit, so that the existing caller keeps its call,
-and tags it `//! codegen`. Its evidence is in
+Slot 27, the shared `return 1` body `0x004627f0`, an identical-code fold
+inside Fog.cpp's span. The unit defines it before RenderPre3D, its caller,
+with an `//! order` tag (`BackgroundImageHooks.cpp` until W4 U5, which kept
+it apart for the caller's sake; the virtual calls stay calls, and the object
+gains only the function). Its evidence is in
 [STARTUP_DEFAULT_METHODS.md](STARTUP_DEFAULT_METHODS.md).
 
 ## Function names

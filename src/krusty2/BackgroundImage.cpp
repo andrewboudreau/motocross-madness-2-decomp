@@ -63,6 +63,13 @@ static inline int ModeWidth(PCVideoCard* display)
     return display->displayModes[display->currentDisplayMode].width;
 }
 
+// The default background drawing, which draws nothing.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+int BackgroundImage::DrawBackground(DirectDrawSurface* surface)
+{
+    return 1;
+}
+
 // While the camera covers the whole screen the background is
 // restored from the off-screen copy region by region; otherwise (or while
 // frames are left to restore) the whole copy is restored.
