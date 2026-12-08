@@ -152,9 +152,9 @@ Terrain* Terrain::Load(int host, TerrainStream* stream, int loadChildren, Terrai
     fileStartOffset = reinterpret_cast<FileStream*>(this->stream)->Tell();
     surfaceRegistry = surfaceDesc.registry;
     lightManager = field0xc40;
-    textureAgeManager = new(__FILE__, 0x11c) AgeManager;
-    meshAgeManager = new(__FILE__, 0x122) AgeManager;
-    ownedObjectArray = (BaseObject**)DebugCalloc(200, 4, __FILE__, 0x127);
+    textureAgeManager = new(__FILE__, 284) AgeManager;
+    meshAgeManager = new(__FILE__, 290) AgeManager;
+    ownedObjectArray = (BaseObject**)DebugCalloc(200, 4, __FILE__, 295);
 
     char tag[4];
     int version;
@@ -190,7 +190,7 @@ Terrain* Terrain::Load(int host, TerrainStream* stream, int loadChildren, Terrai
     int hasPalette;
     reinterpret_cast<FileStream*>(this->stream)->Read(&hasPalette, 4, 1);
     if (hasPalette) {
-        ColorMapper* mapper = new(__FILE__, 0x167) ColorMapper(reinterpret_cast<FileStream*>(this->stream));
+        ColorMapper* mapper = new(__FILE__, 359) ColorMapper(reinterpret_cast<FileStream*>(this->stream));
         colorMapper = mapper;
         unsigned char* colors = mapper->GetColors();
         TerrainPaletteEntry entries[256];
@@ -217,14 +217,14 @@ Terrain* Terrain::Load(int host, TerrainStream* stream, int loadChildren, Terrai
     reinterpret_cast<FileStream*>(this->stream)->Read(&unusedHeader, 4, 1);
     reinterpret_cast<FileStream*>(this->stream)->Read(&blockCount, 4, 1);
     reinterpret_cast<FileStream*>(this->stream)->Read(&blockRecords, 4, 1);
-    blocks = (void**)DebugMalloc(blockCount * 4, __FILE__, 0x197);
+    blocks = (void**)DebugMalloc(blockCount * 4, __FILE__, 407);
     reinterpret_cast<FileStream*>(this->stream)->Seek(blockCount * 4, 1, 1);
     reinterpret_cast<FileStream*>(this->stream)->Read(&ownedObjectCount, 4, 1);
     reinterpret_cast<FileStream*>(this->stream)->Read(&surfaceRecords, 4, 1);
     reinterpret_cast<FileStream*>(this->stream)->Seek(ownedObjectCount * 4, 1, 1);
     int blockIndex;
     for (blockIndex = 0; blockIndex < blockRecords; blockIndex++)
-        blocks[blockIndex] = new(__FILE__, 0x1ab)
+        blocks[blockIndex] = new(__FILE__, 427)
             GridBaseBlock(reinterpret_cast<FileStream*>(this->stream));
 
     if (surfaceRecords) {
@@ -238,13 +238,13 @@ Terrain* Terrain::Load(int host, TerrainStream* stream, int loadChildren, Terrai
             reinterpret_cast<FileStream*>(this->stream)->Read(&format, 4, 1);
             TerrainSurfaceBase* surface;
             if (surfaceRegistry && width == 0x100) {
-                ManagedTexture* managed = new(__FILE__, 0x1bb) ManagedTexture(surfaceDesc.manager);
+                ManagedTexture* managed = new(__FILE__, 443) ManagedTexture(surfaceDesc.manager);
                 surface = reinterpret_cast<TerrainSurfaceBase*>(managed);
                 surface->LoadSurface(this->stream, width, height, 1, format, 0, 0, colorMapper,
                                      surfaceFlags | 2, directDrawPalette, 2, 1, &surfaceDesc, 0x80, 0xff00ff);
                 reinterpret_cast<ManagedTextureGroup*>(surfaceRegistry)->AddTexture(managed);
             } else {
-                surface = reinterpret_cast<TerrainSurfaceBase*>(new(__FILE__, 0x1c8) PCTextureMap(surfaceDesc.manager, 1));
+                surface = reinterpret_cast<TerrainSurfaceBase*>(new(__FILE__, 456) PCTextureMap(surfaceDesc.manager, 1));
                 surface->LoadSurface(this->stream, width, height, 1, format, 0, 0, colorMapper,
                                      surfaceFlags | 2, directDrawPalette, 2, 1, &surfaceDesc, 0x80, 0xff00ff);
                 if (isEnabled)
@@ -260,7 +260,7 @@ Terrain* Terrain::Load(int host, TerrainStream* stream, int loadChildren, Terrai
 
     boundsMin = Vec3(FLT_MAX, FLT_MAX, FLT_MAX);
     boundsMax = Vec3(-FLT_MAX, -FLT_MAX, -FLT_MAX);
-    heightField = new(__FILE__, 0x1e6)
+    heightField = new(__FILE__, 486)
         DrawableGridNodeSharedTextures(reinterpret_cast<FileStream*>(this->stream), loadChildren,
                                       0, reinterpret_cast<GridTerrain*>(this), gridSize,
                                       gridSize * 4, 0, 0, 0, &boundsMin.x, &boundsMax.x);
@@ -875,7 +875,7 @@ Terrain::~Terrain()
     if (ownedObjectArray) {
         for (int i = 0; i < ownedObjectArrayCount; i++)
             ownedObjectArray[i]->Release();
-        DebugFree(ownedObjectArray, __FILE__, 0x4b3);
+        DebugFree(ownedObjectArray, __FILE__, 1203);
     }
     if (detailTexture)
         detailTexture->Release();
@@ -901,7 +901,7 @@ Terrain::~Terrain()
             if (blocks[i])
                 delete blocks[i];
         }
-        DebugFree(blocks, __FILE__, 0x4d0);
+        DebugFree(blocks, __FILE__, 1232);
     }
     if (textureAgeManager)
         delete textureAgeManager;

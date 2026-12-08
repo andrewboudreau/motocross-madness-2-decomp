@@ -1006,7 +1006,7 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
     crashGraceTime = crashTimerReload - 0.5f;
     ResetDynamicState(loadWeight);
 
-    riderCharacter = new(__FILE__, 0x583) D3DIMSoultreeCharacter(GameObject::isEnabled);
+    riderCharacter = new(__FILE__, 1411) D3DIMSoultreeCharacter(GameObject::isEnabled);
     if (!GameObject::AppendChild(
             riderCharacter->LoadCharacter(
                 (int)GameObject::renderContext, riderModel, lights, textures, 1, 1), -1))
@@ -1022,8 +1022,8 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
     savedForward = bodyForward;
     savedUp = bodyUp;
     poseNode = modelNode->FindByName("Bike");
-    handlebars = new(__FILE__, 0x660) MovingPart("Handlebars", modelNode, (int)steerState);
-    wheelPos = (Vec3*)new(__FILE__, 0x664) char[2 * sizeof(Vec3)];
+    handlebars = new(__FILE__, 1632) MovingPart("Handlebars", modelNode, (int)steerState);
+    wheelPos = (Vec3*)new(__FILE__, 1636) char[2 * sizeof(Vec3)];
 
     // Per-wheel settings, front then rear: the defaults with the default engine, else the
     // caller's six values scale them.
@@ -1052,11 +1052,11 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
         RotatingShock* rotShock;
         InlineShock* lineShock;
         if (rotating[i]) {
-            rotShock = new(__FILE__, 0x683) RotatingShock(partName, modelNode, 32.0f * 0.01745329f, 1.5f, damper[i],
+            rotShock = new(__FILE__, 1667) RotatingShock(partName, modelNode, 32.0f * 0.01745329f, 1.5f, damper[i],
                                                                  spring[i], ratio[i], limit[i], 0.25f, kind, 0);
             AddLateTicker((VehicleTicker*)rotShock);
         } else {
-            lineShock = new(__FILE__, 0x696) InlineShock(partName, modelNode, (ShockNode*)handlebars->node, 1.0f,
+            lineShock = new(__FILE__, 1686) InlineShock(partName, modelNode, (ShockNode*)handlebars->node, 1.0f,
                                                                 damper[i], spring[i], ratio[i], limit[i], 0.25f);
             AddEarlyTicker((VehicleTicker*)lineShock);
         }
@@ -1073,7 +1073,7 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
         float driveTorqueScale[2] = { 0.5f, 1.0f };
         float levelRiseRate = controlResponse[4] * 10.0f;
         float levelFallRate = controlResponse[5] * 25.0f;
-        VehicleWheel* wheel = new(__FILE__, 0x6b8) VehicleWheel(partName, modelNode, 0.15f, 2.0f, kind5[i],
+        VehicleWheel* wheel = new(__FILE__, 1720) VehicleWheel(partName, modelNode, 0.15f, 2.0f, kind5[i],
                                                                 steered[i] ? steerState : 0, 45.0f, 1.0f,
                                                                 sideFrictionScale[i], 255.0f, driveTorqueScale[i], levelRiseRate, levelFallRate, 0.5f, trackObject);
         BikeTireObject* tire = (BikeTireObject*)wheel;
@@ -1122,11 +1122,11 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
     centerNode = modelNode->FindByName("NullFrame");
 
     if (particleManager) {
-        dustEmitter = new(__FILE__, 0x70f) DustParticleEmitter(1);
+        dustEmitter = new(__FILE__, 1807) DustParticleEmitter(1);
         GameObject::AppendChild((GameObject*)dustEmitter->Create(GameObject::renderContext, (ParticleManager*)particleManager), -1);
-        dirtChunkEmitter = new(__FILE__, 0x710) DirtChunkParticleEmitter(1);
+        dirtChunkEmitter = new(__FILE__, 1808) DirtChunkParticleEmitter(1);
         GameObject::AppendChild((GameObject*)dirtChunkEmitter->Create(GameObject::renderContext, (ParticleManager*)particleManager), -1);
-        steamEmitter = new(__FILE__, 0x711) SteamParticleEmitter(1);
+        steamEmitter = new(__FILE__, 1809) SteamParticleEmitter(1);
         GameObject::AppendChild((GameObject*)steamEmitter->Create(GameObject::renderContext, (ParticleManager*)particleManager), -1);
         steamEmitter->emitting = 1;
     }
@@ -1262,8 +1262,8 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
     riderCharacter->ApplyMotionAtPhase(riderPoseHandles[RiderPose_LeanR02], 0.5f);
     verticalAccelSmoother->Reset(fixedStepTime * 7.0f);
     forwardAccelSmoother->Reset(0.5f);
-    steerAxis = new(__FILE__, 0x7df) VehicleSmoother(fixedStepTime * 6.3f, frontWheel->restLoadWeight);
-    poseSmoother = new(__FILE__, 0x7e0) BikeA644(poseSmoothTime, 1.0f, -1.0f);
+    steerAxis = new(__FILE__, 2015) VehicleSmoother(fixedStepTime * 6.3f, frontWheel->restLoadWeight);
+    poseSmoother = new(__FILE__, 2016) BikeA644(poseSmoothTime, 1.0f, -1.0f);
     return this;
 }
 

@@ -229,7 +229,7 @@ UIDialog* UIDialog::Create(void* target, CameraRect* area, int menu, int flags,
                              VARIABLE_PITCH, dialogFontFace);
     dialogFontBold = 0;
     dialogFontItalic = 0;
-    controlContainer = (GameObject*)AppendChild(new(__FILE__, 0x16e) UICtlContainer, -1);
+    controlContainer = (GameObject*)AppendChild(new(__FILE__, 366) UICtlContainer, -1);
     DialogEvent event;
     event.handled = 0;
     event.kind = kDialogCreate;
@@ -257,7 +257,7 @@ UIDialog* UIDialog::Create(void* target, CameraRect* area, int menu, int flags,
         }
         resourceArchive = g_ResourceManager->AddArchive(path, 0);
         sprintf(path, "%s%s", directory ? directory : "", resourceName);
-        FileStream* stream = new(__FILE__, 0x194) FileStream(g_ResourceManager);
+        FileStream* stream = new(__FILE__, 404) FileStream(g_ResourceManager);
         if (stream->Open(path, "r", 0)) {
             if (!ReadDialogResource(stream, 0)) {
                 delete stream;
@@ -365,7 +365,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
     parameters.Attach((FileStream*)stream, offset, 1);
     char buffer[0x2800];
     parameters.GetSectionNames(buffer, sizeof(buffer));
-    Tokenizer* sections = new(__FILE__, 0x273) Tokenizer(buffer);
+    Tokenizer* sections = new(__FILE__, 627) Tokenizer(buffer);
     for (char* name = sections->NextToken("?"); name; name = sections->NextToken("?")) {
         if (!_strnicmp(name, "Set_Anim", strlen("Set_Anim"))) {
             setType = 1;
@@ -575,7 +575,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
                             if (parentDialog)
                                 parentBackground = dialogBackground->currentImage;
                             dialogBackground->currentImage =
-                                new(__FILE__, 0x367) PCTextureMap((TextureMapManager*)dialogTextures, 1);
+                                new(__FILE__, 871) PCTextureMap((TextureMapManager*)dialogTextures, 1);
                             dialogBackground->currentImage->CreateSurface(
                                 file->bits, file->width, file->height, file->width, file->width, 0x22b, depth,
                                 dialogPalette ? ((Palette8*)dialogPalette)->colorMapper : 0,
@@ -633,7 +633,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
                         if (buffer[0] && load) {
                             ResourceItem* resource = g_ResourceManager->FindItem(buffer, 1);
                             if (resource) {
-                                dialogPalette = new(__FILE__, 0x3b6) Palette8(resource->archive);
+                                dialogPalette = new(__FILE__, 950) Palette8(resource->archive);
                                 ownsPalette = 1;
                             }
                         }
@@ -647,7 +647,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
                         frameArea.top = 0;
                         frameArea.right = screenArea.right - screenArea.left;
                         frameArea.bottom = screenArea.bottom - screenArea.top;
-                        UIStatic* frame = new(__FILE__, 0x3cd) UIStatic(0, &frameArea, this);
+                        UIStatic* frame = new(__FILE__, 973) UIStatic(0, &frameArea, this);
                         frame->SetName("FRMBIStatic");
                         frame->permanent = 1;
                         controlContainer->AppendChild(frame, -1);
@@ -657,7 +657,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
                 break;
             case 1:
                 if (pass == 1 && imageCount < 500) {
-                    imageTable[imageCount] = new(__FILE__, 0x3df) UIAnim(dialogTextures, (void*)1);
+                    imageTable[imageCount] = new(__FILE__, 991) UIAnim(dialogTextures, (void*)1);
                     int delay;
                     int loops;
                     parameters.GetInt("MSecDelay", 0, &delay);
@@ -696,7 +696,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
                         soundTable[soundCount] =
                             LoadEntrySound(soundGroup, buffer, flags, 3, copies, -1);
                     } else {
-                        soundTable[soundCount] = new(__FILE__, 0x41e) Sound(soundGroup, 1);
+                        soundTable[soundCount] = new(__FILE__, 1054) Sound(soundGroup, 1);
                         soundTable[soundCount]->Load(buffer, 0, flags, 3, copies, -1);
                     }
                     sectionTable[i].sectionObject = soundTable[soundCount];
@@ -737,13 +737,13 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
                     isDefault) {
                     if (!isDefault) {
                         if (!_stricmp(type, "BUTTON")) {
-                            control = new(__FILE__, 0x45b) UIButton(0, &area, this);
+                            control = new(__FILE__, 1115) UIButton(0, &area, this);
                             button = (UIButton*)AddControl(control, groupId, 0);
                         } else if (!_stricmp(type, "SCROLLDOWN")) {
-                            control = new(__FILE__, 0x45c) UIScrollCtl(10, 0, &area, this);
+                            control = new(__FILE__, 1116) UIScrollCtl(10, 0, &area, this);
                             button = (UIButton*)AddControl(control, groupId, 0);
                         } else if (!_stricmp(type, "SCROLLUP")) {
-                            control = new(__FILE__, 0x45d) UIScrollCtl(9, 0, &area, this);
+                            control = new(__FILE__, 1117) UIScrollCtl(9, 0, &area, this);
                             button = (UIButton*)AddControl(control, groupId, 0);
                         }
                     }
@@ -769,7 +769,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
 
                 if (!_stricmp(type, "MULTISTATE") || isDefault) {
                     if (!isDefault) {
-                        control = new(__FILE__, 0x474) UIMultiState(0, &area, this);
+                        control = new(__FILE__, 1140) UIMultiState(0, &area, this);
                         multiState = (UIMultiState*)AddControl(control, groupId, 0);
                     }
                     int states;
@@ -814,7 +814,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
                 if (!_stricmp(type, "LISTBOX") || isDefault) {
                     parameters.GetInt("MaxItems", 100, isDefault ? &defaultMaxItems : &value);
                     if (!isDefault) {
-                        control = new(__FILE__, 0x4a3) UIListBox(0, value, &area, this);
+                        control = new(__FILE__, 1187) UIListBox(0, value, &area, this);
                         listBox = (UIListBox*)AddControl(control, groupId, 0);
                     }
                     parameters.GetInt("Default", defaultDefault, isDefault ? &defaultDefault : &value);
@@ -873,7 +873,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
 
                 if (!_stricmp(type, "RADIOBUTTON") || isDefault) {
                     if (!isDefault) {
-                        control = new(__FILE__, 0x4e3) UIRadioButton(0, &area, this);
+                        control = new(__FILE__, 1251) UIRadioButton(0, &area, this);
                         radioButton = (UIRadioButton*)AddControl(control, groupId, 0);
                     }
                     parameters.GetInt("Default", defaultDefault, isDefault ? &defaultDefault : &value);
@@ -889,7 +889,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
 
                 if (!_stricmp(type, "STATIC") || isDefault) {
                     if (!isDefault) {
-                        control = new(__FILE__, 0x4f3) UIStatic(0, &area, this);
+                        control = new(__FILE__, 1267) UIStatic(0, &area, this);
                         staticControl = (UIStatic*)AddControl(control, groupId, 0);
                     }
                     parameters.GetString("AnimNorm", defaultAnimNorm, isDefault ? defaultAnimNorm : buffer, -1);
@@ -899,7 +899,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
 
                 if (!_stricmp(type, "VSCROLLBAR") || !_stricmp(type, "HSCROLLBAR") || isDefault) {
                     if (!isDefault) {
-                        control = new(__FILE__, 0x500) UIScrollBar(7, 0, &area, this);
+                        control = new(__FILE__, 1280) UIScrollBar(7, 0, &area, this);
                         scrollBar = (UIScrollBar*)AddControl(control, groupId, 0);
                     }
                     if (!_stricmp(type, "HSCROLLBAR"))
@@ -937,7 +937,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
 
                 if (!_stricmp(type, "EDITBOX") || isDefault) {
                     if (!isDefault) {
-                        control = new(__FILE__, 0x52c) UIEditBox(0, &area, this, 100, 0, 0);
+                        control = new(__FILE__, 1324) UIEditBox(0, &area, this, 100, 0, 0);
                         editBox = (UIEditBox*)AddControl(control, groupId, 0);
                     }
                     parameters.GetInt("MaxLen", defaultMaxLen, isDefault ? &defaultMaxLen : &value);
@@ -961,7 +961,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
 
                 if (!_stricmp(type, "STATICTEXT") || isDefault) {
                     if (!isDefault) {
-                        control = new(__FILE__, 0x545) UIStaticText(0, &area, this, 0, 0xffff);
+                        control = new(__FILE__, 1349) UIStaticText(0, &area, this, 0, 0xffff);
                         staticText = (UIStaticText*)AddControl(control, groupId, 0);
                     }
                     parameters.GetString("AnimNorm", defaultAnimNorm, isDefault ? defaultAnimNorm : buffer, -1);
@@ -971,7 +971,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
 
                 if (!_strnicmp(type, "DROPDOWNLIST", 12) || isDefault) {
                     if (!isDefault) {
-                        control = new(__FILE__, 0x54f) UIDropDownList(0, &area, this, 0, 0xffff);
+                        control = new(__FILE__, 1359) UIDropDownList(0, &area, this, 0, 0xffff);
                         dropDownList = (UIDropDownList*)AddControl(control, groupId, 0);
                     }
                     parameters.GetString("AnimNorm", defaultAnimNorm, isDefault ? defaultAnimNorm : buffer, -1);
@@ -1208,19 +1208,19 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
                         char tip[0x400];
                         if (LoadStringA((HINSTANCE)guiManager->languageModule, toolTipId, tip, sizeof(tip))) {
                             if (control->toolTipText)
-                                DebugFree(control->toolTipText, __FILE__, 0x646);
-                            control->toolTipText = (char*)DebugMalloc(strlen(tip) + 1, __FILE__, 0x647);
+                                DebugFree(control->toolTipText, __FILE__, 1606);
+                            control->toolTipText = (char*)DebugMalloc(strlen(tip) + 1, __FILE__, 1607);
                             strcpy(control->toolTipText, tip);
                         } else {
                             sprintf(tip, "Resource string '%d' load fail\n", toolTipId);
                             if (control->toolTipText)
-                                DebugFree(control->toolTipText, __FILE__, 0x64d);
+                                DebugFree(control->toolTipText, __FILE__, 1613);
                             control->toolTipText = 0;
                         }
                     }
                 } else {
                     if (toolTip[0]) {
-                        control->toolTipText = (char*)DebugMalloc(strlen(toolTip) + 1, __FILE__, 0x656);
+                        control->toolTipText = (char*)DebugMalloc(strlen(toolTip) + 1, __FILE__, 1622);
                         strcpy(control->toolTipText, toolTip);
                     }
                     if (text[0])
@@ -1896,7 +1896,7 @@ char* UIDialog::SplitTextLines(char* text, unsigned int color, void* font, void*
     runs[count].length = 0;
     runs[count].kind = 0;
     UITextRun* result =
-        (UITextRun*)DebugMalloc((count + 1) * sizeof(UITextRun), __FILE__, 0xa5b);
+        (UITextRun*)DebugMalloc((count + 1) * sizeof(UITextRun), __FILE__, 2651);
     if (result)
         memcpy(result, runs, (count + 1) * sizeof(UITextRun));
     return (char*)result;
@@ -1920,7 +1920,7 @@ void UIDialog::AddTimer(int id, int time, int control)
 {
     if (time)
         timerList.Add(
-            new(__FILE__, 0xa76) UITimer(id, time, (UIControl*)control));
+            new(__FILE__, 2678) UITimer(id, time, (UIControl*)control));
 }
 
 UITimer::~UITimer()
@@ -2188,15 +2188,15 @@ UIControl::~UIControl()
     if (backgroundRegion != -1 && ownerDialog && ownerDialog->dialogBackground)
         ownerDialog->dialogBackground->ReleaseRegion(backgroundRegion);
     if (controlText)
-        DebugFree(controlText, __FILE__, 0xba3);
+        DebugFree(controlText, __FILE__, 2979);
     if (toolTipText)
-        DebugFree(toolTipText, __FILE__, 0xba4);
+        DebugFree(toolTipText, __FILE__, 2980);
     if (ownsFont)
         DeleteObject((HGDIOBJ)fontHandle);
     if (textLines)
-        DebugFree(textLines, __FILE__, 0xba8);
+        DebugFree(textLines, __FILE__, 2984);
     if (tabStops)
-        DebugFree(tabStops, __FILE__, 0xba9);
+        DebugFree(tabStops, __FILE__, 2985);
 }
 
 // Enabling restores the saved state and text colour; disabling shows the
@@ -2271,7 +2271,7 @@ void UIControl::SetImage(int state, void* image)
 void UIControl::SetImageFile(int state, const char* image)
 {
     if (ownerDialog) {
-        UIAnim* anim = new(__FILE__, 0xc10) UIAnim(ownerDialog->dialogTextures, 0);
+        UIAnim* anim = new(__FILE__, 3088) UIAnim(ownerDialog->dialogTextures, 0);
         anim->LoadFile(image, ownerDialog->dialogPalette);
         SetImage(state, anim);
     }
@@ -2403,10 +2403,10 @@ void UIControl::SetText(const char* text)
             static_cast<UIEditBox*>(this)->SetEditText((char*)text);
         } else {
             if (controlText)
-                DebugFree(controlText, __FILE__, 0xcc2);
+                DebugFree(controlText, __FILE__, 3266);
             if (textLines)
-                DebugFree(textLines, __FILE__, 0xcc3);
-            controlText = (char*)DebugMalloc(strlen(text) + 1, __FILE__, 0xcc4);
+                DebugFree(textLines, __FILE__, 3267);
+            controlText = (char*)DebugMalloc(strlen(text) + 1, __FILE__, 3268);
             strcpy(controlText, text);
             textLines = ownerDialog->SplitTextLines(controlText, textColor, (void*)fontHandle,
                                                     tabStops, textExtent);
@@ -2430,9 +2430,9 @@ void UIControl::SetText(const char* text)
         RequestRedraw();
     } else {
         if (controlText)
-            DebugFree(controlText, __FILE__, 0xcde);
+            DebugFree(controlText, __FILE__, 3294);
         if (textLines)
-            DebugFree(textLines, __FILE__, 0xcdf);
+            DebugFree(textLines, __FILE__, 3295);
         controlText = 0;
         textLines = 0;
     }
@@ -3164,7 +3164,7 @@ void UIControl::PlayControlSound(int index, int unused)
 
 int UIControl::CreateControlIterator()
 {
-    return (int)new(__FILE__, 0x1267) GameObjectIterator(ownerDialog->controlContainer, 1, "UIControl");
+    return (int)new(__FILE__, 4711) GameObjectIterator(ownerDialog->controlContainer, 1, "UIControl");
 }
 
 void UIControl::DeleteControlIterator(GameObjectIterator* iterator)
@@ -3270,7 +3270,7 @@ UIFrame::UIFrame(const char* file, void* textures, int soundGroup, int duplicate
         if (image) {
             frameWidth = image->width;
             frameHeight = image->height;
-            frameTexture = new(__FILE__, 0x1393) PCTextureMap((TextureMapManager*)frameTextures, 1);
+            frameTexture = new(__FILE__, 5011) PCTextureMap((TextureMapManager*)frameTextures, 1);
             Palette8* pal = (Palette8*)palette;
             frameTexture->CreateSurface(image->bits, image->width, image->height, image->width,
                                             image->width, 0x22b, format,
@@ -3284,7 +3284,7 @@ UIFrame::UIFrame(const char* file, void* textures, int soundGroup, int duplicate
             sprintf(message, "UIFrame(): Warning! Error loading frame: %s\n", file);
         }
     } else {
-        frameSound = new(__FILE__, 0x13b9) Sound((SoundGroup*)soundGroup, 1);
+        frameSound = new(__FILE__, 5049) Sound((SoundGroup*)soundGroup, 1);
         frameSound->Load(file, 0, 1, 3, duplicates, -1);
         ownsSound = 1;
         isSound = 1;
@@ -3304,7 +3304,7 @@ int UIFrame::LoadFromStream(void* stream, int offset, void* palette)
             int format = g_TrackGame->renderTarget->surfacePixelFormat;
             frameWidth = image->width;
             frameHeight = image->height;
-            frameTexture = new(__FILE__, 0x13d6) PCTextureMap((TextureMapManager*)frameTextures, 1);
+            frameTexture = new(__FILE__, 5078) PCTextureMap((TextureMapManager*)frameTextures, 1);
             Palette8* pal = (Palette8*)palette;
             frameTexture->CreateSurface(image->bits, image->width, image->height, image->width,
                                             image->width, 0x22b, format,
@@ -3468,12 +3468,12 @@ TextureMap* UIAnim::AdvancePastSounds()
 
 void UIAnim::LoadFile(const char* file, void* palette)
 {
-    AddFrame(new(__FILE__, 0x14d1) UIFrame(file, animTextures, 0, 0, palette));
+    AddFrame(new(__FILE__, 5329) UIFrame(file, animTextures, 0, 0, palette));
 }
 
 void UIAnim::LoadFromModule(void* module, int id, int soundGroup, void* palette)
 {
-    AddFrame(new(__FILE__, 0x14e6) UIFrame(module, id, animTextures, soundGroup, 0, 0, palette));
+    AddFrame(new(__FILE__, 5350) UIFrame(module, id, animTextures, soundGroup, 0, 0, palette));
 }
 
 // ---------------------------------------------------------------------------
@@ -3638,7 +3638,7 @@ UIEditBox::UIEditBox(int id, CameraRect* area, UIDialog* owner, int size, int ke
     leadBytePending = 0;
     dropTrailByte = 0;
     if (!text)
-        controlText = (char*)DebugMalloc(textCapacity, __FILE__, 0x15c7);
+        controlText = (char*)DebugMalloc(textCapacity, __FILE__, 5575);
     controlText[0] = 0;
 }
 
@@ -3647,11 +3647,11 @@ UIEditBox::~UIEditBox()
     if (boundValue)
         SyncBoundValue(1);
     if (controlText) {
-        DebugFree(controlText, __FILE__, 0x15d2);
+        DebugFree(controlText, __FILE__, 5586);
         controlText = 0;
     }
     if (acceptedCharacters)
-        DebugFree(acceptedCharacters, __FILE__, 0x15d6);
+        DebugFree(acceptedCharacters, __FILE__, 5590);
     if (backgroundBrush)
         DeleteObject((HGDIOBJ)backgroundBrush);
 }
@@ -3784,7 +3784,7 @@ void UIEditBox::SetCapacity(int size)
     int kept = 0;
     if (controlText) {
         strcpy(saved, controlText);
-        DebugFree(controlText, __FILE__, 0x169a);
+        DebugFree(controlText, __FILE__, 5786);
         kept = 1;
     }
     int capacity = size + 1;
@@ -3797,7 +3797,7 @@ void UIEditBox::SetCapacity(int size)
     textLength = 0;
     textWidth = 0;
     controlTextLength = 0;
-    controlText = (char*)DebugMalloc(capacity, __FILE__, 0x16a3);
+    controlText = (char*)DebugMalloc(capacity, __FILE__, 5795);
     if (kept) {
         int max = textCapacity - 1;
         int sourceLength = strlen(saved);
@@ -3827,7 +3827,7 @@ void UIEditBox::SetEditText(char* text)
     if (!text)
         text = "";
     if (!controlText)
-        controlText = (char*)DebugMalloc(textCapacity, __FILE__, 0x16c0);
+        controlText = (char*)DebugMalloc(textCapacity, __FILE__, 5824);
     int max = textCapacity - 1;
     int sourceLength = strlen(text);
     int length;
@@ -3869,12 +3869,12 @@ void UIEditBox::SetAcceptedCharacters(const char* characters)
 {
     if (characters) {
         int length = strlen(characters);
-        acceptedCharacters = DebugMalloc(length + 1, __FILE__, 0x16f7);
+        acceptedCharacters = DebugMalloc(length + 1, __FILE__, 5879);
         if (acceptedCharacters)
             strcpy((char*)acceptedCharacters, characters);
     } else {
         if (acceptedCharacters)
-            DebugFree(acceptedCharacters, __FILE__, 0x16fb);
+            DebugFree(acceptedCharacters, __FILE__, 5883);
         acceptedCharacters = 0;
     }
 }
@@ -4703,7 +4703,7 @@ UIListBox::UIListBox(int id, int rows, CameraRect* area, UIDialog* owner)
     rowCapacity = rows;
     lastPageRowCount = 0;
     selectColor = 0xffffff;
-    rowTable = (UIListBoxRow*)DebugMalloc(rows * sizeof(UIListBoxRow), __FILE__, 0x1b50);
+    rowTable = (UIListBoxRow*)DebugMalloc(rows * sizeof(UIListBoxRow), __FILE__, 6992);
     sortCompare = CompareRowText;
     field_0x218 = (int)this;
     autoSort = 0;
@@ -4737,9 +4737,9 @@ UIListBox::~UIListBox()
     if (selectBrush)
         DeleteObject((HGDIOBJ)selectBrush);
     for (int i = 0; i < rowCount; i++) {
-        DebugFree(rowTable[i].text, __FILE__, 0x1b79);
-        DebugFree(rowTable[i].imageFile, __FILE__, 0x1b7a);
-        DebugFree(rowTable[i].textLines, __FILE__, 0x1b7b);
+        DebugFree(rowTable[i].text, __FILE__, 7033);
+        DebugFree(rowTable[i].imageFile, __FILE__, 7034);
+        DebugFree(rowTable[i].textLines, __FILE__, 7035);
         UIAnim* image = rowTable[i].image;
         if (image && !image->animPalette)
             image->Release();
@@ -4751,7 +4751,7 @@ UIListBox::~UIListBox()
             }
         }
     }
-    DebugFree(rowTable, __FILE__, 0x1b88);
+    DebugFree(rowTable, __FILE__, 7048);
 }
 
 void UIListBox::AdvanceImages()
@@ -4869,7 +4869,7 @@ int UIListBox::Draw()
                             if (rowTable[row].image)
                                 rowTable[row].image->Release();
                             rowTable[row].image =
-                                new(__FILE__, 0x1c62) UIAnim(ownerDialog->dialogTextures, 0);
+                                new(__FILE__, 7266) UIAnim(ownerDialog->dialogTextures, 0);
                             rowTable[row].image->LoadFile(rowTable[row].imageFile,
                                                                                 ownerDialog->dialogPalette);
                             rowTable[row].width = rowTable[row].image->frameList[0]->frameWidth;
@@ -5156,7 +5156,7 @@ int UIListBox::AddRow(const char* text, int data, int rowFlags)
         row->height = height;
         row->kind = 1;
         row->flags = rowFlags;
-        row->text = (char*)DebugMalloc(row->width + 1, __FILE__, 0x1dc7);
+        row->text = (char*)DebugMalloc(row->width + 1, __FILE__, 7623);
         strcpy(row->text, text);
         row->textLines = ownerDialog->SplitTextLines(row->text, textColor, (void*)fontHandle,
                                                      tabStops, 0);
@@ -5213,11 +5213,11 @@ void UIListBox::SetRowText(int row, const char* text)
 {
     if (row < rowCount && row >= 0) {
         if (rowTable[row].text)
-            DebugFree(rowTable[row].text, __FILE__, 0x1e0b);
+            DebugFree(rowTable[row].text, __FILE__, 7691);
         if (rowTable[row].textLines)
-            DebugFree(rowTable[row].textLines, __FILE__, 0x1e0c);
+            DebugFree(rowTable[row].textLines, __FILE__, 7692);
         rowTable[row].width = strlen(text);
-        rowTable[row].text = (char*)DebugMalloc(rowTable[row].width + 1, __FILE__, 0x1e0e);
+        rowTable[row].text = (char*)DebugMalloc(rowTable[row].width + 1, __FILE__, 7694);
         strcpy(rowTable[row].text, text);
         rowTable[row].textLines = ownerDialog->SplitTextLines(
             rowTable[row].text, textColor, (void*)fontHandle, tabStops, 0);
@@ -5235,13 +5235,13 @@ int UIListBox::AddImageFileRow(const char* file, int data, int loadImage, int ro
     UIListBoxRow row;
     if (loadImage) {
         FileStream* stream =
-            new(__FILE__, 0x1e20) FileStream(g_ResourceManager);
+            new(__FILE__, 7712) FileStream(g_ResourceManager);
         if (stream->Open(file, "r", 0)) {
             row.kind = 2;
             row.text = 0;
             row.imageFile = 0;
             row.textLines = 0;
-            UIAnim* image = new(__FILE__, 0x1e27) UIAnim(ownerDialog->dialogTextures, 0);
+            UIAnim* image = new(__FILE__, 7719) UIAnim(ownerDialog->dialogTextures, 0);
             row.image = image;
             image->LoadFile(file, 0);
             UIFrame* frame = image->frameList[0];
@@ -5258,7 +5258,7 @@ int UIListBox::AddImageFileRow(const char* file, int data, int loadImage, int ro
         row.kind = 3;
         row.text = 0;
         row.image = 0;
-        char* name = (char*)DebugMalloc(strlen(file) + 1, __FILE__, 0x1e37);
+        char* name = (char*)DebugMalloc(strlen(file) + 1, __FILE__, 7735);
         row.flags = rowFlags;
         row.imageFile = name;
         strcpy(name, file);
@@ -5312,9 +5312,9 @@ int UIListBox::AddImageRow(UIAnim* image, int data, int rowFlags)
 int UIListBox::RemoveRow(int row)
 {
     if (row < rowCount && row >= 0) {
-        DebugFree(rowTable[row].text, __FILE__, 0x1e80);
-        DebugFree(rowTable[row].textLines, __FILE__, 0x1e81);
-        DebugFree(rowTable[row].imageFile, __FILE__, 0x1e82);
+        DebugFree(rowTable[row].text, __FILE__, 7808);
+        DebugFree(rowTable[row].textLines, __FILE__, 7809);
+        DebugFree(rowTable[row].imageFile, __FILE__, 7810);
         void* brush = rowTable[row].brush;
         if (brush) {
             for (int i = 0; i < rowCount; i++) {
@@ -5343,9 +5343,9 @@ int UIListBox::RemoveRow(int row)
 void UIListBox::RemoveAllRows()
 {
     for (int i = 0; i < rowCount; i++) {
-        DebugFree(rowTable[i].text, __FILE__, 0x1ecf);
-        DebugFree(rowTable[i].imageFile, __FILE__, 0x1ed0);
-        DebugFree(rowTable[i].textLines, __FILE__, 0x1ed1);
+        DebugFree(rowTable[i].text, __FILE__, 7887);
+        DebugFree(rowTable[i].imageFile, __FILE__, 7888);
+        DebugFree(rowTable[i].textLines, __FILE__, 7889);
         if (rowTable[i].brush) {
             DeleteObject((HGDIOBJ)rowTable[i].brush);
             for (int j = 0; j < rowCount; j++) {
@@ -5454,10 +5454,10 @@ void UIListBox::Sort(int force)
             if (control->attachId == attachId && control->controlType == 3 && control != this &&
                 other->rowCount == rowCount) {
                 UIListBoxRow* rows = (UIListBoxRow*)DebugMalloc(
-                    other->rowCapacity * sizeof(UIListBoxRow), __FILE__, 0x1f87);
+                    other->rowCapacity * sizeof(UIListBoxRow), __FILE__, 8071);
                 for (int j = 0; j < rowCount; j++)
                     rows[j] = other->rowTable[rowTable[j].sortIndex];
-                DebugFree(other->rowTable, __FILE__, 0x1f8e);
+                DebugFree(other->rowTable, __FILE__, 8078);
                 other->rowTable = rows;
                 control->RequestRedraw();
             }
@@ -5730,18 +5730,18 @@ UIMultiState::~UIMultiState()
         for (int i = 0; i < stateCount; i++) {
             UIAnim* image = stateTable[i].image;
             if (image && !image->animPalette)
-                DebugFree(image, __FILE__, 0x210e);
+                DebugFree(image, __FILE__, 8462);
             image = stateTable[i].focusImage;
             if (image && !image->animPalette)
-                DebugFree(image, __FILE__, 0x210f);
+                DebugFree(image, __FILE__, 8463);
             if (stateTable[i].text)
-                DebugFree(stateTable[i].text, __FILE__, 0x2110);
+                DebugFree(stateTable[i].text, __FILE__, 8464);
             if (stateTable[i].textLines)
-                DebugFree(stateTable[i].textLines, __FILE__, 0x2111);
+                DebugFree(stateTable[i].textLines, __FILE__, 8465);
         }
     }
     if (stateTable)
-        DebugFree(stateTable, __FILE__, 0x2114);
+        DebugFree(stateTable, __FILE__, 8468);
 }
 
 void UIMultiState::UpdateNeedsRedraw()
@@ -5863,14 +5863,14 @@ int UIMultiState::SetStateCount(int count)
         for (int i = count; i < stateCount; i++) {
             UIAnim* image = stateTable[i].image;
             if (image && !image->animPalette)
-                DebugFree(image, __FILE__, 0x21b6);
+                DebugFree(image, __FILE__, 8630);
             image = stateTable[i].focusImage;
             if (image && !image->animPalette)
-                DebugFree(image, __FILE__, 0x21b7);
+                DebugFree(image, __FILE__, 8631);
             if (stateTable[i].text)
-                DebugFree(stateTable[i].text, __FILE__, 0x21b8);
+                DebugFree(stateTable[i].text, __FILE__, 8632);
             if (stateTable[i].textLines)
-                DebugFree(stateTable[i].textLines, __FILE__, 0x21b9);
+                DebugFree(stateTable[i].textLines, __FILE__, 8633);
         }
         stateTable = (UIMultiStateEntry*)ResizeDebugBlock(stateTable,
                                                                          count * sizeof(UIMultiStateEntry));
@@ -5921,11 +5921,11 @@ void UIMultiState::SetStateText(int index, const char* text)
     if (index < stateCount) {
         selectedState = index;
         if (stateTable[index].text)
-            DebugFree(stateTable[index].text, __FILE__, 0x2210);
+            DebugFree(stateTable[index].text, __FILE__, 8720);
         if (stateTable[index].textLines)
-            DebugFree(stateTable[index].textLines, __FILE__, 0x2211);
+            DebugFree(stateTable[index].textLines, __FILE__, 8721);
         if (text) {
-            stateTable[index].text = (char*)DebugMalloc(strlen(text) + 1, __FILE__, 0x2213);
+            stateTable[index].text = (char*)DebugMalloc(strlen(text) + 1, __FILE__, 8723);
             strcpy(stateTable[index].text, text);
             stateTable[index].textLines = ownerDialog->SplitTextLines(
                 stateTable[index].text, textColor, (void*)fontHandle, tabStops,
@@ -6082,7 +6082,7 @@ UIStaticText::UIStaticText(int id, CameraRect* area, UIDialog* owner, const char
 {
     textColor = color;
     if (text) {
-        controlText = (char*)DebugMalloc(strlen(text) + 1, __FILE__, 0x22ec);
+        controlText = (char*)DebugMalloc(strlen(text) + 1, __FILE__, 8940);
         strcpy(controlText, text);
         textDrop = 0;
     } else {
@@ -6236,7 +6236,7 @@ int UIRadioButton::ButtonDown(int button, int position)
 
 int UIRadioButton::CreateControlIterator()
 {
-    return (int)new(__FILE__, 0x23b9) GameObjectIterator(ownerDialog->controlContainer, 1, "UIRadioButton");
+    return (int)new(__FILE__, 9145) GameObjectIterator(ownerDialog->controlContainer, 1, "UIRadioButton");
 }
 
 // ---------------------------------------------------------------------------
@@ -6445,12 +6445,12 @@ UIDropDownList::UIDropDownList(int id, CameraRect* area, UIDialog* owner, const 
     rect.top = 0;
     rect.right = 10;
     rect.bottom = 10;
-    buttonPart = new(__FILE__, 0x24e3) UIDDLButton(0, &rect, owner, this);
-    listPart = new(__FILE__, 0x24e4) UIDDLListBox(0, 100, &rect, owner, this);
-    scrollBarPart = new(__FILE__, 0x24e5) UIDDLScrollBar(7, 0, &rect, owner, this);
-    staticPart0 = new(__FILE__, 0x24e6) UIDDLStatic(0, &rect, owner, this);
-    staticPart1 = new(__FILE__, 0x24e7) UIDDLStatic(0, &rect, owner, this);
-    staticPart2 = new(__FILE__, 0x24e8) UIDDLStatic(0, &rect, owner, this);
+    buttonPart = new(__FILE__, 9443) UIDDLButton(0, &rect, owner, this);
+    listPart = new(__FILE__, 9444) UIDDLListBox(0, 100, &rect, owner, this);
+    scrollBarPart = new(__FILE__, 9445) UIDDLScrollBar(7, 0, &rect, owner, this);
+    staticPart0 = new(__FILE__, 9446) UIDDLStatic(0, &rect, owner, this);
+    staticPart1 = new(__FILE__, 9447) UIDDLStatic(0, &rect, owner, this);
+    staticPart2 = new(__FILE__, 9448) UIDDLStatic(0, &rect, owner, this);
     staticPart0->SetAnchor(this, 1);
     staticPart1->SetAnchor(this, 1);
     staticPart2->SetAnchor(this, 1);
@@ -6720,7 +6720,7 @@ int UIVideoStatic::PlayMovie(const char* file, int restart, void (*done)(UIDialo
 {
     if (moviePlayer)
         moviePlayer->Release();
-    moviePlayer = new(__FILE__, 0x264d) MediaControl(1);
+    moviePlayer = new(__FILE__, 9805) MediaControl(1);
     if (!moviePlayer->Open(renderContext, file, done, owner)) {
         moviePlayer = 0;
         return 0;
@@ -6907,14 +6907,14 @@ unlock:
 void* ResizeDebugBlock(void* block, unsigned int size)
 {
     if (block && size <= 0) {
-        DebugFree(block, __FILE__, 0x2782);
+        DebugFree(block, __FILE__, 10114);
         return 0;
     }
-    void* resized = DebugMalloc(size, __FILE__, 0x2787);
+    void* resized = DebugMalloc(size, __FILE__, 10119);
     if (resized && block) {
         int length = _msize(block);
         memcpy(resized, block, length < (int)size ? length : size);
-        DebugFree(block, __FILE__, 0x278e);
+        DebugFree(block, __FILE__, 10126);
     }
     return resized;
 }
