@@ -1,6 +1,6 @@
 {
   "about": "The function registry: a row per retail VA, hand fields a person decides (unit, diagnosis, reason, doc, note, extent) and the census measures (measured). tools/function_registry.py checks, updates and imports it and writes docs/NONEXACT.md; docs/TOOLCHAIN.md, \"Function registry\", has the rules.",
-  "census": {"label": "build-8paksjvd at 6d32e58a", "min_size": 32},
+  "census": {"label": "build-90ch8101 at e36eb9b5", "min_size": 32},
   "lanes": {
     "src/krusty2/BackgroundImage.cpp": "render",
     "src/krusty2/Bike.cpp": "rider",
@@ -1343,10 +1343,10 @@
     "0x00517340": {
       "unit": "src/krusty2/Track.cpp",
       "diagnosis": "S",
-      "reason": "frame and block layout: VC6 gives candidates a home slot (`sub esp, 0x24` against 0x20; stored +0x199, reloaded +0x242, +0x5b7) where retail keeps it in ebp throughout; ours closes the walk loop with je/jmp (+0x215, +0x217) and places the out-of-memory FreeWorkList exit right after it (+0x21c..+0x235), where retail closes it with jne (+0x20b) and places that exit after the acceptance tests (+0x262..+0x27b); the rest is the path loop's registers and the two strip products in the other order (+0x119..+0x128)",
+      "reason": "frame and block layout: VC6 gives candidates a home slot (`sub esp, 0x24` against 0x20; stored +0x196, reloaded +0x242, +0x5b7) where retail keeps it in ebp throughout; ours closes the walk loop with je/jmp (+0x215, +0x217) and places the out-of-memory FreeWorkList exit right after it (+0x21c..+0x235), where retail closes it with jne (+0x20b) and places that exit after the acceptance tests (+0x262..+0x27b); the rest is the path loop's registers and the two strip products in the other order (+0x119..+0x128)",
       "doc": "TRACK.md#placenear",
       "note": null,
-      "measured": {"symbol": "?PlaceNear@Track@@QAEHUVector3@@UTrackPos@@MMHPAU3@@Z", "object": "Track.obj", "score": 0.626, "size": 1509, "first_divergence": {"offset": 0, "retail": "sub esp, 0x20", "built": "sub esp, 0x24"}, "shape": {"kind": "structural", "insns": [501, 489], "diffs": [264, 208, 188, 123], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?PlaceNear@Track@@QAEHUVector3@@UTrackPos@@MMHPAU3@@Z", "object": "Track.obj", "score": 0.63, "size": 1509, "first_divergence": {"offset": 0, "retail": "sub esp, 0x20", "built": "sub esp, 0x24"}, "shape": {"kind": "structural", "insns": [501, 489], "diffs": [260, 204, 184, 119], "calls": true, "misreads": null}}
     },
     "0x00519a20": {
       "unit": "src/krusty2/TrackOverlay.cpp",

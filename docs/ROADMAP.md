@@ -334,8 +334,11 @@ re-read of the bytes, 5 unmeasured. The order:
    WalkVisibilityQuadrants): the mutation search swept each at 48 variants
    on 2026-12-07 with no gain that holds at retail's bytes
    (WalkVisibilityQuadrants' 0.376 -> 0.516 only pairs other blocks,
-   GRIDDRAW.md); SimulateLookAhead has a +0.002 lead. Their hundreds of
-   sites need larger budgets, steered by the lever scan.
+   GRIDDRAW.md). On 2026-12-08 SimulateLookAhead and ReadDialogResource
+   had 200 variants each: none keeps SimulateLookAhead's strict bytes and
+   raises its score (BIKEAI.md), and ReadDialogResource has one supported
+   swap for gameui.cpp's holder. Their hundreds of sites still need
+   budgets steered by the lever scan.
 9. Diagnosis, 2026-12-07: `tools/linked_accuracy.py --strict` records each
    nonexact body's shape (masked differences, calls, blocks and the operands
    that read other values than retail's; [TOOLCHAIN.md](TOOLCHAIN.md#diagnoses-and-the-measured-shape)),
@@ -359,15 +362,23 @@ re-read of the bytes, 5 unmeasured. The order:
     pose constructor calls but for ApplyFourMotionBlendAtPhase's seven, and
     SimulateLookAhead retail's 132 calls but for the end site's two. Nine
     rows record their forms without a change.
+11. Round 9, 2026-12-08: the order and shape checks, then the first
+    sweep's leads at retail's bytes. Track::PlaceNear 0x517340 links a
+    candidate after filling it (0.626 to 0.630, strict kept); the others
+    are recorded in their unit docs as not taken. ProbeNonLocal 0x4ca5a0
+    stays open: no spelling has both the `for` loop's bottom and the
+    do-while's registers (PCVIDEOCARD.md).
 
 Tools: done 2026-12-07, the whitelisted plausible-mutation search
 (`tools/mutation_search.py`, on `sweep_variants.py`) and the
 lever-propagation scanner (`tools/lever_scan.py`); two of the first sweep's
-eight gains held at retail's bytes (HANDOFF). Still to build: a frame-slot
-inverse search on `frame_layout.py`, a register-web diagnosis from /Z7 debug
-records, a shift-normalised score, and an order check that confirms a
-variant's stores and calls come in retail's order. The R rows need a
-search record and the behaviour proof, not more attempts.
+eight gains held at retail's bytes (HANDOFF). Done 2026-12-08: the order
+check (a variant's stores, loads and calls in retail's order) and the loop
+and branch shape check (`tools/variant_checks.py`), which rank the mutation
+search's variants. Still to build: a frame-slot inverse search on
+`frame_layout.py`, a register-web diagnosis from /Z7 debug records and a
+shift-normalised score. The R rows need a search record and the behaviour
+proof, not more attempts.
 
 ### W8. Docs, tests and the finish (L)
 

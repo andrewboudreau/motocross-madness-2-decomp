@@ -11,7 +11,7 @@ the score is the instruction similarity with registers and frame offsets kept, t
 the retail extent in bytes. An R reason quotes the census's masked comparison of the body,
 which `--check` holds it to. Until a row has a reason, the reason column gives its note,
 a line on what differs.
-Census: build-8paksjvd at 6d32e58a, bodies of 32 bytes or more.
+Census: build-90ch8101 at e36eb9b5, bodies of 32 bytes or more.
 
 161 nonexact functions in 64 units, 316,889 retail bytes, 161 with a search record.
 
@@ -461,7 +461,7 @@ Diagnosed: R 57, S 104, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00517340` | Track::PlaceNear | 0.626 | 1509 | S | frame and block layout: VC6 gives candidates a home slot (`sub esp, 0x24` against 0x20; stored +0x199, reloaded +0x242, +0x5b7) where retail keeps it in ebp throughout; ours closes the walk loop with je/jmp (+0x215, +0x217) and places the out-of-memory FreeWorkList exit right after it (+0x21c..+0x235), where retail closes it with jne (+0x20b) and places that exit after the acceptance tests (+0x262..+0x27b); the rest is the path loop's registers and the two strip products in the other order (+0x119..+0x128) | [TRACK.md#placenear](TRACK.md#placenear) |
+| `0x00517340` | Track::PlaceNear | 0.630 | 1509 | S | frame and block layout: VC6 gives candidates a home slot (`sub esp, 0x24` against 0x20; stored +0x196, reloaded +0x242, +0x5b7) where retail keeps it in ebp throughout; ours closes the walk loop with je/jmp (+0x215, +0x217) and places the out-of-memory FreeWorkList exit right after it (+0x21c..+0x235), where retail closes it with jne (+0x20b) and places that exit after the acceptance tests (+0x262..+0x27b); the rest is the path loop's registers and the two strip products in the other order (+0x119..+0x128) | [TRACK.md#placenear](TRACK.md#placenear) |
 
 ## TrackOverlay.cpp
 

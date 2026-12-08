@@ -20,8 +20,8 @@ chronology. Replace this file when the state changes; don't append to it.
 | Game build `python tools/build_game.py` | Every unit compiles and links ([progress page](DECOMPILATION_PROGRESS.md#current-indicators)); no sample or bring-up code is linked. Last live run 2026-11-05; see ROADMAP W2. |
 | `tools/audit_bindings.py` | 206 files, 14339 bindings, 0 findings; `tools/stale_bindings.py` finds no key that no built object names |
 | Data comparer `python tools/linked_data_accuracy.py` | Every bound data symbol equals retail: game 724, string literals 2,146, `__real` 340, GUIDs 89, RTTI records 1,266, EH tables 791, all bound (104 bytes unknown: funclet pointers in 5 nonexact functions), vtables and COL words 545 (36 bytes in 9 slots differ; none unknown). Unbound: 33 `.bss` header-static copies, 110 `__FILE__` paths, 20 GUIDs. 148 retail data runs no bound symbol covers, each with a class ([REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)) |
-| Full pytest suite (with private inputs) | 1173 passed, 11 skipped (2026-12-08, after the COMDAT selections; three shards, `test_emu_diff` about 22 min); `test_emu_diff` needs a game build in the checkout, or `vehicle_simulate_frame` faults on the retail side |
-| `make test` (no private inputs) | 1184 tests OK, 223 skipped |
+| Full pytest suite (with private inputs) | 1205 passed, 11 skipped (2026-12-08, after W7 round 9; three shards, `test_emu_diff` about 22 min); `test_emu_diff` needs a game build in the checkout, or `vehicle_simulate_frame` faults on the retail side |
+| `make test` (no private inputs) | 1216 tests OK, 228 skipped |
 | Pin registry `python tools/pins.py --check` | 340 pins in 60 groups in `tests/pins.json`, all current. Candidate sizes, strict scores, case counts and relocation inventories of our build live there too: `tools/pins.py --update --for UNIT` repins them after a matching change ([TOOLCHAIN.md](TOOLCHAIN.md)) |
 | Nonexact behaviour proof `python tools/nonexact_proof.py` | All 161 nonexact rows proven, 316,889 of 316,889 bytes: no difference from retail at fpcw 0x27f and 0x7f, every probe reached, every planted mutation caught. 151 rows on d02ab4cb (build-vpacsd87, 71 min at `-j 4`); the six rows W7 round 7 changed again on its build (build-34ybsfi6, 212 s at `-j 4`), and the four round 8 changed on its build (build-796nbtaw, 241 s at `-j 4`). ReadAnimations runs without retail's own sltPath overflow ([NONEXACT_PROOF.md](NONEXACT_PROOF.md#writelisting-and-readanimations)). |
 | Doc lint `python tools/doc_lint.py --summary` | No dead path or anchor in the 301 tracked docs; static_check fails on any rise above `config/doc_lint_baseline.json` ([TOOLCHAIN.md](TOOLCHAIN.md#doc-lint)) |
@@ -44,6 +44,8 @@ reason cited from the aligned listing (ROADMAP W7).
 
 | Commit | Change |
 |---|---|
+| 04da1118..fa9c718f | W7 round 9: `tools/variant_checks.py` checks a variant at retail's bytes, the order of its stores, loads and calls (each owned by the statement whose source expects it, else by its /Z7 line) and its loops' guard, back edge and counter and its branches' arm order; `mutation_search` ranks a contradicted variant below the sound ones (`--try`, `--no-checks`), and `x87_slips` counts /Z7 lines from the opening brace. Track::PlaceNear 0x517340 links a candidate after filling it (0.626 to 0.630, strict kept; the order check supports it). The first sweep's other leads and the 200-variant sweeps of SimulateLookAhead and ReadDialogResource are recorded as not taken in BIKEAI, CARPROCEDURAL, TERRAINSHADOW and PCVIDEOCARD. `accuracy_diff` 1 better, 0 regressions; sentinels unchanged. |
+| f300633e, 4c860770 | W3: the census and the data comparer bind every registered function: both calibration blocks (`CASES +=` was skipped), case symbols that are part of a name (found in the case's unit, as calibration finds them), the `<Unit>.targets.json` manifests and fragments unique only in their unit. The census scores 17 more bodies of 32 bytes or more (2,164 B), all strict exact; the 161 nonexact rows are unchanged. With `__purecall` bound by content, no vtable slot is unknown (630 before) and 9 differ ([REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)). W8: the progress page and the README's status are generated from `config/decompilation_progress.json` (`tools/decompilation_progress.py --census` copies a strict census in) and the tree; static_check and CI fail when either is stale, and VC6_MATCHING, GAME_BUILD, BUILD_TO_RACE, ROADMAP and this file point at the page instead of repeating numbers that had drifted. `accuracy_diff` 0 regressions (17 gained), registry equal, sentinels unchanged. |
 | 871f3c85..e8e002fd | W3, the COMDAT selections: VC6 LINK folds identical code only within one selection, so retail keeps each trivial virtual body twice, an inline copy and an out-of-line one, and the copy it calls directly is the out-of-line one ([REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)). ShadowCamera's three trivial overrides are inline, PCKeyboardDevice::DetectSubtype is out of line, DrawableGridNodeSharedTextures has its own empty ReadExtraData, and the TerrainShadow and D3DIMSoultreeShadow destructors are out of line: 20 differing vtable slots to 12. `tools/comdat_selection.py` checks the eight retail pairs and lists the nine functions whose selection still differs; four of them, in BaseObject.h, GameObject.h and RenderTarget.h, wait on branch `icf-held-inline` for the declaration windows. U7: Camera's Enable and OnActivate in retail order (line order 5 to 3, the documented exceptions). W8: `unit_manifest.py` reads no doc, `--import-legacy` loses its near-miss-index branch, and `rebuild_coverage.py` takes its inline-asm evidence from the source's `__asm` blocks (the same 30 rows); every EH table is bound and equal (222 unbound before), because `eh_funcinfo.py` and the data comparer take VC6's scheduled EH prologues, as the census does, and a function bound only through its handler stub binds through it. Census unchanged, `accuracy_diff` 0 regressions, sentinels unchanged. |
 | d051ad0e..0900aeaa | W4 U4: 21 units renamed so that their names sort where retail links them (BitString, KrustyZone, MPFollow, TextureCachePage, FillTriangle, ...; a name chosen only to fit its bracket is provisional), Math3D merged into Mechanics.cpp and MoveBox moved to BoundingBoxTree.cpp; link-order ratchet 31 to 5. W4 U5 part A: 15 files with no unit evidence merged into their owners, so the build has 202 units (was 218) and 378 static initializers (was 390; retail 352). W5 S6: the game pointer `LpGame`, `Game::LpNetworkInterface` and `NetworkInterface::LpDirectPlayX` take the names NetThread.cpp's error strings spell ([NAMING](NAMING.md#names-from-retail-strings-2026-12-07)). objproof: renames IDENTICAL, merges add only the moved definitions, S6 NAME-ONLY (three objects reorder their RTTI records); census unchanged (116 bodies moved object, 0 regressions); the data comparer finds nothing different or unplaced and binds 17 more symbols (`LpGame`, and the copies of `Math3D.h`'s four vectors that retail has in BoundingBoxTree, Mechanics, Physics and Powertrain); 92 pins repinned at two roots (digests, and one strict case count up by one: MoveBox joined a unit the test reads). |
 | deecb833..a43dc8f0 | W7 tools: `tools/mutation_search.py` sweeps a nonexact body over whitelisted edits a developer plausibly writes either way (commuted operands, independent statement order, a temporary introduced or folded, loop and branch forms, compound assignment, increment and null-test spellings, declaration placement) and ranks any variant whose frame- or register-masked structure gets worse below the sound ones; `tools/lever_scan.py` matches the open S rows against 282 closed cases from the near-miss history, each a first-divergence signature with the lever that closed it ([TOOLCHAIN.md](TOOLCHAIN.md#mutation-search)). The first sweep, over the 83 S rows no agent held, raised eight census scores. Two forms are taken: MainDlg::HandleEvent 0x44b200 0.956 to 0.984 (the profile-delete buffers in their own block give retail's 0x6c4 frame) and ProbeNonLocalTextureMemory 0x4ca5a0 0.646 to 0.770 (a guarded do-while, the only plausible loop form with retail's prologue). The other six do their work in another order than retail and are recorded as leads not taken in their unit docs; TOOLCHAIN.md says how to check a lead at the bytes. |
@@ -145,20 +147,25 @@ ROADMAP W7 gives the order. The registry's diagnoses say where attempts can
 pay: an S row's reason names the structure to change, and an R row
 (registers, frame slots or scheduling only) needs no more attempts. Start an
 S row with `tools/lever_scan.py --va VA` and `tools/mutation_search.py VA`
-([TOOLCHAIN.md](TOOLCHAIN.md#mutation-search)), and check every gain at
-retail's bytes before taking it: a statement swap must put retail's stores
-or calls in the new order, a loop or branch form must give retail's guards,
-counters and block order. Six of the first sweep's eight gains failed that
-check (2026-12-07). A gain is also a coincidence when its frame- or
-register-masked count rises, and no evidence for one form when unrelated
-edits give the same bytes. Leads from the first sweep, not yet checked at
-the bytes: Track::PlaceNear 0x517340 (one swap, +0.004), TerrainShadow
-0x509aa0 (+0.004, but four unrelated edits give the same bytes),
-CarProcedural::Tick 0x42fd80 (a named atan2 result, registers only),
-SimulateLookAhead 0x40eca0 (+0.002, calls unchecked). Levers the whitelist
-cannot express: one shared return (0x4ca520), bool exits through the result
-register (0x47b490, 0x4734c0), zero-register caching (0x4049d0, 0x5329e0).
-The 16-17 KB bodies had only 48 variants each.
+([TOOLCHAIN.md](TOOLCHAIN.md#mutation-search)). The search checks each
+variant at retail's bytes (`tools/variant_checks.py`, 2026-12-08): a
+statement swap, fold or introduce must put retail's stores, loads and calls
+in the new order, and a loop or branch form must give retail's guard, back
+edge, counter and arm order; a contradicted variant ranks below the sound
+ones. `--try NAME[=K],...` prints one assignment's evidence and
+`variant_checks.py VA` a unit's loops and branches against retail. A gain is
+also a coincidence when its frame- or register-masked count rises, and no
+evidence for one form when unrelated edits give the same bytes. Of the first
+sweep's leads, Track::PlaceNear 0x517340 is taken (the order check supports
+its swap, 0.626 to 0.630); TerrainShadow 0x509aa0 and CarProcedural::Tick
+0x42fd80 are tie-breaks the bytes do not single out; SimulateLookAhead
+0x40eca0's edits lose strict bytes and have no anchor in retail, and its
+200-variant sweep found no keeper. ReadDialogResource 0x46a920's
+200-variant sweep has one supported swap for gameui.cpp's holder
+(`dialogFontBold = bold;` before `dialogFontItalic = italic;`: retail stores
++0x10c at +0xf7c before +0x108 at +0xf82; strict kept, +0.0005). Levers the whitelist cannot express: one shared return
+(0x4ca520), bool exits through the result register (0x47b490, 0x4734c0),
+zero-register caching (0x4049d0, 0x5329e0).
 PickFollowedRacer 0x4a9d20 and CreatePodiumScene
 0x45d480 became exact on 2026-12-07; SetFollowedRacer 0x4a9e80, the ProCircuit
 dialogs 0x4d8fc0/0x4d9860 and the camera ticks 0x497e20/0x465c20 were probed
