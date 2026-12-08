@@ -46,7 +46,7 @@ the concrete PE evidence.
 ## Readable provider and unchanged consumers
 
 The provider uses the same ordinary four-float POD shape already declared
-independently by QuatUtil.cpp and Math3D.h, with no constructor or initializer
+independently by Mechanics.cpp and Math3D.h, with no constructor or initializer
 expression. It introduces no new type hierarchy or complete-class identity
 claim. The existing scalar-first interpretation is inferred from the arithmetic;
 the retained layout probe separately checks the four offsets and size 16.
@@ -57,7 +57,7 @@ is `?g_QuatIdentity@@3UQuat@@A` at BSS offset zero. There are no nondebug
 relocations, imports, functions, read-only payloads or CRT startup entries.
 Debug-symbol relocations are not runtime dependencies.
 
-Only comments change in the existing QuatUtil.cpp and Math3D.h. The old complete
+Only comments change in the existing Mechanics.cpp and Math3D.h. The old complete
 QuatUtil, PhysicsRigidBody sample and canonical Math3D objects retain all
 **87 nondebug sections and 213 relocations**, including flags, storage,
 initializers, code and relocation destinations, with no symbol mappings or
@@ -65,7 +65,7 @@ path/section exclusions. Original strict and partial bodies are preserved.
 
 ## Actual-consumer native validation
 
-The test compiles the complete actual QuatUtil.cpp and the new storage provider
+The test compiles the complete actual Mechanics.cpp and the new storage provider
 as separate objects. It extracts the actual ResetState source body with its
 genuine PhysicsBody header and compares the complete emitted body and named
 relocations to the original complete sample. The source is not replaced by

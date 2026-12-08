@@ -203,6 +203,7 @@
     {"path": "src/krusty2/Main.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004a05e0", "0x004a10d5"], "functions": 5, "in_span": 5, "retail_order": 76, "planned": "src/krusty2/Main.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/Math3D.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004a1d10", "0x004a1d57"], "functions": 2, "in_span": 1, "retail_order": 78, "planned": "src/krusty2/Math3D.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/MatrixUtil.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004a10e0", "0x004a1bc4"], "functions": 10, "in_span": 10, "retail_order": 77, "planned": "src/krusty2/MatrixUtil.cpp", "plan": "unnamed"},
+    {"path": "src/krusty2/Mechanics.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004a1d60", "0x004a1f8d"], "functions": 3, "in_span": 2, "retail_order": 79, "planned": "src/krusty2/Mechanics.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/Mechanism.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004a2350", "0x004a23d0"], "functions": 2, "in_span": 2, "retail_order": 80, "planned": "src/krusty2/Mechanism.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/MediaControl.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004a23d0", "0x004a2ac0"], "functions": 16, "in_span": 16, "retail_order": 81, "planned": "src/krusty2/MediaControl.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/MemTag.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004a2b00", "0x004a3143"], "functions": 18, "in_span": 18, "retail_order": 82, "planned": "src/krusty2/MemTag.cpp", "plan": "unnamed"},
@@ -256,7 +257,6 @@
     {"path": "src/krusty2/Quantize.cpp", "retail_name": "Quantize.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "between": 1, "class": 4}, "span": ["0x004dddd0", "0x004de297"], "functions": 7, "in_span": 7, "retail_order": 130, "planned": "src/krusty2/Quantize.cpp", "plan": "keep"},
     {"path": "src/krusty2/QuarryStuntEvent.cpp", "retail_name": "QuarryStuntEvent.cpp", "evidence": "confirmed", "counts": {"anchor": 3, "between": 6, "class": 7, "doc": 1, "file_key": 1}, "span": ["0x004de2a0", "0x004e1fa8"], "functions": 16, "in_span": 16, "retail_order": 131, "planned": "src/krusty2/QuarryStuntEvent.cpp", "plan": "keep"},
     {"path": "src/krusty2/QuatState.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": null, "functions": 0, "in_span": 0, "retail_order": null, "planned": "src/krusty2/QuatState.cpp", "plan": "unnamed"},
-    {"path": "src/krusty2/QuatUtil.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004a1d60", "0x004a1f8d"], "functions": 3, "in_span": 2, "retail_order": 79, "planned": "src/krusty2/QuatUtil.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/racesnd.cpp", "retail_name": "racesnd.cpp", "evidence": "confirmed", "counts": {"anchor": 5, "between": 8, "class": 4, "doc": 1}, "span": ["0x004e1fb0", "0x004e58a0"], "functions": 17, "in_span": 17, "retail_order": 132, "planned": "src/krusty2/racesnd.cpp", "plan": "keep"},
     {"path": "src/krusty2/RaceStatus.cpp", "retail_name": "RaceStatus.cpp", "evidence": "confirmed", "counts": {"anchor": 3, "doc": 1, "run": 9}, "span": ["0x004e58c0", "0x004e6e3c"], "functions": 12, "in_span": 12, "retail_order": 133, "planned": "src/krusty2/RaceStatus.cpp", "plan": "keep"},
     {"path": "src/krusty2/recorder.cpp", "retail_name": "recorder.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "between": 1, "class": 9, "doc": 1}, "span": ["0x004e77f0", "0x004e8ac5"], "functions": 12, "in_span": 12, "retail_order": 134, "planned": "src/krusty2/recorder.cpp", "plan": "keep"},
@@ -332,8 +332,8 @@
   "baseline": {
     "retail_alphabetical": 0,
     "link_order": {
-      "current": 10,
-      "planned": 9
+      "current": 9,
+      "planned": 8
     },
     "line_order_total": 5,
     "line_order": {

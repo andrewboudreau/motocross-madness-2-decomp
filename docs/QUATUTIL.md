@@ -1,6 +1,6 @@
 # Quaternion helpers (MatrixUtil..PhysicsRigidBody gap)
 
-Canonical reconstruction: `src/krusty2/QuatUtil.cpp`. The range is
+Canonical reconstruction: `src/krusty2/Mechanics.cpp`. The range is
 `0x004a1d10..0x004a2350`. No `__FILE__` literal or RTTI reaches it, so the
 file name is ours (tier 3). `0x004a1d10` and `0x004a1f90` were already
 matched in `src/krusty2/Math3D.cpp`. Whether they
@@ -48,7 +48,7 @@ Quat.h tags it `//! codegen`.
 ## Reproduce
 
 ```bash
-python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/krusty2/QuatUtil.cpp -o work/QuatUtil.obj
-python3 tools/match.py --exe "$MCM2_EXE" --target-va 0x004a1e10 --target-size 381 --obj work/QuatUtil.obj --symbol '?QuatToMatrix@@YA?AUMatrix4@@ABUQuat@@@Z' --bindings src/krusty2/QuatUtil.bindings.json
+python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/krusty2/Mechanics.cpp -o work/Mechanics.obj
+python3 tools/match.py --exe "$MCM2_EXE" --target-va 0x004a1e10 --target-size 381 --obj work/Mechanics.obj --symbol '?QuatToMatrix@@YA?AUMatrix4@@ABUQuat@@@Z' --bindings src/krusty2/Mechanics.bindings.json
 python3 tools/run_calibration.py --exe "$MCM2_EXE" --compiler vc6 --vc6-root "$VC6_ROOT"
 ```

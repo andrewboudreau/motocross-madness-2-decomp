@@ -22,7 +22,7 @@ import test_eco_quadtree_connections as views
 
 ROOT=Path(__file__).resolve().parents[1]
 STATE='src/krusty2/QuatState.cpp'
-QUAT='src/krusty2/QuatUtil.cpp'
+QUAT='src/krusty2/Mechanics.cpp'
 RIGID='src/krusty2/PhysicsRigidBody.cpp'
 VALUE='?g_QuatIdentity@@3UQuat@@A'
 NORMALIZE='?QuatNormalize@@YA?AUQuat@@ABU1@@Z'
@@ -129,7 +129,7 @@ class QuaternionStorageTests(unittest.TestCase):
             strict=1
             for case in CASES:
                 if case['source']!=QUAT:continue
-                self.assertTrue(compare(pe,objects['QuatUtil'],case['symbol'],int(case['target_va'],16),case['target_size'],ROOT/case['bindings'])['strict_exact'],case)
+                self.assertTrue(compare(pe,objects['Mechanics'],case['symbol'],int(case['target_va'],16),case['target_size'],ROOT/case['bindings'])['strict_exact'],case)
                 strict+=1
             # The extracted consumer's actual local zero vector is initialized
             # through the same complete strict code as the original sample.
@@ -139,7 +139,7 @@ class QuaternionStorageTests(unittest.TestCase):
             fixture=compile_source(ROOT/'tests/fixtures/quaternion_storage_compare.cpp','fixture')
             def execute(provider,label):
                 exe=out/(label+'.exe');mapping=out/(label+'.map')
-                command=[str(find_child_ci(find_vc6_bin(vc),'link.exe')),'/nologo','/subsystem:console','/base:0x100000','/fixed','/opt:ref','/include:'+NORMALIZE,'/include:'+RESET,'/map:'+str(mapping),'/out:'+str(exe),'/libpath:'+str(find_child_ci(infer_vc98_root(vc),'lib')),str(provider),str(paths['QuatUtil']),str(paths['reset']),str(paths['fixture']),'kernel32.lib']
+                command=[str(find_child_ci(find_vc6_bin(vc),'link.exe')),'/nologo','/subsystem:console','/base:0x100000','/fixed','/opt:ref','/include:'+NORMALIZE,'/include:'+RESET,'/map:'+str(mapping),'/out:'+str(exe),'/libpath:'+str(find_child_ci(infer_vc98_root(vc),'lib')),str(provider),str(paths['Mechanics']),str(paths['reset']),str(paths['fixture']),'kernel32.lib']
                 result=subprocess.run(command,capture_output=True,text=True);self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 symbols={m[1]:m[2]for m in re.finditer(r'^\s+\S+:\S+\s+(\S+)\s+([0-9a-fA-F]{8})\s',mapping.read_text(),re.M)}
                 return subprocess.run([str(exe),str(image),symbols[NORMALIZE],symbols[RESET]],capture_output=True,text=True,timeout=30)

@@ -1,4 +1,4 @@
-// QuatUtil.cpp
+// Mechanics.cpp
 //
 // The quaternion helpers the rigid body uses: normalising a quaternion, and
 // turning one into a rotation matrix and back.

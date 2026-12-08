@@ -82,7 +82,7 @@ limits and the 31,873-case native comparison.
 ## Math3D.h
 
 The header the physics and the scene share. Its name, the type names and its
-original ownership are ours (tier 3). Math3D.cpp, QuatUtil.cpp
+original ownership are ours (tier 3). Math3D.cpp, Mechanics.cpp
 ([QUATUTIL.md](QUATUTIL.md)), MatrixUtil.cpp ([MATRIX_UTIL.md](MATRIX_UTIL.md)),
 BoundingBoxTreeQuery.cpp (MatrixMultiply), VectorCalls.cpp, CrossProduct.cpp,
 OrientationAngles.cpp and Physics.cpp define what it declares.

@@ -269,7 +269,7 @@
       "value": 41
     },
     "case_count:tests/test_quaternion_storage.py": {
-      "covers": ["src/krusty2/PhysicsRigidBody.cpp", "src/krusty2/QuatState.cpp", "src/krusty2/QuatUtil.cpp", "tests/test_quaternion_storage.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/Mechanics.cpp", "src/krusty2/PhysicsRigidBody.cpp", "src/krusty2/QuatState.cpp", "tests/test_quaternion_storage.py", "tools/run_calibration.py"],
       "tests": ["tests/test_quaternion_storage.py"],
       "value": 14
     },
@@ -869,15 +869,15 @@
       "tests": ["tests/test_quaternion_storage.py"],
       "value": {"sections": 19, "relocations": 28, "sha256": "2f3016e20001795e921bd8b86d0afd795bf990e4b1b837b4f3494dc1455cb840"}
     },
+    "quaternion_storage:src/krusty2/Mechanics.cpp": {
+      "covers": ["src/krusty2/Mechanics.cpp"],
+      "tests": ["tests/test_quaternion_storage.py"],
+      "value": {"sections": 19, "relocations": 43, "sha256": "0f11d3514d06dea8d0cd99d15747b5125cf7cf1c5878771546cd3fc7319b9e2c"}
+    },
     "quaternion_storage:src/krusty2/PhysicsRigidBody.cpp": {
       "covers": ["src/krusty2/PhysicsRigidBody.cpp"],
       "tests": ["tests/test_quaternion_storage.py"],
       "value": {"sections": 49, "relocations": 142, "sha256": "ceb7ac697d36ee578d890ef9872e62fc92697146770b0e427a8867f2a5a45b4a"}
-    },
-    "quaternion_storage:src/krusty2/QuatUtil.cpp": {
-      "covers": ["src/krusty2/QuatUtil.cpp"],
-      "tests": ["tests/test_quaternion_storage.py"],
-      "value": {"sections": 19, "relocations": 43, "sha256": "0f11d3514d06dea8d0cd99d15747b5125cf7cf1c5878771546cd3fc7319b9e2c"}
     },
     "race_detail:src/krusty2/QuarryStuntEvent.cpp": {
       "covers": ["src/krusty2/QuarryStuntEvent.cpp"],
