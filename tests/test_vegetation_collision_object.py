@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CANDIDATE = 'candidate'
 ECO = 'src/krusty2/EcoSystem.cpp'
 COLLISION = 'src/krusty2/CollisionObject.cpp'
-QUERY = 'src/krusty2/BoundingBoxTreeQuery.cpp'
+QUERY = 'src/krusty2/BoundingBoxTree.cpp'
 SYMBOL = '?GetCollisionObject@Vegetation@@QAEPAVCollisionObject@@H@Z'
 
 
@@ -312,7 +312,7 @@ class VegetationCollisionTests(unittest.TestCase):
             original_expressions = sum_expressions(original_raw[0x4d:], 0x4d)
             self.assertNotEqual(original_expressions[0x48], retail_expressions[0x48])
             fixture_path, _ = compile_source(ROOT/'tests/fixtures/vegetation_collision_compare.cpp', 'fixture', True)
-            # SetTransform calls MoveBox, BoundingBoxTreeQuery.cpp's since U4: the program links it
+            # SetTransform calls MoveBox, BoundingBoxTree.cpp's since U4: the program links it
             # compiled alone from that unit's own text, byte for byte the query unit's.
             query_text = (ROOT/QUERY).read_text(encoding='latin-1')
             movebox = out/'movebox.cpp'

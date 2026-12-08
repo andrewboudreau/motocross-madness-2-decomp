@@ -100,7 +100,7 @@ keep that call shape. Its two spellings are defined in
 
 ### MatrixProduct
 
-MatrixMultiply's body (BoundingBoxTreeQuery.cpp, `0x0042a1a0`), the same
+MatrixMultiply's body (BoundingBoxTree.cpp, `0x0042a1a0`), the same
 text, as a file-static inline with const-reference operands.
 UpdateWorldMatrix and SetMatrixIn's frame branch use it where retail has the
 4x4 product inline; SetAxesIn, RotateAbout and Rotate call MatrixMultiply,

@@ -209,7 +209,7 @@ inline void TransposeRotation3x3(Matrix4* m)
     t = m->_23; m->_23 = m->_32; m->_32 = t;
 }
 
-// *out = v * transpose(R(*m)) (BoundingBoxTreeQuery.cpp).
+// *out = v * transpose(R(*m)) (BoundingBoxTree.cpp).
 void Vec3TransformNormalTranspose(Vec3* out, Vec3 v, const Matrix4* m);
 
 

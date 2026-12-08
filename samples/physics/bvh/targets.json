@@ -11,12 +11,12 @@
   },
   {
     "class": "BoundingBoxTreeQuery",
-    "source": "../../../src/krusty2/BoundingBoxTreeQuery.cpp",
+    "source": "../../../src/krusty2/BoundingBoxTree.cpp",
     "candidate_symbol_contains": "?MoveBox@@YAXPAUVec3@@0PBUMatrix4@@@Z",
     "target_va": "0x00428db0",
     "target_size": 789,
     "expect": "exact",
-    "notes": "Complete strict body, in BoundingBoxTreeQuery.cpp since U4: its code lies among that unit's functions, inside the object whose two initializer sets share one .CRT$XCU run. Point-through-local transform and grouped x-row products preserve the decoded operand order.",
-    "bindings": "../../../src/krusty2/BoundingBoxTreeQuery.bindings.json"
+    "notes": "Complete strict body, in BoundingBoxTree.cpp since U4: its code lies among that unit's functions, inside the object whose two initializer sets share one .CRT$XCU run. Point-through-local transform and grouped x-row products preserve the decoded operand order.",
+    "bindings": "../../../src/krusty2/BoundingBoxTree.bindings.json"
   }
 ]

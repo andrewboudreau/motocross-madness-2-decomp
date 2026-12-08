@@ -22,7 +22,7 @@ from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
 COLLISION = 'src/krusty2/CollisionObject.cpp'
-QUERY = 'src/krusty2/BoundingBoxTreeQuery.cpp'
+QUERY = 'src/krusty2/BoundingBoxTree.cpp'
 NODE = 'src/krusty2/soultree.cpp'
 VECTOR = 'src/krusty2/VectorCalls.cpp'
 SOURCES = (COLLISION, QUERY, 'src/krusty2/CollisionCharacter.cpp',

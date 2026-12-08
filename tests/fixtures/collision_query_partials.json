@@ -68,31 +68,31 @@
       1493
     ],
     [
-      "src/krusty2/BoundingBoxTreeQuery.cpp",
+      "src/krusty2/BoundingBoxTree.cpp",
       "?SegmentTriangleQuery@@",
       4357136,
       1101
     ],
     [
-      "src/krusty2/BoundingBoxTreeQuery.cpp",
+      "src/krusty2/BoundingBoxTree.cpp",
       "?BoxCapsuleOverlap@@",
       4348160,
       4314
     ],
     [
-      "src/krusty2/BoundingBoxTreeQuery.cpp",
+      "src/krusty2/BoundingBoxTree.cpp",
       "?BoxTriangleQuery@@",
       4352992,
       2576
     ],
     [
-      "src/krusty2/BoundingBoxTreeQuery.cpp",
+      "src/krusty2/BoundingBoxTree.cpp",
       "?TreeTreeQueryNodes@@",
       4358368,
       2160
     ],
     [
-      "src/krusty2/BoundingBoxTreeQuery.cpp",
+      "src/krusty2/BoundingBoxTree.cpp",
       "?SegmentSegmentDistance@@",
       4367936,
       1471

@@ -21,7 +21,7 @@ existing provisional types and layouts, with explicit casts at the call boundary
 | Vec3TransformNormal | `0x0042a450` | 91 | 5 |
 | Vec3TransformPoint | `0x0042a510` | 100 | 3 |
 
-All eleven providers already exist in `BoundingBoxTreeQuery.cpp` or
+All eleven providers already exist in `BoundingBoxTree.cpp` or
 `soultree.cpp` and match their complete retail extents with resolved relocations.
 The 38 emitted calls belong to 18 CollisionObject methods, including two
 in the capsule query `0x00439600` (moved from a sample aggregate into
@@ -102,7 +102,7 @@ traversal, complete collision behavior or gameplay. Other dependencies, includin
 remain unresolved as matches (the game build links their near-miss bodies; see
 `docs/GAME_BUILD.md#collision-and-contact-near-miss-bodies`).
 Query TU attribution remains the documented inference in
-`BoundingBoxTreeQuery.cpp`.
+`BoundingBoxTree.cpp`.
 
 ```powershell
 $env:PYTHONPATH = '.;tests'

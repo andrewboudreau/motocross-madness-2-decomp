@@ -73,11 +73,11 @@ struct CollisionMeshBody {
     Matrix4 bodyTransform;            // mesh -> world; SetTransform stores the matrix here
 };
 
-// The box-capsule overlap test (BoundingBoxTreeQuery.cpp).
+// The box-capsule overlap test (BoundingBoxTree.cpp).
 int BoxCapsuleOverlap(const CollisionVec3* boundsCenter, const CollisionVec3* boundsHalf,
                 const CollisionVec3* worldEnds, float radius, float radiusSq, const Matrix4* xf);
 
-// v times the transpose of m's rotation (BoundingBoxTreeQuery.cpp).
+// v times the transpose of m's rotation (BoundingBoxTree.cpp).
 void Vec3TransformNormalTranspose(CollisionVec3* out, CollisionVec3 v, const Matrix4* m);
 
 class CollisionSceneNode;

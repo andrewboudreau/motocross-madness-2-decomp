@@ -36,7 +36,7 @@ def signature(obj, query):
 ROOT = Path(__file__).resolve().parents[1]
 BIKE = 'src/krusty2/KrustyBike.cpp'
 COLLISION = 'src/krusty2/CollisionObject.cpp'
-QUERY = 'src/krusty2/BoundingBoxTreeQuery.cpp'
+QUERY = 'src/krusty2/BoundingBoxTree.cpp'
 OVERLAY = 'src/krusty2/DebugOverlay.cpp'
 GROUPS = {
     'collision': (COLLISION, '#include "CollisionShapeTests.h"\n',

@@ -53,8 +53,8 @@ original call site remains unchanged.
 The four affected translation units retain all **257 old nondebug sections and
 1,709 relocations**: BoundingBoxTreeQuery, Vehicle, CollisionTransforms and the
 then-separate BoundingBoxTreeQueryNearMisses aggregate (whose bodies now sit in
-BoundingBoxTreeQuery.cpp; its fixture pin covers them). CollisionTransforms'
-caller, MoveBox, has since moved into BoundingBoxTreeQuery.cpp too, and the
+BoundingBoxTree.cpp; its fixture pin covers them). CollisionTransforms'
+caller, MoveBox, has since moved into BoundingBoxTree.cpp too, and the
 file's rest is BoxTransform.cpp (U4), so the test no longer pins its object.
 Every old section payload,
 flag and relocation location/type/addend/destination is preserved. The two

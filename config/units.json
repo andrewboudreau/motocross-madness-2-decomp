@@ -127,8 +127,8 @@
     {"path": "src/krusty2/BitString.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004238c0", "0x00423f6d"], "functions": 9, "in_span": 9, "retail_order": 13, "planned": "src/krusty2/BitString.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/BlockAllocator.cpp", "retail_name": "BlockAllocator.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "class": 5, "doc": 1, "file_key": 1}, "span": ["0x00423f70", "0x0042413c"], "functions": 7, "in_span": 7, "retail_order": 14, "planned": "src/krusty2/BlockAllocator.cpp", "plan": "keep"},
     {"path": "src/krusty2/bmpfile.cpp", "retail_name": "bmpfile.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "between": 1, "run": 1}, "span": ["0x00424140", "0x0042468a"], "functions": 4, "in_span": 4, "retail_order": 15, "planned": "src/krusty2/bmpfile.cpp", "plan": "keep"},
+    {"path": "src/krusty2/BoundingBoxTree.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00424730", "0x0042ad21"], "functions": 27, "in_span": 27, "retail_order": 16, "planned": "src/krusty2/BoundingBoxTree.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/BoundingBoxTreeBuild.cpp", "retail_name": "BoundingBoxTreeBuild.cpp", "evidence": "confirmed", "counts": {"anchor": 12, "between": 2, "doc": 1, "file_key": 1, "run": 6}, "span": ["0x0042ad30", "0x0042e2a3"], "functions": 20, "in_span": 20, "retail_order": 17, "planned": "src/krusty2/BoundingBoxTreeBuild.cpp", "plan": "keep"},
-    {"path": "src/krusty2/BoundingBoxTreeQuery.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00424730", "0x0042ad21"], "functions": 27, "in_span": 27, "retail_order": 16, "planned": "src/krusty2/BoundingBoxTreeQuery.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/BoxTransform.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x0042e2b0", "0x0042e340"], "functions": 1, "in_span": 1, "retail_order": 18, "planned": "src/krusty2/BoxTransform.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/Camera.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x0042e340", "0x0042f24a"], "functions": 21, "in_span": 21, "retail_order": 19, "planned": "src/krusty2/Camera.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/CarProcedural.cpp", "retail_name": "CarProcedural.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "class": 4, "doc": 1}, "span": ["0x0042f390", "0x00430eaf"], "functions": 6, "in_span": 6, "retail_order": 20, "planned": "src/krusty2/CarProcedural.cpp", "plan": "keep"},
@@ -331,8 +331,8 @@
   "baseline": {
     "retail_alphabetical": 0,
     "link_order": {
-      "current": 7,
-      "planned": 6
+      "current": 6,
+      "planned": 5
     },
     "line_order_total": 5,
     "line_order": {

@@ -5,7 +5,7 @@ Two complete readable C++ bodies: `InvertRigidTransform` in
 original translation-unit identity (U4 renamed `CollisionTransforms.cpp` to
 sort between BoundingBoxTreeBuild.cpp and Camera.cpp, whose code brackets
 the inverse), and `MoveBox`, which U4 moved into
-`src/krusty2/BoundingBoxTreeQuery.cpp`: retail places it between that
+`src/krusty2/BoundingBoxTree.cpp`: retail places it between that
 unit's TreeBoxOverlap `0x00428c20` and GrowBoxByTransformedBox `0x004290d0`,
 inside the object whose two initializer sets (`0x00424690..` and
 `0x00429400..`) share one `.CRT$XCU` run, entries 36 to 44 (strong
@@ -57,7 +57,7 @@ The test verifies local storage and closure as well as function bytes.
 `tests/test_collision_transform_providers.py` verifies the pinned private image,
 all six direct calls, both provider extents, the affected strict caller targets,
 and actual COFF imports. On native Windows it also links the inverse's object
-and MoveBox, compiled from BoundingBoxTreeQuery.cpp's own text and checked
+and MoveBox, compiled from BoundingBoxTree.cpp's own text and checked
 byte for byte against that unit's MoveBox, into a source-only executable and
 checks 229 finite geometry/alias cases:
 affine box unions against an independent eight-corner oracle, identical output
@@ -69,7 +69,7 @@ non-rigid diagnostic input. No retail code is loaded by that executable.
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_collision_transform_providers.py -v
-python tools/run_physics_samples.py --compiler vc6 --vc6-root work/vc6sp3-disc --profile vc6_o2_mt --source src/krusty2/BoxTransform.cpp --source src/krusty2/CollisionObject.cpp --source src/krusty2/BoundingBoxTreeQuery.cpp --strict
+python tools/run_physics_samples.py --compiler vc6 --vc6-root work/vc6sp3-disc --profile vc6_o2_mt --source src/krusty2/BoxTransform.cpp --source src/krusty2/CollisionObject.cpp --source src/krusty2/BoundingBoxTree.cpp --strict
 ```
 
 These proofs supply collision helpers; they do not establish a linked game or
@@ -85,4 +85,4 @@ first two products are grouped. With the point passed through a local pointer,
 that makes both rows load the point's component before the matrix element.
 `grown` is assigned after the last rotation: VC6 hoists the x and y copies but
 keeps the z copy after the last read of `hz.z`, whose slot it shares.
-BoundingBoxTreeQuery.cpp tags MoveBox and the helper `//! codegen`.
+BoundingBoxTree.cpp tags MoveBox and the helper `//! codegen`.

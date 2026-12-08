@@ -1,4 +1,4 @@
-// BoundingBoxTreeQuery.cpp
+// BoundingBoxTree.cpp
 //
 // The queries against the collision models' bounding-box trees: a box against
 // a box, a segment, a sphere, a capsule or a triangle; tree against tree; and

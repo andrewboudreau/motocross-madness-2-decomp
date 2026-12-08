@@ -233,7 +233,7 @@ budget allows ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)).
 - CollisionRotateRowsTo, CollisionRotateColsTo and CollisionTransformPointTo:
   the hull tests expand the helpers whose out-of-line copies are `0x0042a4b0`
   (m * v), `0x0042a450` (v * m) and `0x0042a510` (v * m plus translation),
-  written as BoundingBoxTreeQuery.cpp writes them. CollisionRotateRows,
+  written as BoundingBoxTree.cpp writes them. CollisionRotateRows,
   CollisionRotateCols and CollisionTransformPoint (CollisionShapeTests.h)
   compute the same as those three copies; the first two have no caller.
 - CollisionInvertRigid (CollisionShapeTests.h): the rigid inverse on a copy

@@ -246,7 +246,7 @@ enum {
 float Vec3Dot(const Vector3* a, const Vector3* b);
 // v * s (Math3D.h's Vec3ScaleCall).
 Vector3 Vec3ScaleCall(const Vector3& v, float s);
-// v times the upper 3x3 of m (BoundingBoxTreeQuery.cpp's).
+// v times the upper 3x3 of m (BoundingBoxTree.cpp's).
 void Vec3TransformNormal(Vector3* out, Vector3 v, const Matrix4* m);
 // Vector3's constructor, out of line (Vec3Call's, the same body).
 #include "Vector3Call.h"

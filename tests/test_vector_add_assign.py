@@ -19,7 +19,7 @@ from tools.match import compare
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'src/krusty2/VectorAddAssign.cpp'
 VEHICLE = 'src/krusty2/Vehicle.cpp'
-QUERY = 'src/krusty2/BoundingBoxTreeQuery.cpp'
+QUERY = 'src/krusty2/BoundingBoxTree.cpp'
 COLLISION = 'src/krusty2/CollisionObject.cpp'
 FIXTURE = 'tests/fixtures/vector_add_assign_compare.cpp'
 VIEW = '??YVec3AddAssignCall@@QAEAAU0@ABUVec3@@@Z'

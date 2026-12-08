@@ -1,7 +1,7 @@
 // BoxTransform.cpp
 //
 // The out-of-line rigid-transform inverse the collision objects call. MoveBox,
-// which grows a box to cover itself moved by a matrix, is BoundingBoxTreeQuery.cpp's.
+// which grows a box to cover itself moved by a matrix, is BoundingBoxTree.cpp's.
 #include "BoundingBoxTreeQuery.h"
 #include "CollisionTransforms.h"
 

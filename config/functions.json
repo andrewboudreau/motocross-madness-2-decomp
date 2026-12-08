@@ -7,7 +7,7 @@
     "src/krusty2/BikeAI.cpp": "rider",
     "src/krusty2/bikerace.cpp": "shell",
     "src/krusty2/BoundingBoxTreeBuild.cpp": "body",
-    "src/krusty2/BoundingBoxTreeQuery.cpp": "body",
+    "src/krusty2/BoundingBoxTree.cpp": "body",
     "src/krusty2/TextureCachePage.cpp": "render",
     "src/krusty2/CarProcedural.cpp": "shell",
     "src/krusty2/CollisionObject.cpp": "body",
@@ -214,47 +214,47 @@
       "measured": {"symbol": "?ShiftBitsTowardBack@GR_BitString@@QAEXH@Z", "object": "BitString.obj", "score": 0.741, "size": 442, "first_divergence": {"offset": 33, "retail": "lea edx, [eax + edi*4 - 4]", "built": "lea esi, [eax + edi*4 - 4]"}, "shape": {"kind": "scheduling", "insns": [158, 158], "diffs": [49, 49, 8, 8], "calls": true, "misreads": 0}}
     },
     "0x00424690": {
-      "extent": {"end": "0x0042ad30", "docs": ["BOUNDINGBOXTREEQUERY.md#boundingboxtreequerycpp"]}
+      "extent": {"end": "0x0042ad30", "docs": ["BOUNDINGBOXTREEQUERY.md#boundingboxtreecpp"]}
     },
     "0x00425900": {
-      "unit": "src/krusty2/BoundingBoxTreeQuery.cpp",
+      "unit": "src/krusty2/BoundingBoxTree.cpp",
       "diagnosis": "S",
       "reason": "inline boundary: retail calls DotProduct 0x40ae30 for the seventh normalisation's length (+0xf51..+0xf72) where ours expands it (+0xf58..+0xf70): 26 calls against 27; ours also has two extra `fxch st(1)` (+0xc4e, +0xe85), and the rest is the permuted frame",
       "doc": "BOUNDINGBOXTREEQUERY.md#boxcapsuleoverlap",
       "note": "aligned 1283/1300: corner distances as float locals squared through QuerySquares, corner signs through an if/return QuerySigned, one componentwise axis normalised in place with a named result, each axis test as named `dist`/`ra` (QueryDot projections) plus the z-first half-segment dot, box tests reading a named extent first; left: retail also calls DotProduct in the seventh normalisation, two fxch, c1z's slot and a permuted frame (ruled-out forms in the unit doc); round 7 (2026-12-07): a named-result projection dot gives retail's calls and 1300/1300 aligned (2448) but breaks PointSegmentDistance in the shared helper, not kept ([BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#boxcapsuleoverlap))",
-      "measured": {"symbol": "?BoxCapsuleOverlap@@YAHPBUCollisionVec3@@00MMPBUMatrix4@@@Z", "object": "BoundingBoxTreeQuery.obj", "score": 0.759, "size": 4314, "first_divergence": {"offset": 20, "retail": "mov dword ptr [esp + 0x6c], edx", "built": "mov dword ptr [esp + 0x60], edx"}, "shape": {"kind": "structural", "insns": [1301, 1300], "diffs": [408, 25, 408, 8], "calls": false, "misreads": null}}
+      "measured": {"symbol": "?BoxCapsuleOverlap@@YAHPBUCollisionVec3@@00MMPBUMatrix4@@@Z", "object": "BoundingBoxTree.obj", "score": 0.759, "size": 4314, "first_divergence": {"offset": 20, "retail": "mov dword ptr [esp + 0x6c], edx", "built": "mov dword ptr [esp + 0x60], edx"}, "shape": {"kind": "structural", "insns": [1301, 1300], "diffs": [408, 25, 408, 8], "calls": false, "misreads": null}}
     },
     "0x00426be0": {
-      "unit": "src/krusty2/BoundingBoxTreeQuery.cpp",
+      "unit": "src/krusty2/BoundingBoxTree.cpp",
       "diagnosis": "R",
       "reason": "frame slots only: 266 of 626 instructions differ, none once frame offsets are masked",
       "doc": "BOUNDINGBOXTREEQUERY.md#boxtrianglequery",
       "note": "every instruction aligns in the masked comparison and the frame (0x164) matches; left: the stack slots of the transformed vertices and of the case 1..3 temporaries ([BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#boxtrianglequery))",
-      "measured": {"symbol": "?BoxTriangleQuery@@YAHPBUVec3@@0PBUQueryTriangle@@PBUMatrix4@@@Z", "object": "BoundingBoxTreeQuery.obj", "score": 0.709, "size": 2576, "first_divergence": {"offset": 101, "retail": "fstp dword ptr [esp + 0x50]", "built": "fstp dword ptr [esp + 0x38]"}, "shape": {"kind": "frame-only", "insns": [626, 626], "diffs": [266, 0, 284, 0], "calls": true, "misreads": 0}}
+      "measured": {"symbol": "?BoxTriangleQuery@@YAHPBUVec3@@0PBUQueryTriangle@@PBUMatrix4@@@Z", "object": "BoundingBoxTree.obj", "score": 0.709, "size": 2576, "first_divergence": {"offset": 101, "retail": "fstp dword ptr [esp + 0x50]", "built": "fstp dword ptr [esp + 0x38]"}, "shape": {"kind": "frame-only", "insns": [626, 626], "diffs": [266, 0, 284, 0], "calls": true, "misreads": 0}}
     },
     "0x00427c10": {
-      "unit": "src/krusty2/BoundingBoxTreeQuery.cpp",
+      "unit": "src/krusty2/BoundingBoxTree.cpp",
       "diagnosis": "R",
       "reason": "scheduling only: 15 of 352 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order",
       "doc": "BOUNDINGBOXTREEQUERY.md#segmenttrianglequery",
       "note": "natural operator form: retail's helper call sequence; one shared `return 1` and a `found` flag give retail's ebp constant and loop exit; the entry copy of segment[1] is scheduled differently ([BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#segmenttrianglequery))",
-      "measured": {"symbol": "?SegmentTriangleQuery@@YAHPBUQueryTriangle@@PBUVec3@@PBUMatrix4@@@Z", "object": "BoundingBoxTreeQuery.obj", "score": 0.963, "size": 1101, "first_divergence": {"offset": 23, "retail": "mov dword ptr [esp + 0x28], esi", "built": "push edi"}, "shape": {"kind": "scheduling", "insns": [352, 352], "diffs": [20, 15, 20, 15], "calls": true, "misreads": 0}}
+      "measured": {"symbol": "?SegmentTriangleQuery@@YAHPBUQueryTriangle@@PBUVec3@@PBUMatrix4@@@Z", "object": "BoundingBoxTree.obj", "score": 0.963, "size": 1101, "first_divergence": {"offset": 23, "retail": "mov dword ptr [esp + 0x28], esi", "built": "push edi"}, "shape": {"kind": "scheduling", "insns": [352, 352], "diffs": [20, 15, 20, 15], "calls": true, "misreads": 0}}
     },
     "0x004280e0": {
-      "unit": "src/krusty2/BoundingBoxTreeQuery.cpp",
+      "unit": "src/krusty2/BoundingBoxTree.cpp",
       "diagnosis": "S",
       "reason": "block layout: retail cross-jumps the two leaf arms' second recursion into the box branch's tail (`jmp` +0x801, +0x822) where ours keeps a copy of the call and return in each (+0x812..+0x830, +0x84d..+0x86a), and ours expands the Vec3 constructor 0x404e60 that retail calls at +0x183: 633 instructions against 614, 43 calls against 42",
       "doc": "BOUNDINGBOXTREEQUERY.md#treetreequerynodes",
       "note": "inline BoxOverlap copy: one constructor still expanded and the recursion tails cross-jumped differently (retail's leaf arms jump into the box branch's b-children tail; `else if` and an early `return 0` leaf layout ruled out) ([BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#treetreequerynodes))",
-      "measured": {"symbol": "?TreeTreeQueryNodes@@YAHPAUQueryTreeNode@@0H@Z", "object": "BoundingBoxTreeQuery.obj", "score": 0.908, "size": 2160, "first_divergence": {"offset": 372, "retail": "mov edx, dword ptr [esi + 0x10]", "built": "fld dword ptr [esi + 0x10]"}, "shape": {"kind": "structural", "insns": [633, 614], "diffs": [87, 71, 126, 82], "calls": false, "misreads": null}}
+      "measured": {"symbol": "?TreeTreeQueryNodes@@YAHPAUQueryTreeNode@@0H@Z", "object": "BoundingBoxTree.obj", "score": 0.908, "size": 2160, "first_divergence": {"offset": 372, "retail": "mov edx, dword ptr [esi + 0x10]", "built": "fld dword ptr [esi + 0x10]"}, "shape": {"kind": "structural", "insns": [633, 614], "diffs": [87, 71, 126, 82], "calls": false, "misreads": null}}
     },
     "0x0042a640": {
-      "unit": "src/krusty2/BoundingBoxTreeQuery.cpp",
+      "unit": "src/krusty2/BoundingBoxTree.cpp",
       "diagnosis": "S",
       "reason": "frame: retail homes the plane parameters, clamps and the first length in the dead d0/d1 argument slots ([esp + 0x78..0x88]) in a 0x60 frame where ours uses a 0x80 frame, and copies the 0x5015b0 product twice (+0x13a..+0x179) where ours copies it once; x87 stack order: retail sums the offset dot as (x + y) + z with z loaded first (+0x292), ours with z loaded last (+0x2ab)",
       "doc": "BOUNDINGBOXTREEQUERY.md#segmentsegmentdistance",
       "note": "retail homes floats in the dead d0/d1 argument slots (frame 0x60 vs 0x80); cross-product operand order of the x term ([BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#segmentsegmentdistance))",
-      "measured": {"symbol": "?SegmentSegmentDistance@@YAMPBUVec3@@000@Z", "object": "BoundingBoxTreeQuery.obj", "score": 0.622, "size": 1471, "first_divergence": {"offset": 0, "retail": "sub esp, 0x60", "built": "sub esp, 0x80"}, "shape": {"kind": "structural", "insns": [462, 468], "diffs": [192, 55, 315, 206], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?SegmentSegmentDistance@@YAMPBUVec3@@000@Z", "object": "BoundingBoxTree.obj", "score": 0.622, "size": 1471, "first_divergence": {"offset": 0, "retail": "sub esp, 0x60", "built": "sub esp, 0x80"}, "shape": {"kind": "structural", "insns": [462, 468], "diffs": [192, 55, 315, 206], "calls": true, "misreads": null}}
     },
     "0x0042c260": {
       "unit": "src/krusty2/BoundingBoxTreeBuild.cpp",

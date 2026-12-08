@@ -1,6 +1,6 @@
 # BVH vector provider connections
 
-`BoundingBoxTreeQuery.cpp` connects twelve calls in the complete strict
+`BoundingBoxTree.cpp` connects twelve calls in the complete strict
 `CapsuleTreeQuery` body (0x004298c0, 1,436 bytes) to four existing source
 providers. The original translation-unit identity and semantic names remain
 provisional; this change establishes the decoded call boundaries.

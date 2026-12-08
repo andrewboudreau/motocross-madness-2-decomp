@@ -1,6 +1,6 @@
-# BoundingBoxTreeQuery.cpp
+# BoundingBoxTree.cpp
 
-`src/krusty2/BoundingBoxTreeQuery.cpp` holds the run-time queries against the
+`src/krusty2/BoundingBoxTree.cpp` holds the run-time queries against the
 bounding-box trees, extent `0x00424690..0x0042ad2f` (strong inference; [Unit](#unit)
 gives the evidence). The functions sit in retail order. Five are near misses that moved
 in from their sample, each tagged `//! nonmatching`: BoxCapsuleOverlap, BoxTriangleQuery,
@@ -16,7 +16,9 @@ use the pointer-form providers (`Vec3AddCall`, ...); `config/game_build.json`
 ## Unit
 
 The unit has no `__FILE__` string and no RTTI, so its file name is not attested; the
-header and source names are ours (tier 3). The extent rests on:
+header and source names are ours (tier 3). U4 renamed the source from
+`BoundingBoxTreeQuery.cpp`, which sorted after BoundingBoxTreeBuild.cpp, so that it
+sorts where its code lies, after bmpfile.cpp. The extent rests on:
 
 - Before it: bmpfile.cpp, whose last function ends at `0x00424689`. After it:
   BoundingBoxTreeBuild.cpp (`0x0042ad30`, its partition helpers; own `__FILE__` xrefs
@@ -48,7 +50,7 @@ moved the bodies here).
 
 ```bash
 python tools/run_physics_samples.py --strict \
-  --source src/krusty2/BoundingBoxTreeQuery.cpp \
+  --source src/krusty2/BoundingBoxTree.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
@@ -92,7 +94,7 @@ The header's inline helpers and call views, which BoundingBoxTreeQuery.h tags
 sibling blocks share one frame slot, which then ranks below the delta and extent vectors
 as in retail. The centre is read through a pointer for the delta, and the swept centre
 is added back component by component (operator+= or a direct read loads the swept
-centre first). BoundingBoxTreeQuery.cpp tags it `//! codegen`.
+centre first). BoundingBoxTree.cpp tags it `//! codegen`.
 
 ### BoxOverlap
 
@@ -101,12 +103,12 @@ centre first). BoundingBoxTreeQuery.cpp tags it `//! codegen`.
 the inline budget, would link a COMDAT copy that sums in another order, with the same
 bytes here ([GAME_BUILD.md](GAME_BUILD.md#x87-sum-order-sweep)). The inline cross products need
 Math3D.h's parenthesised CrossProduct ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)
-section 3). BoundingBoxTreeQuery.cpp tags it `//! codegen`.
+section 3). BoundingBoxTree.cpp tags it `//! codegen`.
 
 ### BoxCapsuleOverlap
 
 `0x00425900`, near miss: strict 2450 of 4314 bytes, 1283 of 1300 instructions aligned,
-4321 bytes compiled (re-measured 2026-12-07). BoundingBoxTreeQuery.cpp tags it
+4321 bytes compiled (re-measured 2026-12-07). BoundingBoxTree.cpp tags it
 `//! nonmatching`, and its two normalisation helpers `//! codegen`.
 
 The source follows the decoded structure (box axes, axes crossed with the segment
@@ -180,7 +182,7 @@ centre.
 ### BoxTriangleQuery
 
 `0x00426be0`, near miss: strict 1542 of 2576 bytes, 636 of 642 instructions aligned,
-2576 bytes compiled (re-measured 2026-12-07). BoundingBoxTreeQuery.cpp tags it
+2576 bytes compiled (re-measured 2026-12-07). BoundingBoxTree.cpp tags it
 `//! nonmatching`, and QueryMinBFirst/QueryMaxBFirst `//! codegen`. The third edge,
 which repeats the second one's direction (the comment at the function), is
 retail's: a quirk the source keeps.
@@ -216,12 +218,12 @@ orders) are in Git.
 `0x004275f0`, exact. Case 1 reaches the second end point as in
 [LeafNodeQuery](#leafnodequery). Case 2's `segment[2]` is declared at function scope,
 where retail gives it its own slots above case 1's locals (the former 12-byte frame
-difference). BoundingBoxTreeQuery.cpp tags it `//! codegen`.
+difference). BoundingBoxTree.cpp tags it `//! codegen`.
 
 ### SegmentTriangleQuery
 
 `0x00427c10`, near miss: strict 943 of 1101 bytes, 344 of 352 instructions aligned,
-1101 bytes compiled, retail's length (re-measured 2026-12-07). BoundingBoxTreeQuery.cpp
+1101 bytes compiled, retail's length (re-measured 2026-12-07). BoundingBoxTree.cpp
 tags it `//! nonmatching`, and the helpers of its shape `//! codegen`.
 
 The natural operator form gives retail's exact sequence of inline and out-of-line
@@ -263,7 +265,7 @@ first gives 917, both transforms before the subtraction 159.
 ### TreeTreeQueryNodes
 
 `0x004280e0`, near miss: strict 450 of 2160 bytes, 589 of 631 instructions aligned,
-2228 bytes compiled (re-measured 2026-12-07). BoundingBoxTreeQuery.cpp tags it
+2228 bytes compiled (re-measured 2026-12-07). BoundingBoxTree.cpp tags it
 `//! nonmatching`, and BoxOverlapInline `//! codegen`.
 
 It expands the SAT of BoxOverlap inline with every helper called out of line except
@@ -302,7 +304,7 @@ of the x and z rows. The loop writes a new local, `mid`, which VC6 homes in the 
 `center` argument slot
 ([PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#wave-10-soultree-and-box-tree-query-slice));
 the transformed centre's x is then only read by `d.x` and is not stored.
-BoundingBoxTreeQuery.cpp tags both `//! codegen`.
+BoundingBoxTree.cpp tags both `//! codegen`.
 
 ### SphereTreeQuery
 
@@ -312,7 +314,7 @@ is not in tail position: VC6 turns `return SphereTreeQuery(...)` into a loop
 ([PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#wave-10-soultree-and-box-tree-query-slice)).
 The point branch's own block lets its locals share the triangle branch's slots, and
 `d`, dead once the plane distance is known, holds the scaled normal: retail gives both
-one slot. BoundingBoxTreeQuery.cpp tags it `//! codegen`.
+one slot. BoundingBoxTree.cpp tags it `//! codegen`.
 
 ### CapsuleTreeQuery
 
@@ -321,7 +323,7 @@ branch: the operator temporaries then take the two slots retail gives them inste
 q's and e's. The point is copied and transformed in place, and its distance goes to the
 length helper by reference. `dist` is declared outside the block that holds its call's
 temporary, which keeps the result's storage of the original single call expression.
-BoundingBoxTreeQuery.cpp tags it `//! codegen`.
+BoundingBoxTree.cpp tags it `//! codegen`.
 
 ### SegmentTreeQuery
 
@@ -337,7 +339,7 @@ and the callers pop them with `add esp,0x84`.
 ### SegmentSegmentDistance
 
 `0x0042a640`, near miss: strict 73 of 1471 bytes, 434 of 468 instructions aligned, 1458
-bytes compiled (re-measured 2026-12-07). BoundingBoxTreeQuery.cpp tags it
+bytes compiled (re-measured 2026-12-07). BoundingBoxTree.cpp tags it
 `//! nonmatching`, and its helpers `//! codegen`.
 
 Written with explicit call views. Retail homes the plane parameters, clamps and the

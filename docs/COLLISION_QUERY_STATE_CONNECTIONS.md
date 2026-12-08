@@ -26,7 +26,7 @@ their connection does not promote that candidate to exactness.
 
 `BoundingBoxTreeQueryState.h` contains the existing `QueryHit` declaration moved
 verbatim from the query header. It declares the existing shared pointer and
-scratch count. Their definitions remain in `BoundingBoxTreeQuery.cpp`.
+scratch count. Their definitions remain in `BoundingBoxTree.cpp`.
 
 The pointer occupies four bytes of writable zero-initialized storage. Retail's
 complete ten-byte setter writes the unchanged argument address to `0x579058`;

@@ -18,7 +18,7 @@ The code before `0x0042ad30` is a separate, unattested unit. It has its
 own kVec3 `$E` set (`0x00429400`), its own bss, and the five empty `$E`
 pairs at `0x00424690`. The `.CRT$XCU` order is bikerace.cpp, `0x00429400`,
 `0x00424690`, then `0x0042d250`. That unit is now
-`src/krusty2/BoundingBoxTreeQuery.cpp` (its name is ours); see
+`src/krusty2/BoundingBoxTree.cpp` (its name is ours); see
 [PHYSICS_VALIDATION](PHYSICS_VALIDATION.md).
 
 **GR_BitString** (`0x004238c0..0x00423f6d`, `src/krusty2/BitString.cpp`;
@@ -56,7 +56,7 @@ and [INLINE_ASM.md](INLINE_ASM.md).
   comes from this file's functions.
 - After `0x0042e2a3` come the out-of-line rigid inverse `0x0042e2b0`
   ([COLLISION_TRANSFORMS.md](COLLISION_TRANSFORMS.md)) and then Camera.cpp
-  `0x0042e340`; the code before the unit is BoundingBoxTreeQuery.cpp (above).
+  `0x0042e340`; the code before the unit is BoundingBoxTree.cpp (above).
 - No RTTI: the file has no classes, only free functions over plain structs,
   so its names are ours ([NAMING.md](NAMING.md#name-evidence-from-source-comments)).
 - Layouts (decoded accesses, names tier 3; `tools/layout_report.py` gives the

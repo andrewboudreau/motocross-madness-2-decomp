@@ -467,7 +467,7 @@ rotated into itself through a by-value inline helper, so VC6 copies it as retail
   soultree.cpp once its cross products parenthesise the first product
   (VC6_OPERAND_ORDER.md section 3).
 
-**`src/krusty2/BoundingBoxTreeQuery.cpp`** (an unattested unit,
+**`src/krusty2/BoundingBoxTree.cpp`** (an unattested unit,
 `0x00424690..0x0042ad2f`) passes 43 of 48 cases:
 - its 18 `$E` (the kVec3 set and five empty statics);
 - the segment and sphere box tests;
@@ -489,7 +489,7 @@ python tools/run_physics_samples.py --strict \
   --source src/krusty2/soultree.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 python tools/run_physics_samples.py --strict \
-  --source src/krusty2/BoundingBoxTreeQuery.cpp \
+  --source src/krusty2/BoundingBoxTree.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
@@ -842,7 +842,7 @@ Strict exact with the units' existing sources (registration pending):
   constructor/destructor are bound. Slot 14 `0x00434540` (1068 bytes) is exact too: the
   capsule's end points go through two transforms (registration notes in
   `src/krusty2/targets.json`).
-- BoundingBoxTreeQuery.cpp: SegmentTreeQuery `0x00429e90`, LeafNodeQuery `0x004269e0` and
+- BoundingBoxTree.cpp: SegmentTreeQuery `0x00429e90`, LeafNodeQuery `0x004269e0` and
   LeafPairQuery `0x004275f0` (see [BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#functions)).
 - VisibilityQuadTree.cpp: the unit's 18 initializer functions (see the
   [wave-4 binding evidence](#wave-4-binding-evidence)) and the

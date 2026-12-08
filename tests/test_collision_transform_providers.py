@@ -51,7 +51,7 @@ class CollisionTransformProviders(unittest.TestCase):
         sources = {
             'BoxTransform':'src/krusty2/BoxTransform.cpp',
             'CollisionObject':'src/krusty2/CollisionObject.cpp',
-            'BoundingBoxTreeQuery':'src/krusty2/BoundingBoxTreeQuery.cpp',
+            'BoundingBoxTree':'src/krusty2/BoundingBoxTree.cpp',
         }
         with tempfile.TemporaryDirectory(prefix='mcm2-transforms-') as tmp:
             objects = {}
@@ -70,9 +70,9 @@ class CollisionTransformProviders(unittest.TestCase):
                 return {s.name for s in obj.symbols if s.storage_class==2 and s.section_number>0}
             provider=objects['BoxTransform']
             self.assertIn(INVERSE,definitions(provider))
-            # MoveBox lies among BoundingBoxTreeQuery.cpp's functions in retail; U4 moved it there.
+            # MoveBox lies among BoundingBoxTree.cpp's functions in retail; U4 moved it there.
             self.assertNotIn(MOVE,definitions(provider))
-            self.assertIn(MOVE,definitions(objects['BoundingBoxTreeQuery']))
+            self.assertIn(MOVE,definitions(objects['BoundingBoxTree']))
             self.assertEqual({s.name for s in provider.symbols if s.section_number==0},{'__fltused'})
             constants=[s for s in provider.symbols if s.name.startswith('_kVec3')]
             self.assertEqual(len(constants),4)
@@ -92,19 +92,19 @@ class CollisionTransformProviders(unittest.TestCase):
                     self.assertTrue(report['strict_exact'],report)
                     self.assertEqual(report['candidate_size'],target['target_size'])
                     matched.add((name,int(target['target_va'],0)))
-            self.assertTrue({('BoundingBoxTreeQuery',0x428db0),('BoxTransform',0x42e2b0)}<=matched)
+            self.assertTrue({('BoundingBoxTree',0x428db0),('BoxTransform',0x42e2b0)}<=matched)
             def imports(obj):
                 return {obj.symbol_by_index[r.symbol_index].name for r in obj.relocations
                         if obj.symbol_by_index[r.symbol_index].section_number==0}
             self.assertTrue({MOVE,INVERSE}<=imports(objects['CollisionObject']))
-            query=objects['BoundingBoxTreeQuery']
+            query=objects['BoundingBoxTree']
             self.assertIn(MOVE,{query.symbol_by_index[r.symbol_index].name for r in query.relocations})
             self.assertFalse(any('CollisionInvertRigidCall' in s for s in imports(objects['CollisionObject'])))
             if os.name=='nt':
                 fixture=compile_source('tests/fixtures/collision_transforms.cpp','fixture')
-                # MoveBox from BoundingBoxTreeQuery.cpp's own text, byte for byte the query
+                # MoveBox from BoundingBoxTree.cpp's own text, byte for byte the query
                 # unit's, so the fixture links without the rest of that unit.
-                query_text=(ROOT/sources['BoundingBoxTreeQuery']).read_text(encoding='latin-1')
+                query_text=(ROOT/sources['BoundingBoxTree']).read_text(encoding='latin-1')
                 movebox=Path(tmp)/'movebox.cpp'
                 movebox.write_text('#include "BoundingBoxTreeQuery.h"\n'
                     +extract(query_text,'inline void TransformPointPtrInline(')+'\n'

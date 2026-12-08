@@ -16,7 +16,7 @@ struct QueryHit {
     Vec3 normal;
 };
 
-// Defined in BoundingBoxTreeQuery.cpp.
+// Defined in BoundingBoxTree.cpp.
 extern int g_CollisionScratchCount;
 extern QueryHit* g_CollisionBoxResult;    // the record the next hit goes to
 

@@ -24,7 +24,7 @@ VIEWS = (
     ('CameraVec3Call', 'src/krusty2/Camera.cpp', 'src/krusty2/Camera.cpp'),
     ('CollisionVec3Call', 'src/krusty2/CollisionObject.cpp', 'src/krusty2/CollisionObject.cpp'),
     ('SoultreeOolVec3', 'src/krusty2/soultree.cpp', 'src/krusty2/soultree.cpp'),
-    ('Vec3Call', 'src/krusty2/BoundingBoxTreeQuery.cpp', 'src/krusty2/BoundingBoxTreeQuery.h'),
+    ('Vec3Call', 'src/krusty2/BoundingBoxTree.cpp', 'src/krusty2/BoundingBoxTreeQuery.h'),
     ('VehVec3Call', 'src/krusty2/Vehicle.cpp', 'src/krusty2/Vehicle.cpp'),
 )
 SOURCES = tuple(v[1] for v in VIEWS) + (
@@ -57,11 +57,11 @@ PARTIAL = [
     ('src/krusty2/Vehicle.cpp', 'UpdateLeanFromNormal@Vehicle', 5408416, 784),
     ('src/krusty2/Vehicle.cpp', 'SimulateFrame@Vehicle', 5417280, 3254),
     ('src/krusty2/Vehicle.cpp', '?ApplyWheelDriveAndFriction@Vehicle@@QAEXPAMPAUVec3@@1@Z', 5405216, 870),
-    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?BoxCapsuleOverlap@@', 4348160, 4314),
-    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?BoxTriangleQuery@@', 4352992, 2576),
-    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?SegmentTriangleQuery@@', 4357136, 1101),
-    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?TreeTreeQueryNodes@@', 4358368, 2160),
-    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?SegmentSegmentDistance@@', 4367936, 1471),
+    ('src/krusty2/BoundingBoxTree.cpp', '?BoxCapsuleOverlap@@', 4348160, 4314),
+    ('src/krusty2/BoundingBoxTree.cpp', '?BoxTriangleQuery@@', 4352992, 2576),
+    ('src/krusty2/BoundingBoxTree.cpp', '?SegmentTriangleQuery@@', 4357136, 1101),
+    ('src/krusty2/BoundingBoxTree.cpp', '?TreeTreeQueryNodes@@', 4358368, 2160),
+    ('src/krusty2/BoundingBoxTree.cpp', '?SegmentSegmentDistance@@', 4367936, 1471),
     ('src/krusty2/soultree.cpp', 'SetMatrixIn', 5224640, 1096),
     ('src/krusty2/soultree.cpp', '?Scale@SoultreeObject', 5231424, 630),
 ]

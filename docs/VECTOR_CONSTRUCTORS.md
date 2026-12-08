@@ -13,7 +13,7 @@ their original C++ identity or original translation-unit ownership.
 | `CameraVec3Call` | `src/krusty2/Camera.cpp` |
 | `CollisionVec3Call` | `src/krusty2/CollisionObject.cpp` |
 | `SoultreeOolVec3` | `src/krusty2/soultree.cpp` |
-| `Vec3Call` | `src/krusty2/BoundingBoxTreeQuery.cpp` |
+| `Vec3Call` | `src/krusty2/BoundingBoxTree.cpp` |
 | `VehVec3Call` | `src/krusty2/Vehicle.cpp` |
 
 Six definitions sit beside the callers' existing declarations. CollisionObject

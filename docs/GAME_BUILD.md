@@ -182,12 +182,12 @@ per-function checks on random and edge inputs.
 | `Net.cpp` | `net_dispatch_messages` | 0x4aced0 | 120 |
 | `NetThread.cpp` | `net_receive_messages` | 0x4af8e0 | 200 |
 | `KrustyBike.cpp` | `krusty_trick_pick` | 0x48d780 | 800 |
-| `BoundingBoxTreeQuery.cpp` | `segment_segment_distance` | 0x42a640 | 200 |
-| `BoundingBoxTreeQuery.cpp` | `segment_triangle_query` | 0x427c10 | 600 |
-| `BoundingBoxTreeQuery.cpp` | `box_capsule_overlap` | 0x425900 | 88 |
-| `BoundingBoxTreeQuery.cpp` | `box_triangle_query` | 0x426be0 | 180 |
-| `BoundingBoxTreeQuery.cpp` | `tree_tree_query` | 0x4280e0 | 150 |
-| `BoundingBoxTreeQuery.cpp` | `box_overlap` | 0x424ab0 | 94 |
+| `BoundingBoxTree.cpp` | `segment_segment_distance` | 0x42a640 | 200 |
+| `BoundingBoxTree.cpp` | `segment_triangle_query` | 0x427c10 | 600 |
+| `BoundingBoxTree.cpp` | `box_capsule_overlap` | 0x425900 | 88 |
+| `BoundingBoxTree.cpp` | `box_triangle_query` | 0x426be0 | 180 |
+| `BoundingBoxTree.cpp` | `tree_tree_query` | 0x4280e0 | 150 |
+| `BoundingBoxTree.cpp` | `box_overlap` | 0x424ab0 | 94 |
 | `ConstraintMethodCollisionModel.cpp` | `constraint_contact_impulse` | 0x43bdb0 | 120 |
 | `SoulTreePhysics.cpp` | `contact_solve_impulse` | 0x5004a0 | 120 |
 | `GraphicsTest.cpp` | `graphics_test_draw_circle` | 0x47bd10 | 120 |
@@ -222,7 +222,7 @@ stand-ins. These were inline-arithmetic rewrites that compiled, but their
 linked bodies scored poorly against retail. The game build now links the
 near-miss bodies from `samples/` instead:
 
-- `src/krusty2/BoundingBoxTreeQuery.cpp` holds the five BVH near-miss bodies in
+- `src/krusty2/BoundingBoxTree.cpp` holds the five BVH near-miss bodies in
   retail order, next to the file statics they read (the vertex array, relative frames,
   motion matrix and axis scratch) and the never-written 0x00579668 flag. The bring-up
   copy `Group0_BvhQuery.cpp` was deleted.
@@ -498,7 +498,7 @@ body was unregistered:
   | 0x004a1410 | `ShadowMatrixIdentity()` (ProjectedShadow.h), `TerrainMatrixIdentityInto(ShadowMatrix*)` (TerrainShadow.cpp) | `IdentityMatrix()` (MatrixUtil.cpp, 71/71) | forwarders in `Group5_ShadowBridges.cpp`, `Group6_TerrainShadow.cpp` |
   | 0x004a1860 | `TerrainMatrixMultiplyInto(ShadowMatrix*, ShadowMatrix, ShadowMatrix)` (TerrainShadow.cpp) | `MatrixMult(Matrix4, Matrix4)` (MatrixUtil.cpp, 123/123) | forwarder in `Group6_TerrainShadow.cpp` |
   | 0x00421cb0 / 0x00421d00 | `TerrainShadowSum` / `TerrainShadowDifference` (TerrainShadow.cpp) | `Vec3AddCall` / `Vec3SubtractCall` (VectorCalls.cpp, 69/69 each) | forwarders in `Group6_TerrainShadow.cpp` |
-  | 0x00404e60 | `TerrainShadowVecCall::TerrainShadowVecCall(float, float, float)` (TerrainShadow.cpp) | `Vec3Call::Vec3Call` (BoundingBoxTreeQuery.cpp, 25/25) | body in `Group6_TerrainShadow.cpp` |
+  | 0x00404e60 | `TerrainShadowVecCall::TerrainShadowVecCall(float, float, float)` (TerrainShadow.cpp) | `Vec3Call::Vec3Call` (BoundingBoxTree.cpp, 25/25) | body in `Group6_TerrainShadow.cpp` |
   | 0x00506e90 | `TerrainShadowCaster::CastSegment` (TerrainShadow.cpp) | `Terrain::CastSegment` (Terrain.cpp, 1654/1654) | forwarder in `Group6_TerrainShadow.cpp` |
   | 0x0040ae30, 0x00515600, 0x0042a510, 0x0042a580 | `TireDot`, `TireCross`, `TireTransformPoint`, `TireTransformDirection` (Tire.cpp) | `Vec3DotCall`, `CrossProductCall`, `Vec3TransformPoint`, `TransformPointPtr` | forwarders in `Group2_VehicleWheel.cpp` |
   | 0x004fd5c0 | `TireNode::LocalToWorldDirection` (Tire.h; result-pointer spelling) | `SoultreeObject::LocalToWorldDirection` (soultree.cpp) | forwarder in `Group2_VehicleWheel.cpp` (Tire.cpp calls the node's other members on SoultreeObject directly) |
@@ -1426,7 +1426,7 @@ The `DotProduct` COMDAT was a separate bug:
   calls it directly. `PoseRotation` calls it through an inline `PoseDot` that takes references.
   The bvh sample uses the `Vec3Dot(const Vec3&, const Vec3&)` view, which `link_aliases` points
   at `Vec3DotCall`. The linked game now has no `?DotProduct` copy.
-- The object fixtures for `BoundingBoxTreeQuery.cpp`, the bvh sample and `Motnctrl.cpp` were
+- The object fixtures for `BoundingBoxTree.cpp`, the bvh sample and `Motnctrl.cpp` were
   repinned, along with the five bvh partials in `collision_query_partials.json`.
   `test_krustybike_collision_overlay` now links VectorCalls.cpp in place of the old copy.
 - `BoxCapsuleOverlap`'s last normalisation keeps the inline `DotProduct`. Its x is 0, so the

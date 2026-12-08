@@ -17,7 +17,7 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-QUERY = 'src/krusty2/BoundingBoxTreeQuery.cpp'
+QUERY = 'src/krusty2/BoundingBoxTree.cpp'
 VECTOR = 'src/krusty2/VectorCalls.cpp'
 LEFT = 'src/krusty2/VectorScaleLeft.cpp'
 COLLISION = 'src/krusty2/CollisionObject.cpp'

@@ -17,7 +17,7 @@ from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
 COLLISION = 'src/krusty2/CollisionObject.cpp'
-QUERY = 'src/krusty2/BoundingBoxTreeQuery.cpp'
+QUERY = 'src/krusty2/BoundingBoxTree.cpp'
 NODE = 'src/krusty2/soultree.cpp'
 CROSS = 'src/krusty2/CrossProduct.cpp'
 VECTOR = 'src/krusty2/VectorCalls.cpp'

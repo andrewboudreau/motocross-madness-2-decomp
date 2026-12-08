@@ -2433,7 +2433,7 @@ CollisionVec3Call::CollisionVec3Call(float x_, float y_, float z_)
 Vec3 SegmentSubtract(const Vec3& a, const Vec3& b);
 Vec3 SegmentAdd(const Vec3& a, const Vec3& b);
 
-// From BoundingBoxTreeQuery.cpp.
+// From BoundingBoxTree.cpp.
 int SegmentBoxOverlap(const Vec3* center, const Vec3* halfExtents, Vec3 p0, Vec3 p1,
                       const Matrix4* m);
 

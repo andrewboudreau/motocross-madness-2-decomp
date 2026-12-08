@@ -24,7 +24,7 @@ SUBTRACT = '?Vec3SubtractCall@@YAPAUVec3@@PAU1@PBU1@1@Z'
 SOURCES = (
     'src/krusty2/Camera.cpp', 'src/krusty2/FollowCam.cpp',
     'src/krusty2/MatrixUtil.cpp', 'src/krusty2/wrecker.cpp',
-    'src/krusty2/Bike.cpp', 'src/krusty2/BoundingBoxTreeQuery.cpp',
+    'src/krusty2/Bike.cpp', 'src/krusty2/BoundingBoxTree.cpp',
 )
 # Complete relocation-resolved candidates captured before the connections, pinned in
 # tests/pins.json as resolved:SOURCE:0xVA. These protect existing partial functions;
@@ -38,11 +38,11 @@ PARTIAL = [
     ('src/krusty2/Bike.cpp', 'IntegrateSteerTorque@Bike', 4236576, 2272),
     ('src/krusty2/Bike.cpp', 'LoadBike@Bike', 4225472, 6745),
     ('src/krusty2/wrecker.cpp', '?PushProbesOutOfBox@Wrecker@@', 5450208, 1312),
-    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?BoxCapsuleOverlap@@', 4348160, 4314),
-    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?BoxTriangleQuery@@', 4352992, 2576),
-    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?SegmentTriangleQuery@@', 4357136, 1101),
-    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?TreeTreeQueryNodes@@', 4358368, 2160),
-    ('src/krusty2/BoundingBoxTreeQuery.cpp', '?SegmentSegmentDistance@@', 4367936, 1471),
+    ('src/krusty2/BoundingBoxTree.cpp', '?BoxCapsuleOverlap@@', 4348160, 4314),
+    ('src/krusty2/BoundingBoxTree.cpp', '?BoxTriangleQuery@@', 4352992, 2576),
+    ('src/krusty2/BoundingBoxTree.cpp', '?SegmentTriangleQuery@@', 4357136, 1101),
+    ('src/krusty2/BoundingBoxTree.cpp', '?TreeTreeQueryNodes@@', 4358368, 2160),
+    ('src/krusty2/BoundingBoxTree.cpp', '?SegmentSegmentDistance@@', 4367936, 1471),
 ]
 
 
@@ -105,7 +105,7 @@ class MathCallConnectionsTests(unittest.TestCase):
                 if any(wrecker.symbol_by_index[r.symbol_index].name == by_value_scale for r in relocs):
                     callers.add(symbol.name)
             self.assertEqual(callers, near_misses)
-            # BoundingBoxTreeQuery.cpp's near misses (and their normalise helper) keep the
+            # BoundingBoxTree.cpp's near misses (and their normalise helper) keep the
             # by-value dot view; none of the unit's exact functions calls it.
             by_value_dot = '?Vec3Dot@@YAMABUVec3@@0@Z'
             query = objects[SOURCES[5]]
