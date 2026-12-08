@@ -496,7 +496,7 @@
     "d3dim_vtable:src/krusty2/SoulTreePhysics.cpp": {
       "covers": ["src/krusty2/SoulTreePhysics.cpp"],
       "tests": ["tests/test_d3dim_vtable_connections.py"],
-      "value": {"sections": 164, "relocations": 802, "sha256": "08387a26c4293e4741eab185c625664861425ef6bec94a038c0bb18f905ee093"}
+      "value": {"sections": 164, "relocations": 802, "sha256": "e228db978a05f4e8d6c2f8dbee4fe32fb3dd15b05dfea0c9b2299607e7ec5fee"}
     },
     "d3dim_vtable:src/krusty2/Vehicle.cpp": {
       "covers": ["src/krusty2/Vehicle.cpp"],
@@ -1532,7 +1532,7 @@
     "soultree_attachment_emitters:src/krusty2/SoulTreePhysics.cpp": {
       "covers": ["src/krusty2/SoulTreePhysics.cpp"],
       "tests": ["tests/test_soultree_attachment_emitters.py"],
-      "value": {"sections": 164, "relocations": 802, "sha256": "08387a26c4293e4741eab185c625664861425ef6bec94a038c0bb18f905ee093"}
+      "value": {"sections": 164, "relocations": 802, "sha256": "e228db978a05f4e8d6c2f8dbee4fe32fb3dd15b05dfea0c9b2299607e7ec5fee"}
     },
     "soultree_drag:src/krusty2/SoultreeDrag.cpp:0x40b410": {
       "covers": ["src/krusty2/SoultreeDrag.cpp"],

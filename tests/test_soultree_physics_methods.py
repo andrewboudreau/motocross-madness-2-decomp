@@ -60,35 +60,27 @@ class SoultreePhysicsMethodTests(unittest.TestCase):
             (0x500e02, 'mov', 'dword ptr [0x689f14], ebx'),
         ):
             self.assertEqual(instructions[at], (mnemonic, operands))
-        bindings = ROOT / 'src/krusty2/SoultreeState.bindings.json'
-        self.assertEqual(json.loads(bindings.read_text()), {name: '0x00689f14'})
+        bindings = ROOT / 'src/krusty2/SoulTreePhysics.bindings.json'
+        self.assertEqual(json.loads(bindings.read_text())[name], '0x00689f14')
         with tempfile.TemporaryDirectory(prefix='mcm2-soultree-state-') as directory:
-            objects = []
-            for stem, source in (
-                ('state', 'src/krusty2/SoultreeState.cpp'),
-                ('consumer', 'src/krusty2/SoulTreePhysics.cpp'),
-            ):
-                output = Path(directory) / (stem + '.obj')
-                run = subprocess.run([
-                    sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
-                    '-o', str(output), '--vc6-root', os.environ['VC6_ROOT'],
-                    '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'),
-                ], cwd=ROOT, capture_output=True, text=True, encoding='latin1',
-                    env={**os.environ, 'PYTHONPATH': str(ROOT)})
-                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-                objects.append(CoffObject(output))
-            provider, consumer = objects
-            self.assertEqual(provider.machine, 0x14c)
-            definitions = [s for s in provider.symbols if s.storage_class == 2]
-            self.assertEqual([(s.name, s.value) for s in definitions], [(name, 0)])
-            storage = provider.section(definitions[0].section_number)
-            self.assertEqual((storage.name, storage.raw_size, storage.raw_ptr), ('.bss', 4, 0))
+            output = Path(directory) / 'SoulTreePhysics.obj'
+            run = subprocess.run([
+                sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / 'src/krusty2/SoulTreePhysics.cpp'),
+                '-o', str(output), '--vc6-root', os.environ['VC6_ROOT'],
+                '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'),
+            ], cwd=ROOT, capture_output=True, text=True, encoding='latin1',
+                env={**os.environ, 'PYTHONPATH': str(ROOT)})
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            consumer = CoffObject(output)
+            self.assertEqual(consumer.machine, 0x14c)
+            # The unit defines the cell in its own zero-filled storage.
+            definition = next(s for s in consumer.symbols
+                              if s.name == name and s.storage_class == 2 and s.section_number > 0)
+            storage = consumer.section(definition.section_number)
+            self.assertEqual((storage.name, storage.raw_ptr), ('.bss', 0))
             self.assertTrue(storage.characteristics & 0x80000000)
             self.assertTrue(storage.characteristics & 0x80)
-            self.assertEqual([(s.name, s.raw_size) for s in provider.sections
-                              if not s.name.startswith('.debug')], [('.drectve', 40), ('.bss', 4)])
-            self.assertEqual([r for r in provider.relocations
-                              if not provider.section(r.section_number).name.startswith('.debug')], [])
+            self.assertLessEqual(definition.value + 4, storage.raw_size)
             function = consumer.find_symbol('?InitializePhysics@SoultreePhysicsBaseObject@@')
             _, extent, relocations = consumer.symbol_extent(function)
             self.assertEqual(extent, 1500)

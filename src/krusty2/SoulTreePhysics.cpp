@@ -257,7 +257,7 @@ static void SoultreeStaticCollisionCallback(CollisionObject* self, CollisionObje
 // this build's __FILE__.
 #define SP_FILE "D:\\aardvark\\VC\\krusty2\\SoulTreePhysics.cpp"
 
-extern int g_SoultreeInstanceCounter;      // cycles 0..5 (staggerPhase takes the old value)
+int g_SoultreeInstanceCounter;             // cycles 0..5 (staggerPhase takes the old value)
 
 // Stores the set-up, allocates the contact and attachment arrays, derives the
 // inverse inertia from the shape, creates the collision object, and places and

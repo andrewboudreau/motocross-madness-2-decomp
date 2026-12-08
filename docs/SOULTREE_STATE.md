@@ -1,11 +1,17 @@
 # Soultree instance counter storage
 
-`src/krusty2/SoultreeState.cpp` supplies the existing
-`g_SoultreeInstanceCounter` import as one writable, zero-initialized `int`.
+`src/krusty2/SoulTreePhysics.cpp` defines `g_SoultreeInstanceCounter` as one
+writable, zero-initialized `int`, just before InitializePhysics, its only user.
 Retail address `0x00689f14` lies wholly in the zero-filled virtual tail of the
 writable `.data` section. It has no file-backed initial bytes. The decoded
-instructions establish a four-byte cell; the name and original translation-unit
-ownership remain provisional.
+instructions establish a four-byte cell; the name is provisional.
+
+The unit is provisional too. The cell directly follows SoulTreePhysics.obj's
+`.bss` block (its Math3D.h vectors, `0x00689ed8`..`0x00689f13`) and precedes
+the unbound pointer `g_ActiveLodSettings` (`0x00689f18`) and Spheres.obj's
+block (`0x00689f1c`..). SoultreeQuadTreeRenderer.cpp, the only unit linked
+between SoulTreePhysics.cpp and Spheres.cpp, has no `.bss`. Until W4 U5 the
+cell was defined in a file of its own, `SoultreeState.cpp`.
 
 An exhaustive scan for the encoded address finds four occurrences, all in the
 complete **1,500-byte** initializer at `0x00500c50`:
@@ -29,20 +35,11 @@ the actual read/write sequence. It compiles the real consumer and preserves
 its complete strict match, including all four DIR32 relocation destinations.
 No initializer body, caller declaration, header or compiler option changes.
 
-The new VC6 object contains `.drectve` (40 bytes) and `.bss` (four bytes), one
-global definition, and no nondebug relocation, function, import or dynamic
-initializer. Debug-record relocations are outside this storage claim. Its
-binding uses the existing decorated name without an alias or address dispatch.
+In the unit's VC6 object the cell is a public definition in its `.bss`
+section; no code section changed when it moved in.
 
-The isolated real link compiles **255/255** translation units and removes only
-this missing global, **241 to 240** unresolved names, with none added. All 254
-prior game objects retain their complete nondebug bytes and relocation
-destinations under only the separately reviewed two palette getter names.
-Independent recompilation also reproduces the new object's two sections and
-zero nondebug relocations using its actual game command.
-
-This supplies missing source-built storage. The regression does not execute
-the complete physics initializer or establish startup, racing or shadow behavior.
+The regression does not execute the complete physics initializer or
+establish startup, racing or shadow behavior.
 
 ```powershell
 $env:PYTHONPATH='.;tests'
