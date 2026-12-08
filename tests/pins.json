@@ -1284,11 +1284,6 @@
       "tests": ["tests/test_collision_builder_connections.py"],
       "value": {"size": 1627, "strict": 1626}
     },
-    "score:src/krusty2/CacheTexture.cpp:0x5102d0": {
-      "covers": ["src/krusty2/CacheTexture.cpp"],
-      "tests": ["tests/test_cache_texture_mips_behavior.py"],
-      "value": {"size": 557, "strict": 466}
-    },
     "score:src/krusty2/CollisionObject.cpp:0x435830": {
       "covers": ["src/krusty2/CollisionObject.cpp"],
       "tests": ["tests/test_vegetation_collision_object.py"],
@@ -1428,6 +1423,11 @@
       "covers": ["src/krusty2/Quadtree.cpp"],
       "tests": ["tests/test_eco_quadtree_connections.py"],
       "value": {"size": 627, "strict": 620, "mismatches": [99, 103, 513, 515, 517, 519, 521]}
+    },
+    "score:src/krusty2/TextureCachePage.cpp:0x5102d0": {
+      "covers": ["src/krusty2/TextureCachePage.cpp"],
+      "tests": ["tests/test_cache_texture_mips_behavior.py"],
+      "value": {"size": 557, "strict": 466}
     },
     "score:src/krusty2/TrackOverlay.cpp:0x519a20": {
       "covers": ["src/krusty2/TrackOverlay.cpp"],

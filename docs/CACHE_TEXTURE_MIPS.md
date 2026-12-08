@@ -1,9 +1,9 @@
 # CacheTexture mip copying
 
 `CacheTexture::CopyMipLevels` is in
-[CacheTexture.cpp](../src/krusty2/CacheTexture.cpp) after `RemoveTexture`
+[TextureCachePage.cpp](../src/krusty2/TextureCachePage.cpp) after `RemoveTexture`
 `0x005102b0`, in retail order, tagged `//! nonmatching`.
-CacheTexture.cpp holds part of the retail `TextureCache.cpp` unit
+TextureCachePage.cpp holds part of the retail `TextureCache.cpp` unit
 ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md)). The behaviour test links a
 validation unit holding only this definition.
 
@@ -129,7 +129,7 @@ $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_cache_texture_mips_behavior.py -v
 ```
 
-The game build links this body from CacheTexture.cpp. Startup, menus and
+The game build links this body from TextureCachePage.cpp. Startup, menus and
 racing with it are covered only by the per-function checks above.
 
 ## Forms tried

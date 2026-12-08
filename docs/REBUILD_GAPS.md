@@ -303,7 +303,8 @@ address (possible original units, e.g. `BaseObject.cpp`, `Camera.cpp`,
 PCTexMap.cpp; RaceSound.cpp in racesnd.cpp, since renamed to its unit) and 19 cannot be original names
 under alphabetical linking (e.g. `trkgame.cpp` after trkgame.cpp,
 `Texmap.cpp` before Texmap.cpp, `ManagedTexture`/`ManagedTextureGroup`/
-`CacheTexture.cpp` in the TextureCache.cpp bracket, `GR_BitString.cpp`
+`CacheTexture.cpp` in the TextureCache.cpp bracket (CacheTexture.cpp since
+renamed to TextureCachePage.cpp), `GR_BitString.cpp`
 between bikerace.cpp and BlockAllocator.cpp, since renamed to BitString.cpp). For a rebuild these must be
 merged into, or renamed to, the retail unit that owns their address range.
 

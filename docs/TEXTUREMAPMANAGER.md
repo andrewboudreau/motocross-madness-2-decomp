@@ -58,10 +58,12 @@ Exact (25 calibration cases, every function in the file's range):
 RTTI: `ManagedTexture : PCTextureMap` (vtable `0x00558430`, 0xbc bytes; it
 overrides slots 0, 7, 8, 11 and 19). Its code (`0x00510500`–`0x005109bc`)
 sits between CacheTexture's and TextureMapManager.cpp's. Canonical source:
-`src/krusty2/ManagedTexture.h` / `ManagedTexture.cpp`. A later unit move
-(ROADMAP W4 U3 round 3) merges ManagedTexture.cpp/.h and CacheTexture.cpp/.h
-into TextureCache.cpp: the RTTI and the template-copy order put their code
-in that unit.
+`src/krusty2/ManagedTexture.h` / `ManagedTexture.cpp`. The U3 plan merged
+ManagedTexture.cpp and CacheTexture.cpp into TextureCache.cpp on their RTTI
+and template-copy order; those are pick-any COMDATs, which place no owner,
+and nothing else ties CacheTexture's code to TextureCache.cpp, so U4 named
+its unit TextureCachePage.cpp, which sorts in that bracket
+([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#status)).
 
 A ManagedTextureGroup (+0x90) owns each ManagedTexture. While one is placed
 on a CacheTexture page (+0x80, RTTI `CacheTexture : PCTextureMap`, vtable
@@ -144,7 +146,7 @@ the destructor; 0x190 bytes) is
 the page a ManagedTextureGroup packs its ManagedTextures onto. Its code
 (`0x0050f6a0`-`0x005104fb`) sits between ManagedTextureGroup's and
 ManagedTexture's. Canonical source: `src/krusty2/CacheTexture.h` /
-`CacheTexture.cpp`, to be merged into TextureCache.cpp with ManagedTexture
+`TextureCachePage.cpp`, to be merged into TextureCache.cpp with ManagedTexture
 (see [ManagedTexture](#managedtexture)); 15 functions are exact.
 
 The page is a quadtree of 0x30-byte regions taken from the manager's
@@ -183,7 +185,7 @@ Two recurring VC6 shapes: chained assignments (`a = b = 0`) give retail's
 reversed store order, and the region `Init` helper is inlined wherever a
 block is taken.
 
-Not exact, in CacheTexture.cpp and tagged `//! nonmatching`: `0x005102d0`
+Not exact, in TextureCachePage.cpp and tagged `//! nonmatching`: `0x005102d0`
 (`CopyMipLevels`, 558 bytes; 466 strict, 557 compiled), which blits the
 occupant's mip levels into its region (DirectDraw
 `GetAttachedSurface`/`Blt`, then slot 9 or +0x188). Retail places the

@@ -1,4 +1,4 @@
-// CacheTexture.cpp
+// TextureCachePage.cpp
 //
 // The texture cache pages: the quadtree of regions that textures are placed
 // on, and the copy of a texture's mip levels into its region.

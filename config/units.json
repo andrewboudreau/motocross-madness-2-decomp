@@ -129,7 +129,6 @@
     {"path": "src/krusty2/bmpfile.cpp", "retail_name": "bmpfile.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "between": 1, "run": 1}, "span": ["0x00424140", "0x0042468a"], "functions": 4, "in_span": 4, "retail_order": 15, "planned": "src/krusty2/bmpfile.cpp", "plan": "keep"},
     {"path": "src/krusty2/BoundingBoxTreeBuild.cpp", "retail_name": "BoundingBoxTreeBuild.cpp", "evidence": "confirmed", "counts": {"anchor": 12, "between": 2, "doc": 1, "file_key": 1, "run": 6}, "span": ["0x0042ad30", "0x0042e2a3"], "functions": 20, "in_span": 20, "retail_order": 18, "planned": "src/krusty2/BoundingBoxTreeBuild.cpp", "plan": "keep"},
     {"path": "src/krusty2/BoundingBoxTreeQuery.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00424730", "0x00428dab"], "functions": 26, "in_span": 13, "retail_order": 16, "planned": "src/krusty2/BoundingBoxTreeQuery.cpp", "plan": "unnamed"},
-    {"path": "src/krusty2/CacheTexture.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x0050f6a0", "0x005102c5"], "functions": 11, "in_span": 11, "retail_order": 157, "planned": "src/krusty2/CacheTexture.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/Camera.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x0042e340", "0x0042f24a"], "functions": 21, "in_span": 21, "retail_order": 19, "planned": "src/krusty2/Camera.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/CarProcedural.cpp", "retail_name": "CarProcedural.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "class": 4, "doc": 1}, "span": ["0x0042f390", "0x00430eaf"], "functions": 6, "in_span": 6, "retail_order": 20, "planned": "src/krusty2/CarProcedural.cpp", "plan": "keep"},
     {"path": "src/krusty2/CDAudio.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00431050", "0x004312a9"], "functions": 9, "in_span": 9, "retail_order": 21, "planned": "src/krusty2/CDAudio.cpp", "plan": "unnamed"},
@@ -295,6 +294,7 @@
     {"path": "src/krusty2/Texmap.cpp", "retail_name": "Texmap.cpp", "evidence": "confirmed", "counts": {"anchor": 1, "doc": 1, "file_key": 1, "run": 3}, "span": ["0x0050a4e0", "0x0050ac28"], "functions": 4, "in_span": 4, "retail_order": 154, "planned": "src/krusty2/Texmap.cpp", "plan": "keep"},
     {"path": "src/krusty2/TextService.cpp", "retail_name": "TextService.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "between": 3, "class": 2, "doc": 1}, "span": ["0x0050ac30", "0x0050beac"], "functions": 8, "in_span": 7, "retail_order": 155, "planned": "src/krusty2/TextService.cpp", "plan": "keep"},
     {"path": "src/krusty2/TextureCache.cpp", "retail_name": "TextureCache.cpp", "evidence": "confirmed", "counts": {"anchor": 1, "class": 8, "doc": 1}, "span": ["0x0050bed0", "0x0050f69a"], "functions": 12, "in_span": 9, "retail_order": 156, "planned": "src/krusty2/TextureCache.cpp", "plan": "keep"},
+    {"path": "src/krusty2/TextureCachePage.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x0050f6a0", "0x005102c5"], "functions": 11, "in_span": 11, "retail_order": 157, "planned": "src/krusty2/TextureCachePage.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/TextureMapManager.cpp", "retail_name": "TextureMapManager.cpp", "evidence": "confirmed", "counts": {"anchor": 6, "between": 8, "class": 1, "run": 9}, "span": ["0x00510a50", "0x0051173e"], "functions": 24, "in_span": 24, "retail_order": 159, "planned": "src/krusty2/TextureMapManager.cpp", "plan": "keep"},
     {"path": "src/krusty2/TextureSurfaceState.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": null, "functions": 0, "in_span": 0, "retail_order": null, "planned": "src/krusty2/TextureSurfaceState.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/Tgafile.cpp", "retail_name": "Tgafile.cpp", "evidence": "confirmed", "counts": {"anchor": 8, "between": 6, "doc": 1, "run": 8}, "span": ["0x00511740", "0x00512e25"], "functions": 22, "in_span": 22, "retail_order": 160, "planned": "src/krusty2/Tgafile.cpp", "plan": "keep"},
@@ -332,8 +332,8 @@
   "baseline": {
     "retail_alphabetical": 0,
     "link_order": {
-      "current": 13,
-      "planned": 12
+      "current": 12,
+      "planned": 11
     },
     "line_order_total": 5,
     "line_order": {

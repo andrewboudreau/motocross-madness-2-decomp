@@ -78,9 +78,9 @@ class CacheTextureMipsBehaviorTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 return obj, CoffObject(obj)
 
-            # The body lives in CacheTexture.cpp; link a validation unit holding only it.
-            unit = output / 'CacheTexture.cpp'
-            unit.write_text(standalone_source(ROOT / 'src/krusty2/CacheTexture.cpp', ['CacheTexture::CopyMipLevels']),
+            # The body lives in TextureCachePage.cpp; link a validation unit holding only it.
+            unit = output / 'TextureCachePage.cpp'
+            unit.write_text(standalone_source(ROOT / 'src/krusty2/TextureCachePage.cpp', ['CacheTexture::CopyMipLevels']),
                             encoding='latin-1')
             candidate_path, candidate = compile_source(unit, 'candidate')
             fixture_path, _ = compile_source(ROOT / 'tests/fixtures/cache_texture_mips_compare.cpp', 'fixture', True)
@@ -88,9 +88,9 @@ class CacheTextureMipsBehaviorTests(unittest.TestCase):
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number == 0},
                 {'?UpdatePageCoords@ManagedTexture@@QAEXH@Z', '?g_TrackGame@@3PAVTrackGame@@A', '__ftol', '__fltused'})
             self.assertFalse(any(s.name.startswith(('.CRT', '.text$x', '.xdata')) for s in candidate.sections))
-            report = compare(image, candidate, SYMBOL, 0x5102d0, 558, ROOT / 'src/krusty2/CacheTexture.bindings.json')
+            report = compare(image, candidate, SYMBOL, 0x5102d0, 558, ROOT / 'src/krusty2/TextureCachePage.bindings.json')
             self.assertFalse(report['strict_exact'])
-            check_pin(self, pin_key('score', 'src/krusty2/CacheTexture.cpp', 0x5102d0),
+            check_pin(self, pin_key('score', 'src/krusty2/TextureCachePage.cpp', 0x5102d0),
                       {'size': candidate.find_symbol(SYMBOL).function_size,
                        'strict': report['strict_match']['matching_positions']})
             # The complete canonical helper body is compiled on an empty
@@ -116,12 +116,12 @@ class CacheTextureMipsBehaviorTests(unittest.TestCase):
             self.assertTrue(compare(image, helper, helper_symbol, 0x510610, 85, helper_binding)['strict_exact'])
             _, managed = compile_source(ROOT / 'src/krusty2/ManagedTexture.cpp', 'managed')
             _, pc = compile_source(ROOT / 'src/krusty2/PCTexMap.cpp', 'pc')
-            _, cache = compile_source(ROOT / 'src/krusty2/CacheTexture.cpp', 'cache')
+            _, cache = compile_source(ROOT / 'src/krusty2/TextureCachePage.cpp', 'cache')
             for provider, name, va, size, owner in [
                 (managed, '?UpdatePageCoords@ManagedTexture@@QAEXH@Z', 0x510610, 85, 'ManagedTexture'),
                 (pc, '?Upload@PCTextureMap@@UAEHPAUWin32Rect@@H@Z', 0x4c7640, 385, 'PCTexMap'),
                 (cache, '?PlaceTextures@CacheTexture@@QAEHPAV?$ContainerList@PAVManagedTexture@@@@0@Z',
-                 0x50fdb0, 492, 'CacheTexture'),
+                 0x50fdb0, 492, 'TextureCachePage'),
             ]:
                 self.assertEqual(provider.symbol_extent(provider.find_symbol(name))[1], size)
                 self.assertTrue(compare(image, provider, name, va, size,
