@@ -96,7 +96,7 @@ class CacheTextureMipsBehaviorTests(unittest.TestCase):
             # The complete canonical helper body is compiled on an empty
             # derived view solely to give the observing callback a distinct
             # symbol. Its full emitted code/relocations must still be strict.
-            canonical = (ROOT / 'src/krusty2/ManagedTexture.cpp').read_text()
+            canonical = (ROOT / 'src/krusty2/TextureManaged.cpp').read_text()
             start = canonical.index('void ManagedTexture::UpdatePageCoords(')
             end, depth = canonical.index('{', start) + 1, 1
             while depth:
@@ -109,16 +109,16 @@ class CacheTextureMipsBehaviorTests(unittest.TestCase):
             helper_path, helper = compile_source(helper_file, 'helper')
             helper_symbol = '?UpdatePageCoords@ActualManagedTexture@@QAEXH@Z'
             helper_binding = output / 'helper.bindings.json'
-            binding = json.loads((ROOT / 'src/krusty2/ManagedTexture.bindings.json').read_text())
+            binding = json.loads((ROOT / 'src/krusty2/TextureManaged.bindings.json').read_text())
             binding[helper_symbol] = '0x00510610'
             helper_binding.write_text(json.dumps(binding))
             self.assertEqual(helper.symbol_extent(helper.find_symbol(helper_symbol))[1], 85)
             self.assertTrue(compare(image, helper, helper_symbol, 0x510610, 85, helper_binding)['strict_exact'])
-            _, managed = compile_source(ROOT / 'src/krusty2/ManagedTexture.cpp', 'managed')
+            _, managed = compile_source(ROOT / 'src/krusty2/TextureManaged.cpp', 'managed')
             _, pc = compile_source(ROOT / 'src/krusty2/PCTexMap.cpp', 'pc')
             _, cache = compile_source(ROOT / 'src/krusty2/TextureCachePage.cpp', 'cache')
             for provider, name, va, size, owner in [
-                (managed, '?UpdatePageCoords@ManagedTexture@@QAEXH@Z', 0x510610, 85, 'ManagedTexture'),
+                (managed, '?UpdatePageCoords@ManagedTexture@@QAEXH@Z', 0x510610, 85, 'TextureManaged'),
                 (pc, '?Upload@PCTextureMap@@UAEHPAUWin32Rect@@H@Z', 0x4c7640, 385, 'PCTexMap'),
                 (cache, '?PlaceTextures@CacheTexture@@QAEHPAV?$ContainerList@PAVManagedTexture@@@@0@Z',
                  0x50fdb0, 492, 'TextureCachePage'),

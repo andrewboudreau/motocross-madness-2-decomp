@@ -58,12 +58,12 @@ Exact (25 calibration cases, every function in the file's range):
 RTTI: `ManagedTexture : PCTextureMap` (vtable `0x00558430`, 0xbc bytes; it
 overrides slots 0, 7, 8, 11 and 19). Its code (`0x00510500`–`0x005109bc`)
 sits between CacheTexture's and TextureMapManager.cpp's. Canonical source:
-`src/krusty2/ManagedTexture.h` / `ManagedTexture.cpp`. The U3 plan merged
+`src/krusty2/ManagedTexture.h` / `TextureManaged.cpp`. The U3 plan merged
 ManagedTexture.cpp and CacheTexture.cpp into TextureCache.cpp on their RTTI
 and template-copy order; those are pick-any COMDATs, which place no owner,
-and nothing else ties CacheTexture's code to TextureCache.cpp, so U4 named
-its unit TextureCachePage.cpp, which sorts in that bracket
-([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#status)).
+and nothing else ties the two classes' code to TextureCache.cpp, so U4
+named their units TextureCachePage.cpp and TextureManaged.cpp, which sort
+in that bracket ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#status)).
 
 A ManagedTextureGroup (+0x90) owns each ManagedTexture. While one is placed
 on a CacheTexture page (+0x80, RTTI `CacheTexture : PCTextureMap`, vtable

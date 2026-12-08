@@ -173,7 +173,7 @@ class TextureCloneBehaviorTests(unittest.TestCase):
             for owner, constructor, destructor, wrapper, table, ctor_va, ctor_size, dtor_va, dtor_size, wrapper_va in [
                 ('PCTexMap', '??0PCTextureMap@@QAE@PAVTextureMapManager@@H@Z', '??1PCTextureMap@@UAE@XZ',
                  '??_GPCTextureMap@@UAEPAXI@Z', 0x555fec, 0x4c5f00, 46, 0x4c5f50, 227, 0x4c5f30),
-                ('ManagedTexture', '??0ManagedTexture@@QAE@PAVTextureMapManager@@@Z', '??1ManagedTexture@@UAE@XZ',
+                ('TextureManaged', '??0ManagedTexture@@QAE@PAVTextureMapManager@@@Z', '??1ManagedTexture@@UAE@XZ',
                  '??_GManagedTexture@@UAEPAXI@Z', 0x558430, 0x510500, 123, 0x5105a0, 110, 0x510580),
             ]:
                 _, provider = compile_source(ROOT / f'src/krusty2/{owner}.cpp', owner)

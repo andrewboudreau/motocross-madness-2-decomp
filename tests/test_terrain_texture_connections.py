@@ -17,7 +17,7 @@ from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ('src/krusty2/Terrain.cpp', 'src/krusty2/TerrainSupport.cpp',
-           'src/krusty2/PCTexMap.cpp', 'src/krusty2/ManagedTexture.cpp',
+           'src/krusty2/PCTexMap.cpp', 'src/krusty2/TextureManaged.cpp',
            'src/krusty2/TextureCache.cpp')
 PROVIDERS = (
     ('??0PCTextureMap@@QAE@PAVTextureMapManager@@H@Z', 0x4c5f00, 46, SOURCES[2]),

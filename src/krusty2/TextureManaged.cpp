@@ -1,4 +1,4 @@
-// ManagedTexture.cpp
+// TextureManaged.cpp
 //
 // The textures a texture cache manages: their place on the cache's pages, the
 // texture coordinates remapped to it, their residency and their use.

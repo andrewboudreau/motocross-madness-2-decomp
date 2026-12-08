@@ -354,7 +354,7 @@
       "value": 24
     },
     "case_count:tests/test_terrain_texture_connections.py": {
-      "covers": ["src/krusty2/ManagedTexture.cpp", "src/krusty2/PCTexMap.cpp", "src/krusty2/Terrain.cpp", "src/krusty2/TerrainSupport.cpp", "src/krusty2/TextureCache.cpp", "src/krusty2/targets.json", "tests/test_terrain_texture_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/PCTexMap.cpp", "src/krusty2/Terrain.cpp", "src/krusty2/TerrainSupport.cpp", "src/krusty2/TextureCache.cpp", "src/krusty2/TextureManaged.cpp", "src/krusty2/targets.json", "tests/test_terrain_texture_connections.py", "tools/run_calibration.py"],
       "tests": ["tests/test_terrain_texture_connections.py"],
       "value": 107
     },
