@@ -170,8 +170,6 @@ void CloseDialogCallback(UIDialog* dialog)
 //! nonmatching -> DIALOGPROCS.md#maindlghandleevent
 void MainDlg::HandleEvent(DialogEvent* event)
 {
-    char name[16];
-    char path[260];
     int count;
     void* address;
     unsigned long size;
@@ -434,7 +432,9 @@ void MainDlg::HandleEvent(DialogEvent* event)
                 list->Sort(1);
                 list->SelectRowByText(g_TrackGame->mode.profileName);
             } else if (event->code == 0x32) {
+                char name[16];
                 COPY_TEXT(name, list->GetRowText(g_RemoveProfileRow), 16);
+                char path[260];
                 sprintf(path, "%s\\%s", "ui\\profile", name);
                 if (g_TrackGame->profileDirectory->DeleteTree(path)) {
                     g_TrackGame->profileDirectory->Scan();

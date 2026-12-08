@@ -671,7 +671,7 @@
     "garage_material:src/krusty2/dlgprocs.cpp": {
       "covers": ["src/krusty2/dlgprocs.cpp"],
       "tests": ["tests/test_garage_material_connections.py"],
-      "value": {"sections": 557, "relocations": 4155, "sha256": "fccffb5e243b04adc210291d288708e6fd889af972b5023630379e25713f043b"}
+      "value": {"sections": 557, "relocations": 4155, "sha256": "4ea674e88773c13c8848ad9fc08d5f393b4d46fe59bc7c82aac699e537fdad04"}
     },
     "gearbox:src/krusty2/Bike.cpp:0x405190": {
       "covers": ["src/krusty2/Bike.cpp"],
@@ -922,7 +922,7 @@
     "race_event:src/krusty2/dlgprocs.cpp:?HandleEvent@MainDlg@@UAEXPAUDialogEvent@@@Z": {
       "covers": ["src/krusty2/dlgprocs.cpp"],
       "tests": ["tests/test_race_event_connections.py"],
-      "value": {"function_size": 5292, "sha256": "20ceb2a86a894ac3c783d6a6f2c2364b341e4b975a27fc3b422d6c8e6877ffe8"}
+      "value": {"function_size": 5292, "sha256": "84279c853fc2d9ce2ce41ddcf12c9ddfcc975a3389c62bbdbe1b73d80ba0eb6a"}
     },
     "race_event:src/krusty2/dlgprocs.cpp:?LeaveMenusForRace@@YAXXZ": {
       "covers": ["src/krusty2/dlgprocs.cpp"],
@@ -1217,7 +1217,7 @@
     "resolved:src/krusty2/dlgprocs.cpp:0x44b200": {
       "covers": ["src/krusty2/dlgprocs.cpp"],
       "tests": ["tests/test_race_control_connections.py"],
-      "value": {"candidate_size": 5292, "matching_positions": 962, "sha256": "4f2334f0bd2edbfafdf8407310fa2ce13d0bb565421560f8fd89870f0ad5f509"}
+      "value": {"candidate_size": 5292, "matching_positions": 972, "sha256": "80973c2de03726a01ff8b9c1a029ccc721b29e57591880f66a06fe071c1edb6a"}
     },
     "resolved:src/krusty2/soultree.cpp:0x4fb8c0": {
       "covers": ["src/krusty2/soultree.cpp"],
@@ -1667,7 +1667,7 @@
     "uianim:src/krusty2/dlgprocs.cpp": {
       "covers": ["src/krusty2/dlgprocs.cpp"],
       "tests": ["tests/test_uianim_connections.py"],
-      "value": {"sections": 557, "relocations": 4155, "sha256": "fccffb5e243b04adc210291d288708e6fd889af972b5023630379e25713f043b"}
+      "value": {"sections": 557, "relocations": 4155, "sha256": "4ea674e88773c13c8848ad9fc08d5f393b4d46fe59bc7c82aac699e537fdad04"}
     },
     "vector_add_assign:src/krusty2/BoundingBoxTreeQuery.cpp": {
       "covers": ["src/krusty2/BoundingBoxTreeQuery.cpp"],

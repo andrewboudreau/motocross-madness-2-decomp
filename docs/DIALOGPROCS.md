@@ -286,11 +286,21 @@ the length and again for the copy, which a function would do once.
 
 ### MainDlg::HandleEvent
 
-`0x0044b200`, 5232 bytes, tagged `//! nonmatching`: 962/5292 (aligned
-1366/1377; re-measured 2026-12-07). The same cases, calls and strings;
+`0x0044b200`, 5232 bytes, tagged `//! nonmatching`: 972/5292, 1371 of 1381
+instructions aligned, census score 0.984 (2026-12-07). The profile-delete
+branch (event code 0x32) declares the `name` and `path` buffers it alone
+uses, where they were at function scope: VC6 then shares one slot between
+the two ConnectionInfoType[5] arrays and the frame is retail's 0x6c4, so the
+body equals retail's up to +0x24b (`tools/mutation_search.py` found it;
+either buffer moved alone gives the same strict count and score). Before:
+962/5292 and 0.956, first divergence the `sub esp` (0xc64), 62 instructions
+differing as is and 13 with frame slots and registers masked, now 23 and
+11. The notes below describe the 0xc64 frame.
+
+The same cases, calls and strings;
 retail shares one frame slot between the two ConnectionInfoType[5] arrays
-(frame 0x6c4), VC6 here gives each array its own slot (frame 0xc64), so
-every later frame offset differs. Retail also keeps the constant 1 in edi
+(frame 0x6c4), VC6 gave each array its own slot (frame 0xc64), so
+every later frame offset differed. Retail also keeps the constant 1 in edi
 through the MenuSingle branch (`mov edi, 1` at +0x24d, then six `push edi`
 and the `movieRestartPending` store at +0x268) where VC6 here pushes and
 stores the immediate. One array at
