@@ -146,8 +146,8 @@ second time for the `+ prev` (+0x752..+0x7a2), where ours subtracts the named
 copy `prev` formed once (+0x761): 6 instructions against 9, the whole gap
 between 673 and 676 instructions in the strict census. Kind 0x65, the
 wrecker's tag, would reach the static solver with angScale unset; both
-callbacks drop that kind first. The forms tried, session by session, are in
-its `targets.json` note.
+callbacks drop that kind first. The forms tried are in its `targets.json`
+note.
 
 ### Collision callbacks
 
@@ -183,15 +183,15 @@ DistributeContactForce gets retail's order from the same loop, and removing
 both BikeWheelDistance calls of the two-wheel branch flips it
 ([NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md)). Forms tried, none better:
 
-- Session 17: BikeContactDistance for one or both wheel distances (3/5) and
+- BikeContactDistance for one or both wheel distances (3/5) and
   BikeWheelDistance in the contact loop (55/79) are worse.
-- Round 15, all 1677 unless noted: i, active or total cleared early (at the
+- All 1677 unless noted: i, active or total cleared early (at the
   top or after contactTotal, 12 combinations); `active = 0` before
   `total = 0.0f` (1676); `last` initialised (71 to 184); an inline element
   accessor over (list, i), (i, list), (this, i), (i, this) or a byte offset,
   in the first, the second or both loops; a list local in the second loop.
 
-Sessions 14f, 15, 18 and 22 are in its `targets.json` note.
+Earlier forms are in its `targets.json` note.
 
 ### ComputeDriveTorque
 
@@ -390,7 +390,7 @@ misreads), so this is an exchange of operands, not a renaming of slots.
 - Inert: the declaration order of push, base, torque and offset and of len
   and result; push declared per branch (1555); spin, d or lenSq at function
   scope.
-- Per component (session 14f, against
+- Per component (against
   [VC6_PATTERN_CORPUS.md](VC6_PATTERN_CORPUS.md) section 6): in the airborne
   cross retail loads spin.y before torque.z and torque.x but spin.x after
   torque.z and torque.y, so only spin.x acts like a directly stored frame

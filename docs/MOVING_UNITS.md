@@ -39,7 +39,7 @@ Rewritten references, by kind:
 | `file-key` | `__FILE__:<name>` binding keys: the tools key the literal by the lower-cased basename |
 | `basename` | the file name in prose, comments and strings |
 | `stem` | a Python literal equal to the old stem (paths built from names), when the folder stays and no C++ identifier has that name |
-| `path-suffix` | a tail such as `/Old.cpp` or `reconstructed/Old.cpp` that ends exactly one tracked path, a moved one; respelled from the same folder (`sub/Old.cpp` names `src/krusty2/sub/Old.cpp` from `src/krusty2/`, and so does its new spelling) |
+| `path-suffix` | a tail such as `/Old.cpp` or `reconstructed/Old.cpp` that ends exactly one tracked path, a moved one; respelled from the same folder (from `src/krusty2/`, `sub/Old.cpp` names the `Old.cpp` of its `sub` folder, and so does its new spelling) |
 
 Reported, never rewritten (`--apply` refuses while any remain, unless
 `--allow-unclassified`):
@@ -223,7 +223,7 @@ from or extra in the manifest, or a name that is not a retail spelling.
     where its name sorts ([RENDER_TARGET.md](RENDER_TARGET.md)), so it
     stays its own unit; its 8 cases are strict exact. The manifest counted
     a function at a fold address that only one unit registers as `between`
-    evidence; since U3's second round folds count for nothing (above), so
+    evidence; since 2026-12-07 folds count for nothing (above), so
     the merge plan is gone: the unit is unnamed at `0x004e8c50`, today's
     link-order count fell from 34 to 33, and no other plan changed (the
     evidence counts of nine other units fell, and Game.cpp's and

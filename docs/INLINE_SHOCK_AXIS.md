@@ -54,10 +54,10 @@ store and rounding order; as a separate statement VC6 emits `fld [1.0]; fdiv st(
 where retail has `fld st(0); fdivr [1.0]`. It uses the inline `sqrt` instruction;
 there is no new math wrapper, forced link alias, or copied implementation bytes.
 
-`src/krusty2/Shock.cpp` (promoted from `samples/physics/suspension/`)
-includes the canonical source, and the game build compiles the body only there. All 27
-registered suspension targets remain strict, including its constructors,
-other methods and private vector initializers. Same-path before/after proofs
+`src/krusty2/Shock.cpp` includes the canonical source, and the game build
+compiles the body only there. All 27 registered suspension targets remain
+strict, including its constructors, other methods and private vector
+initializers. Same-path before/after proofs
 preserve every nondebug section byte, flag, relocation kind, addend and resolved
 local destination:
 
