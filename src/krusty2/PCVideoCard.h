@@ -64,7 +64,7 @@ public:
     int SetGDISurfaceVisible(int enable);               // GUIManager.cpp calls it
 
     IDirectDraw7* directDraw;  // from DirectDrawCreateEx
-    Direct3D* direct3D;        // IDirect3D7 (QueryInterface)
+    IDirect3D7* direct3D;      // from QueryInterface
     void* surfacePalette;
     IDirectDrawSurface7* primarySurface; // primary; PCGame's OnActivate restores it when lost
     IDirectDrawSurface7* backBuffer;     // back buffer; the render target draws to it when there is no renderSurface

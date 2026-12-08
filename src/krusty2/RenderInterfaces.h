@@ -221,8 +221,8 @@ struct IDirectDraw7 {
     virtual long __stdcall GetDeviceIdentifier(void* identifier, unsigned long flags);
 };
 
-// The display's Direct3D object (IDirect3D7, from QueryInterface).
-struct Direct3D {
+// The display's Direct3D object, from QueryInterface.
+struct IDirect3D7 {
     virtual long __stdcall QueryInterface();
     virtual long __stdcall AddRef();
     virtual long __stdcall Release();
