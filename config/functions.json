@@ -72,7 +72,7 @@
       "unit": "src/krusty2/BackgroundImage.cpp",
       "diagnosis": "S",
       "reason": "zero register: VC6 caches 0 in edi (`xor edi, edi` +0x17) for two stores retail makes with immediates (VC6_ZERO_REGISTER), and with edi taken the region loop reloads surface's home three times (+0x15d, +0x1a2, +0x207): 222 instructions against 219",
-      "doc": "VC6_ZERO_REGISTER.md",
+      "doc": "BACKGROUNDIMAGE.md#getdc",
       "note": "block layout as retail; VC6 caches 0 in edi (`xor edi, edi`, `mov [esp + N], edi`) where retail stores immediates, which moves the region loop's registers; two counted zero stores (`surface`'s home, `copyDcNext`) with `edi` already pushed meet the cache threshold ([VC6_ZERO_REGISTER](VC6_ZERO_REGISTER.md))",
       "measured": {"symbol": "?GetDc@BackgroundImage@@QAEHPAPAXPAUCameraRect@@HHPAH21@Z", "object": "BackgroundImage.obj", "score": 0.807, "size": 678, "first_divergence": {"offset": 23, "retail": "mov dword ptr [esp + 8], 0", "built": "xor edi, edi"}, "shape": {"kind": "structural", "insns": [222, 219], "diffs": [53, 52, 19, 21], "calls": true, "misreads": null}}
     },
@@ -443,7 +443,7 @@
       "unit": "src/krusty2/EcoSystem.cpp",
       "diagnosis": "S",
       "reason": "constant register: VC6 caches 1 in edi (`mov edi, 1` +0x1fe) for `method = 1` and `i = 1` where retail stores the immediates (+0x206, +0x25b); two counted stores with edi already pushed meet VC6's threshold (VC6_ZERO_REGISTER, reproduced by a probe)",
-      "doc": "VC6_ZERO_REGISTER.md",
+      "doc": "ECOSYSTEM.md#ecosystemreadest",
       "note": "3 code diffs: `mov edi, 1 ; mov [esi + 0x30], edi` vs `mov dword ptr [esi + 0x30], 1`; `mov [esp + N], edi` vs `mov dword ptr [esp + N], 1` (the constant 1 of `method = 1` / `i = 1` kept in `edi`); VC6 over-caches: two counted stores with `edi` already pushed for the string expansions, reproduced by a probe ([VC6_ZERO_REGISTER](VC6_ZERO_REGISTER.md))",
       "measured": {"symbol": "?ReadEst@EcoSystem@@QAEHPADPAVFileStream@@@Z", "object": "EcoSystem.obj", "score": 0.997, "size": 2629, "first_divergence": {"offset": 510, "retail": null, "built": "mov edi, 1"}, "shape": {"kind": "structural", "insns": [793, 792], "diffs": [3, 3, 3, 3], "calls": true, "misreads": null}}
     },
