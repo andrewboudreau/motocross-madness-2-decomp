@@ -1,4 +1,4 @@
-// AxisSettle.cpp
+// Physics.cpp
 //
 // Adds an acceleration to a body's acceleration without letting it start an
 // axis at rest or reverse a moving one. The bike's and the physics object's

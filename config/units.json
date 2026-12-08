@@ -114,7 +114,6 @@
     {"path": "src/krusty2/ArcadeObject.cpp", "retail_name": "ArcadeObject.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "between": 2, "class": 5, "file_key": 1}, "span": ["0x00401260", "0x00401939"], "functions": 9, "in_span": 9, "retail_order": 1, "planned": "src/krusty2/ArcadeObject.cpp", "plan": "keep"},
     {"path": "src/krusty2/Arrow.cpp", "retail_name": "Arrow.cpp", "evidence": "strong", "counts": {"file_key": 1}, "span": ["0x004019d0", "0x00401a2b"], "functions": 2, "in_span": 2, "retail_order": 2, "planned": "src/krusty2/Arrow.cpp", "plan": "keep"},
     {"path": "src/krusty2/AuralScape.cpp", "retail_name": "AuralScape.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "between": 31, "class": 7, "file_key": 1}, "span": ["0x004020e0", "0x00403c10"], "functions": 52, "in_span": 40, "retail_order": 3, "planned": "src/krusty2/AuralScape.cpp", "plan": "keep"},
-    {"path": "src/krusty2/AxisSettle.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004cb6e0", "0x004cbb02"], "functions": 1, "in_span": 1, "retail_order": 118, "planned": "src/krusty2/AxisSettle.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/BackgroundImage.cpp", "retail_name": "BackgroundImage.cpp", "evidence": "confirmed", "counts": {"anchor": 3, "between": 1, "class": 15, "doc": 1}, "span": ["0x00403d50", "0x00404deb"], "functions": 20, "in_span": 19, "retail_order": 4, "planned": "src/krusty2/BackgroundImage.cpp", "plan": "keep"},
     {"path": "src/krusty2/BackgroundImageHooks.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": null, "functions": 0, "in_span": 0, "retail_order": null, "planned": "src/krusty2/BackgroundImageHooks.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/BaseObject.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00405120", "0x00405190"], "functions": 5, "in_span": 4, "retail_order": 5, "planned": "src/krusty2/BaseObject.cpp", "plan": "unnamed"},
@@ -246,6 +245,7 @@
     {"path": "src/krusty2/PCTexMap.cpp", "retail_name": "PCTexMap.cpp", "evidence": "confirmed", "counts": {"anchor": 5, "between": 10, "class": 10, "doc": 1, "run": 1}, "span": ["0x004c5f00", "0x004c9494"], "functions": 26, "in_span": 26, "retail_order": 115, "planned": "src/krusty2/PCTexMap.cpp", "plan": "keep"},
     {"path": "src/krusty2/PCVideoCard.cpp", "retail_name": "PCVideoCard.cpp", "evidence": "confirmed", "counts": {"anchor": 3, "between": 1, "doc": 1, "run": 18}, "span": ["0x004c94a0", "0x004cb66a"], "functions": 22, "in_span": 22, "retail_order": 116, "planned": "src/krusty2/PCVideoCard.cpp", "plan": "keep"},
     {"path": "src/krusty2/PeakHold.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004cb670", "0x004cb6db"], "functions": 3, "in_span": 3, "retail_order": 117, "planned": "src/krusty2/PeakHold.cpp", "plan": "unnamed"},
+    {"path": "src/krusty2/Physics.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004cb6e0", "0x004cbb02"], "functions": 1, "in_span": 1, "retail_order": 118, "planned": "src/krusty2/Physics.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/PhysicsBody.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004cbc50", "0x004cbf1b"], "functions": 8, "in_span": 8, "retail_order": 119, "planned": "src/krusty2/PhysicsBody.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/PhysicsRigidBody.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004cc060", "0x004cca85"], "functions": 18, "in_span": 18, "retail_order": 120, "planned": "src/krusty2/PhysicsRigidBody.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/PickDevice.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004ccbd0", "0x004cde16"], "functions": 8, "in_span": 8, "retail_order": 121, "planned": "src/krusty2/PickDevice.cpp", "plan": "unnamed"},
@@ -332,8 +332,8 @@
   "baseline": {
     "retail_alphabetical": 0,
     "link_order": {
-      "current": 18,
-      "planned": 17
+      "current": 17,
+      "planned": 16
     },
     "line_order_total": 5,
     "line_order": {

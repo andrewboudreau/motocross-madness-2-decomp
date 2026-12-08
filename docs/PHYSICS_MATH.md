@@ -10,7 +10,7 @@ confirmed against the verified demo executable.
 | Canonical source | Function | Retail VA | Bytes |
 |---|---|---:|---:|
 | `src/krusty2/OrientationAngles.cpp` | `OrientationAnglesFromVectors` | `0x004b5a60` | 657 |
-| `src/krusty2/AxisSettle.cpp` | `AddAccelerationWithoutReversal` | `0x004cb6e0` | 1058 |
+| `src/krusty2/Physics.cpp` | `AddAccelerationWithoutReversal` | `0x004cb6e0` | 1058 |
 | `src/krusty2/CrossProduct.cpp` | `CrossProductCall` | `0x00515600` | 91 |
 | `src/krusty2/Math3D.cpp` | `MatrixZero` | `0x004a13e0` | 41 |
 | `src/krusty2/Math3D.cpp` | `IntegrateAdamsBashforth2` | `0x004a1d10` | 71 |
@@ -42,14 +42,14 @@ functions have COFF static storage class, so different units do not define
 competing external symbols. The original header dependencies and declaration
 order are preserved.
 
-AxisSettle's eight initializer thunks/bodies also match retail exactly at
+Physics.cpp's eight initializer thunks/bodies also match retail exactly at
 `0x004cbb10..0x004cbc10`, with bindings for vector storage at
 `0x00689970..0x006899a0`. Their grouping with the axis function is a strong
 inference from the adjacent initializer set and surrounding units; no literal
 source name or RTTI confirms original ownership. The other three units' local
 initializer copies have no assigned retail ownership. In particular, Math3D
 groups functions from separate retail ranges. Seven exact function bodies and
-the eight exact AxisSettle initializer functions do not establish whole-unit
+the eight exact Physics.cpp initializer functions do not establish whole-unit
 retail identity or original initializer ordering in a linked executable.
 
 The existing physics manifests now route all fifteen checks to canonical
@@ -85,7 +85,7 @@ The header the physics and the scene share. Its name, the type names and its
 original ownership are ours (tier 3). Math3D.cpp, QuatUtil.cpp
 ([QUATUTIL.md](QUATUTIL.md)), MatrixUtil.cpp ([MATRIX_UTIL.md](MATRIX_UTIL.md)),
 BoundingBoxTreeQuery.cpp (MatrixMultiply), VectorCalls.cpp, CrossProduct.cpp,
-OrientationAngles.cpp and AxisSettle.cpp define what it declares.
+OrientationAngles.cpp and Physics.cpp define what it declares.
 
 ### Types
 
@@ -193,7 +193,7 @@ link order its unit's name falls between those two (Pe..Ph). Retail writes
 the sum as `accel + added` on the x axis and `added + accel` on y and z, so the
 three axes are written out rather than generated from one helper. SignOf and
 Magnitude compare with 0.0f and negate with `fchs`, where `fabs` gives other
-code. AxisSettle.cpp tags the function and the pair `//! codegen`.
+code. Physics.cpp tags the function and the pair `//! codegen`.
 [NAMING.md](NAMING.md#encoded-strings-radar-statics-and-the-axis-helper-2026-11-29)
 has the evidence for the names.
 

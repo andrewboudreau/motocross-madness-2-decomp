@@ -16,7 +16,7 @@ from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
 EXE = Path(os.environ.get('MCM2_EXE', ROOT / 'work/game/mcm2.exe'))
-PROVIDERS = ('AxisSettle', 'CrossProduct', 'Math3D', 'OrientationAngles')
+PROVIDERS = ('CrossProduct', 'Math3D', 'OrientationAngles', 'Physics')
 
 
 @unittest.skipUnless(os.environ.get('VC6_ROOT') and EXE.is_file(),
@@ -92,7 +92,7 @@ class PhysicsMathProviderTests(unittest.TestCase):
             for name in PROVIDERS:
                 obj = objects[name]
                 # These header-generated copies must remain local to each object.
-                # Only AxisSettle's initializer addresses are attributed to retail.
+                # Only Physics.cpp's initializer addresses are attributed to retail.
                 constants = [s for s in obj.symbols if s.name.startswith('_kVec3')]
                 self.assertEqual({s.name for s in constants}, {
                     '_kVec3Zero', '_kVec3XAxis', '_kVec3YAxis', '_kVec3ZAxis'})
