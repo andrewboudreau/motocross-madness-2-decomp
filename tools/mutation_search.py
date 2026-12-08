@@ -47,9 +47,18 @@ of tools/linked_accuracy.py), aligned instructions, shape kind, and the
 other functions of the unit whose instructions changed or whose census score
 fell (declaration-count side effects).
 
+Each variant's `swap`, `fold`, `introduce` and initializer-moving `declplace`
+edits get tools/variant_checks.py's order check, its `loop` and `invert` edits
+the loop and branch shape check: whether retail runs the moved operations in
+the variant's order, and whether retail's loops and arms have the variant's
+shape. A variant a check contradicts ranks below the sound ones, as one whose
+masked structure is worse does; every result carries the verdicts and the
+retail offsets they rest on.
+
   python tools/mutation_search.py 0x0047b490 --budget 60 -j 2
   python tools/mutation_search.py 0x0047b490 --dry-run      # base compile, sites, template
   python tools/mutation_search.py 0x0047b490 --sites-only   # sites without VC6
+  python tools/mutation_search.py 0x004bdc00 --try SWAP12   # one assignment, scored and checked
 
 Output goes to work/mutation-search/<VA>/: template/<unit>.cpp (a
 sweep_variants template; report.json holds the command that sweeps it),
@@ -1276,10 +1285,11 @@ class Site:
     priority: int = 1
     distance: int = 0
     labels: list = field(default_factory=list)      # a description of each alternative
+    refs: dict = field(default_factory=dict)        # the statements the edit moves (tools/variant_checks.py)
 
     @property
     def count(self) -> int:
-        return len(self.parts[0].alts)
+        return len(self.parts[0].alts) if self.parts else 0
 
 
 class Source:
@@ -1461,10 +1471,10 @@ class SiteFinder:
         self.sites: list[Site] = []
         self.taken = set(self.an.identifiers) | set(self.an.locals) | set(fn.params) | set(self.env.locals)
 
-    def add(self, kind: str, parts: list, note: str, labels: list | None = None) -> None:
+    def add(self, kind: str, parts: list, note: str, labels: list | None = None, refs: dict | None = None) -> None:
         first = min(self.src.line(p.start) for p in parts)
         last = max(self.src.line(max(p.start, p.end - 1)) for p in parts)
-        self.sites.append(Site(kind, parts, note, first, last, labels=labels or ['as is', note]))
+        self.sites.append(Site(kind, parts, note, first, last, labels=labels or ['as is', note], refs=refs or {}))
 
     def find(self, kinds=KINDS) -> list[Site]:
         for kind in kinds:
@@ -1560,7 +1570,7 @@ class SiteFinder:
                 _, b_end = self.src.lines_span(b.start, b.end)
                 part = Part(s0, b_end, [[(s0, b_end)], [(a_end, b_end), (s0, a_end)]], lines=True)
                 self.add('swap', [part], f'swap the statements at lines {self.src.line(a.start)} and '
-                                         f'{self.src.line(b.start)}')
+                                         f'{self.src.line(b.start)}', refs={'a': a, 'b': b})
 
     # ---------------------------------------------------------------- temporaries
     def find_fold(self) -> None:
@@ -1593,7 +1603,10 @@ class SiteFinder:
                                   [[(use.start, use.end)], _wrap(d.init, _needs_parens(d.init, parent, right))])
             if p2.start < decl_lines[1]:
                 continue
-            self.add('fold', [p1, p2], f'fold {d.name} = {self.text(d.init)} into line {self.src.line(use.start)}')
+            kids = s.parent.kids
+            holder = _child_of(s.parent, use_stmt)
+            self.add('fold', [p1, p2], f'fold {d.name} = {self.text(d.init)} into line {self.src.line(use.start)}',
+                     refs={'decl': s, 'use': use_stmt, 'mid': kids[kids.index(s) + 1:kids.index(holder)]})
 
     def _fold_safe(self, decl: Stmt, use: Node, use_stmt: Stmt, init: Node) -> bool:
         """Nothing between the declaration and the use changes what the initializer reads or calls."""
@@ -1649,7 +1662,7 @@ class SiteFinder:
                 if p2.start < at:
                     continue
                 self.add('introduce', [p1, p2], f'{_type_decl(t, name)} = {self.text(n)} before line '
-                                                 f'{self.src.line(s.start)}')
+                                                 f'{self.src.line(s.start)}', refs={'stmt': s, 'expr': n})
 
     def _introducible(self, n: Node, root: Node, s: Stmt) -> bool:
         if n is root and s.kind in ('expr', 'decl'):
@@ -1691,7 +1704,7 @@ class SiteFinder:
                     part = Part(head[0], head[1], [[head], [(head[0], s.start), 'while (1)',
                                                             (s.head_end, head[1])]], lines=True)
                     self.add('loop', [part], f'for (;;) -> while (1) at line {self.src.line(s.start)}',
-                             ['for (;;)', 'while (1)'])
+                             ['for (;;)', 'while (1)'], refs={'loop': s})
                 continue
             if s.kind not in ('for', 'while') or s.parent is None or s.parent.kind != 'block':
                 continue
@@ -1715,13 +1728,13 @@ class SiteFinder:
                 if cond.kind == 'num' and cond.op == '1':
                     part = Part(head[0], head[1], [[head], [pre, 'for (;;)', tail]], lines=True)
                     self.add('loop', [part], f'while (1) -> for (;;) at line {self.src.line(s.start)}',
-                             ['while (1)', 'for (;;)'])
+                             ['while (1)', 'for (;;)'], refs={'loop': s})
                     continue
                 p1 = Part(head[0], head[1], [[head], [pre, 'if (', *cond_seg, ')\n', indent, 'do', tail]],
                           lines=True)
                 p2 = Part(close[0], close[1], [[close], do_close], lines=True)
                 self.add('loop', [p1, p2], f'while -> guarded do-while at line {self.src.line(s.start)}',
-                         ['while', 'guarded do-while'])
+                         ['while', 'guarded do-while'], refs={'loop': s})
                 continue
             # for (init; cond; step)
             if s.init is not None and not self.src.single_line(s.init.start, s.init.end):
@@ -1741,7 +1754,7 @@ class SiteFinder:
             p1 = Part(head[0], head[1], head_alts, lines=True)
             p2 = Part(close[0], close[1], close_alts, lines=True)
             self.add('loop', [p1, p2], f'for loop at line {self.src.line(s.start)} as '
-                                       f'{" / ".join(labels[1:])}', labels)
+                                       f'{" / ".join(labels[1:])}', labels, refs={'loop': s})
 
     # ---------------------------------------------------------------- if/else
     def negate(self, c: Node) -> list:
@@ -1777,7 +1790,7 @@ class SiteFinder:
                    (then.end, other.start), (then.start, then.end), (other.end, end)]
             part = Part(first, end, [[(first, end)], alt], lines=True)
             self.add('invert', [part], f'invert the if at line {self.src.line(s.start)} ({self.text(s.cond)} -> '
-                                       f'{_render_segments(self.fn.text, neg)})')
+                                       f'{_render_segments(self.fn.text, neg)})', refs={'if': s})
 
     # ---------------------------------------------------------------- compound assignment
     def find_compound(self) -> None:
@@ -1933,7 +1946,8 @@ class SiteFinder:
         p1 = Part(decl_lines[0], decl_lines[1], alts1, lines=True)
         p2 = Part(hold_lines[0], hold_lines[1], alts2, lines=True)
         self.add('declplace', [p1, p2], f'{d.name}: declared at line {self.src.line(holder.start)} instead of '
-                                        f'{self.src.line(s.start)}', labels)
+                                        f'{self.src.line(s.start)}', labels,
+                 refs={'decl': s, 'holder': holder} if d.init is not None else {})
 
     def _up(self, s: Stmt, d: Declarator) -> None:
         """A block declaration moved to the function top."""
@@ -2404,19 +2418,25 @@ def structure_worse(masked: list[int], base: list[int]) -> bool:
     return masked[1] > base[1] or masked[3] > base[3]
 
 
+def sound(r: dict) -> bool:
+    """A variant whose masked structure is no worse than the base's and that no check of
+    tools/variant_checks.py contradicts."""
+    return not r.get('structure_worse', False) and not r.get('contradicted')
+
+
 def key_of(r: dict) -> tuple:
-    """Exact first, then a variant whose masked structure is no worse than the base's, then the census."""
-    return (bool(r.get('exact')), not r.get('structure_worse', False), r.get('census', -1.0),
-            r.get('matching', -1), r.get('aligned', -1))
+    """Exact first, then a sound variant, then the census."""
+    return (bool(r.get('exact')), sound(r), r.get('census', -1.0), r.get('matching', -1), r.get('aligned', -1))
 
 
 class Search:
     def __init__(self, target: Target, template_text: str, sites: list[Site], scorer: Scorer, out: Path,
-                 newline: str, budget: int, seed: int, log=print):
+                 newline: str, budget: int, seed: int, log=print, checker=None):
         import tools.sweep_variants as S
         self.S = S
         self.target, self.sites, self.scorer, self.out = target, sites, scorer, out
         self.newline, self.budget, self.log = newline, budget, log
+        self.checker = checker              # tools/variant_checks.py's Checker, or None
         self.nodes = S.parse_template(template_text)
         self.dims = S.dimensions(self.nodes)
         self.rng = random.Random(seed)
@@ -2456,6 +2476,12 @@ class Search:
                     row['compile_error'] = err
                 else:
                     row.update(self.scorer.score(obj))
+                    if self.checker is not None and not row['exact']:
+                        try:
+                            row['checks'] = self.checker.check(obj, row['assignment'])
+                            row['contradicted'] = row['checks']['contradicted']
+                        except Exception as exc:    # noqa: BLE001 - an unchecked variant is reported as such
+                            row['check_error'] = f'{type(exc).__name__}: {exc}'
             except Exception as exc:        # noqa: BLE001 - a broken variant is data, not a crash
                 row['score_error'] = f'{type(exc).__name__}: {exc}'
             finally:
@@ -2480,7 +2506,9 @@ class Search:
         improvers = sorted((r for r in rows if key_of(r) > bkey), key=key_of, reverse=True)
         sig = ('census', 'matching', 'aligned', 'candidate_size')
         effective = [r for r in rows if tuple(r[k] for k in sig) != tuple(base[k] for k in sig)]
-        self.log(f'  singles: {len(rows)} scored, {len(improvers)} raise the score, {len(effective)} change the body')
+        contradicted = sum(1 for r in rows if r.get('contradicted'))
+        self.log(f'  singles: {len(rows)} scored, {len(improvers)} raise the score, {len(effective)} change the body'
+                 + (f', {contradicted} contradicted at retail\'s bytes' if contradicted else ''))
         if len(improvers) > 1 and not self.spent():
             current, best = dict(improvers[0]['assignment']), improvers[0]
             for r in improvers[1:]:
@@ -2518,6 +2546,101 @@ def unified(original: str, changed: str, name: str) -> str:
                                         f'a/{name}', f'b/{name}', n=2))
 
 
+def print_row(tag: str, r: dict, base: dict, evidence: bool = False) -> None:
+    """A scored variant: its measurements against the base's, its edits and its checks' verdicts."""
+    from tools import variant_checks as V
+    print(f'  {tag} v{r["index"]:<4} strict {r["matching"]}/{r["compared"]}{" EXACT" if r["exact"] else ""}'
+          f' census {r["census"]:.4f} (base {base["census"]:.4f}) aligned {r["aligned"]}/{r["retail_insns"]}'
+          f' {r["kind"]}, masked diffs {r["masked_diffs"]} (base {base["masked_diffs"]})'
+          f'{" STRUCTURE WORSE" if r["structure_worse"] else ""}'
+          f'{" CONTRADICTED (" + ", ".join(r["contradicted"]) + ")" if r.get("contradicted") else ""}'
+          f'; other functions changed {len(r.get("changed_others", []))}, lowered {len(r.get("lowered_others", []))}')
+    for e in r['edits']:
+        print(f'       {e[:120]}')
+    if r.get('check_error'):
+        print(f'       checks failed: {r["check_error"]}')
+    elif evidence:
+        for line in V.details(r.get('checks')):
+            print(f'       {line}')
+    elif V.summary(r.get('checks')):
+        print(f'       checks: {V.summary(r.get("checks"))}')
+
+
+@dataclass
+class Prepared:
+    """A function's base compiled and scored, its parsed body and its sites."""
+    target: Target
+    text: str
+    newline: str
+    scorer: Scorer
+    base: dict
+    base_obj: Path
+    focus: list
+    lines: tuple
+    fn: Function
+    env: TypeEnv
+    sites: list
+
+
+def prepare(spec: str, out: Path, vc6_root: str, exe: str, jobs: int = 2, kinds=KINDS) -> Prepared:
+    """Compile and score the base of the function `spec` names (a VA or a symbol) into `out`/base and
+    find its sites of `kinds`, named as a search of the same kinds names them."""
+    from tools.function_registry import function_name
+    target = resolve_target(spec)
+    qualified = function_name(target.symbol)
+    text, newline = read_unit(target.unit)
+    out.mkdir(parents=True, exist_ok=True)
+    scorer = Scorer(target, vc6_root, exe, jobs)
+    base_obj, err = scorer.compile(text, out / 'base', newline)
+    if base_obj is None:
+        raise SystemExit(f'the base does not compile: {err}')
+    base = scorer.score(base_obj, base=True)
+    focus, lo, hi = divergence_lines(scorer, base_obj)
+    local_types, layouts, returns = load_types(base_obj, qualified)
+    fn = parse_function(text, qualified, known_types(text, layouts), line=lo or None)
+    env = TypeEnv(fn, local_types, layouts, returns)
+    sites = SiteFinder(fn, env).find(kinds)
+    return Prepared(target, text, newline, scorer, base, base_obj, focus, (lo, hi), fn, env, sites)
+
+
+def evaluate(p: Prepared, asg: dict[str, int], out: Path) -> tuple[dict, str]:
+    """Compile, score and check one assignment of `p`'s sites ({name: alternative}) into `out`/try:
+    (the result row, the variant's text)."""
+    import tools.sweep_variants as S
+    from tools import variant_checks as V
+    by_name = {s.name: s for s in p.sites}
+    for name, k in asg.items():
+        if name not in by_name:
+            raise SystemExit(f'{name}: no such site; a --dry-run with the same --kinds lists them')
+        if not 0 < k < by_name[name].count:
+            raise SystemExit(f'{name}: alternatives 1..{by_name[name].count - 1}')
+    chosen = [by_name[n] for n in asg]
+    rendered, kept = build_template(p.text, chosen)
+    if len(kept) != len(chosen):
+        raise SystemExit(f'the sites clash or cannot be expressed together: {sorted(set(asg) - {s.name for s in kept})}')
+    checker = V.Checker(p.scorer, p.fn, p.env, p.text, kept, p.base_obj)
+    search = Search(p.target, rendered, kept, p.scorer, out / 'try', p.newline, 1, 1, checker=checker)
+    row = search.run_batch([asg], 'try')[0]
+    return row, S.render(search.nodes, asg)
+
+
+def try_assignment(spec: str, p: Prepared, out: Path) -> int:
+    """Score and check one assignment of the sites (`NAME` or `NAME=K`, comma-separated)."""
+    asg: dict[str, int] = {}
+    for item in spec.split(','):
+        name, _, k = item.strip().partition('=')
+        asg[name] = int(k) if k else 1
+    row, rtext = evaluate(p, asg, out)
+    write_text(out / 'try.cpp', rtext, p.newline)
+    (out / 'try.diff').write_text(unified(p.text, rtext, p.target.unit.name), encoding='utf-8')
+    if 'census' not in row:
+        raise SystemExit(f'the variant failed: {row.get("compile_error") or row.get("score_error")}')
+    print_row('try', row, p.base, evidence=True)
+    print(f'  {"sound" if sound(row) else "not sound"}; diff: {out / "try.diff"}')
+    (out / 'try.json').write_text(json.dumps(row, indent=1, default=str) + '\n', encoding='utf-8')
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
@@ -2531,7 +2654,13 @@ def main(argv=None) -> int:
     ap.add_argument('--exe', default=os.environ.get('MCM2_EXE', str(ROOT / 'work/game/mcm2.exe')))
     ap.add_argument('--vc6-root', default=os.environ.get('VC6_ROOT'))
     ap.add_argument('--dry-run', action='store_true', help='compile the base, rank the sites, write the template')
-    ap.add_argument('--sites-only', action='store_true', help='list the sites without VC6')
+    ap.add_argument('--sites-only', action='store_true',
+                    help='list the sites without VC6 (without its types the introduce sites, and the names after '
+                         'them, can differ from those of a VC6 run)')
+    ap.add_argument('--try', dest='trial', metavar='SITES',
+                    help='score and check one assignment: comma-separated NAME or NAME=K (alternative K), the site '
+                         'names a --dry-run with the same --kinds lists')
+    ap.add_argument('--no-checks', action='store_true', help='skip tools/variant_checks.py\'s order and shape checks')
     a = ap.parse_args(argv)
 
     target = resolve_target(a.function)
@@ -2553,22 +2682,16 @@ def main(argv=None) -> int:
     if not a.vc6_root:
         raise SystemExit('set VC6_ROOT or pass --vc6-root')
     out = (a.out or ROOT / 'work/mutation-search' / f'{target.va:08x}').resolve()
-    out.mkdir(parents=True, exist_ok=True)
-    scorer = Scorer(target, a.vc6_root, a.exe, a.jobs)
     t0 = time.time()
-    base_obj, err = scorer.compile(text, out / 'base', newline)
-    if base_obj is None:
-        raise SystemExit(f'the base does not compile: {err}')
-    base = scorer.score(base_obj, base=True)
-    focus, lo, hi = divergence_lines(scorer, base_obj)
-    local_types, layouts, returns = load_types(base_obj, qualified)
-    fn = parse_function(text, qualified, known_types(text, layouts), line=lo or None)
-    env = TypeEnv(fn, local_types, layouts, returns)
+    p = prepare(a.function, out, a.vc6_root, a.exe, a.jobs, kinds)
+    scorer, base, base_obj, focus, (lo, hi), fn, env, sites = \
+        p.scorer, p.base, p.base_obj, p.focus, p.lines, p.fn, p.env, p.sites
     print(f'base: strict {base["matching"]}/{base["compared"]}{" exact" if base["exact"] else ""}, census '
           f'{base["census"]:.4f}, aligned {base["aligned"]}/{base["retail_insns"]}, {base["kind"]}, masked diffs '
           f'{base["masked_diffs"]}; first '
           f'divergence at line {focus[0] if focus else "?"}: {base["first_divergence"]}')
-    sites = SiteFinder(fn, env).find(kinds)
+    if a.trial:
+        return try_assignment(a.trial, p, out)
     prio = steering(target.row)
     ranked = rank_sites(sites, prio, focus[0] if focus else None)
     rendered, chosen = build_template(text, select_sites(ranked, a.max_sites))
@@ -2597,7 +2720,14 @@ def main(argv=None) -> int:
         (out / 'report.json').write_text(json.dumps(report, indent=1) + '\n', encoding='utf-8')
         print(f'template: {tdir / target.unit.name}\n  {sweep_cmd}')
         return 0
-    search = Search(target, rendered, chosen, scorer, out, newline, a.budget, a.seed)
+    checker = None
+    if not a.no_checks:
+        from tools import variant_checks as V
+        try:
+            checker = V.Checker(scorer, fn, env, text, chosen, base_obj)
+        except Exception as exc:        # noqa: BLE001 - the search still runs, unchecked, and says so
+            print(f'checks off: {type(exc).__name__}: {exc}')
+    search = Search(target, rendered, chosen, scorer, out, newline, a.budget, a.seed, checker=checker)
     results = search.run(base)
     with (out / 'results.jsonl').open('w', encoding='utf-8') as f:
         for r in results:
@@ -2613,17 +2743,16 @@ def main(argv=None) -> int:
         best.append({'rank': rank, 'index': r['index'], 'better': key_of(r) > key_of(base), 'edits': r['edits'],
                      **{k: r[k] for k in ('exact', 'matching', 'compared', 'census', 'aligned', 'kind',
                                           'masked_diffs', 'structure_worse')},
+                     'sound': sound(r), 'contradicted': r.get('contradicted', []), 'checks': r.get('checks'),
                      'changed_others': r.get('changed_others', []), 'lowered_others': r.get('lowered_others', [])})
-        print(f'  #{rank} v{r["index"]:<4} strict {r["matching"]}/{r["compared"]}{" EXACT" if r["exact"] else ""}'
-              f' census {r["census"]:.4f} (base {base["census"]:.4f}) aligned {r["aligned"]}/{r["retail_insns"]}'
-              f' {r["kind"]}, masked diffs {r["masked_diffs"]} (base {base["masked_diffs"]})'
-              f'{" STRUCTURE WORSE" if r["structure_worse"] else ""}; other functions changed '
-              f'{len(r.get("changed_others", []))}, lowered {len(r.get("lowered_others", []))}')
-        for e in r['edits']:
-            print(f'       {e[:120]}')
+        print_row(f'#{rank}', r, base)
+    sound_rows = [r for r in scored if sound(r) and not r['exact']]
+    if sound_rows and sound_rows[0] not in scored[:5]:
+        print_row('best sound', sound_rows[0], base)
     if failed:
         print(f'  first failure v{failed[0]["index"]}: {failed[0].get("compile_error") or failed[0].get("score_error")}')
-    report.update(variants=len(results), failed=len(failed), best=best,
+    report.update(variants=len(results), failed=len(failed), best=best, checked=checker is not None,
+                  contradicted=sum(1 for r in results if r.get('contradicted')),
                   improved=bool(best and best[0]['better']), seconds=round(time.time() - t0))
     (out / 'report.json').write_text(json.dumps(report, indent=1) + '\n', encoding='utf-8')
     print(f'report: {out / "report.json"}')

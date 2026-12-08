@@ -3,7 +3,7 @@ import unittest
 
 import tools.sweep_variants as S
 from tools.mutation_search import (KINDS, Part, Site, SiteFinder, _clash, apply_site, build_template, key_of,
-                                   parse_function, rank_sites, steering, structure_worse, tokenize)
+                                   parse_function, rank_sites, sound, steering, structure_worse, tokenize)
 
 TYPES = frozenset({'Foo'})
 
@@ -266,6 +266,44 @@ class SteeringTests(unittest.TestCase):
         lucky = {'census': 0.75, 'structure_worse': True}
         exact = {'census': 1.0, 'exact': True, 'structure_worse': False}
         self.assertEqual(sorted([lucky, sound, exact], key=key_of, reverse=True), [exact, sound, lucky])
+
+    def test_a_contradicted_variant_ranks_below_sound_ones(self):
+        fine = {'census': 0.70, 'structure_worse': False, 'contradicted': []}
+        against = {'census': 0.80, 'structure_worse': False, 'contradicted': ['SWAP12']}
+        self.assertTrue(sound(fine))
+        self.assertFalse(sound(against))
+        self.assertEqual(sorted([against, fine], key=key_of, reverse=True), [fine, against])
+
+
+class SiteReferenceTests(unittest.TestCase):
+    """The statements each edit moves, which tools/variant_checks.py's checks read."""
+
+    def text(self, text, node):
+        return text[node.start:node.end]
+
+    def test_swap_fold_introduce_and_declplace_name_their_statements(self):
+        text = body('int n;', 'float t = a + b;', 'p->left = 1;', 'p->right = 2;', 'n = c * 2;', 'return t * n;',
+                    head='float F(float a, float b, int c, Foo *p)')
+        pairs = [(self.text(text, s.refs['a']), self.text(text, s.refs['b'])) for s in sites(text, 'swap')]
+        self.assertIn(('p->left = 1;', 'p->right = 2;'), pairs)
+        fold = next(s for s in sites(text, 'fold') if self.text(text, s.refs['decl']).startswith('float t'))
+        self.assertEqual(self.text(text, fold.refs['use']), 'return t * n;')
+        self.assertEqual([self.text(text, s) for s in fold.refs['mid']], ['p->left = 1;', 'p->right = 2;',
+                                                                          'n = c * 2;'])
+        intro = next(s for s in sites(text, 'introduce') if self.text(text, s.refs['expr']) == 't * n')
+        self.assertEqual(self.text(text, intro.refs['stmt']), 'return t * n;')
+        self.assertFalse([s for s in sites(text, 'declplace') if s.refs])      # no initializer moves
+        text = body('int r = 0;', 'p->left = 1;', 'if (c) {', '    r += c;', '    p->right = r;', '}', 'return 0;',
+                    head='int F(int c, Foo *p)')
+        place = sites(text, 'declplace')[0]
+        self.assertEqual((self.text(text, place.refs['decl']), self.text(text, place.refs['holder'])),
+                         ('int r = 0;', 'r += c;'))
+
+    def test_loop_and_invert_name_their_statement(self):
+        text = body('int s = 0;', 'for (int i = 0; i < b; i++) {', '    s += a;', '}', 'if (s) s = 1; else s = 2;',
+                    'return s;')
+        self.assertTrue(self.text(text, sites(text, 'loop')[0].refs['loop']).startswith('for (int i = 0;'))
+        self.assertTrue(self.text(text, sites(text, 'invert')[0].refs['if']).startswith('if (s)'))
 
 
 if __name__ == '__main__':

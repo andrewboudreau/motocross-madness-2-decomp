@@ -437,22 +437,78 @@ A lead must also hold at retail's bytes, because the scores align
 instruction shapes: they cannot see which value an x87 `st(n)` operand or a
 renamed register holds, nor which loop a guard belongs to, so a form can
 line up more instructions while doing its work in another order than
-retail. Read both listings (`tools/match_one.py` on the variant). For a
-`swap`, find the two statements' stores or calls in retail and confirm they
-come in the new order; for a `loop` or `invert`, compare the loop's guards,
-counter and back edge and the order of the blocks. Of the first sweep's
-eight gains (2026-12-07), six failed this check and are recorded as leads
-not taken in their unit docs; the two taken changed retail's frame or
-prologue exactly (DIALOGPROCS.md, PCVIDEOCARD.md). Strict bytes in place,
-which alignment cannot fake, fell in five of the six and rose in both taken
-(66 -> 430 and 962 -> 972): a census gain with fewer strict bytes is suspect.
+retail. `tools/variant_checks.py` checks every compiled variant at retail's
+bytes, and a variant either check contradicts ranks below every sound one,
+as a `structure_worse` one does. Both read the operations that identify a
+value: a field by its displacement off a pointer register, a global by its
+address, a call by its target or vtable slot, a constant stored into a
+register or frame slot, and a frame slot (named as the base names it through
+the instructions the masked alignment pairs outside the edited lines, and
+as retail names it through the base's pairs). An x87 stack operand or a
+register move identifies nothing. Each operation goes to the statement
+whose source expects it (a field by the CodeView layouts, a call or global
+by the relocation that names it), else to the statement of its /Z7 line,
+and retail's counterpart is the aligned instruction, else the one
+occurrence in both listings, else the same occurrence in the aligned spans.
+
+- Order check (`swap`, `fold`, `introduce`, and a `declplace` that moves an
+  initializer past other statements): for each operation of the moved
+  statements and each of the statements they move past, which one runs
+  first on a path from the entry (jumps and fall-throughs without the
+  loops' back edges, so an arm laid out at the end of the body still runs
+  before the code after its if) in the base, the variant and retail.
+  Stores and calls are one class, loads another. `supported`: retail runs
+  them in the variant's order; `contradicted`: in the base's; `mixed`: the
+  classes disagree (LoaderThreadProc's bitfield bytes: retail loads byte
+  0x1f5 first and stores 0x1f4 first); `inert`: the variant compiled them
+  in the base's order; `unanchored`: no operation is found in all three
+  (a register copy such as PrepareGeometry's `last = now`). Each result
+  carries the retail offsets and retail's own order of the two groups.
+- Shape check (`loop`, `invert`): each loop is the smallest back edge whose
+  range holds most of the operations its statements own (a block that ends
+  in a `break`, `return` or `goto` is laid out after the loop and does not
+  count). Per loop: the guard (the jump before the preheader that skips the
+  loop), the back edge (`jl back`, `jge out; jmp back`, `jne back`), what
+  follows a conditional back edge (`jmp out` or falling out) and the
+  counter (`dec`, `inc; cmp reg`); the constants it reads from registers
+  loaded before it, and the prologue, are reported beside them without
+  marking. Per if/else: which arm follows the test and whether the other
+  comes right after it. A feature the edit changes to something retail
+  does not have contradicts the variant. The check reports; the person
+  decides.
+
+Of the first sweep's eight gains (2026-12-07), the checks contradict
+ComputeViewerDetail's `az` swap (retail loads `[ecx+0x68]` and
+`[edx+0x168]` at +0x9d after the x branch's loads), LoaderThreadProc's
+`loaded = 1` after the Play test (`mov ebx, 1` +0x152 before the call
++0x171), RestoreRect's three swaps, and WalkVisibilityQuadrants'
+guarded do-while (`jl back` against retail's `dec; jne`) and `!visible`
+(retail lays the then arm first). ProbeNonLocalTextureMemory's guarded
+do-while (taken) keeps a contradicted loop bottom (`jge out; jmp back`
+against retail's `jl back; jmp out`) beside retail's prologue and cached
+0x10 and 0x1e0; every `for` or `while` form gives the bottom without ebp
+or the cached 0x1e0. Strict bytes in place, which alignment cannot fake,
+fell in five of the six not taken and rose in both taken (66 -> 430 and
+962 -> 972): a census gain with fewer strict bytes is suspect.
 
 ```bash
 PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --budget 48 -j 2
 PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --dry-run      # base, ranked sites, template
-PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --sites-only   # sites, without VC6
+PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --sites-only   # sites, without VC6's types
 PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --kinds loop,invert
+PYTHONPATH=. python tools/mutation_search.py 0x004bdc00 --try SWAP12   # one edit, scored and checked
+PYTHONPATH=. python tools/mutation_search.py 0x00481de0 --try LOOP109=2,INVE116
+PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --no-checks    # rank by the scores alone
+PYTHONPATH=. python tools/variant_checks.py 0x004ca5a0                 # loops and if/else against retail
+PYTHONPATH=. python tools/variant_checks.py 0x004ca5a0 --source FILE   # another spelling of the unit
 ```
+
+`--try` takes the site names a `--dry-run` with the same `--kinds` lists
+(`--sites-only` has no CodeView types, so its `introduce` sites, and the
+numbers after them, can differ), writes `try.cpp`, `try.diff` and
+`try.json` and prints each check's evidence. `tests/test_variant_checks.py`
+checks both on synthetic listings and, with VC6_ROOT and MCM2_EXE, the
+first sweep's contradicted edits above.
 
 Output goes to `work/mutation-search/<VA>/`: the template, `results.jsonl`
 (every variant's edits and scores), `report.json` (with the
