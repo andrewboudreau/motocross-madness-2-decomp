@@ -20,7 +20,7 @@ import test_eco_quadtree_connections as objects
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'src/krusty2/StartupListConstructors.cpp'
-SOURCES = ('src/krusty2/trkgame.cpp', 'src/krusty2/ZoneReport.cpp',
+SOURCES = ('src/krusty2/trkgame.cpp', 'src/krusty2/KrustyZone.cpp',
            'src/krusty2/Parser.cpp', 'src/krusty2/dirlist.cpp',
            'src/krusty2/uiinfo.cpp')
 PROVIDERS = (('??0ParserList@@QAE@XZ', 0x4aae20, 9),

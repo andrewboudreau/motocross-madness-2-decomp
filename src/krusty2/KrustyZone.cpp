@@ -1,4 +1,4 @@
-// ZoneReport.cpp
+// KrustyZone.cpp
 //
 // What a game the MSN Gaming Zone launched takes from the lobby and gives
 // back: the race preset and the player's rank before the race, the results
