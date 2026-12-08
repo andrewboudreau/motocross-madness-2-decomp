@@ -127,6 +127,23 @@ These copies stay where the units had them, each with a `codegen` tag:
   from (IDirect3DVertexBuffer7: Lock, Unlock, ProcessVertices), on an
   IUnknown view of its own, `ParticleComObject`.
 
+The game's other DirectX 7 and DirectShow interfaces are declared once
+each, under the SDK's names, in the headers of the units that call them:
+`SoundInterface.h` (IDirectSound, IDirectSoundBuffer,
+IDirectSound3DListener), `PCAudio.h` (IDirectSound3DBuffer,
+IDirectSoundNotify, IKsPropertySet), `MediaControl.h`
+(IAMMultiMediaStream, IDirectDrawMediaStream, IDirectDrawStreamSample),
+`PCInputDevice.h` (IDirectInput7A, IDirectInputDevice7A),
+`PCJoystickDevice.h` (IDirectInputEffect), `Net.h` (IDirectPlay4A,
+IDirectPlayLobby3A) and `ParticleManager.h` (IDirect3DVertexBuffer7).
+bikerace.cpp includes all of these headers but ParticleManager.h and
+stands at k = 20 (the GUI surface copy's -41 and the three aliases' -3),
+so a `src/sdk` header for any of them is one more included file there,
+k = 21. Measured with SoundInterface.h's three in one: BikeRace::CreateRacers
+changes (6 bytes from +0x21a), and the 21 other units that include
+SoundInterface.h stay identical. Net.h is also included by
+TextureCache.cpp, where one more file is k = 1.
+
 ## Evidence
 
 - **Confirmed:** retail `__FILE__` strings (`D:\aardvark\VC\krusty2\<unit>.cpp`)
