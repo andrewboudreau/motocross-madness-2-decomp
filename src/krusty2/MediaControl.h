@@ -42,7 +42,7 @@ struct DirectDrawStreamSample {
 };
 
 // IMediaStream / IDirectDrawMediaStream.
-struct DirectDrawMediaStream {
+struct IDirectDrawMediaStream {
     virtual long __stdcall QueryInterface(const Guid* iid, void** object);
     virtual long __stdcall AddRef();
     virtual long __stdcall Release();
@@ -67,7 +67,7 @@ struct IAMMultiMediaStream {
     virtual long __stdcall AddRef();
     virtual long __stdcall Release();
     virtual long __stdcall GetInformation();
-    virtual long __stdcall GetMediaStream(const Guid* purpose, DirectDrawMediaStream** stream);
+    virtual long __stdcall GetMediaStream(const Guid* purpose, IDirectDrawMediaStream** stream);
     virtual long __stdcall EnumMediaStreams();
     virtual long __stdcall GetState(int* state);
     virtual long __stdcall SetState(int state);
@@ -79,7 +79,7 @@ struct IAMMultiMediaStream {
     virtual long __stdcall GetFilterGraph();
     virtual long __stdcall GetFilter();
     virtual long __stdcall AddMediaStream(void* object, const Guid* purpose, unsigned long flags,
-                                          DirectDrawMediaStream** stream);
+                                          IDirectDrawMediaStream** stream);
     virtual long __stdcall OpenFile(const unsigned short* file, unsigned long flags);
 };
 
@@ -123,8 +123,8 @@ public:
     IAMMultiMediaStream* multiMediaStream;
     IDirectDraw7* directDraw; // IDirectDraw of the display's DirectDraw
     IDirectDraw7* displayDirectDraw; // the display's DirectDraw (not released)
-    DirectDrawMediaStream* videoStream; // the primary video stream
-    DirectDrawMediaStream* videoDrawStream; // its IDirectDrawMediaStream
+    IDirectDrawMediaStream* videoStream; // the primary video stream
+    IDirectDrawMediaStream* videoDrawStream; // its DirectDraw stream
     DirectDrawStreamSample* videoSample;
     union {
         __int64 pausedTime;                   // the time SetPaused saves
