@@ -1,4 +1,5 @@
-"""Retail storage, mutability, lifecycle writes and canonical caller closure."""
+"""Terrain.cpp's profile counters and the grid's memory counters: retail storage,
+mutability, lifecycle writes and the callers in Terrain.cpp and Griddraw.cpp."""
 import json
 import os
 from pathlib import Path
@@ -41,15 +42,14 @@ class TerrainDrawStateTests(unittest.TestCase):
         self.assertEqual(sha256_file(reference),
                          '31fde4cc686a5ee89ef9095b90235325b195596867ecacefe511263e1509b874')
         retail = PEImage(reference)
-        bindings = json.loads((ROOT / 'src/krusty2/TerrainDrawState.bindings.json').read_text())
+        bindings = json.loads((ROOT / 'src/krusty2/Terrain.bindings.json').read_text())
         expected = {'?' + n + '@@3HA': va for n, va, value, write, op in VALUES}
-        self.assertEqual({k: int(v, 0) for k, v in bindings.items()}, expected)
+        self.assertEqual({k: int(bindings[k], 0) for k in expected}, expected)
         decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         decoder.detail = True
         with tempfile.TemporaryDirectory(prefix='mcm2-terrain-state-') as directory:
             objects = {}
             for name, source in (
-                ('state', 'src/krusty2/TerrainDrawState.cpp'),
                 ('terrain', 'src/krusty2/Terrain.cpp'),
                 ('grid', 'src/krusty2/Griddraw.cpp'),
             ):
@@ -61,20 +61,22 @@ class TerrainDrawStateTests(unittest.TestCase):
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 objects[name] = CoffObject(obj)
-            obj = objects['state']
+            obj = objects['terrain']
             definitions = {s.name: s for s in obj.symbols if s.storage_class == 2 and s.section_number > 0}
-            self.assertEqual(set(definitions), set(expected))
-            self.assertFalse([s for s in obj.symbols if s.storage_class == 2 and s.section_number == 0])
-            self.assertFalse([r for r in obj.relocations
-                              if not obj.section(r.section_number).name.startswith('.debug')])
-            self.assertFalse([s for s in obj.sections if s.name.startswith('.CRT') or s.characteristics & 0x20])
-            self.assertEqual(sum(s.raw_size for s in obj.sections if s.characteristics & 0x80000000), 48)
+            self.assertLessEqual(set(expected), set(definitions))
+            # The debug page opens the unit's initialised data, as retail's 0x00574714
+            # precedes g_terrainToggle718 and g_terrainQualityValue.
+            page = definitions['?g_terrainDebugPage@@3HA']
+            self.assertEqual([s.name for s in sorted(definitions.values(), key=lambda s: s.value)
+                              if s.section_number == page.section_number],
+                             ['?g_terrainDebugPage@@3HA', '?g_terrainToggle718@@3HA', '?g_terrainQualityValue@@3HA'])
             for name, va, initial, write, op in VALUES:
                 symbol = '?' + name + '@@3HA'
                 entry = definitions[symbol]
                 section = obj.section(entry.section_number)
-                following = [s.value for s in definitions.values() if s.section_number == entry.section_number and s.value > entry.value]
-                self.assertEqual(min(following, default=section.raw_size) - entry.value, 4)
+                following = [s.value for s in obj.symbols if s.section_number == entry.section_number
+                             and s.value > entry.value]
+                self.assertGreaterEqual(min(following, default=section.raw_size) - entry.value, 4)
                 zero = va >= 0x670000
                 self.assertTrue(section.characteristics & 0x80000000)
                 self.assertTrue(section.characteristics & 0x40000000)
@@ -96,17 +98,17 @@ class TerrainDrawStateTests(unittest.TestCase):
                 self.assertEqual(instruction.operands[0].type, capstone.x86.X86_OP_MEM)
                 self.assertEqual(instruction.operands[0].mem.disp, va)
                 self.assertEqual(instruction.operands[0].size, 4)
-            # Actual consumer relocations prove these are used providers, and
-            # both TUs share the same memory-counter symbols.
-            imports = {}
-            for key in ('terrain', 'grid'):
-                caller = objects[key]
-                imports[key] = {caller.symbol_by_index[r.symbol_index].name for r in caller.relocations
-                                if caller.symbol_by_index[r.symbol_index].section_number == 0}
-            self.assertTrue(set(expected) <= imports['terrain'] | imports['grid'])
+            # Every counter has a user in Terrain.cpp or Griddraw.cpp, and Griddraw.cpp
+            # imports the grid's three from Terrain.cpp.
+            used = {key: {caller.symbol_by_index[r.symbol_index].name for r in caller.relocations}
+                    for key, caller in objects.items()}
+            self.assertLessEqual(set(expected), used['terrain'] | used['grid'])
+            grid = objects['grid']
+            imports = {s.name for s in grid.symbols if s.storage_class == 2 and s.section_number == 0}
             for shared in ('?g_gridDrawMemory@@3HA', '?g_gridDrawMemoryPeak@@3HA'):
-                self.assertIn(shared, imports['terrain'])
-                self.assertIn(shared, imports['grid'])
+                self.assertIn(shared, used['terrain'])
+                self.assertIn(shared, imports)
+            self.assertIn('?g_gridDrawFrameCount@@3HA', imports)
             from tools.run_calibration import CASES
             cases = [(objects['grid'], c['symbol'], int(c['target_va'], 0), c['target_size'], ROOT / c['bindings'])
                      for c in CASES if c['source'] == 'src/krusty2/Griddraw.cpp']

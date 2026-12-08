@@ -56,7 +56,7 @@ int g_gridQuadOrder[16] = {
     0, 1, 4, 5, 2, 3, 6, 7, 8, 9, 12, 13, 10, 11, 14, 15,
 };
 
-// Draw statistics; TerrainDrawState.cpp defines the first three.
+// Draw statistics; Terrain.cpp defines the first three.
 extern int g_gridDrawMemory;      // bytes held by node vertex buffers
 extern int g_gridDrawFrameCount;  // top-level node visits
 extern int g_gridDrawMemoryPeak;  // high-water mark of g_gridDrawMemory

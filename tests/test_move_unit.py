@@ -472,6 +472,16 @@ class MergeApplyTest(unittest.TestCase):
         for path in ('src/game/MenuUi.cpp', 'tests/pins.json', 'config/units.json'):
             self.assertEqual((self.root / path).read_bytes(), raw(path, MERGE_FILES), path)
 
+    def test_a_union_that_adds_nothing_leaves_the_target_alone(self):
+        (self.root / PARTS[0]).write_bytes(b'// MenuParts.cpp\r\n')
+        (self.root / 'src/game/MenuParts.bindings.json').write_bytes(b'{"__FILE__:menuparts.cpp": "0x0056a000"}')
+        code, out, err = run(*PARTS, '--merge', '--apply', '--allow-unclassified', '--root', str(self.root))
+        self.assertEqual(code, 0, err)
+        self.assertIn('applied 0 move(s) and 2 merge(s), rewrote 3 file(s)', out)
+        self.assertEqual((self.root / 'src/game/MenuUi.bindings.json').read_bytes(),
+                         raw('src/game/MenuUi.bindings.json', MERGE_FILES))
+        self.assertFalse((self.root / 'src/game/MenuParts.bindings.json').exists())
+
 
 class UnionBindingsTest(unittest.TestCase):
     def test_union_appends_and_refuses_conflicts(self):

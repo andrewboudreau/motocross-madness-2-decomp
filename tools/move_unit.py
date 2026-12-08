@@ -1148,6 +1148,8 @@ def apply_plan(plan: Plan) -> list[str]:
     for path, text in contents.items():
         data = text.encode('latin-1')
         target = root / plan.moves.get(path, path)
+        if target.is_file() and target.read_bytes() == data:
+            continue   # a bindings union that added nothing
         target.write_bytes(data)
         if target.read_bytes() != data:
             raise MoveError(f'{target}: write did not round-trip')

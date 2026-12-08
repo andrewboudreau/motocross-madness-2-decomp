@@ -6,13 +6,14 @@ ground queries (QueryGround, CastSegment). The unit's `__FILE__` evidence,
 bracket and bases are in
 [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence), and its
 definition and data order in
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#definition-order). Other parts of the
-retail unit sit in `TerrainSupport.cpp` ([TERRAIN_SUPPORT.md](TERRAIN_SUPPORT.md)),
-`TerrainDrawState.cpp` ([TERRAIN_DRAW_STATE.md](TERRAIN_DRAW_STATE.md)) and
+[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#definition-order). Another part of the
+retail unit sits in `TerrainSupport.cpp` ([TERRAIN_SUPPORT.md](TERRAIN_SUPPORT.md)).
+The quality tables that Load selects belong to the next unit,
 `TerrainQualityState.cpp` ([TERRAIN_QUALITY_STORAGE.md](TERRAIN_QUALITY_STORAGE.md),
-which also has the quality table's layout and selector). The vector set's
-initializers close the unit ([INITIALIZERS.md](INITIALIZERS.md)); their
-header type is unknown, and Vec3 stands in.
+which also has the tables' layout and selector). The file's counters are in
+[Data](#data); the vector set's initializers close the unit
+([INITIALIZERS.md](INITIALIZERS.md)); their header type is unknown, and Vec3
+stands in.
 
 Every function is exact but Load, PrepareGeometry and QueryGround
 ([NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md)). The `//!` tags in the source
@@ -67,6 +68,42 @@ python tools/run_physics_samples.py --strict --source src/krusty2/Terrain.cpp \
   another tier. The GridTerrain view in Griddraw.h agrees on the members it
   shares; the evidence that sat in the source is in
   [NAMING.md](NAMING.md#name-evidence-from-source-comments).
+
+## Data
+
+The profile page's counters and the grid's memory counters are the unit's;
+they came from `TerrainDrawState.cpp`, merged in on 2026-12-07 (U3).
+Retail's initialised data of the unit opens with the shared grid header's
+two row tables (`0x00574688`, `0x005746cc`: the copy that Grid1.cpp,
+GridNode.cpp and Griddraw.cpp each define for themselves), then
+`g_terrainDebugPage` `0x00574714` (-1), `g_terrainToggle718` and
+`g_terrainQualityValue`, and then the unit's literals from its `__FILE__`
+`0x00574720` on. The file defines the three words in that order; it does not
+define the row tables yet. The other eleven counters are zero-filled words
+inside the unit's `.bss` span (`0x00689fe8..0x0068a32f`), among its own
+statics: `g_terrainCacheBytes` `0x00689ff4` lies between `kVec3ZAxis` and
+`kVec3Zero`. So the unit defines them, the three that Griddraw.cpp updates
+included (it declares them `extern`). Each has a decoded retail write:
+
+| Symbol | VA | Initial value | Decoded write |
+| --- | --- | --- | --- |
+| `g_terrainDebugPage` | `0x574714` | -1 | `0x506a2a` |
+| `g_terrainCacheBytes` | `0x689ff4` | 0 | `0x507672` |
+| `g_gridDrawMemoryPeak` | `0x68a2fc` | 0 | `0x47f51f` |
+| `g_gridDrawMemory` | `0x68a300` | 0 | `0x47ecec` |
+| `g_gridDrawFrameCount` | `0x68a304` | 0 | `0x47ef97` (`inc`) |
+| `g_terrainAgeTime0` | `0x68a308` | 0 | `0x50770f` |
+| `g_terrainAgeTime1` | `0x68a30c` | 0 | `0x507644` |
+| `g_terrainCacheCount` | `0x68a310` | 0 | `0x5078ee` |
+| `g_terrainPrepareGeometryTicks` | `0x68a318` | 0 | `0x5078f9` |
+| `g_terrainRender3DTicks` | `0x68a31c` | 0 | `0x5069f1` |
+| `g_terrainTotalTicks` | `0x68a320` | 0 | `0x506ac9` |
+| `g_terrainDualTextureProbed` | `0x68a328` | 0 | `0x5064e6` |
+
+Render3D allocates the page only while the word is negative and marks the
+hardware dual-texture probe done; the software branch leaves the latch
+alone. `tests/test_terrain_draw_state.py` checks the storage, the writes and
+the users in both units.
 
 ## Functions
 

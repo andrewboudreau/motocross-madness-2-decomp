@@ -140,9 +140,9 @@ slot. Counting every class whose table holds a body would also take 362
 base methods that derived tables inherit, 20 of them functions that load
 their unit's `__FILE__` (two of SoulTreePhysics.cpp's three).
 
-On 2026-12-07: 220 units, 109 named (105 confirmed, 4 strong), 111 unnamed
-(37 without registered code). All 107 retail names have a unit; plans are
-107 keep, 2 merge, 111 unnamed. Retail's names sorted
+On 2026-12-07: 219 units, 109 named (105 confirmed, 4 strong), 110 unnamed
+(36 without registered code). All 107 retail names have a unit; plans are
+107 keep, 2 merge, 110 unnamed. Retail's names sorted
 case-insensitively are in string and first-load order (0 deviations). Link
 order: 32 units cannot sit where their name sorts today, 30 with the planned
 names. Line order: 5 definitions out of retail order in four units (the
@@ -251,3 +251,19 @@ from or extra in the manifest, or a name that is not a retail spelling.
     object gains the ten sections unchanged and the old ones are unchanged.
     VehicleMethods.cpp keeps slot 92's fold alone, now with VehicleCore.h
     only, which drops its private copies of the Math3D vector set.
+  - TerrainDrawState into Terrain (done 2026-12-07, the first with
+    `--merge`): its twelve counters lie in Terrain.cpp's data, the debug
+    page before `g_terrainToggle718` in `.data`, the other eleven inside
+    the unit's `.bss` span among its statics ([TERRAIN.md](TERRAIN.md#data)).
+    The debug page opens the file data and the eleven are defined where the
+    file declared them `extern`. Every named section of the two objects is
+    unchanged; the bindings already held all twelve keys. The tool rewrote
+    the test and doc references; the test and the prose were then rewritten
+    by hand (a `(name, path)` pair inside a tuple of pairs is one level
+    deeper than the duplicate check looks).
+  - TerrainQualityState into Terrain: not done. The quality tables follow
+    Terrain.cpp's literals and a second copy of the grid header's row
+    tables, which opens another object; that object has no code, so the
+    tables are a data-only unit's, linked between Terrain.cpp and the
+    TerrainShadow unit, where `TerrainQualityState.cpp` already links
+    ([TERRAIN_QUALITY_STORAGE.md](TERRAIN_QUALITY_STORAGE.md#placement)).

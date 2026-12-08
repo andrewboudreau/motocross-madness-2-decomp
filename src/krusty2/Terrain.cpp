@@ -120,6 +120,9 @@ static inline void ScaleTerrainVec3(Vec3& v, float s)
     v.z *= s;
 }
 
+// The profile page; Render3D allocates it on first use.
+int g_terrainDebugPage = -1;
+
 int g_terrainToggle314;
 // The terrain is updated and drawn while this is set (the 2 key flips it).
 int g_terrainToggle718 = 1;
@@ -318,17 +321,16 @@ public:
     TerrainDevice* device;
 };
 // The profile page's timings and counters.
-extern int g_terrainAgeTime0;     // "AgeTime", first value
-extern int g_terrainAgeTime1;     // "AgeTime", second value
-extern int g_terrainCacheCount;     // "Cache" count
-extern int g_terrainCacheBytes;     // "Cache" bytes
-extern int g_terrainPrepareGeometryTicks;     // "PrepareGeometry" time
-extern int g_terrainRender3DTicks;     // "Render3D" time
-extern int g_terrainTotalTicks;     // "Total" time
-extern int g_terrainDualTextureProbed;     // set once Render3D has decided on single-pass dual texturing
-extern int g_gridDrawMemory;          // (Griddraw.cpp)
-extern int g_gridDrawMemoryPeak;      // (Griddraw.cpp)
-extern int g_terrainDebugPage;     // the profile page, -1 until allocated
+int g_terrainAgeTime0;     // "AgeTime", first value
+int g_terrainAgeTime1;     // "AgeTime", second value
+int g_terrainCacheCount;     // "Cache" count
+int g_terrainCacheBytes;     // "Cache" bytes
+int g_terrainPrepareGeometryTicks;     // "PrepareGeometry" time
+int g_terrainRender3DTicks;     // "Render3D" time
+int g_terrainTotalTicks;     // "Total" time
+int g_terrainDualTextureProbed;     // set once Render3D has decided on single-pass dual texturing
+int g_gridDrawMemory;          // the grid's buffer bytes, which Griddraw.cpp counts
+int g_gridDrawMemoryPeak;      // and their peak
 extern TerrainPeakHold g_terrainAgeTime0Peak;   // (TerrainSupport.cpp)
 extern TerrainPeakHold g_terrainAgeTime1Peak;
 extern TerrainPeakHold g_terrainSetupPeak;
@@ -702,7 +704,7 @@ int Terrain::CastSegment(const Vec3* from, const Vec3* to, Vec3* out,
 #include "RenderTarget.h"
 #include "FloatToIntFistp.h"
 
-extern int g_gridDrawFrameCount;
+int g_gridDrawFrameCount;      // the grid nodes Griddraw.cpp visits in a frame
 extern int g_gridBoxTests;
 
 // Grid1.cpp counts the textures a grid node creates for itself; the count is per frame.

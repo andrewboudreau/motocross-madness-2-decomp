@@ -4,8 +4,34 @@ The two existing `TerrainQualityEntry[10]` declarations now have ordinary
 writable, statically initialized storage. The full 160 bytes at `0x574920`
 and the next 160 bytes at `0x5749c0` are literal file-backed retail `.data`,
 not inferred defaults. The existing names `g_terrainQualityHardware` and
-`g_terrainQualitySoftware` are retained provisionally. Original translation
-unit ownership is not established.
+`g_terrainQualitySoftware` are retained provisionally. They are not
+Terrain.cpp's: they open a data-only unit linked after it (Placement, below).
+
+## Placement
+
+Retail `.data` holds, in link order:
+
+- Terrain.cpp's initialised data, `0x00574688..0x0057471f`: the shared grid
+  header's two row tables (17 and 18 ints, `i * 16` and `i * 17`), then
+  `g_terrainDebugPage`, `g_terrainToggle718` and `g_terrainQualityValue`;
+  then its literals from its `__FILE__` `0x00574720` to `0x00574888`.
+- A second copy of the row tables (`0x00574890`, `0x005748d4`), 4 bytes up
+  to an 8-byte boundary, and the two quality tables
+  (`0x00574920..0x00574a5f`).
+- A third copy (`0x00574a60`) and 4 bytes, then TerrainShadow's RTTI type
+  descriptor (`0x00574af0`), which the TerrainShadow unit's vtable brings;
+  then Texmap.cpp's `__FILE__` (`0x00574b0c`).
+
+A unit's initialised data comes before its literals (Griddraw.cpp: its row
+tables and words up to `0x0056c287`, its `__FILE__` at `0x0056c288`), and
+each includer of the grid header has its own copy of the row tables. So the
+second copy opens another object, the quality tables are that object's, and
+the object has no code: Terrain.cpp's code ends at `0x00508adc` and the
+TerrainShadow unit's starts at `0x00508ae0`. `TerrainQualityState.cpp` stands
+for that data-only retail unit (strong inference), and its link position
+(after Terrain.cpp, before TerrainShadow.cpp) is retail's. Its retail name is
+unknown, and its source would also include the grid header; the row tables
+are not defined here yet. U3 kept it a file of its own for this.
 
 The provider includes the genuine unchanged `Terrain.h`. Its existing
 four-DWORD record has a 16-byte stride. VC6 emits just a 40-byte `.drectve`
