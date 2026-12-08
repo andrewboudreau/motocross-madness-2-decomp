@@ -52,6 +52,8 @@
   "?CastSegment@Terrain@@QAEHPBUVec3@@0PAU2@PAPAVGridNode@@PAH3@Z": "0x00506e90",
   "?Tick@D3DIMSoultreeObject@@UAEHM@Z": "0x00443490",
   "?Tick@SoultreePhysicsBaseObject@@UAEHM@Z": "0x005036f0",
+  "?ShouldRestartSteamEffect@SoultreePhysicsBaseObject@@UAEHXZ": "0x004aa190",
+  "?ShouldBurstSteamEffect@SoultreePhysicsBaseObject@@UAEHXZ": "0x004aa190",
   "?Tick@SoultreePhysicsObject@@$4PPPPPPPM@CNA@AEHM@Z": "0x00504270",
   "?Tick@SoultreePhysicsObject@@UAEHM@Z": "0x00503c50",
   "?GetPosition@SoultreeObject@@QAEPAUVec3@@PAU2@@Z": "0x004fc970",

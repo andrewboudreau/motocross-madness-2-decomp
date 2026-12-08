@@ -412,11 +412,6 @@ void SoultreePhysicsBaseObject::UpdateScrapeEffect(SoultreeAttachment* attachmen
 {
 }
 
-int SoultreePhysicsBaseObject::ShouldBurstSteamEffect()
-{
-    return 0;
-}
-
 // A plain body has no wreck to start.
 void SoultreePhysicsBaseObject::StartWreck()
 {

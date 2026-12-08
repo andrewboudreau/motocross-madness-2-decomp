@@ -39,11 +39,6 @@ int SoultreePhysicsBaseObject::ShouldEmitMovingEffects()
     return !airborne && linearSpeed >= 1.0f;
 }
 
-int SoultreePhysicsBaseObject::ShouldRestartSteamEffect()
-{
-    return 0;
-}
-
 float SoultreePhysicsBaseObject::EffectiveLoadWeight()
 {
     if (IsAtBaseWeight())

@@ -76,8 +76,8 @@ public:
     virtual void UpdateAttachmentEffects();
     virtual int ShouldUpdateShadowLight();
     virtual int ShouldEmitMovingEffects();
-    virtual int ShouldRestartSteamEffect();
-    virtual int ShouldBurstSteamEffect();
+    virtual int ShouldRestartSteamEffect() { return 0; }
+    virtual int ShouldBurstSteamEffect() { return 0; }
     virtual void OnPhysicsStep();
     virtual void StartWreck();
     virtual int ResolveSubstepCollisions(int steps);
