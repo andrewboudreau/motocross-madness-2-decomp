@@ -314,7 +314,7 @@
       "value": 59
     },
     "case_count:tests/test_startup_list_constructors.py": {
-      "covers": ["src/krusty2/KrustyZone.cpp", "src/krusty2/Parser.cpp", "src/krusty2/StartupListConstructors.cpp", "src/krusty2/dirlist.cpp", "src/krusty2/trkgame.cpp", "src/krusty2/uiinfo.cpp", "tests/test_startup_list_constructors.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/KrustyZone.cpp", "src/krusty2/Parser.cpp", "src/krusty2/dirlist.cpp", "src/krusty2/trkgame.cpp", "src/krusty2/uiinfo.cpp", "tests/test_startup_list_constructors.py", "tools/run_calibration.py"],
       "tests": ["tests/test_startup_list_constructors.py"],
       "value": 103
     },
@@ -1567,12 +1567,12 @@
     "startup_list:src/krusty2/Parser.cpp": {
       "covers": ["src/krusty2/Parser.cpp"],
       "tests": ["tests/test_startup_list_constructors.py"],
-      "value": {"sections": 18, "relocations": 50, "sha256": "868b735e092bf631f6391ffefd10f9ce11e88a386261f928feb4a10c2f31d62b"}
+      "value": {"sections": 19, "relocations": 50, "sha256": "34c2141ef02d61b7ba7f21a0c53ec441ac14aeb45e5124a435c6e794906b7685"}
     },
     "startup_list:src/krusty2/dirlist.cpp": {
       "covers": ["src/krusty2/dirlist.cpp"],
       "tests": ["tests/test_startup_list_constructors.py"],
-      "value": {"sections": 54, "relocations": 154, "sha256": "3386a90eac4c7f70e3d7b232e90a04e0c776d20a386cca3471482b85bca18ba5"}
+      "value": {"sections": 55, "relocations": 154, "sha256": "e2411087fb19d9a7b1ce8a2b0c48bf8f7a785c16fe78962b1f4068d42b90fa96"}
     },
     "startup_list:src/krusty2/trkgame.cpp": {
       "covers": ["src/krusty2/trkgame.cpp"],

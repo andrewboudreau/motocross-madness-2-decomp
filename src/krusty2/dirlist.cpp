@@ -31,6 +31,14 @@ inline void DirectoryEntry::Set(const char* fileName, unsigned int fileAttribute
     attributes = fileAttributes;
 }
 
+// The drive list TrackGameMode's constructor allocates.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+DriveList::DriveList()
+{
+    drives = NULL;
+    count = 0;
+}
+
 int DriveList::Rescan()
 {
     return ListDrives();

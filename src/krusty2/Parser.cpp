@@ -38,6 +38,13 @@ void ParserNode::Clear()
     next = NULL;
 }
 
+// The list a Parser keeps its pairs in; no arguments.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+ParserList::ParserList()
+{
+    head = NULL;
+}
+
 HRESULT ParserList::Append(const char* key, const char* value)
 {
     ParserNode* node;

@@ -168,7 +168,8 @@ so they can move without it.
 | `D3DIMSoulTree.CPP` | `src/krusty2/D3DIMSoulTree.cpp` | `D:\aardvark\VC\krusty2\D3DIMSoulTree.CPP` (`0x00568994`). DrawCurrentLod `0x00440f30` (751/7851) and slot 12 `0x00443aa0` (802/832) moved in from their sample and bring-up copy in retail order; not exact. The atexit stubs of DrawCurrentLod's statics (`_$E2`..`_$E4`) are exact; the kVec3 `$E` are now `_$E5`..`_$E15`. 56 cases exact. |
 | `racesnd.cpp` | `src/krusty2/racesnd.cpp` | All 16 retail functions; `RefillStream` not exact. KrustyBike calls `0x004e57d0` and the empty `0x004de580` on the race's RaceSound (BikeRace+0x44). `0x004de580` is an identical-COMDAT fold that lies in QuarryStuntEvent.cpp's span, so its owner is unproven. |
 | `cursor.cpp` | `src/krusty2/cursor.cpp` | Renamed from `GameCursor.cpp`; 8 calibration cases exact. |
-| `dirlist.cpp` | `src/krusty2/dirlist.cpp` | Renamed from `DirectoryList.cpp`. `GetCount` (folded into `0x004673b0`, place unknown) moved in from the `Group5_DirectoryList.cpp` bring-up; exact. 28 cases exact. |
+| `dirlist.cpp` | `src/krusty2/dirlist.cpp` | Renamed from `DirectoryList.cpp`. `GetCount` (folded into `0x004673b0`, place unknown) moved in from the `Group5_DirectoryList.cpp` bring-up; exact. 28 cases exact. DriveList's constructor moved in from `StartupListConstructors.cpp` (U5, 2026-12-07; provisional, the class's unit): an identical-code fold at `0x004676a0`, outside any unit's span ([STARTUP_LIST_CONSTRUCTORS.md](STARTUP_LIST_CONSTRUCTORS.md)). |
+| `Parser.cpp` | `src/krusty2/Parser.cpp` | `D:\aardvark\VC\krusty2\Parser.cpp` (`0x0056f864`). ParserList's constructor moved in from `StartupListConstructors.cpp` (U5, 2026-12-07; provisional, the class's unit, which holds every other ParserList method): an identical-code fold at `0x004aae20`, outside any unit's span, shared with the GroundFogableObject and NetPendingList constructors ([STARTUP_LIST_CONSTRUCTORS.md](STARTUP_LIST_CONSTRUCTORS.md)). |
 | `gameobj.cpp` | `src/krusty2/gameobj.cpp` | Renamed from `GameObject.cpp` (the class header stays `GameObject.h`); 43 cases exact. |
 | `Texmap.cpp` | `src/krusty2/Texmap.cpp` | Renamed from `TextureMap.cpp`; 13 cases exact. |
 | `Track.cpp` | `src/krusty2/Track.cpp` | `D:\aardvark\VC\krusty2\Track.cpp` (`0x0057508c`). PlaceNear `0x00517340` moved in from its sample, in retail order; not exact. |
@@ -460,6 +461,8 @@ carries no ownership evidence. The seven UI control defaults and UIEditBox's
 two folds in gameui.cpp (`UIControlDefaults.cpp` and `UIEditBoxEvents.cpp`
 until U5) StatsOverlay::SetCueIndex in TrackOverlay.cpp
 (`StatsOverlayDefaults.cpp`) and CollisionObject::Tick in
-CollisionObject.cpp (`CollisionObjectTick.cpp`) have no order either; UIStaticText's
+CollisionObject.cpp (`CollisionObjectTick.cpp`) and the ParserList and
+DriveList constructors in Parser.cpp and dirlist.cpp
+(`StartupListConstructors.cpp`) have no order either; UIStaticText's
 predicate, at the address it shares with UIStatic's (`0x00478fe0`), heads
 UIStaticText's section, where the line order stays ascending.

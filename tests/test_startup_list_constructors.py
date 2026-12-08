@@ -19,12 +19,21 @@ from tools.run_calibration import CASES
 import test_eco_quadtree_connections as objects
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/krusty2/StartupListConstructors.cpp'
 SOURCES = ('src/krusty2/trkgame.cpp', 'src/krusty2/KrustyZone.cpp',
            'src/krusty2/Parser.cpp', 'src/krusty2/dirlist.cpp',
            'src/krusty2/uiinfo.cpp')
-PROVIDERS = (('??0ParserList@@QAE@XZ', 0x4aae20, 9),
-             ('??0DriveList@@QAE@XZ', 0x4676a0, 16))
+# Each constructor is defined in its class's unit; the native run links a copy.
+PROVIDERS = (('??0ParserList@@QAE@XZ', 0x4aae20, 9, 'src/krusty2/Parser.cpp', 'ParserList::ParserList('),
+             ('??0DriveList@@QAE@XZ', 0x4676a0, 16, 'src/krusty2/dirlist.cpp', 'DriveList::DriveList('))
+
+
+def function_text(source, signature):
+    start = source.index(signature)
+    end, depth = source.index('{', start) + 1, 1
+    while depth:
+        depth += (source[end] == '{') - (source[end] == '}')
+        end += 1
+    return source[start:end]
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -96,17 +105,24 @@ class StartupListConstructorTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
                 paths[key], compiled[key] = path, CoffObject(path)
                 return compiled[key]
-            for source in (SOURCE, *SOURCES):
+            # The copy the native run links: both constructors compiled from their
+            # units' text (Parser.obj and dirlist.obj do not link on their own).
+            copy = out/'constructors.cpp'
+            copy.write_text('#include "Parser.h"\n#include "DirectoryList.h"\n' + '\n'.join(
+                function_text((ROOT/unit).read_text(encoding='latin1'), signature)
+                for _, _, _, unit, signature in PROVIDERS) + '\n')
+            compile_source('copy', copy, ('--include', str(ROOT/'src/krusty2')))
+            for source in SOURCES:
                 compile_source(source, ROOT/source)
             strict = 0
-            for symbol, address, size in PROVIDERS:
-                obj = compiled[SOURCE]
-                entry = obj.find_symbol(symbol)
-                self.assertEqual((entry.function_size, entry.extent_source), (size, 'coff_function_aux'))
-                self.assertTrue(compare(retail, obj, symbol, address, size,
-                                        (ROOT/SOURCE).with_suffix('.bindings.json'))['strict_exact'])
+            for symbol, address, size, unit, _ in PROVIDERS:
+                for obj in (compiled[unit], compiled['copy']):
+                    entry = obj.find_symbol(symbol)
+                    self.assertEqual((entry.function_size, entry.extent_source), (size, 'coff_function_aux'))
+                    self.assertTrue(compare(retail, obj, symbol, address, size,
+                                            (ROOT/unit).with_suffix('.bindings.json'))['strict_exact'])
                 strict += 1
-            provider = compiled[SOURCE]
+            provider = compiled['copy']
             sections = [s for s in provider.sections if not s.name.startswith('.debug')]
             self.assertEqual([(s.name, s.raw_size, s.characteristics) for s in sections],
                              [('.drectve', 82, 0x00100a00), ('.text', 16, 0x60501020),
@@ -115,6 +131,9 @@ class StartupListConstructorTests(unittest.TestCase):
                               if not provider.section(r.section_number).name.startswith('.debug')])
             self.assertEqual({s.name for s in provider.symbols if s.storage_class == 2 and s.section_number > 0},
                              {p[0] for p in PROVIDERS})
+            for symbol, _, _, unit, _ in PROVIDERS:
+                obj = compiled[unit]
+                self.assertEqual(obj.symbol_extent(obj.find_symbol(symbol))[2], [])
             self.assertFalse([s for s in provider.symbols if s.storage_class == 2 and s.section_number == 0])
             for source in SOURCES:
                 with patch.object(objects, 'FILENAMES', SOURCES):
@@ -123,7 +142,8 @@ class StartupListConstructorTests(unittest.TestCase):
                               sha256=hashlib.sha256(json.dumps(rows, separators=(',', ':')).encode()).hexdigest())
                 check_pin(self, 'startup_list:' + source, actual)
             for case in CASES:
-                if case['source'] not in SOURCES or case.get('expect') == 'near_miss':
+                if (case['source'] not in SOURCES or case.get('expect') == 'near_miss'
+                        or case['symbol'] in {p[0] for p in PROVIDERS}):
                     continue
                 result = compare(retail, compiled[case['source']], case['symbol'], int(case['target_va'], 0),
                                  case['target_size'], ROOT/case['bindings'])
@@ -133,7 +153,7 @@ class StartupListConstructorTests(unittest.TestCase):
             self.assertTrue(any(s.name == '__imp__lstrlenA@4' for s in compiled[SOURCES[1]].symbols))
             fixture = 'tests/fixtures/startup_list_constructors.cpp'
             compile_source(fixture, ROOT/fixture, ('--include', str(ROOT/'src/krusty2'), '--extra', '/Od'))
-            for symbol, _, _ in PROVIDERS:
+            for symbol, _, _, _, _ in PROVIDERS:
                 self.assertEqual(sum(compiled[fixture].symbol_by_index[r.symbol_index].name == symbol
                                      for r in compiled[fixture].relocations if r.type == 20), 1)
             layout = out/'layout.cpp'
@@ -145,13 +165,13 @@ class StartupListConstructorTests(unittest.TestCase):
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')), '/nologo',
                 '/subsystem:console', '/out:'+str(exe),
                 '/libpath:'+str(find_child_ci(infer_vc98_root(compiler), 'lib')),
-                str(paths[SOURCE]), str(paths[fixture]), 'kernel32.lib'],
+                str(paths['copy']), str(paths[fixture]), 'kernel32.lib'],
                 capture_output=True, text=True, encoding='latin1')
             self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
             result = subprocess.run([str(exe)], capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
             self.assertEqual(result.stdout.strip(), 'Startup list constructors: 1344 cases, 192 exact write AV')
-            print('%d strict checks; five complete old objects; %s' % (strict, result.stdout.strip()))
+            print('%d strict checks; five complete objects; %s' % (strict, result.stdout.strip()))
 
 
 if __name__ == '__main__':
