@@ -57,7 +57,7 @@ how to reproduce them are in [HANDOFF.md](HANDOFF.md)):
   includes it (`included_sources`).
 - The linked census (`tools/linked_accuracy.py --strict`) finds 2678 of 2839
   bound functions of 32 bytes or more strict exact: 867,982 of 1,184,871 bytes
-  (73.3%). 161 bodies differ.
+  (73.3%). The 161 that differ are listed in [NONEXACT.md](NONEXACT.md).
 - Still open ([ROADMAP.md](ROADMAP.md) W3): 76 link aliases and 390 static
   initializers (`.CRT$XCU` entries) against retail's 351.
 - With a game copy to take the icon from, the build links retail's resources;
