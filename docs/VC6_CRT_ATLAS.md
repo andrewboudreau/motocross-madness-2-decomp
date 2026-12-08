@@ -135,6 +135,19 @@ What is inferred:
   therefore linked after the game objects and before the libraries. Its code
   landing after LIBCMT points to a separately named code section of a game
   assembly module (strong inference, provider unidentified).
+- The Rich header counts 36 Masm613 objects (`@comp.id` product 14, build
+  7299; confirmed). LIBCMT.LIB holds 73 members that this assembler built, and
+  35 of them are linked: the atlas matches and the span attribution place every
+  one that has code. The two without code are not linked. `atlssup.obj` defines
+  nothing, and no linked member imports `huge.obj`'s `__HUGE` (no game code
+  reads either retail copy of its value, 0x00576130 and 0x00577120). DINPUT.LIB
+  (Linker512 8034 import objects, four objects without `@comp.id`), DXGUID.LIB
+  (no `@comp.id`) and OLDNAMES.LIB add no MASM object. So exactly one
+  ML 6.13.7299 object comes from outside the VC98 libraries, and these two
+  functions are the only code no library explains: they are that object (strong
+  inference). The same tally agrees for Utc12_CPP 8168 (15 linked LIBCMT C++
+  members, 15 in the header); Utc12_C 8168 is no check (128 members found, 153
+  counted: the atlas misses small C members).
 
 Libraries checked, with zero hits: every code section of every `.LIB` and
 `.OBJ` under `VC98/` was searched for an unmasked run of 12 bytes or more.

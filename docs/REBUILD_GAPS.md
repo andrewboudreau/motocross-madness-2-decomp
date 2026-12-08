@@ -113,7 +113,7 @@ Rules (all in `tools/rebuild_coverage.py`):
 | `0x00534420..0x00534426` | DPLAYX ordinal 4 thunk | 1 |
 | `0x00534426..0x00548b50` | LIBCMT: 443 atlas bodies in 165 object runs from `qsort.obj` on. The 5,825 gap bytes are LIBCMT sections (4,696 B tier 1, 874 B tier 2/3), 254 B alignment int3 and 1 unexplained byte (`0x0054550b`). The `jmp [IAT]` to `GetOEMCP`/`GetACP` at `0x0053e039`/`0x0053e04e` are tail calls inside `mbctype.obj` `_getSystemCP`, not thunks | 1 (atlas, tier 1) / 2-3 (rest), [span attribution](VC6_CRT_ATLAS.md#span-attribution) |
 | `0x00548b50..0x00548b56` | KERNEL32 `RtlUnwind` thunk | 1 |
-| `0x00548b56..0x005495d0` | int3, then two perspective-correct texture span loops (8-bit and 16-bit texels, `0x00548b60`, `0x00549038`), then int3. No caller or pointer was found. No VC6 SP3 library or object matches. The prologue suggests a MASM game module | 1 code / 2 MASM / 3 provider, [details](VC6_CRT_ATLAS.md#code-after-the-span-0x00548b560x005495d0) |
+| `0x00548b56..0x005495d0` | int3, then two perspective-correct texture span loops (8-bit and 16-bit texels, `0x00548b60`, `0x00549038`), then int3. No caller or pointer was found. No VC6 SP3 library or object matches. The prologue and the Rich header's one Masm613 object beyond the 35 linked LIBCMT ones point to a MASM game module | 1 code / 2 MASM / 3 provider, [details](VC6_CRT_ATLAS.md#code-after-the-span-0x00548b560x005495d0) |
 | `0x005495d0..0x0054f1c6` | `.text$x`: 394 `$ehhandler` stubs (all of them; none elsewhere) and unwind funclets; the tail starts at the first funclet named by the stubs' FuncInfo | 1 |
 
 The DINPUT tables are byte-identical to the VC6 SP3 `DINPUT.LIB` members, but
@@ -521,9 +521,11 @@ sample ([GAME_BUILD.md](GAME_BUILD.md#rider-pose-selection-rounding)).
    sections over all but one byte of the gaps between atlas rows (4,696 B
    tier 1, 860 B tier 2, 14 B tier 3, 254 B alignment). Still open:
    - the int3 at `0x0054550b`;
-   - the identity of the 2,682-byte block at `0x00548b56` (two x87 span
+   - the provider of the 2,682-byte block at `0x00548b56` (two x87 span
      loops, 21 B of it int3). No VC6 library or object matches it, and the
-     bundle has no MASM;
+     bundle has no MASM. It is the one Masm613 object the Rich header counts
+     beyond the 35 linked LIBCMT ones, a game assembly module (strong
+     inference, [details](VC6_CRT_ATLAS.md#code-after-the-span-0x00548b560x005495d0));
    - a source for the DirectX 7-era `dinput.lib` and the `blade.dll` import
      library.
 7. **Link**: `tools/build_game.py` links a runnable image
@@ -627,7 +629,8 @@ What the entries indicate:
 
 The test link gives Utc12_C/Masm613 8168/7299 for LIBCMT objects. So the 197
 SP3 C++ objects are the game (and any SP3-built static libraries), and the C
-objects are the CRT. `src/` has 151 `.cpp` files.
+objects are the CRT. LIBCMT supplies 35 of the 36 Masm613 objects; the 36th
+is the x87 span loops' module. `src/` has 151 `.cpp` files.
 
 **Link order (strong inference).** The 111 `__FILE__` strings in `.data` are in
 case-insensitive alphabetical order of the `.cpp` name; the only exceptions are
@@ -721,6 +724,13 @@ libraries:
   GUID_XAxis... GUIDs inside the game GUID block.
 - So the link needs `dinput.lib` (DirectX 7) for `c_dfDI*`, and
   `strmiids.lib` and `amstrmid.lib` (both in VC6).
+- **Retail's three `amstrmid` GUIDs did not come from VC6's AMSTRMID.LIB.**
+  Its only member, `uuids.obj`, defines 22 GUIDs in one `.rdata` section, so
+  our link carries all 22. Retail holds 3 of them (0x00558e90, 0x00558ec0,
+  0x00558ed0, interleaved with `strmiids` GUIDs), and a byte search of the
+  whole image finds none of the other 19 (confirmed). The 3 must come from
+  a library whose GUIDs link one by one (strong inference). The provider is
+  unidentified.
 
 ### Byte attribution of `.rdata`, `.data` and `.bss`
 
@@ -852,29 +862,45 @@ python tools/linked_data_accuracy.py --retail "$MCM2_EXE" [--build work/game-bui
 ```
 
 It places every data symbol of each object: publics and static functions from
-`mcm2.map` fix a section's VA, and relocations place the static sections. It
-binds each symbol to a retail VA. The evidence, strongest first, is: unit
-bindings, link aliases, RTTI, imports/LIBCMT atlas, a VA in the name, a VA in the
-definition's comment, the retail value of a bound pointer, and unique string
-content. It then compares the initialised bytes with relocations resolved.
-Pointers to unknown targets are counted separately. Retail extents run to the
-next anchor (bound symbols, RTTI, code-reference targets, and copies of unbound
-header statics found by content). The report is `work/linked-data/report.md`
+`mcm2.map` fix a section's VA, and relocations to statics and code labels place
+the static sections, EH funclets (`.text$x`) and FuncInfo tables (`.xdata$x`)
+included. A vtable's COL word, which no symbol names, becomes a
+`??_7... [COL]` row. It binds each symbol to a retail VA. The evidence,
+strongest first, is: unit bindings, link aliases, RTTI (the names VC6 gives
+retail's parsed type descriptors, base class descriptors and arrays, hierarchy
+descriptors, locators and vtables), code (a FuncInfo or SEH scope table named
+by the prologue of a bound function in both images), imports/LIBCMT atlas, a VA
+in the name, a VA in the definition's comment, the retail value of a bound
+pointer, and unique content (string literals; GUIDs, the libraries' included).
+It then compares the initialised bytes with relocations resolved. Vtable slots
+resolve through function bindings, and an adjustor thunk compares equal when
+retail's slot holds a thunk with the same adjustment to the bound target. A
+funclet or SEH filter/handler pointer compares equal when the code at both
+targets normalises the same. Pointers to unknown targets are counted
+separately. Retail extents run to the next anchor (bound symbols, RTTI,
+code-reference targets, the end of each `__FILE__` path, and copies of header
+statics found by content). The report is `work/linked-data/report.md`
 (ignored). It lists differences with their int/float readings, size
-mismatches, unbound symbols, and retail game data that no bound symbol covers.
+mismatches, unbound symbols, and every retail game data run that no bound
+symbol covers, with a class, the objects around it and the functions that
+read it (the nearest bound function before each reference).
 
 Result for the 222-unit build (2026-12-07):
 
-| Category | Symbols | Equal bytes (initialised) | Different | Unbound |
-|---|---:|---:|---:|---:|
-| game | 744 | 1,131,741 (9,975) | 0 | 55 (940 B: 53 header-static copies and `Grid1.cpp`'s two row tables; 2 nonzero) |
-| string literals | 2,148 | 30,853 | 0 | 112 (local `__FILE__` paths) |
-| `__real` constants | 334 | 1,412 | 0 | 1 |
-| GUIDs | 18 | 288 | 0 | 0 |
+| Category | Symbols | Equal bytes (initialised) | Different | Unknown pointer | Unbound |
+|---|---:|---:|---:|---:|---:|
+| game | 744 | 1,131,881 (10,115) | 0 | 0 | 53 (800 B, `.bss` header-static copies) |
+| string literals | 2,146 | 30,853 (30,852) | 0 | 0 | 110 (local `__FILE__` paths) |
+| `__real` constants | 340 | 1,440 | 0 | 0 | 0 |
+| GUIDs | 86 | 1,072 | 0 | 0 | 19 (304 B) |
+| vtables and COL words | 545 (279 + 266) | 27,808 | 92 (23 slots, 16 vtables) | 2,500 (625 slots) | 0 |
+| RTTI records | 1,266 | 26,134 | 0 | 0 | 0 |
+| EH tables | 791 | 13,160 | 0 | 16 | 222 (5,720 B) |
 
-Vtables, RTTI and EH tables are skipped. Binding evidence: 3,064 bindings,
-11 content, 1 pointer. No symbol takes its VA from a name or a comment.
-Every object symbol is placed.
+Binding evidence: 3,670 bindings, 1,249 RTTI, 295 pointer, 286 code, 14
+content. No symbol takes its VA from a name or a comment. Every object symbol
+is placed. Code resolved 513 funclet and handler pointers and 25 adjustor
+thunks. An unknown vtable slot names a function without a binding.
 
 - Fixed: `g_terrainQualityValue` (0x0057471c) starts at 1 in retail .data,
   so the detail pass is enabled until `SelectQuality` runs. Our build had 0 in
@@ -885,26 +911,126 @@ Every object symbol is placed.
   initializer (zero in the load image). The sample now calls
   `g_visibilityClipper` itself, so neither the copy nor an alias remains.
 - Size checks: `s_kbTrickFrame` (128 B, which reaches into `s_kbTimeTo60Armed`)
-  is the documented chained-trick overread. No bound table
-  is shorter than retail's extent, apart from `kbSecondsPerMillisecond`, whose
-  tail is the next object.
-- Uncovered retail game data: 483 nonzero runs (7,867 B). Code refers to 202
-  of them (5,252 B), and 106 are text. (Type descriptors anchor these runs:
-  the `??_R0` key drops the decorated name's leading `.`; before that fix 239
-  descriptors counted as uncovered data.)
-  - Most of the referenced runs are `.rdata` constants our code does not
-    reference: DirectX IIDs and `__real` floats such as 0x0055258c (0.2f)
-    and 0x00557e38 (0.4f), plus EH scope tables. These belong to code
-    matching, not to data initialisers.
-  - Others are one-past-the-end compares: `0x0056cb80` for `g_BikeClassEngineSizes`
-    and `0x0056db1c` for `kBikeTypeCounts`.
-  - Two floats belong to the MASM span loops (0x00575adc 65536.0f,
-    0x00575ae0 1.0f).
-  - Unreferenced leftovers:
-    - an int 2 after `kBikeTypeCounts`, either an eighth entry or a separate
-      static (unresolved);
-    - the `Lzw.cpp` bit-mask table at 0x0056de58;
-    - an int 1000 after the `D3DIMSoultreeShadow.cpp` path.
+  is the documented chained-trick overread. No bound table is shorter than
+  retail's extent. `kbSecondsPerMillisecond`'s apparent tail was the COL word
+  (0x0055cd88) of `InputDevice`'s vtable at 0x005541f0. Three symbols run past
+  the next retail anchor: `s_kbTrickFrame`, BikeAI.obj's `kVec3XAxis` (header
+  statics), and `g_visibilityBoxVertices`, whose 512 bytes and 8 bytes of our
+  `.bss` padding reach the anchor at 0x0068a968.
+- Grid row tables: 50 units each hold a copy of the grid header's two row
+  tables. Grid1.obj's copies are 0x0056bfa8 and 0x0056bfec, ending at
+  `g_grid1DetailDistance` (0x0056c034), and they are now bound. The other 47
+  pairs, Gridbase.obj's 0x0056c0c4/0x0056c108 among them, are in units whose
+  source lacks the header statics. This is the same question as the `kVec3`
+  copies, and the report lists them by unit.
+- Vtables: 23 slots differ.
+  - 18 hold another byte-identical copy of a trivial body: `ret` (2),
+    `ret 4` (1), `xor eax,eax; ret` (6), `xor eax,eax; ret 4` (6),
+    `mov eax,1; ret` (2) or `mov eax,1; ret 4` (1). Retail keeps several
+    copies, and our slot's function binds a different one. The bindings of
+    `PCKeyboardDevice::DetectSubtype` (0x0044d710) and
+    slot 2 of `ConstraintMethodCollisionModel`'s QuadTreeObject vftable
+    (0x00464e90) are crossed: each vtable holds the other address.
+  - In the other 5, retail's slot holds a stub that only jumps to the
+    GameObject function our vtable names. RaceSound slots 4 and 5 hold
+    0x00499ad0 (`jmp GameObject::Disable`) and 0x00499ac0
+    (`jmp GameObject::Enable`). Slot 14 of MorphBastardModifier,
+    ProjectedShadow and TextureMapManager holds 0x004de400
+    (`jmp GameObject::Render3D`).
+  - Sibling classes share each stub. 0x00499ad0 is slot 4 of nine vtables
+    (Camera, six other cameras, KrustyUI and RaceSound), and 0x00499ac0 is
+    KrustyUI's slot 5 too. 0x004de400 is slot 14 of six vtables: the three
+    above, NationalRace, BaseQuarryEvent and Wrecker, and the last two bind it
+    as their own `Render3D`. So retail classes override these functions with
+    a body that calls the base, and one copy serves unrelated classes. How
+    they come to share it is unresolved. Our four classes have no override.
+- RTTI: every record compares equal. Eleven complete object locators, mostly
+  for secondary vftables (`??_R4Bike@@6BGameObject@@@`, the two-level
+  `??_R4SoultreePhysicsObject@@6BGameObject@@SoultreePhysicsBaseObject@@@`),
+  bind through their vtable's COL word rather than by name.
+- EH: no table differs. 222 FuncInfo tables (5,720 B) stay unbound, because
+  no bound function's prologue names them in both images. Three tables
+  (FollowCam.obj, GUIManager.obj, MorphBastardModifier.obj) keep four funclet
+  pointers unknown (16 B), because the funclet code normalises differently.
+- GUIDs: our link includes 19 AMSTRMID.LIB GUIDs that retail lacks
+  ([Imports](#imports)).
+- Uncovered retail game data: 148 nonzero runs (6,353 B). Code refers to 115
+  of them (4,086 B). The first version of this report counted 483 runs. Since
+  then, 261 are covered by vtable COL words, 66 by GUIDs (mostly
+  DXGUID.LIB's, which the report now places), 7 by
+  `__real` bindings and 3 by EH tables. One, LIBCMT's `type_info` descriptor at
+  0x00575b20, now falls outside the game range. Each remaining run has a class:
+
+  | Class | Runs | Nonzero B | What they are |
+  |---|---:|---:|---|
+  | `__FILE__` path | 108 | 4,071 | retail's `D:\aardvark\VC\krusty2\...` paths; these wait on the build-path decision |
+  | GUID | 24 | 2,220 | GUIDs in retail's block at 0x00556040..0x00556de0 that our build does not link: no code names them |
+  | unreferenced data | 10 | 50 | data no code reads and our source lacks (below) |
+  | library or assembly data | 3 | 5 | read only by code after the game's functions (below) |
+  | end of previous table | 2 | 4 | code uses their address only as a table's end |
+  | string tail | 1 | 3 | the `cpp\0` of `Gridbase.cpp`'s path (below) |
+
+  - Reciprocal constants (all bound now). VC6 /O2 compiles `x / 25.0f` as a
+    multiply by a `__real` named after the unrounded reciprocal
+    (`__real@4@3ffaa3d70a3d70a3d800`). Its bytes equal `0.04f`'s, but its name
+    differs from the literal's (`__real@4@3ffaa3d70a0000000000`), so the
+    linker keeps both copies. A folded `1.0f / 25.0f` takes the literal's
+    name. Both facts are confirmed by VC6 compiles. Where our source
+    multiplied, its literal folded into another object's copy and retail's
+    reciprocal copy stayed uncovered. These now divide, with object proof
+    NAME-ONLY:
+    - `KrustyBike::InterpolateNetworkState`: `dist2 / 10000.0f` (0x00554720).
+    - `GridNode::GetCellCorners`: five `/ 127.0f` (0x00553ec8).
+    - `SoultreePhysicsBaseObject::InitializePhysics`: `mass / 2.5f`
+      (0x00557e38).
+    - `VehicleCamera::LookAtTargetPoint`: `heading.y / 32.2f` (0x00550790).
+    - `EcoSystem::GenerateObjects`: `extentX / 5.0f` (0x0055258c). The mode-6
+      branch's `/ 6.0f` follows for consistency, since its bytes are the
+      same either way.
+    - FollowCam's six `followDistance / 25.0f` and KrustyBike's
+      `feedback / 25.0f` (0x00552974). Retail's only literal 0.04f is then
+      QuarryStuntEvent.obj's 0x00557704, read by the `screenX - 0.04f` in
+      `BaseQuarryEvent::CreateOverlays`, and our build now places it there
+      too.
+
+    `Bike::UpdateRiderPose` (0x00407440) still multiplies by 0.0310559f where
+    retail reads 0x00550790, which is one of that near miss's open items:
+    there the source should read `verticalAccel / 32.2f`. 0x00555d80 (127.5f), read by
+    `ParticleManager::Render3D`, only lacked a binding.
+  - Library or assembly data: 0x00575adc (65536.0f, read by `fmul`) and
+    0x00575ae0 belong to the x87 span loops. 0x00575ae0 is a float slot that
+    the loops store with `fstp` and multiply by. It is 0.0 in the image and is
+    followed by a 1.0f that no instruction names. 0x0056f85c `"="` is read
+    only by LIBCMT `setlocale`, and it sits among `Parameterblocks.obj`'s
+    literals. The linker kept that object's copy of the identical
+    `??_C@_01KPOD@?$DN?$AA@` for both, so retail `Parameterblocks.cpp` has a
+    `"="` literal ours lacks (strong inference). No retail game code reads it.
+  - End of previous table: 0x0056cb80 is the end that `BikeRace::CreateRacers`,
+    `KrustyUI::PickRandomRacers` and two `MPBikeRiderDlg` methods compare
+    against (`cmp eax, 0x0056cb80`) for `g_BikeClassEngineSizes`. It holds a
+    pointer to 0x0067c374 in KrustyBike.obj's `.bss`, just after its
+    `kVec3YAxis` copy, and then a zero. No code reads it. 0x0056db1c (int 2)
+    is the end of `kBikeTypeCounts` for `MSZoneInterface::ConvertLobbyNumbering`.
+    It is either an eighth entry or a separate static (unresolved).
+  - String tail: `DrawableGridNode::EmitEdgeTriangles` reads the table at
+    0x0056c174 as `[ebp*4 + 0x0056c170]`, with the index's −1 folded into the
+    displacement. That target splits `Gridbase.cpp`'s path.
+  - GUID: one of the 24 runs is split at 0x00556c8d by a false code reference.
+    The bytes `8d 6c 55 00` (`lea ebp, [ebp+edx*2+0]`) read as that address.
+  - Unreferenced data (owners by layout, provisional):
+
+    | VA | Value | Between |
+    |---|---|---|
+    | 0x00555e40 | `{640, 480, 16}` | PCControl, PCGame (`.rdata`) |
+    | 0x005583a8 | `{0, 1, 2, 3, 4}` | Texmap, TextureCache (`.rdata`) |
+    | 0x00566a30 | int −1 | BackgroundImage, EcoSystem |
+    | 0x00568cdc | int 1000, after the `D3DIMSoultreeShadow.cpp` path | D3DIMSoultreeShadow, DebugOverlay |
+    | 0x0056b130 | int 1 | FileStream, Fog |
+    | 0x0056ddc0 | 20.0f | SceneManager, LightEmitter |
+    | 0x0056de54 | the 17 masks `{0, 1, 3, ..., 0xffff}`, right after the `Lzw.cpp` path | Lzw (or Main) |
+    | 0x0056ded8 | 1.0f | Main, MediaControl |
+    | 0x00574ed8 | int −1 | ManagedTexture, TextureMapManager |
+    | 0x005759c8 | int 320 | uiinfo, VisibilityQuadTree |
 
 ### Binding audit
 
