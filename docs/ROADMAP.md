@@ -179,10 +179,10 @@ accepts the demo EULA.
   [REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)). Left: compile
   through the retail `D:\aardvark\VC\krusty2\` path so the `__FILE__`
   strings and their `??_C@` names match (110 unbound paths); the 33 `.bss`
-  header-static copies (W4); the 9 differing vtable slots (5 name functions that are
-  inline in retail, in files W6 T2 and W4 U5b hold; 4 wait on branch
-  `w3f-held-overrides`, whose declarations move declaration-count windows,
-  as do the inline bodies on branch `icf-held-inline`); the 20 AMSTRMID
+  header-static copies (W4); the 6 differing vtable slots (2 name Game's
+  CreateGameObjects, inline in retail but held on branch `game-held-inline`,
+  and 4 wait on branch `w3f-held-overrides`: both move declaration-count
+  windows, as do the inline bodies on branch `icf-held-inline`); the 20 AMSTRMID
   GUIDs, whose library is not VC6's.
 - Library identity: done 2026-12-07. The CRT atlas is regenerated with span
   attribution ([VC6_CRT_ATLAS](VC6_CRT_ATLAS.md#span-attribution)). The x87

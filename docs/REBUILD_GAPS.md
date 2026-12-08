@@ -905,11 +905,11 @@ Result for the 202-unit build (2026-12-08):
 
 | Category | Symbols | Equal bytes (initialised) | Different | Unknown pointer | Unbound |
 |---|---:|---:|---:|---:|---:|
-| game | 724 | 1,131,889 (10,115) | 0 | 0 | 33 (500 B, `.bss` header-static copies) |
+| game | 724 | 1,131,873 (10,115) | 0 | 0 | 33 (500 B, `.bss` header-static copies) |
 | string literals | 2,146 | 30,853 (30,852) | 0 | 0 | 110 (local `__FILE__` paths) |
 | `__real` constants | 340 | 1,440 | 0 | 0 | 0 |
 | GUIDs | 89 | 1,104 | 0 | 0 | 20 (320 B) |
-| vtables and COL words | 545 (279 + 266) | 30,364 | 36 (9 slots, 8 vtables) | 0 | 0 |
+| vtables and COL words | 545 (279 + 266) | 30,376 | 24 (6 slots, 5 vtables) | 0 | 0 |
 | RTTI records | 1,266 | 26,134 | 0 | 0 | 0 |
 | EH tables | 791 | 18,792 | 0 | 104 | 0 |
 
@@ -941,7 +941,7 @@ or `__purecall` (106 slots).
   pairs, Gridbase.obj's 0x0056c0c4/0x0056c108 among them, are in units whose
   source lacks the header statics. This is the same question as the `kVec3`
   copies, and the report lists them by unit.
-- Vtables: 9 slots differ (20 before 2026-12-08). A slot compares by the
+- Vtables: 6 slots differ (20 before 2026-12-08). A slot compares by the
   binding of the function its relocation names, else by the copy our link
   keeps at its address. So a slot that names a bound function in the wrong
   COMDAT selection compares equal, as ShouldRestartSteamEffect's does (below);
@@ -991,14 +991,14 @@ or `__purecall` (106 slots).
     and the three SoultreePhysics tables and Terrain's slot 19 compare equal
     through the physics manifest's binding of `0x00507920`, and
     DrawableGridNode's slot 8 (`0x004da550`) through ShadowCamera's.
+  - Also inline since 2026-12-08: SoultreePhysicsBaseObject's
+    ShouldRestartSteamEffect and ShouldBurstSteamEffect (slots 24 and 25 of
+    the three SoultreePhysics tables, `0x004aa190`) and
+    ConstraintMethodCollisionModel's QuadTreeObject slot 2 (`0x0044d710`).
   - Left: slot 4 of Game and PCGame (CreateGameObjects, inline in retail
-    with slot 3, OpenResources) and slot 25 of the three SoultreePhysics
-    tables (ShouldBurstSteamEffect, inline in retail). Slot 24's
-    ShouldRestartSteamEffect is inline in retail too, but the physics
-    manifest binds it, so its slot compares equal. W6 T2 and W4 U5b hold their
-    files, and ConstraintMethodCollisionModel's QuadTreeObject slot 2
-    (inline in retail, `0x0044d710`; its slot compares equal by binding)
-    waits for U5b too. BaseObject::GetRefCount, GameObject::Step and
+    with slot 3, OpenResources, both `0x00468c90`). Inline in Game.h they
+    move TextureCache.cpp's declaration count: DrawSelection goes from 1834
+    of 1834 to 1025 of 1838 (branch `game-held-inline`). BaseObject::GetRefCount, GameObject::Step and
     RenderTarget's SetAlphaTest and DisableAlphaTest are inline in retail
     as well, and their slots compare equal by binding. But every
     combination of bodies in BaseObject.h, GameObject.h and RenderTarget.h
