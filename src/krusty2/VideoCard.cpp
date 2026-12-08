@@ -11,6 +11,11 @@
 #include "PCVideoCard.h"
 #include "Game.h"
 
+// The displays PCVideoCard.h declares, zero at start: the enumeration fills
+// at most four.
+PCVideoCard* g_Displays[4];
+int g_DisplayCount;
+
 void DeleteDisplays()
 {
     for (int i = 0; i < g_DisplayCount; i++) {

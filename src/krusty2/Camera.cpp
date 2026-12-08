@@ -15,6 +15,10 @@
 #include "InputModifier.h"
 #include "DIKeyCodes.h"
 
+// The camera's default near and far planes (Camera.h).
+const float g_DefaultNearPlane = 1.0f;
+const float g_DefaultFarPlane = 100000.0f;
+
 //! codegen: the last two copy the vectors just stored -> CAMERA.md#constructor
 Camera::Camera(int flags) : GameObject(flags)
 {

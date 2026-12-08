@@ -1642,7 +1642,7 @@
     "texture_lzw:src/krusty2/PCTexMap.cpp": {
       "covers": ["src/krusty2/PCTexMap.cpp"],
       "tests": ["tests/test_texture_lzw_connection.py"],
-      "value": {"sections": 163, "relocations": 512, "sha256": "7f67c8d52b541bdd9c2606834d66619823e65116240cf2cca5e03f6481cdc660"}
+      "value": {"sections": 163, "relocations": 512, "sha256": "88c8ec04d24ebbef38bb4ee39faf6c90b6978ea18527e642603c6e65150d51fa"}
     },
     "texture_lzw:src/krusty2/ProCircuitProcs.cpp": {
       "covers": ["src/krusty2/ProCircuitProcs.cpp"],

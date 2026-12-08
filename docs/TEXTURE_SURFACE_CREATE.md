@@ -120,11 +120,12 @@ not replace it with constant false.
 The unit is provisional. The word lies after PCRenderTarget.obj's `.bss`
 (`s_screenshotIndex`, `0x0068995c`) and before AxisSettle.obj's
 (`0x00689970`..). Of the units linked between those two (PCTexMap.cpp,
-PCVideoCard.cpp, PeakHold.cpp), only PCTexMap.cpp uses it, and it also uses
-the word before it, `g_DebugCountTextureMemory` (`0x00689964`, still in
-GraphicsState.cpp). Until W4 U5 the switch was defined in a file of its own,
-`TextureSurfaceState.cpp`. In the unit's object it is the only `.bss` (four
-bytes); no code section changed when it moved in.
+PCVideoCard.cpp, PeakHold.cpp), only PCTexMap.cpp uses it, and it alone
+reads the word before it, `g_DebugCountTextureMemory` (`0x00689964`), which
+the unit defines too. Until W4 U5 the switch was defined in a file of its own,
+`TextureSurfaceState.cpp`, and the word in GraphicsState.cpp. In the unit's
+object the two are the only `.bss` (eight bytes); no code section changed
+when they moved in.
 `tests/test_graphics_state.py` verifies the full value, extent, section flags,
 loader-zero range and DWORD reference.
 

@@ -58,14 +58,25 @@ class GraphicsStateTests(unittest.TestCase):
 
     def test_compiled_initial_values_sizes_and_mutability_match_retail(self):
         sizes = {
-            'g_DefaultNearPlane': 4, 'g_DefaultFarPlane': 4, 'g_BladeDeviceGuid': 16,
-            'g_GammaRamp': 3 * 256 * 2, 'g_DebugCountTextureMemory': 4,
-            'g_SharedMipTextureSurfaces': 10 * 4, 'g_SharedTextureSurfaces': 10 * 4,
-            'g_Displays': 4 * 4, 'g_DisplayCount': 4,
+            'g_BladeDeviceGuid': 16,
             'g_NonBladeLodSettings': 10 * 16, 'g_BladeLodSettings': 10 * 16,
             'g_ActiveLodSettings': 4,
         }
         self.assert_data_provider('GraphicsState', sizes)
+
+    def test_moved_graphics_globals_in_their_units(self):
+        # The globals GraphicsState.cpp held until W4 U5, each in the unit
+        # its storage and readers point to.
+        for stem, sizes in (
+                ('Camera', {'?g_DefaultNearPlane@@3MB': 4, '?g_DefaultFarPlane@@3MB': 4}),
+                ('PCVideoCard', {'?g_GammaRamp@@3PAY0BAA@GA': 3 * 256 * 2}),
+                ('PCTexMap', {'?g_DebugCountTextureMemory@@3HA': 4}),
+                ('TextureMapManager', {'?g_SharedMipTextureSurfaces@@3PAPAUDirectDrawSurface@@A': 10 * 4,
+                                       '?g_SharedTextureSurfaces@@3PAPAUDirectDrawSurface@@A': 10 * 4}),
+                ('VideoCard', {'?g_Displays@@3PAPAVPCVideoCard@@A': 4 * 4, '?g_DisplayCount@@3HA': 4})):
+            with self.subTest(unit=stem):
+                self.assert_data_provider(stem, {name[1:name.index('@@')]: size for name, size in sizes.items()},
+                                          names=set(sizes))
 
     def test_texture_dump_flag_loader_zero_storage_and_direct_reference(self):
         self.assert_data_provider('PCTexMap', {'g_DebugDumpTextureLevels': 4},
@@ -131,9 +142,9 @@ class GraphicsStateTests(unittest.TestCase):
                                         if s.raw_size and s.name in ('.data', '.bss')),
                                  [('.bss', 4), ('.data', 12)])
             if stem == 'PCTexMap':
-                # The switch is the unit's only zero-filled data.
+                # The two switches are the unit's only zero-filled data.
                 self.assertEqual([(s.raw_size, s.raw_ptr) for s in obj.sections if s.name == '.bss'],
-                                 [(4, 0)])
+                                 [(8, 0)])
             # No dynamic initializer is needed for these constants and caches.
             if names is None:
                 self.assertFalse(any(s.raw_size and s.characteristics & 0x20 for s in obj.sections))

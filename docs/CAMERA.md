@@ -17,9 +17,11 @@ and the class ends at +0x220, where FollowCamera's members begin
 ([FOLLOW_CAMERA.md](FOLLOW_CAMERA.md)). The names are provisional.
 
 The default near and far planes (`0x00550f6c` and `0x00550f70`, 1.0 and
-100000.0) are `.rdata` floats just before Camera's vtable, which suggests they
-belong to this unit's constants. GraphicsState.cpp supplies their storage
-([GRAPHICS_STATE.md](GRAPHICS_STATE.md)).
+100000.0) are `.rdata` floats just before Camera's vtable. VC6 emits an
+object's plain `.rdata` ahead of its COMDATs, so they open this unit's
+`.rdata`, and only its code reads them: Camera.cpp defines them
+(GraphicsState.cpp until W4 U5; strong inference,
+[GRAPHICS_STATE.md](GRAPHICS_STATE.md#owners)).
 
 ## Fields
 

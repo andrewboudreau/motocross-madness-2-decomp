@@ -19,8 +19,11 @@
 #include "Quantize.h"
 #include "SdkCompat.h"
 
-// The texture dump switch PCTextureMap.h declares. It is zero at load; when
-// set, CreateSurface dumps the first level of every texture.
+// The texture debug switches PCTextureMap.h declares, both zero at load. When
+// the first is set, the manager recounts its texture memory each time a
+// surface is created or released; when the second is, CreateSurface dumps the
+// first level of every texture.
+int g_DebugCountTextureMemory;
 int g_DebugDumpTextureLevels;
 
 PCTextureMap::PCTextureMap(TextureMapManager* manager, int value) : TextureMap(manager, value)
