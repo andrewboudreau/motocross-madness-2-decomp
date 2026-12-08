@@ -1,5 +1,8 @@
-// Verified support functions from retail Terrain.cpp; remaining Terrain methods
-// are in src/krusty2/Terrain.cpp. This filename is ours.
+// TerrainSupport.cpp
+//
+// Part of the terrain unit: the frozen visibility camera, the profile page's
+// peak holds, taking a surface from the terrain's pool, and the height range
+// of the field.
 #include "Terrain.h"
 #include "AgeManager.h"
 #include "Griddraw.h"

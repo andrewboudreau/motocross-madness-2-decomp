@@ -144,7 +144,7 @@
     "src/krusty2/SceneManager.h": {"placeholder-name": 11},
     "src/krusty2/SelectGamePicProcs.cpp": {"placeholder-name": 13, "reinterpret-cast": 5},
     "src/krusty2/SelectiveGravityModel.h": {"placeholder-name": 4},
-    "src/krusty2/Shock.cpp": {"addr-comment": 2, "status-comment": 2},
+    "src/krusty2/Shock.cpp": {"addr-comment": 1, "status-comment": 2},
     "src/krusty2/SoulTreePhysics.cpp": {"placeholder-name": 7, "reinterpret-cast": 19},
     "src/krusty2/SoultreeMaterial.cpp": {"placeholder-name": 3},
     "src/krusty2/SoultreeMaterial.h": {"placeholder-name": 1},

@@ -1,3 +1,7 @@
+// InlineShockAxis.cpp
+//
+// The front fork's axis: InlineShock::UpdateAxis, which Shock.cpp includes
+// where retail has the body.
 #include "Suspension.h"
 #include "Vec3.h"
 #include "Matrix4.h"

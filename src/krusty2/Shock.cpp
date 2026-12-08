@@ -1,5 +1,7 @@
-// Shock.cpp -- candidate for the unnamed translation unit at 0x004f9a60..0x004fb1d7
-// (Shock, InlineShock, RotatingShock).  Not SelectiveGravityModel.cpp: see docs/ORIGINAL_UNITS.md.
+// Shock.cpp
+//
+// The wheels' suspension: the Shock spring and damper, the InlineShock of the
+// front fork and the RotatingShock of the rear swing arm.
 #include "Suspension.h"
 #include "core/DebugAlloc.h"
 #include "FastMath.h"
