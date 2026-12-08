@@ -39,7 +39,7 @@ Vec3 RotateVector(const Vec3& v, const Matrix4& m);
 
 // The two hit callbacks SetRenderContext installs (CollisionObject.h's CollisionCallback).
 void ConstraintContactCallback(CollisionObject* self, CollisionObject* other);  // below
-void CollisionEmptyCallback(CollisionObject* self, CollisionObject* other);     // the shared empty callback
+void CollisionEmptyCallback(CollisionObject* self, CollisionObject* other);     // below, empty
 
 // The file's vector constants. Only ApplyContactImpulse reads one, the zero.
 //! codegen: these four copy-initialised -> CONSTRAINTMETHODCOLLISIONMODEL.md#vector-constants
@@ -93,6 +93,14 @@ void ConstraintMethodCollisionModel::UnknownVirtualSlot2()
 }
 
 ConstraintMethodCollisionModel::~ConstraintMethodCollisionModel()
+{
+}
+
+// The collision object's default hit-by callback, which does nothing.
+// SetRenderContext installs it as the object's onHitByCallback; the collision
+// query calls it with (hitObject, this).
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+void CollisionEmptyCallback(CollisionObject*, CollisionObject*)
 {
 }
 

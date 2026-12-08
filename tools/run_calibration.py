@@ -60,9 +60,9 @@ CASES = [
      'reason': 'complete RET 4; primary receiver traced from allocation and LoadPanel to quarry tick; '
                'method purpose and original TU provisional, other shared-address methods remain separate'},
     {'name': 'Collision hit-by default callback',
-     'source': 'src/krusty2/CollisionCallbacks.cpp',
+     'source': 'src/krusty2/ConstraintMethodCollisionModel.cpp',
      'includes': ['src/krusty2'],
-     'bindings': 'src/krusty2/CollisionCallbacks.bindings.json',
+     'bindings': 'src/krusty2/ConstraintMethodCollisionModel.bindings.json',
      'symbol': '?CollisionEmptyCallback@@YAXPAVCollisionObject@@0@Z',
      'target_va': '0x00464e90',
      'target_size': 1,

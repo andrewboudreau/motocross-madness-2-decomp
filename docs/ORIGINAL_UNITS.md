@@ -178,7 +178,7 @@ so they can move without it.
 | `trkgame.cpp` | `src/krusty2/trkgame.cpp` | Renamed from `TrackGame.cpp`; 19 cases exact. |
 | `uiinfo.cpp` | `src/krusty2/uiinfo.cpp` | `D:\aardvark\VC\krusty2\uiinfo.cpp` (`0x00575780`). ResetDefaults `0x00522440` and FindDataFile `0x005238f0` moved in from their sample, in retail order; not exact. 35 cases exact. The file keeps its class-era spelling until the rename pass. |
 | `wrecker.cpp` | `src/krusty2/wrecker.cpp` | All 30 retail functions in order (renamed from `Wrecker.cpp`); `SprayContactParticles` is exact, `PushProbesOutOfBox` is not. Both agree with retail under `tools/emu_diff.py` (400 runs each). |
-| `ConstraintMethodCollisionModel.cpp` | `src/krusty2/ConstraintMethodCollisionModel.cpp` | Retail order from the contact callback `0x0043b800`; 19 targets exact. `ApplyContactImpulse` moved in from its sample and is not exact (2515/2619); its forms tried are in [PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#applycontactimpulse-0x0043bdb0-forms-tried). |
+| `ConstraintMethodCollisionModel.cpp` | `src/krusty2/ConstraintMethodCollisionModel.cpp` | Retail order from the contact callback `0x0043b800`; 19 targets exact. `ApplyContactImpulse` moved in from its sample and is not exact (2515/2619); its forms tried are in [PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#applycontactimpulse-0x0043bdb0-forms-tried). `CollisionCallbacks.cpp` merged in (U5, 2026-12-08; provisional, its only user): the empty hit-by callback is the fold at `0x00464e90`, inside FollowCam.cpp's span, which places no owner; SetRenderContext, the one function that names it, installs it ([COLLISION_EMPTY_CALLBACK.md](COLLISION_EMPTY_CALLBACK.md)). |
 | `RaceStatus.cpp` | `src/krusty2/RaceStatus.cpp` | `BuildStatusList` (it loads this unit's `__FILE__`) moved in from its sample and a bring-up copy; now exact. 22 cases exact. |
 | unnamed (`0x00497cb0..0x004987ec`) | `src/krusty2/KrustyBikeCamera.cpp` | No `__FILE__` anchor; the file is named for its class (provisional). `Tick` moved in from its sample and a bring-up copy and now passes the unit's own y axis; not exact. 24 cases exact. |
 | `SelectGamePicProcs.cpp` | `src/krusty2/SelectGamePicProcs.cpp` | `SendStartMessage`, `FillBikeRiderLists` and MPBikeRiderDlg `Tick` moved in from their sample and two bring-up copies, in retail order; not exact. MPBikeRiderDlg `ApplyChosenRider` joins the folded bodies at the end. 55 cases exact. |
@@ -481,6 +481,8 @@ soultree.cpp (`SoultreePositionValue.cpp`, after the SetPosition it shares
 destructor in SceneManager.cpp (`SceneCallbacks.cpp`,
 `SceneArchiveFinderLifetime.cpp`) and the moving part's, the gearbox's and
 the race sound's defaults in Mechanism.cpp, Powertrain.cpp and racesnd.cpp
-(`GameplayDefaults.cpp`) have no order either; UIStaticText's
+(`GameplayDefaults.cpp`) and the empty hit-by callback in
+ConstraintMethodCollisionModel.cpp (`CollisionCallbacks.cpp`) have no order
+either; UIStaticText's
 predicate, at the address it shares with UIStatic's (`0x00478fe0`), heads
 UIStaticText's section, where the line order stays ascending.

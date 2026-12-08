@@ -22,14 +22,15 @@ by the actual call sites. The callback result is unused. Semantic names and
 the original translation unit remain provisional; other methods sharing the
 same retail address retain their separate identities and calling conventions.
 
-The new object contains only the 40-byte compiler directives section and a
-16-byte executable COMDAT (one return plus alignment). It introduces no
-imports, nondebug relocations, storage, virtual table or CRT initializer.
-No shared header, existing caller or compiler flag changes. The calibration
-runner includes the full callback extent.
+ConstraintMethodCollisionModel.cpp defines it before SetRenderContext, the one
+function that names it (`CollisionCallbacks.cpp` until W4 U5; provisional, its
+only user: the body is a fold that places no owner). There it is one 16-byte
+executable COMDAT (one return plus alignment) with no relocation, and the
+unit gains only that section. No shared header, existing caller or compiler
+flag changes. The calibration runner includes the full callback extent.
 
 `tests/test_collision_empty_callback.py` checks the hash-pinned retail image,
-all three complete strict bodies, the provider's complete section contents and
+all three complete strict bodies, the callback's complete section contents and
 flags, the secondary-pointer installation, all three argument/cleanup sequences,
 and the actual compiled member offsets and callback type. It does not claim
 native execution of the broad-phase query or integrated collision gameplay.

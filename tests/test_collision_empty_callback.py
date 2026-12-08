@@ -65,26 +65,29 @@ class CollisionEmptyCallbackTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
                 return CoffObject(path)
             targets = (
-                ('src/krusty2/CollisionCallbacks', SYMBOL, 0x464e90, 1),
+                ('src/krusty2/ConstraintMethodCollisionModel', SYMBOL, 0x464e90, 1),
                 ('src/krusty2/ConstraintMethodCollisionModel',
                  'SetRenderContext@ConstraintMethodCollisionModel', 0x43b9a0, 59),
                 ('src/krusty2/CollisionObject', 'QueryCollisions@CollisionObject', 0x438e70, 1102))
+            objects = {}
             for index, (source, symbol, va, size) in enumerate(targets):
-                obj = compile_source(ROOT/(source+'.cpp'), str(index))
+                if source not in objects:
+                    objects[source] = compile_source(ROOT/(source+'.cpp'), str(index))
+                obj = objects[source]
                 result = compare(retail, obj, symbol, va, size, ROOT/(source+'.bindings.json'))
                 self.assertTrue(result['strict_exact'], result)
                 if index == 0:
-                    sections = [s for s in obj.sections if not s.name.startswith('.debug')]
-                    self.assertEqual([(s.name, s.raw_size, s.characteristics) for s in sections],
-                                     [('.drectve', 40, 0x00100a00), ('.text', 16, 0x60501020)])
-                    code = sections[1]
+                    # The callback's own section in its unit: the return and its
+                    # alignment, defined at offset 0, with no relocation.
+                    entry = obj.find_symbol(SYMBOL)
+                    code = obj.section(entry.section_number)
+                    self.assertEqual((code.name, code.raw_size, code.characteristics, entry.value),
+                                     ('.text', 16, 0x60501020, 0))
                     self.assertEqual(obj.data[code.raw_ptr:code.raw_ptr+code.raw_size],
                                      retail.bytes_at_va(va, 16))
-                    self.assertFalse([r for r in obj.relocations
-                                      if not obj.section(r.section_number).name.startswith('.debug')])
-                    self.assertEqual([(s.name, s.value) for s in obj.symbols
-                                      if s.storage_class == 2 and s.section_number > 0], [(SYMBOL, 0)])
-                    self.assertFalse([s for s in obj.symbols if s.storage_class == 2 and s.section_number == 0])
+                    self.assertFalse([r for r in obj.relocations if r.section_number == entry.section_number])
+                    self.assertEqual([s.name for s in obj.symbols if s.section_number == entry.section_number
+                                      and s.storage_class == 2], [SYMBOL])
             layout = out/'layout.cpp'
             layout.write_text('#include "CollisionObject.h"\n#include <stddef.h>\n'+
                 '\n'.join('typedef char Check%d[(%s)?1:-1];' % (i, expression)
@@ -95,7 +98,7 @@ class CollisionEmptyCallbackTests(unittest.TestCase):
                 'void CollisionEmptyCallback(CollisionObject*, CollisionObject*);\n'+
                 'CollisionCallback TypeCheck = CollisionEmptyCallback;\n')
             compile_source(layout, 'layout')
-        print('Collision callback:3 full strict bodies; complete provider sections; installer and three cdecl dispatches')
+        print('Collision callback:3 full strict bodies; complete provider section; installer and three cdecl dispatches')
 
 
 if __name__ == '__main__':
