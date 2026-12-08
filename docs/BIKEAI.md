@@ -321,6 +321,18 @@ constructor form with every product bracketed: 1479 strict and aligned 3740
 against 1432 / 3731 for Math3D CrossProduct at both levels; either level alone
 gives 1472 / 3665.
 
+Not taken (W7 check, 2026-12-08; base 1751 strict, census 0.532, aligned 3658):
+`Vec3 sideF = sideV;` before `right = SafeNormalize(right);` (the first sweep's
+SWAP213) gives 1569 strict and 0.5338, the side test inverted to `if (side)`
+(INVE499) 1600 and 0.5321, both 1569 and 0.5343; the order and shape checks find
+nothing to anchor at retail's bytes, and the calls stay retail's 132 (130 in retail's
+order, the end site's two apart). A 200-variant sweep (`tools/mutation_search.py
+0x0040eca0 --kinds declplace,swap,fold,introduce --budget 200 --max-sites 80 -j 2`,
+the 80 sites nearest the divergences, lines 612..866) finds 0.5338 at best (aligned
+3668, 1576 strict) from the same swap and four other unanchored copies and products,
+and no edit that keeps the strict bytes and raises the score; 125 of its variants are
+contradicted at retail's bytes.
+
 ### Vec3Magnitude
 
 `0x00413190` (106 bytes) is exact, matched as a plain function. BikeAILength, used in
