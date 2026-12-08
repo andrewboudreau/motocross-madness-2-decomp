@@ -281,7 +281,10 @@ instructions aligned (match_one, 2026-12-07);
 are nested BikeMin/BikeMaxF calls: the crash pose is
 `BikeMin(BikeMaxF(t, 0.25), 0.75)` and the vertical-acceleration lean
 `BikeMaxF(BikeMin(a, 32.2), -32.2)` (retail tests 32.2 first, from the
-helper's by-value copy). Left:
+helper's by-value copy). The lean divides by 32.2 (`a / 32.2f`): VC6
+multiplies by the unrounded reciprocal, `__real@4@3ff9fe68f14b5d706000`,
+which is retail's `0x00550790` (VehicleCamera reads it too). LoadBike's
+`0.0310559f` literals read the rounded copy, `0x00550ad0`. Left:
 
 - Retail keeps the dead `cnt += 2` store (`add ecx, 2; mov [esp+0x10], ecx`)
   in the lean poses' arm, whose tail the `idx > 2, idx != 10` arm shares. VC6
@@ -289,9 +292,6 @@ helper's by-value copy). Left:
   unnamed float argument.
 - Register roles: retail has idx in edi, next in ebx, step in eax and cnt in
   ecx; ours are reversed, and declaration order has no effect.
-- The 0.0310559 factor is read from `0x00550790` (the copy VehicleCamera
-  binds), where the rest of Bike.cpp uses `0x00550ad0`, and 1.0f / 32.2f folds
-  to the same `__real` symbol.
 
 Tried, inert or worse: no cnt local, `cnt += 2` before `next = idx + 1`,
 `if (crossoverPose)` without the step local, `next` initialised where it is

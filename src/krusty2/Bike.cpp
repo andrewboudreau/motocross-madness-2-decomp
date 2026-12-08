@@ -816,7 +816,7 @@ void Bike::UpdateRiderPose(float)
     } else if (idx > RiderPose_LeanR03) {
         if (!(cnt == RiderPose_Wheelie && idx == RiderPose_Turn2D)) {
             float verticalAccel = BikeMaxF(BikeMin(smoothedVerticalAccel, 32.2f), -32.2f);
-            poseLeanBlend = (verticalAccel * 0.0310559f + 1.0f) * 0.5f;
+            poseLeanBlend = (verticalAccel / 32.2f + 1.0f) * 0.5f;
         }
         next = idx + 2;
         if (idx == RiderPose_Wheelie)
