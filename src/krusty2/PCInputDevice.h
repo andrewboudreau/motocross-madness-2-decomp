@@ -142,9 +142,9 @@ int GetForceFeedbackEffectName(Guid guid, char* name);
 // DirectX error codes to text).
 void ReportDirectInputError(long result, const char* file, int line);
 
-// The DirectInput object (PCControlInterface's), with IDirectInput7's methods
+// The DirectInput object (PCControlInterface's), with IDirectInput7A's methods
 // in their order; CreateDeviceEx creates the devices.
-struct DirectInput7 {
+struct IDirectInput7A {
     virtual long __stdcall QueryInterface();
     virtual long __stdcall AddRef();
     virtual long __stdcall Release();

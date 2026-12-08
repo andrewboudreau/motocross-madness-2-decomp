@@ -109,7 +109,7 @@ public:
     int queuedEventCount;
     ControlEvent events[160];
     ControlMapping* mapping;
-    struct DirectInput7* directInput;
+    struct IDirectInput7A* directInput;
 };
 
 #endif
