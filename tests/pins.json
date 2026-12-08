@@ -631,7 +631,7 @@
     "gameplay_defaults:src/krusty2/BikeAI.cpp": {
       "covers": ["src/krusty2/BikeAI.cpp"],
       "tests": ["tests/test_gameplay_defaults.py"],
-      "value": {"sections": 98, "relocations": 822, "sha256": "4d41d3b8f17bb8dacb080f4f171170b9c48edb48039b7fff577de78e48ef4928"}
+      "value": {"sections": 98, "relocations": 822, "sha256": "65cc5b1814d81a3b9e2cdd3f9d67b98e9631eba7899348ea0d1964d6a68ac2ed"}
     },
     "gameplay_defaults:src/krusty2/KrustyBike.cpp": {
       "covers": ["src/krusty2/KrustyBike.cpp"],
@@ -711,7 +711,7 @@
     "gearbox:src/krusty2/BikeAI.cpp:0x413200": {
       "covers": ["src/krusty2/BikeAI.cpp"],
       "tests": ["tests/test_vehicle_gearbox_connections.py"],
-      "value": {"candidate_size": 4112, "matching_positions": 4073, "sha256": "fa6566ab74328b62ffabe3682e0d03e409457c6c8418971bfb50a527c6a3c1e7"}
+      "value": {"candidate_size": 4112, "matching_positions": 4073, "sha256": "3721edaf31950a9dd3292bdf1dcf280d2c4e2c79ac93d89d2e91e8e6cb3f90c7"}
     },
     "gearbox:src/krusty2/BikeAI.cpp:0x414370": {
       "covers": ["src/krusty2/BikeAI.cpp"],
@@ -721,7 +721,7 @@
     "gearbox:src/krusty2/BikeAI.cpp:0x415640": {
       "covers": ["src/krusty2/BikeAI.cpp"],
       "tests": ["tests/test_vehicle_gearbox_connections.py"],
-      "value": {"candidate_size": 6111, "matching_positions": 6063, "sha256": "51fc8419cdbd8681904763bd185a75abe120d5b7d51416f2b52bb1a7cf2a9a55"}
+      "value": {"candidate_size": 6111, "matching_positions": 6063, "sha256": "f81e3661264d2197d870c62c3055c68b510a00fe4cb107a72dc1215edb3c3bbc"}
     },
     "gearbox:src/krusty2/KrustyBike.cpp:0x48e3e0": {
       "covers": ["src/krusty2/KrustyBike.cpp"],
@@ -942,12 +942,12 @@
     "race_state:src/krusty2/bikerace.cpp:0x417ed0": {
       "covers": ["src/krusty2/bikerace.cpp"],
       "tests": ["tests/test_race_state_connections.py"],
-      "value": {"candidate_size": 6768, "matching_positions": 6735, "sha256": "175c0f37c42ff2e383b8f8bd9a6bcb6b306cb09017e73950568655b3d5799969"}
+      "value": {"candidate_size": 6768, "matching_positions": 6735, "sha256": "0d682d564c9683be4111d5f71e0cfda719d20e4ea6c9bf7e5f0f9e1d982bb6ca"}
     },
     "race_state:src/krusty2/bikerace.cpp:0x419970": {
       "covers": ["src/krusty2/bikerace.cpp"],
       "tests": ["tests/test_race_state_connections.py"],
-      "value": {"candidate_size": 13428, "matching_positions": 13400, "sha256": "a3d489350b5bf1f73e365894c9b478c9bba2555afa96e17efe582e082d9e0d56"}
+      "value": {"candidate_size": 13428, "matching_positions": 13400, "sha256": "5a61e37269799ce5cb840bcbb66992efe5a979651b2940cb94d448d0b8bd9ec9"}
     },
     "race_state:src/krusty2/bikerace.cpp:0x41f1d0": {
       "covers": ["src/krusty2/bikerace.cpp"],
@@ -957,7 +957,7 @@
     "race_state:src/krusty2/bikerace.cpp:0x4210f0": {
       "covers": ["src/krusty2/bikerace.cpp"],
       "tests": ["tests/test_race_state_connections.py"],
-      "value": {"candidate_size": 2960, "matching_positions": 465, "sha256": "8d90e02c8164995e42bd00091eebe13e7c3f2973394c89e00378570731d0b23a"}
+      "value": {"candidate_size": 2960, "matching_positions": 465, "sha256": "53bba48e46e6fbf4c91b256ca069b4e204e5650ffa82558c5da1112610ea4a04"}
     },
     "resolved:src/krusty2/Bike.cpp:0x405190": {
       "covers": ["src/krusty2/Bike.cpp"],
@@ -1697,7 +1697,7 @@
     "vehicle_input:src/krusty2/BikeAI.cpp": {
       "covers": ["src/krusty2/BikeAI.cpp"],
       "tests": ["tests/test_vehicle_input_subtype.py"],
-      "value": {"sections": 98, "relocations": 822, "sha256": "4d41d3b8f17bb8dacb080f4f171170b9c48edb48039b7fff577de78e48ef4928"}
+      "value": {"sections": 98, "relocations": 822, "sha256": "65cc5b1814d81a3b9e2cdd3f9d67b98e9631eba7899348ea0d1964d6a68ac2ed"}
     },
     "vehicle_input:src/krusty2/InputDevice.cpp": {
       "covers": ["src/krusty2/InputDevice.cpp"],

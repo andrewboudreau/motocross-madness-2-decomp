@@ -547,13 +547,14 @@ struct BikeAIDirectionObstacle {
 static unsigned char s_BikeAICollisionObjectTypeId = 0xff;
 static unsigned char s_BikeAIVegetationTypeId = 0xff;
 
-// The debug segments and hit flags BikeRace's debug overlay draws (BikeRace.h
-// declares them).
-extern int g_ObstacleDebugUpperHit;
-extern int g_ObstacleDebugHit;
-extern int g_ObstacleDebugLowerHit;
-extern int g_ObstacleDebugLeftHit;
-extern int g_ObstacleDebugRightHit;
+// The hit flags and debug segments BikeRace's debug overlay draws (BikeRace.h
+// declares them). The flags are this unit's, zero at start;
+// BikeRaceDebugState.cpp defines the segments.
+int g_ObstacleDebugUpperHit;
+int g_ObstacleDebugHit;
+int g_ObstacleDebugLowerHit;
+int g_ObstacleDebugLeftHit;
+int g_ObstacleDebugRightHit;
 extern Vec3 g_ObstacleDebugUpperLine[2];
 extern Vec3 g_ObstacleDebugLine[2];
 extern Vec3 g_ObstacleDebugLowerLine[2];

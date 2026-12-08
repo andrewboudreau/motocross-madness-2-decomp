@@ -13,29 +13,46 @@ from mcm2tool.pe import PEImage
 from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
+from tools.unit_source import source_lines
 from test_race_event_connections import cases, fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'src/krusty2/BikeRaceDebugState.cpp'
 CALLERS = ('src/krusty2/bikerace.cpp',)
-# Existing names describe debug uses; no original translation-unit identity is inferred.
+BIKEAI = 'src/krusty2/BikeAI.cpp'
+# Existing names describe debug uses. The six lines stay in the bucket; the
+# hit flags lie among BikeAI.obj's .bss statics and the selected row heads
+# bikerace.obj's .data, so those units define them (W4 U5).
 DATA = (
-    ('g_ObstacleDebugLeftLine', 0x5779d8, 24, 0),
-    ('g_ObstacleDebugUpperHit', 0x577a00, 4, 0),
-    ('g_ObstacleDebugRightLine', 0x577a18, 24, 0),
-    ('g_ObstacleDebugLine', 0x577a30, 24, 0),
-    ('g_ObstacleDebugLowerLine', 0x577a48, 24, 0),
-    ('g_ObstacleDebugHit', 0x578da8, 4, 0),
-    ('g_ObstacleDebugLowerHit', 0x578dac, 4, 0),
-    ('g_PathTargetDebugLine', 0x578dc0, 24, 0),
-    ('g_ObstacleDebugRightHit', 0x578dd8, 4, 0),
-    ('g_ObstacleDebugUpperLine', 0x578de0, 24, 0),
-    ('g_ObstacleDebugLeftHit', 0x578df8, 4, 0),
-    ('g_LodDebugSelectedRow', 0x567a88, 4, 2))
+    ('g_ObstacleDebugLeftLine', 0x5779d8, 24, 0, SOURCE),
+    ('g_ObstacleDebugUpperHit', 0x577a00, 4, 0, BIKEAI),
+    ('g_ObstacleDebugRightLine', 0x577a18, 24, 0, SOURCE),
+    ('g_ObstacleDebugLine', 0x577a30, 24, 0, SOURCE),
+    ('g_ObstacleDebugLowerLine', 0x577a48, 24, 0, SOURCE),
+    ('g_ObstacleDebugHit', 0x578da8, 4, 0, BIKEAI),
+    ('g_ObstacleDebugLowerHit', 0x578dac, 4, 0, BIKEAI),
+    ('g_PathTargetDebugLine', 0x578dc0, 24, 0, SOURCE),
+    ('g_ObstacleDebugRightHit', 0x578dd8, 4, 0, BIKEAI),
+    ('g_ObstacleDebugUpperLine', 0x578de0, 24, 0, SOURCE),
+    ('g_ObstacleDebugLeftHit', 0x578df8, 4, 0, BIKEAI),
+    ('g_LodDebugSelectedRow', 0x567a88, 4, 2, CALLERS[0]))
 
 
 def external(name, size):
     return '?' + name + ('@@3PAUVector3@@A' if size == 24 else '@@3HA')
+
+
+def scalars_source():
+    """The hit flags and the selected row, sliced from their units for the native link."""
+    bikeai = (ROOT / BIKEAI).read_text(encoding='latin1')
+    race = (ROOT / CALLERS[0]).read_text(encoding='latin1')
+    return (source_lines(bikeai, 'int g_ObstacleDebugUpperHit;', 'int g_ObstacleDebugRightHit;') +
+            source_lines(race, 'int g_LodDebugSelectedRow = 2;'))
+
+
+def data_definitions(obj):
+    return {s.name: s for s in obj.symbols if s.storage_class == 2 and
+            s.section_number > 0 and not obj.section(s.section_number).characteristics & 0x20}
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -58,13 +75,19 @@ class BikeRaceDebugStateTests(unittest.TestCase):
                             (0x415c29, 0x578dac), (0x415c2e, 0x578df8), (0x415c33, 0x578dd8)):
             self.assertEqual((by_address[va].mnemonic, by_address[va].op_str),
                              ('mov', 'dword ptr [0x%x], eax' % address))
-        bindings = json.loads((ROOT / SOURCE.replace('.cpp', '.bindings.json')).read_text())
-        self.assertEqual(bindings, {external(n, s): '0x%08x' % va for n, va, s, _ in DATA})
+        bindings = {source: json.loads((ROOT / source.replace('.cpp', '.bindings.json')).read_text())
+                    for source in (SOURCE, BIKEAI, *CALLERS)}
+        self.assertEqual(bindings[SOURCE], {external(n, s): '0x%08x' % va for n, va, s, _, owner in DATA
+                                            if owner == SOURCE})
+        for name, va, size, _, owner in DATA:
+            self.assertEqual(bindings[owner].get(external(name, size)), '0x%08x' % va, name)
         fixture = 'tests/fixtures/bike_race_debug_state.cpp'
         with tempfile.TemporaryDirectory(prefix='mcm2-race-debug-') as directory:
             output = Path(directory)
+            scalars = output / 'debug_scalars.cpp'
+            scalars.write_text(scalars_source(), encoding='latin1')
             objects, paths = {}, {}
-            for index, source in enumerate((SOURCE, fixture, *CALLERS)):
+            for index, source in enumerate((SOURCE, fixture, BIKEAI, *CALLERS, scalars)):
                 obj = output / ('unit%d.obj' % index)
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                     '-o', str(obj), '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt'],
@@ -74,31 +97,39 @@ class BikeRaceDebugStateTests(unittest.TestCase):
                 objects[source], paths[source] = CoffObject(obj), obj
             provider = objects[SOURCE]
             self.assertEqual(provider.machine, 0x14c)
-            definitions = {s.name: s for s in provider.symbols if s.storage_class == 2 and
-                           s.section_number > 0 and not provider.section(s.section_number).characteristics & 0x20}
-            self.assertEqual(set(definitions), set(bindings))
+            definitions = {source: data_definitions(objects[source]) for source in (SOURCE, BIKEAI, *CALLERS)}
+            self.assertEqual(set(definitions[SOURCE]), set(bindings[SOURCE]))
             self.assertFalse([s for s in provider.symbols if s.storage_class == 2 and s.section_number == 0])
+            # The sliced copy defines exactly the six scalars, with their owners' bytes.
+            copy = data_definitions(objects[scalars])
+            self.assertEqual(set(copy), {external(n, s) for n, _, s, _, owner in DATA if owner != SOURCE})
             consumer = objects[CALLERS[0]]
-            self.assertTrue(set(bindings).issubset({s.name for s in consumer.symbols if s.section_number == 0}))
+            undefined = {s.name for s in consumer.symbols if s.section_number == 0}
+            self.assertTrue({external(n, s) for n, _, s, _, owner in DATA if owner != CALLERS[0]} <= undefined)
             native_intervals, retail_intervals = [], []
-            for name, va, size, initial in DATA:
-                symbol = definitions[external(name, size)]
-                section = provider.section(symbol.section_number)
+            for name, va, size, initial, owner in DATA:
+                obj = objects[owner]
+                symbol = definitions[owner][external(name, size)]
+                section = obj.section(symbol.section_number)
                 self.assertTrue(section.characteristics & 0x80000000)
-                following = [s.value for s in definitions.values() if s.section_number == symbol.section_number
-                             and s.value > symbol.value]
+                following = [s.value for s in obj.symbols if s.section_number == symbol.section_number
+                             and s.storage_class in (2, 3) and s.value > symbol.value]
                 allocation = min(following, default=section.raw_size) - symbol.value
                 if size == 24:
                     self.assertEqual(allocation, size)
                 else:
                     # Four-byte ints may precede alignment padding for an array.
                     self.assertGreaterEqual(allocation, size)
-                native_intervals.append((symbol.section_number, symbol.value, symbol.value + size))
+                native_intervals.append((owner, symbol.section_number, symbol.value, symbol.value + size))
                 retail_intervals.append((va, va + size))
-                compiled = bytes(size) if section.raw_ptr == 0 else provider.data[
-                    section.raw_ptr + symbol.value:section.raw_ptr + symbol.value + size]
                 expected = struct.pack('<I', initial) + bytes(size - 4)
-                self.assertEqual(compiled, expected)
+                for each, entry in ((obj, symbol), (objects[scalars], copy.get(symbol.name))):
+                    if entry is None:
+                        continue
+                    where = each.section(entry.section_number)
+                    compiled = bytes(size) if where.raw_ptr == 0 else each.data[
+                        where.raw_ptr + entry.value:where.raw_ptr + entry.value + size]
+                    self.assertEqual(compiled, expected, name)
                 original_section = retail.section_for_rva(va - retail.image_base)
                 self.assertEqual(original_section.name, '.data')
                 self.assertTrue(original_section.characteristics & 0x80000000)
@@ -136,9 +167,9 @@ class BikeRaceDebugStateTests(unittest.TestCase):
                     body, _, relocs = consumer.symbol_extent(fn)
                     self.assertEqual(sorted(struct.unpack_from('<I', body, r.virtual_address - fn.value)[0]
                         for r in relocs if consumer.symbol_by_index[r.symbol_index].name == symbol.name), [0, 12])
-            for i, (sec, start, end) in enumerate(native_intervals):
-                self.assertFalse(any(sec == sec2 and start < end2 and start2 < end
-                                     for sec2, start2, end2 in native_intervals[:i]))
+            for i, (unit, sec, start, end) in enumerate(native_intervals):
+                self.assertFalse(any(unit == unit2 and sec == sec2 and start < end2 and start2 < end
+                                     for unit2, sec2, start2, end2 in native_intervals[:i]))
             for i, (start, end) in enumerate(retail_intervals):
                 self.assertFalse(any(start < end2 and start2 < end for start2, end2 in retail_intervals[:i]))
             # Ordinary Vector3 static initialization is real compiler output. All
@@ -175,7 +206,7 @@ class BikeRaceDebugStateTests(unittest.TestCase):
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')), '/nologo',
                 '/subsystem:console', '/out:' + str(executable),
                 '/libpath:' + str(find_child_ci(infer_vc98_root(compiler), 'lib')),
-                str(paths[SOURCE]), str(paths[fixture]), 'kernel32.lib'], cwd=ROOT,
+                str(paths[SOURCE]), str(paths[scalars]), str(paths[fixture]), 'kernel32.lib'], cwd=ROOT,
                 capture_output=True, text=True, encoding='latin1')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)

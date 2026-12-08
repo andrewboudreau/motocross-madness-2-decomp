@@ -75,6 +75,10 @@ static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 // The replay recorder's last tick time (RecordFrame).
 static float s_UnknownStatic578e8c;
 
+// The selected row of the LOD debug page (BikeRace.h), row 2 at start:
+// OnControlPress steps it and wraps, Tick puts it back on the page.
+int g_LodDebugSelectedRow = 2;
+
 static inline Vector3 operator+(const Vector3& a, const Vector3& b)
 {
     return Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
