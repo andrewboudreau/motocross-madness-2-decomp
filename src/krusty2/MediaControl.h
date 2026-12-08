@@ -30,7 +30,7 @@ struct DDSurfaceDesc {
 };
 
 // IStreamSample / IDirectDrawStreamSample.
-struct DirectDrawStreamSample {
+struct IDirectDrawStreamSample {
     virtual long __stdcall QueryInterface(const Guid* iid, void** object);
     virtual long __stdcall AddRef();
     virtual long __stdcall Release();
@@ -58,7 +58,7 @@ struct IDirectDrawMediaStream {
     virtual long __stdcall GetDirectDraw();
     virtual long __stdcall SetDirectDraw();
     virtual long __stdcall CreateSample(IDirectDrawSurface7* surface, const void* rect,
-                                        unsigned long flags, DirectDrawStreamSample** sample);
+                                        unsigned long flags, IDirectDrawStreamSample** sample);
 };
 
 // IMultiMediaStream / IAMMultiMediaStream.
@@ -125,7 +125,7 @@ public:
     IDirectDraw7* displayDirectDraw; // the display's DirectDraw (not released)
     IDirectDrawMediaStream* videoStream; // the primary video stream
     IDirectDrawMediaStream* videoDrawStream; // its DirectDraw stream
-    DirectDrawStreamSample* videoSample;
+    IDirectDrawStreamSample* videoSample;
     union {
         __int64 pausedTime;                   // the time SetPaused saves
         struct {
