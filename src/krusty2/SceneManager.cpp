@@ -290,6 +290,18 @@ void SceneArchiveFinder::ReadCurrentSceneName(char* name, char* scene, int value
     }
 }
 
+// The scene reader's logging calls. The shipped game logs nothing: each
+// returns at once.
+//! order: these four are identical-code folds, so their place is unknown -> ORIGINAL_UNITS.md#definition-order
+void Scene::LogParameter(const char*, const char*, const char*) {}
+void Scene::LogParameter(const char*, const char*, float) {}
+void Scene::LogParameter(const char*, const char*, int) {}
+void Scene::LogParameter(const char*, const char*, const Vector3*) {}
+//! codegen: its own function, so its calls stay apart from LogParameter's -> SCENE_CALLBACKS.md#logdefaultparameter
+void Scene::LogDefaultParameter(const char*, const char*, const char*) {}
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+void Scene::LogMessage(const char*) {}
+
 Scene::Scene(int flags) : GameObject(flags)
 {
     defaultStartPosition = Vector3(0.0f, 0.0f, 0.0f);

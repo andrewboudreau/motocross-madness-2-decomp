@@ -1,11 +1,10 @@
 # Scene reader callbacks
 
-`src/krusty2/SceneCallbacks.cpp` supplies six previously missing symbols
-used by the existing Scene readers. Every definition is an ordinary empty C++
-body compiled with authentic VC6 SP3 and the normal `vc6_o2_mt` profile. Each
-emitted function matches its complete three-byte retail body, including stack
-cleanup. The provider has no imports, runtime data, initializers, or code/data
-relocations. Existing headers, reader bodies, and binding names are unchanged.
+`src/krusty2/SceneManager.cpp` defines the six logging calls the Scene readers
+make. Every definition is an ordinary empty C++ body compiled with authentic
+VC6 SP3 and the normal `vc6_o2_mt` profile. Each emitted function matches its
+complete three-byte retail body, including stack cleanup. The bodies have no
+imports, runtime data, initializers, or code/data relocations.
 
 | Existing declaration | Retail entry | Complete behavior | Direct calls |
 | --- | --- | --- | ---: |
@@ -20,10 +19,21 @@ Each return is followed by thirteen NOPs before the next entry. There are no
 receiver or argument reads, logging calls, output writes, or returned-value
 assignments. The reconstructed definitions therefore add no such effects.
 They remain separate functions: the shared retail return address does not prove
-that the original methods were identical. Names (tier 3), overload grouping,
-the `LogDefaultParameter` distinction, and original TU ownership remain
-provisional. The new file groups these confirmed call contracts; it does not
-claim an original filename.
+that the original methods were identical. Names (tier 3), overload grouping
+and the `LogDefaultParameter` distinction remain provisional.
+
+## Owner
+
+`SceneCallbacks.cpp` defined the six alone until W4 U5 (2026-12-08) merged it
+into SceneManager.cpp, which defines them ahead of Scene's constructor with
+`//! order` tags. Both retail bodies are identical-code folds that place no
+owner: `0x004de580` sits in QuarryStuntEvent.cpp's code and `0x00464e80`
+inside FollowCam.cpp's span, and many classes' empty methods share them.
+The evidence is the class's unit (provisional): SceneManager.cpp defines
+Scene's constructor and its other methods, the eleven readers that make
+these calls among them. Scene's vtable does not hold the six (they are not
+virtual). The objects' code is unchanged: SceneManager.obj gains the six
+COMDATs and nothing else.
 
 ## LogDefaultParameter
 
@@ -32,7 +42,7 @@ LogParameter and one it fell back on with LogDefaultParameter. Both bind to
 the empty body `0x004de580`. Were both calls to one function, VC6 would
 cross-jump them; retail keeps them apart, as calls to two functions the
 linker folded would be ([SCENEMANAGER.md](SCENEMANAGER.md#views-declared-in-scenemanagerh)).
-SceneCallbacks.cpp tags the definition `//! codegen`.
+SceneManager.cpp tags the definition `//! codegen`.
 
 ## Receiver and call evidence
 
@@ -63,9 +73,10 @@ folded form at `0x004ec3c3`.
 
 ## Native validation
 
-`tests/test_scene_callbacks.py` compiles the actual standalone provider and
-links it unchanged with `tests/fixtures/scene_callbacks.cpp`. It verifies six
-complete strict providers, all 52 existing SceneManager cases, the 78 call
+`tests/test_scene_callbacks.py` compiles SceneManager.cpp, and a copy of the
+six definitions taken from its text after the class header, which it links
+with `tests/fixtures/scene_callbacks.cpp`. It verifies the six strict bodies
+in the unit and in the copy, the unit's 53 other cases, the 78 call
 boundaries, and **36,864 native calls**: 256 storage patterns, eight argument
 patterns, three receiver arrangements, and six methods. Every call checks the
 complete prepared Scene-sized storage and adjacent guards. Receiver arrangements

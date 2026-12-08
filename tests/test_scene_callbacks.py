@@ -15,10 +15,11 @@ from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
+from tools.unit_source import definition_at
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/krusty2/SceneCallbacks.cpp'
-CALLER = 'src/krusty2/SceneManager.cpp'
+UNIT = 'src/krusty2/SceneManager.cpp'
+FIXTURE = 'tests/fixtures/scene_callbacks.cpp'
 METHODS = {
     '?LogParameter@Scene@@QAEXPBD00@Z': (0x4de580, 25),
     '?LogParameter@Scene@@QAEXPBD0M@Z': (0x4de580, 12),
@@ -27,6 +28,23 @@ METHODS = {
     '?LogDefaultParameter@Scene@@QAEXPBD00@Z': (0x4de580, 2),
     '?LogMessage@Scene@@QAEXPBD@Z': (0x464e80, 29),
 }
+# The six definitions in the unit, by their declarators (LogParameter is overloaded).
+DECLARATORS = (
+    'void Scene::LogParameter(const char*, const char*, const char*)',
+    'void Scene::LogParameter(const char*, const char*, float)',
+    'void Scene::LogParameter(const char*, const char*, int)',
+    'void Scene::LogParameter(const char*, const char*, const Vector3*)',
+    'void Scene::LogDefaultParameter(',
+    'void Scene::LogMessage(',
+)
+
+
+def provider_source():
+    """The unit's six definitions after the class header, for the native link."""
+    text = (ROOT/UNIT).read_text(encoding='latin1')
+    header = (ROOT/'src/krusty2/SceneManager.h').as_posix()
+    return '\n'.join(['#include "%s"' % header] +
+                     [definition_at(text, declarator) for declarator in DECLARATORS]) + '\n'
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -92,16 +110,20 @@ class SceneCallbacksTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory(prefix='mcm2-scene-callbacks-') as directory:
             output = Path(directory)
+            # SceneManager.cpp defines the six; the native fixture links a copy of
+            # their text, without the rest of the unit.
+            copy = output/'scene_callbacks_provider.cpp'
+            copy.write_text(provider_source(), encoding='latin1')
             paths, objects = {}, {}
-            for source in (SOURCE, CALLER, 'tests/fixtures/scene_callbacks.cpp'):
-                obj = output/(Path(source).stem + '.obj')
-                result = subprocess.run([sys.executable, str(ROOT/'tools/compile.py'), str(ROOT/source),
+            for key, source in (('provider', copy), ('unit', ROOT/UNIT), ('fixture', ROOT/FIXTURE)):
+                obj = output/(key + '.obj')
+                result = subprocess.run([sys.executable, str(ROOT/'tools/compile.py'), str(source),
                     '-o', str(obj), '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
                     '--include', str(ROOT/'src/krusty2')], cwd=ROOT,
                     capture_output=True, text=True, encoding='latin1')
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                paths[source], objects[source] = obj, CoffObject(obj)
-            provider = objects[SOURCE]
+                paths[key], objects[key] = obj, CoffObject(obj)
+            provider = objects['provider']
             self.assertEqual({s.name for s in provider.symbols if s.storage_class == 2 and
                               s.section_number > 0 and s.type == 0x20}, set(METHODS))
             self.assertFalse([s.name for s in provider.symbols if s.storage_class == 2 and s.section_number == 0])
@@ -112,10 +134,13 @@ class SceneCallbacksTests(unittest.TestCase):
             for symbol, (address, _) in METHODS.items():
                 self.assertEqual(provider.symbol_extent(provider.find_symbol(symbol))[1], 3)
                 self.assertTrue(compare(retail, provider, symbol, address, 3,
-                    ROOT/'src/krusty2/SceneCallbacks.bindings.json')['strict_exact'])
-            obj = objects[CALLER]
+                    ROOT/'src/krusty2/SceneManager.bindings.json')['strict_exact'])
+            obj = objects['unit']
+            for symbol, (address, _) in METHODS.items():
+                self.assertTrue(compare(retail, obj, symbol, address, 3,
+                    ROOT/'src/krusty2/SceneManager.bindings.json')['strict_exact'])
             counts, retail_counts, callers, strict = Counter(), Counter(), 0, 0
-            for case in (c for c in CASES if c['source'] == CALLER):
+            for case in (c for c in CASES if c['source'] == UNIT and c['symbol'] not in METHODS):
                 va, extent = int(case['target_va'], 0), case['target_size']
                 self.assertTrue(compare(retail, obj, case['symbol'], va, extent,
                     ROOT/case['bindings'])['strict_exact'], case['symbol'])
@@ -152,7 +177,7 @@ class SceneCallbacksTests(unittest.TestCase):
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')), '/nologo',
                 '/subsystem:console', '/out:'+str(executable),
                 '/libpath:'+str(find_child_ci(infer_vc98_root(compiler), 'lib')),
-                str(paths[SOURCE]), str(paths['tests/fixtures/scene_callbacks.cpp']), 'kernel32.lib'],
+                str(paths['provider']), str(paths['fixture']), 'kernel32.lib'],
                 cwd=ROOT, capture_output=True, text=True, encoding='latin1')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)

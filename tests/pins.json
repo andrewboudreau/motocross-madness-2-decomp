@@ -176,7 +176,7 @@
     "case_count:tests/test_empty_lifecycle_providers.py": {
       "covers": ["src/krusty2/GUIManager.cpp", "src/krusty2/SceneArchiveFinderLifetime.cpp", "src/krusty2/SceneManager.cpp", "src/krusty2/gameui.cpp", "src/krusty2/trkgame.cpp", "tests/test_empty_lifecycle_providers.py", "tools/run_calibration.py"],
       "tests": ["tests/test_empty_lifecycle_providers.py"],
-      "value": 524
+      "value": 530
     },
     "case_count:tests/test_file_printf_connection.py": {
       "covers": ["src/krusty2/EcoSystem.cpp", "src/krusty2/FileStream.cpp", "src/krusty2/TextureCache.cpp", "tests/test_file_printf_connection.py", "tools/run_calibration.py"],
@@ -296,7 +296,7 @@
     "case_count:tests/test_scene_motion_connections.py": {
       "covers": ["src/krusty2/SceneManager.cpp", "tests/test_scene_motion_connections.py", "tools/run_calibration.py"],
       "tests": ["tests/test_scene_motion_connections.py"],
-      "value": 53
+      "value": 59
     },
     "case_count:tests/test_serial_address.py": {
       "covers": ["src/krusty2/NetComPort.cpp", "tests/test_serial_address.py", "tools/run_calibration.py"],
@@ -531,7 +531,7 @@
     "eco_light:src/krusty2/SceneManager.cpp": {
       "covers": ["src/krusty2/SceneManager.cpp"],
       "tests": ["tests/test_eco_light_connections.py"],
-      "value": {"sections": 338, "relocations": 1769, "sha256": "3866306d01d2a2045cf66f6f6831a9773d83843ec29dbd032e29fcaaaed71bfa"}
+      "value": {"sections": 344, "relocations": 1769, "sha256": "f2093cbedc36bf6258a3aa1e4f167673e07d2c7556fe2533d44ae8d165c2ac30"}
     },
     "eco_light:src/krusty2/krustyui.cpp": {
       "covers": ["src/krusty2/krustyui.cpp"],
@@ -1252,7 +1252,7 @@
     "scene_motion:src/krusty2/SceneManager.cpp": {
       "covers": ["src/krusty2/SceneManager.cpp"],
       "tests": ["tests/test_scene_motion_connections.py"],
-      "value": {"sections": 338, "relocations": 1769, "sha256": "a1900e3fc300e776d77be0b86a7dc133180f80b8a9c825f998969488689f2d1e"}
+      "value": {"sections": 344, "relocations": 1769, "sha256": "1c17093f91947d123748cab06b29c78bce61180c03435ca662575638ba342016"}
     },
     "score:src/krusty2/BackgroundImage.cpp:0x4049d0": {
       "covers": ["src/krusty2/BackgroundImage.cpp"],
@@ -1522,7 +1522,7 @@
     "soultree_attachment_emitters:src/krusty2/SceneManager.cpp": {
       "covers": ["src/krusty2/SceneManager.cpp"],
       "tests": ["tests/test_soultree_attachment_emitters.py"],
-      "value": {"sections": 338, "relocations": 1769, "sha256": "3866306d01d2a2045cf66f6f6831a9773d83843ec29dbd032e29fcaaaed71bfa"}
+      "value": {"sections": 344, "relocations": 1769, "sha256": "f2093cbedc36bf6258a3aa1e4f167673e07d2c7556fe2533d44ae8d165c2ac30"}
     },
     "soultree_attachment_emitters:src/krusty2/SoulTreePhysics.cpp": {
       "covers": ["src/krusty2/SoulTreePhysics.cpp"],
@@ -1552,7 +1552,7 @@
     "soultree_position:src/krusty2/SceneManager.cpp": {
       "covers": ["src/krusty2/SceneManager.cpp"],
       "tests": ["tests/test_soultree_position_value.py"],
-      "value": {"sections": 338, "relocations": 1769, "sha256": "640c0470671b79f83d9922605f31cf01a42eb001bd3848d1f4f43d50c5501944"}
+      "value": {"sections": 344, "relocations": 1769, "sha256": "408950e4f27c8b95dee609ad178f08515fe49d2795d5c95b6d8a6e21a49ca145"}
     },
     "startup_list:src/krusty2/KrustyZone.cpp": {
       "covers": ["src/krusty2/KrustyZone.cpp"],
@@ -1632,7 +1632,7 @@
     "texture_history_timer:src/krusty2/SceneManager.cpp": {
       "covers": ["src/krusty2/SceneManager.cpp"],
       "tests": ["tests/test_texture_history_timer.py"],
-      "value": {"sections": 338, "relocations": 1769, "sha256": "3866306d01d2a2045cf66f6f6831a9773d83843ec29dbd032e29fcaaaed71bfa"}
+      "value": {"sections": 344, "relocations": 1769, "sha256": "f2093cbedc36bf6258a3aa1e4f167673e07d2c7556fe2533d44ae8d165c2ac30"}
     },
     "texture_history_timer:src/krusty2/TextureCache.cpp": {
       "covers": ["src/krusty2/TextureCache.cpp"],
