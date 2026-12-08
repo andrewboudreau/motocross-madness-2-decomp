@@ -17,9 +17,6 @@ UNIT = 'src/krusty2/Unit.cpp'
 UNIT_DOC = ('# Unit.cpp\n\nExtent: `0x00401000..0x00401200`.\n\n'
             '## DoThing\n\nThe forms tried.\n\n## Other\n\nMore forms.\n')
 GAP_DOC = '# Gaps\n\n## The gap\n\nExtent: `0x00409000..0x004090ff`.\n'
-INDEX = ('| TU | VA | score | class | what differs |\n|---|---|---|---|---|\n'
-         '| render/Unit | `0x00401000` | 10/20 | b | frame slots ([UNIT](UNIT.md#other)) |\n'
-         '| render/Unit | `0x00401100` | 5/9 | c | push order |\n')
 SOURCE = ('// Unit.cpp\n\n'
           '// Does the thing.\n'
           '//! nonmatching -> UNIT.md#dothing\n'
@@ -59,12 +56,12 @@ def run(root, *argv):
 
 
 class Checkout:
-    """A temporary checkout with one unit, its doc, the near-miss index and a census."""
+    """A temporary checkout with one unit, its docs and a census."""
 
     def __init__(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
-        files = {'docs/UNIT.md': UNIT_DOC, 'docs/GAPS.md': GAP_DOC, 'docs/NEAR_MISS_INDEX.md': INDEX,
+        files = {'docs/UNIT.md': UNIT_DOC, 'docs/GAPS.md': GAP_DOC,
                  UNIT: SOURCE, 'src/krusty2/Unit.bindings.json': json.dumps(BINDINGS),
                  'config/units.json': json.dumps({'units': [{'path': UNIT}]})}
         for name, text in files.items():
@@ -243,13 +240,12 @@ class ImportTests(RegistryTestCase):
     def test_import_fills_hand_fields_from_each_legacy_source(self):
         data = self.imported()
         first, other = data['functions']['0x00401000'], data['functions']['0x00401100']
-        self.assertEqual(first['doc'], 'UNIT.md#dothing')                    # the tag, not the index's link
-        self.assertEqual(first['note'], 'frame slots ([UNIT](UNIT.md#other))')
+        self.assertEqual(first['doc'], 'UNIT.md#dothing')                    # the tag
+        self.assertIsNone(first['note'])                                     # notes are written by hand
         self.assertEqual(first['unit'], UNIT)
         self.assertEqual(first['extent'], {'end': '0x00401200', 'docs': ['UNIT.md#unitcpp']})
-        self.assertIsNone(other['doc'])                                      # no tag, no link in its note
-        self.assertEqual(other['note'], 'push order')
-        self.assertEqual(data['lanes'], {UNIT: 'render'})
+        self.assertIsNone(other['doc'])                                      # no tag
+        self.assertEqual(data['lanes'], {})                                  # lanes too
         # an inclusive odd end, under the heading that quotes it, at a VA no binding names
         self.assertEqual(data['functions']['0x00409000'], {'extent': {'end': '0x00409100', 'docs': ['GAPS.md#the-gap']}})
 
@@ -274,7 +270,6 @@ class ImportTests(RegistryTestCase):
         self.assertEqual(after['functions']['0x00401000']['doc'], 'UNIT.md#other')
         self.assertEqual(after['functions']['0x00401100']['note'], 'written by hand')
         self.assertIn('kept: 0x00401000 doc: the registry has "UNIT.md#other"; tags says "UNIT.md#dothing"', out)
-        self.assertIn('kept: 0x00401100 note: the registry has "written by hand"', out)
 
     def test_definition_heads_name_the_function(self):
         cases = {
@@ -471,6 +466,9 @@ class DiagnosisTests(RegistryTestCase):
 class PageTests(RegistryTestCase):
     def test_the_page_comes_from_the_registry_alone_and_must_be_fresh(self):
         data = self.imported()
+        data['functions']['0x00401000']['note'] = 'frame slots ([UNIT](UNIT.md#other))'   # by hand
+        FR.save(data, self.root)
+        self.assertEqual(run(self.root, '--page')[1].strip(), 'wrote docs/NONEXACT.md')
         page = (self.root / FR.PAGE).read_text(encoding='utf-8')
         self.assertEqual(page, FR.render_page(data))
         self.assertIn('Census: build-test at abcdef12, bodies of 32 bytes or more.', page)

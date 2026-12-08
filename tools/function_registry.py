@@ -80,10 +80,8 @@ that tools/rank_near_misses.py and tools/reference_diff.py group and filter rows
                    sources: the `//! nonmatching [-> DOC.md#anchor]` tags in src/ (doc; a tag is
                    placed through the definition after it and its unit's bindings, or the census
                    symbol of a body the unit links, and must sit in the unit that links the
-                   body); the census objects (unit); docs/NEAR_MISS_INDEX.md, deleted 2026-12-07,
-                   where a checkout still has it (note, and doc from a link in it when no tag gave
-                   one; the TU's old folder gives the unit's lane);
-                   and the "Extent: `a..b`" statements of docs/*.md but REBUILD_GAPS.md (extent,
+                   body); the census objects (unit); and the "Extent: `a..b`" statements of
+                   docs/*.md but REBUILD_GAPS.md (extent,
                    cited by the heading the statement sits under). Function rows come from the
                    census, so run --update first; the import adds extent rows only. It prints what
                    it filled, what it could not place and why, and every set field whose source
@@ -115,7 +113,6 @@ from tools.rank_near_misses import R_KINDS, SHAPE_KINDS  # noqa: E402
 
 REGISTRY = Path('config/functions.json')
 PAGE = Path('docs/NONEXACT.md')
-INDEX = Path('docs/NEAR_MISS_INDEX.md')
 ROW_HAND = ('unit', 'diagnosis', 'reason', 'doc', 'note')     # written on every measured row
 HAND_FIELDS = ROW_HAND + ('extent',)
 NONEXACT_FIELDS = ('diagnosis', 'reason', 'doc', 'note')       # only on a measured row
@@ -830,42 +827,12 @@ def write_page(data: dict, root: Path = ROOT) -> bool:
 
 # ---------------------------------------------------------------- --import-legacy: sources
 
-INDEX_ROW = re.compile(r'^\|\s*(?P<tu>[^|]+?)\s*\|\s*`(?P<va>0x[0-9a-fA-F]+)`\s*\|\s*(?P<score>[^|]*?)\s*\|'
-                       r'\s*(?P<cls>[abc])\s*\|(?P<rest>.*)$')
-LINK = re.compile(r'\[(?:[^\[\]]|\[[^\[\]]*\])*\]\((?P<target>[^()\s]+)\)')
 DOC_EXTENT = re.compile(r'extent[^`\n]{0,4}`(0x[0-9a-fA-F]+)\.\.(0x[0-9a-fA-F]+)`', re.I)
 TAG = re.compile(r'^\s*//!\s*nonmatching\b(?P<rest>.*)$')
 TAG_SUFFIXES = ('.cpp', '.c', '.h', '.hpp', '.inl')
 CALL = re.compile(r'(?P<name>(?:[A-Za-z_]\w*\s*::\s*)*~?\s*[A-Za-z_]\w*)\s*\(')
 OPERATOR = re.compile(r'(?:(?P<scope>[A-Za-z_]\w*)\s*::\s*)?\boperator\b')
 NOT_FUNCTIONS = {'__declspec', 'sizeof', 'if', 'while', 'for', 'switch', 'return', 'defined', '__asm', 'catch'}
-
-
-def parse_index(text: str) -> list[dict]:
-    """The near-miss table: TU, VA and the "what differs" text (score and class are measured)."""
-    rows = []
-    for line in text.splitlines():
-        m = INDEX_ROW.match(line)
-        if m:
-            note = m['rest'].strip()
-            if note.endswith('|') and not note.endswith('\\|'):
-                note = note[:-1].rstrip()
-            rows.append({'tu': m['tu'].strip(), 'va': int(m['va'], 16), 'note': note or None})
-    return rows
-
-
-def note_doc(note: str | None) -> str | None:
-    """The search record a note links: its first Markdown link to a doc with an anchor, else its first."""
-    found = []
-    for m in LINK.finditer(note or ''):
-        target = m['target']
-        if re.match(r'^[A-Za-z][A-Za-z0-9+.-]*:', target):
-            continue
-        target = target[2:] if target.startswith('./') else target
-        if CITATION.match(target):
-            found.append(target)
-    with_anchor = [t for t in found if '#' in t]
-    return (with_anchor or found or [None])[0]
 
 
 def doc_extents(root: Path) -> list[dict]:
@@ -1061,22 +1028,20 @@ class ImportReport:
         return out
 
 
-def fill(row: dict, name: str, value, report: ImportReport, source: str, key: str, fallback: bool = False) -> None:
+def fill(row: dict, name: str, value, report: ImportReport, source: str, key: str) -> None:
     """Set a hand field that is null. A set field is never written; when the source says something
-    else it is reported, unless the source is only a `fallback` (the index's links stand behind
-    the tags for doc)."""
+    else it is reported."""
     if value is None:
         return
     if row.get(name) is None:
         row[name] = value
         report.filled[(source, name)] += 1
-    elif row[name] != value and not fallback:
+    elif row[name] != value:
         report.kept.append(f'{key} {name}: the registry has {short(row[name])}; {source} says {short(value)}')
 
 
 def import_legacy(data: dict, root: Path = ROOT) -> ImportReport:
-    """Fill null hand fields from tags, census objects, the near-miss index and doc extents."""
-    from tools.rank_near_misses import lane_for
+    """Fill null hand fields from tags, census objects and doc extents."""
     report = ImportReport()
     functions = data['functions']
 
@@ -1118,29 +1083,6 @@ def import_legacy(data: dict, root: Path = ROOT) -> ImportReport:
                                    + ('no unit has its name' if not paths else f'units {", ".join(paths)} share its name'))
             continue
         fill(row, 'unit', paths[0], report, 'census objects', va_key(va))
-
-    # The near-miss index: notes, links to the search record, and lanes.
-    index = root / INDEX
-    rows = parse_index(index.read_text(encoding='utf-8')) if index.is_file() else []
-    lanes = data.setdefault('lanes', {})
-    for item in rows:
-        report.seen['index rows'] += 1
-        key = va_key(item['va'])
-        row = functions.get(key)
-        if row is None or 'measured' not in row:
-            report.unplaced.append(f'index row {key} ({item["tu"]}): no nonexact row (exact in the census, or no '
-                                   '--update yet)')
-            continue
-        fill(row, 'note', item['note'], report, 'the index', key)
-        fill(row, 'doc', note_doc(item['note']), report, 'index links', key, fallback=True)
-        lane, unit = lane_for(item['tu']), row.get('unit')
-        if lane in LANES and unit:
-            if unit not in lanes:
-                lanes[unit] = lane
-                report.filled[('the index', 'lane')] += 1
-            elif lanes[unit] != lane:
-                report.kept.append(f'lanes {unit}: the registry has {lanes[unit]}; index row {key} ({item["tu"]}) '
-                                   f'says {lane}')
 
     # Extents quoted by docs, by start VA.
     quoted: dict[int, dict[int, list[dict]]] = defaultdict(lambda: defaultdict(list))
