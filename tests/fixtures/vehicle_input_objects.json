@@ -1618,11 +1618,11 @@
       "bindings": "src/krusty2/KeyboardDevice.bindings.json"
     },
     {
-      "source": "src/krusty2/MouseDevice.cpp",
+      "source": "src/krusty2/KeyboardMouse.cpp",
       "symbol": "?AttachBinding@MouseDevice@@QAEHPAUControlBinding@@@Z",
       "va": "0x0048a420",
       "extent": 145,
-      "bindings": "src/krusty2/MouseDevice.bindings.json"
+      "bindings": "src/krusty2/KeyboardMouse.bindings.json"
     },
     {
       "source": "src/krusty2/DeviceSetup.cpp",

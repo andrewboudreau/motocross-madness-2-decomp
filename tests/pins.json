@@ -394,7 +394,7 @@
       "value": 121
     },
     "case_count:tests/test_vehicle_input_subtype.py": {
-      "covers": ["src/krusty2/Bike.cpp", "src/krusty2/BikeAI.cpp", "src/krusty2/DeviceSetup.cpp", "src/krusty2/InputDevice.cpp", "src/krusty2/JoystickDevice.cpp", "src/krusty2/KeyboardDevice.cpp", "src/krusty2/KrustyBike.cpp", "src/krusty2/MouseDevice.cpp", "src/krusty2/Vehicle.cpp", "src/krusty2/VehicleDefaults.cpp", "src/krusty2/VehicleMethods.cpp", "src/krusty2/VehicleReset.cpp", "src/krusty2/VehicleWheelAttachment.cpp", "tests/fixtures/vehicle_input_objects.json", "tests/test_vehicle_input_subtype.py"],
+      "covers": ["src/krusty2/Bike.cpp", "src/krusty2/BikeAI.cpp", "src/krusty2/DeviceSetup.cpp", "src/krusty2/InputDevice.cpp", "src/krusty2/JoystickDevice.cpp", "src/krusty2/KeyboardDevice.cpp", "src/krusty2/KeyboardMouse.cpp", "src/krusty2/KrustyBike.cpp", "src/krusty2/Vehicle.cpp", "src/krusty2/VehicleDefaults.cpp", "src/krusty2/VehicleMethods.cpp", "src/krusty2/VehicleReset.cpp", "src/krusty2/VehicleWheelAttachment.cpp", "tests/fixtures/vehicle_input_objects.json", "tests/test_vehicle_input_subtype.py"],
       "tests": ["tests/test_vehicle_input_subtype.py"],
       "value": 233
     },
