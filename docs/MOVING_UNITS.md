@@ -125,7 +125,7 @@ exits 1 when one rose; `--write --accept-rises` records a rise on purpose
 string exactly as retail spells it, its address, first load and link
 index) and one line per unit of the game build: retail name and tier, the
 counts behind it (`anchor` loads inside its registered functions, functions
-`between` two loads, `class`/`run` neighbours, `file_key`, the `doc` row), other
+`between` two loads, `class`/`run` neighbours, `file_key`), other
 units its code reaches (`also`), the retail span of its registered functions,
 its position in retail layout (`retail_order`), the planned path (one flat
 `src/krusty2`, retail spelling, `.cpp`) and the plan: `keep`, `move`,

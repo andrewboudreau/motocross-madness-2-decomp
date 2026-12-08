@@ -3,6 +3,7 @@ line order no worse than the baselines (tools/unit_manifest.py)."""
 from __future__ import annotations
 
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,6 +13,22 @@ from tools import unit_manifest as um
 
 ROOT = Path(__file__).resolve().parents[1]
 BS = chr(92)
+# docs/ORIGINAL_UNITS.md's Status rows: a file's retail unit, then its path, then
+# (for a confirmed unit) the retail __FILE__ string and its address.
+DOC_ROW = re.compile(r'^\| `([^`]+)` \| `([^`]+)` \|')
+DOC_STRING = re.compile('`D:' + re.escape(BS + 'aardvark' + BS + 'VC' + BS + 'krusty2' + BS)
+                        + r'([^`]+)` \(`(0x[0-9a-fA-F]+)`\)')
+
+
+def original_units_rows(path: Path) -> dict[str, dict]:
+    """The Status rows: {file: {'unit': name, 'string': (name, va) or None}}."""
+    out = {}
+    for line in path.read_text(encoding='utf-8').splitlines():
+        m = DOC_ROW.match(line)
+        if m:
+            s = DOC_STRING.search(line)
+            out[m.group(2)] = {'unit': m.group(1), 'string': (s.group(1), s.group(2).lower()) if s else None}
+    return out
 
 
 class ManifestTest(unittest.TestCase):
@@ -45,7 +62,7 @@ class ManifestTest(unittest.TestCase):
 
     def test_original_units_rows_agree(self):
         """docs/ORIGINAL_UNITS.md cites the same strings and pairs files with the same units."""
-        rows = um.doc_rows(ROOT)
+        rows = original_units_rows(ROOT / 'docs/ORIGINAL_UNITS.md')
         self.assertGreater(len(rows), 50)
         for path, row in rows.items():
             with self.subTest(path):

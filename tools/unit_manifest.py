@@ -18,15 +18,14 @@ any count that fell; the check fails while a plan is out of date.
 ``__FILE__`` strings and their loads (analysis/source_xrefs.json), the
 functions each unit registers (tools/run_calibration.py cases and
 ``*targets.json`` entries whose source is a unit, an included source counting
-for its includer), the units' ``__FILE__:`` binding keys and the Status table
-of docs/ORIGINAL_UNITS.md. Evidence tiers (AGENTS.md, ORIGINAL_UNITS.md):
+for its includer) and the units' ``__FILE__:`` binding keys; it reads no doc.
+Evidence tiers (AGENTS.md, ORIGINAL_UNITS.md):
 
   confirmed    a registered function of the unit holds a load of the retail
                unit's ``.cpp`` string
   strong       registered functions between two loads of that unit, or a
                ``__FILE__:`` binding key bound to its string
-  provisional  ``class``/``run`` neighbours (tools/tu_ownership.py), or only the
-               ORIGINAL_UNITS.md row
+  provisional  ``class``/``run`` neighbours (tools/tu_ownership.py)
 
 An identical-code fold is no evidence: a body analysis/vtables.json holds at more
 than one slot index, or that more than one class holds as its own
@@ -83,13 +82,9 @@ XREFS = Path('analysis/source_xrefs.json')
 VTABLES = Path('analysis/vtables.json')
 OVERRIDES = Path('analysis/vtable_overrides.json')
 BUILDS = Path('work/game-build')
-DOC = Path('docs/ORIGINAL_UNITS.md')
 FLAT = 'src/krusty2'
 BS = chr(92)
 TIERS = ('confirmed', 'strong', 'provisional')
-DOC_ROW = re.compile(r'^\| `([^`]+)` \| `([^`]+)` \|', re.M)
-DOC_STRING = re.compile(r'`D:' + re.escape(BS) * 2 + r'aardvark' + re.escape(BS) * 2 + r'VC'
-                        + re.escape(BS) * 2 + r'krusty2' + re.escape(BS) * 2 + r'([^`]+)` \(`(0x[0-9a-fA-F]+)`\)')
 
 
 # ---------------------------------------------------------------- inputs
@@ -221,26 +216,10 @@ def file_keys(root: Path, unit: str, strings: dict[int, str]) -> set[str]:
     return out
 
 
-def doc_rows(root: Path) -> dict[str, dict]:
-    """ORIGINAL_UNITS.md Status rows: {file: {'unit': name, 'string': (name, va) or None}}."""
-    path = root / DOC
-    if not path.is_file():
-        return {}
-    out = {}
-    for line in path.read_text(encoding='utf-8').splitlines():
-        m = DOC_ROW.match(line)
-        if not m:
-            continue
-        s = DOC_STRING.search(line)
-        out[m.group(2)] = {'unit': m.group(1), 'string': (s.group(1), s.group(2).lower()) if s else None}
-    return out
-
-
 # ---------------------------------------------------------------- evidence
 
-def attribute_units(units: list[str], functions: list[dict], anchors, keys: dict[str, set[str]],
-                    docs: dict[str, dict], retail: set[str]):
-    """{unit: {retail name: Counter(anchor, between, class, run, file_key, doc)}} and the
+def attribute_units(units: list[str], functions: list[dict], anchors, keys: dict[str, set[str]]):
+    """{unit: {retail name: Counter(anchor, between, class, run, file_key)}} and the
     per-function evidence."""
     evidence = attribute(functions, anchors)
     tally: dict[str, dict[str, Counter]] = {u: defaultdict(Counter) for u in units}
@@ -251,9 +230,6 @@ def attribute_units(units: list[str], functions: list[dict], anchors, keys: dict
     for unit, names in keys.items():
         for name in names:
             tally[unit][name]['file_key'] += 1
-    for path, row in docs.items():
-        if path in tally and row['unit'] in retail:
-            tally[path][row['unit']]['doc'] += 1
     return tally, evidence
 
 
@@ -262,15 +238,15 @@ def tier(counts: Counter) -> str | None:
         return 'confirmed'
     if counts['between'] or counts['file_key']:
         return 'strong'
-    if counts['class'] or counts['run'] or counts['doc']:
+    if counts['class'] or counts['run']:
         return 'provisional'
     return None
 
 
 def best_name(names: dict[str, Counter]) -> str | None:
     """The retail unit most of a unit's code belongs to: anchored and in-between
-    functions first, then provisional neighbours, then binding keys and the doc."""
-    ranked = sorted(((c['anchor'] + c['between'], c['anchor'], c['file_key'], c['class'] + c['run'], c['doc'], n)
+    functions first, then binding keys, then provisional neighbours."""
+    ranked = sorted(((c['anchor'] + c['between'], c['anchor'], c['file_key'], c['class'] + c['run'], n)
                      for n, c in names.items() if tier(c)), reverse=True)
     return ranked[0][-1] if ranked else None
 
@@ -384,8 +360,7 @@ def generate(root: Path, build: Path) -> dict:
     # register, it is no evidence.
     functions = owned(functions, fold_addresses(root), pick_any_copies(root, build, units))
     keys = {u: file_keys(root, u, strings) for u in units}
-    docs = doc_rows(root)
-    tally, evidence = attribute_units(units, functions, anchors, keys, docs, names)
+    tally, evidence = attribute_units(units, functions, anchors, keys)
     by_unit = defaultdict(list)
     for f, e in zip(functions, evidence):
         by_unit[f['object']].append((f, e))
