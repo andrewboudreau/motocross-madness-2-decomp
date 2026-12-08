@@ -11,7 +11,7 @@ the score is the instruction similarity with registers and frame offsets kept, t
 the retail extent in bytes. An R reason quotes the census's masked comparison of the body,
 which `--check` holds it to. Until a row has a reason, the reason column gives its note,
 a line on what differs.
-Census: build-uum6ctkk at a43dc8f0, bodies of 32 bytes or more.
+Census: build-8paksjvd at 6d32e58a, bodies of 32 bytes or more.
 
 161 nonexact functions in 64 units, 316,889 retail bytes, 161 with a search record.
 
