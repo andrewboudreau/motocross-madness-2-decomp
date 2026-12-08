@@ -243,17 +243,14 @@ python tools/run_physics_samples.py --strict \
 
 ## CollisionCharacter and ConstraintMethodCollisionModel
 
-Both units moved from `samples/physics/` to `src/krusty2/`:
-
-- `src/krusty2/CollisionCharacter.cpp` (from `samples/physics/tire/`) passes
-  all 11 targets of its extent `0x4318d0..0x431da0`.
-- `src/krusty2/ConstraintMethodCollisionModel.cpp` (from
-  `samples/physics/constraint/`) passes 19 targets: the
-  unit's methods, callback and `$E` set, plus the shared bare `ret` `0x44d710`
-  that the removed duplicate `src/krusty2/ConstraintMethodCollisionModel.cpp`
-  registered. Slot 11 `0x43ba70` is exact with the refresh and the push-out as
-  two `if` statements, the probe-loop locals declared in the ground-query block
-  and parenthesised offset products.
+- `src/krusty2/CollisionCharacter.cpp` passes all 11 targets of its extent
+  `0x4318d0..0x431da0`.
+- `src/krusty2/ConstraintMethodCollisionModel.cpp` passes 21 targets: the
+  unit's methods, callback and `$E` set, the shared bare `ret` `0x44d710`, and
+  the divide `0x43c890` and rotation `0x43ca20` it defines last. Slot 11
+  `0x43ba70` is exact with the refresh and the push-out as two `if`
+  statements, the probe-loop locals declared in the ground-query block and
+  parenthesised offset products.
 - ApplyContactImpulse `0x43bdb0` stays a near miss (2515/2619), in its retail
   position in the unit (a `partial` target). It is
   fully decoded; the frame and slot order match.
@@ -265,14 +262,14 @@ python tools/run_physics_samples.py --strict \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 
-This run reports `30/31 strict exact` with no required failures.
+This run reports `32/33 strict exact` with no required failures.
 
 ### ApplyContactImpulse `0x0043bdb0`: forms tried
 
 [CONSTRAINTMETHODCOLLISIONMODEL.md](CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse)
 says what still differs (2515/2619).
 
-- Seventh pass, none above 2515: ConCrossParen for rB x normal, axisB x rB or
+- The latest pass, none above 2515: ConCrossParen for rB x normal, axisB x rB or
   wB x rB (2511, flips the dt * damping operand order); a named cross local
   (2515); wB read before vbLin (745); GetPositionIn before the velocity reads
   (2417); invMassB computed after termB (1024); plain ConDot for termB (1614);
@@ -281,7 +278,7 @@ says what still differs (2515/2619).
   (1297); the transform through a `const Matrix4&` local (2515); rotate plus
   added translation row (1440). Zero to 60 prepended typedefs: 2515 at every
   count.
-- Session 14: num and termA's dots with every grouping (inert once termB is
+- An earlier pass: num and termA's dots with every grouping (inert once termB is
   grouped); every parenthesisation of the six products in vA's cross (64
   forms; the kept one is best, A=0 has fewer runs (10) but 2495); every
   parenthesisation of termB's two crosses, wB x rB and axisA x rl (64 forms
@@ -296,7 +293,7 @@ says what still differs (2515/2619).
   one expression; rA as a separate cA local (wrong frame); vB declared
   elsewhere; parenthesised products in the cross product (Math3D's form is
   also over the inline budget: J's scale is then called out of line).
-- Session 12: the cross product's term and operand order and the dot
+- Earlier still: the cross product's term and operand order and the dot
   product's grouping and argument order (32 combinations through separate
   helpers) all compile to the same bytes. VC6 canonicalises them here, so the
   termB difference is not an operand-order choice. Also identical: termB's
@@ -683,17 +680,14 @@ Strict exact under `vc6_o2_ml` with `SoulTreePhysics.bindings.json`:
   as direct bases (its own dtor 0x0043f2b0 writes the primary vptr through `edi-0xc`)
   reproduces all of it.
 - The slot 40 loaders `0x00503970` (SoultreePhysicsObject, `ret 0x70`) and `0x00503de0`
-  (SoultreePhysicsCharacter, `ret 0x6c`), moved from
-  `samples/physics/collision/SoultreePhysicsCharacter.cpp`.  Both allocate the 0x134-byte
+  (SoultreePhysicsCharacter, `ret 0x6c`).  Both allocate the 0x134-byte
   `.col` file object with `new(SP_FILE, 0x84e/0x8cd)`, and retail pushes this TU's
   `__FILE__` string `0x00574320` at `0x00503b13`/`0x00503f87`, so they belong here and
   bind strictly through `__FILE__:soultreephysics.cpp`.
-- The rest of SoultreePhysicsCharacter that was exact in samples also lives here now: the
-  constructor `0x00503c70`, destructor `0x00503d40`, `Tick` `0x00504210` with its vtordisp
-  thunk and the `??_G`/`??_E`/`W7` thunks VC6 emits beside the constructor (from
-  `samples/physics/hierarchy/LayoutProbe.cpp`), and slots 1, 8, 33, 41 and 42 (from the
-  former `samples/physics/collision/SoultreePhysicsCharacter.cpp`).  They replace the
-  `src/bringup/Group5_SoultreePhysicsCharacter.cpp` stand-ins in the game build.
+- The rest of SoultreePhysicsCharacter lives here too: the constructor `0x00503c70`,
+  destructor `0x00503d40`, `Tick` `0x00504210` with its vtordisp thunk and the
+  `??_G`/`??_E`/`W7` thunks VC6 emits beside the constructor, and slots 1, 8, 33, 41
+  and 42.
 - The sub-step loop `RunSteps` `0x00502f60` (1921 bytes) is exact.  Levers:
   `prevSpeed = linearSpeed;` followed by a test of `prevSpeed` (not `linearSpeed`) gives
   retail's single `fld`/`fst`/`fcom`; the loop is `if (steps <= 0) return; do { ... } while
@@ -865,7 +859,7 @@ KrustyBike.cpp is promoted: its 78 exact targets and its 6 near misses are in
 `KrustyBike.bindings.json`, entries in `src/krusty2/targets.json`). PickTrick `0x0048d780` (now exact) and slot 89
 `0x0048e3e0` (a near miss) moved in from their samples and
 round with the inline-asm fistp helper, so the unit needs no `/QIfist`. `src/krusty2/Tire.bindings.json` resolves every relocation of the
-Tire unit's exact targets (promoted from `samples/physics/tire/`):
+Tire unit's exact targets:
 
 - KrustyBike.cpp: the 56 exact targets of the first slice, plus the `.CRT$XCU` 155-158
   set (`0x00491190..0x004912cb`, vectors `0x0067c348`, `0x0067c358`,
