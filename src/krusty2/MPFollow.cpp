@@ -1,4 +1,4 @@
-// FollowRacer.cpp
+// MPFollow.cpp
 //
 // The tag event's followed racer, the racer who is IT, and its ball. The
 // host picks the racer to follow; the switch banks the previous racer's run

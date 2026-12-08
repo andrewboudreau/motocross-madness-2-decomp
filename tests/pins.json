@@ -194,7 +194,7 @@
       "value": 43
     },
     "case_count:tests/test_followed_racer_collisions.py": {
-      "covers": ["src/krusty2/CollisionObject.cpp", "src/krusty2/FollowRacer.cpp", "src/krusty2/KrustyBike.cpp", "src/krusty2/MemTag.cpp", "tests/fixtures/followed_racer_collisions_objects.json", "tests/test_followed_racer_collisions.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/CollisionObject.cpp", "src/krusty2/KrustyBike.cpp", "src/krusty2/MPFollow.cpp", "src/krusty2/MemTag.cpp", "tests/fixtures/followed_racer_collisions_objects.json", "tests/test_followed_racer_collisions.py", "tools/run_calibration.py"],
       "tests": ["tests/test_followed_racer_collisions.py"],
       "value": 18
     },
@@ -603,13 +603,13 @@
       "tests": ["tests/test_follow_camera_load_file.py"],
       "value": "282b1f531f1a32f9f34e7955f4be06488b0a3c6523e818f8216c828be998c3ff"
     },
-    "followed_racer:src/krusty2/FollowRacer.cpp": {
-      "covers": ["src/krusty2/FollowRacer.cpp"],
+    "followed_racer:src/krusty2/MPFollow.cpp": {
+      "covers": ["src/krusty2/MPFollow.cpp"],
       "tests": ["tests/test_followed_racer_collisions.py"],
       "value": {"sections": 11, "relocations": 32, "sha256": "c45a8d3f3f9eca72bb764379b0d65e78343d440dcc165b25d387d6b25e99464b"}
     },
-    "followed_racer:src/krusty2/FollowRacer.cpp:0x4a9e80": {
-      "covers": ["src/krusty2/FollowRacer.cpp"],
+    "followed_racer:src/krusty2/MPFollow.cpp:0x4a9e80": {
+      "covers": ["src/krusty2/MPFollow.cpp"],
       "tests": ["tests/test_followed_racer_collisions.py"],
       "value": {"size": 272, "matching_positions": 259, "raw_sha256": "5cbe9db0685f5d30a286b558e2f22bd3188e6c9e7764b9d6a0c0ad579f6efed0", "resolved_sha256": "6f7a0fdf97b1e244baeb6a3f3af7cf634acda08a0ea738fd1e3de094ccc7032d"}
     },
@@ -1099,11 +1099,6 @@
       "tests": ["tests/test_shadow_getter_connections.py"],
       "value": {"candidate_size": 1524, "matching_positions": 1524, "sha256": "07557b6206b60aef844d6d5c97c390b5f74e70214731399f213998b9d42fed22"}
     },
-    "resolved:src/krusty2/FollowRacer.cpp:0x4a9e80": {
-      "covers": ["src/krusty2/FollowRacer.cpp"],
-      "tests": ["tests/test_nextbike_connections.py"],
-      "value": {"candidate_size": 272, "matching_positions": 259, "sha256": "6f7a0fdf97b1e244baeb6a3f3af7cf634acda08a0ea738fd1e3de094ccc7032d"}
-    },
     "resolved:src/krusty2/KrustyBike.cpp:0x48e3e0": {
       "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_bike_modifier_connections.py", "tests/test_model_render_state_connections.py"],
@@ -1133,6 +1128,11 @@
       "covers": ["src/krusty2/KrustyBike.cpp"],
       "tests": ["tests/test_bike_modifier_connections.py", "tests/test_bike_node_connections.py", "tests/test_model_render_state_connections.py", "tests/test_nextbike_connections.py"],
       "value": {"candidate_size": 8551, "matching_positions": 2351, "sha256": "0c241c43d45a8bcfe370255d9e9500a532f18d8b7c60fee50a5fdfefa5c7d828"}
+    },
+    "resolved:src/krusty2/MPFollow.cpp:0x4a9e80": {
+      "covers": ["src/krusty2/MPFollow.cpp"],
+      "tests": ["tests/test_nextbike_connections.py"],
+      "value": {"candidate_size": 272, "matching_positions": 259, "sha256": "6f7a0fdf97b1e244baeb6a3f3af7cf634acda08a0ea738fd1e3de094ccc7032d"}
     },
     "resolved:src/krusty2/Motnctrl.cpp:0x4a5e40": {
       "covers": ["src/krusty2/Motnctrl.cpp"],

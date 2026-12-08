@@ -3,7 +3,7 @@
 `TrackGameViewOwner::PickFollowedRacer` selects the host's followed racer and
 sends the selection to the network and optional replay recorder. It is strict
 exact and lives in its unit,
-[FollowRacer.cpp](../src/krusty2/FollowRacer.cpp), between `0x004a9d10`
+[MPFollow.cpp](../src/krusty2/MPFollow.cpp), between `0x004a9d10`
 and `0x004a9e80` as in retail. Original TU ownership and the semantic
 class/method names remain provisional.
 
@@ -35,7 +35,7 @@ emitted callers remain strict matches in the focused test.
 The picker's two iterator invocations call the canonical `BikeRace`
 provider (the provisional `EventBikeRaceView` view they used to name has been
 retired). This uses the same boundary already established in canonical
-`FollowRacer.cpp`; it does not establish complete equivalence between the
+`MPFollow.cpp`; it does not establish complete equivalence between the
 partial race/racer types. The [iterator evidence](NEXTBIKE_CONNECTIONS.md)
 includes lifecycle, raw RTTI, layouts, full callers and returned-pointer
 checks, including KrustyBike's separate secondary and virtual bases.
@@ -47,7 +47,7 @@ normal CRT `rand`, `_ftol` and `_fltused` symbols. It also emits the existing
 42-byte compiler vector-constructor helper from the included declarations;
 there is no new game implementation hidden in that helper, no initializer or
 EH data, and no new storage provider. The standalone does not include the
-canonical `FollowRacer.cpp` implementation.
+canonical `MPFollow.cpp` implementation.
 
 ## Source correction and aggregate preservation
 

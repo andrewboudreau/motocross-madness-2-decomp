@@ -340,7 +340,7 @@ clearly more faithful, the game now links the sample's text:
     `Group5_ShadowBridges.cpp` kept only `ShadowFillTriangle` 0x00461e60
     and its edge set-up until 2026-12-07; both are in
     `src/krusty2/ShadowFill.cpp` now.
-  - `Group3_FollowedRacer.cpp` (`SetFollowedRacer` is in `FollowRacer.cpp`)
+  - `Group3_FollowedRacer.cpp` (`SetFollowedRacer` is in `MPFollow.cpp`)
   - `Group2_UIDialogResource.cpp` (`ReadDialogResource` and `LayoutParts`
     are in `gameui.cpp`)
   - `Group2_GridVisibilityTestBox.cpp` (Griddraw calls
@@ -559,7 +559,7 @@ masked scores from `linked_accuracy.py`, before and after.
   not set `changed`.
 - **SetFollowedRacer.** The race view at +0x34 is reread at every use, as retail
   does, and the best run is compared through locals. Only the known
-  `fstp` scheduling difference is left. The body is in src/krusty2/FollowRacer.cpp; the forms tried are listed in docs/FOLLOWRACER.md.
+  `fstp` scheduling difference is left. The body is in src/krusty2/MPFollow.cpp; the forms tried are listed in docs/FOLLOWRACER.md.
 - **Convert555To8Fast.** No behaviour difference was found. The source reads
   two pixels per dword, as retail does. ReadBits and TransformPoints, audited
   here at 0.505 and 0.336, are now strict exact as inline assembly

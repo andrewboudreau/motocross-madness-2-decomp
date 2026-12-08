@@ -317,7 +317,7 @@ Field names in `BikeRaceCore.h` and `BikeRace.h` come from the evidence each
 declaration's comment records (literal keys such as "RPMLowerLimit" and
 "Weight", the callers' data flow, network message fields). The renames
 changed no calibration bytes. The tag ball's
-state record and fields FollowRacer.cpp (race lane) shares (`timeStep`,
+state record and fields MPFollow.cpp (race lane) shares (`timeStep`,
 `position`, `runningTime`), the racer's `startPosition` and
 `receivedStates` (+0x11c8, each a received `state`) and the ball's
 `receivedStates` (+0x4fc, each holding a `record`) were renamed with it;

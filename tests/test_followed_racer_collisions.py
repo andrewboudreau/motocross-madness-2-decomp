@@ -13,7 +13,7 @@ from tools.run_calibration import CASES
 from test_collision_point_consumers import definition
 from test_eco_quadtree_connections import whole_object
 ROOT=Path(__file__).resolve().parents[1]
-SOURCES=('src/krusty2/FollowRacer.cpp',)
+SOURCES=('src/krusty2/MPFollow.cpp',)
 GROUPS={
  'bike':('src/krusty2/KrustyBike.cpp','#include "KrustyBikeCore.h"\n#include "CollisionObject.h"\n#include "Wrecker.h"\n',
          [('KrustyBike::IgnoreCollisionsWith','?IgnoreCollisionsWith@KrustyBike',0x496f90,981)]),

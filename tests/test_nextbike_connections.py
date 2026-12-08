@@ -22,7 +22,7 @@ from tools.unit_source import function_definition
 ROOT = Path(__file__).resolve().parents[1]
 SYMBOL = '?NextBike@BikeRace@@QAEPAVKrustyBike@@PAH@Z'
 SOURCES = (
-    'src/krusty2/EventManager.cpp', 'src/krusty2/FollowRacer.cpp',
+    'src/krusty2/EventManager.cpp', 'src/krusty2/MPFollow.cpp',
     'src/krusty2/racesnd.cpp', 'src/krusty2/RaceStatus.cpp',
     'src/krusty2/TrackOverlay.cpp', 'src/krusty2/Krusty3DObjects.cpp',
     'src/krusty2/KrustyBike.cpp', 'src/krusty2/bikerace.cpp',
@@ -30,10 +30,10 @@ SOURCES = (
 # Complete resolved candidates captured before connecting the calls, pinned in
 # tests/pins.json as resolved:SOURCE:0xVA. These preserve partial functions; they do
 # not assert retail byte identity. The picker (0x004a9d20) left this list when it
-# matched and moved into FollowRacer.cpp; its calibration case now checks it strictly
+# matched and moved into MPFollow.cpp; its calibration case now checks it strictly
 # (docs/FOLLOWED_RACER_PICKER.md). All other rows retain their prior hashes.
 PARTIAL = [
-    ('src/krusty2/FollowRacer.cpp', '?SetFollowedRacer@TrackGameViewOwner@@QAEXPAVKrustyBike@@0H@Z', 4890240, 272),
+    ('src/krusty2/MPFollow.cpp', '?SetFollowedRacer@TrackGameViewOwner@@QAEXPAVKrustyBike@@0H@Z', 4890240, 272),
     ('src/krusty2/KrustyBike.cpp', 'IsSpeedGainBelowLimit@KrustyBike', 4790688, 229),
     ('src/krusty2/KrustyBike.cpp', 'FindPlacement@KrustyBike', 4791568, 1296),
     ('src/krusty2/KrustyBike.cpp', 'SendStateDelta@KrustyBike', 4795088, 2315),

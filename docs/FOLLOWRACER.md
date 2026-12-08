@@ -72,7 +72,7 @@ from the bits.
 
 ### TrackGameViewOwner::PickFollowedRacer
 
-`0x004a9d20` (exact, 340/340); FollowRacer.cpp tags it `//! codegen`.
+`0x004a9d20` (exact, 340/340); MPFollow.cpp tags it `//! codegen`.
 `tries` is declared at the top of the random-pick branch, ahead of
 `rand()`. Declared at the top of the function with the other counters, VC6
 coalesces `last` with the zero register instead of `tries` (67/342, with
@@ -91,7 +91,7 @@ does ([the picker review](FOLLOWED_RACER_PICKER.md)).
 
 `0x004a9e80` (272 bytes), near miss: 259/272 strict, 272 bytes compiled, 77
 of 78 instructions aligned, 1 instruction difference (re-measured
-2026-12-07). FollowRacer.cpp tags it `//! nonmatching`. One scheduling
+2026-12-07). MPFollow.cpp tags it `//! nonmatching`. One scheduling
 difference: after the best-run ternary retail pushes the three arguments of
 the first slot-50 call before the `fstp` into +0x760; VC6 here stores after
 the first push. The best-of compare is the EventManager.cpp idiom (two
@@ -134,7 +134,7 @@ compare or the stores instead:
 PYTHONPATH=. python tools/run_calibration.py --exe work/game/mcm2.exe --compiler vc6 --vc6-root "$VC6_ROOT"
 ```
 
-The five cases are the `FollowRacer.cpp` entries. Shared headers touched for this unit: `RaceView.h`
+The five cases are the `MPFollow.cpp` entries. Shared headers touched for this unit: `RaceView.h`
 (`SendFollowedRacer`/`IgnoreCollisionsWith`, `EventKbScoreBoardView` (since
 retired for `BonusObjectManager`), race
 view +0xbc), `TrackGame.h` (ball fields +0x10a/+0x708, the method

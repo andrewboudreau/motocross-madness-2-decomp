@@ -169,7 +169,7 @@ struct VcrFollowRecord {
     int followedRacerId;  // the followed racer's netId; RecordFrame finds the racer by it
 };
 
-// The Tag event's ball (TrackGame's tagEvent->ball). FollowRacer.cpp
+// The Tag event's ball (TrackGame's tagEvent->ball). MPFollow.cpp
 // implements both methods.
 class TagBall {
 public:

@@ -75,8 +75,8 @@ class FollowedRacerPickerBehaviorTests(unittest.TestCase):
                 return obj, CoffObject(obj)
 
             # The picker alone, as it is defined in its unit, so the validation
-            # executable links no other FollowRacer.cpp function.
-            unit = ROOT / 'src/krusty2/FollowRacer.cpp'
+            # executable links no other MPFollow.cpp function.
+            unit = ROOT / 'src/krusty2/MPFollow.cpp'
             picker_file = output / 'picker.cpp'
             picker_file.write_text('#include <stdlib.h>\n#include "BikeRace.h"\n#include "TrackGame.h"\n'
                 '#include "KrustyBikeCore.h"\n\n' + definition(unit.read_text(), 'TrackGameViewOwner::PickFollowedRacer') + '\n')

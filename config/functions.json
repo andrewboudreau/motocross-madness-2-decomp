@@ -18,7 +18,7 @@
     "src/krusty2/EcoSystem.cpp": "render",
     "src/krusty2/FileStream.cpp": "shell",
     "src/krusty2/FollowCam.cpp": "render",
-    "src/krusty2/FollowRacer.cpp": "shell",
+    "src/krusty2/MPFollow.cpp": "shell",
     "src/krusty2/gameui.cpp": "shell",
     "src/krusty2/BitString.cpp": "render",
     "src/krusty2/GraphicsTest.cpp": "body",
@@ -841,7 +841,7 @@
       "measured": {"symbol": "?ApplyFourMotionBlendAtPhase@Character@@QAEXHHHHMMM@Z", "object": "Motnctrl.obj", "score": 0.439, "size": 2138, "first_divergence": {"offset": 3, "retail": "sub esp, 0x4d8", "built": "sub esp, 0x3a4"}, "shape": {"kind": "structural", "insns": [639, 677], "diffs": [624, 277, 701, 213], "calls": false, "misreads": null}}
     },
     "0x004a9e80": {
-      "unit": "src/krusty2/FollowRacer.cpp",
+      "unit": "src/krusty2/MPFollow.cpp",
       "diagnosis": "R",
       "reason": "scheduling only: 2 of 78 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order",
       "doc": "FOLLOWRACER.md#trackgameviewownersetfollowedracer",

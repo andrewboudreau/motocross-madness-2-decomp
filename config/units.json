@@ -170,7 +170,6 @@
     {"path": "src/krusty2/FileStream.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00460d10", "0x00461d58"], "functions": 14, "in_span": 14, "retail_order": 46, "planned": "src/krusty2/FileStream.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/Fog.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00462620", "0x00462ed6"], "functions": 12, "in_span": 12, "retail_order": 48, "planned": "src/krusty2/Fog.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/FollowCam.cpp", "retail_name": "FollowCam.cpp", "evidence": "confirmed", "counts": {"anchor": 1, "class": 19, "doc": 1, "file_key": 1}, "span": ["0x00463140", "0x00466c82"], "functions": 32, "in_span": 20, "retail_order": 49, "planned": "src/krusty2/FollowCam.cpp", "plan": "keep"},
-    {"path": "src/krusty2/FollowRacer.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004a9aa0", "0x004aa001"], "functions": 5, "in_span": 5, "retail_order": 85, "planned": "src/krusty2/FollowRacer.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/FontTexture.cpp", "retail_name": "FontTexture.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "between": 6, "run": 2}, "span": ["0x00467150", "0x0046768e"], "functions": 10, "in_span": 10, "retail_order": 50, "planned": "src/krusty2/FontTexture.cpp", "plan": "keep"},
     {"path": "src/krusty2/FontTextureManager.cpp", "retail_name": "FontTextureManager.cpp", "evidence": "confirmed", "counts": {"anchor": 1, "class": 4}, "span": ["0x004676b0", "0x00467848"], "functions": 6, "in_span": 5, "retail_order": 51, "planned": "src/krusty2/FontTextureManager.cpp", "plan": "keep"},
     {"path": "src/krusty2/Game.cpp", "retail_name": "Game.cpp", "evidence": "confirmed", "counts": {"anchor": 3, "between": 11, "class": 4, "doc": 1}, "span": ["0x00467990", "0x00468c8d"], "functions": 18, "in_span": 18, "retail_order": 52, "planned": "src/krusty2/Game.cpp", "plan": "keep"},
@@ -215,6 +214,7 @@
     {"path": "src/krusty2/MorphBastardModifier.cpp", "retail_name": "MorphBastardModifier.cpp", "evidence": "confirmed", "counts": {"anchor": 3, "between": 3, "class": 1, "doc": 1, "file_key": 1}, "span": ["0x004a3150", "0x004a54eb"], "functions": 7, "in_span": 7, "retail_order": 83, "planned": "src/krusty2/MorphBastardModifier.cpp", "plan": "keep"},
     {"path": "src/krusty2/Motnctrl.cpp", "retail_name": "Motnctrl.cpp", "evidence": "confirmed", "counts": {"anchor": 10, "between": 25, "class": 1, "doc": 1, "file_key": 1}, "span": ["0x004a5840", "0x004a9aa0"], "functions": 39, "in_span": 36, "retail_order": 84, "planned": "src/krusty2/Motnctrl.cpp", "plan": "keep"},
     {"path": "src/krusty2/MovingPart.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004a2350", "0x004a23d0"], "functions": 2, "in_span": 2, "retail_order": 80, "planned": "src/krusty2/MovingPart.cpp", "plan": "unnamed"},
+    {"path": "src/krusty2/MPFollow.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004a9aa0", "0x004aa001"], "functions": 5, "in_span": 5, "retail_order": 85, "planned": "src/krusty2/MPFollow.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/MSZoneInterface.cpp", "retail_name": "MSZoneInterface.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "class": 2}, "span": ["0x004aa350", "0x004aa7a2"], "functions": 4, "in_span": 4, "retail_order": 87, "planned": "src/krusty2/MSZoneInterface.cpp", "plan": "keep"},
     {"path": "src/krusty2/NationalRace.cpp", "retail_name": "NationalRace.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "class": 5, "file_key": 1}, "span": ["0x004aa7f0", "0x004aaaf3"], "functions": 7, "in_span": 7, "retail_order": 88, "planned": "src/krusty2/NationalRace.cpp", "plan": "keep"},
     {"path": "src/krusty2/Net.cpp", "retail_name": "Net.cpp", "evidence": "confirmed", "counts": {"anchor": 20, "between": 44, "class": 2, "doc": 1, "file_key": 1}, "span": ["0x004aae30", "0x004ae264"], "functions": 74, "in_span": 66, "retail_order": 89, "planned": "src/krusty2/Net.cpp", "plan": "keep"},
@@ -332,8 +332,8 @@
   "baseline": {
     "retail_alphabetical": 0,
     "link_order": {
-      "current": 21,
-      "planned": 20
+      "current": 20,
+      "planned": 19
     },
     "line_order_total": 5,
     "line_order": {
