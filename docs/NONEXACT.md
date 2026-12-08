@@ -143,6 +143,12 @@ Diagnosed: R 57, S 104, not yet 0.
 | `0x00461640` | FileStream::Read | 0.931 | 663 | S | block layout: VC6 cross-jumps the two decoded reads the other way: retail keeps their shared tail (the ReadXorDecoded call, its test and the `count - 1`/`count` returns, 18 instructions) at +0x173 and the second read jumps back to it (+0x1e6), where ours jumps forward from +0x173 into the copy at +0x1c7 | [FILESTREAM.md#read](FILESTREAM.md#read) |
 | `0x00461b90` | FileStream::WriteHeader | 0.990 | 282 | R | scheduling only: 2 of 103 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [FILESTREAM.md#writeheader](FILESTREAM.md#writeheader) |
 
+## FillTriangle.cpp
+
+| VA | function | score | size | diagnosis | reason | search record |
+|---|---|---:|---:|---|---|---|
+| `0x00461e60` | ShadowFillTriangle | 0.700 | 1453 | S | expression order: each of the three inlined span fills forms the block count (pairs + 15) >> 4 with `lea` into another register before the switch index pairs - 1 in ours (`lea ecx, [eax + 0xf]` +0x16c, `lea edi, [eax + 0xf]` +0x320, +0x499), where retail forms the index first and the block count in place in the pair count's register (`add ecx, 0xf` +0x16f, `add edx, 0xf` +0x322, +0x49b) | [SHADOWFILL.md#shadowfilltriangle](SHADOWFILL.md#shadowfilltriangle) |
+
 ## FollowCam.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
@@ -386,12 +392,6 @@ Diagnosed: R 57, S 104, not yet 0.
 |---|---|---:|---:|---|---|---|
 | `0x004f2340` | MultiPlayerDlg::SendStartMessage | 0.824 | 2120 | S | operand form: retail tests `start` through the ax of the message.start store (`test ax, ax` +0x60d) where ours compares its slot (`cmp word ptr [esp + 0x9ac], 0` +0x5ea), and compares with the racer total in memory (`cmp eax, [esp + 0x1c]` +0x6d4) where ours holds it in ebp (+0x6e8); ours forms two sums with `add` and `lea` the other way round (+0x1ff, +0x607 against retail's `lea` +0x214 and `add` +0x600) and reloads ebp after two loops in blocks of their own (+0x4c0, +0x53d) | [SELECTGAMEPICPROCS.md#multiplayerdlgsendstartmessage](SELECTGAMEPICPROCS.md#multiplayerdlgsendstartmessage) |
 | `0x004f8220` | MPBikeRiderDlg::FillBikeRiderLists | 0.784 | 833 | S | constant register: retail zeroes edi to test the value it reloads at +0x230 and to push 0 (`xor edi, edi; cmp eax, edi` +0x234, `push edi` +0x244) where ours tests eax and pushes the immediate (+0x23c, +0x24a); retail also reloads the global at [0x56e26c] before reading `[eax + 0x3410]` (+0xee) where ours reuses eax | [SELECTGAMEPICPROCS.md#mpbikeriderdlgfillbikeriderlists](SELECTGAMEPICPROCS.md#mpbikeriderdlgfillbikeriderlists) |
-
-## FillTriangle.cpp
-
-| VA | function | score | size | diagnosis | reason | search record |
-|---|---|---:|---:|---|---|---|
-| `0x00461e60` | ShadowFillTriangle | 0.700 | 1453 | S | expression order: each of the three inlined span fills forms the block count (pairs + 15) >> 4 with `lea` into another register before the switch index pairs - 1 in ours (`lea ecx, [eax + 0xf]` +0x16c, `lea edi, [eax + 0xf]` +0x320, +0x499), where retail forms the index first and the block count in place in the pair count's register (`add ecx, 0xf` +0x16f, `add edx, 0xf` +0x322, +0x49b) | [SHADOWFILL.md#shadowfilltriangle](SHADOWFILL.md#shadowfilltriangle) |
 
 ## soultree.cpp
 
