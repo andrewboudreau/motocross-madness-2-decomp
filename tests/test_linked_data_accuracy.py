@@ -13,7 +13,7 @@ from tools.linked_data_accuracy import (
     bind_col_slots, bind_symbols, classify_run, code_labels, comment_addresses, compare,
     content_copies, frame_table, guid_cluster, guid_shaped, interpret, is_text, msvc_number,
     object_data_symbols, padding_only, parse_map, rtti_symbol_names, section_bases, short_name,
-    uncovered_runs, unique_string)
+    symbol_category, uncovered_runs, unique_string)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -385,6 +385,10 @@ class RunClassTests(unittest.TestCase):
         self.assertEqual(short_name('?Tick@ArcadeObject@@UAEHM@Z'), 'ArcadeObject::Tick')
         self.assertEqual(short_name('?Convert24To555@@YAXPAEPAGH@Z'), 'Convert24To555')
         self.assertEqual(short_name('_strnicmp'), 'strnicmp')
+        # AMSTRMID's uuids.obj also defines stream purpose IDs and a type library ID.
+        for name in ('_IID_IAMMultiMediaStream', '_MSPID_PrimaryVideo', '_LIBID_DirectShowStreamLib'):
+            self.assertEqual(symbol_category(name), 'guid', name)
+        self.assertEqual(symbol_category('?g_validMSPIDCount@@3HA'), 'game')
 
     def test_runs_count_game_references(self):
         retail = FakeImage({0x566000: struct.pack('<II', 5, 6)})

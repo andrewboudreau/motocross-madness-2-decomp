@@ -893,12 +893,12 @@ Result for the 222-unit build (2026-12-07):
 | game | 744 | 1,131,881 (10,115) | 0 | 0 | 53 (800 B, `.bss` header-static copies) |
 | string literals | 2,146 | 30,853 (30,852) | 0 | 0 | 110 (local `__FILE__` paths) |
 | `__real` constants | 340 | 1,440 | 0 | 0 | 0 |
-| GUIDs | 86 | 1,072 | 0 | 0 | 19 (304 B) |
+| GUIDs | 89 | 1,104 | 0 | 0 | 20 (320 B) |
 | vtables and COL words | 545 (279 + 266) | 27,808 | 92 (23 slots, 16 vtables) | 2,500 (625 slots) | 0 |
 | RTTI records | 1,266 | 26,134 | 0 | 0 | 0 |
 | EH tables | 791 | 13,160 | 0 | 16 | 222 (5,720 B) |
 
-Binding evidence: 3,670 bindings, 1,249 RTTI, 295 pointer, 286 code, 14
+Binding evidence: 3,672 bindings, 1,249 RTTI, 295 pointer, 286 code, 14
 content. No symbol takes its VA from a name or a comment. Every object symbol
 is placed. Code resolved 513 funclet and handler pointers and 25 adjustor
 thunks. An unknown vtable slot names a function without a binding.
@@ -953,9 +953,8 @@ thunks. An unknown vtable slot names a function without a binding.
   no bound function's prologue names them in both images. Three tables
   (FollowCam.obj, GUIManager.obj, MorphBastardModifier.obj) keep four funclet
   pointers unknown (16 B), because the funclet code normalises differently.
-- GUIDs: our link includes 20 AMSTRMID.LIB GUIDs that retail lacks, and
-  the 19 IIDs and CLSIDs among them are the unbound GUID rows
-  ([Imports](#imports)).
+- GUIDs: the 20 unbound rows are the AMSTRMID.LIB GUIDs our link includes
+  and retail lacks ([Imports](#imports)).
 - Uncovered retail game data: 148 nonzero runs (6,353 B). Code refers to 115
   of them (4,086 B). The first version of this report counted 483 runs. Since
   then, 261 are covered by vtable COL words, 66 by GUIDs (mostly

@@ -307,7 +307,7 @@ def symbol_category(name: str) -> str:
     if '$unwind' in name or name.startswith(('$T', '__ehfuncinfo', '__unwindtable', '__tryblocktable',
                                               '__catchsym', '__TI', '__CT', '__CTA')):
         return 'eh'
-    if re.search(r'(?:^_|\b)(?:IID|CLSID|GUID|DPSPGUID|DPAID|DSPROPSETID)_', name) or 'U_GUID@@' in name:
+    if re.search(r'(?:^_|\b)(?:IID|CLSID|GUID|DPSPGUID|DPAID|DSPROPSETID|MSPID|LIBID)_', name) or 'U_GUID@@' in name:
         return 'guid'
     return 'game'
 
