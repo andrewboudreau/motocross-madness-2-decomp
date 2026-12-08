@@ -156,7 +156,7 @@
     "src/krusty2/SurfaceMap.cpp": {"reinterpret-cast": 3},
     "src/krusty2/SurfaceMap.h": {"placeholder-name": 1},
     "src/krusty2/Suspension.h": {"placeholder-name": 1},
-    "src/krusty2/Terrain.cpp": {"placeholder-name": 26, "reinterpret-cast": 38},
+    "src/krusty2/Terrain.cpp": {"placeholder-name": 13, "reinterpret-cast": 38},
     "src/krusty2/Terrain.h": {"placeholder-name": 17},
     "src/krusty2/TerrainShadow.cpp": {"placeholder-name": 3, "reinterpret-cast": 2},
     "src/krusty2/TerrainShadow.h": {"placeholder-name": 1},

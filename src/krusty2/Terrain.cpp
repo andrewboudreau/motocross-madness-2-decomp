@@ -283,23 +283,47 @@ fail:
     return NULL;
 }
 
-// The Direct3D device as Render3D uses it.
+// The Direct3D device as Render3D uses it: IDirect3DDevice7 to ValidateDevice.
 class TerrainDevice {
 public:
-    virtual long __stdcall Slot0(); virtual long __stdcall Slot1(); virtual long __stdcall Slot2();
-    virtual long __stdcall Slot3(); virtual long __stdcall Slot4(); virtual long __stdcall Slot5();
-    virtual long __stdcall Slot6(); virtual long __stdcall Slot7(); virtual long __stdcall Slot8();
-    virtual long __stdcall Slot9(); virtual long __stdcall Slot10(); virtual long __stdcall Slot11();
-    virtual long __stdcall Slot12(); virtual long __stdcall Slot13(); virtual long __stdcall Slot14();
-    virtual long __stdcall Slot15(); virtual long __stdcall Slot16(); virtual long __stdcall Slot17();
-    virtual long __stdcall Slot18(); virtual long __stdcall Slot19(); virtual long __stdcall Slot20();
-    virtual long __stdcall Slot21(); virtual long __stdcall Slot22(); virtual long __stdcall Slot23();
-    virtual long __stdcall Slot24(); virtual long __stdcall Slot25(); virtual long __stdcall Slot26();
-    virtual long __stdcall Slot27(); virtual long __stdcall Slot28(); virtual long __stdcall Slot29();
-    virtual long __stdcall Slot30(); virtual long __stdcall Slot31(); virtual long __stdcall Slot32();
-    virtual long __stdcall Slot33(); virtual long __stdcall Slot34();
+    virtual long __stdcall QueryInterface();
+    virtual long __stdcall AddRef();
+    virtual long __stdcall Release();
+    virtual long __stdcall GetCaps();
+    virtual long __stdcall EnumTextureFormats();
+    virtual long __stdcall BeginScene();
+    virtual long __stdcall EndScene();
+    virtual long __stdcall GetDirect3D();
+    virtual long __stdcall SetRenderTarget();
+    virtual long __stdcall GetRenderTarget();
+    virtual long __stdcall Clear();
+    virtual long __stdcall SetTransform();
+    virtual long __stdcall GetTransform();
+    virtual long __stdcall SetViewport();
+    virtual long __stdcall MultiplyTransform();
+    virtual long __stdcall GetViewport();
+    virtual long __stdcall SetMaterial();
+    virtual long __stdcall GetMaterial();
+    virtual long __stdcall SetLight();
+    virtual long __stdcall GetLight();
+    virtual long __stdcall SetRenderState();
+    virtual long __stdcall GetRenderState();
+    virtual long __stdcall BeginStateBlock();
+    virtual long __stdcall EndStateBlock();
+    virtual long __stdcall PreLoad();
+    virtual long __stdcall DrawPrimitive();
+    virtual long __stdcall DrawIndexedPrimitive();
+    virtual long __stdcall SetClipStatus();
+    virtual long __stdcall GetClipStatus();
+    virtual long __stdcall DrawPrimitiveStrided();
+    virtual long __stdcall DrawIndexedPrimitiveStrided();
+    virtual long __stdcall DrawPrimitiveVB();
+    virtual long __stdcall DrawIndexedPrimitiveVB();
+    virtual long __stdcall ComputeSphereVisibility();
+    virtual long __stdcall GetTexture();
     virtual long __stdcall SetTexture(unsigned long stage, void* surface);
-    virtual long __stdcall Slot36(); virtual long __stdcall Slot37();
+    virtual long __stdcall GetTextureStageState();
+    virtual long __stdcall SetTextureStageState();
     virtual long __stdcall ValidateDevice(unsigned long* passes);
 };
 // The render target (a PCRenderTarget) as Render3D uses it.
