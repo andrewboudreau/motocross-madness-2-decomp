@@ -1,6 +1,6 @@
 # Collision query and vector providers
 
-`src/krusty2/CollisionQueries.cpp` and
+`src/krusty2/CollisionOverlap.cpp` and
 `src/krusty2/ConstraintMethodCollisionModel.cpp` (the vector helpers, defined
 at its end) supply four complete functions
 previously kept in samples. All four remain strict exact under VC6 SP3
@@ -28,7 +28,7 @@ multiplication for division, and row-vector rotation without translation.
 Three exact-name unresolved symbols are supplied to the current production
 callers. ApplyContactImpulse, a near miss in the same unit, calls the divide
 and the rotation as `operator/` and `RotateVector`, which the game build's
-link aliases join to the two definitions. The CollisionQueries object has
+link aliases join to the two definitions. The CollisionOverlap object has
 only the VC6 `__fltused` marker undefined; it introduces no missing
 game-code dependency.
 
@@ -40,7 +40,7 @@ ApplyContactImpulse calls them; header-inline COMDAT emission with that unit
 is a strong inference, and that file defines them
 ([CONSTRAINTMETHODCOLLISIONMODEL.md](CONSTRAINTMETHODCOLLISIONMODEL.md#out-of-line-operators)).
 The reconstruction filenames and semantic names are
-ours. CollisionQueries.cpp also emits the existing Math3D header's four local vector
+ours. CollisionOverlap.cpp also emits the existing Math3D header's four local vector
 constants and initializer entries. Their storage is private to the object;
 no original retail ownership or linked initializer ordering is assigned to
 these additional copies. Four exact bodies do not mean whole-unit identity.

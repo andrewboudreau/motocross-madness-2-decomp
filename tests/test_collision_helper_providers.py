@@ -38,7 +38,7 @@ class CollisionHelperProviderTests(unittest.TestCase):
             self.assertEqual(instruction[0], 0xe8)
             self.assertEqual(site + 5 + struct.unpack('<i', instruction[1:])[0], target)
 
-        providers = ('CollisionQueries', 'ConstraintMethodCollisionModel')
+        providers = ('CollisionOverlap', 'ConstraintMethodCollisionModel')
         sources = {name: f'src/krusty2/{name}.cpp' for name in providers}
         sources.update({name: f'src/krusty2/{name}.cpp'
                         for name in ('CollisionObject', 'CollisionPoint')})
@@ -83,7 +83,7 @@ class CollisionHelperProviderTests(unittest.TestCase):
                 definitions = {s.name for s in obj.symbols
                                if s.storage_class == 2 and s.section_number > 0}
                 expected = {matched[va] for va in ((0x43a1e0, 0x43a270)
-                            if name == 'CollisionQueries' else (0x43c890, 0x43ca20))}
+                            if name == 'CollisionOverlap' else (0x43c890, 0x43ca20))}
                 self.assertTrue(expected <= definitions)
                 if name == 'ConstraintMethodCollisionModel':
                     # The unit's ApplyContactImpulse calls the two as operator/ and

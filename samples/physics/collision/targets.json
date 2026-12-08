@@ -1,23 +1,23 @@
 [
   {
     "class": "CollisionQueries",
-    "source": "../../../src/krusty2/CollisionQueries.cpp",
+    "source": "../../../src/krusty2/CollisionOverlap.cpp",
     "candidate_symbol_contains": "SphereContainsPointXZ",
     "target_va": "0x0043a1e0",
     "target_size": 134,
     "expect": "exact",
     "notes": "exact under vc6_o2_ml (no /G6), likely true retail profile; point-in-circle test in XZ against bounding sphere",
-    "bindings": "../../../src/krusty2/CollisionQueries.bindings.json"
+    "bindings": "../../../src/krusty2/CollisionOverlap.bindings.json"
   },
   {
     "class": "CollisionQueries",
-    "source": "../../../src/krusty2/CollisionQueries.cpp",
+    "source": "../../../src/krusty2/CollisionOverlap.cpp",
     "candidate_symbol_contains": "BoundingSpheresOverlap",
     "target_va": "0x0043a270",
     "target_size": 183,
     "expect": "exact",
     "notes": "exact under vc6_o2_ml (no /G6), likely true retail profile; sphere-sphere overlap",
-    "bindings": "../../../src/krusty2/CollisionQueries.bindings.json"
+    "bindings": "../../../src/krusty2/CollisionOverlap.bindings.json"
   },
   {
     "class": "CollisionVectorHelpers",

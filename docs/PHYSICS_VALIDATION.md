@@ -313,7 +313,7 @@ extents is exact, a near miss or excluded:
   (header-shaped inline helpers whose constructor calls go out of line under the
   inline budget), CollisionRejectFrom `0x43b190` (moved from the former
   vector helpers unit) and slot 1 `0x43b240`. The
-  sphere tests `0x43a1e0`/`0x43a270` stay exact in `src/krusty2/CollisionQueries.cpp`
+  sphere tests `0x43a1e0`/`0x43a270` stay exact in `src/krusty2/CollisionOverlap.cpp`
   (unit open). The contact merge `0x43aa30` is exact here too (its loop adds y through a
   pointer to the sum, so only y takes the load form in the mean, rule 6 of
   `docs/VC6_PATTERN_CORPUS.md`). The refresh `0x43ad80` (formerly `CollisionContactUpdate.cpp`)

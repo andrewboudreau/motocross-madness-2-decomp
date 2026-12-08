@@ -225,6 +225,7 @@ so they can move without it.
 | `LightEmitter.cpp` | `src/krusty2/LightEmitter.cpp` | `D:\aardvark\VC\krusty2\LightEmitter.cpp` (`0x0056ddf0`). LightManager::LightVertices `0x0049e4a0` loads it (free and malloc lines 0x13c/0x143), so it is confirmed here; it is strict exact (513/513, now a calibration case). Its private workers LightAny `0x0049e6b0`, LightOne `0x0049f1c0` and LightAmbientPlusOne `0x0049f8d0` lie between it and FindLightOfType `0x004a0190`, around the unit's operator- `0x0049f180` (strong inference); not exact. All four follow MarkChanged `0x0049e490` in retail order, with `LightingColorByte`, an out-of-line helper (no retail body: retail expands the cast in the workers). |
 | unnamed (TerrainShadow, `0x00508ae0..0x0050a58f`) | `src/krusty2/TerrainShadow.cpp` | No `__FILE__` anchor; the file is named for its class (provisional). Slots 27 `0x00508bc0` (2749/3087), 28 `0x005097d0` (exact, a calibration case) and 30 `0x00509aa0` (296/1788) lie between the unit's exact Attach `0x00508b80`, slot 29 `0x005099c0` and Render3D `0x0050a1a0` (strong inference). The file is in retail order. |
 | unnamed (RenderTarget, `0x004e8c50..0x004e8d20`) | `src/krusty2/RenderTarget.cpp` | No `__FILE__` anchor; the file is named for its class (provisional). Its own unit by strong inference: the constructor, the destructors and three methods lie after Rectangle2D, between recorder.cpp and ResourceManager.cpp, where `RenderTarget.cpp` sorts. Slots 18 `0x004806f0` and 19 `0x0044d710` are identical-code folds that DrawableGridNode's and other tables share, so they place no owner. The manifest planned to merge the unit into `Griddraw.cpp` on slot 18 alone; U3 did not, and since its second round the manifest counts no fold, so it lists the unit as unnamed at `0x004e8c50` with no merge plan ([MOVING_UNITS.md](MOVING_UNITS.md)). 8 cases exact ([RENDER_TARGET.md](RENDER_TARGET.md)). |
+| unnamed (`0x0043a1e0..0x0043a327`) | `src/krusty2/CollisionOverlap.cpp` | No `__FILE__` anchor; bracketed by CollisionObject.cpp and CollisionPoint.cpp. The two sphere tests read no data of either neighbour (only the pooled `0.0f`), so nothing ties them to either ([Physics unit evidence](#physics-unit-evidence)); a unit of its own, whose name sorts in CollisionObject\|CollisionPoint (provisional; U4 renamed `CollisionQueries.cpp`, which sorted after CollisionPoint.cpp). Both exact. |
 
 ## Physics unit evidence
 
@@ -268,7 +269,7 @@ sets and [UNATTRIBUTED.md](UNATTRIBUTED.md) the gap rows.
   `0x0043a050` precedes it and the pixel blend helpers at `0x0043b320` follow.
   Nothing ties the two sphere tests `0x0043a1e0`/`0x0043a270` to either
   neighbour, so whether they open this unit or close CollisionObject.cpp is
-  open (tier 3); they are exact in `src/krusty2/CollisionQueries.cpp`.
+  open (tier 3); they are exact in `src/krusty2/CollisionOverlap.cpp`.
 - **ConstraintMethodCollisionModel.cpp** (confirmed): string `0x00568818`,
   one xref `0x0043c7f9`, AddProbePoint's DebugRealloc at line 331. RTTI
   `ConstraintMethodCollisionModel : CollisionObject`; primary table

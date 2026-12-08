@@ -140,8 +140,8 @@
     {"path": "src/krusty2/CollisionCharacter.cpp", "retail_name": "CollisionCharacter.cpp", "evidence": "confirmed", "counts": {"anchor": 1, "class": 2, "file_key": 1, "run": 6}, "span": ["0x004318d0", "0x00431d98"], "functions": 9, "in_span": 9, "retail_order": 23, "planned": "src/krusty2/CollisionCharacter.cpp", "plan": "keep"},
     {"path": "src/krusty2/CollisionObject.cpp", "retail_name": "CollisionObject.cpp", "evidence": "confirmed", "counts": {"anchor": 14, "between": 58, "file_key": 1}, "span": ["0x00431da0", "0x0043a1d3"], "functions": 72, "in_span": 72, "retail_order": 24, "planned": "src/krusty2/CollisionObject.cpp", "plan": "keep"},
     {"path": "src/krusty2/CollisionObjectTick.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": null, "functions": 0, "in_span": 0, "retail_order": null, "planned": "src/krusty2/CollisionObjectTick.cpp", "plan": "unnamed"},
+    {"path": "src/krusty2/CollisionOverlap.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x0043a1e0", "0x0043a327"], "functions": 2, "in_span": 2, "retail_order": 25, "planned": "src/krusty2/CollisionOverlap.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/CollisionPoint.cpp", "retail_name": "CollisionPoint.cpp", "evidence": "confirmed", "counts": {"anchor": 1, "file_key": 1, "run": 8}, "span": ["0x0043a330", "0x0043b2fa"], "functions": 9, "in_span": 9, "retail_order": 26, "planned": "src/krusty2/CollisionPoint.cpp", "plan": "keep"},
-    {"path": "src/krusty2/CollisionQueries.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x0043a1e0", "0x0043a327"], "functions": 2, "in_span": 2, "retail_order": 25, "planned": "src/krusty2/CollisionQueries.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/CollisionTransforms.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00428db0", "0x004290c5"], "functions": 2, "in_span": 1, "retail_order": 17, "planned": "src/krusty2/CollisionTransforms.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/CollisionVectorConstructor.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": null, "functions": 0, "in_span": 0, "retail_order": null, "planned": "src/krusty2/CollisionVectorConstructor.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/ConstraintMethodCollisionModel.cpp", "retail_name": "ConstraintMethodCollisionModel.cpp", "evidence": "confirmed", "counts": {"anchor": 1, "doc": 1, "file_key": 1, "run": 10}, "span": ["0x0043b800", "0x0043ca93"], "functions": 11, "in_span": 11, "retail_order": 28, "planned": "src/krusty2/ConstraintMethodCollisionModel.cpp", "plan": "keep"},
@@ -332,8 +332,8 @@
   "baseline": {
     "retail_alphabetical": 0,
     "link_order": {
-      "current": 26,
-      "planned": 25
+      "current": 25,
+      "planned": 24
     },
     "line_order_total": 5,
     "line_order": {

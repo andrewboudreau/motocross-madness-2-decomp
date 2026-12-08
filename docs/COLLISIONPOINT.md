@@ -14,7 +14,7 @@ entries under [Data](#data) and [Functions](#functions).
 the RTTI and the extent, `0x0043a1e0..0x0043b320`: CollisionObject.cpp
 precedes it and the pixel blend helpers at `0x0043b320` follow. The two
 sphere tests that open the extent are exact in
-`src/krusty2/CollisionQueries.cpp`; whether they belong to this unit is open.
+`src/krusty2/CollisionOverlap.cpp`; whether they belong to this unit is open.
 The `.CRT$XCU` entries 62-65 are the file's vector constants
 ([INITIALIZERS.md](INITIALIZERS.md)).
 

@@ -1,4 +1,4 @@
-// CollisionQueries.cpp
+// CollisionOverlap.cpp
 //
 // The quick overlap tests on bounding spheres.
 #include "CollisionQueries.h"
