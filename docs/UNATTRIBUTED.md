@@ -147,14 +147,14 @@ neighbours' `__FILE__` xrefs).
 - Provisional file names (`CDAudio`, `ClipRectangle`, `DeviceSetup`,
   `ExceptionHandler`, `FileStream`, `Fog`, `GhostMod`, `GraphicsTest`, `GridNode`,
   `Main`, `MediaControl`, `MemTag`, `PickDevice`, `Rectangle2D`, `SkyCube`,
-  `TransparencyMod`, `KrustyVCR`, `ZoneReport`, `PlacementQueries`, `QuatUtil`,
-  `ImeUiState`) are ours. None appears in `analysis/source_paths.txt`; they are
+  `TransparencyMod`, `KrustyVCR`, `KrustyZone`, `PlacementQueries`, `QuatUtil`,
+  `WinIme`) are ours. None appears in `analysis/source_paths.txt`; they are
   bounded only by the alphabetical bracket given in the evidence column. The
   RTTI class names in them are confirmed; the file ownership is not.
 - The IME-UI helpers `0x0052ff00` (saves SPI_GETSHOWIMEUI into `0x0068ace4`
   and sets the flag `0x0068ace8`) and `0x0052ff20` (drains the message queue,
   then restores SPI_SETSHOWIMEUI when the flag is set) are strict exact in
-  `src/krusty2/ImeUiState.cpp`. No literal or RTTI attributes them; they
+  `src/krusty2/WinIme.cpp`. No literal or RTTI attributes them; they
   sit between VisibilityQuadTree.cpp's initializers and wrecker.cpp's
   constructor `0x0052ff90` (docs/WRECKER.md), so the unit is tier 3.
 - `0x00448560..0x00449e60`, `0x0045ff80..0x004624d0` and

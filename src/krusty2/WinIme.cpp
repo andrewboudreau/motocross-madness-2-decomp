@@ -1,4 +1,4 @@
-// ImeUiState.cpp
+// WinIme.cpp
 //
 // Keeps the IME status window's setting across the game's display switches.
 // The video card saves it before each change of cooperative level and

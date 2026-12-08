@@ -27005,8 +27005,8 @@ CASES = [
     },
     {
         'name': 'ImeUiState 0x52ff00 save IME status-window setting',
-        'bindings': 'src/krusty2/ImeUiState.bindings.json',
-        'source': 'src/krusty2/ImeUiState.cpp',
+        'bindings': 'src/krusty2/WinIme.bindings.json',
+        'source': 'src/krusty2/WinIme.cpp',
         'symbol': '?SaveImeStatus@@YAXXZ',
         'target_va': '0x0052ff00',
         'target_size': 28,
@@ -27014,8 +27014,8 @@ CASES = [
     },
     {
         'name': 'ImeUiState 0x52ff20 drain messages and restore IME setting',
-        'bindings': 'src/krusty2/ImeUiState.bindings.json',
-        'source': 'src/krusty2/ImeUiState.cpp',
+        'bindings': 'src/krusty2/WinIme.bindings.json',
+        'source': 'src/krusty2/WinIme.cpp',
         'symbol': '?RestoreImeStatus@@YAXXZ',
         'target_va': '0x0052ff20',
         'target_size': 111,

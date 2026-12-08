@@ -46,7 +46,7 @@ position, tagged `//! nonmatching`.
   between the previous TU's vector initializers and the Wrecker constructor.
   Their globals directly follow the previous TU's `.bss`, so their owner is
   open. They are not claimed here; both are strict exact in their own
-  provisional unit, `src/krusty2/ImeUiState.cpp`.
+  provisional unit, `src/krusty2/WinIme.cpp`.
 - Every function start in `0x0052ff90..0x0053303b` is registered except the
   two near misses below; `0x00530000`, `0x005304c0` and `0x00530880` are
   branch targets inside the constructor, `0x005301c0` and slot 10. The
