@@ -316,7 +316,7 @@ epilogue), which `break` merged into one (tools/reference_diff.py). With
 apart as in retail; aligned instructions 1293 -> 1342 (regmasked hunks 44 ->
 37), strict unchanged because the frame still differs.
 
-Round 8 (2026-12-07): each array is already declared in the block that uses
+Tried on 2026-12-07: each array is already declared in the block that uses
 it (the `EnsureNetworkInterface()` block and the ButModem branch), and the
 frame stays 0xc64. Retail's unwind actions for states 1 and 0xc are the same
 call: `??_M` on `[ebp-0x5ac]` with 0x120-byte elements, a count of 5 and the

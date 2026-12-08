@@ -217,7 +217,7 @@ existed during register allocation and was folded later (inference). Also
 tried: the view declared first, the local racer read into a local before
 its loop (594), `i >= row + 1` (314/992) and a `same` flag in the loop
 condition (516/1005).
-Round 8 (2026-12-07), none taken:
+Tried on 2026-12-07, none taken:
 
 - The test inside the loop, `for (i = 0; ; i++) { if (i > row) return 1;
   if (strcmp(...) != 0) break; }`: 540/1012, 23 differing instructions

@@ -204,7 +204,7 @@ function is reconstructed; 1751 strict, aligned 3658 of 3966, census score 0.532
 0x954 vs 0x93c (see the frame notes below), and all 132 calls are retail's, in retail's
 order (2026-12-07).
 
-The lean step (W7 round 8, 2026-12-07): the side axis's lean names the scaled
+The lean step (2026-12-07): the side axis's lean names the scaled
 acceleration, `Vec3 step = acc * dt;`, and adds it last, `Vec3 lean = sideV * 4.0f *
 maxTime + step;`.  Retail writes that product to a 12-byte slot of its own
 (0x0041299a..0x004129bc), not back over acc (where SafeNormalize's result went,

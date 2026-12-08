@@ -216,7 +216,7 @@ it: 361, 232, 197 or 82; none moves the `from` load ahead of the `lea`.
 2026-11-28 ruler: one to four dead global probe stores after ResendPending,
 at the loop head, before `offset` or before the message pointer never come
 closer (6 differing instructions or more with the probe stores stripped).
-Round 8 (2026-12-07), `from` read as a member of the message buffer
+Tried on 2026-12-07, `from` read as a member of the message buffer
 instead of through the pointer local: `!messages[index].from` with the
 pointer taken inside the `if` or before it, `== 0`, `!MessageAt(messages,
 offset).from` with the pointer `&messages[index]` or `&MessageAt(messages,

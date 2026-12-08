@@ -517,7 +517,7 @@ Still different:
 - Retail recomputes `c - b` for the pose lerps where the candidate reuses
   `d`.
 
-W7 round 8 (2026-12-07, none kept), the poseBlend lerp (base: census score
+Tried on 2026-12-07 (none kept), the poseBlend lerp (base: census score
 0.972, strict 2351, 2203 of 2260 aligned). Retail keeps `to` in ecx past the
 test (`mov eax, ecx; sub eax, edi; jns; neg eax`) and recomputes `to - from`
 in the arm (`sub ecx, edi` at `+0x17d7`, then the `[esp+0x20]` conversion

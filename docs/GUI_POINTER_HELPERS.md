@@ -112,7 +112,7 @@ behavioral evidence, not arbitrary invalid-object guarantees or a running game.
   Claim helper holding both blocks, a three-way State helper under a
   switch), a `volatile` owner local, plain nested if/else, a bool result,
   the zero test written twice and the owner slot through a reference.
-  Round 8 (2026-12-07), threaded or worse (6-19/52), 46 unchanged: the
+  Tried on 2026-12-07, threaded or worse (6-19/52), 46 unchanged: the
   file's own AcceptDevice shape (`if (owner) { if (owner != this) return
   0; } else { pointerDevice = device; ... } return 1;`), the same with
   the two stores swapped, `if (owner) { if (owner == this) return 1;

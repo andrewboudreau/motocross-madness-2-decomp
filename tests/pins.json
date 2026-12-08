@@ -416,7 +416,7 @@
     "character_motion_blend:src/krusty2/Motnctrl.cpp": {
       "covers": ["src/krusty2/Motnctrl.cpp"],
       "tests": ["tests/test_character_motion_blend.py"],
-      "value": {"sections": 118, "relocations": 640, "sha256": "626bbb03883f1812dd38ca0c41db14b97a8b21220b8791af5d4771b1016d1642"}
+      "value": {"sections": 118, "relocations": 641, "sha256": "fd022503a2bd53007e3ee6fcc471dc5da631dbe6856e6eeea9d53311e60bb94c"}
     },
     "chat_name_tag:src/krusty2/TrackOverlay.cpp": {
       "covers": ["src/krusty2/TrackOverlay.cpp"],
@@ -436,7 +436,7 @@
     "clipper_global:src/krusty2/FollowCam.cpp": {
       "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 120, "relocations": 469, "sha256": "fbbeb956f70c2cffa1a6c0ac8a34930391a884d59a061f82694e518d8cac1c22"}
+      "value": {"sections": 120, "relocations": 469, "sha256": "35ff1ce50ae9abd21b3bf766df7699375c9bed240d229bdedf71a3257f8387e2"}
     },
     "clipper_global:src/krusty2/Griddraw.cpp": {
       "covers": ["src/krusty2/Griddraw.cpp"],
@@ -581,7 +581,7 @@
     "follow_camera_constructor:src/krusty2/FollowCam.cpp": {
       "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_constructor.py"],
-      "value": {"sections": 120, "relocations": 469, "sha256": "71a053d6bf0e0cb50ca1f68e8fd3eee8df8df0fed154fc75fe9f70d5bc18156d"}
+      "value": {"sections": 120, "relocations": 469, "sha256": "f47a529b6e7931bf79d19d33aa926e591ac8863c419cd326ea1ce66c2c4f3948"}
     },
     "follow_camera_constructor:src/krusty2/FollowCam.cpp#candidate": {
       "covers": ["src/krusty2/FollowCam.cpp"],
@@ -591,17 +591,17 @@
     "follow_camera_load_file:src/krusty2/FollowCam.cpp": {
       "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_load_file.py"],
-      "value": {"sections": 120, "relocations": 469, "sha256": "d619636d3cbf9e31595c533f11e57f710e14b12f6ab535f896092b7b81f311f8"}
+      "value": {"sections": 120, "relocations": 469, "sha256": "ac13f88ab6bb9e3f0ec4ede4253cf144dab799f12b3eb8d5ce0c853958716444"}
     },
     "follow_camera_load_file:src/krusty2/FollowCam.cpp#candidate": {
       "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_load_file.py"],
-      "value": {"sections": 9, "relocations": 37, "sha256": "cb59c78cd3601c42873a8fa16ab2f4d7f33b3dd0ea1c0db51b051c2ec0833446"}
+      "value": {"sections": 9, "relocations": 37, "sha256": "f6b9841ee25d0e68e0f11d9f03c1508c1af28e951bfd282569365438a0abf1e6"}
     },
     "follow_camera_load_file:src/krusty2/FollowCam.cpp#original_loader": {
       "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_load_file.py"],
-      "value": "7faa49b31e825e407e535a5e037a34dfd958455203d18300de47d26df6b39103"
+      "value": "282b1f531f1a32f9f34e7955f4be06488b0a3c6523e818f8216c828be998c3ff"
     },
     "followed_racer:src/krusty2/FollowRacer.cpp": {
       "covers": ["src/krusty2/FollowRacer.cpp"],
@@ -631,7 +631,7 @@
     "gameplay_defaults:src/krusty2/BikeAI.cpp": {
       "covers": ["src/krusty2/BikeAI.cpp"],
       "tests": ["tests/test_gameplay_defaults.py"],
-      "value": {"sections": 98, "relocations": 821, "sha256": "1c2961238528dac435ae63184eff9e22028856f8cbbbcbbf07d485bf090ac8dd"}
+      "value": {"sections": 98, "relocations": 822, "sha256": "16fb4c0ecc94e479acce8dac346ec361552990b8048f123a39ccc8d2cc7d435c"}
     },
     "gameplay_defaults:src/krusty2/KrustyBike.cpp": {
       "covers": ["src/krusty2/KrustyBike.cpp"],
@@ -711,7 +711,7 @@
     "gearbox:src/krusty2/BikeAI.cpp:0x40eca0": {
       "covers": ["src/krusty2/BikeAI.cpp"],
       "tests": ["tests/test_vehicle_gearbox_connections.py"],
-      "value": {"candidate_size": 17467, "matching_positions": 1763, "sha256": "c0c5b7b6a88f8ba417449a1faa61be5fc0a14876788ba3fb7b4dcbe341a36369"}
+      "value": {"candidate_size": 17480, "matching_positions": 1751, "sha256": "18d4289c265dd540c1d758e9517e27961259c851dacd985b9047f413a55e3fda"}
     },
     "gearbox:src/krusty2/BikeAI.cpp:0x413200": {
       "covers": ["src/krusty2/BikeAI.cpp"],
@@ -1142,7 +1142,7 @@
     "resolved:src/krusty2/Motnctrl.cpp:0x4a70c0": {
       "covers": ["src/krusty2/Motnctrl.cpp"],
       "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py"],
-      "value": {"candidate_size": 3333, "matching_positions": 307, "sha256": "de8abe46115f696b556bc61525cac91f76733b2a5bdc855d534b7eecef876335"}
+      "value": {"candidate_size": 3432, "matching_positions": 160, "sha256": "e3397fe772357cc67bf68e6cbe78a85a70a30a3f128f75b631ee9f7411c9ba67"}
     },
     "resolved:src/krusty2/Motnctrl.cpp:0x4a7dc0": {
       "covers": ["src/krusty2/Motnctrl.cpp"],
@@ -1152,7 +1152,7 @@
     "resolved:src/krusty2/Motnctrl.cpp:0x4a9050": {
       "covers": ["src/krusty2/Motnctrl.cpp"],
       "tests": ["tests/test_character_motion_connections.py", "tests/test_garage_preview_connections.py"],
-      "value": {"candidate_size": 1980, "matching_positions": 146, "sha256": "4f4e486e875123d89784f4bdac1aa922fc5e9ff70f01dd7159b01a3474ade0de"}
+      "value": {"candidate_size": 1968, "matching_positions": 109, "sha256": "7941d65c5172a430e60bf66ee3974cbc58285c0ebc51751de940c3fd34520c22"}
     },
     "resolved:src/krusty2/SoulTreePhysics.cpp:0x500220": {
       "covers": ["src/krusty2/SoulTreePhysics.cpp"],
@@ -1317,17 +1317,17 @@
     "score:src/krusty2/FollowCam.cpp:0x4650e0": {
       "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_load_file.py"],
-      "value": {"size": 980, "strict": 429}
+      "value": {"size": 962, "strict": 483}
     },
     "score:src/krusty2/FollowCam.cpp:0x4650e0#math_control": {
       "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_load_file.py"],
-      "value": {"size": 952, "strict": 519}
+      "value": {"size": 937, "strict": 509}
     },
     "score:src/krusty2/FollowCam.cpp:0x4650e0#write_control": {
       "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_load_file.py"],
-      "value": {"size": 976, "strict": 439}
+      "value": {"size": 958, "strict": 484}
     },
     "score:src/krusty2/FollowCam.cpp:0x465c20": {
       "covers": ["src/krusty2/FollowCam.cpp"],
@@ -1362,7 +1362,7 @@
     "score:src/krusty2/Motnctrl.cpp:0x4a70c0": {
       "covers": ["src/krusty2/Motnctrl.cpp"],
       "tests": ["tests/test_character_motion_behavior.py"],
-      "value": {"size": 3333}
+      "value": {"size": 3432}
     },
     "score:src/krusty2/PCAudio.cpp:0x4bdc00": {
       "covers": ["src/krusty2/PCAudio.cpp"],
@@ -1712,7 +1712,7 @@
     "vehicle_input:src/krusty2/BikeAI.cpp": {
       "covers": ["src/krusty2/BikeAI.cpp"],
       "tests": ["tests/test_vehicle_input_subtype.py"],
-      "value": {"sections": 98, "relocations": 821, "sha256": "1c2961238528dac435ae63184eff9e22028856f8cbbbcbbf07d485bf090ac8dd"}
+      "value": {"sections": 98, "relocations": 822, "sha256": "16fb4c0ecc94e479acce8dac346ec361552990b8048f123a39ccc8d2cc7d435c"}
     },
     "vehicle_input:src/krusty2/InputDevice.cpp": {
       "covers": ["src/krusty2/InputDevice.cpp"],
@@ -1752,7 +1752,7 @@
     "visibility:src/krusty2/FollowCam.cpp": {
       "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_visibility_connections.py"],
-      "value": {"sections": 120, "relocations": 469, "sha256": "fbbeb956f70c2cffa1a6c0ac8a34930391a884d59a061f82694e518d8cac1c22"}
+      "value": {"sections": 120, "relocations": 469, "sha256": "35ff1ce50ae9abd21b3bf766df7699375c9bed240d229bdedf71a3257f8387e2"}
     },
     "visibility:src/krusty2/TrackOverlay.cpp": {
       "covers": ["src/krusty2/TrackOverlay.cpp"],

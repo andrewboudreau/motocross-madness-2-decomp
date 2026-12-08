@@ -143,7 +143,7 @@ EstimateRaceBytes(); needed += ...;`, the estimates or the constant first;
 arm's entry pointer declared at the arm's top. A table local for the car
 arm's inner loop gives 5760 (it drops the per-pass reloads).
 
-W7 round 8 (2026-12-07, none kept), measured with the census's strict
+Tried on 2026-12-07 (none kept), measured with the census's strict
 instruction score as well (base 0.978, strict 6140, 2160 of 2208 aligned).
 Retail's inner loop forms the entry address (`lea eax, [ecx + ebx]`) before
 it loads the flags byte through the full path (`mov cl, [ecx + ebx]`), and

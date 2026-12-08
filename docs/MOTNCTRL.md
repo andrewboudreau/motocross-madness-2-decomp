@@ -334,7 +334,7 @@ native evidence are in [CHARACTER_MOTION_BLEND.md](CHARACTER_MOTION_BLEND.md);
 the scratch copy that gave retail's frame is in
 [INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md#second-round-the-other-18-functions).
 
-W7 round 8 (2026-12-07, none kept; census score 0.772, 296 of 341
+Tried on 2026-12-07 (none kept; census score 0.772, 296 of 341
 aligned). Retail constructs the two poses by call (`+0x177`, `+0x182`, at
 ebp-0x1f8 and ebp-0x224) and calls every vector helper of the first blend
 out of line; its weighted sums are not stored. In BlendFirst two pose
@@ -383,7 +383,7 @@ Behaviour, flags and emulation:
 [GAME_BUILD.md](GAME_BUILD.md#four-pose-motion-blend); the forms ruled out are
 in the target's notes in `src/krusty2/targets.json`.
 
-W7 round 8 (2026-12-07): the nine sum temporaries above are kept;
+On 2026-12-07 the nine sum temporaries above were kept;
 `tools/emu_cases/four_pose.py` gives 0 of 2400 runs different at 0x27f and
 0x7f. Measured on the same base and not kept: the sums dropped (no
 `linear`) give the same bytes; the nine temporaries with no pose locals

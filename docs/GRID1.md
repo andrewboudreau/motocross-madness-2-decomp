@@ -111,7 +111,7 @@ entirely: an empty `if`, `?:` with equal arms, a clamp of a stage 4, `block =
 reversed fourth compare and a local holding 3 (the reference diff: the missing
 g*4.0f loads and `test ah, 1` are this compare).
 
-Round 8 (2026-12-07), none taken (strict positions against the 213 in place):
+Tried on 2026-12-07, none taken (strict positions against the 213 in place):
 
 - `int stage = 3;` (or `stage = 3;`) before the chain, the chain ending in
   `else if (g*4 >= detail) stage = 3;`: 142. VC6 sets ebx to 3 at the top,

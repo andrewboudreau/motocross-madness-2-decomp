@@ -399,7 +399,7 @@ non-retail fill (526 at best, with more diffs); 0..33 dead int locals
 change nothing. s21: `isSettled` as unsigned char instead of bool in
 FollowCamera.h (probe only) changes nothing.
 
-Round 8 (2026-12-07), none taken:
+Tried on 2026-12-07, none taken:
 
 - One `followHeading = kVec3ZAxis;` in the canonical body, with
   `points`/`isCrashView` through the volatile view or plain: 355 of 564
