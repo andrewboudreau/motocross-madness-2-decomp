@@ -1,9 +1,20 @@
 # UI control default methods
 
-Seven missing definitions now have complete strict VC6 SP3 bodies in
-`src/krusty2/UIControlDefaults.cpp`. Primary RTTI-bound vtables identify
-each role independently; folded addresses alone do not establish identity.
-The grouping does not establish original translation-unit ownership.
+Seven definitions have complete strict VC6 SP3 bodies in
+`src/krusty2/gameui.cpp`, each with its class's other methods. Primary
+RTTI-bound vtables identify each role independently; folded addresses alone
+do not establish identity.
+
+The unit is provisional (the classes' unit). All seven are identical-code
+folds, so their addresses place no owner and their places in the file are
+unknown (each keeps an `//! order` tag): `0x00464e80` lies in FollowCam.cpp's
+span and `0x00467ae0` in Game.cpp's, each shared with other units' methods;
+`0x00478fe0` (shared with UIStatic::IsInteractive and Vehicle::DetectCrash)
+and `0x00479220` (shared with UIListBox::SetState) lie in gameui.cpp's own
+span, where either copy may be the one LINK kept. gameui.cpp holds every
+other out-of-line method of UIControl, UIStaticText and UIDropDownList and
+emits their three primary tables. Until W4 U5 the seven were defined in a
+file of their own, `UIControlDefaults.cpp`.
 
 | Class and method | Primary slot | Retail address | Complete bytes |
 |---|---:|---|---:|
@@ -29,20 +40,15 @@ at offset zero, with nonvirtual inheritance. The retained test reads the
 locators/type names and compares twelve affected or inherited slots against
 the corresponding relocations in the actual compiled GameUi translation unit.
 
-The [retained regression](../tests/test_ui_control_defaults.py) checks all seven
-complete providers strictly and performs **12,544 native calls** across whole
-guarded storage patterns and seven signed argument values. It verifies return
-values, unchanged memory for predicates/callbacks, and exactly the two setter
-writes. Actual headers establish the fields and sizes (UIControl/UIStaticText
-0x1ec, UIDropDownList 0x21c). Calls are qualified on prepared storage; this is
-not a constructed-control lifecycle or rendered-menu test. Vtable target
-selection is checked separately in the actual production object.
-
-Before the game linked, the isolated real build
-`work/game-build/build-9rgsrslk/report.json` compiled 223 translation units and
-removed exactly these seven missing definitions, **355 → 348**, without new
-unresolved names. Existing production objects were unchanged by adding this
-source file. This does not establish startup, menus or racing.
+The [retained regression](../tests/test_ui_control_defaults.py) checks all
+seven complete bodies strictly in the actual gameui object: each is the whole
+retail body with no relocation, so its effects are the decoded ones above and
+nothing else. Actual headers establish the fields and sizes
+(UIControl/UIStaticText 0x1ec, UIDropDownList 0x21c). This is not a
+constructed-control lifecycle or rendered-menu test. (While the seven had a
+file of their own, a native fixture linked that object and made 12,544
+qualified calls on guarded storage; gameui.obj does not link on its own, and
+the bytes settle the same question.)
 
 ```powershell
 $env:PYTHONPATH='.'

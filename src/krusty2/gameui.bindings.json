@@ -735,5 +735,10 @@
   "__chkstk": "0x00535ed0",
   "__imp__CharPrevA@8": "0x005502f0",
   "__strnicmp": "0x005476f0",
-  "_sscanf": "0x0053530b"
+  "_sscanf": "0x0053530b",
+  "?SyncBoundValue@UIControl@@UAEXH@Z": "0x00464e80",
+  "?HandleTimer@UIControl@@UAEXH@Z": "0x00464e80",
+  "?IsInteractive@UIDropDownList@@UAEHXZ": "0x00467ae0",
+  "?IsInteractive@UIStaticText@@UAEHXZ": "0x00478fe0",
+  "?SetState@UIStaticText@@UAEXH@Z": "0x00479220"
 }

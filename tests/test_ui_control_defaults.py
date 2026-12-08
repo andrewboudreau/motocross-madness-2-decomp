@@ -1,4 +1,4 @@
-"""Distinct UI vtable roles, exact complete providers, and native field effects."""
+"""Distinct UI vtable roles and exact complete default bodies in gameui.cpp."""
 import hashlib
 import os
 from pathlib import Path
@@ -11,7 +11,6 @@ import unittest
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
 from mcm2tool.rtti import parse_rtti
-from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +38,7 @@ TABLES = {
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
                      'requires authentic native VC6 and the private retail image')
 class UIControlDefaultsTests(unittest.TestCase):
-    def test_complete_providers_primary_slots_and_native_state_changes(self):
+    def test_complete_providers_and_primary_slots(self):
         reference = Path(os.environ['MCM2_EXE']).resolve()
         self.assertEqual(hashlib.sha256(reference.read_bytes()).hexdigest(),
                          '31fde4cc686a5ee89ef9095b90235325b195596867ecacefe511263e1509b874')
@@ -67,24 +66,24 @@ class UIControlDefaultsTests(unittest.TestCase):
                          bytes.fromhex('8b442404c781c001000001000000894160c20400'))
         with tempfile.TemporaryDirectory(prefix='mcm2-ui-defaults-') as directory:
             output = Path(directory)
-            paths, objects = {}, {}
-            for source in ('src/krusty2/UIControlDefaults.cpp', 'src/krusty2/gameui.cpp',
-                           'tests/fixtures/ui_control_defaults.cpp'):
-                path = output / (Path(source).stem + '.obj')
-                result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
-                    '-o', str(path), '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
-                    '--include', str(ROOT / 'src/krusty2')], cwd=ROOT,
-                    capture_output=True, text=True, encoding='latin1')
-                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                paths[Path(source).stem], objects[Path(source).stem] = path, CoffObject(path)
-            provider = objects['UIControlDefaults']
-            self.assertEqual({s.name for s in provider.symbols if s.storage_class == 2
-                              and s.section_number > 0 and s.type == 0x20}, set(METHODS))
+            path = output / 'gameui.obj'
+            result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'),
+                str(ROOT / 'src/krusty2/gameui.cpp'),
+                '-o', str(path), '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
+                '--include', str(ROOT / 'src/krusty2')], cwd=ROOT,
+                capture_output=True, text=True, encoding='latin1')
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            # gameui.cpp defines the seven defaults and emits the three primary tables.
+            provider = obj = CoffObject(path)
+            self.assertLessEqual(set(METHODS), {s.name for s in provider.symbols if s.storage_class == 2
+                                                and s.section_number > 0 and s.type == 0x20})
+            # Each body is the whole retail body with no relocation: the effects decoded
+            # above (the return value, callee cleanup, SetState's two fields) and nothing else.
             for symbol, (address, extent) in METHODS.items():
-                self.assertEqual(provider.symbol_extent(provider.find_symbol(symbol))[1], extent)
+                _, size, relocations = provider.symbol_extent(provider.find_symbol(symbol))
+                self.assertEqual((size, relocations), (extent, []))
                 self.assertTrue(compare(retail, provider, symbol, address, extent,
-                    ROOT / 'src/krusty2/UIControlDefaults.bindings.json')['strict_exact'])
-            obj = objects['gameui']
+                    ROOT / 'src/krusty2/gameui.bindings.json')['strict_exact'])
             for name, (_, slots) in TABLES.items():
                 table = obj.find_symbol('??_7' + name + '@@6B@')
                 relocs = {r.virtual_address: obj.symbol_by_index[r.symbol_index] for r in obj.relocations
@@ -94,17 +93,7 @@ class UIControlDefaultsTests(unittest.TestCase):
                 self.assertEqual(struct.unpack_from('<I', obj.data, section.raw_ptr + locator.value + 4)[0], 0)
                 for slot, symbol in slots.items():
                     self.assertEqual(relocs[table.value + 4 * slot].name, symbol, (name, slot))
-            compiler = Path(os.environ['VC6_ROOT'])
-            executable = output / 'defaults.exe'
-            result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')), '/nologo',
-                '/subsystem:console', f'/out:{executable}', f'/libpath:{find_child_ci(infer_vc98_root(compiler), "lib")}',
-                str(paths['UIControlDefaults']), str(paths['ui_control_defaults']), 'kernel32.lib'], cwd=ROOT,
-                capture_output=True, text=True, encoding='latin1')
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertEqual(result.stdout.strip(), 'UI defaults: 12544 complete-storage calls passed')
-            print('Seven strict bodies and twelve primary slots; ' + result.stdout.strip())
+            print('Seven strict bodies and twelve primary slots')
 
 
 if __name__ == '__main__':

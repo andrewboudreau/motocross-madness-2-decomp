@@ -3250,6 +3250,28 @@ void UIControl::GetTextRect(CameraRect* in, CameraRect* out)
     out->bottom -= textTopMargin;
 }
 
+// A control ignores losing the focus, a change of its bound value and its
+// timer.
+//! order: these three are identical-code folds, so their place is unknown -> ORIGINAL_UNITS.md#definition-order
+void UIControl::KillFocus(int next)
+{
+}
+
+void UIControl::SyncBoundValue(int value)
+{
+}
+
+void UIControl::HandleTimer(int value)
+{
+}
+
+// Whether the control takes input; it does.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+int UIControl::IsInteractive()
+{
+    return 1;
+}
+
 // ---------------------------------------------------------------------------
 // UIFrame
 
@@ -6076,6 +6098,13 @@ int UIStatic::ButtonDown(int button, int position)
 // ---------------------------------------------------------------------------
 // UIStaticText
 
+// Static text takes no input.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+int UIStaticText::IsInteractive()
+{
+    return 0;
+}
+
 UIStaticText::UIStaticText(int id, CameraRect* area, UIDialog* owner, const char* text,
                            unsigned int color)
     : UIControl(0xc, id, area, owner)
@@ -6132,6 +6161,14 @@ int UIStaticText::ButtonDown(int button, int position)
             return 1;
     }
     return UIControl::ButtonDown(button, position);
+}
+
+// Changes the state and asks for a redraw; a list box does the same.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+void UIStaticText::SetState(int state)
+{
+    needsRedraw = 1;
+    currentState = state;
 }
 
 // ---------------------------------------------------------------------------
@@ -6592,6 +6629,13 @@ void UIDropDownList::KillFocus(int next)
     UIControl::KillFocus(next);
     if (!IsPart((UIControl*)next))
         SetOpen(0);
+}
+
+// A drop-down list takes input.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+int UIDropDownList::IsInteractive()
+{
+    return 1;
 }
 
 int UIDropDownList::IsPart(UIControl* control)

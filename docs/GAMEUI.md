@@ -49,7 +49,9 @@ Two bodies folded into `0x004755c0` (`UIListBox::GetFirstVisibleRow`,
 `UIMultiState::GetSelectedState`) and `UIStatic::ButtonDown` (folded with
 `UIStaticText::ButtonDown` into `0x00479190`, which UIStatic, UIDDLStatic,
 UIProgressBar and UIVideoStatic dispatch to) keep their neighbours. Retail
-does not show where they were.
+does not show where they were. The figures above predate the seven control
+defaults that joined in W4 U5 ([UI_CONTROL_DEFAULTS.md](UI_CONTROL_DEFAULTS.md)),
+folds that sit with their classes' methods and keep `//! order` tags.
 
 ## Exact functions
 
