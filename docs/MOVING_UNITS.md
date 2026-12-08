@@ -105,8 +105,8 @@ Then run the proofs of the merge recipe (U3 below).
 
 A body kept out of line keeps its calls when it joins its callers' unit:
 /O2 implies /Ob1, which expands only functions declared inline or defined in
-their class. So a caller
-is no reason to keep a fold or a helper in a file of its own (U5, 2026-12-07).
+their class. So a caller is no reason to keep a fold or a helper in a file of
+its own (U5, 2026-12-07).
 
 ## The unit manifest
 
