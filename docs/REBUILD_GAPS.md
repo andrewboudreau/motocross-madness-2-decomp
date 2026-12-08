@@ -874,7 +874,8 @@ included. A vtable's COL word, which no symbol names, becomes a
 strongest first, is: unit bindings, link aliases, RTTI (the names VC6 gives
 retail's parsed type descriptors, base class descriptors and arrays, hierarchy
 descriptors, locators and vtables), code (a FuncInfo or SEH scope table named
-by the prologue of a bound function in both images), imports/LIBCMT atlas, a VA
+by the prologue of a bound function in both images, or by the handler stub the
+census binds for it), imports/LIBCMT atlas, a VA
 in the name, a VA in the definition's comment, the retail value of a bound
 pointer, and unique content (string literals; GUIDs, the libraries' included).
 It then compares the initialised bytes with relocations resolved. Vtable slots
@@ -900,11 +901,11 @@ Result for the 202-unit build (2026-12-08):
 | GUIDs | 89 | 1,104 | 0 | 0 | 20 (320 B) |
 | vtables and COL words | 545 (279 + 266) | 27,832 | 48 (12 slots, 8 vtables) | 2,520 (630 slots) | 0 |
 | RTTI records | 1,266 | 26,134 | 0 | 0 | 0 |
-| EH tables | 791 | 13,160 | 0 | 16 | 222 (5,720 B) |
+| EH tables | 791 | 18,792 | 0 | 104 | 0 |
 
-Binding evidence: 3,672 bindings, 1,249 RTTI, 295 pointer, 286 code, 14
+Binding evidence: 3,672 bindings, 1,249 RTTI, 406 pointer, 397 code, 14
 content. No symbol takes its VA from a name or a comment. Every object symbol
-is placed. Code resolved 513 funclet and handler pointers and 25 adjustor
+is placed. Code resolved 762 funclet and handler pointers and 25 adjustor
 thunks. An unknown vtable slot names a function without a binding.
 
 - Fixed: `g_terrainQualityValue` (0x0057471c) starts at 1 in retail .data,
@@ -1022,10 +1023,17 @@ thunks. An unknown vtable slot names a function without a binding.
   for secondary vftables (`??_R4Bike@@6BGameObject@@@`, the two-level
   `??_R4SoultreePhysicsObject@@6BGameObject@@SoultreePhysicsBaseObject@@@`),
   bind through their vtable's COL word rather than by name.
-- EH: no table differs. 222 FuncInfo tables (5,720 B) stay unbound, because
-  no bound function's prologue names them in both images. Three tables
-  (FollowCam.obj, GUIManager.obj, MorphBastardModifier.obj) keep four funclet
-  pointers unknown (16 B), because the funclet code normalises differently.
+- EH: every table is bound (2026-12-08), and none differs. VC6 often loads
+  `fs:[0]`, an argument or a global before or between `push -1; push
+  handler`, so the prologue check is the census's
+  (`mcm2tool/resolved_match.py`); with only the two fixed prologues, 222
+  tables (5,720 B) stayed unbound. A function bound only through its handler
+  stub (`NAME$ehhandler`) binds its table through the stub, and a unit's
+  `_$E` initializers bind through the unit's own bindings. Five tables keep
+  26 funclet pointers unknown (104 B), all in nonexact functions whose
+  funclet code normalises differently: LoadBike `0x004079c0`,
+  LoadCameraFile `0x004650e0`, ReadDialogResource `0x0046a920`,
+  CopyScreenToTexture `0x00486170` and LoadParameterFile `0x004a33b0`.
 - GUIDs: the 20 unbound rows are the AMSTRMID.LIB GUIDs our link includes
   and retail lacks ([Imports](#imports)).
 - Uncovered retail game data: 148 nonzero runs (6,353 B). Code refers to 115

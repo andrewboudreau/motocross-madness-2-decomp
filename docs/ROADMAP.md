@@ -174,13 +174,13 @@ accepts the demo EULA.
   equals retail's 12,288 bytes once its six data-entry RVAs are taken relative
   to the section; it sits one page lower because `.data` is 0x800 bytes short
   ([GAME_BUILD](GAME_BUILD.md#resources)).
-- Data: the comparer covers vtables, RTTI and EH tables since 2026-12-07, and
+- Data: the comparer covers vtables, RTTI and EH tables since 2026-12-07
+  (every EH table bound and equal since 2026-12-08), and
   each of the 148 retail data runs no bound symbol covers has a class (108 `__FILE__` paths, 24 GUIDs no code names, 10 unreferenced values, 3 library or assembly data, 2 table ends and 1 string tail;
   [REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)). Left: compile
   through the retail `D:\aardvark\VC\krusty2\` path so the `__FILE__`
   strings and their `??_C@` names match (110 unbound paths); the 33 `.bss`
-  header-static copies (W4) and the 222 FuncInfo tables, which need their
-  functions bound; the 12 differing vtable slots (8 name functions that are
+  header-static copies (W4); the 12 differing vtable slots (8 name functions that are
   inline in retail, in files W6 T2 and W4 U5b hold; 4 wait on branch
   `w3f-held-overrides`, whose declarations move declaration-count windows,
   as do the inline bodies on branch `icf-held-inline`); the 20 AMSTRMID

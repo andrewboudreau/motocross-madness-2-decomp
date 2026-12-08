@@ -3,8 +3,9 @@
 
 A VC6 function with destructible locals, `new` expressions or try blocks
 under /GX starts with `push -1; push handler` (after `push ebp; mov ebp, esp`
-when it keeps a frame pointer). The handler is `mov eax, funcinfo; jmp
-__CxxFrameHandler`, and the FuncInfo (magic 0x19930520) records:
+when it keeps a frame pointer; VC6 can schedule the fs:[0] load and loads of
+arguments or globals around the two pushes). The handler is `mov eax,
+funcinfo; jmp __CxxFrameHandler`, and the FuncInfo (magic 0x19930520) records:
 
   +4  maxState     number of unwind states (destructible objects / `new`s)
   +8  pUnwindMap   maxState entries of (toState, action funclet)
@@ -33,6 +34,7 @@ sys.path.insert(0, str(ROOT))
 
 from mcm2tool.coff import CoffObject  # noqa: E402
 from mcm2tool.pe import PEImage  # noqa: E402
+from mcm2tool.resolved_match import is_eh_handler_push  # noqa: E402
 
 MAGIC = 0x19930520
 PROLOGUES = (b'\x6a\xff\x68', b'\x55\x8b\xec\x6a\xff\x68')
@@ -46,11 +48,19 @@ def i32(b: bytes, o: int) -> int:
     return struct.unpack_from('<i', b, o)[0]
 
 
+# Bytes of a function's start searched for the handler push: the longest
+# scheduled prologue (Bike 0x004079c0's float test) puts the handler operand at +22.
+PROLOGUE_BYTES = 48
+
+
 def handler_operand_offset(code: bytes) -> int | None:
-    """Offset of the handler imm32 in an EH prologue, or None."""
+    """Offset of the handler imm32 in an EH prologue at the start of ``code``, or None."""
     for p in PROLOGUES:
         if code.startswith(p):
             return len(p)
+    for k in range(len(PROLOGUES[0]), min(len(code) - 4, PROLOGUE_BYTES) + 1):
+        if code[k - 1] == 0x68 and is_eh_handler_push(code[:k]):
+            return k
     return None
 
 
@@ -65,7 +75,7 @@ def shape(info: dict | None) -> dict | None:
 
 
 def retail(va: int, pe: PEImage) -> dict | None:
-    code = pe.bytes_at_va(va, 16)
+    code = pe.bytes_at_va(va, PROLOGUE_BYTES)
     off = handler_operand_offset(code)
     if off is None:
         return None
@@ -123,7 +133,7 @@ def candidate(obj: Path, symbol: str) -> dict | None:
         return s.section_number, s.value + u32(raw(secnum), off)
 
     text = raw(sym.section_number)
-    off = handler_operand_offset(text[sym.value:sym.value + 16])
+    off = handler_operand_offset(text[sym.value:sym.value + PROLOGUE_BYTES])
     if off is None:
         return None
     h = target(sym.section_number, sym.value + off)

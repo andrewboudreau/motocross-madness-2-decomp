@@ -328,8 +328,28 @@ class TableTests(unittest.TestCase):
         syms = [dsym('$T1', 0x560000, struct.pack('<I', 0x19930520))]
         names = {'?F@@YAXXZ': ({0x4a0000}, 'bindings')}
         bound = {}
-        self.assertEqual(bind_by_code(syms, bound, names, {'?F@@YAXXZ': 0x401000}, built.read, retail.read), 1)
+        self.assertEqual(bind_by_code(syms, bound, names, [('?F@@YAXXZ', 0x401000)], built.read, retail.read), 1)
         self.assertEqual(bound[0], Binding(0x55fd08, 'code'))
+
+    def test_funcinfo_binds_through_a_handler_stub_or_the_units_initializer(self):
+        built, retail = self.prologues()
+        retail.blocks[0x54b100] = b'\xb8' + struct.pack('<I', 0x55fe00) + b'\xe9'
+        retail.blocks[0x55fe00] = struct.pack('<I', 0x19930520)
+        info = struct.pack('<I', 0x19930520)
+        # Bound only through its handler stub, as the census keys it.
+        bound = {}
+        names = {'?F@@YAXXZ$ehhandler': ({0x54b100}, 'bindings')}
+        self.assertEqual(bind_by_code([dsym('$T1', 0x560000, info)], bound, names,
+                                      [('?F@@YAXXZ', 0x401000)], built.read, retail.read), 1)
+        self.assertEqual(bound[0], Binding(0x55fe00, 'code'))
+        # A unit's _$E initializer: its own bindings file, not another unit's.
+        names = {'_$E1': ({0x4a0000, 0x4a0100}, 'bindings')}
+        units = {'src/a': {'_$E1': 0x4a0000}, 'src/b': {'_$E1': 0x4a0100}}
+        for source, expected in (('src/A.cpp', {0: Binding(0x55fd08, 'code')}), ('src/C.cpp', {})):
+            bound = {}
+            bind_by_code([dsym('$T1', 0x560000, info, source=source)], bound, names,
+                         [('_$E1', 0x401000)], built.read, retail.read, units)
+            self.assertEqual(bound, expected)
 
     def test_thunk_and_label_slots(self):
         def thunk(va, adjust, target):
@@ -420,6 +440,9 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(s['by_category']['rtti'].get('different_bytes', 0), 0)
         self.assertGreater(s['by_category']['rtti']['equal_bytes'], 20_000)
         self.assertGreater(s['by_category']['eh']['equal_bytes'], 10_000)
+        # Every EH table binds through the function that owns it, and none differs.
+        self.assertEqual(s['by_category']['eh'].get('unbound', 0), 0)
+        self.assertEqual(s['by_category']['eh'].get('different_bytes', 0), 0)
         self.assertGreater(s['by_category']['vtable']['equal_bytes'], 20_000)
 
 

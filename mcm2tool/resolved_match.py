@@ -76,7 +76,7 @@ _EH_PROLOGUES = {
 _SEH_PROLOGUE = b'\x55\x8b\xec\x6a\xff\x68'
 
 
-def _is_eh_handler_push(prefix: bytes) -> bool:
+def is_eh_handler_push(prefix: bytes) -> bool:
     """Whether `prefix` is a /GX prologue ending just before the handler operand.
 
     Besides the fixed shapes in _EH_PROLOGUES, VC6 can schedule loads of stack
@@ -177,7 +177,7 @@ def match_object(obj: CoffObject, symbol: str, target_va: int, retail: bytes, bi
         # so it is bound under the stable key '<function symbol>$ehhandler'.
         # VC6 may also schedule the fs:[0] load first:
         # `mov eax, fs:[0]; push -1; push offset handler` (handler at +9).
-        if (_is_eh_handler_push(raw[:offset]) and record.storage_class == 6
+        if (is_eh_handler_push(raw[:offset]) and record.storage_class == 6
                 and obj.section(record.section_number).name.startswith('.text$x')):
             name = f'{sym.name}$ehhandler'
         # __try/__except frame prologue `push ebp; mov ebp, esp; push -1;

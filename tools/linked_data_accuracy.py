@@ -734,49 +734,84 @@ def frame_table(read, va: int) -> tuple[str, int] | None:
     """('funcinfo' | 'scopetable', VA) named by a function's EH prologue, or None.
 
     C++ EH: ``push -1; push handler`` where the handler is ``mov eax, FuncInfo;
-    jmp ___CxxFrameHandler``. SEH: ``push -1; push scopetable; push
+    jmp ___CxxFrameHandler`` (VC6 can schedule the fs:[0] load and other loads
+    around the two pushes). SEH: ``push -1; push scopetable; push
     __except_handler3``. ``read(va, n)`` reads image bytes.
     """
-    from tools.eh_funcinfo import MAGIC, handler_operand_offset
-    code = read(va, 16)
+    from tools.eh_funcinfo import PROLOGUE_BYTES, handler_operand_offset
+    code = read(va, PROLOGUE_BYTES)
     off = handler_operand_offset(code)
     if off is None:
         return None
     imm = struct.unpack_from('<I', code, off)[0]
     if code[off + 4:off + 5] == b'\x68':
         return 'scopetable', imm
-    stub = read(imm, 5)
-    if stub[:1] == b'\xb8':
-        info = struct.unpack_from('<I', stub, 1)[0]
-        if struct.unpack('<I', read(info, 4))[0] == MAGIC:
-            return 'funcinfo', info
+    return handler_table(read, imm)
+
+
+def handler_table(read, stub: int) -> tuple[str, int] | None:
+    """('funcinfo', VA) named by a C++ EH handler ``mov eax, FuncInfo; jmp``, or None."""
+    from tools.eh_funcinfo import MAGIC
+    code = read(stub, 5)
+    if code[:1] != b'\xb8':
+        return None
+    info = struct.unpack_from('<I', code, 1)[0]
+    if struct.unpack('<I', read(info, 4))[0] == MAGIC:
+        return 'funcinfo', info
+    return None
+
+
+def retail_frame_table(name: str, source: str | None, names: dict,
+                       units: dict[str, dict[str, int]], read) -> tuple[str, int] | None:
+    """The retail EH table of the built function ``name`` from unit ``source``, or None.
+
+    Through the function's binding and its retail prologue, else through the
+    binding of its handler stub (``NAME$ehhandler``, the census's key). The
+    unit's own bindings file comes first: a unit's ``_$E`` initializers are
+    statics that other units bind under the same names.
+    """
+    unit = units.get(source.rsplit('.', 1)[0].lower(), {}) if source else {}
+
+    def retail_va(key: str) -> int | None:
+        if key in unit:
+            return unit[key]
+        got = names.get(key)
+        if got and got[1] == 'bindings' and len(got[0]) == 1:
+            return next(iter(got[0]))
+        return None
+
+    va = retail_va(name)
+    if va is not None and CODE_LO <= va < DATA_LO:
+        return frame_table(read, va)
+    stub = retail_va(name + '$ehhandler')
+    if stub is not None and CODE_LO <= stub < DATA_LO:
+        return handler_table(read, stub)
     return None
 
 
 def bind_by_code(syms: list[DataSymbol], bound: dict[int, Binding], names: dict,
-                 functions: dict[str, int], read_built, read_retail) -> int:
+                 functions, read_built, read_retail,
+                 units: dict[str, dict[str, int]] | None = None) -> int:
     """Bind EH tables through the functions that own them (evidence ``code``).
 
-    ``functions`` maps built function names to built VAs. A function bound to
-    retail by ``bindings`` whose prologue names the same kind of table in both
-    images binds the built table symbol at its built address to retail's.
+    ``functions`` lists (built function name, built VA). A function whose
+    prologue names a table in our image, and whose retail table
+    (``retail_frame_table``, with ``units`` from ``unit_bindings``) is of the
+    same kind, binds the built table symbol at its built address to retail's.
     """
     starts: dict[int, list[int]] = defaultdict(list)
     for i, s in enumerate(syms):
         starts[s.va].append(i)
     added = 0
-    for name, built_va in sorted(functions.items()):
-        got = names.get(name)
-        if not got or got[1] != 'bindings' or len(got[0]) != 1:
-            continue
-        retail_va = next(iter(got[0]))
-        if not CODE_LO <= retail_va < DATA_LO:
-            continue
-        ours, theirs = frame_table(read_built, built_va), frame_table(read_retail, retail_va)
-        if not ours or not theirs or ours[0] != theirs[0]:
+    for name, built_va in sorted(functions):
+        ours = frame_table(read_built, built_va)
+        if not ours:
             continue
         free = [k for k in starts.get(ours[1], ()) if k not in bound]
-        if len(free) == 1:
+        if len(free) != 1:
+            continue
+        theirs = retail_frame_table(name, syms[free[0]].source, names, units or {}, read_retail)
+        if theirs and theirs[0] == ours[0]:
             bound[free[0]] = Binding(theirs[1], 'code')
             added += 1
     return added
@@ -1170,8 +1205,8 @@ def analyse(build: Path, retail_path: Path, root: Path = ROOT, code_refs: bool =
     strings = string_content_index(retail_pe)
     bound, why = bind_symbols(syms, names, comments, strings, unit_bindings(root))
     bind_col_slots(syms, bound)
-    functions = {n: va for va, ns in funcs_by_va.items() for n in ns}
-    bind_by_code(syms, bound, names, functions, placed.image.read, retail.read)
+    functions = [(n, va) for va, ns in funcs_by_va.items() for n in ns]
+    bind_by_code(syms, bound, names, functions, placed.image.read, retail.read, unit_bindings(root))
     bind_by_content(syms, bound, retail, GAME_RANGES)
     bind_by_pointer(syms, bound, read_built, retail)
     for i in bound:

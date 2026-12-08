@@ -131,44 +131,44 @@ class InternalRelocationTests(unittest.TestCase):
 
 class EhPrologueShapeTests(unittest.TestCase):
     def test_global_load_scheduled_after_fs_load(self):
-        from mcm2tool.resolved_match import _is_eh_handler_push
+        from mcm2tool.resolved_match import is_eh_handler_push
         # mov eax, fs:[0]; mov edx, [abs32]; push -1; push offset handler
         prefix = b'\x64\xa1\x00\x00\x00\x00' + b'\x8b\x15\x00\x00\x00\x00' + b'\x6a\xff\x68'
-        self.assertTrue(_is_eh_handler_push(prefix))
+        self.assertTrue(is_eh_handler_push(prefix))
 
     def test_other_instruction_after_fs_load_is_not_a_prologue(self):
-        from mcm2tool.resolved_match import _is_eh_handler_push
+        from mcm2tool.resolved_match import is_eh_handler_push
         # mov edx, [ecx+0] is not an absolute load
         prefix = b'\x64\xa1\x00\x00\x00\x00' + b'\x8b\x51\x00' + b'\x6a\xff\x68'
-        self.assertFalse(_is_eh_handler_push(prefix))
+        self.assertFalse(is_eh_handler_push(prefix))
 
     def test_stack_argument_load_scheduled_after_fs_load(self):
-        from mcm2tool.resolved_match import _is_eh_handler_push
+        from mcm2tool.resolved_match import is_eh_handler_push
         # mov eax, fs:[0]; mov edx, [esp+4]; push -1; push offset handler
         # (procircuitprocs.cpp PCNewEventDlg slot 29 0x004d9fd0)
         prefix = b'\x64\xa1\x00\x00\x00\x00' + b'\x8b\x54\x24\x04' + b'\x6a\xff\x68'
-        self.assertTrue(_is_eh_handler_push(prefix))
+        self.assertTrue(is_eh_handler_push(prefix))
 
     def test_non_stack_disp8_load_after_fs_load_is_not_a_prologue(self):
-        from mcm2tool.resolved_match import _is_eh_handler_push
+        from mcm2tool.resolved_match import is_eh_handler_push
         # mov edx, [ecx+4] (no esp SIB) and mov edx, [esp+disp32] are rejected
         tail = b'\x6a\xff\x68'
         fs_load = b'\x64\xa1\x00\x00\x00\x00'
-        self.assertFalse(_is_eh_handler_push(fs_load + b'\x8b\x51\x04' + tail))
-        self.assertFalse(_is_eh_handler_push(fs_load + b'\x8b\x94\x24\x04\x00\x00\x00' + tail))
+        self.assertFalse(is_eh_handler_push(fs_load + b'\x8b\x51\x04' + tail))
+        self.assertFalse(is_eh_handler_push(fs_load + b'\x8b\x94\x24\x04\x00\x00\x00' + tail))
 
     def test_push_minus_one_before_fs_load(self):
-        from mcm2tool.resolved_match import _is_eh_handler_push
+        from mcm2tool.resolved_match import is_eh_handler_push
         # push -1; mov eax, fs:[0]; push offset handler (EcoSystem 0x0045c040)
-        self.assertTrue(_is_eh_handler_push(b'\x6a\xff\x64\xa1\x00\x00\x00\x00\x68'))
+        self.assertTrue(is_eh_handler_push(b'\x6a\xff\x64\xa1\x00\x00\x00\x00\x68'))
 
     def test_aligned_frame_prologue(self):
-        from mcm2tool.resolved_match import _is_eh_handler_push
+        from mcm2tool.resolved_match import is_eh_handler_push
         # push ebp; mov ebp, esp; and esp, -8; push -1; push offset handler
         # (EcoSystem 0x00457480)
-        self.assertTrue(_is_eh_handler_push(b'\x55\x8b\xec\x83\xe4\xf8\x6a\xff\x68'))
+        self.assertTrue(is_eh_handler_push(b'\x55\x8b\xec\x83\xe4\xf8\x6a\xff\x68'))
         # and esp, -16 is not a shape VC6 emits for these frames
-        self.assertFalse(_is_eh_handler_push(b'\x55\x8b\xec\x83\xe4\xf0\x6a\xff\x68'))
+        self.assertFalse(is_eh_handler_push(b'\x55\x8b\xec\x83\xe4\xf0\x6a\xff\x68'))
 
 
 if __name__ == '__main__':
