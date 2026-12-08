@@ -1,4 +1,4 @@
-// PixelBlend.cpp
+// ColorBlend.cpp
 //
 // The pixel helpers of TextService.cpp's font drawing, which TextService.h
 // declares: blends of a font texel over a destination texel in 4444, 1555

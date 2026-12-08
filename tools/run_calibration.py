@@ -27673,8 +27673,8 @@ CASES += [
     },
     {
         'name': 'Font texel 4444 blend',
-        'source': 'src/krusty2/PixelBlend.cpp',
-        'bindings': 'src/krusty2/PixelBlend.bindings.json',
+        'source': 'src/krusty2/ColorBlend.cpp',
+        'bindings': 'src/krusty2/ColorBlend.bindings.json',
         'symbol': '?BlendFontTexel4444@@YAGGGG@Z',
         'target_va': '0x0043b320', 'target_size': 278,
         'reason': 'Called by DrawText4444 0x0050b637; in place over dest, alpha nibble / 15. Owner TU unknown '
@@ -27682,24 +27682,24 @@ CASES += [
     },
     {
         'name': 'Font texel 1555 blend',
-        'source': 'src/krusty2/PixelBlend.cpp',
-        'bindings': 'src/krusty2/PixelBlend.bindings.json',
+        'source': 'src/krusty2/ColorBlend.cpp',
+        'bindings': 'src/krusty2/ColorBlend.bindings.json',
         'symbol': '?BlendFontTexel1555@@YAGGGG@Z',
         'target_va': '0x0043b440', 'target_size': 274,
         'reason': 'Called by DrawText1555 0x0050b937; in place over dest, alpha bit unscaled. Owner TU unknown',
     },
     {
         'name': 'Font texel 32-bit blend',
-        'source': 'src/krusty2/PixelBlend.cpp',
-        'bindings': 'src/krusty2/PixelBlend.bindings.json',
+        'source': 'src/krusty2/ColorBlend.cpp',
+        'bindings': 'src/krusty2/ColorBlend.bindings.json',
         'symbol': '?BlendFontTexel32@@YAIIII@Z',
         'target_va': '0x0043b560', 'target_size': 243,
         'reason': 'Called by DrawTextInto 0x0050b338; in place over dest, alpha / 255. Owner TU unknown',
     },
     {
         'name': 'Font colour pack for 4444/1555 surfaces',
-        'source': 'src/krusty2/PixelBlend.cpp',
-        'bindings': 'src/krusty2/PixelBlend.bindings.json',
+        'source': 'src/krusty2/ColorBlend.cpp',
+        'bindings': 'src/krusty2/ColorBlend.bindings.json',
         'symbol': '?ConvertColorToFormat@@YAGIH@Z',
         'target_va': '0x0043b660', 'target_size': 409,
         'reason': 'Called by DrawTextInto 0x0050b0bd/0x0050b0fb; unsigned short return (callers push eax unextended). '

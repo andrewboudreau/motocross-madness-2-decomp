@@ -1,9 +1,9 @@
-# PixelBlend.cpp
+# ColorBlend.cpp
 
-`src/krusty2/PixelBlend.cpp`: the four cdecl pixel helpers at
+`src/krusty2/ColorBlend.cpp`: the four cdecl pixel helpers at
 `0x0043b320..0x0043b7f9` that TextService.cpp's font drawing calls (declared
 in TextService.h). Each is strict exact with relocations resolved
-(`PixelBlend.bindings.json`).
+(`ColorBlend.bindings.json`).
 
 ## Unit
 
@@ -27,5 +27,5 @@ and `0x005511e8` (31).
 push eax unextended (`0x0050b0d3`, `0x0050b111`) as DrawText4444's and
 DrawText1555's 16-bit colour, so it returns an `unsigned short`. Alpha, red
 and green share a 3-byte stack array (`[esp+8..0xa]`) while blue stays in a
-register; the array reproduces that layout (tier 1). PixelBlend.cpp tags it
+register; the array reproduces that layout (tier 1). ColorBlend.cpp tags it
 `//! codegen`.

@@ -226,6 +226,7 @@ so they can move without it.
 | unnamed (TerrainShadow, `0x00508ae0..0x0050a58f`) | `src/krusty2/TerrainShadow.cpp` | No `__FILE__` anchor; the file is named for its class (provisional). Slots 27 `0x00508bc0` (2749/3087), 28 `0x005097d0` (exact, a calibration case) and 30 `0x00509aa0` (296/1788) lie between the unit's exact Attach `0x00508b80`, slot 29 `0x005099c0` and Render3D `0x0050a1a0` (strong inference). The file is in retail order. |
 | unnamed (RenderTarget, `0x004e8c50..0x004e8d20`) | `src/krusty2/RenderTarget.cpp` | No `__FILE__` anchor; the file is named for its class (provisional). Its own unit by strong inference: the constructor, the destructors and three methods lie after Rectangle2D, between recorder.cpp and ResourceManager.cpp, where `RenderTarget.cpp` sorts. Slots 18 `0x004806f0` and 19 `0x0044d710` are identical-code folds that DrawableGridNode's and other tables share, so they place no owner. The manifest planned to merge the unit into `Griddraw.cpp` on slot 18 alone; U3 did not, and since its second round the manifest counts no fold, so it lists the unit as unnamed at `0x004e8c50` with no merge plan ([MOVING_UNITS.md](MOVING_UNITS.md)). 8 cases exact ([RENDER_TARGET.md](RENDER_TARGET.md)). |
 | unnamed (`0x0043a1e0..0x0043a327`) | `src/krusty2/CollisionOverlap.cpp` | No `__FILE__` anchor; bracketed by CollisionObject.cpp and CollisionPoint.cpp. The two sphere tests read no data of either neighbour (only the pooled `0.0f`), so nothing ties them to either ([Physics unit evidence](#physics-unit-evidence)); a unit of its own, whose name sorts in CollisionObject\|CollisionPoint (provisional; U4 renamed `CollisionQueries.cpp`, which sorted after CollisionPoint.cpp). Both exact. |
+| unnamed (`0x0043b320..0x0043b7f9`) | `src/krusty2/ColorBlend.cpp` | No `__FILE__` anchor; bracketed by CollisionPoint.cpp and ConstraintMethodCollisionModel.cpp. TextService.cpp's font drawing calls the four helpers; they read only their own constants (`kInv15` `0x005511e0` and pooled floats) and call only `__ftol`, so nothing ties them to either neighbour ([Physics unit evidence](#physics-unit-evidence)). A unit of its own, named for its colour blends in CollisionPoint\|ConstraintMethodCollisionModel (provisional; U4 renamed `PixelBlend.cpp`, which sorted after PickDevice.cpp). All four exact. |
 
 ## Physics unit evidence
 
@@ -278,7 +279,7 @@ sets and [UNATTRIBUTED.md](UNATTRIBUTED.md) the gap rows.
   extent `0x0043b800..0x0043caa0`, followed by ControlInterface.cpp. It starts
   with the contact callback `0x0043b800`, which only slot 8 installs. Nothing
   ties the four pixel blend helpers before it (`0x0043b320..0x0043b7f9`, exact
-  in `src/krusty2/PixelBlend.cpp`) to this unit. Slot 2 is the bare
+  in `src/krusty2/ColorBlend.cpp`) to this unit. Slot 2 is the bare
   `ret` `0x0044d710` that six tables share, outside the extent. The
   out-of-line vector operators `0x0043c890` (`v / s`, between slot 14 and the
   vector set) and `0x0043ca20` (the 3x3 row-vector rotation after the set,

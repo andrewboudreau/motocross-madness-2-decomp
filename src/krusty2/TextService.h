@@ -28,7 +28,7 @@ struct TLVertex {
     float tv;
 };
 
-// The pixel helpers of PixelBlend.cpp. ConvertColorToFormat converts a
+// The pixel helpers of ColorBlend.cpp. ConvertColorToFormat converts a
 // 32-bit colour to texture format `format`; the others blend a font texel
 // over a destination texel with `color`, in 32-bit, 4444 and 1555 texels.
 unsigned short ConvertColorToFormat(unsigned int color, int format);

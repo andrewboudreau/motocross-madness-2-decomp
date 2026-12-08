@@ -144,6 +144,7 @@
     {"path": "src/krusty2/CollisionPoint.cpp", "retail_name": "CollisionPoint.cpp", "evidence": "confirmed", "counts": {"anchor": 1, "file_key": 1, "run": 8}, "span": ["0x0043a330", "0x0043b2fa"], "functions": 9, "in_span": 9, "retail_order": 26, "planned": "src/krusty2/CollisionPoint.cpp", "plan": "keep"},
     {"path": "src/krusty2/CollisionTransforms.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00428db0", "0x004290c5"], "functions": 2, "in_span": 1, "retail_order": 17, "planned": "src/krusty2/CollisionTransforms.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/CollisionVectorConstructor.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": null, "functions": 0, "in_span": 0, "retail_order": null, "planned": "src/krusty2/CollisionVectorConstructor.cpp", "plan": "unnamed"},
+    {"path": "src/krusty2/ColorBlend.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x0043b320", "0x0043b7f9"], "functions": 4, "in_span": 4, "retail_order": 27, "planned": "src/krusty2/ColorBlend.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/ConstraintMethodCollisionModel.cpp", "retail_name": "ConstraintMethodCollisionModel.cpp", "evidence": "confirmed", "counts": {"anchor": 1, "doc": 1, "file_key": 1, "run": 10}, "span": ["0x0043b800", "0x0043ca93"], "functions": 11, "in_span": 11, "retail_order": 28, "planned": "src/krusty2/ConstraintMethodCollisionModel.cpp", "plan": "keep"},
     {"path": "src/krusty2/ControlInterface.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x0043caa0", "0x0043d0d0"], "functions": 25, "in_span": 25, "retail_order": 29, "planned": "src/krusty2/ControlInterface.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/CrossProduct.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": null, "functions": 0, "in_span": 0, "retail_order": null, "planned": "src/krusty2/CrossProduct.cpp", "plan": "unnamed"},
@@ -245,7 +246,6 @@
     {"path": "src/krusty2/PhysicsBody.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004cbc50", "0x004cbf1b"], "functions": 8, "in_span": 8, "retail_order": 119, "planned": "src/krusty2/PhysicsBody.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/PhysicsRigidBody.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004cc060", "0x004cca85"], "functions": 18, "in_span": 18, "retail_order": 120, "planned": "src/krusty2/PhysicsRigidBody.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/PickDevice.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004ccbd0", "0x004cde16"], "functions": 8, "in_span": 8, "retail_order": 121, "planned": "src/krusty2/PickDevice.cpp", "plan": "unnamed"},
-    {"path": "src/krusty2/PixelBlend.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x0043b320", "0x0043b7f9"], "functions": 4, "in_span": 4, "retail_order": 27, "planned": "src/krusty2/PixelBlend.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/Pixtrans.cpp", "retail_name": "Pixtrans.cpp", "evidence": "confirmed", "counts": {"anchor": 8, "between": 1, "doc": 1, "file_key": 1, "run": 39}, "span": ["0x004cde20", "0x004d28ab"], "functions": 48, "in_span": 48, "retail_order": 122, "planned": "src/krusty2/Pixtrans.cpp", "plan": "keep"},
     {"path": "src/krusty2/PlacementQueries.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004b08f0", "0x004b0deb"], "functions": 3, "in_span": 3, "retail_order": 96, "planned": "src/krusty2/PlacementQueries.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/Point2D.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004d28b0", "0x004d2939"], "functions": 4, "in_span": 4, "retail_order": 123, "planned": "src/krusty2/Point2D.cpp", "plan": "unnamed"},
@@ -332,8 +332,8 @@
   "baseline": {
     "retail_alphabetical": 0,
     "link_order": {
-      "current": 25,
-      "planned": 24
+      "current": 24,
+      "planned": 23
     },
     "line_order_total": 5,
     "line_order": {
