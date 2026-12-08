@@ -1506,74 +1506,74 @@
       "bindings": "src/krusty2/BikeAI.bindings.json"
     },
     {
-      "source": "src/krusty2/VehicleMethods.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "LoadBodyAxes@Vehicle",
       "va": "0x40c4c0",
       "extent": 118,
-      "bindings": "src/krusty2/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/VehicleMethods.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "StoreBodyAxes@Vehicle",
       "va": "0x40c540",
       "extent": 130,
-      "bindings": "src/krusty2/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/VehicleMethods.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "GetSpawnProtectionDuration@Vehicle",
       "va": "0x40c880",
       "extent": 7,
-      "bindings": "src/krusty2/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/VehicleMethods.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "IsSpawnProtected@Vehicle",
       "va": "0x40c890",
       "extent": 7,
-      "bindings": "src/krusty2/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/VehicleMethods.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "CanCrash@Vehicle",
       "va": "0x40c8a0",
       "extent": 14,
-      "bindings": "src/krusty2/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/VehicleMethods.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "GetRespawnKey@Vehicle",
       "va": "0x40cac0",
       "extent": 18,
-      "bindings": "src/krusty2/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/VehicleMethods.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ResetCrashTimer@Vehicle",
       "va": "0x40cae0",
       "extent": 13,
-      "bindings": "src/krusty2/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/VehicleMethods.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ShouldEmitMovingEffects@Vehicle",
       "va": "0x40caf0",
       "extent": 38,
-      "bindings": "src/krusty2/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/VehicleMethods.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ShouldRestartSteamEffect@Vehicle",
       "va": "0x40cb20",
       "extent": 59,
-      "bindings": "src/krusty2/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
-      "source": "src/krusty2/VehicleMethods.cpp",
+      "source": "src/krusty2/Bike.cpp",
       "symbol": "ShouldBurstSteamEffect@Vehicle",
       "va": "0x40cb60",
       "extent": 59,
-      "bindings": "src/krusty2/VehicleMethods.bindings.json"
+      "bindings": "src/krusty2/Bike.bindings.json"
     },
     {
       "source": "src/krusty2/KrustyBike.cpp",

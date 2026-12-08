@@ -99,7 +99,7 @@ In source order. Exact unless the entry says otherwise.
   it.
 - VehV3::CrossB parenthesises each first product: the parentheses put each
   `fsubp` between the load and the store of the previous component's copy,
-  as retail does in LoadBodyAxes and StoreBodyAxes (VehicleMethods.cpp;
+  as retail does in LoadBodyAxes and StoreBodyAxes (Bike.cpp;
   [VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#31-the-cross-product-copy)).
 
 ### Constructor

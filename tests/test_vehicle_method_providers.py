@@ -34,8 +34,10 @@ class VehicleMethodProviderTests(unittest.TestCase):
         self.assertEqual(retail.bytes_at_va(0x566ca0, len(name)), name)
         slots = {23, 24, 25, 34, 35, 36, 45, 51, 52, 68, 69, 78, 79, 92}
         # The unit that defines each slot: VehicleReset.cpp slot 36, KrustyBike.cpp the
-        # two input queries that lie in its retail code, VehicleMethods.cpp the rest.
-        provider = lambda slot: 'reset' if slot == 36 else 'krusty' if slot in (78, 79) else 'methods'
+        # two input queries that lie in its retail code, VehicleMethods.cpp slot 92's
+        # fold, and Bike.cpp the ten that lie among its methods.
+        provider = lambda slot: ('reset' if slot == 36 else 'krusty' if slot in (78, 79)
+                                 else 'methods' if slot == 92 else 'bike')
         sources = {
             'methods': 'src/krusty2/VehicleMethods.cpp',
             'krusty': 'src/krusty2/KrustyBike.cpp',
@@ -62,9 +64,10 @@ class VehicleMethodProviderTests(unittest.TestCase):
             table_refs = {r.virtual_address - table.value:
                           owner.symbol_by_index[r.symbol_index].name
                           for r in owner.relocations if r.section_number == table.section_number}
-            definitions = {s.name for key in ('methods', 'reset', 'krusty') for s in objects[key].symbols
+            definitions = {s.name for key in ('methods', 'reset', 'krusty', 'bike')
+                           for s in objects[key].symbols
                            if s.storage_class == 2 and s.section_number > 0}
-            providers = {ROOT / sources[key]: key for key in ('methods', 'reset', 'krusty')}
+            providers = {ROOT / sources[key]: key for key in ('methods', 'reset', 'krusty', 'bike')}
             manifests = (ROOT / 'samples/physics/vehicle/targets.json', ROOT / 'src/krusty2/targets.json')
             rows = [(path, target) for path in manifests
                     for target in json.loads(path.read_text(encoding='utf-8'))]
@@ -102,18 +105,14 @@ class VehicleMethodProviderTests(unittest.TestCase):
             self.assertEqual(checked, slots)
             self.assertIn('?ResetBodyOrientation@Vehicle@@UAEXXZ', definitions)
 
+            # VehicleMethods.cpp keeps slot 92's fold alone: no imports, no data.
             methods = objects['methods']
-            self.assertEqual({s.name for s in methods.symbols if s.section_number == 0}, {
-                '__fltused', '?GetAxesIn@SoultreeObject@@QAEXPAV1@PAUVec3@@1@Z',
-                '?SetAxesIn@SoultreeObject@@QAEXPAV1@PBUVec3@@1HH@Z',
-            })
-            # These two providers already exist. The separate reset object
-            # must not introduce globals or view aliases into this unit.
-            constants = [s for s in methods.symbols if s.name.startswith('_kVec3')]
-            self.assertEqual(len(constants), 4)
-            self.assertTrue(all(s.storage_class == 3 for s in constants))
-            self.assertEqual([(s.raw_size, s.reloc_count) for s in methods.sections
-                              if s.name == '.CRT$XCU'], [(16, 4)])
+            self.assertEqual({s.name for s in methods.symbols
+                              if s.section_number == 0 and s.storage_class == 2}, set())
+            self.assertEqual({s.name for s in methods.symbols
+                              if s.section_number > 0 and s.storage_class == 2},
+                             {'?ApplyLeanCorrection@Vehicle@@UAEXPBUVec3@@0@Z'})
+            self.assertFalse([s for s in methods.sections if s.name == '.CRT$XCU'])
 
             # Bike's zero-vector reads use the storage its own strict initializer
             # supplies, not an undefined external name for the same retail VA.

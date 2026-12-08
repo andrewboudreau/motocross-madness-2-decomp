@@ -2126,6 +2126,23 @@ int Bike::ClassifyGroundContact(float slideAngle)
     return 0;
 }
 
+// Reads the body's forward and up axes from its model node; the side axis is their
+// cross product.
+//! codegen: the side vector goes through a named local -> BIKE.md#vehicleloadbodyaxes
+void Vehicle::LoadBodyAxes()
+{
+    modelNode->GetAxesIn(0, &bodyForward, &bodyUp);
+    Vec3 side = ((VehV3&)bodyForward).CrossB(bodyUp);
+    sideAxis = side;
+}
+
+// Writes the body's axes back to its model node and takes the side axis again.
+void Vehicle::StoreBodyAxes(int orthogonalize, int keepZ)
+{
+    modelNode->SetAxesIn(0, &bodyForward, &bodyUp, orthogonalize, keepZ);
+    sideAxis = ((VehV3&)bodyForward).CrossB(bodyUp);
+}
+
 void Bike::ApplyLaunchImpulse(float arg)
 {
     if (smoothedVerticalAccel <= 5.0f || arg == 0.0f)
@@ -2149,6 +2166,12 @@ void Bike::ApplyLaunchImpulse(float arg)
         front->inlineShock->impulseScale = impulse;
 }
 
+float Vehicle::GetSpawnProtectionDuration() { return 3.0f; }
+
+int Vehicle::IsSpawnProtected() { return spawnProtected; }
+
+int Vehicle::CanCrash() { return crashState == 0; }
+
 Vec3* Bike::GetContactGroundNormal(Vec3* out)
 {
     if (wheelsInContact == 0) {
@@ -2171,6 +2194,32 @@ void Bike::SimulateFrame(float dt)
 {
     Vehicle::SimulateFrame(dt);
     UpdateRiderPose(dt);
+}
+
+int Vehicle::GetRespawnKey(int* out)
+{
+    *out = 15;
+    return 1;
+}
+
+void Vehicle::ResetCrashTimer() { crashTimer = crashTimerReload; }
+
+// The moving effects play on the ground at a forward speed of 0.2 or more.
+int Vehicle::ShouldEmitMovingEffects()
+{
+    return !airborne && forwardSpeed >= 0.2f;
+}
+
+// The steam effect restarts as the throttle opens and bursts as it closes, while the
+// vehicle has not crashed and is slower than 22.
+int Vehicle::ShouldRestartSteamEffect()
+{
+    return prevThrottleFraction < engineState->throttleFraction && crashState == 0 && linearSpeed < 22.0f;
+}
+
+int Vehicle::ShouldBurstSteamEffect()
+{
+    return prevThrottleFraction > engineState->throttleFraction && crashState == 0 && linearSpeed < 22.0f;
 }
 
 float Bike::EffectiveLoadWeight()

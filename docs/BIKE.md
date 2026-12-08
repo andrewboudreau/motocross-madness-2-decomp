@@ -81,6 +81,34 @@ python tools/run_physics_samples.py --strict --source src/krusty2/Bike.cpp \
   `0x005778a8`) is in [INITIALIZERS.md](INITIALIZERS.md) and
   [PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#per-unit-vector-initializers-and-collision-callbacks).
 
+## Vehicle's methods
+
+Ten of Vehicle's virtuals are defined here, at their retail places among
+Bike's methods (moved from VehicleMethods.cpp, 2026-12-07): LoadBodyAxes and
+StoreBodyAxes after ClassifyGroundContact (`0x0040c4c0`, `0x0040c540`),
+GetSpawnProtectionDuration, IsSpawnProtected and CanCrash after
+ApplyLaunchImpulse (`0x0040c880..0x0040c8ad`), and GetRespawnKey,
+ResetCrashTimer and the three effect tests after SimulateFrame
+(`0x0040cac0..0x0040cb9b`). Nothing calls them directly; the Vehicle, Bike
+and KrustyBike tables hold them. They are not copies of inline methods that
+Bike.obj kept: VC6 emits a class's inline virtuals right after the first
+function that stores its table, and written in VehicleCore.h's class they
+follow Bike's constructor (measured with this unit; so does EffectiveLoadWeight
+written in BikeCore.h's), where retail has only the vector set's initializers.
+So this file defines them (strong inference). Slot 36 ResetBodyOrientation
+`0x0040c710`, between the first two groups, is in VehicleReset.cpp; slot 92's
+`ret 8` `0x004a6ba0` stays in VehicleMethods.cpp, a fold that Character's
+table shares ([VEHICLE_METHODS.md](VEHICLE_METHODS.md)).
+
+Retail closes Bike's code in another order than our object. The deleting
+destructor and the four thunks of the virtual base's table
+(`0x0040ca40..0x0040cabd`) follow SimulateFrame and precede the last group
+and Bike's methods from EffectiveLoadWeight on; VC6 puts them after the last
+definition of the file. Vehicle.cpp has the same order: its thunks
+(`0x0052b620..0x0052b69f`) follow SetSpawnProtection and precede
+ApplySteerRate. The tail written as in-class or `inline` definitions, or a
+`#pragma optimize` after SimulateFrame, leaves the thunks last; this is open.
+
 ## Functions
 
 In source order. Exact unless the entry says otherwise.
@@ -442,3 +470,12 @@ forms it needs, each inferred from the bytes:
   acceptable).
 
 Emu case `bike_compute_slide_angle` is clean at 0x27f and 0x7f.
+
+### Vehicle::LoadBodyAxes
+
+`0x0040c4c0`. The side vector goes through a named local. Without it (the
+form StoreBodyAxes keeps) VC6 loads bodyForward.z and .y before bodyUp.x in
+the y and z terms; any extra live symbol in the function (this local, a node
+or axis pointer local, or StoreBodyAxes's two parameters) gives retail's
+bodyUp.x-first order. An unused int local does not
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#31-the-cross-product-copy)).

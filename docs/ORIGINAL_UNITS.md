@@ -239,9 +239,10 @@ sets and [UNATTRIBUTED.md](UNATTRIBUTED.md) the gap rows.
   SoultreeQuadTreeRenderer.cpp `0x00504710`. Vehicle.cpp: `0x00575918`,
   `0x00525e98..0x00526261`, bracket VCRfile.cpp `0x005252ed` .. vfwdeco.cpp
   `0x0052d07e`. Each file holds the methods of its class that lie
-  contiguously in its bracket (strong inference). Bike's methods start at
-  `0x00405190`, ahead of the constructor `0x00407700`, which holds the first
-  xref. CollisionObject.cpp's first function, the hull cleanup `0x00431da0`,
+  contiguously in its bracket (strong inference); Bike.cpp also holds ten of
+  Vehicle's that lie among its methods ([BIKE.md](BIKE.md#vehicles-methods)).
+  Bike's methods start at `0x00405190`, ahead of the constructor
+  `0x00407700`, which holds the first xref. CollisionObject.cpp's first function, the hull cleanup `0x00431da0`,
   holds its first xref; the shape setters pass lines `0xd8..0x18a`.
 - **CollisionCharacter.cpp** (confirmed): string `0x00568554`, one xref
   `0x00431a12`, the debug `new(0xb8, __FILE__, 27)` of the CollisionObject in

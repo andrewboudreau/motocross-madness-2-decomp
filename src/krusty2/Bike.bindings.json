@@ -135,8 +135,6 @@
   "?UpdateAttachment@VehicleWheel@@QAEXXZ": "0x00515660",
   "?UpdateAxis@InlineShock@@QAEXPAVShockNode@@0@Z": "0x004f9f90",
   "?Vec3AddCall@@YAPAUVec3@@PAU1@PBU1@1@Z": "0x00421cb0",
-  "?Vec3ScaleCall@@YAPAUVec3@@PAU1@PBU1@M@Z": "0x005015b0",
-  "?Vec3SubtractCall@@YAPAUVec3@@PAU1@PBU1@1@Z": "0x00421d00",
   "?WorldToLocalDirection@SoultreeObject@@QAE?AUVec3@@ABU2@@Z": "0x004fd710",
   "?WorldToLocalPoint@SoultreeObject@@QAE?AUVec3@@ABU2@@Z": "0x004fd7f0",
   "??_C@_00A@?$AA@": "0x00577738",
@@ -246,5 +244,7 @@
   "_strncpy": "0x00534b10",
   "__real@8@00000000000000000000": "0x005507e8",
   "??G@YA?AUVec3@@ABU0@0@Z": "0x00421d00",
-  "?SetMatrixIn@SoultreeObject@@QAEXPAV1@PAUMatrix4@@@Z": "0x004fb8c0"
+  "?SetMatrixIn@SoultreeObject@@QAEXPAV1@PAUMatrix4@@@Z": "0x004fb8c0",
+  "__real@4@4000c000000000000000": "0x00550774",
+  "__real@4@4003b000000000000000": "0x00550b4c"
 }

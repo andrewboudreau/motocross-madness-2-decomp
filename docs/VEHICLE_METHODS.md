@@ -1,8 +1,9 @@
 # Vehicle primary-vtable methods
 
-`src/krusty2/VehicleMethods.cpp` supplies eleven exact method bodies,
-`src/krusty2/KrustyBike.cpp` slots 78 and 79, and
-`src/krusty2/VehicleReset.cpp` the complete slot 36 reset.
+`src/krusty2/Bike.cpp` supplies ten exact method bodies,
+`src/krusty2/KrustyBike.cpp` slots 78 and 79,
+`src/krusty2/VehicleReset.cpp` the complete slot 36 reset and
+`src/krusty2/VehicleMethods.cpp` slot 92.
 All fourteen now have canonical providers for the production Vehicle, Bike
 and KrustyBike tables. Semantic names and original source grouping remain
 inferred; matching does not establish a complete working vehicle.
@@ -39,9 +40,11 @@ inline copy from a header would go to the first object in link order that
 emits one, Bike.obj. They lie between KrustyBike.cpp's `__FILE__` loads, so
 they are that unit's definitions (strong inference) and live there since the
 U3 merge ([MOVING_UNITS.md](MOVING_UNITS.md)). The ten among Bike.cpp's
-methods fit either an inline copy or a Bike.cpp definition and stay here
-until that unit is worked; slot 92 is a `ret 8` that Character's table
-shares, an identical-code fold whose place proves no owner.
+methods are Bike.cpp's definitions too and live there: copies of inline
+methods would follow Bike's constructor ([BIKE.md](BIKE.md#vehicles-methods)).
+Slot 92 is a `ret 8` that Character's table shares, an identical-code fold
+whose place proves no owner, so it stays in VehicleMethods.cpp until U5
+decides where it goes.
 VehicleMethods.cpp and VehicleReset.cpp are reconstruction groupings, not
 recovered original translation units. Semantic field names remain
 provisional.
@@ -53,11 +56,9 @@ been removed, and the physics target and provider regression use canonical
 source. The legacy address `0x005778c8` is Y axis despite its earlier provisional
 zero-vector name; both relevant initializer bodies are independently strict.
 
-VehicleMethods has only `__fltused`, SoultreeObject::GetAxesIn and
-SoultreeObject::SetAxesIn undefined. GetAxesIn is canonical; SetAxesIn is supplied
-by the reviewed nonexact `src/krusty2/soultree.cpp` candidate.
+VehicleMethods.cpp holds slot 92 alone and imports nothing.
 VehicleReset has only `__fltused` and its three existing direct methods
-undefined. Each object retains four ordinary header-local vector constants and
+undefined. It retains four ordinary header-local vector constants and
 initializer entries. No original TU ownership or linked initializer order is
 claimed for these reconstruction groups.
 

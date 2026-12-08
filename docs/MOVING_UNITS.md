@@ -111,10 +111,10 @@ base methods that derived tables inherit, 20 of them functions that load
 their unit's `__FILE__` (two of SoulTreePhysics.cpp's three).
 
 On 2026-12-07: 220 units, 109 named (105 confirmed, 4 strong), 111 unnamed
-(36 without registered code). All 107 retail names have a unit; plans are
+(37 without registered code). All 107 retail names have a unit; plans are
 107 keep, 2 merge, 111 unnamed. Retail's names sorted
 case-insensitively are in string and first-load order (0 deviations). Link
-order: 33 units cannot sit where their name sorts today, 31 with the planned
+order: 32 units cannot sit where their name sorts today, 30 with the planned
 names. Line order: 5 definitions out of retail order in four units (the
 documented declare-before-use exceptions and `Camera::Enable`/`OnActivate`).
 `tests/test_unit_manifest.py` fails on a rise of any count, a unit missing
@@ -206,3 +206,12 @@ from or extra in the manifest, or a name that is not a retail spelling.
     ([UNIT_LAYOUT.md](UNIT_LAYOUT.md)). VectorCalls.cpp stays; the
     manifest still plans the merge, as it cannot tell a header inline's
     copy from a definition.
+  - VehicleMethods into Bike (the rest, done 2026-12-07): the ten bodies
+    among Bike.cpp's methods moved to their retail places after
+    ClassifyGroundContact, ApplyLaunchImpulse and SimulateFrame
+    ([BIKE.md](BIKE.md#vehicles-methods)). None has a direct caller, and
+    copies of inline methods would follow Bike's constructor (measured), so
+    they are Bike.cpp's definitions. Bike.cpp needs no new include; its
+    object gains the ten sections unchanged and the old ones are unchanged.
+    VehicleMethods.cpp keeps slot 92's fold alone, now with VehicleCore.h
+    only, which drops its private copies of the Math3D vector set.

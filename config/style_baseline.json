@@ -188,7 +188,6 @@
     "src/krusty2/Vehicle.h": {"placeholder-name": 31},
     "src/krusty2/VehicleCamera.cpp": {"reinterpret-cast": 17},
     "src/krusty2/VehicleCore.h": {"placeholder-name": 4},
-    "src/krusty2/VehicleMethods.cpp": {"addr-comment": 1, "offset-comment": 2, "status-comment": 3},
     "src/krusty2/VfwDeco.h": {"placeholder-name": 4},
     "src/krusty2/VideoCard.cpp": {"placeholder-name": 4},
     "src/krusty2/VideoCard.h": {"placeholder-name": 7},
