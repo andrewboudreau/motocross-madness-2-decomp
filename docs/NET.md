@@ -148,8 +148,10 @@ before the loop is.
 
 ### NetworkInterface::DispatchMessages
 
-`0x004aced0`, 370 bytes: strict 361/370 (re-measured 2026-12-07), class c in
-[NEAR_MISS_INDEX.md](NEAR_MISS_INDEX.md). Every ring slot is addressed
+`0x004aced0`, 370 bytes: strict 361/370 (re-measured 2026-12-07), no slot
+differences (class c of
+[VC6_FRAME_LAYOUT.md](VC6_FRAME_LAYOUT.md#applied-to-the-scan-of-every-near-miss)),
+diagnosed in [NONEXACT.md](NONEXACT.md#netcpp). Every ring slot is addressed
 through `MessageAt`, a byte offset into the received messages: `messages +
 offset` (offset = index * sizeof) gives retail's `[eax+edi+4]` SIB order
 everywhere, where `messages[index]` gives `[edi+eax+4]` (355/370). What is

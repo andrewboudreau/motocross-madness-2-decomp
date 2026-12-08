@@ -26,8 +26,8 @@ an R diagnosis and reason that are null:
                         instructions differ, none once registers are masked"
             doc         the search record, DOC.md#anchor under docs/: the unit doc entry the
                         `//! nonmatching` tag at the definition links
-            note        what differs, as the near-miss index said it; kept until a diagnosis
-                        replaces it
+            note        a line on what differs (the first notes came from the near-miss index,
+                        deleted 2026-12-07); kept until a diagnosis replaces it
             extent      {"end": "0x...", "docs": ["DOC.md#anchor", ...]}: the retail range
                         [VA, end) that docs quote, the extent of the unit or function starting at VA
   measured  measured    {"symbol", "object", "score", "size", "first_divergence", "shape"}, copied
@@ -80,8 +80,9 @@ that tools/rank_near_misses.py and tools/reference_diff.py group and filter rows
                    sources: the `//! nonmatching [-> DOC.md#anchor]` tags in src/ (doc; a tag is
                    placed through the definition after it and its unit's bindings, or the census
                    symbol of a body the unit links, and must sit in the unit that links the
-                   body); the census objects (unit); docs/NEAR_MISS_INDEX.md (note, and doc from a
-                   link in it when no tag gave one; the TU's old folder gives the unit's lane);
+                   body); the census objects (unit); docs/NEAR_MISS_INDEX.md, deleted 2026-12-07,
+                   where a checkout still has it (note, and doc from a link in it when no tag gave
+                   one; the TU's old folder gives the unit's lane);
                    and the "Extent: `a..b`" statements of docs/*.md but REBUILD_GAPS.md (extent,
                    cited by the heading the statement sits under). Function rows come from the
                    census, so run --update first; the import adds extent rows only. It prints what
@@ -794,7 +795,7 @@ def render_page(data: dict) -> str:
         'the score is the instruction similarity with registers and frame offsets kept, the size',
         'the retail extent in bytes. An R reason quotes the census\'s masked comparison of the body,',
         'which `--check` holds it to. Until a row has a reason, the reason column gives its note,',
-        'what differs as the near-miss index said it.',
+        'a line on what differs.',
         f'Census: {census.get("label", "none")}, bodies of {census.get("min_size", 0)} bytes or more.',
         '',
         f'{len(rows)} nonexact functions in {len(by_unit)} units, {size:,} retail bytes, {records} with a '

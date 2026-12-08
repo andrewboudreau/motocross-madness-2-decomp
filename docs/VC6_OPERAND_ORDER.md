@@ -211,10 +211,11 @@ below.
 
 `tools/decl_shift_scan.py` compiles a file with 0..63 prepended typedefs
 (0..31.5 units, one full period) and reports each bound function's strict
-score at every count. Run over the class (c) near misses of
-docs/NEAR_MISS_INDEX.md whose files compile standalone with the default
-include paths (81 functions in 78 files) and every other bound function of
-those files (1356 functions, 1252 of them exact at every count):
+score at every count. Run over the near misses of class (c)
+([VC6_FRAME_LAYOUT](VC6_FRAME_LAYOUT.md#applied-to-the-scan-of-every-near-miss))
+whose files compiled standalone with the default include paths (81 functions
+in 78 files) and every other bound function of those files (1356 functions,
+1252 of them exact at every count):
 
 - no near miss becomes exact at any count; every one keeps the same score
   at all 64 positions;

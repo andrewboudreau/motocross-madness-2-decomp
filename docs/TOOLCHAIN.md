@@ -249,8 +249,8 @@ fields are what a person decides:
   saying why;
 - `doc`: the search record, a doc and heading relative to `docs/`, such as
   `BIKE.md#applycollisionevent`;
-- `note`: what differs, as the near-miss index said it, kept until a diagnosis
-  replaces it;
+- `note`: a line on what differs (the first notes came from the near-miss
+  index, deleted on 2026-12-07), kept until a diagnosis replaces it;
 - `extent`: `{"end", "docs"}`, a retail range from the row's VA that docs
   quote, with the headings that quote it.
 
@@ -297,10 +297,10 @@ null hand fields for each new nonexact body and drops a row whose body became
 exact (an extent stays), printing each change. `--import-legacy` fills null
 hand fields from the `//! nonmatching -> DOC.md#anchor` tags in `src/` (placed
 through the definition after the tag and the unit's bindings, or the census
-symbol of a nonexact body the unit links), the census objects (`unit`),
-`docs/NEAR_MISS_INDEX.md` (`note`, a link in it as `doc` where no tag gave
-one, and each unit's lane from the TU's old folder) and the "Extent:" ranges
-quoted in `docs/*.md` but REBUILD_GAPS.md. It prints what it could not place
+symbol of a nonexact body the unit links), the census objects (`unit`) and
+the "Extent:" ranges quoted in `docs/*.md` but REBUILD_GAPS.md. The notes
+and the lanes came from the near-miss index (deleted on 2026-12-07), which
+the import reads only where a checkout still has it. It prints what it could not place
 and every set field its source now contradicts; a second run changes nothing.
 
 `tools/rank_near_misses.py` and `tools/reference_diff.py` rank the registry's

@@ -310,8 +310,8 @@ The existing native tests (`test_bvh_vector_connections`,
 Many bring-up files carried copies of sample near
 misses. The copies were edited to reach their callees through forwarders or
 private reimplementations. Each such edit changed the linked body, so the
-copies scored below their samples. For every near miss in
-`docs/NEAR_MISS_INDEX.md` and every non-exact `targets.json` entry, the linked
+copies scored below their samples. For every near miss in the near-miss
+index of that time and every non-exact `targets.json` entry, the linked
 body and the sample object were scored against retail. Where the sample was
 clearly more faithful, the game now links the sample's text:
 

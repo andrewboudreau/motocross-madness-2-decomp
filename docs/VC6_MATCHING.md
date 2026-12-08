@@ -190,7 +190,7 @@ Before changing the source:
   proposed use-count change was `type` read where the candidate read `size`
   ([GAME](GAME.md)).
 - Measure inside the canonical unit, not only with the headers
-  ([NEAR_MISS_INDEX](NEAR_MISS_INDEX.md#measuring-inside-the-canonical-unit)).
+  ([below](#measuring-inside-the-canonical-unit)).
 - Extra flags and dead initialised locals closed no row in broad scans
   ([per-unit optimisation flags](#per-unit-optimisation-flags),
   [VC6_OPERAND_ORDER](VC6_OPERAND_ORDER.md) 2.4).
@@ -484,6 +484,29 @@ Control flow:
   `return result` and route mid-arm exits through `goto done`. A `return`
   where the value is a known constant folds to `xor al, al` with its own
   epilogue (FollowCamera::ProcessCameraInput `0x00463a30`).
+
+## Measuring inside the canonical unit
+
+A sample compiled with only the headers can differ from the same body
+compiled inside its unit (`#include "../../src/krusty2/X.cpp"` at the top of
+the sample); the cause is not isolated, the differences show in tail merging,
+block placement and epilogue copies. Game `0x00467b70` (406 -> 761), Wrecker
+`0x005329e0` (763 -> 1200, with the unit's own vector operators instead of
+copies) and PCControlInterface slot 3 `0x004bf4f0` (43 -> 76 inside
+ControlInterface.cpp) moved that way; all three now live in their units, the
+first and last exact. A scan of every sample that did not include its unit
+(2026-10-12, duplicate statics and helpers removed) changed no other
+function's bytes except PCAudio `0x004bc6b0` (now exact in PCAudio.cpp),
+EcoSystem `0x00457480` (now measured in its unit) and CarProcedural slot 10
+`0x0042fd80` (221 -> 211, worse).
+
+One function's strict score (relocations resolved), and the registry's
+nonexact rows ranked by how much code differs:
+
+```bash
+PYTHONPATH=. python tools/match_one.py SRC 0xVA SIZE [SYMBOL_SUBSTRING]
+python tools/rank_near_misses.py --json work/rank.json --md work/rank.md
+```
 
 ## Match contract
 

@@ -308,8 +308,35 @@ header records these findings.
 
 ## Applied to the scan of every near miss
 
-`docs/NEAR_MISS_INDEX.md` classifies every near miss in the repository by
-whether it differs from retail only in frame slots. Two of them became exact:
+The scan compiled every near miss then kept in the repository (the near-miss
+samples, the `"expect": "partial"` entries of every `targets.json` and the
+unregistered functions of `src/` files whose VA is bound) with the calibrated
+profile and classed each by whether it differs from retail only in frame
+slots. For one function, compile its file (physics files need
+`--include src/krusty2`) and compare it with retail:
+
+```bash
+python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" SRC.cpp -o OBJ
+python3 tools/frame_layout.py OBJ SYMBOL --va 0xVA --exe "$MCM2_EXE"
+```
+
+The classification masks frame displacements, relocation immediates and
+branch targets (as instruction indices) in both streams:
+
+- **a**: the masked streams are identical and the candidate-to-retail slot
+  map is a permutation (retail may merge two candidate slots into one): only
+  the assignment or sharing of stack slots differs.
+- **b**: the streams differ and the frame size, slot order or mapped slots
+  differ too: slot differences plus others (register choice, scheduling,
+  operand order, block layout, missing or extra code).
+- **c**: otherwise: no slot differences, the code itself differs. Operand
+  swaps between two frame slots inside one instruction pair (`fld [a]; fadd
+  [b]` against `fld [b]; fadd [a]`) are operand order, not slots, and stay
+  in **c**.
+
+The classes were kept in a near-miss index; the function registry's page
+[NONEXACT.md](NONEXACT.md) now lists the nonexact functions with the linked
+census's diagnosis instead. Two of the scanned near misses became exact:
 
 - krustyui.cpp `0x0049a8b0`: the manufacturer index and the bike count (both
   4 bytes, both three references) were swapped. Declaring the entry `count`
