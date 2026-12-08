@@ -1,4 +1,4 @@
-// KeyboardHook.cpp
+// TaskSwitch.cpp
 //
 // The Alt-Tab / Alt-Esc keyboard hook: while task switching is not allowed,
 // the hook procedure swallows Tab and Escape pressed with Alt, so the game

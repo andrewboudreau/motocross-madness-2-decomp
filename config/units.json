@@ -192,7 +192,6 @@
     {"path": "src/krusty2/InputDevice.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00489780", "0x004897f1"], "functions": 3, "in_span": 3, "retail_order": 64, "planned": "src/krusty2/InputDevice.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/JoystickDevice.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00489800", "0x00489e2e"], "functions": 8, "in_span": 8, "retail_order": 65, "planned": "src/krusty2/JoystickDevice.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/KeyboardDevice.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00489e30", "0x0048a2cb"], "functions": 6, "in_span": 6, "retail_order": 66, "planned": "src/krusty2/KeyboardDevice.cpp", "plan": "unnamed"},
-    {"path": "src/krusty2/KeyboardHook.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x005053b0", "0x0050547b"], "functions": 4, "in_span": 4, "retail_order": 150, "planned": "src/krusty2/KeyboardHook.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/KeyboardMouse.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x0048a2d0", "0x0048a5a7"], "functions": 5, "in_span": 5, "retail_order": 67, "planned": "src/krusty2/KeyboardMouse.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/Krusty3DObjects.cpp", "retail_name": "Krusty3DObjects.cpp", "evidence": "confirmed", "counts": {"anchor": 4, "between": 15, "class": 8, "doc": 1, "file_key": 1}, "span": ["0x0048a5b0", "0x0048d638"], "functions": 27, "in_span": 27, "retail_order": 68, "planned": "src/krusty2/Krusty3DObjects.cpp", "plan": "keep"},
     {"path": "src/krusty2/KrustyBike.cpp", "retail_name": "KrustyBike.cpp", "evidence": "confirmed", "counts": {"anchor": 4, "between": 44, "class": 4, "doc": 1, "file_key": 1}, "span": ["0x0048fa60", "0x00497ca8"], "functions": 77, "in_span": 52, "retail_order": 69, "planned": "src/krusty2/KrustyBike.cpp", "plan": "keep"},
@@ -289,6 +288,7 @@
     {"path": "src/krusty2/StatsOverlayDefaults.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": null, "functions": 0, "in_span": 0, "retail_order": null, "planned": "src/krusty2/StatsOverlayDefaults.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/SteeringControl.cpp", "retail_name": "SteeringControl.cpp", "evidence": "confirmed", "counts": {"anchor": 1, "class": 5, "file_key": 1}, "span": ["0x00504b60", "0x00504f65"], "functions": 6, "in_span": 6, "retail_order": 148, "planned": "src/krusty2/SteeringControl.cpp", "plan": "keep"},
     {"path": "src/krusty2/SurfaceMap.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x005051f0", "0x005053a6"], "functions": 5, "in_span": 5, "retail_order": 149, "planned": "src/krusty2/SurfaceMap.cpp", "plan": "unnamed"},
+    {"path": "src/krusty2/TaskSwitch.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x005053b0", "0x0050547b"], "functions": 4, "in_span": 4, "retail_order": 150, "planned": "src/krusty2/TaskSwitch.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/Terrain.cpp", "retail_name": "Terrain.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "between": 9, "doc": 1, "file_key": 1, "run": 3}, "span": ["0x005057d0", "0x00508964"], "functions": 14, "in_span": 14, "retail_order": 152, "planned": "src/krusty2/Terrain.cpp", "plan": "keep"},
     {"path": "src/krusty2/TerrainQualityState.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": null, "functions": 0, "in_span": 0, "retail_order": null, "planned": "src/krusty2/TerrainQualityState.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/TerrainShadow.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00508ae0", "0x0050a392"], "functions": 7, "in_span": 7, "retail_order": 153, "planned": "src/krusty2/TerrainShadow.cpp", "plan": "unnamed"},
@@ -332,8 +332,8 @@
   "baseline": {
     "retail_alphabetical": 0,
     "link_order": {
-      "current": 15,
-      "planned": 14
+      "current": 14,
+      "planned": 13
     },
     "line_order_total": 5,
     "line_order": {

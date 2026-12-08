@@ -76,7 +76,7 @@ Exact (43 functions, including the open-menu routine `OpenMenu` `0x00499b20`):
   DebugMalloc'd buffers at +0x48, +0x50, +0x58 and +0x60 (retail lines
   1306–1309);
 - `0x004999b0`: the shutdown step. It calls the cdecl `SetTaskSwitchAllowed(0)` (`0x005053b0`,
-  KeyboardHook.cpp),
+  TaskSwitch.cpp),
   calls the GUI's `0x00485d50` unless Game+0x2d5 bit 1 (shutdown) is set,
   and releases +0x464;
 - `0x0049b530`: tells the "ProgressBar" control of the +0x490 page 1;

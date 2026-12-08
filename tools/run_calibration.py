@@ -26564,8 +26564,8 @@ CASES = [
     },
     {
         'name': 'KeyboardHook SetTaskSwitchAllowed 0x5053b0',
-        'bindings': 'src/krusty2/KeyboardHook.bindings.json',
-        'source': 'src/krusty2/KeyboardHook.cpp',
+        'bindings': 'src/krusty2/TaskSwitch.bindings.json',
+        'source': 'src/krusty2/TaskSwitch.cpp',
         'symbol': '?SetTaskSwitchAllowed@@YAXH@Z',
         'target_va': '0x005053b0',
         'target_size': 23,
@@ -26573,8 +26573,8 @@ CASES = [
     },
     {
         'name': 'KeyboardHook hook procedure 0x5053d0',
-        'bindings': 'src/krusty2/KeyboardHook.bindings.json',
-        'source': 'src/krusty2/KeyboardHook.cpp',
+        'bindings': 'src/krusty2/TaskSwitch.bindings.json',
+        'source': 'src/krusty2/TaskSwitch.cpp',
         'symbol': '?TaskSwitchHookProc@@YGJHIJ@Z',
         'target_va': '0x005053d0',
         'target_size': 76,
@@ -26582,8 +26582,8 @@ CASES = [
     },
     {
         'name': 'KeyboardHook install 0x505420',
-        'bindings': 'src/krusty2/KeyboardHook.bindings.json',
-        'source': 'src/krusty2/KeyboardHook.cpp',
+        'bindings': 'src/krusty2/TaskSwitch.bindings.json',
+        'source': 'src/krusty2/TaskSwitch.cpp',
         'symbol': '?InstallTaskSwitchHook@@YAHXZ',
         'target_va': '0x00505420',
         'target_size': 49,
@@ -26591,8 +26591,8 @@ CASES = [
     },
     {
         'name': 'KeyboardHook remove 0x505460',
-        'bindings': 'src/krusty2/KeyboardHook.bindings.json',
-        'source': 'src/krusty2/KeyboardHook.cpp',
+        'bindings': 'src/krusty2/TaskSwitch.bindings.json',
+        'source': 'src/krusty2/TaskSwitch.cpp',
         'symbol': '?RemoveTaskSwitchHook@@YAXXZ',
         'target_va': '0x00505460',
         'target_size': 27,

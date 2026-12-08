@@ -1,6 +1,6 @@
-# KeyboardHook.cpp: the task-switch hook
+# TaskSwitch.cpp: the task-switch hook
 
-`src/krusty2/KeyboardHook.cpp` holds the four functions of
+`src/krusty2/TaskSwitch.cpp` holds the four functions of
 `0x005053b0..0x0050547b`, all strict exact. No source string attributes
 the unit, so its file name is descriptive. It sits between SurfaceMap
 (`0x005051ed`) and Terrain.cpp's static initializers (`0x00505480`);
@@ -24,4 +24,4 @@ plain `(lParam >> 16) & KF_ALTDOWN` folds into one test against
 Retail emits it between SetTaskSwitchAllowed and InstallTaskSwitchHook, so
 it is not static: VC6 would emit a static one after its caller
 InstallTaskSwitchHook ([UNIT_LAYOUT.md](UNIT_LAYOUT.md#rules)).
-KeyboardHook.cpp tags it `//! codegen`.
+TaskSwitch.cpp tags it `//! codegen`.

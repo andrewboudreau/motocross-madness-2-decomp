@@ -39,7 +39,7 @@ Confirmed by strict byte comparison of the units below:
   `EvictStale` (`0x004011b0`), so in retail it was not `static`, or it was
   emitted differently. With `static` our object puts it after `EvictStale`.
   Without `static` the whole unit is byte-identical. Moving the `static`
-  definition does not help. `KeyboardHook.cpp` with the hook procedure and
+  definition does not help. `TaskSwitch.cpp` with the hook procedure and
   both static helpers defined first still emits `SetTaskSwitchAllowed`,
   `InstallTaskSwitchHook`, hook procedure, `RemoveTaskSwitchHook`. Retail has
   the hook procedure at `0x005053d0`, before `InstallTaskSwitchHook`
@@ -124,7 +124,7 @@ The module docstring lists the finding kinds.
 ```bash
 export VC6_ROOT=... MCM2_EXE=work/game/mcm2.exe PYTHONPATH=.
 python tools/unit_layout_sweep.py --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
-python tools/unit_layout_sweep.py --source src/krusty2/KeyboardHook.cpp
+python tools/unit_layout_sweep.py --source src/krusty2/TaskSwitch.cpp
 python -m unittest discover -s tests -p "test_unit_layout*.py"
 ```
 

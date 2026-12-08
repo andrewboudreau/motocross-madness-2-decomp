@@ -97,7 +97,7 @@ neighbours' `__FILE__` xrefs).
 | `0x004f9a5a..0x004fb1e0` | 6022 | 27 (0 unreg., 0 B) | Shock family (src/krusty2/Shock.cpp) | RTTI Shock/InlineShock/RotatingShock; XCU 275-278 (second kVec3 set after SelectiveGravityModel's), the `$E` jmp wrappers 0x4fafd0/0x4fb020/0x4fb070/0x4fb0c0 now registered with their bodies; three partials | 2 |
 | `0x004fb1e0..0x004fb2b0` | 208 | 5 (0 unreg., 0 B) | SkyCube (provisional 'SkyCube.cpp') | RTTI SkyCube : DrawableCube (ctor 0x4fb1e0 calls the DrawableCube ctor 0x43d910, dtor thunk 0x4fb220 -> 0x43e290, slot 10 0x4fb260); constructed by QuarryStuntEvent (0x4fb230); before soultree.cpp (0x4fdb7d); reconstructed in src/krusty2/SkyCube.cpp, all 5 functions strict exact | 2 |
 | `0x005051ed..0x005053b0` | 451 | 6 (0 unreg., 0 B) | SurfaceMap (src/krusty2) | RTTI SurfaceMap; six strict bodies in canonical grouping, original TU unknown; see SURFACEMAP.md | 2 |
-| `0x005053b0..0x00505480` | 208 | 4 (0 unreg., 0 B) | Alt-Tab keyboard hook (unknown; Terrain.cpp top by position) | SetWindowsHookEx(WH_KEYBOARD, 0x5053d0) install/remove with VK_TAB/VK_ESCAPE+ALT filter; 0x5053b0 called from KrustyUI; XCU 304 (0x505480, builds a PCCamera at 0x68a090) precedes Terrain's timer initializers 305-314, so Terrain.cpp's own statics start here; all four strict exact in src/krusty2/KeyboardHook.cpp (the ALT test is `(WORD)(lParam >> 16) & KF_ALTDOWN`); the XCU 304 thunk 0x505480 strict exact as `_$E4` of src/krusty2/TerrainSupport.cpp | 3 |
+| `0x005053b0..0x00505480` | 208 | 4 (0 unreg., 0 B) | Alt-Tab keyboard hook (a unit of its own by data order; provisional 'TaskSwitch.cpp') | SetWindowsHookEx(WH_KEYBOARD, 0x5053d0) install/remove with VK_TAB/VK_ESCAPE+ALT filter; 0x5053b0 called from KrustyUI; XCU 304 (0x505480, builds a PCCamera at 0x68a090) precedes Terrain's timer initializers 305-314, so Terrain.cpp's own statics start here; all four strict exact in src/krusty2/TaskSwitch.cpp (the ALT test is `(WORD)(lParam >> 16) & KF_ALTDOWN`); the XCU 304 thunk 0x505480 strict exact as `_$E4` of src/krusty2/TerrainSupport.cpp | 3 |
 | `0x00508add..0x0050a3a0` | 6339 | 8 (1 unreg., 3087 B) | TerrainShadow (src/krusty2/TerrainShadow.cpp, every function in retail order) | RTTI TerrainShadow slots 14/27/28/29/30; ctor, Attach, ~ShadowReceiver COMDAT, slots 28 and 29 and slot 14 0x50a1a0 strict exact (tools/run_calibration.py), slot 30 0x509aa0 partial (inline fistp helper in retail); 0x508bc0 (3087 B) unregistered; before Texmap.cpp (0x50a6bc) | 2 |
 | `0x0050beca..0x0050f6a0` | 14294 | 16 (2 unreg., 8762 B) | TextureCache.cpp (registered as TextureCache.cpp) | __FILE__ TextureCache.cpp xref 0x50c4e2 inside 0x50c4a0; RTTI ManagedTextureGroup; 0x50c960 (3742 B), 0x50dad0 (5020 B) unregistered (0x50ef70 registered after the scan), called from ManagedTextureGroup/TextureMapManager code; both now near misses in src/krusty2/TextureCache.cpp (136/3742 and 4913/5020 strict: stack-slot packing, two swapped arrays) | 1 |
 | `0x005104fc..0x00510a50` | 1364 | 18 (0 unreg., 0 B) | TextureCache.cpp (registered as ManagedTexture.cpp) | RTTI ManagedTexture; all registered; same retail unit as above by bracket (TextService.cpp 0x50aea0 .. TextureMapManager.cpp 0x510c5e) | 2 |
@@ -139,9 +139,11 @@ neighbours' `__FILE__` xrefs).
 - XCU 304 (`0x00505480`, a global PCCamera at `0x0068a090`) is listed between
   Terrain.cpp's vector set (300-303) and its timer initializers (305-314), so it
   is Terrain.cpp's; the thunk is strict exact as `_$E4` of
-  `src/krusty2/TerrainSupport.cpp`. Whether the keyboard-hook code before it (`0x005053b0..`,
-  strict exact in `src/krusty2/KeyboardHook.cpp`) is Terrain.cpp's top
-  or a separate Sv..Te unit is open.
+  `src/krusty2/TerrainSupport.cpp`. The keyboard-hook code before it (`0x005053b0..`,
+  strict exact in `src/krusty2/TaskSwitch.cpp`) is not Terrain.cpp's top but
+  a separate Sv..Te unit (U4): its two globals precede Terrain's data in
+  `.data` and `.bss`, which one object could do only by defining them above
+  Terrain's includes ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#status)).
 - Provisional file names (`CDAudio`, `ClipRectangle`, `DeviceSetup`,
   `ExceptionHandler`, `FileStream`, `Fog`, `GhostMod`, `GraphicsTest`, `GridNode`,
   `Main`, `MediaControl`, `MemTag`, `PickDevice`, `Rectangle2D`, `SkyCube`,

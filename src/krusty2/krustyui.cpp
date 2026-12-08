@@ -49,7 +49,7 @@ void* ResizeDebugBlock(void* block, unsigned int size);
 // MakeRandomNames picks from them.
 char g_ResourceNames[36][16];
 
-// KeyboardHook.cpp: 0 installs the Alt-Tab/Alt-Esc keyboard hook, nonzero
+// TaskSwitch.cpp: 0 installs the Alt-Tab/Alt-Esc keyboard hook, nonzero
 // removes it. Shutdown calls it first, with 0.
 void SetTaskSwitchAllowed(int value);
 
