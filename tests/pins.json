@@ -226,7 +226,7 @@
     "case_count:tests/test_garage_preview_connections.py#strict": {
       "covers": ["src/krusty2/BikeNumberPainter.cpp", "src/krusty2/D3DIMSoultreeMotnctrl.cpp", "src/krusty2/Motnctrl.cpp", "src/krusty2/ProCircuit.cpp", "src/krusty2/ProCircuitProcs.cpp", "src/krusty2/SelectGamePicProcs.cpp", "src/krusty2/bikerace.cpp", "src/krusty2/dlgprocs.cpp", "src/krusty2/krustyui.cpp", "src/krusty2/targets.json", "tests/test_garage_preview_connections.py", "tools/run_calibration.py"],
       "tests": ["tests/test_garage_preview_connections.py"],
-      "value": 373
+      "value": 378
     },
     "case_count:tests/test_krusty_bike_state.py": {
       "covers": ["src/krusty2/KrustyBike.cpp", "src/krusty2/targets.json", "tests/test_krusty_bike_state.py"],
@@ -416,7 +416,7 @@
     "character_motion_blend:src/krusty2/Motnctrl.cpp": {
       "covers": ["src/krusty2/Motnctrl.cpp"],
       "tests": ["tests/test_character_motion_blend.py"],
-      "value": {"sections": 118, "relocations": 641, "sha256": "fd022503a2bd53007e3ee6fcc471dc5da631dbe6856e6eeea9d53311e60bb94c"}
+      "value": {"sections": 123, "relocations": 641, "sha256": "60772b8e6719983c7c7aa01d92747fd3623e5d5df49df00bf0a0209a94f3ef50"}
     },
     "chat_name_tag:src/krusty2/TrackOverlay.cpp": {
       "covers": ["src/krusty2/TrackOverlay.cpp"],

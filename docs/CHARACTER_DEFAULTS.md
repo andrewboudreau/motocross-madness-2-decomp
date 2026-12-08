@@ -1,10 +1,18 @@
 # Character primary virtual defaults
 
-`src/krusty2/CharacterDefaults.cpp` supplies five individually identified
-default methods as ordinary empty C++ definitions. They reproduce complete retail
-bodies under authentic VC6 SP3, with no imports, data, initializers, assembly or
-retail dispatch. The original translation unit and unused argument types remain
+`src/krusty2/Motnctrl.cpp` defines five individually identified default
+methods as ordinary empty C++ definitions, after Character's destructor. They
+reproduce complete retail bodies under authentic VC6 SP3, with no imports, data,
+initializers, assembly or retail dispatch. The unused argument types remain
 unproven. Shared return instructions alone do not establish method identity.
+
+The unit is provisional (the class's unit). All five bodies are identical-code
+folds at `0x00464e80`/`0x00464e90`, inside FollowCam.cpp's span, so their
+addresses carry no ownership and their place in the file is unknown (each
+group keeps an `//! order` tag). Motnctrl.cpp holds every other out-of-line
+Character method, the constructor `0x004a6780` that stores the primary table,
+and the primary table itself (`??_7Character@@6B0@@`). Until W4 U5 the five
+were defined in a file of their own, `CharacterDefaults.cpp`.
 
 | Primary slot | Existing source method | Retail VA | Complete bytes |
 | --- | --- | --- | --- |
@@ -42,32 +50,17 @@ declaration changes are needed for the new definitions.
 
 ## Validation and source linking
 
-`tests/test_character_defaults.py` passes **72 strict checks**: the five new
+`tests/test_character_defaults.py` passes **76 strict checks**: the five
 complete bodies and every registered strict body in Motnctrl and
 D3DIMSoultreeMotnctrl. COFF auxiliary extents independently report 1 or 3 bytes;
-the bodies have no relocations. The test also checks the retail padding after
-each full return body, four raw tables, the two actual primary tables and the
-constructor/motion-setup instructions above.
-
-The native fixture links the actual standalone provider, compiling only its
-harness with `/Od`. It performs **4,902 calls**:
-
-- 256 prepared complete Character storage patterns, each calling the three
-  no-argument methods and both one-argument methods with eight edge/raw integer
-  values: 4,864 calls.
-- The same 19-call set with null and inaccessible receiver addresses: 38 calls.
-
-Every call must complete without an exception, leave the entire Character-sized
-buffer and surrounding guards unchanged, and preserve floating-point status and
-control. Prepared runs vary rounding and precision modes. Calls are qualified
-direct calls to the actual source methods; they deliberately bypass vptr and
-virtual-base-table reads. The runtime test proves their no-read/default behavior,
-while separate raw and compiled table checks establish dispatch identity. It
-does not construct a Character, execute its full lifecycle or test racing.
-
-Before the game linked, the isolated real build `build-iqbfly5u` compiled 239
-translation units and removed exactly these five unresolved names, **295 to
-290**. This was source-link progress, not a completed executable.
+the bodies have no relocations, so none reads a vptr, a virtual-base table, an
+argument or storage. The test also checks the retail padding after each full
+return body, four raw tables, the two actual primary tables and the
+constructor/motion-setup instructions above. It does not construct a
+Character, execute its full lifecycle or test racing. (While the five had a
+file of their own, a native fixture linked that object and called each one
+4,902 times on prepared storage; Motnctrl.obj does not link on its own, and
+the bytes settle the same question.)
 
 ```powershell
 $env:PYTHONPATH='.'

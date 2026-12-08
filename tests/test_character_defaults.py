@@ -11,14 +11,12 @@ import unittest
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
-from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/krusty2/CharacterDefaults.cpp'
-MOTION = 'src/krusty2/Motnctrl.cpp'
+# Motnctrl.cpp defines the five hooks and emits Character's primary table.
+SOURCE = 'src/krusty2/Motnctrl.cpp'
 DERIVED = 'src/krusty2/D3DIMSoultreeMotnctrl.cpp'
-FIXTURE = 'tests/fixtures/character_defaults.cpp'
 SLOTS = (0, 2, 3, 9, 10)
 DERIVED_TARGETS = (0x445a70, 0x445fc0, 0x446110, 0x445ec0, 0x446520)
 
@@ -73,31 +71,28 @@ class CharacterDefaultsTests(unittest.TestCase):
         self.assertEqual(setup[0x4a69ae], ('call', 'dword ptr [eax + 8]'))
         with tempfile.TemporaryDirectory(prefix='mcm2-character-defaults-') as directory:
             output = Path(directory)
-            objects, paths = {}, {}
-            for index, source in enumerate((SOURCE, MOTION, DERIVED, FIXTURE)):
+            objects = {}
+            for index, source in enumerate((SOURCE, DERIVED)):
                 obj = output / ('unit%d.obj' % index)
                 command = [sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                            '-o', str(obj), '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
                            '--include', str(ROOT / 'src/krusty2')]
-                if source == FIXTURE:
-                    command += ['--extra', '/Od']
                 result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding='latin1')
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                objects[source], paths[source] = CoffObject(obj), obj
+                objects[source] = CoffObject(obj)
             provider = objects[SOURCE]
-            self.assertFalse(any(s.section_number == 0 for s in provider.symbols))
-            self.assertEqual({s.name for s in provider.symbols if s.section_number > 0 and s.storage_class == 2},
-                             {symbol(slot) for slot in SLOTS})
-            self.assertFalse(any(s.name.startswith('.CRT') or s.characteristics & 0xc0
-                                 for s in provider.sections if not s.name.startswith('.debug')))
+            defined = {s.name for s in provider.symbols if s.section_number > 0 and s.storage_class == 2}
+            self.assertLessEqual({symbol(slot) for slot in SLOTS}, defined)
+            # Each hook is the whole retail body (ret or ret 4) with no relocation, so it
+            # reads no vptr, virtual-base table, argument or storage.
             for slot in SLOTS:
                 entry = provider.find_symbol(symbol(slot))
                 va, size = (0x464e80, 3) if slot in (3, 9) else (0x464e90, 1)
                 self.assertEqual((entry.function_size, entry.extent_source), (size, 'coff_function_aux'))
                 self.assertEqual(provider.symbol_extent(entry), (retail.bytes_at_va(va, size), size, []))
                 self.assertTrue(compare(retail, provider, symbol(slot), va, size,
-                                        ROOT / 'src/krusty2/CharacterDefaults.bindings.json')['strict_exact'])
-            for source, owner, primary in ((MOTION, 'Character', '??_7Character@@6B0@@'),
+                                        ROOT / 'src/krusty2/Motnctrl.bindings.json')['strict_exact'])
+            for source, owner, primary in ((SOURCE, 'Character', '??_7Character@@6B0@@'),
                                            (DERIVED, 'D3DIMSoultreeCharacter', '??_7D3DIMSoultreeCharacter@@6BCharacter@@@')):
                 obj = objects[source]
                 table = obj.find_symbol(primary)
@@ -112,25 +107,13 @@ class CharacterDefaultsTests(unittest.TestCase):
             manifest = ROOT / 'src/krusty2/targets.json'
             for target in json.loads(manifest.read_text()):
                 source = (manifest.parent / target['source']).resolve().relative_to(ROOT).as_posix()
-                if source not in (MOTION, DERIVED) or target.get('expect') != 'exact':
+                if source not in (SOURCE, DERIVED) or target.get('expect') != 'exact':
                     continue
                 proof = compare(retail, objects[source], target['candidate_symbol_contains'],
                                 int(target['target_va'], 0), target['target_size'], manifest.parent / target['bindings'])
                 self.assertTrue(proof['strict_exact'], (source, target['candidate_symbol_contains'], proof))
                 strict += 1
-            compiler = Path(os.environ['VC6_ROOT'])
-            executable = output / 'defaults.exe'
-            result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')), '/nologo',
-                '/subsystem:console', '/out:' + str(executable),
-                '/libpath:' + str(find_child_ci(infer_vc98_root(compiler), 'lib')),
-                str(paths[SOURCE]), str(paths[FIXTURE]), 'kernel32.lib'], cwd=ROOT,
-                capture_output=True, text=True, encoding='latin1')
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertEqual(result.stdout.strip(), 'Character defaults: 4902 complete-storage and no-read calls passed')
-            print('%d strict checks; four retail tables and two actual primary tables; %s' %
-                  (strict, result.stdout.strip()))
+            print('%d strict checks; four retail tables and two actual primary tables' % strict)
 
 
 if __name__ == '__main__':
