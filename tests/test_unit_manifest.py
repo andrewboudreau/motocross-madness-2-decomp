@@ -73,6 +73,13 @@ class ManifestTest(unittest.TestCase):
         now = um.measure(ROOT, self.manifest)
         self.assertEqual(um.regressions(self.manifest['baseline'], now), [])
 
+    def test_a_fold_places_no_owner(self):
+        """RenderTarget's slot 18 is a body DrawableGridNode's table holds at four other slots,
+        inside Griddraw.cpp's code: an identical-code fold, which named the unit Griddraw.cpp
+        until folds stopped counting. RenderTarget's own code names no retail unit."""
+        e = self.entries['src/krusty2/RenderTarget.cpp']
+        self.assertEqual((e['retail_name'], e['plan'], e['span'][0]), (None, 'unnamed', '0x004e8c50'))
+
     def test_plans(self):
         self.assertEqual(um.stale_plans(self.manifest['units']), [],
                          'a unit moved: PYTHONPATH=. python tools/unit_manifest.py --ratchet')
@@ -128,6 +135,34 @@ class HelperTest(unittest.TestCase):
         self.assertEqual([name for _, _, name in placed], ['A::Second', 'A::First', 'A::Third', 'A::Fourth'])
         self.assertEqual(unplaced, 2)   # the static helper and the ??_G destructor
         self.assertEqual(len(placed) - um.lis([va for _, va, _ in placed]), 1)
+
+    def test_folds(self):
+        """A body at two slot indices, or one that two classes hold as their own, is a fold;
+        a base's body that a derived class's table inherits is not."""
+        tables = [
+            {'class': 'Base', 'object_offset': 0, 'entries': ['0x10', '0x20']},
+            {'class': 'Derived', 'object_offset': 0, 'entries': ['0x10', '0x40']},
+            {'class': 'Grid', 'object_offset': 0, 'entries': ['0x50', '0x60', '0x60']},
+            {'class': 'Left', 'object_offset': 0, 'entries': ['0x70', '0x80']},
+            {'class': 'Right', 'object_offset': 0, 'entries': ['0x90', '0x80']},
+        ]
+
+        def slots(*rows):
+            return [{'slot': i, 'function_va': va, 'relation': rel} for i, (va, rel) in enumerate(rows)]
+
+        overrides = [
+            {'class': 'Base', 'slots': slots(('0x10', 'root'), ('0x20', 'root'))},
+            {'class': 'Derived', 'slots': slots(('0x10', 'inherited'), ('0x40', 'override'))},
+            {'class': 'Grid', 'slots': slots(('0x50', 'root'), ('0x60', 'introduced'), ('0x60', 'introduced'))},
+            {'class': 'Left', 'slots': slots(('0x70', 'override'), ('0x80', 'override'))},
+            {'class': 'Right', 'slots': slots(('0x90', 'override'), ('0x80', 'override'))},
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / 'analysis').mkdir()
+            (root / um.VTABLES).write_text(json.dumps(tables), encoding='utf-8')
+            (root / um.OVERRIDES).write_text(json.dumps(overrides), encoding='utf-8')
+            self.assertEqual(um.fold_addresses(root), {0x60, 0x80})
 
     def test_ratchet_only_falls(self):
         base = {'retail_alphabetical': 0, 'link_order': {'current': 5, 'planned': 4},

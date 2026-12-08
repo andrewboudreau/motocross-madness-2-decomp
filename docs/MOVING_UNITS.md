@@ -96,11 +96,25 @@ its position in retail layout (`retail_order`), the planned path (one flat
 `src/krusty2`, retail spelling, `.cpp`) and the plan: `keep`, `move`,
 `rename`, `merge` (with `merge_into`), `check` or `unnamed`.
 
-On 2026-12-07: 222 units, 113 named (107 confirmed, 6 strong), 109 unnamed
+An identical-code fold is no evidence of any kind. A body that
+`analysis/vtables.json` holds at more than one slot index, or that more than
+one class holds as its own (`analysis/vtable_overrides.json`: an override, an
+introduced or a root slot), is the code of several functions; LINK kept one
+copy where one object put it, so its address places no owner. The manifest
+treats such a body like an address several units register: it counts for no
+unit's evidence, span or function count. A derived class's table that
+inherits its base's body does not make the body a fold. The rule finds 43
+bodies: 15 by slot index, 28 more by owner, such as the handlers that
+SPBikeRiderDlg, MPBikeRiderDlg and PCCentralBikeRiderDlg each override at one
+slot. Counting every class whose table holds a body would also take 362
+base methods that derived tables inherit, 20 of them functions that load
+their unit's `__FILE__` (two of SoulTreePhysics.cpp's three).
+
+On 2026-12-07: 220 units, 109 named (105 confirmed, 4 strong), 111 unnamed
 (36 without registered code). All 107 retail names have a unit; plans are
-93 move, 14 rename, 6 merge, 109 unnamed. Retail's names sorted
+107 keep, 2 merge, 111 unnamed. Retail's names sorted
 case-insensitively are in string and first-load order (0 deviations). Link
-order: 35 units cannot sit where their name sorts today, 30 with the planned
+order: 33 units cannot sit where their name sorts today, 31 with the planned
 names. Line order: 5 definitions out of retail order in four units (the
 documented declare-before-use exceptions and `Camera::Enable`/`OnActivate`).
 `tests/test_unit_manifest.py` fails on a rise of any count, a unit missing
@@ -171,10 +185,10 @@ from or extra in the manifest, or a name that is not a retail spelling.
     in six tables). RenderTarget's other code, `0x004e8c50..0x004e8d20`,
     lies after Rectangle2D between recorder.cpp and ResourceManager.cpp,
     where its name sorts ([RENDER_TARGET.md](RENDER_TARGET.md)), so it
-    stays its own unit; its 8 cases are strict exact. `unit_manifest.py`
-    counts a function at a fold address that only one unit registers as
-    `between` evidence, so the plan stays `merge` until the tool skips
-    addresses that several vtable slots share. Skipping the bodies that
-    `analysis/vtables.json` holds at more than one slot index (15) makes
-    the unit unnamed at `0x004e8c50`, lowers today's link-order count from
-    34 to 33 and changes no other plan.
+    stays its own unit; its 8 cases are strict exact. The manifest counted
+    a function at a fold address that only one unit registers as `between`
+    evidence; since U3's second round folds count for nothing (above), so
+    the merge plan is gone: the unit is unnamed at `0x004e8c50`, today's
+    link-order count fell from 34 to 33, and no other plan changed (the
+    evidence counts of nine other units fell, and Game.cpp's and
+    ShadowCamera.cpp's spans no longer end or start at a fold).

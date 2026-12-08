@@ -28,6 +28,10 @@ of docs/ORIGINAL_UNITS.md. Evidence tiers (AGENTS.md, ORIGINAL_UNITS.md):
   provisional  ``class``/``run`` neighbours (tools/tu_ownership.py), or only the
                ORIGINAL_UNITS.md row
 
+An identical-code fold is no evidence: a body analysis/vtables.json holds at more
+than one slot index, or that more than one class holds as its own
+(analysis/vtable_overrides.json), counts like an address several units register.
+
 A unit with no evidence is listed as unnamed, with the retail span of its
 registered functions. ``planned`` follows the ROADMAP decisions: one flat
 ``src/krusty2``, retail spelling with a ``.cpp`` suffix; unnamed units keep
@@ -68,6 +72,8 @@ from tools.tu_ownership import attribute, is_pick_any  # noqa: E402
 
 MANIFEST = Path('config/units.json')
 XREFS = Path('analysis/source_xrefs.json')
+VTABLES = Path('analysis/vtables.json')
+OVERRIDES = Path('analysis/vtable_overrides.json')
 DOC = Path('docs/ORIGINAL_UNITS.md')
 FLAT = 'src/krusty2'
 BS = chr(92)
@@ -130,6 +136,27 @@ def registered_functions(root: Path, units: list[str], included: dict[str, str])
 
 def symbol_rank(symbol: str) -> tuple[int, int]:
     return (symbol.startswith('?') and symbol.endswith('Z'), len(symbol))
+
+
+def fold_addresses(root: Path) -> set[int]:
+    """Bodies that several virtual functions share: identical-code folds. LINK keeps one
+    copy of identical code wherever one of its objects put it, so the address places no
+    owner. A body is one when analysis/vtables.json holds it at more than one slot index,
+    or when more than one class holds it as its own (analysis/vtable_overrides.json: an
+    override, an introduced or a root slot); a derived class's table that inherits the
+    body from its base does not count."""
+    slots: dict[int, set[int]] = defaultdict(set)
+    for table in json.loads((root / VTABLES).read_text(encoding='utf-8')):
+        for i, va in enumerate(table.get('entries') or []):
+            if isinstance(va, str):
+                slots[int(va, 16)].add(i)
+    classes: dict[int, set[str]] = defaultdict(set)
+    for table in json.loads((root / OVERRIDES).read_text(encoding='utf-8')):
+        for slot in table.get('slots') or []:
+            if slot.get('relation') != 'inherited' and isinstance(slot.get('function_va'), str):
+                classes[int(slot['function_va'], 16)].add(table['class'])
+    return ({va for va, s in slots.items() if len(s) > 1}
+            | {va for va, c in classes.items() if len(c) > 1})
 
 
 def file_keys(root: Path, unit: str, strings: dict[int, str]) -> set[str]:
@@ -304,7 +331,10 @@ def generate(root: Path = ROOT) -> dict:
     anchors = sorted((int(x, 16), e['path'].split(BS)[-1]) for e in xrefs
                      if e['path'].split(BS)[-1] in names for x in e.get('text_xrefs', []))
     units, included = build_units(root)
-    functions, shared = registered_functions(root, units, included)
+    functions, _ = registered_functions(root, units, included)
+    # A fold places no owner: like an address several units register, it is no evidence.
+    folds = fold_addresses(root)
+    functions = [f for f in functions if f['va'] not in folds]
     keys = {u: file_keys(root, u, strings) for u in units}
     docs = doc_rows(root)
     tally, evidence = attribute_units(units, functions, anchors, keys, docs, names)
@@ -540,8 +570,10 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     root = args.root
     if args.write:
-        if not (root / XREFS).is_file():
-            print(f'unit_manifest: {XREFS} is missing; run make analyze first', file=sys.stderr)
+        missing = [p for p in (XREFS, VTABLES, OVERRIDES) if not (root / p).is_file()]
+        if missing:
+            print(f'unit_manifest: {", ".join(p.as_posix() for p in missing)} missing; run make analyze first',
+                  file=sys.stderr)
             return 2
         manifest = generate(root)
         now = manifest['baseline']
