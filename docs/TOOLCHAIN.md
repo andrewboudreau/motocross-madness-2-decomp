@@ -447,8 +447,11 @@ the instructions the masked alignment pairs outside the edited lines, and
 as retail names it through the base's pairs). An x87 stack operand or a
 register move identifies nothing. Each operation goes to the statement
 whose source expects it (a field by the CodeView layouts, a call or global
-by the relocation that names it), else to the statement of its /Z7 line,
-and retail's counterpart is the aligned instruction, else the one
+by the relocation that names it; a written field as a store, a read one as
+a load), else to the statement of its /Z7 line. VC6 gives a store it sinks
+past later statements their line: in the same block, up to four lines on,
+the statement that expects it still owns it (Track::PlaceNear's candidate
+fields). Retail's counterpart is the aligned instruction, else the one
 occurrence in both listings, else the same occurrence in the aligned spans.
 
 - Order check (`swap`, `fold`, `introduce`, and a `declplace` that moves an

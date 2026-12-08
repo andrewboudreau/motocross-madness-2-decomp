@@ -600,11 +600,14 @@ def relocation_names(obj_path: Path, symbol: str, va: int, bindings: dict) -> di
 
 
 class Expectations:
-    """The operations a statement's source expects: fields by their CodeView offsets, calls and
-    globals by the relocations of the compiled body that name them, constants stored into locals."""
+    """The operations a statement's source expects, as tokens: fields by their CodeView offsets,
+    calls and globals by the relocations of the compiled body that name them, constants stored into
+    locals. A field or global an assignment writes is a store (a bit-field's also a load: VC6 writes
+    it as `and`/`or` on its byte), one `+=` or `++` updates is both, any other is a load."""
 
     def __init__(self, env, names: dict[str, set[int]], locals_: set[str]):
         self.env, self.names, self.locals = env, names, locals_
+        self.bit_offsets: set[int] = set()
 
     def _layout(self, cls):
         return self.env.layouts.get(cls) if cls else None
@@ -618,12 +621,16 @@ class Expectations:
         for m in lay.members:
             if m.name == name:
                 if m.bit_position is not None:
-                    return sorted({m.offset, m.offset + m.bit_position // 8})
+                    got = sorted({m.offset, m.offset + m.bit_position // 8})
+                    self.bit_offsets.update(got)
+                    return got
                 return [m.offset]
         for b in lay.bases:
             if b.offset is not None:
                 got = self.field(b.name, name, depth + 1)
                 if got:
+                    if any(g in self.bit_offsets for g in got):
+                        self.bit_offsets.update(b.offset + g for g in got)
                     return [b.offset + g for g in got]
         return []
 
@@ -662,37 +669,62 @@ class Expectations:
             return _deref(t) if callee.op == '->' else normalise_type(t)
         return self.env.this_class or None
 
+    @staticmethod
+    def writes(exprs) -> dict[int, str]:
+        """id(node) -> 'store' (`=`) or 'update' (`+=`, `++`) for the nodes `exprs` assign."""
+        out: dict[int, str] = {}
+        for e in exprs:
+            for n in e.walk():
+                if n.kind == 'assign' or (n.kind in ('unary', 'postfix') and n.op in ('++', '--')):
+                    target = n.kids[0]
+                    while target.kind == 'paren' and target.kids:
+                        target = target.kids[0]
+                    out[id(target)] = 'store' if n.kind == 'assign' and n.op == '=' else 'update'
+        return out
+
+    def _access(self, how: str | None, kind: str, places) -> set:
+        out = set()
+        for v in places:
+            if how == 'update' or (how == 'store' and kind == 'mem' and v in self.bit_offsets):
+                out |= {('load', (kind, v)), ('store', (kind, v))}
+            else:
+                out.add(('store' if how == 'store' else 'load', (kind, v)))
+        return out
+
     def keys(self, exprs, decls=(), skip=None) -> set:
-        """The keys `exprs` and `decls` expect; `skip`, a node, leaves its subtree out."""
+        """The tokens `exprs` and `decls` expect; `skip`, a node, leaves its subtree out."""
         out: set = set()
+        writes = self.writes(exprs)
         for e in exprs:
             for n in e.walk():
                 if skip is not None and skip.start <= n.start and n.end <= skip.end:
                     continue
+                how = writes.get(id(n))
                 if n.kind == 'member':
-                    out |= {('mem', d) for d in self.displacements(n)}
+                    out |= self._access(how, 'mem', self.displacements(n))
                 elif n.kind == 'id' and n.op not in self.locals:
                     if n.op in self.names:
-                        out |= {('glob', a) for a in self.names[n.op]} | {('call', a) for a in self.names[n.op]}
+                        out |= self._access(how, 'glob', self.names[n.op])
+                        out |= {('call', ('call', a)) for a in self.names[n.op]}
                     elif self.env.this_class:
-                        out |= {('mem', d) for d in self.field(self.env.this_class, n.op)}
+                        out |= self._access(how, 'mem', self.field(self.env.this_class, n.op))
                 elif n.kind == 'call':
                     callee = n.kids[0]
                     name = callee.name if callee.kind == 'member' else \
                         callee.op.split('::')[-1] if callee.kind == 'id' else None
                     if name:
-                        out |= {('call', a) for a in self.names.get(name, ())}
+                        out |= {('call', ('call', a)) for a in self.names.get(name, ())}
                         slot = self.vtable_slot(self.callee_class(callee), name)
                         if slot is not None:
-                            out.add(('icall', slot))
+                            out.add(('call', ('icall', slot)))
                 elif n.kind == 'assign' and n.op == '=' and n.kids[0].kind == 'id' and n.kids[0].op in self.locals:
                     v = constant(n.kids[1])
                     if v is not None:
-                        out.add(('imm', v))
+                        out.add(('store', ('imm', v)))
         for d in decls:
             v = constant(d.init) if d.init is not None else None
             if v is not None:
-                out.add(('imm', v))
+                out.add(('store', ('imm', v)))
         return out
 
 
@@ -700,26 +732,38 @@ class Expectations:
 # Owners: which statement did each operation
 # --------------------------------------------------------------------------
 
-def attribute(insns: list[Insn], leaves: list[Leaf], leaf_lines) -> list[int]:
-    """Give each token of an instruction whose line `leaf_lines` maps into the leaves' lines an
-    owner: the leaf whose source expects the token's key (the one on the instruction's line, else
-    the nearest by line), else the one leaf on the instruction's line. The owner is that leaf's label
-    (None outside the groups). Returns the indices of the instructions on the leaves' lines."""
+SUNK_LINES = 4          # how far past its statements VC6's line table can put an operation it sinks
+
+
+def attribute(insns: list[Insn], leaves: list[Leaf], lines_of, blocks: list[int] | None = None) -> list[int]:
+    """Give each token of an instruction on the leaves' lines an owner: the leaf whose source expects
+    the token (the one on the instruction's line, else the nearest by line), else the one leaf on the
+    instruction's line. `lines_of(line)` gives the base lines of an instruction's line. An instruction
+    of one of their basic blocks (`blocks`: each instruction's block) on a line at most SUNK_LINES
+    past the leaves' (VC6 gives a store it sinks past later statements their line) is owned only by a
+    leaf that expects its token. The owner is that leaf's label (None outside the groups). Returns
+    the indices of the instructions on the leaves' lines and of the sunk ones a leaf owns."""
     claims: dict = {}
     for lf in leaves:
         for k in lf.keys:
             claims.setdefault(k, []).append(lf)
-    region = []
+    lines = frozenset().union(*(lf.lines for lf in leaves)) if leaves else frozenset()
+    where = [lines_of(x.line) if x.line is not None else None for x in insns]
+    region = [i for i, got in enumerate(where) if got and got & lines]
+    inside, near = set(region), set()
+    if blocks is not None and lines:
+        held, top = {blocks[i] for i in region}, max(lines)
+        near = {i for i, got in enumerate(where) if got and not got & lines and blocks[i] in held
+                and all(top < b <= top + SUNK_LINES for b in got)}
     for i, x in enumerate(insns):
         x.owners = [None] * len(x.tokens)
-        here = leaf_lines(x.line) if x.line is not None else None
-        if here is None:
+        if i not in inside and i not in near:
             continue
-        region.append(i)
-        on_line = [lf for lf in leaves if lf.lines & here]
-        for t, (_, key) in enumerate(x.tokens):
+        here = where[i]
+        on_line = [lf for lf in leaves if lf.lines & here] if i in inside else []
+        for t, tok in enumerate(x.tokens):
             owner = None
-            claimants = claims.get(key, [])
+            claimants = claims.get(tok, [])
             if claimants:
                 local = [lf for lf in claimants if lf.lines & here]
                 if len(local) == 1:
@@ -732,7 +776,7 @@ def attribute(insns: list[Insn], leaves: list[Leaf], leaf_lines) -> list[int]:
             elif len(on_line) == 1:
                 owner = on_line[0]
             x.owners[t] = None if owner is None else owner.label
-    return region
+    return sorted(inside | {i for i in near if any(o is not None for o in insns[i].owners)})
 
 
 def occurrences(insns: list[Insn], label: str) -> dict[tuple, list[int]]:
@@ -757,15 +801,16 @@ def classify_order(base: list[Insn], variant: list[Insn], retail: list[Insn], co
     fb, fv, fr = flows
     occ_b = {g: occurrences(base, g) for g in (first, second)}
     occ_v = {g: occurrences(variant, g) for g in (first, second)}
-    keys = {g: {t[1] for t in occ_b[g]} | {t[1] for t in occ_v[g]} for g in (first, second)}
-    shared = keys[first] & keys[second]
+    # an operation both groups do (the same access of the same key) cannot tell them apart
+    done = {g: set(occ_b[g]) | set(occ_v[g]) for g in (first, second)}
+    shared = done[first] & done[second]
 
     def anchored(g):
         """(token, base index, variant index or None, retail index) of the group's operations retail
         does too; the variant's n-th occurrence of a token is the base's n-th when both do it as often."""
         out = []
         for tok, at in occ_b[g].items():
-            if tok[1] in shared:
+            if tok in shared:
                 continue
             ours = occ_v[g].get(tok, [])
             for n, i in enumerate(at):
@@ -1259,18 +1304,15 @@ class Checker:
         tokenize(insns, tables, lambda s: renamed.get(s, ('variant',) + s))
         return insns, Flow(insns, tables), base_lines
 
-    def _attribute(self, insns, leaves: list[Leaf], base_lines=None) -> list[int]:
+    def _attribute(self, insns, leaves: list[Leaf], base_lines=None, flow: Flow | None = None) -> list[int]:
         """Owners over the leaves' lines; base_lines maps a variant line to the base lines it comes
-        from (None: `insns` are the base's)."""
-        region = frozenset().union(*(lf.lines for lf in leaves)) if leaves else frozenset()
-
-        def leaf_lines(line):
+        from (None: `insns` are the base's); `flow` gives the blocks (the base's by default)."""
+        def lines_of(line):
             if base_lines is None:
-                got = frozenset([line])
-            else:
-                got = base_lines[line - 1] if 0 < line <= len(base_lines) else frozenset()
-            return got if got & region else None
-        return attribute(insns, leaves, leaf_lines)
+                return frozenset([line])
+            return base_lines[line - 1] if 0 < line <= len(base_lines) else frozenset()
+        flow = flow or (self.base_flow if insns is self.base else None)
+        return attribute(insns, leaves, lines_of, flow.block if flow is not None else None)
 
     # -- the checks -----------------------------------------------------------
     def order(self, site, variant, flow, base_lines) -> dict:
@@ -1289,7 +1331,7 @@ class Checker:
             if not region:
                 return {'verdict': 'unanchored', 'note': 'no instructions on the statements\' lines'}
             windows = window(self.base_pairs, min(region), max(region), len(self.base), len(self.retail))
-            self._attribute(variant, group, base_lines)
+            self._attribute(variant, group, base_lines, flow)
             return classify_order(self.base, variant, self.retail,
                                   Counterparts(self.base, self.retail, self.base_pairs, windows, self.slots),
                                   (self.base_flow, flow, self.retail_flow))
@@ -1297,7 +1339,7 @@ class Checker:
             for lf in group:
                 lf.label = None
 
-    def shape(self, site, variant, base_lines, compare_base: bool = True) -> dict:
+    def shape(self, site, variant, base_lines, compare_base: bool = True, flow: Flow | None = None) -> dict:
         got = self.shape_groups(site)
         if got is None:
             return {'verdict': 'unanchored', 'note': 'no statement'}
@@ -1322,7 +1364,7 @@ class Checker:
                 base_pos[label] = sorted({i for i, x in enumerate(self.base) for o in x.owners if o in ours})
                 retail_pos[label] = sorted({j for i, x in enumerate(self.base) for tok, o in zip(x.tokens, x.owners)
                                             if o in ours for j in [cp.of(i, tok)] if j is not None})
-            self._attribute(variant, group, base_lines)
+            self._attribute(variant, group, base_lines, flow)
             var_pos = {label: sorted({i for i, x in enumerate(variant) for o in x.owners if o in inside(label)})
                        for label in names}
         finally:
@@ -1366,7 +1408,7 @@ class Checker:
         with self.lock:
             for site, _ in edits:
                 if site.kind in SHAPE_KINDS:
-                    got = out['shape'][site.name] = self.shape(site, variant, base_lines)
+                    got = out['shape'][site.name] = self.shape(site, variant, base_lines, flow=flow)
                 else:
                     got = out['order'][site.name] = self.order(site, variant, flow, base_lines)
                 if got['verdict'] == 'contradicted':

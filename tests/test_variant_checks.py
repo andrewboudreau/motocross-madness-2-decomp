@@ -139,6 +139,39 @@ class OrderTests(unittest.TestCase):
         self.assertEqual(verdict(base, swapped, retail)['verdict'], 'contradicted')
 
 
+class AttributionTests(unittest.TestCase):
+    def test_owners_by_expected_token_and_sunk_stores(self):
+        """VC6 gives stores it sinks past later statements the later line (Track::PlaceNear's candidate
+        fields, 2026-12-08): in the same block, a few lines on, a leaf that expects the token owns it."""
+        a = V.Leaf(None, frozenset({10}), [], keys={('store', ('mem', 12))}, label='A')
+        b = V.Leaf(None, frozenset({11}), [], keys={('load', ('mem', 4)), ('store', ('mem', 0))}, label='B')
+        c = V.Leaf(None, frozenset({12}), [], keys={('store', ('mem', 4))})
+        x = listing('mov dword ptr [eax + 0xc], ebp', 'mov edx, dword ptr [ecx + 4]', 'mov dword ptr [eax], edx',
+                    'mov dword ptr [eax + 4], esi', 'ret')
+        for insn, line in zip(x, (10, 14, 14, 14, 15)):
+            insn.line = line
+            insn.tokens = V.instruction_tokens(insn)
+        region = V.attribute(x, [a, b, c], lambda line: frozenset([line]), [0] * len(x))
+        self.assertEqual([i.owners for i in x], [['A'], ['B'], ['B'], [None], []])
+        self.assertEqual(region, [0, 1, 2])
+        V.attribute(x, [a, b, c], lambda line: frozenset([line]))          # without blocks: lines only
+        self.assertEqual([i.owners for i in x[1:4]], [[None], [None], [None]])
+
+    def test_written_fields_are_stores(self):
+        fn = parse_function('void F(Foo *p, int a)\n{\n    p->left = p->right + a;\n    p->top += 1;\n}\n', 'F', TYPES)
+        first, second = fn.body.kids[0].expr, fn.body.kids[1].expr
+        writes = V.Expectations.writes([first, second])
+        self.assertEqual((writes[id(first.kids[0])], writes[id(second.kids[0])]), ('store', 'update'))
+        self.assertNotIn(id(first.kids[1].kids[0]), writes)                # p->right is read
+        ex = V.Expectations(None, {}, set())
+        ex.bit_offsets = {0x1f4}
+        self.assertEqual(ex._access('store', 'mem', [0x1f4]), {('load', ('mem', 0x1f4)), ('store', ('mem', 0x1f4))})
+        self.assertEqual(ex._access('store', 'mem', [8]), {('store', ('mem', 8))})
+        self.assertEqual(ex._access('update', 'glob', [0x550484]),
+                         {('load', ('glob', 0x550484)), ('store', ('glob', 0x550484))})
+        self.assertEqual(ex._access(None, 'mem', [4]), {('load', ('mem', 4))})
+
+
 FOR_LOOP = ('test edx, edx', 'jle @10', 'mov ebp, 0x1e0', 'cmp dword ptr [eax + 4], ebp', 'je @9', 'inc ecx',
             'cmp ecx, edx', 'jl @3', 'jmp @10', 'mov dword ptr [esi + 8], ecx', 'ret')
 DO_LOOP = ('test edx, edx', 'jle @10', 'mov ebp, 0x1e0', 'cmp dword ptr [eax + 4], ebp', 'je @9', 'inc ecx',
