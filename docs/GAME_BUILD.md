@@ -48,17 +48,17 @@ addresses and never forces unresolved references into an executable.
 ## Current state
 
 Measured on 2026-12-07 (build
-`build-y24iior9`; the gates and
+`build-6q2ln9sb`; the gates and
 how to reproduce them are in [HANDOFF.md](HANDOFF.md)):
 
-- All 222 translation units compile and link, all from `src/krusty2`.
+- All 218 translation units compile and link, all from `src/krusty2`.
   No sample is linked.
-  Two more sources compile inside the units that include them
-  (`included_sources`).
-- The linked census (`tools/linked_accuracy.py --strict`) finds 2675 of 2839
-  bound functions of 32 bytes or more strict exact: 864,745 of 1,184,871 bytes
-  (73.0%). 164 bodies differ.
-- Still open ([ROADMAP.md](ROADMAP.md) W3): 76 link aliases and 398 static
+  One more source, InlineShockAxis.cpp, compiles inside Shock.cpp, which
+  includes it (`included_sources`).
+- The linked census (`tools/linked_accuracy.py --strict`) finds 2678 of 2839
+  bound functions of 32 bytes or more strict exact: 867,982 of 1,184,871 bytes
+  (73.3%). 161 bodies differ.
+- Still open ([ROADMAP.md](ROADMAP.md) W3): 76 link aliases and 390 static
   initializers (`.CRT$XCU` entries) against retail's 351.
 - With a game copy to take the icon from, the build links retail's resources;
   the `.rsrc` section equals retail's apart from its address
