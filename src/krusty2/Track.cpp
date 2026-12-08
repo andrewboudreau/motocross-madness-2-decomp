@@ -637,10 +637,10 @@ int Track::PlaceNear(Vector3 p, TrackPos from, float distance, float range, int 
                     TrackCandidate* candidate = (TrackCandidate*)DebugCalloc(1, sizeof(TrackCandidate), __FILE__, 889);
                     if (!candidate)
                         return 0;
-                    candidate->next = candidates;
                     candidate->pos.node = list->node;
                     candidate->pos.segment = segment;
                     candidate->pos.t = t;
+                    candidate->next = candidates;
                     candidates = candidate;
                 }
             }

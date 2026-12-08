@@ -205,6 +205,23 @@ k-scan (s22): compiled behind 0..63 prepended typedefs, 0x00517340 has the
 same code at every count, so its difference is not a declaration-count
 effect (docs/VC6_OPERAND_ORDER.md section 2).
 
+2026-12-08 (W7 check): a candidate is filled, then linked
+(`candidate->next = candidates;` after its position's fields, before
+`candidates = candidate;`). Retail reads `list`, `list->node` and `t`
+(+0x190..+0x197) before it stores `next` (+0x19b), then stores the node,
+segment and t and moves the candidate into ebp (+0x1a6). With `next`
+written first VC6 stores it before those loads and moves the candidate
+into ebp before the other three stores; written later, VC6 gives retail's
+sequence apart from the candidate's home-slot store (`[esp + 0x20]`), and
+still stores `next` first. After the node, after the segment or last
+compile to the same code, so the bytes fix only that `next` is not
+written first; last is the usual push. Strict 102 of 1533 either way;
+census score 0.626 -> 0.630, and with frame slots and registers masked
+119 instructions differ (was 123). The order check of
+tools/variant_checks.py supports the move (the mutation sweep's SWAP21).
+The home-slot store is now at +0x196 (was +0x199); the code after the
+candidate's stores keeps its offsets.
+
 ### ShortestPath
 
 `0x005179f0` (929 bytes), the path search, exact; Track.cpp tags it
