@@ -40,7 +40,7 @@
 #include "RaceMode.h"
 #include "CameraState.h"
 // The DirectInput key codes the race tests (DINPUT.H's values).
-//! codegen: these thirteen defined here; DIKeyCodes.h would reorder the RTTI COMDATs -> BIKERACE.md#key-codes
+//! codegen: these thirteen defined here; including DIKeyCodes.h changes CreateRacers -> BIKERACE.md#key-codes
 #define DIK_ESCAPE   0x01
 #define DIK_5        0x06
 #define DIK_LBRACKET 0x1a
