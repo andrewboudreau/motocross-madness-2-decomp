@@ -934,10 +934,13 @@ thunks. An unknown vtable slot names a function without a binding.
     copy with an out-of-line one (pick no duplicates). Two objects that each
     define an out-of-line and an inline `xor eax,eax; ret 4` link to two
     copies, one of each type, though DUMPBIN gives the four sections one
-    length and checksum. Retail agrees: each of the seven trivial bodies its
-    vtables use survives exactly twice. A copy that retail calls directly is
-    the out-of-line one, since `/Ob1` expands a direct call to an inline
-    body (strong inference), and its twin is then the inline one:
+    length and checksum. A static function likewise folds only with static
+    ones, and LINK folds no dynamic initializer body (`_$E`): retail keeps
+    twenty identical `ret` ones, each right after its thunk. Retail's
+    vtables and direct calls reach each of eight trivial bodies at exactly
+    two addresses. A copy that retail calls directly is the out-of-line
+    one, since `/Ob1` expands a direct call to an inline body (strong
+    inference), and its twin is then the inline one:
 
     | Body | Inline copy | Out-of-line copy | Evidence |
     |---|---|---|---|
@@ -950,6 +953,9 @@ thunks. An unknown vtable slot names a function without a binding.
     | `xor eax,eax; ret 4` | `0x004da550` | `0x00507920` | `0x004da540..0x004da560` follow ShadowCamera's constructor in slot order |
     | `xor eax,eax; ret 8` | `0x004da560` | `0x004dc4c0` | the same block |
 
+    `python tools/comdat_selection.py [--build DIR]` checks the pairs in
+    retail and lists the functions whose selection differs from the copy
+    their binding or vtable slot names.
   - So a slot that resolves to the other copy names a function whose
     selection differs in our source. Fixed on 2026-12-08: ShadowCamera's
     Tick, OnInputEvent and OnControlRelease are inline in `ShadowCamera.h`;
