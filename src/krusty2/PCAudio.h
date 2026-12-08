@@ -203,15 +203,15 @@ public:
     int LockBuffer(unsigned long offset, unsigned long bytes, void** first, unsigned long* firstBytes,
         void** second, unsigned long* secondBytes, unsigned long flags);
     int UnlockBuffer(void* first, unsigned long firstBytes, void* second, unsigned long secondBytes);
-    int FillBufferFromFile(DirectSoundBuffer** buffer);
-    int FillBufferFromStream(DirectSoundBuffer** buffer, FileStream* stream, unsigned long offset,
+    int FillBufferFromFile(IDirectSoundBuffer** buffer);
+    int FillBufferFromStream(IDirectSoundBuffer** buffer, FileStream* stream, unsigned long offset,
         unsigned long bytes);
     int CreatePendingBuffer();
-    int CreateBuffer(DirectSoundBuffer** buffer, unsigned long bytes, unsigned long rate,
+    int CreateBuffer(IDirectSoundBuffer** buffer, unsigned long bytes, unsigned long rate,
         int bits, int blockAlign, int stereo, int is3D, int isStatic,
         unsigned long flags, int hardware);
-    int DuplicateBuffer(DirectSoundBuffer** duplicate, Sound* source);
-    int Query3DBuffer(DirectSoundBuffer* buffer, DirectSound3DBuffer** buffer3D);
+    int DuplicateBuffer(IDirectSoundBuffer** duplicate, Sound* source);
+    int Query3DBuffer(IDirectSoundBuffer* buffer, DirectSound3DBuffer** buffer3D);
     int QueryPropertySet();
     int Set3DParameters(DS3DBuffer* parameters);
     int Set3DMode(unsigned long mode);
@@ -223,12 +223,12 @@ public:
     int Set3DConeOutsideVolume(long volume, int force);
 
     SoundGroup* soundGroup;
-    DirectSoundBuffer* dsBuffer;
+    IDirectSoundBuffer* dsBuffer;
     DirectSound3DBuffer* dsBuffer3D;         // the buffer's 3D interface
     KsPropertySet* propertySet;
-    DirectSoundBuffer* pendingBuffer;       // buffer being loaded (streaming)
+    IDirectSoundBuffer* pendingBuffer;      // buffer being loaded (streaming)
     DirectSound3DBuffer* pendingBuffer3D;
-    DirectSoundBuffer** duplicateBuffers;
+    IDirectSoundBuffer** duplicateBuffers;
     int duplicateCount;
     Sound* duplicateSource;                  // source of a duplicate
     SoundFade fade;

@@ -363,7 +363,7 @@ int Sound::LoadWave(FileStream* stream, unsigned long flags, unsigned long contr
         bufferReady = 1;
     }
     if ((soundFlags & 1) && duplicates > 0) {
-        duplicateBuffers = new (__FILE__, 496) DirectSoundBuffer*[duplicates];
+        duplicateBuffers = new (__FILE__, 496) IDirectSoundBuffer*[duplicates];
         duplicateCount = duplicates;
         for (int i = 0; i < duplicateCount; i++) {
             if (SoundSystem()->directSound->DuplicateSoundBuffer(dsBuffer, &duplicateBuffers[i]) != 0)
@@ -448,7 +448,7 @@ int Sound::DuplicateFrom(Sound* source)
         return 0;
     ReleaseBuffers();
     strcpy(soundName, "");
-    DirectSoundBuffer* duplicate = NULL;
+    IDirectSoundBuffer* duplicate = NULL;
     if (!DuplicateBuffer(&duplicate, source))
         return 0;
     dsBuffer = duplicate;
@@ -855,7 +855,7 @@ int Sound::UnlockBuffer(void* first, unsigned long firstBytes, void* second, uns
 // Refills `buffer` from the sound's archive entry or its file,
 // skipping the 44-byte header.
 //! codegen: one `return 1` after both branches; each file failure deletes the stream itself -> PCAUDIO.md#soundfillbufferfromfile
-int Sound::FillBufferFromFile(DirectSoundBuffer** buffer)
+int Sound::FillBufferFromFile(IDirectSoundBuffer** buffer)
 {
     if (!buffer)
         return 0;
@@ -894,7 +894,7 @@ int Sound::FillBufferFromFile(DirectSoundBuffer** buffer)
 // Copies `bytes` of the stream into `buffer` at `offset`. At the
 // end of the data a looping sound rewinds to the data start; any other is
 // silenced and stopped.
-int Sound::FillBufferFromStream(DirectSoundBuffer** buffer, FileStream* stream, unsigned long offset,
+int Sound::FillBufferFromStream(IDirectSoundBuffer** buffer, FileStream* stream, unsigned long offset,
     unsigned long bytes)
 {
     void* first;
@@ -958,7 +958,7 @@ failed:
 
 // Creates a PCM buffer: static ones in software, others in
 // hardware or deferred, 3D ones with the 3D algorithm.
-int Sound::CreateBuffer(DirectSoundBuffer** buffer, unsigned long bytes, unsigned long rate,
+int Sound::CreateBuffer(IDirectSoundBuffer** buffer, unsigned long bytes, unsigned long rate,
     int bits, int blockAlign, int stereo, int is3D,
     int isStatic, unsigned long flags, int hardware)
 {
@@ -997,14 +997,14 @@ int Sound::CreateBuffer(DirectSoundBuffer** buffer, unsigned long bytes, unsigne
     return 1;
 }
 
-int Sound::DuplicateBuffer(DirectSoundBuffer** duplicate, Sound* source)
+int Sound::DuplicateBuffer(IDirectSoundBuffer** duplicate, Sound* source)
 {
     if (!source || !source->dsBuffer)
         return 0;
     return SoundSystem()->directSound->DuplicateSoundBuffer(source->dsBuffer, duplicate) >= 0;
 }
 
-int Sound::Query3DBuffer(DirectSoundBuffer* buffer, DirectSound3DBuffer** buffer3D)
+int Sound::Query3DBuffer(IDirectSoundBuffer* buffer, DirectSound3DBuffer** buffer3D)
 {
     if (!buffer)
         goto failed;
@@ -1555,9 +1555,9 @@ void PCSoundInterface::ProbeEAXSupport()
 }
 
 // Creates the primary buffer (3D and volume control), or 0.
-DirectSoundBuffer* PCSoundInterface::CreatePrimaryBuffer()
+IDirectSoundBuffer* PCSoundInterface::CreatePrimaryBuffer()
 {
-    DirectSoundBuffer* buffer = NULL;
+    IDirectSoundBuffer* buffer = NULL;
     DirectSoundBufferDesc desc = {0};
 
     memset(&desc, 0, sizeof(desc));

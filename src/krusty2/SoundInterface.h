@@ -28,20 +28,20 @@ public:
 // buffers and the 3D listener it queries from the primary buffer.
 struct DirectSoundCaps;
 struct DirectSoundBufferDesc;
-struct DirectSoundBuffer;
+struct IDirectSoundBuffer;
 
 struct IDirectSound {
     virtual long __stdcall QueryInterface(const Guid& iid, void** result);
     virtual unsigned long __stdcall AddRef();
     virtual unsigned long __stdcall Release();
-    virtual long __stdcall CreateSoundBuffer(const DirectSoundBufferDesc* desc, DirectSoundBuffer** buffer,
+    virtual long __stdcall CreateSoundBuffer(const DirectSoundBufferDesc* desc, IDirectSoundBuffer** buffer,
                                              void* outer);
     virtual long __stdcall GetCaps(DirectSoundCaps* caps);
-    virtual long __stdcall DuplicateSoundBuffer(DirectSoundBuffer* original, DirectSoundBuffer** duplicate);
+    virtual long __stdcall DuplicateSoundBuffer(IDirectSoundBuffer* original, IDirectSoundBuffer** duplicate);
     virtual long __stdcall SetCooperativeLevel(void* window, unsigned long level);
 };
 
-struct DirectSoundBuffer {
+struct IDirectSoundBuffer {
     virtual long __stdcall QueryInterface(const Guid& iid, void** result);
     virtual unsigned long __stdcall AddRef();
     virtual unsigned long __stdcall Release();
@@ -182,7 +182,7 @@ public:
     int SetPrimaryFormat(int rate, int stereo, int bits);
     int SetPrimaryVolume(long volume);
     void ProbeEAXSupport();
-    DirectSoundBuffer* CreatePrimaryBuffer();
+    IDirectSoundBuffer* CreatePrimaryBuffer();
     // The listener's settings, deferred until CommitListenerSettings.
     int CommitListenerSettings();
     int SetListenerDistanceFactor(float factor);
@@ -207,7 +207,7 @@ public:
     unsigned char allowEAXExtension : 1;       // the "AllowEAXExtension" option
     IDirectSound* directSound;
     DirectSound3DListener* listener;
-    DirectSoundBuffer* primaryBuffer;
+    IDirectSoundBuffer* primaryBuffer;
     SoundMemoryManager* soundMemoryManager;
     SoundGroup* eaxProbeGroup;
     Sound* eaxProbeSound;

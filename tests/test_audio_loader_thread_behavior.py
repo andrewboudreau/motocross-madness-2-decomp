@@ -20,7 +20,7 @@ SYMBOL = '?LoaderThreadProc@SoundMemoryManager@@SGIPAX@Z'
 HELPERS = {
     '?MakeRoomForSound@SoundMemoryManager@@QAEXH@Z': 0x4be130,
     '?CreatePendingBuffer@Sound@@QAEHXZ': 0x4bd4b0,
-    '?FillBufferFromFile@Sound@@QAEHPAPAUDirectSoundBuffer@@@Z': 0x4bd0c0,
+    '?FillBufferFromFile@Sound@@QAEHPAPAUIDirectSoundBuffer@@@Z': 0x4bd0c0,
     '?Play@Sound@@QAEHXZ': 0x4bbcd0,
     '?RecordLoadedSound@SoundMemoryManager@@QAEXPAVSound@@H@Z': 0x4be0a0,
 }
