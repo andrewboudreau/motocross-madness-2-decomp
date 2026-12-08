@@ -320,22 +320,6 @@ int Camera::SetProjectionMatrix(const Matrix4* value)
     return 1;
 }
 
-// Both call the GameObject version and mark the projection for refresh;
-// Enable first makes this the owner's camera.
-void Camera::Enable()
-{
-    GameObject::Enable();
-    Owner()->SetCamera(this);
-    projectionChangeFrames = Owner()->frameModulus + 1;
-}
-
-int Camera::OnActivate()
-{
-    GameObject::OnActivate();
-    projectionChangeFrames = Owner()->frameModulus + 1;
-    return 1;
-}
-
 // Rebuilds the view and projection matrices from the camera frame, the field
 // of view (in degrees) and the viewport, then the screen matrices (the
 // viewport-scaled projection and its product with the view) and the focal
@@ -361,6 +345,22 @@ Camera::~Camera()
 {
     if (file)
         fclose(file);
+}
+
+// Both call the GameObject version and mark the projection for refresh;
+// Enable first makes this the owner's camera.
+void Camera::Enable()
+{
+    GameObject::Enable();
+    Owner()->SetCamera(this);
+    projectionChangeFrames = Owner()->frameModulus + 1;
+}
+
+int Camera::OnActivate()
+{
+    GameObject::OnActivate();
+    projectionChangeFrames = Owner()->frameModulus + 1;
+    return 1;
 }
 
 //! retail-quirk: an override that only calls GameObject's -> CAMERA.md#disable

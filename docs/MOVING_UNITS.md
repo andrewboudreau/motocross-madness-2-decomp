@@ -156,13 +156,14 @@ such as Vec3ScaleCall `0x005015b0`, which BikeAI.obj and four other objects
 emit as Vec3Ops.h's inline `operator*`. A unit's own pick-any copy, which no
 other object emits, still counts.
 
-On 2026-12-07: 218 units, 108 named (105 confirmed, 3 strong), 110 unnamed
-(40 without registered code of their own). All 107 retail names have a unit;
-plans are 107 keep, 1 merge, 110 unnamed. Retail's names sorted
+On 2026-12-08: 202 units, 108 named (105 confirmed, 3 strong), 94 unnamed
+(25 without registered code of their own). All 107 retail names have a unit;
+plans are 107 keep, 1 merge, 94 unnamed. Retail's names sorted
 case-insensitively are in string and first-load order (0 deviations). Link
-order: 27 units cannot sit where their name sorts today, 26 with the planned
-names. Line order: 5 definitions out of retail order in four units (the
-documented declare-before-use exceptions and `Camera::Enable`/`OnActivate`).
+order: 5 units cannot sit where their name sorts today (PlacementQueries,
+SoultreeDrag, SoultreePhysicsMethods, TerrainSupport, VehicleReset), 4 with
+the planned names. Line order: 3 definitions out of retail order in three
+units, each a documented declare-before-use exception.
 `tests/test_unit_manifest.py` fails on a rise of any count, a unit missing
 from or extra in the manifest, or a name that is not a retail spelling.
 

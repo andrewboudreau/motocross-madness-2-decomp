@@ -319,9 +319,8 @@
       "current": 5,
       "planned": 4
     },
-    "line_order_total": 5,
+    "line_order_total": 3,
     "line_order": {
-      "src/krusty2/Camera.cpp": 2,
       "src/krusty2/CollisionObject.cpp": 1,
       "src/krusty2/FastMath.cpp": 1,
       "src/krusty2/Vehicle.cpp": 1
