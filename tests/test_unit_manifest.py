@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from test_objproof import Obj
 from tools import unit_manifest as um
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,6 +80,14 @@ class ManifestTest(unittest.TestCase):
         until folds stopped counting. RenderTarget's own code names no retail unit."""
         e = self.entries['src/krusty2/RenderTarget.cpp']
         self.assertEqual((e['retail_name'], e['plan'], e['span'][0]), (None, 'unnamed', '0x004e8c50'))
+
+    def test_a_pick_any_copy_places_no_owner(self):
+        """Vec3ScaleCall 0x005015b0 lies between SoulTreePhysics.cpp's __FILE__ loads, but BikeAI.obj
+        and four other objects emit it as Vec3Ops.h's inline operator*, a pick-any COMDAT, and the
+        other three bodies of VectorCalls.cpp are copies or shared too: the file has no code that
+        names a retail unit, so it is not planned as a merge into SoulTreePhysics.cpp."""
+        e = self.entries['src/krusty2/VectorCalls.cpp']
+        self.assertEqual((e['retail_name'], e['plan'], e['span'], e['functions']), (None, 'unnamed', None, 0))
 
     def test_plans(self):
         self.assertEqual(um.stale_plans(self.manifest['units']), [],
@@ -163,6 +172,32 @@ class HelperTest(unittest.TestCase):
             (root / um.VTABLES).write_text(json.dumps(tables), encoding='utf-8')
             (root / um.OVERRIDES).write_text(json.dumps(overrides), encoding='utf-8')
             self.assertEqual(um.fold_addresses(root), {0x60, 0x80})
+
+    def test_pick_any_copies(self):
+        """A body another unit's object emits as a pick-any COMDAT places no owner; the
+        registering unit's own pick-any copy, a plain definition and a reference do not count."""
+        a, b = Obj(), Obj()
+        a.symbol('??D@YA?AUVec3@@ABU0@M@Z', a.section('.text', b'\xc3', selection=2))      # inline copy
+        a.symbol('?Plain@@YAXXZ', a.section('.text', b'\xc3', selection=1))                 # definition
+        b.symbol('?Vec3ScaleCall@@YAPAUVec3@@PAU1@PBU1@M@Z', b.section('.text', b'\xc3', selection=1))
+        b.symbol('??1Own@@UAE@XZ', b.section('.text', b'\xc3', selection=2))                # its own copy
+        b.symbol('??D@YA?AUVec3@@ABU0@M@Z', 0)                                              # a reference
+        bindings = {'A': {'??D@YA?AUVec3@@ABU0@M@Z': '0x10', '?Plain@@YAXXZ': '0x30'},
+                    'B': {'?Vec3ScaleCall@@YAPAUVec3@@PAU1@PBU1@M@Z': '0x10', '??1Own@@UAE@XZ': '0x20',
+                          '??D@YA?AUVec3@@ABU0@M@Z': '0x10'}}
+        with tempfile.TemporaryDirectory() as td:
+            root, build = Path(td), Path(td) / 'work/game-build/build-x'
+            (root / 'src').mkdir()
+            (build / 'objects/src').mkdir(parents=True)
+            for name, obj in (('A', a), ('B', b)):
+                (root / f'src/{name}.bindings.json').write_text(json.dumps(bindings[name]), encoding='utf-8')
+                (build / f'objects/src/{name}.obj').write_bytes(obj.build())
+            self.assertEqual(um.pick_any_functions(build / 'objects/src/B.obj'), {'??1Own@@UAE@XZ'})
+            copies = um.pick_any_copies(root, build, ['src/A.cpp', 'src/B.cpp'])
+        self.assertEqual(copies, {0x10: {'src/A.cpp'}, 0x20: {'src/B.cpp'}})
+        functions = [{'va': 0x10, 'object': 'src/B.cpp'}, {'va': 0x20, 'object': 'src/B.cpp'},
+                     {'va': 0x30, 'object': 'src/A.cpp'}, {'va': 0x40, 'object': 'src/A.cpp'}]
+        self.assertEqual([f['va'] for f in um.owned(functions, {0x40}, copies)], [0x20, 0x30])
 
     def test_ratchet_only_falls(self):
         base = {'retail_alphabetical': 0, 'link_order': {'current': 5, 'planned': 4},

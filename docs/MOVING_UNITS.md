@@ -108,7 +108,7 @@ Then run the proofs of the merge recipe (U3 below).
 ```bash
 PYTHONPATH=. python tools/unit_manifest.py                 # counts against the baselines; exit 1 on a rise
 PYTHONPATH=. python tools/unit_manifest.py --unit Camera   # one entry and its definition order
-PYTHONPATH=. python tools/unit_manifest.py --write         # regenerate from analysis/ (make analyze)
+PYTHONPATH=. python tools/unit_manifest.py --write         # regenerate from analysis/ (make analyze) and a game build
 PYTHONPATH=. python tools/unit_manifest.py --ratchet       # after a move: refresh plans, lower baselines
 ```
 
@@ -140,11 +140,22 @@ slot. Counting every class whose table holds a body would also take 362
 base methods that derived tables inherit, 20 of them functions that load
 their unit's `__FILE__` (two of SoulTreePhysics.cpp's three).
 
-On 2026-12-07: 218 units, 109 named (105 confirmed, 4 strong), 109 unnamed
-(36 without registered code). All 107 retail names have a unit; plans are
-107 keep, 2 merge, 109 unnamed. Retail's names sorted
+Nor is a pick-any copy. A body that the object of another unit than the
+registering one emits in a COMDAT of selection "any" (the out-of-line copy of
+a header inline, a template or a compiler-generated function) is a copy that
+LINK took from whichever object it saw first, so its address names no owner
+either; the manifest treats it like a fold. `--write` finds those COMDATs in
+the objects of a game build (the newest under `work/game-build`, or
+`--build`), through each unit's bindings. The rule takes 25 registered bodies,
+such as Vec3ScaleCall `0x005015b0`, which BikeAI.obj and four other objects
+emit as Vec3Ops.h's inline `operator*`. A unit's own pick-any copy, which no
+other object emits, still counts.
+
+On 2026-12-07: 218 units, 108 named (105 confirmed, 3 strong), 110 unnamed
+(40 without registered code of their own). All 107 retail names have a unit;
+plans are 107 keep, 1 merge, 110 unnamed. Retail's names sorted
 case-insensitively are in string and first-load order (0 deviations). Link
-order: 31 units cannot sit where their name sorts today, 29 with the planned
+order: 27 units cannot sit where their name sorts today, 26 with the planned
 names. Line order: 5 definitions out of retail order in four units (the
 documented declare-before-use exceptions and `Camera::Enable`/`OnActivate`).
 `tests/test_unit_manifest.py` fails on a rise of any count, a unit missing
@@ -250,9 +261,9 @@ from or extra in the manifest, or a name that is not a retail spelling.
     names no owner. The file's other three bodies are copies of the same
     kind in bikerace.cpp's range (`0x00421cb0`, `0x00421d00`, 66 and 54
     call sites) and Bike.cpp's (`0x0040ae30`, 144)
-    ([UNIT_LAYOUT.md](UNIT_LAYOUT.md)). VectorCalls.cpp stays; the
-    manifest still plans the merge, as it cannot tell a header inline's
-    copy from a definition.
+    ([UNIT_LAYOUT.md](UNIT_LAYOUT.md)). VectorCalls.cpp stays. Since U4 the
+    manifest counts another object's pick-any copy for nothing (above), so
+    the file is unnamed and the merge plan is gone.
   - VehicleMethods into Bike (the rest, done 2026-12-07): the ten bodies
     among Bike.cpp's methods moved to their retail places after
     ClassifyGroundContact, ApplyLaunchImpulse and SimulateFrame

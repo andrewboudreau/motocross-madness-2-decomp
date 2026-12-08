@@ -5,7 +5,7 @@ and the retail unit it reconstructs.
 usage:
   PYTHONPATH=. python tools/unit_manifest.py                # counts against the baselines
   PYTHONPATH=. python tools/unit_manifest.py --unit GameUi  # one entry and its line order
-  PYTHONPATH=. python tools/unit_manifest.py --write        # regenerate (needs analysis/)
+  PYTHONPATH=. python tools/unit_manifest.py --write        # regenerate (needs analysis/ and a game build)
   PYTHONPATH=. python tools/unit_manifest.py --ratchet      # after a move; lower the baselines
 
 ``--write`` keeps each baseline at the lower of the old and the new count and
@@ -31,6 +31,12 @@ of docs/ORIGINAL_UNITS.md. Evidence tiers (AGENTS.md, ORIGINAL_UNITS.md):
 An identical-code fold is no evidence: a body analysis/vtables.json holds at more
 than one slot index, or that more than one class holds as its own
 (analysis/vtable_overrides.json), counts like an address several units register.
+Nor is a pick-any copy: a body that the object of a unit other than the one
+registering it emits in a COMDAT of selection "any" (the out-of-line copy of a
+header inline, a template or a compiler-generated function). LINK keeps whichever
+copy it takes first, so the address names no owner. ``--write`` reads those
+COMDATs from the objects of a game build (tools/build_game.py: the newest under
+work/game-build, or ``--build``) through each unit's bindings.
 
 A unit with no evidence is listed as unnamed, with the retail span of its
 registered functions. ``planned`` follows the ROADMAP decisions: one flat
@@ -66,14 +72,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from mcm2tool.coff import CoffObject  # noqa: E402
 from tools.build_game import source_files  # noqa: E402
 from tools.rebuild_coverage import load_calibration_cases, load_targets  # noqa: E402
 from tools.tu_ownership import attribute, is_pick_any  # noqa: E402
+from tools.unit_layout import COMDAT_PICK_ANY, comdat_info  # noqa: E402
 
 MANIFEST = Path('config/units.json')
 XREFS = Path('analysis/source_xrefs.json')
 VTABLES = Path('analysis/vtables.json')
 OVERRIDES = Path('analysis/vtable_overrides.json')
+BUILDS = Path('work/game-build')
 DOC = Path('docs/ORIGINAL_UNITS.md')
 FLAT = 'src/krusty2'
 BS = chr(92)
@@ -157,6 +166,45 @@ def fold_addresses(root: Path) -> set[int]:
                 classes[int(slot['function_va'], 16)].add(table['class'])
     return ({va for va, s in slots.items() if len(s) > 1}
             | {va for va, c in classes.items() if len(c) > 1})
+
+
+def latest_build(root: Path) -> Path | None:
+    """The newest game build (tools/build_game.py) that holds a report."""
+    builds = sorted((root / BUILDS).glob('build-*/report.json'), key=lambda p: p.stat().st_mtime)
+    return builds[-1].parent if builds else None
+
+
+def pick_any_functions(path: Path) -> set[str]:
+    """The external functions a COFF object defines in COMDAT sections of selection "any"
+    (header inlines, templates, compiler-generated functions: any object that uses one
+    may emit it)."""
+    obj = CoffObject(path)
+    selection = comdat_info(obj)
+    return {s.name for s in obj.symbols
+            if s.storage_class == 2 and s.type == 0x20 and s.section_number > 0
+            and selection.get(s.section_number, (None, None))[0] == COMDAT_PICK_ANY}
+
+
+def pick_any_copies(root: Path, build: Path, units: list[str]) -> dict[int, set[str]]:
+    """{retail VA: units whose objects emit the body there as a pick-any COMDAT}, through
+    each unit's bindings of the functions its object defines that way."""
+    copies: dict[int, set[str]] = defaultdict(set)
+    for unit in units:
+        obj = (build / 'objects' / unit).with_suffix('.obj')
+        bindings = root / (unit[:-len('.cpp')] + '.bindings.json')
+        if not obj.is_file() or not bindings.is_file():
+            continue
+        bound = json.loads(bindings.read_text(encoding='utf-8'))
+        for name in pick_any_functions(obj):
+            if isinstance(bound.get(name), str):
+                copies[int(bound[name], 16)].add(unit)
+    return copies
+
+
+def owned(functions: list[dict], folds: set[int], copies: dict[int, set[str]]) -> list[dict]:
+    """The registered functions whose address can name an owner: no identical-code fold, and
+    no body that the object of another unit than the registering one emits as a pick-any copy."""
+    return [f for f in functions if f['va'] not in folds and not copies.get(f['va'], set()) - {f['object']}]
 
 
 def file_keys(root: Path, unit: str, strings: dict[int, str]) -> set[str]:
@@ -323,7 +371,7 @@ def line_order(root: Path, unit: str, members: list[dict], included: dict[str, s
 
 # ---------------------------------------------------------------- the manifest
 
-def generate(root: Path = ROOT) -> dict:
+def generate(root: Path, build: Path) -> dict:
     xrefs = json.loads((root / XREFS).read_text(encoding='utf-8'))
     retail = retail_units(xrefs)
     strings = {int(u['string_va'], 16): u['name'] for u in retail}
@@ -332,9 +380,9 @@ def generate(root: Path = ROOT) -> dict:
                      if e['path'].split(BS)[-1] in names for x in e.get('text_xrefs', []))
     units, included = build_units(root)
     functions, _ = registered_functions(root, units, included)
-    # A fold places no owner: like an address several units register, it is no evidence.
-    folds = fold_addresses(root)
-    functions = [f for f in functions if f['va'] not in folds]
+    # A fold or another unit's pick-any copy places no owner: like an address several units
+    # register, it is no evidence.
+    functions = owned(functions, fold_addresses(root), pick_any_copies(root, build, units))
     keys = {u: file_keys(root, u, strings) for u in units}
     docs = doc_rows(root)
     tally, evidence = attribute_units(units, functions, anchors, keys, docs, names)
@@ -550,7 +598,7 @@ def summary(manifest: dict) -> str:
     covered = {e['retail_name'] for e in entries if e['retail_name']}
     lines = [f"{len(entries)} units: {sum(named.values())} named ({', '.join(f'{named[t]} {t}' for t in TIERS)}), "
              f"{sum(1 for e in entries if not e['retail_name'])} unnamed, "
-             f"{sum(1 for e in entries if not e['span'])} without registered code",
+             f"{sum(1 for e in entries if not e['span'])} without registered code of their own",
              f"retail: {len(manifest['retail_units'])} named units, {len(covered)} with a repo unit",
              'plans: ' + ', '.join(f'{n} {p}' for p, n in sorted(plans.items()))]
     return '\n'.join(lines)
@@ -559,7 +607,11 @@ def summary(manifest: dict) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
-    ap.add_argument('--write', action='store_true', help='regenerate config/units.json (needs analysis/)')
+    ap.add_argument('--write', action='store_true',
+                    help='regenerate config/units.json (needs analysis/ and a game build)')
+    ap.add_argument('--build', type=Path,
+                    help='with --write: the game build whose objects show the pick-any copies '
+                         '(default: the newest under work/game-build)')
     ap.add_argument('--ratchet', action='store_true',
                     help='after a move: refresh the plans from the paths, and lower the baselines '
                          'to the counts of today')
@@ -575,7 +627,12 @@ def main(argv=None) -> int:
             print(f'unit_manifest: {", ".join(p.as_posix() for p in missing)} missing; run make analyze first',
                   file=sys.stderr)
             return 2
-        manifest = generate(root)
+        build = args.build or latest_build(root)
+        if build is None or not (build / 'objects').is_dir():
+            print('unit_manifest: no game build with objects; run tools/build_game.py first (or --build)',
+                  file=sys.stderr)
+            return 2
+        manifest = generate(root, build)
         now = manifest['baseline']
         if (root / MANIFEST).is_file() and not args.accept_rises:
             old = load(root)['baseline']
@@ -584,6 +641,7 @@ def main(argv=None) -> int:
                     print(f'unit_manifest: {p} left the build; its baseline is dropped')
             manifest['baseline'] = ratchet(old, now)
         write(root, manifest)
+        print(f'pick-any copies from the objects of {build.as_posix()}')
         print(summary(manifest))
         print('baseline:', json.dumps({k: v for k, v in manifest['baseline'].items() if k != 'line_order'}))
         bad = regressions(manifest['baseline'], now)
