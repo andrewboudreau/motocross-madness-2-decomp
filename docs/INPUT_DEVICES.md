@@ -226,13 +226,14 @@ the entries below; the two nonmatching joystick readers have docs of their
 own ([JOYSTICK_BUFFERED_STATE.md](JOYSTICK_BUFFERED_STATE.md),
 [JOYSTICK_IMMEDIATE_STATE.md](JOYSTICK_IMMEDIATE_STATE.md)).
 
-`PCInputDevice.h` declares DirectInput's interfaces as the code calls them.
-DirectInputDevice is the device at PCInputDevice +0x25c: method 8 runs before
+`PCInputDevice.h` declares DirectInput's interfaces as the code calls them,
+under the SDK's names. IDirectInputDevice7A (the interface CreateDeviceEx
+asks for) is the device at PCInputDevice +0x25c: method 8 runs before
 Release when a device is destroyed, like IDirectInputDevice::Unacquire, and
 PCJoystickDevice calls method 22 like
-IDirectInputDevice2::SendForceFeedbackCommand. DirectInput7 is the object at
+IDirectInputDevice2::SendForceFeedbackCommand. IDirectInput7A is the object at
 ControlInterface +0xcc0, whose method 9 creates the devices like
-IDirectInput7::CreateDeviceEx. `PCJoystickDevice.h`'s DirectInputEffect is
+IDirectInput7::CreateDeviceEx. `PCJoystickDevice.h`'s IDirectInputEffect is
 an effect at PCJoystickDevice +0x578, whose methods 7-9 are used like
 IDirectInputEffect::Start, Stop and GetEffectStatus. These identities are
 inference; the methods nothing calls carry the IDirectInputDevice2A,

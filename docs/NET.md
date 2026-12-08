@@ -79,7 +79,7 @@ Function and member names in `Net.h` are provisional (tier 3) unless noted:
 - `Game.cpp` line 979 allocates the 0x128-byte NetworkInterface into
   Game+0x08.
 - DirectPlay calls go through decoded vtable slot offsets on hand-declared
-  `DirectPlay4A`/`DirectPlayLobby3A` interfaces, because VC6's
+  `IDirectPlay4A`/`IDirectPlayLobby3A` interfaces, because VC6's
   DPLAY.H predates IDirectPlay4.
   - The GUIDs bind to their SDK addresses (`0x005567b0`..`0x00556970`); the
     application GUID is at `0x00556dc0`.
