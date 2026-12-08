@@ -195,14 +195,14 @@ covered.
 from samples once it matched with its FS:[4] load as inline assembly
 ([EXCEPTIONHANDLER.md](EXCEPTIONHANDLER.md)).
 
-Three fragment files have no retail counterpart for their unbound
-functions. They are `SoultreePositionValue.cpp` (inside retail `soultree.cpp`),
-`VehicleDefaults.cpp` (in the FollowCam range) and `VehicleWheelAttachment.cpp`
-(in the `Track.cpp` range). Each one includes `Math3D.h`, so it emits its own
-eight file-static vector initializers (`_$E1`..`_$E11`). Retail has other
-functions at the laid-out positions. Those initializers belong to the full
-retail objects that the fragments were split from. The fragments stay
-`differs`.
+Two fragment files have no retail counterpart for their unbound
+functions. They are `SoultreePositionValue.cpp` (inside retail `soultree.cpp`)
+and `VehicleWheelAttachment.cpp` (in the `Track.cpp` range). Each one includes
+`Math3D.h`, so it emits its own eight file-static vector initializers
+(`_$E1`..`_$E11`). Retail has other functions at the laid-out positions.
+Those initializers belong to the full retail objects that the fragments were
+split from. The fragments stay `differs`. (`VehicleDefaults.cpp`, the third,
+merged into Vehicle.cpp in W4 U5, and its initializers left the build.)
 
 Eight units became identical through source order alone, without changing
 any function bytes. `BackgroundImage`, `CacheTexture`, `ControlInterface`,

@@ -1937,6 +1937,17 @@ float Vehicle::ComputeSlideAngle(float threshold) { return 0.0f; }
 void Vehicle::ApplyLaunchImpulse(float) {}
 void Vehicle::ApplyAirControl() {}
 
+// The control a crashed vehicle takes each step, and the force feedback; they
+// do nothing unless a vehicle overrides them.
+//! order: these two are identical-code folds, so their place is unknown -> ORIGINAL_UNITS.md#definition-order
+void Vehicle::ApplyCrashedControl()
+{
+}
+
+void Vehicle::UpdateForceFeedback()
+{
+}
+
 int Vehicle::ClassifyGroundContact(float slideAngle)
 {
     return anyWheelInContact && crashState == 0;

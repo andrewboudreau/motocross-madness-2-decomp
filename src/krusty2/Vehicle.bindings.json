@@ -131,5 +131,7 @@
   "_kVec3Zero": "0x0068a6e8",
   "_rand": "0x00534c1b",
   "?ApplyLaunchImpulse@Vehicle@@UAEXM@Z": "0x00464e80",
-  "?ApplyAirControl@Vehicle@@UAEXXZ": "0x00464e90"
+  "?ApplyAirControl@Vehicle@@UAEXXZ": "0x00464e90",
+  "?ApplyCrashedControl@Vehicle@@UAEXXZ": "0x00464e90",
+  "?UpdateForceFeedback@Vehicle@@UAEXXZ": "0x00464e90"
 }

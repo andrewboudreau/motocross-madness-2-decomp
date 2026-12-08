@@ -27534,8 +27534,8 @@ CASES = [
     {
         'name': 'Vehicle primary slot 87 empty default',
         'includes': ['src/krusty2'],
-        'bindings': 'src/krusty2/VehicleDefaults.bindings.json',
-        'source': 'src/krusty2/VehicleDefaults.cpp',
+        'bindings': 'src/krusty2/Vehicle.bindings.json',
+        'source': 'src/krusty2/Vehicle.cpp',
         'symbol': '?ApplyCrashedControl@Vehicle@@UAEXXZ',
         'target_va': '0x00464e90',
         'target_size': 1,
@@ -27544,8 +27544,8 @@ CASES = [
     {
         'name': 'Vehicle primary slot 94 empty default',
         'includes': ['src/krusty2'],
-        'bindings': 'src/krusty2/VehicleDefaults.bindings.json',
-        'source': 'src/krusty2/VehicleDefaults.cpp',
+        'bindings': 'src/krusty2/Vehicle.bindings.json',
+        'source': 'src/krusty2/Vehicle.cpp',
         'symbol': '?UpdateForceFeedback@Vehicle@@UAEXXZ',
         'target_va': '0x00464e90',
         'target_size': 1,

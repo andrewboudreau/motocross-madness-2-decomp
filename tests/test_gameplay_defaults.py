@@ -24,7 +24,7 @@ PROVIDERS = (('??1MovingPart@@QAE@XZ', 0x464e90, 1),
 # Whole objects pinned in tests/pins.json as gameplay_defaults:SOURCE; their
 # __FILE__ literals are named by repository path.
 OBJECTS = ('src/krusty2/Bike.cpp', 'src/krusty2/KrustyBike.cpp', 'src/krusty2/Vehicle.cpp',
-           'src/krusty2/VehicleDefaults.cpp', 'src/krusty2/VehicleMethods.cpp',
+           'src/krusty2/VehicleMethods.cpp',
            'src/krusty2/VehicleReset.cpp', 'src/krusty2/VehicleWheelAttachment.cpp',
            'src/krusty2/BikeAI.cpp')
 

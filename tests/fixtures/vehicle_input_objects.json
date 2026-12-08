@@ -29,18 +29,18 @@
       "bindings": "src/krusty2/InputDevice.bindings.json"
     },
     {
-      "source": "src/krusty2/VehicleDefaults.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "?ApplyCrashedControl@Vehicle@@UAEXXZ",
       "va": "0x464e90",
       "extent": 1,
-      "bindings": "src/krusty2/VehicleDefaults.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
-      "source": "src/krusty2/VehicleDefaults.cpp",
+      "source": "src/krusty2/Vehicle.cpp",
       "symbol": "?UpdateForceFeedback@Vehicle@@UAEXXZ",
       "va": "0x464e90",
       "extent": 1,
-      "bindings": "src/krusty2/VehicleDefaults.bindings.json"
+      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
       "source": "src/krusty2/VehicleWheelAttachment.cpp",
@@ -2048,7 +2048,6 @@
     "src/krusty2/Vehicle.cpp",
     "src/krusty2/Bike.cpp",
     "src/krusty2/KrustyBike.cpp",
-    "src/krusty2/VehicleDefaults.cpp",
     "src/krusty2/VehicleMethods.cpp",
     "src/krusty2/VehicleReset.cpp",
     "src/krusty2/VehicleWheelAttachment.cpp",

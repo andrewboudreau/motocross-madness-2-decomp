@@ -265,6 +265,10 @@ sets and [UNATTRIBUTED.md](UNATTRIBUTED.md) the gap rows.
   `0x0052d07e`. Each file holds the methods of its class that lie
   contiguously in its bracket (strong inference); Bike.cpp also holds ten of
   Vehicle's that lie among its methods ([BIKE.md](BIKE.md#vehicles-methods)).
+  Vehicle::ApplyCrashedControl and UpdateForceFeedback moved into Vehicle.cpp
+  from `VehicleDefaults.cpp` (U5, 2026-12-07; provisional, the class's unit):
+  identical-code folds at `0x00464e90`, inside FollowCam.cpp's span
+  ([VEHICLE_DEFAULT_SLOTS.md](VEHICLE_DEFAULT_SLOTS.md)).
   Bike's methods start at `0x00405190`, ahead of the constructor
   `0x00407700`, which holds the first xref. CollisionObject.cpp's first function, the hull cleanup `0x00431da0`,
   holds its first xref; the shape setters pass lines `0xd8..0x18a`.
@@ -464,6 +468,7 @@ until U5) StatsOverlay::SetCueIndex in TrackOverlay.cpp
 CollisionObject.cpp (`CollisionObjectTick.cpp`) and the ParserList and
 DriveList constructors in Parser.cpp and dirlist.cpp
 (`StartupListConstructors.cpp`) and GroundFogableObject's constructor in
-GUIManager.cpp (`GroundFogableObject.cpp`) have no order either; UIStaticText's
+GUIManager.cpp (`GroundFogableObject.cpp`) and Vehicle's two defaults in
+Vehicle.cpp (`VehicleDefaults.cpp`) have no order either; UIStaticText's
 predicate, at the address it shares with UIStatic's (`0x00478fe0`), heads
 UIStaticText's section, where the line order stays ascending.

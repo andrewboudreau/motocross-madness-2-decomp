@@ -14,6 +14,16 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
+DEFAULTS = ('void Vehicle::ApplyCrashedControl(', 'void Vehicle::UpdateForceFeedback(')
+
+
+def function_text(source, signature):
+    start = source.index(signature)
+    end, depth = source.index('{', start) + 1, 1
+    while depth:
+        depth += (source[end] == '{') - (source[end] == '}')
+        end += 1
+    return source[start:end]
 TABLES = {
     'Vehicle': ((0x558a84, 0), (0x558a50, 540), (0x5589e0, 1472)),
     'Bike': ((0x550900, 0), (0x5508cc, 540), (0x55085c, 1848)),
@@ -53,8 +63,13 @@ class VehicleDefaultSlotsTests(unittest.TestCase):
         self.assertEqual(retail.bytes_at_va(0x534cfe, 2), b'\x6a\x19')
         with tempfile.TemporaryDirectory(prefix='mcm2-vehicle-defaults-') as directory:
             output = Path(directory)
+            # Vehicle.cpp defines both defaults. The native run links a copy of
+            # them compiled from its text, since Vehicle.obj does not link alone.
+            copy = output / 'defaults.cpp'
+            text = (ROOT / 'src/krusty2/Vehicle.cpp').read_text(encoding='latin1')
+            copy.write_text('#include "Vehicle.h"\n' + '\n'.join(function_text(text, s) for s in DEFAULTS) + '\n')
             sources = ['src/krusty2/' + n + '.cpp' for n in TABLES]
-            sources += ['src/krusty2/VehicleDefaults.cpp', 'tests/fixtures/vehicle_defaults.cpp']
+            sources += [str(copy), 'tests/fixtures/vehicle_defaults.cpp']
             paths, objects = {}, {}
             for index, source in enumerate(sources):
                 obj = output / ('unit%d.obj' % index)
@@ -82,14 +97,16 @@ class VehicleDefaultSlotsTests(unittest.TestCase):
                 self.assertEqual(actual_offsets, {offset for _, offset in tables})
                 self.assertFalse(any('SwitchToBikeCollision@Bike@@' in s.name for s in obj.symbols))
             for method in ('ApplyCrashedControl', 'UpdateForceFeedback'):
-                self.assertTrue(compare(retail, objects['VehicleDefaults'],
-                    '?%s@Vehicle@@UAEXXZ' % method, 0x464e90, 1,
-                    ROOT / 'src/krusty2/VehicleDefaults.bindings.json')['strict_exact'])
+                for obj in (objects['Vehicle'], objects['defaults']):
+                    symbol = '?%s@Vehicle@@UAEXXZ' % method
+                    self.assertEqual(obj.symbol_extent(obj.find_symbol(symbol))[1:], (1, []))
+                    self.assertTrue(compare(retail, obj, symbol, 0x464e90, 1,
+                        ROOT / 'src/krusty2/Vehicle.bindings.json')['strict_exact'])
             compiler = Path(os.environ['VC6_ROOT'])
             executable = output / 'defaults.exe'
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')), '/nologo',
                 '/subsystem:console', f'/out:{executable}', f'/libpath:{find_child_ci(infer_vc98_root(compiler), "lib")}',
-                str(paths['VehicleDefaults']), str(paths['vehicle_defaults']), 'kernel32.lib'], cwd=ROOT,
+                str(paths['defaults']), str(paths['vehicle_defaults']), 'kernel32.lib'], cwd=ROOT,
                 capture_output=True, text=True, encoding='latin1')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)
