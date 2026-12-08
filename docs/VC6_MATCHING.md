@@ -549,7 +549,7 @@ python tools/eh_funcinfo.py --scan work/rank.json
 ```
 
 Scheduling and register allocation move references but do not add or remove
-them. `tools/reference_diff.py` compiles each index row's candidate as the
+them. `tools/reference_diff.py` compiles each registry row's candidate as the
 ranker does and compares, as multisets, the call targets, the absolute data
 and string addresses (unbound candidate symbols matched by string text,
 float value or import name), the non-zero immediates and the jump-table

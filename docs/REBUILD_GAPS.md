@@ -17,8 +17,10 @@ make rebuild-coverage-test   # unit test, no private inputs
 
 Output: `work/rebuild-coverage/report.json` (ignored), plus the summary on
 stdout. Inputs: the hash-pinned EXE, `analysis/*.json`, the CRT atlas
-(`make vc6-crt-atlas`), every calibration case and `*targets.json`,
-`docs/NEAR_MISS_INDEX.md`, and `DINPUT.LIB` from `$VC6_ROOT`.
+(`make vc6-crt-atlas`), every calibration case and `*targets.json`, the
+function registry (`config/functions.json`: its nonexact rows and the extents
+docs quote), the inline-asm mentions in `docs/`, `src/` and `samples/`, and
+`DINPUT.LIB` from `$VC6_ROOT`.
 
 ## Summary
 
@@ -91,11 +93,10 @@ slot-12 override (issue #32).
 Rules (all in `tools/rebuild_coverage.py`):
 
 - Registered extents are `target_va`/`target_size` from calibration cases and
-  `*targets.json`. A `NEAR_MISS_INDEX` row without a registered size runs from
-  its VA to the first alignment padding (bounded by the next registered
-  start); its score denominator is not a retail size (e.g. `0x0050c960` scores
-  227 compared bytes but is 3,742 bytes long, matching
-  [UNATTRIBUTED](UNATTRIBUTED.md)).
+  `*targets.json`. A nonexact row of the function registry
+  (`config/functions.json`) without a registered size runs from its VA to the
+  first alignment padding (bounded by the next registered start); its census
+  score is kept for review.
 - Padding: a 0xcc/0x90 run that starts on a decoded instruction boundary right
   after `ret`/`jmp`/`int3`/`nop` and ends on a 16-byte boundary, or that ends
   on a 16-byte boundary right after a dword jump-table entry pointing into the
@@ -161,10 +162,11 @@ units). Sorted by first xref, the 107 units are in case-insensitive
 alphabetical order with **0 inversions** and **no overlapping xref spans**:
 the retail objects were linked alphabetically by original file name.
 
-The extent column is the doc extent (`Extent: \`a..b\`` in `docs/*.md`,
-accepted only when it holds this unit's xrefs and no other
-unit's: 20 units) or else the first..last xref span, which is only a lower
-bound. Status: `src` when a `src/` file has the retail name or registers a
+The extent column is the extent a doc quotes (an `extent` of the function
+registry, `config/functions.json`), accepted only when it holds this unit's
+xrefs and no other unit's (20 units in this snapshot), or else the
+first..last xref span, which is only a lower bound. Status: `src` when a
+`src/` file has the retail name or registers a
 function that contains one of the unit's xrefs; `samples only` likewise under
 `samples/`. Repository file: the file whose registered functions hold the
 xrefs, else the name match.
