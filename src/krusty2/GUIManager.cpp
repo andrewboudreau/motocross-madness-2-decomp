@@ -772,7 +772,7 @@ int GUIManager::EnableWindowClipper(int enable)
         }
         ((GuiDirectDraw*)LpGame->display->directDraw)
             ->CreateClipper(0, &windowClipper, NULL);
-        LpGame->display->primarySurface->SetClipper((DirectDrawClipper*)windowClipper);
+        LpGame->display->primarySurface->SetClipper((IDirectDrawClipper*)windowClipper);
         if (windowClipper)
             windowClipper->SetHWnd(0, LpGame->windowHandle);
     } else {

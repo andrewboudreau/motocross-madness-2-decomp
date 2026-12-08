@@ -10,7 +10,7 @@
 struct Matrix4;
 struct SurfaceMaterial;
 struct Guid;
-struct DirectDrawClipper;
+struct IDirectDrawClipper;
 struct DDSurfaceDesc2;
 struct DDSCaps2;
 struct DDPixelFormat;
@@ -106,7 +106,7 @@ struct IDirectDrawSurface7 {
     virtual long __stdcall Lock(void* rect, DDSurfaceDesc2* desc, int flags, void* event);
     virtual long __stdcall ReleaseDC(void* dc);
     virtual long __stdcall Restore();
-    virtual long __stdcall SetClipper(DirectDrawClipper* clipper);
+    virtual long __stdcall SetClipper(IDirectDrawClipper* clipper);
     virtual long __stdcall SetColorKey(int flags, void* key);
     virtual long __stdcall SetOverlayPosition();
     virtual long __stdcall SetPalette(void* palette);
@@ -188,7 +188,7 @@ struct IDirectDraw7 {
     virtual long __stdcall AddRef();
     virtual long __stdcall Release();
     virtual long __stdcall Compact();
-    virtual long __stdcall CreateClipper(unsigned long flags, DirectDrawClipper** clipper,
+    virtual long __stdcall CreateClipper(unsigned long flags, IDirectDrawClipper** clipper,
                                           void* outer);
     virtual long __stdcall CreatePalette(unsigned long flags, void* entries, IDirectDrawPalette** palette,
                                           void* outer);
@@ -235,8 +235,8 @@ struct Direct3D {
                                           void* context);
 };
 
-// The display's clipper (IDirectDrawClipper-shaped).
-struct DirectDrawClipper {
+// The display's clipper.
+struct IDirectDrawClipper {
     virtual long __stdcall QueryInterface();
     virtual long __stdcall AddRef();
     virtual long __stdcall Release();

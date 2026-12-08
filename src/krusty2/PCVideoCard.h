@@ -70,7 +70,7 @@ public:
     IDirectDrawSurface7* backBuffer;     // back buffer; the render target draws to it when there is no renderSurface
     DirectDrawGammaControl* gammaControl;
     IDirectDrawSurface7* renderSurface;  // windowed render surface
-    DirectDrawClipper* clipper;
+    IDirectDrawClipper* clipper;
     void* windowHandle;                        // window handle
     // Hardware caps (the DDCAPS layout; GetCaps).
     unsigned int driverCapsSize;               // size
