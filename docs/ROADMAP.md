@@ -379,12 +379,15 @@ search record and the behaviour proof, not more attempts.
   The cut-over is done 2026-12-07: the registry and NONEXACT.md are the one
   list of the nonexact functions, NEAR_MISS_INDEX.md is gone, and
   FAR_MISS_TRIAGE keeps only its ranking and next steps. Calibration cases
-  and `targets.json` are slice 2. Doc parsers left: `unit_manifest.py`'s
-  ORIGINAL_UNITS status rows (no unit is named by them alone, so they can
-  go), `function_registry.py --import-legacy` (its index branch can go; the
-  mode retires when the registry is the extents' source) and
-  `rebuild_coverage.py`'s inline-asm mentions (four rows' evidence is still
-  only in docs: it moves into data first).
+  and `targets.json` are slice 2. Doc parsers, done 2026-12-08:
+  `unit_manifest.py` no longer reads ORIGINAL_UNITS' status rows (no unit
+  was named by them alone; its test still checks the rows against the
+  manifest, and now reads their retail strings, which its old pattern never
+  matched); `--import-legacy` lost its NEAR_MISS_INDEX branch; and
+  `rebuild_coverage.py` takes its inline-asm evidence from the `__asm`
+  blocks in source, placed through the bindings (the same 30 rows; Halve555
+  and Halve565, which only docs carried, now rest on their source). Left:
+  `--import-legacy`'s doc extents, until the registry is the extents' source.
 - Tests: a shared compile cache, the pin registry, no hard-coded count asserts
   (done 2026-12-07: 120 measurements of our build in 87 modules moved into the
   registry), the 66 connection modules folded into about 12 per-subsystem

@@ -39,7 +39,7 @@ extent (1,253,440 bytes); everything after it is library or compiler tail.
 | `library_import_thunk`: `jmp [IAT]` | 186 | 0.01 | - | 31 | 1 decoded IAT target |
 | `library_data`: DINPUT.LIB tables | 4,912 | 0.36 | - | 3 | 1 byte match against VC6 `DINPUT.LIB` |
 | `compiler_eh_text_x`: `$ehhandler` stubs + unwind funclets | 23,542 | 1.72 | - | 394 | 1 decoded `mov eax, FuncInfo; jmp ___CxxFrameHandler` |
-| `inline_asm_excluded` | 42,650 | 3.12 | 3.40 | 33 | 1 instruction (`fistp`/`rdtsc`/`fs:[4]`); 3 for the 4 docs-only rows |
+| `inline_asm_excluded` | 42,650 | 3.12 | 3.40 | 33 | 1 instruction (`fistp`/`rdtsc`/`fs:[4]`); 2 where only an `__asm` block in our source marks the body (Halve555 and Halve565, [INLINE_ASM](INLINE_ASM.md#halve555-0x004ce5f0-and-halve565-0x004cea10)) |
 | `near_miss`: registered partials / near misses | 320,804 | 23.44 | 25.59 | 169 | 1 verdict; extent 2 where padding-delimited |
 | `library_span_unlabeled`: LIBCMT span bytes nothing explains | 1 | 0.00 | - | - | - |
 | `library_unknown`: x87 span loops after LIBCMT, before the EH tail | 2,682 | 0.20 | - | - | 3 provider |

@@ -151,6 +151,56 @@ class ParserTests(unittest.TestCase):
                          [(0x401000, 'src/r/Base.cpp'), (0x401010, 'src/r')])
 
 
+class SourceAsmTests(unittest.TestCase):
+    UNIT = ('// Mentions of __asm { in a comment do not count.\n'
+            'static const char* kText = "{ __asm }";\n'
+            '\n'
+            'static inline void Helper(int* value)\n'
+            '{\n'
+            '    __asm mov eax, value\n'
+            '}\n'
+            '\n'
+            '/* __asm { nor in a block comment } */\n'
+            'int Unit::Read(int count)\n'
+            '{\n'
+            '    int total = 0;\n'
+            '    if (count) {\n'
+            '        __asm {\n'
+            "            mov total, eax   ; it's the sum\n"
+            '        }\n'
+            '    }\n'
+            '    return total;\n'
+            '}\n'
+            '\n'
+            'void Unit::Plain()\n'
+            '{\n'
+            '}\n')
+    BINDINGS = {'?Read@Unit@@QAEHH@Z': '0x00401000', '?Plain@Unit@@QAEXXZ': '0x00401100'}
+
+    def test_comments_and_literals_are_blanked_with_their_newlines(self):
+        code = MODULE.code_only(self.UNIT)
+        self.assertEqual(code.count('\n'), self.UNIT.count('\n'))
+        self.assertEqual(code.count('__asm'), 2)
+        self.assertNotIn('kText = "', code)
+
+    def test_a_block_belongs_to_the_definition_that_encloses_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            unit = root / 'src/krusty2/Unit.cpp'
+            unit.parent.mkdir(parents=True)
+            unit.write_text(self.UNIT, encoding='utf-8')
+            (root / 'src/krusty2/Unit.bindings.json').write_text(json.dumps(self.BINDINGS), encoding='utf-8')
+            rows = MODULE.source_asm_functions(root)
+        lines = self.UNIT.splitlines()
+        helper = lines.index('    __asm mov eax, value') + 1
+        read = lines.index('        __asm {') + 1
+        self.assertEqual(rows, [
+            # an inline helper has no binding: the binary scan finds it in its callers
+            {'va': None, 'function': 'Helper', 'where': f'src/krusty2/Unit.cpp:{helper}'},
+            {'va': 0x401000, 'function': 'Unit::Read', 'where': f'src/krusty2/Unit.cpp:{read}'},
+        ])
+
+
 class EhTailTests(unittest.TestCase):
     def test_unwind_funclets_come_from_funcinfo_with_the_vc6_magic(self):
         base = 0x5000

@@ -19,8 +19,9 @@ from compiled source plus the original libraries:
                               of .text (emitted with the owning game functions);
                               the tail starts at the first funclet the stubs'
                               FuncInfo unwind maps name
-  inline_asm_excluded         functions whose retail body needs ``__asm``
-                              (binary scan + documented cases), not exact
+  inline_asm_excluded         functions whose retail body needs ``__asm`` (the
+                              binary scan, and bound functions whose source
+                              holds an ``__asm`` block), not exact
   near_miss                   registered partials and the nonexact rows of the
                               function registry (config/functions.json)
   library_span_unlabeled      bytes inside the LIBCMT span nothing explains
@@ -71,8 +72,8 @@ LIBRARY_CODE = ('library_crt_atlas', 'library_span_tier1', 'library_span_tier2',
 EH_MAGIC = 0x19930520
 PRIORITY = {name: index for index, name in enumerate(CATEGORIES)}
 PAD_BYTES = {0xCC, 0x90}
-ASM_KEYWORDS = re.compile(r'inline.?asm|inline assembly|__asm', re.I)
-VA_RE = re.compile(r'0x(?:00)?([45][0-9a-fA-F]{5})\b')
+ASM_BLOCK = re.compile(r'\b__asm\b')
+ASM_TOKENS = re.compile(r'[{};]|\b__asm\b')
 
 
 def hx(value: int) -> str:
@@ -181,36 +182,86 @@ def scan_class_definitions(root: Path = ROOT) -> dict[str, dict[str, list[str]]]
     return found
 
 
-def doc_asm_mentions(root: Path = ROOT, reach: int = 60) -> list[dict]:
-    """For each inline-asm keyword, the nearest VA within ``reach`` characters.
+def code_only(text: str) -> str:
+    """``text`` with its comments and string and character literals blanked, newlines kept, so
+    that a brace or an ``__asm`` inside them does not count."""
+    out, i, n = [], 0, len(text)
+    while i < n:
+        c = text[i]
+        if text.startswith('//', i):
+            j = text.find('\n', i)
+            j = n if j < 0 else j
+        elif text.startswith('/*', i):
+            j = text.find('*/', i + 2)
+            j = n if j < 0 else j + 2
+        elif c in '"\'':
+            j = i + 1
+            while j < n and text[j] not in (c, '\n'):
+                j += 2 if text[j] == '\\' else 1
+            j = min(j + 1, n)
+        else:
+            out.append(c)
+            i += 1
+            continue
+        out.append(''.join(ch if ch == '\n' else ' ' for ch in text[i:j]))
+        i = j
+    return ''.join(out)
 
-    The previous line is prepended so that a statement wrapped across lines
-    still pairs the VA with its keyword. Instruction-level evidence (fistp,
-    rdtsc, fs: reads) comes from the binary scan, not from this text search.
+
+def source_asm_functions(root: Path = ROOT) -> list[dict]:
+    """Each ``__asm`` block in a src/ unit and the bound function whose definition holds it:
+    {'va' (None when unplaced), 'function', 'where'}.
+
+    The block belongs to the definition that encloses it, whose head is the code at brace depth
+    0 before the brace that opens the body. The unit's own bindings name the function, then any
+    unit's (the rules tools/function_registry.py places a tag by); a head they do not name, or
+    name at several addresses, places nothing. An inline helper's block is found by the binary
+    scan in the functions it is expanded into.
     """
-    rows, seen = [], set()
-    paths = [p for top in ('docs', 'src', 'samples') for p in sorted((root / top).rglob('*'))
-             if p.suffix.lower() in ('.md', '.cpp', '.h', '.json') and p.name != 'REBUILD_GAPS.md']
-    for path in paths:
-        lines = path.read_text(encoding='utf-8', errors='replace').splitlines()
-        for index, line in enumerate(lines):
-            if not ASM_KEYWORDS.search(line):
-                continue
-            before = ' '.join(lines[max(0, index - 1):index])
-            text = f'{before} {line}'
-            offset = len(before) + 1
-            vas = [(m.start(), int(m[1], 16)) for m in VA_RE.finditer(text)]
-            for k in ASM_KEYWORDS.finditer(line):
-                near = [(abs(pos - (offset + k.start())), va) for pos, va in vas]
-                near = [row for row in near if row[0] <= reach]
-                if not near:
-                    continue
-                va = min(near)[1]
-                where = f'{path.relative_to(root).as_posix()}:{index + 1}'
-                if (va, where) in seen:
-                    continue
-                seen.add((va, where))
-                rows.append({'va': va, 'where': where, 'text': line.strip()[:160]})
+    from tools.function_registry import bindings_by_file, declared_name, symbol_matches
+    bindings = bindings_by_file(root)
+    every: dict[str, set[int]] = defaultdict(set)
+    for table in bindings.values():
+        for symbol, vas in table.items():
+            every[symbol] |= vas
+    rows = []
+    base = root / 'src'
+    for path in sorted(base.rglob('*.cpp')) if base.is_dir() else []:
+        text = path.read_text(encoding='utf-8', errors='replace')
+        if not ASM_BLOCK.search(text):
+            continue
+        rel = path.relative_to(root).as_posix()
+        own = bindings.get(path.with_suffix('.bindings.json').relative_to(root).as_posix(), {})
+        code = code_only(text)
+        depth, start, head = 0, 0, None
+        for m in ASM_TOKENS.finditer(code):
+            token, pos = m.group(), m.start()
+            if token == '{':
+                if depth == 0:
+                    head = ' '.join(line.strip() for line in code[start:pos].splitlines()
+                                    if line.strip() and not line.strip().startswith('#'))
+                depth += 1
+            elif token == '}':
+                depth = max(depth - 1, 0)
+                if depth == 0:
+                    start, head = pos + 1, None
+            elif token == ';':
+                if depth == 0:
+                    start = pos + 1
+            elif depth and head is not None:
+                where = f'{rel}:{code.count(chr(10), 0, pos) + 1}'
+                named = declared_name(head)
+                vas: set[int] = set()
+                function = head[:80]
+                if named is not None:
+                    scope, name = named
+                    function = f'{scope}::{name}' if scope else name
+                    for pool in (own, every):
+                        vas = set().union(*(v for s, v in pool.items() if symbol_matches(s, scope, name)))
+                        if vas:
+                            break
+                rows.append({'va': next(iter(vas)) if len(vas) == 1 else None,
+                             'function': function, 'where': where})
     return rows
 
 
@@ -649,9 +700,13 @@ def build(args) -> dict:
         hits = asm_scan(data, t_start, va, end)
         if hits:
             asm_rows[va] = {'va': hx(va), 'size': end - va, 'category_before': cat,
-                            'extent_source': extent_source, 'scan_hits': hits, 'doc_mentions': []}
+                            'extent_source': extent_source, 'scan_hits': hits, 'source_asm': []}
     starts_sorted = sorted(scan_ranges)
-    for m in doc_asm_mentions():
+    asm_unplaced = []
+    for m in source_asm_functions():
+        if m['va'] is None:
+            asm_unplaced.append(m)
+            continue
         k = bisect.bisect_right(starts_sorted, m['va']) - 1
         if k < 0:
             continue
@@ -660,9 +715,9 @@ def build(args) -> dict:
         if not va <= m['va'] < end:
             continue
         row = asm_rows.setdefault(va, {'va': hx(va), 'size': end - va, 'category_before': cat,
-                                       'extent_source': extent_source, 'scan_hits': [], 'doc_mentions': []})
-        if m['where'] not in [d['where'] for d in row['doc_mentions']]:
-            row['doc_mentions'].append({'where': m['where'], 'mentioned_va': hx(m['va']), 'text': m['text']})
+                                       'extent_source': extent_source, 'scan_hits': [], 'source_asm': []})
+        if m['where'] not in row['source_asm']:
+            row['source_asm'].append(m['where'])
     inline_asm = []
     for va, row in sorted(asm_rows.items()):
         if row['category_before'].startswith('exact_') and not row['scan_hits']:
@@ -671,8 +726,8 @@ def build(args) -> dict:
         row['scan_kinds'] = kinds
         strong = bool(set(kinds) & {'rdtsc', 'fistp', 'fist', 'fldcw', 'fnstcw', 'fstcw'}) or any(
             'fs:[' in h['insn'] for h in row['scan_hits'])
-        row['evidence'] = ('binary+docs' if strong and row['doc_mentions'] else
-                           'binary' if strong else 'docs')
+        row['evidence'] = ('binary+source' if strong and row['source_asm'] else
+                           'binary' if strong else 'source')
         row['nearest_source'] = nearest_sources(va, xrefs, 1)
         if row['category_before'].startswith('exact_'):
             row['status'] = 'strict exact despite flagged instruction'
@@ -737,6 +792,7 @@ def build(args) -> dict:
         'counts': {k: counts.get(k, 0) for k in CATEGORIES},
         'unattributed_ranges': unattributed,
         'inline_asm': inline_asm,
+        'inline_asm_unplaced': asm_unplaced,
         'translation_units': translation_units(functions, xrefs, game_end, registry_extents(args.registry)),
         'classes': classes_report(exact_starts, category_at),
     }
