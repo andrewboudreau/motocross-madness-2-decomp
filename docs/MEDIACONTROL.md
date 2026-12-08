@@ -22,7 +22,7 @@ names are ours (tier 3).
   Shock family (mdisp 4); see `src/krusty2/Tire.h` and
   `src/krusty2/Suspension.h`.
 - The destructor is out of line and empty: the shared `RET` at
-  `0x00464e90`, defined in GameplayDefaults.cpp
+  `0x00464e90`, defined after the constructor in Mechanism.cpp
   ([GAMEPLAY_DEFAULTS.md](GAMEPLAY_DEFAULTS.md)).
 - Nothing calls across the boundaries, and the two read no data, so
   nothing ties them to the quaternion helpers' unit before them or to

@@ -1,7 +1,10 @@
 # Independently identified gameplay defaults
 
-`GameplayDefaults.cpp` defines three existing provisional call views through
-their genuine declarations. Each complete body matches authentic VC6 SP3 output:
+Three existing provisional call views are defined in the units that hold their
+classes' constructors: Mechanism.cpp (MovingPart), Powertrain.cpp
+(EngineGearbox) and racesnd.cpp (RaceSound). `GameplayDefaults.cpp` held them
+until W4 U5; each body is an identical-code fold, so the owner is provisional,
+the class's unit. Each complete body matches authentic VC6 SP3 output:
 
 | Existing declaration | Retail address | Complete body |
 | --- | --- | --- |
@@ -76,24 +79,26 @@ identifies the gearbox destructor. NotifyContactImpulse is declared in RaceSound
 the race's RaceSound (BikeRace+0x44). There is one
 definition of each class.
 
-The new source needs only these narrow headers. It compiles without project
+The three definitions need only these narrow headers. The test copies them
+from their units' text after the headers and compiles the copy without project
 include paths into one 82-byte directive section (RaceSound.h's Windows headers
 add `uuid.lib`) and three 16-byte code sections,
-with no imports, nondebug relocations, data or CRT initialization. This avoids
-introducing the unrelated Math3D constants emitted by the broader headers.
-No original include order or original source-file grouping is claimed.
+with no imports, nondebug relocations, data or CRT initialization; the native
+link below uses that copy. In their units each is a one-section addition
+(objproof, U5), and the test checks each strict in its unit's object too.
+No original include order is claimed.
 
 All nine identified old canonical/sample include consumers preserve **1,072
 nondebug sections and 5,226 relocations** byte-for-byte, including every partial
 function, private initializer and constant. There are zero symbol mappings or
 excluded regions. Retained portable pins normalize only the nine enumerated
-source filenames. The focused test checks **211 complete strict bodies** and
+source filenames. The focused test checks **247 complete strict bodies** and
 the five direct default-call sites. All old object bytes and destinations remain
 required; no partial pin or score is relaxed.
 
 ## Finite native ABI checks
 
-The fixture separately links the actual new source object. Its 3,072 calls cover
+The fixture separately links the copy's object. Its 3,072 calls cover
 256 initial page patterns, all three methods and four receiver addresses:
 aligned accessible, unaligned accessible, protected-page and null. The callback
 also receives a protected-page `who` pointer. Every invocation must complete

@@ -20,9 +20,7 @@ CHECK(vector_x, offsetof(Vec3, x) == offsetof(Vector3, x));
 CHECK(vector_y, offsetof(Vec3, y) == offsetof(Vector3, y));
 CHECK(vector_z, offsetof(Vec3, z) == offsetof(Vector3, z));
 
-// The production definition is the shared empty destructor in GameplayDefaults.cpp, which this
-// link does not include.
-EngineGearbox::~EngineGearbox() {}
+// Powertrain.obj, which this links, defines the shared empty destructor.
 
 int main() {
     static const unsigned bits[] = {0, 0x80000000, 0x3f800000, 0x7f800000, 0x7fc12345, 0xffffffff};

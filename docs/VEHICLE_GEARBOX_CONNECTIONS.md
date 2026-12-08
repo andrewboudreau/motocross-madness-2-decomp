@@ -33,7 +33,7 @@ attested original translation-unit name.
 `EngineGearbox*`; the `VehicleSpeedState` and `TireAux` views are gone
 (2026-11-30). ~Vehicle and ~Bike call the shared empty destructor 0x00464e90 on
 `engineState` before freeing it, so `EngineGearbox` declares `~EngineGearbox()`
-and GameplayDefaults.cpp defines it. `VehicleWheelAux`, the view at
+and Powertrain.cpp defines it. `VehicleWheelAux`, the view at
 VehicleWheel+0x2a8, remains: retyping it removes a forward declaration from
 VehicleCore.h and that shift costs BikeRace::CreateRacers 6 bytes. The
 boundaries fixture checks its two named fields against EngineGearbox.

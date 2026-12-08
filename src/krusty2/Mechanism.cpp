@@ -1,6 +1,6 @@
 // Mechanism.cpp
 //
-// The matrix row getter and the moving part's constructor.
+// The matrix row getter and the moving part's constructor and destructor.
 
 #include "MovingPart.h"
 #include "SoultreeObject.h"
@@ -22,4 +22,9 @@ MovingPart::MovingPart(const char* name, SoultreeObject* root, int ownerRef_)
     node->GetLocalMatrix(&matrix);
     field_0x48 = 0;
     ownerRef = ownerRef_;
+}
+
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+MovingPart::~MovingPart()
+{
 }

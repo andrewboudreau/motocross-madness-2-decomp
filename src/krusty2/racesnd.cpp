@@ -40,6 +40,12 @@ int RaceSound::OnActivate()
     return 1;
 }
 
+// KrustyBike reports its contact impulses here; the race sound ignores them.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+void RaceSound::NotifyContactImpulse(void*, float, int)
+{
+}
+
 RaceSound::RaceSound(int flags) : GameObject(flags)
 {
     int i;

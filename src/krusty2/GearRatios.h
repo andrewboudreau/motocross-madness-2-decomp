@@ -21,7 +21,7 @@ public:
     EngineGearbox(const char* name, float unused, int* torqueTable, int rpmLow, int rpmHigh,
                   int rpmStep, int arg6, float riseRate, float fallRate);
     // Empty and out of line: ~Vehicle calls it on its engineState before
-    // freeing it. GameplayDefaults.cpp defines it.
+    // freeing it. Powertrain.cpp defines it.
     ~EngineGearbox();
 
     void UpdateThrottle(float dt, int engaged, unsigned char disengaged);

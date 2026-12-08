@@ -209,9 +209,9 @@
       "value": 42
     },
     "case_count:tests/test_gameplay_defaults.py": {
-      "covers": ["src/krusty2/Bike.cpp", "src/krusty2/BikeAI.cpp", "src/krusty2/GameplayDefaults.cpp", "src/krusty2/KrustyBike.cpp", "src/krusty2/Mechanism.cpp", "src/krusty2/Powertrain.cpp", "src/krusty2/Vehicle.cpp", "src/krusty2/VehicleMethods.cpp", "src/krusty2/VehicleReset.cpp", "src/krusty2/VehicleWheelAttachment.cpp", "src/krusty2/targets.json", "tests/test_gameplay_defaults.py"],
+      "covers": ["src/krusty2/Bike.cpp", "src/krusty2/BikeAI.cpp", "src/krusty2/KrustyBike.cpp", "src/krusty2/Mechanism.cpp", "src/krusty2/Powertrain.cpp", "src/krusty2/Vehicle.cpp", "src/krusty2/VehicleMethods.cpp", "src/krusty2/VehicleReset.cpp", "src/krusty2/VehicleWheelAttachment.cpp", "src/krusty2/racesnd.cpp", "src/krusty2/targets.json", "tests/test_gameplay_defaults.py"],
       "tests": ["tests/test_gameplay_defaults.py"],
-      "value": 244
+      "value": 247
     },
     "case_count:tests/test_garage_material_connections.py": {
       "covers": ["src/krusty2/D3DIMSoulTree.cpp", "src/krusty2/D3DIMSoultreeMotnctrl.cpp", "src/krusty2/ProCircuitProcs.cpp", "src/krusty2/SoultreeMaterial.cpp", "src/krusty2/dlgprocs.cpp", "src/krusty2/krustyui.cpp", "tests/test_garage_material_connections.py", "tools/run_calibration.py"],
@@ -286,7 +286,7 @@
     "case_count:tests/test_race_sound_refill.py": {
       "covers": ["src/krusty2/racesnd.cpp", "tests/test_race_sound_refill.py", "tools/run_calibration.py"],
       "tests": ["tests/test_race_sound_refill.py"],
-      "value": 26
+      "value": 27
     },
     "case_count:tests/test_scene_callbacks.py": {
       "covers": ["src/krusty2/SceneManager.cpp", "tests/test_scene_callbacks.py", "tools/run_calibration.py"],
@@ -937,7 +937,7 @@
     "race_sound_refill:src/krusty2/racesnd.cpp": {
       "covers": ["src/krusty2/racesnd.cpp"],
       "tests": ["tests/test_race_sound_refill.py"],
-      "value": {"sections": 107, "relocations": 580, "sha256": "819169f4ecaea7d72078c522a5fcc37b0f6790fea3e68258125d79b69e9b5c9c"}
+      "value": {"sections": 108, "relocations": 580, "sha256": "19b7e6d7736adee7dc542a28ea663da1e9376e07792cf6f74b6c12fc0868b27b"}
     },
     "race_state:src/krusty2/bikerace.cpp:0x417ed0": {
       "covers": ["src/krusty2/bikerace.cpp"],

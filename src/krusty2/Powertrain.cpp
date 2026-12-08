@@ -182,6 +182,11 @@ EngineGearbox::EngineGearbox(const char* name, float unused, int* torqueTable, i
     upShiftRpm = random * shiftWindowWidths[currentGear] + shiftRanges[currentGear].lowerRpm;
 }
 
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+EngineGearbox::~EngineGearbox()
+{
+}
+
 void EngineGearbox::UpdateThrottle(float dt, int engaged, unsigned char disengaged)
 {
     if (engaged && shiftTimer == 0.0f) {

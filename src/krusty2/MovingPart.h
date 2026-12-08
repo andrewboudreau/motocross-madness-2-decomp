@@ -19,7 +19,7 @@ class MovingPart {
 public:
     // Finds `name` below `root` and copies its local matrix.
     MovingPart(const char* name, SoultreeObject* root, int ownerRef_);
-    // Empty, defined out of line (GameplayDefaults.cpp).
+    // Empty, defined out of line (Mechanism.cpp).
     ~MovingPart();
 
     Matrix4 matrix;          // the node's local matrix at construction

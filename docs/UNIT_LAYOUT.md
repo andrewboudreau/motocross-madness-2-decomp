@@ -50,8 +50,8 @@ Confirmed by strict byte comparison of the units below:
   between `UpdateCollisionPointWorldPositions` and `CollisionRejectFrom`.
 - Bodies that `/OPT:ICF` folds within one unit are bound to the same VA. The
   tool keeps the first section and reports the later ones as `folded` (for
-  example Character's default hooks in Motnctrl.cpp, `GameplayDefaults`, and
-  the UI controls' defaults in gameui.cpp).
+  example Character's default hooks in Motnctrl.cpp and the UI controls'
+  defaults in gameui.cpp).
 - Pick-any COMDATs are deleting destructors (`??_G`) and inline methods. Such a
   COMDAT keeps its section-table position in the first object that keeps it.
   `ArcadeObject`'s `??_G` sits right after its constructor in both builds.

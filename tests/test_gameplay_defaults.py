@@ -14,10 +14,16 @@ from mcm2tool.pe import PEImage
 from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
+from tools.unit_source import definition_at
 import test_eco_quadtree_connections as views
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/krusty2/GameplayDefaults.cpp'
+# Each default's unit, with the code its definition starts with, and the
+# narrow headers that declare the three classes.
+UNITS = (('src/krusty2/Mechanism.cpp', 'MovingPart::~MovingPart()'),
+         ('src/krusty2/Powertrain.cpp', 'EngineGearbox::~EngineGearbox()'),
+         ('src/krusty2/racesnd.cpp', 'void RaceSound::NotifyContactImpulse(void*, float, int)'))
+HEADERS = ('MovingPart.h', 'GearRatios.h', 'RaceSound.h')
 PROVIDERS = (('??1MovingPart@@QAE@XZ', 0x464e90, 1),
              ('??1EngineGearbox@@QAE@XZ', 0x464e90, 1),
              ('?NotifyContactImpulse@RaceSound@@QAEXPAXMH@Z', 0x4de580, 3))
@@ -27,6 +33,13 @@ OBJECTS = ('src/krusty2/Bike.cpp', 'src/krusty2/KrustyBike.cpp', 'src/krusty2/Ve
            'src/krusty2/VehicleMethods.cpp',
            'src/krusty2/VehicleReset.cpp', 'src/krusty2/VehicleWheelAttachment.cpp',
            'src/krusty2/BikeAI.cpp')
+
+
+def provider_source():
+    """The three definitions from their units' text after the narrow headers, for the native link."""
+    includes = ['#include "%s"' % (ROOT/'src/krusty2'/header).as_posix() for header in HEADERS]
+    return '\n'.join(includes + [definition_at((ROOT/unit).read_text(encoding='latin1'), start)
+                                 for unit, start in UNITS]) + '\n'
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -104,7 +117,8 @@ class GameplayDefaultTests(unittest.TestCase):
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 paths[key]=obj;compiled[key]=CoffObject(obj);return compiled[key]
             for source in OBJECTS:compile_source(source,ROOT/source)
-            obj=compile_source(SOURCE,ROOT/SOURCE,False)
+            copy=out/'defaults.cpp';copy.write_text(provider_source(),encoding='latin1')
+            obj=compile_source('provider',copy,False)
             self.assertEqual([(s.name,s.raw_size,s.characteristics)for s in obj.sections if not s.name.startswith('.debug')],
                              [('.drectve',82,0x00100a00)]+[('.text',16,0x60501020)]*3)
             self.assertFalse([s for s in obj.symbols if s.storage_class==2 and s.section_number==0])
@@ -127,12 +141,15 @@ class GameplayDefaultTests(unittest.TestCase):
                 proof=compare(pe,compiled[source],target['candidate_symbol_contains'],int(target['target_va'],0),
                               target['target_size'],manifest.parent/target['bindings'])
                 self.assertTrue(proof['strict_exact'],(source,target,proof));strict+=1
-            for source,symbol,address,size in (
-                ('src/krusty2/Mechanism.cpp','??0MovingPart@@',0x4a23a0,48),
-                ('src/krusty2/Powertrain.cpp','??0EngineGearbox@@',0x4d2940,1542)):
+            # The classes' units: the constructors and the three defaults themselves.
+            for source,checks in (
+                ('src/krusty2/Mechanism.cpp',(('??0MovingPart@@',0x4a23a0,48),PROVIDERS[0])),
+                ('src/krusty2/Powertrain.cpp',(('??0EngineGearbox@@',0x4d2940,1542),PROVIDERS[1])),
+                ('src/krusty2/racesnd.cpp',(PROVIDERS[2],))):
                 provider=compile_source(source,ROOT/source)
-                self.assertTrue(compare(pe,provider,symbol,address,size,(ROOT/source).with_suffix('.bindings.json'))['strict_exact'])
-                strict+=1
+                for symbol,address,size in checks:
+                    self.assertTrue(compare(pe,provider,symbol,address,size,(ROOT/source).with_suffix('.bindings.json'))['strict_exact'])
+                    strict+=1
             check_pin(self,'case_count:tests/test_gameplay_defaults.py',strict)
             for source,query,start,destination,sites in (
                 ('Bike','??1Bike@@',0x409a10,PROVIDERS[0][0],[0x409acc]),
@@ -154,7 +171,7 @@ class GameplayDefaultTests(unittest.TestCase):
             compiler=Path(os.environ['VC6_ROOT']);exe=out/'defaults.exe'
             result=subprocess.run([str(find_child_ci(find_vc6_bin(compiler),'link.exe')),'/nologo','/subsystem:console',
                 '/out:'+str(exe),'/libpath:'+str(find_child_ci(infer_vc98_root(compiler),'lib')),
-                str(paths[SOURCE]),str(paths[fixture]),'kernel32.lib'],capture_output=True,text=True,encoding='latin1')
+                str(paths['provider']),str(paths[fixture]),'kernel32.lib'],capture_output=True,text=True,encoding='latin1')
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
             result=subprocess.run([str(exe)],capture_output=True,text=True,timeout=30)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
