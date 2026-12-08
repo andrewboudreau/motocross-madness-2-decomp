@@ -489,8 +489,11 @@ guarded do-while (`jl back` against retail's `dec; jne`) and `!visible`
 (retail lays the then arm first). ProbeNonLocalTextureMemory's guarded
 do-while (taken) keeps a contradicted loop bottom (`jge out; jmp back`
 against retail's `jl back; jmp out`) beside retail's prologue and cached
-0x10 and 0x1e0; every `for` or `while` form gives the bottom without ebp
-or the cached 0x1e0. Strict bytes in place, which alignment cannot fake,
+0x10 and 0x1e0; every `for` or `while` form with the match's actions in
+the loop gives the bottom without ebp or the cached 0x1e0, and a `for`
+that only finds the mode has both but tests `i` again after it
+([PCVIDEOCARD.md](PCVIDEOCARD.md#pcvideocardprobenonlocaltexturememory)).
+Strict bytes in place, which alignment cannot fake,
 fell in five of the six not taken and rose in both taken (66 -> 430 and
 962 -> 972): a census gain with fewer strict bytes is suspect.
 

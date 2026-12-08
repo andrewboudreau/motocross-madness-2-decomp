@@ -163,7 +163,10 @@ with any one of a named `float along = CarDot(...)`, `Vector3 placement;`
 declared before its assignment, a named `spin = -wheelSpinAngle` in the wheel
 loop or an unused `int` local at the top (dead code), each far from or
 unrelated to the dot, while a named weight in the normal blend or a named lift
-leave it. The bytes single out none of them, so none is kept.
+leave it. The bytes single out none of them, so none is kept. The mutation
+sweep's named steering result (`double atan2Value = atan2(steer.x,
+steer.z)`, 2026-12-07) is one more: 2842 / 773 / 9, and with registers
+masked 18 instructions differ, as in the base (W7 check, 2026-12-08).
 
 ### CarProcedural::PositionAtTime
 

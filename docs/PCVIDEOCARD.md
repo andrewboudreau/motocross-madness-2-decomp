@@ -135,6 +135,25 @@ both is the original's and is still to find. After the loop the surface descript
 takes other registers and schedules the 0x80 store and `add esp, 8` apart
 (+0xff..+0x12f).
 
+The shape check (`tools/variant_checks.py 0x004ca5a0`, 2026-12-08) shows the split: the
+do-while's bottom is contradicted (`jge out; jmp back` against retail's `jl back; jmp
+out`) while its guard (`jle`), counter (`inc; cmp reg`), cached 0x10 and 0x1e0 and
+prologue are retail's; the `for` has the bottom with 0x10 alone cached and no ebp.
+Fourteen more spellings, none with both:
+- the `for`'s code (66 of 490): the `for` over an `i` declared before it, a `while`, a
+  guarded `while`, a `for` with a `count` local, a `for` with nested ifs, a `for` that
+  `continue`s on a mismatch and a `for` that jumps to the match's actions after it
+  (`goto found`);
+- the `for`'s registers and loop with other code: a guarded `for` (76 of 498, the guard
+  twice), a pointer walking the table beside `i` (65 of 490), a found index set before the
+  `break` (75 of 494);
+- the do-while's loop: `while (++i < displayModeCount)` and `continue` on a mismatch
+  (its code, 430 of 486), the guard and `i` in one block (418 of 486);
+- a `for` that only finds the mode, with the actions after it behind `if (i <
+  displayModeCount && SetFullscreenDisplayMode(i, 1))` (104 of 486), has retail's loop
+  and prologue (`jl` back, 0x10 and 0x1e0 cached, ebp pushed) but leaves the loop through
+  that test again (`cmp ecx, edx; jge`), which retail does not have.
+
 The notes on the `for` form: retail keeps `target` in ebp, caches 480/16 in
 registers for the mode search and has one more 4-byte local; the flow
 (EH-guarded new PCRenderTarget, 128x128 probe surface, caps bit 0x20000000)

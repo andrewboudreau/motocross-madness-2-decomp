@@ -184,3 +184,10 @@ outcode types, `!= 0`, or named i0..i2 locals (830 to 837 strict) does not
 move it. One product also computes its two differences in the other order
 (+0x3a6..+0x3b2). Those are the 7 differing instructions: 3 in the test and
 4 in the product.
+
+Not taken (W7 check, 2026-12-08): the product's four turn to retail's
+(1785/1788; 3 differ, all in the test, and none with registers masked)
+with any one of four unrelated edits from the mutation sweep: the cull
+test's second product with its factors commuted, a named `outcodes[...]`
+element in the reject test, or a named `sec - 1` at either of its uses.
+The bytes single out none of them.
