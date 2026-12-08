@@ -273,8 +273,8 @@ int ParticleManager::Render3D()
     target->currentCamera->SetWorldMatrix(&s_particleWorld);
 
     // 3. Positions in, transformed vertices out.
-    ParticleVertexBuffer* source = indexBufferObject;
-    ParticleVertexBuffer* transformed = vertexBuffer;
+    IDirect3DVertexBuffer7* source = indexBufferObject;
+    IDirect3DVertexBuffer7* transformed = vertexBuffer;
     char* data;
     source->Lock(1, (void**)&data, NULL);
     for (i = 0; i < activeCount; i++) {

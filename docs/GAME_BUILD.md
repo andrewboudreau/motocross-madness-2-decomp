@@ -371,7 +371,7 @@ clearly more faithful, the game now links the sample's text:
     (now in VisibilityQuadTree.cpp). The function
     bytes are the same as before. Render3D reaches `Game::renderTarget`,
     `Game::bladeRenderer`, `ParticleCornerVertex` and the new
-    `ParticleVertexBuffer::ProcessVertices` and `ParticleScreenRect`
+    `IDirect3DVertexBuffer7::ProcessVertices` and `ParticleScreenRect`
     (ParticleManager.h) in place of its views. PrepareGeometry casts its
     render context to `RenderTarget` for `currentCamera`.
 - `Group4_EcoBridges.cpp` lost its five forwarders, then its shared

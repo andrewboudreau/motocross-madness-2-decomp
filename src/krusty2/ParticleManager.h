@@ -18,14 +18,14 @@ public:
     virtual unsigned long __stdcall Release();
 };
 
-// A Direct3D 7 vertex buffer (IDirect3DVertexBuffer7), as the manager uses it:
+// A Direct3D 7 vertex buffer, as the manager uses it:
 // locked and unlocked to write vertices, and transformed with ProcessVertices.
-class ParticleVertexBuffer : public ParticleComObject {
+class IDirect3DVertexBuffer7 : public ParticleComObject {
 public:
     virtual long __stdcall Lock(unsigned long flags, void** data, unsigned long* size);
     virtual long __stdcall Unlock();
     virtual long __stdcall ProcessVertices(unsigned long op, unsigned long destIndex,
-                                           unsigned long count, ParticleVertexBuffer* source,
+                                           unsigned long count, IDirect3DVertexBuffer7* source,
                                            unsigned long sourceIndex, void* device,
                                            unsigned long flags);
 };
@@ -46,7 +46,7 @@ public:
     virtual long __stdcall EnumDevices();
     virtual long __stdcall CreateDevice();
     virtual long __stdcall CreateVertexBuffer(ParticleVertexBufferDesc* desc,
-                                              ParticleVertexBuffer** buffer, unsigned long flags);
+                                              IDirect3DVertexBuffer7** buffer, unsigned long flags);
 };
 
 // GameObject::renderContext as Create walks it: its device, then the
@@ -169,9 +169,9 @@ public:
     Particle* particles[1000];          // zeroed by the constructor, allocated by Create, freed by the destructor
     Particle* visible[1000];            // Render3D collects the drawable particles here and sorts them by depth
     ParticleTexture* texture;           // the sprite sheet Create loads; the destructor releases it
-    ParticleVertexBuffer* vertexBuffer;              // 1500 transformed vertices (D3DFVF_TLVERTEX); released by the destructor
-    ParticleVertexBuffer* indexBufferObject;         // 1500 untransformed vertices (D3DFVF_LVERTEX); Render3D fills it; released by the destructor
-    ParticleVertexBuffer* quadVertexBuffer;          // 4000 transformed vertices: Create clears them; Render3D writes four per visible particle and draws them indexed
+    IDirect3DVertexBuffer7* vertexBuffer;            // 1500 transformed vertices (D3DFVF_TLVERTEX); released by the destructor
+    IDirect3DVertexBuffer7* indexBufferObject;       // 1500 untransformed vertices (D3DFVF_LVERTEX); Render3D fills it; released by the destructor
+    IDirect3DVertexBuffer7* quadVertexBuffer;        // 4000 transformed vertices: Create clears them; Render3D writes four per visible particle and draws them indexed
     int field_0x1f90;                   // set to 1 by the constructor and again by Create
     unsigned short* indices;            // six per particle, filled by Create; deleted by the destructor
     ParticleVec3 gravity;               // (0, -64, 0) from the constructor; Tick adds dt*gravity to the velocity of flagged particles
