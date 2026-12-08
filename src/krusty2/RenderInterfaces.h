@@ -175,9 +175,8 @@ struct DDSurfaceDesc2 {
     unsigned long textureStage;
 };
 
-// A palette from DirectDraw's CreatePalette (IDirectDrawPalette-shaped);
-// Palette8 releases it.
-struct DirectDrawPalette {
+// A palette from DirectDraw's CreatePalette; Palette8 releases it.
+struct IDirectDrawPalette {
     virtual long __stdcall QueryInterface();
     virtual long __stdcall AddRef();
     virtual long __stdcall Release();
@@ -191,7 +190,7 @@ struct DirectDraw {
     virtual long __stdcall Compact();
     virtual long __stdcall CreateClipper(unsigned long flags, DirectDrawClipper** clipper,
                                           void* outer);
-    virtual long __stdcall CreatePalette(unsigned long flags, void* entries, DirectDrawPalette** palette,
+    virtual long __stdcall CreatePalette(unsigned long flags, void* entries, IDirectDrawPalette** palette,
                                           void* outer);
     virtual long __stdcall CreateSurface(DDSurfaceDesc2* desc, IDirectDrawSurface7** surface,
                                           void* outer);

@@ -8,7 +8,7 @@
 
 class ColorMapper;
 class FileStream;
-struct DirectDrawPalette;
+struct IDirectDrawPalette;
 
 // PALETTEENTRY-shaped (red, green, blue, flags); passed to
 // GetSystemPaletteEntries and DirectDraw's CreatePalette.
@@ -33,7 +33,7 @@ public:
     unsigned char rgbEntries[256][3];         // RGB entries from the stream
     PaletteEntry paletteEntries[256];  // the DirectDraw palette's entries
     ColorMapper* colorMapper;                 // the mapper named in the stream
-    DirectDrawPalette* ddPalette;       // from DirectDraw CreatePalette
+    IDirectDrawPalette* ddPalette;            // from DirectDraw CreatePalette
     int firstEntry;                           // first entry; 10 keeps the system colours
     int entryCount;                           // number of entries
 };
