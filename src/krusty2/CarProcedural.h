@@ -38,6 +38,7 @@ struct CarProceduralContact {
 
 
 // The two colliders are plain collision objects.
+//! codegen: kept; without it BikeRace::CreateRacers moves -> CARPROCEDURAL.md#carprocedural-class
 typedef CollisionObject CarProceduralCollision;
 
 // One key of the path: its frame number and the model's position there.

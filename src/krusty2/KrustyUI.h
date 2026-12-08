@@ -19,6 +19,7 @@ struct KrustyUIBikeRecord;
 // The GUI manager and its user, under KrustyUI's names.
 class GUIManager;
 class GUIUser;
+//! codegen: kept; without them the edit_box_draw_compare fixture's code moves -> KRUSTYUI.md#header-shapes
 typedef GUIManager KrustyUIGuiManager;
 typedef GUIUser KrustyUIGuiUser;
 

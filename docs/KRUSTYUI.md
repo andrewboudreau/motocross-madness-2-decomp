@@ -65,6 +65,18 @@ Including the header in SelectGamePicProcs.cpp, at any position and even
 with no use, changes VC6's code for `FillFileList` `0x004f17a0`, so that
 file keeps the numbers.
 
+## Header shapes
+
+`KrustyUIGuiManager` and `KrustyUIGuiUser` (KrustyUI.h) are typedefs of
+GUIManager and GUIUser, kept for the bytes (W6 T2, 2026-12-08). The
+`edit_box_draw_compare` fixture includes KrustyUI.h, and two typedefs
+fewer change its Setup (3 bytes from +0x133; it holds only at k = 0..7
+and 13, [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#directx-interfaces)).
+bikerace.cpp sees them too: two fewer there put BikeRace::CreateRacers at
+k = 18, where it has 13394 of 13428 bytes; with CarProcedural.h's alias
+gone as well (k = 17) it holds, and the fixture is the only object that
+changes.
+
 ## Status
 
 Exact (43 functions, including the open-menu routine `OpenMenu` `0x00499b20`):

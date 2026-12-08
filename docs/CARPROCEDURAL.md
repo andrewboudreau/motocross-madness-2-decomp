@@ -49,6 +49,13 @@ record (provisional names).
   from the sensor collider, the float at +0 and the normal at +0x08. These
   roles are tier 3, and so are the ones CarProcedural.h's comments give the
   members, unless [NAMING.md](NAMING.md) gives another tier.
+- CarProcedural.h keeps `CarProceduralCollision`, a typedef of
+  CollisionObject, for the bytes: bikerace.cpp sees it, and one typedef
+  fewer puts BikeRace::CreateRacers (`0x00419970`) at k = 19, where 6 of
+  its bytes differ (from +0x21a). The other three such aliases went in W6
+  T2, which put it at 20; taken out with KrustyUI.h's two (k = 17) it
+  holds, but the `edit_box_draw_compare` fixture changes
+  ([KRUSTYUI.md](KRUSTYUI.md#header-shapes)).
 - Create's `a11` is unused. Scene's loader passes it 1.0f (`push 0x3f800000`
   at `0x004ee7a9`), so it is a float.
 
