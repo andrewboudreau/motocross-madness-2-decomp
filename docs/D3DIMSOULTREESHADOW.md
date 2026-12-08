@@ -76,9 +76,11 @@ Only the tagged definitions have an entry; the others are exact.
 thunks `$E2`, `$E5`, `$E8` and `$E11` lead to the bodies `$E1`, `$E4`, `$E7`
 and `$E10`, which build (0,0,0), (1,0,0), (0,1,0) and (0,0,1) in a temporary
 and copy it into the unit's own globals (their addresses are in
-PHYSICS_VALIDATION.md). Copy-initialisation (`= ShadowConstVec3(...)`) gives
-the temporary-then-copy shape. The unit defines them with its own three-float
-type, `ShadowConstVec3`.
+PHYSICS_VALIDATION.md). The unit never reads them: they come from Math3D.h,
+whose copy-initialised `static const Vec3` constants give each unit that
+includes it this set ([PHYSICS_MATH.md](PHYSICS_MATH.md#the-vector-constants)).
+The include leaves the object as the unit's own four constants did (objproof
+IDENTICAL).
 
 ### D3DIMShadowMatrixProduct
 

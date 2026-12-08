@@ -20,16 +20,9 @@
 #include "ClipRectangle.h"
 #include "FloatToIntFistp.h"
 
-// The zero vector and the three unit axes.
-struct ShadowConstVec3 {
-    float x, y, z;
-    ShadowConstVec3(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
-};
-//! codegen: these four copy-initialised, for retail's temporary-then-copy -> D3DIMSOULTREESHADOW.md#the-vector-constants
-static const ShadowConstVec3 kVec3Zero = ShadowConstVec3(0.0f, 0.0f, 0.0f);
-static const ShadowConstVec3 kVec3XAxis = ShadowConstVec3(1.0f, 0.0f, 0.0f);
-static const ShadowConstVec3 kVec3YAxis = ShadowConstVec3(0.0f, 1.0f, 0.0f);
-static const ShadowConstVec3 kVec3ZAxis = ShadowConstVec3(0.0f, 0.0f, 1.0f);
+// The vector math header gives each unit that takes it its own zero vector
+// and three unit axes; this unit never reads them.
+#include "Math3D.h"
 
 // The indices 0 to 2999, for drawing the shadow vertices as a triangle list.
 short g_d3dimShadowIndexTable[3000];
