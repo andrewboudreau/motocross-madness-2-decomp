@@ -1,9 +1,10 @@
 // RenderInterfaces.h
 //
-// The DirectX 7 interfaces the game calls, all __stdcall: the Direct3D device
-// and the DirectDraw surfaces of the render target, and the DirectDraw,
-// Direct3D, palette, clipper and gamma control objects of the display. The
-// methods follow the SDK's declaration order, IUnknown's three first.
+// The DirectX 7 interfaces the game calls, under the SDK's names and all
+// __stdcall: the Direct3D device and the DirectDraw surfaces of the render
+// target, and the DirectDraw, Direct3D, palette, clipper and gamma control
+// objects of the display. The methods follow the SDK's declaration order,
+// IUnknown's three first, and take parameters where a unit passes some.
 #ifndef RENDER_INTERFACES_H
 #define RENDER_INTERFACES_H
 
@@ -16,6 +17,7 @@ struct DDSCaps2;
 struct DDPixelFormat;
 
 // The render target's device, from IDirect3D7's CreateDevice.
+//! codegen: these interfaces stop at the last slot a unit calls; whole ones move code -> ORIGINAL_UNITS.md#directx-interfaces
 struct IDirect3DDevice7 {
     virtual long __stdcall QueryInterface();
     virtual long __stdcall AddRef();

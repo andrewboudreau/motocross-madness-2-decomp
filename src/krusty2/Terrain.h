@@ -15,7 +15,8 @@
 
 #include "GroundFogableObject.h"
 
-// A COM object (the DirectDraw palette) as the terrain uses it.
+// The DirectDraw palette Load creates, through IUnknown's slots.
+//! codegen: the terrain's own copy; without it the grid_corner_compare fixture's code moves -> ORIGINAL_UNITS.md#directx-interfaces
 class TerrainComObject {
 public:
     virtual long __stdcall QueryInterface(void* iid, void** out);
@@ -110,6 +111,8 @@ class PCCamera;
 struct TerrainPaletteEntry {
     unsigned char red, green, blue, flags;                      // PALETTEENTRY layout
 };
+// DirectDraw (IDirectDraw7 to CreatePalette), as Load calls it.
+//! codegen: the terrain's own copy; without it BikeRace::CreateRacers moves -> ORIGINAL_UNITS.md#directx-interfaces
 class TerrainDirectDraw {
 public:
     virtual long __stdcall QueryInterface(void* iid, void** out);

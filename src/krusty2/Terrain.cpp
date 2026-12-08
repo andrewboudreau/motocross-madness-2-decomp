@@ -284,6 +284,7 @@ fail:
 }
 
 // The Direct3D device as Render3D uses it: IDirect3DDevice7 to ValidateDevice.
+//! codegen: Terrain.cpp's own copy, for ValidateDevice's parameter -> ORIGINAL_UNITS.md#directx-interfaces
 class TerrainDevice {
 public:
     virtual long __stdcall QueryInterface();

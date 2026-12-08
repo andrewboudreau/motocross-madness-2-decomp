@@ -27,9 +27,12 @@ python tools/run_physics_samples.py --strict --source src/krusty2/Terrain.cpp \
 ## Class layout
 
 - RTTI, vtables and overrides: `python3 tools/find_class.py Terrain`.
-- `TerrainComObject` is an IUnknown-shaped COM interface (provisional): the
-  destructor releases `directDrawPalette` through slot 2 with `this` pushed
-  (`mov ecx,[eax]; push eax; call [ecx+8]`).
+- `TerrainComObject` is the IDirectDrawPalette that Load creates, called
+  through IUnknown's slots: the destructor releases `directDrawPalette`
+  through slot 2 with `this` pushed (`mov ecx,[eax]; push eax; call
+  [ecx+8]`). It, `TerrainDirectDraw` and Terrain.cpp's `TerrainDevice` are
+  the terrain's own copies of RenderInterfaces.h's interfaces
+  ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#directx-interfaces)).
 - The two `AgeManager` members are AgeManagers: they use its constructor,
   destructor and layout.
 - `TerrainStream` is the file stream (FileStream, TextureMap.h): the call
@@ -49,14 +52,15 @@ python tools/run_physics_samples.py --strict --source src/krusty2/Terrain.cpp \
   IdentityMatrix `0x004a1410` ([MATRIX_UTIL.md](MATRIX_UTIL.md)); Render3D
   sets it as the world matrix.
 - `TerrainHost` is the render context as Load and OnControlPress read it: its
-  display (PCVideoCard) holds the IDirectDraw7-shaped interface at 0x190,
+  display (PCVideoCard) holds its IDirectDraw7 (`TerrainDirectDraw`) at 0x190,
   whose slot 5 is CreatePalette (Load passes 0x44, DDPCAPS_8BIT |
   DDPCAPS_ALLOW256, and 256 entries); its +8 member is the camera that F9
   copies into the frozen visibility camera
   ([FROZEN_CAMERA_CONNECTIONS.md](FROZEN_CAMERA_CONNECTIONS.md),
   [TERRAIN_SUPPORT.md](TERRAIN_SUPPORT.md)).
-- `TerrainDevice` is the IDirect3DDevice7-shaped device at the render target's
-  0x50: slot 35 is SetTexture, slot 38 ValidateDevice. `TerrainRenderTarget`
+- `TerrainDevice` is the render target's IDirect3DDevice7 at 0x50, up to
+  ValidateDevice (slot 38; SetTexture is 35), whose parameter
+  RenderInterfaces.h's copy does not declare. `TerrainRenderTarget`
   is PCRenderTarget, with the slot names of D3DIMSoultreeShadow.cpp; Render3D
   prints the differences of its transform and triangle counts over the call.
 - The profile page's peak-hold timers are PeakHolds (PeakHold.h).

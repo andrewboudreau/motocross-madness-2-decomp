@@ -40,6 +40,7 @@ struct ParticleVertexBufferDesc {
 
 // The Direct3D 7 object (IDirect3D7); Create makes the three vertex buffers
 // through it.
+//! codegen: the particles' own copy, for CreateVertexBuffer's arguments -> ORIGINAL_UNITS.md#directx-interfaces
 class ParticleDirect3D : public ParticleComObject {
 public:
     virtual long __stdcall EnumDevices();

@@ -67,6 +67,66 @@ one, it writes the SDK's name when the API fixes which name it is
 (`DIENUM_STOP` for an enumeration callback's 0, `WAIT_OBJECT_0 + 1` for
 WaitForMultipleObjects' 1); other numbers stay numbers.
 
+## DirectX interfaces
+
+The game calls the DirectX 7 interfaces; its developers built with the
+DirectX 7 SDK's headers ahead of VC98's DirectX 3 and 5 ones, which declare
+none of them. The units declare each interface they call themselves:
+`__stdcall` virtuals in the SDK's slot order under the SDK's method names,
+IUnknown's three first, with parameters only where a unit passes some.
+`RenderInterfaces.h` holds the DirectDraw and Direct3D ones under the
+SDK's interface names (IDirectDraw7, IDirectDrawSurface7,
+IDirectDrawClipper, IDirectDrawPalette, IDirectDrawGammaControl,
+IDirect3D7, IDirect3DDevice7), each cut after the last slot a unit calls.
+VC98's DDRAW.H declares IDirectDrawClipper and IDirectDrawPalette too, so a
+unit that includes it (DetectDirectX.cpp, the `device_setup_compare`
+fixture) does not include `RenderInterfaces.h`.
+
+They stay there, and short, because the declaration count of every unit
+that includes that header must not move
+([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#23-practical-consequences)).
+With k typedefs added ahead of them, TextureCache.cpp's DrawSelection
+(`0x0050ef70`) keeps its bytes only at k = 0, 28..36, 40..50 and 55..63
+(mod 64), and the `edit_box_draw_compare` fixture's Setup only at 0..7 and
+13; both include `RenderInterfaces.h`, so a change there holds only if it
+adds a multiple of 64. A `src/sdk` header of their own is one more
+included file (k = 1: DrawSelection 1025 of 1834 bytes). The complete
+interfaces (every slot, IDirect3DVertexBuffer7 beside IDirect3D7) in two
+`src/sdk` headers add 60: DrawSelection holds, the Setup of
+`edit_box_draw_compare` and `multi_state_draw_compare` change (measured
+2026-12-08, W6 T2, as are the shifts below).
+
+These copies stay where the units had them, each with a `codegen` tag:
+
+- `GUIManager.h`'s `GuiDirectDraw` (IDirectDraw7 to CreateClipper) and
+  `GuiDirectDrawClipper` (IDirectDrawClipper, with the SetClipList
+  arguments RenderInterfaces.h's lacks). Without them every unit that
+  includes GUIManager.h declares 19 and 24 typedefs' worth less. Its
+  29-slot surface copy went first (-41, which puts those units at k = 23).
+  From there -19 puts ProCircuitProcs.cpp's AddCircuitRow (`0x004d59a0`,
+  exact at 0, 8, 10, 12..40, 42..46, 48..57 and 59..62) at k = 4, -24 at
+  63, and both together put SelectGamePicProcs.cpp's FillFileList
+  (`0x004f17a0`, exact at 0..32 and 47..63) at 44.
+- `Terrain.h`'s `TerrainComObject` (the palette Load creates, called
+  through IUnknown's slots) and `TerrainDirectDraw` (IDirectDraw7 to
+  CreatePalette). RenderInterfaces.h's IDirectDrawPalette and IDirectDraw7,
+  forward-declared, in their place take 16 and 26 typedefs' worth from
+  every unit that includes Terrain.h. Taking 16, or 42 for both, changes
+  the `grid_corner_compare` fixture's `_main` (two loads swap); 26 alone
+  puts bikerace.cpp at k = 58, where BikeRace::CreateRacers (`0x00419970`,
+  its 13400 of 13428 bytes at 0, 4, 5, 9..11, 14, 17, 20, 23..28, 30,
+  32..36, 40, 43..46, 49..54, 57 and 60) has 13394.
+- Terrain.cpp's `TerrainDevice` (IDirect3DDevice7 to ValidateDevice):
+  Render3D calls SetTexture and ValidateDevice with their arguments, and
+  RenderInterfaces.h's ValidateDevice has none; its parameter there is
+  k = 1 for TextureCache.cpp.
+- `ParticleManager.h`'s `ParticleDirect3D` (IDirect3D7 to
+  CreateVertexBuffer): Create passes CreateVertexBuffer three arguments; in
+  RenderInterfaces.h's IDirect3D7 they are k = 3 for TextureCache.cpp.
+  ParticleManager.h also declares the vertex buffer the particles draw
+  from (IDirect3DVertexBuffer7: Lock, Unlock, ProcessVertices), on an
+  IUnknown view of its own, `ParticleComObject`.
+
 ## Evidence
 
 - **Confirmed:** retail `__FILE__` strings (`D:\aardvark\VC\krusty2\<unit>.cpp`)

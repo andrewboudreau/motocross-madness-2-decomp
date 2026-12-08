@@ -30,26 +30,28 @@ class TextureMapManager;
 
 // The window clipper, IDirectDrawClipper as the GUI calls it: DirectDraw's
 // CreateClipper makes it and the primary surface's SetClipper takes it.
+//! codegen: the GUI's own copy; without it ProCircuitProcs.cpp's code moves -> ORIGINAL_UNITS.md#directx-interfaces
 struct GuiDirectDrawClipper {
     virtual long __stdcall QueryInterface();
     virtual long __stdcall AddRef();
-    virtual long __stdcall Release();                          // Release
+    virtual long __stdcall Release();
     virtual long __stdcall GetClipList();
     virtual long __stdcall GetHWnd();
     virtual long __stdcall Initialize();
     virtual long __stdcall IsClipListChanged();
-    virtual long __stdcall SetClipList(void* clipList, unsigned long flags); // SetClipList
-    virtual long __stdcall SetHWnd(unsigned long flags, void* window);   // SetHWnd
+    virtual long __stdcall SetClipList(void* clipList, unsigned long flags);
+    virtual long __stdcall SetHWnd(unsigned long flags, void* window);
 };
 
-// DirectDraw, with the method EnableWindowClipper calls on it.
+// DirectDraw (IDirectDraw7 to CreateClipper), as EnableWindowClipper calls it.
+//! codegen: the GUI's own copy; without it ProCircuitProcs.cpp's code moves -> ORIGINAL_UNITS.md#directx-interfaces
 struct GuiDirectDraw {
     virtual long __stdcall QueryInterface();
     virtual long __stdcall AddRef();
     virtual long __stdcall Release();
     virtual long __stdcall Compact();
     virtual long __stdcall CreateClipper(unsigned long flags, GuiDirectDrawClipper** clipper,
-                                          void* outer);              // CreateClipper
+                                          void* outer);
 };
 
 // The ground fog, which FogVertices finds among the game's objects by its
