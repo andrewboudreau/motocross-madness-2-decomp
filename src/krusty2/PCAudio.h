@@ -20,7 +20,7 @@ class FileStream;
 
 // The interfaces Sound queries its buffers for: the 3D buffer, the position
 // notifier and the property set.
-struct DirectSound3DBuffer {
+struct IDirectSound3DBuffer {
     virtual long __stdcall QueryInterface(const Guid& iid, void** result);
     virtual unsigned long __stdcall AddRef();
     virtual unsigned long __stdcall Release();
@@ -211,7 +211,7 @@ public:
         int bits, int blockAlign, int stereo, int is3D, int isStatic,
         unsigned long flags, int hardware);
     int DuplicateBuffer(IDirectSoundBuffer** duplicate, Sound* source);
-    int Query3DBuffer(IDirectSoundBuffer* buffer, DirectSound3DBuffer** buffer3D);
+    int Query3DBuffer(IDirectSoundBuffer* buffer, IDirectSound3DBuffer** buffer3D);
     int QueryPropertySet();
     int Set3DParameters(DS3DBuffer* parameters);
     int Set3DMode(unsigned long mode);
@@ -224,10 +224,10 @@ public:
 
     SoundGroup* soundGroup;
     IDirectSoundBuffer* dsBuffer;
-    DirectSound3DBuffer* dsBuffer3D;         // the buffer's 3D interface
+    IDirectSound3DBuffer* dsBuffer3D;        // the buffer's 3D interface
     KsPropertySet* propertySet;
     IDirectSoundBuffer* pendingBuffer;      // buffer being loaded (streaming)
-    DirectSound3DBuffer* pendingBuffer3D;
+    IDirectSound3DBuffer* pendingBuffer3D;
     IDirectSoundBuffer** duplicateBuffers;
     int duplicateCount;
     Sound* duplicateSource;                  // source of a duplicate

@@ -1004,7 +1004,7 @@ int Sound::DuplicateBuffer(IDirectSoundBuffer** duplicate, Sound* source)
     return SoundSystem()->directSound->DuplicateSoundBuffer(source->dsBuffer, duplicate) >= 0;
 }
 
-int Sound::Query3DBuffer(IDirectSoundBuffer* buffer, DirectSound3DBuffer** buffer3D)
+int Sound::Query3DBuffer(IDirectSoundBuffer* buffer, IDirectSound3DBuffer** buffer3D)
 {
     if (!buffer)
         goto failed;

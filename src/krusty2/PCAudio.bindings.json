@@ -77,7 +77,7 @@
   "?CreatePendingBuffer@Sound@@QAEHXZ": "0x004bd4b0",
   "?CreateBuffer@Sound@@QAEHPAPAUIDirectSoundBuffer@@KKHHHHHKH@Z": "0x004bd540",
   "?DuplicateBuffer@Sound@@QAEHPAPAUIDirectSoundBuffer@@PAV1@@Z": "0x004bd6a0",
-  "?Query3DBuffer@Sound@@QAEHPAUIDirectSoundBuffer@@PAPAUDirectSound3DBuffer@@@Z": "0x004bd6e0",
+  "?Query3DBuffer@Sound@@QAEHPAUIDirectSoundBuffer@@PAPAUIDirectSound3DBuffer@@@Z": "0x004bd6e0",
   "?QueryPropertySet@Sound@@QAEHXZ": "0x004bd710",
   "?Set3DParameters@Sound@@QAEHPAUDS3DBuffer@@@Z": "0x004bd740",
   "?Set3DMode@Sound@@QAEHK@Z": "0x004bd790",
