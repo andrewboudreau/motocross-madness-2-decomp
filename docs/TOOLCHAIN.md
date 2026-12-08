@@ -438,3 +438,39 @@ Output goes to `work/mutation-search/<VA>/`: the template, `results.jsonl`
 (every variant's edits and scores), `report.json` (with the
 `tools/sweep_variants.py` command that sweeps the same template) and the best
 five as `best_<n>.cpp` and `best_<n>.diff`.
+
+## Lever scan
+
+`tools/lever_scan.py` carries levers that closed past rows to the open S rows
+with the same first divergence. A closed case is a body that was a measured
+near miss and is exact in the census given (`--census`; by default every bound
+VA without a measured row). The table is generated into
+`work/lever-scan/closed_cases.json`, never kept by hand, from the first-parent
+history of `config/functions.json` (a measured row dropped while its body is
+exact) and of the near-miss index that the registry replaced on 2026-12-07,
+read from history only (a row deleted for good while its body is exact; its
+"what differs" note gives the signature). A case's signature is the first
+differing instruction pair, normalised (size prefixes dropped, frame
+displacements `N`, branch targets `@`, addresses `G`), the shape kind or index
+class and its families; its lever is what the closing commit added to the
+docs about the VA (for a merge, the side commit that dropped the row), then
+today's source-shape levers of [VC6_MATCHING.md](VC6_MATCHING.md), the VC6_*
+rule docs and the unit docs that name it, then the closing commit's message.
+The source-shape levers and the first paragraph of each rule-doc section are
+also matched as rule levers, by family and quoted instructions.
+
+Each S row of `config/functions.json` (the rows [NONEXACT.md](NONEXACT.md)
+lists) is matched by its measured first divergence at four levels (as
+written, registers abstracted, operand kinds, mnemonics; a key few cases share
+counts more), by its families (from the instructions, the reason's category
+and the shape's masked counts, rarer ones weighted up) and by the rare words
+its reason shares with a case's lever. The scan writes each row's best cases
+and rule levers, and the mutation_search kinds its families point at, to
+`work/lever-scan/scan.json` and `work/lever-scan/scan.md`. `tests/test_lever_scan.py` checks
+it on synthetic signatures, histories, diffs and docs.
+
+```bash
+PYTHONPATH=. python tools/lever_scan.py                    # every S row
+PYTHONPATH=. python tools/lever_scan.py --va 0x004ca520 --top 8
+PYTHONPATH=. python tools/lever_scan.py --census work/linked-accuracy/report.json --rebuild
+```
