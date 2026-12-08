@@ -16,6 +16,8 @@ PYTHONPATH=. python tools/move_unit.py SRC DST --json          # the plan as JSO
 PYTHONPATH=. python tools/move_unit.py --batch moves.json      # [[old, new], ...] planned together
 # Perform it: git mv plus byte-exact rewrites (each file keeps its line endings).
 PYTHONPATH=. python tools/move_unit.py SRC DST --apply
+# A unit whose code has joined an existing sibling (below).
+PYTHONPATH=. python tools/move_unit.py SRC DST --merge [--apply]
 ```
 
 A unit takes `X.bindings.json` and `X.targets.json` along under the new stem.
@@ -44,7 +46,7 @@ Reported, never rewritten (`--apply` refuses while any remain, unless
 
 | Finding | Usual answer |
 |---|---|
-| `stem` that is also a class name (`'FollowCamera'`) | rewrite where the literal builds a path or names an object; keep class names (`classes['BikeRace']`, `fake_vtable('PCTextureMap', ...)`); `--stem-literals all` rewrites them all |
+| `stem` that is also a class name (`'FollowCamera'`) | rewrite where the literal builds a path or names an object; keep class names (`classes['BikeRace']`, `fake_vtable('PCTextureMap', ...)`); `--stem-literals all` rewrites them all. The report names the lines that build a unit path from a name (`f'src/krusty2/{owner}.cpp'`): where one literal is both the class and the path, map the class to its unit there (`UNIT = {'PCKeyboardDevice': 'PCInputDeviceType'}`) |
 | `stem`/`basename` literal whose folder changes | fix the code that builds the path (`'src/krusty2/sub/' + name + '.cpp'`) |
 | `basename` on a line about renaming | history: keep it |
 | `basename` that several files share | decide which file the text means |
@@ -52,6 +54,7 @@ Reported, never rewritten (`--apply` refuses while any remain, unless
 | `loose-case` | a different-case spelling: a path Windows resolves, or the lower-cased `__FILE__` text a test checks |
 | `path-literal` | a `??_C@` binding key for a string holding a build path of this repo; rekey it |
 | `include` | an include that resolves only through an includer's folder, or would change target |
+| `merge` | `--merge` only: the rewrite would list the merged unit twice or inside itself; drop the entry (and fix positional uses), reword the prose, or merge the two pin entries |
 
 Refusals: a missing or untracked source, a destination that exists (a
 case-only rename of the same file is fine), two moves to one destination, a
@@ -72,6 +75,33 @@ After `--apply`:
    any count that fell. A unit that changes link position needs a source build,
    `linked_accuracy` and `accuracy_diff` with 0 regressions
    ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md)).
+
+## Merging a unit into a sibling
+
+```bash
+# First move the definitions to their retail places in the target and leave the old file without code.
+PYTHONPATH=. python tools/move_unit.py src/krusty2/Old.cpp src/krusty2/Target.cpp --merge --list
+PYTHONPATH=. python tools/move_unit.py --batch merges.json --merge      # several units into one
+PYTHONPATH=. python tools/move_unit.py src/krusty2/Old.cpp src/krusty2/Target.cpp --merge --apply
+```
+
+`--merge` plans the references of a rename from the old unit (and its
+`X.bindings.json`) to the existing target, and reports a rewrite as `merge`
+where it would list the merged unit twice or make it name itself: the line
+names the target already, the Python tuple, list, set or dict holding the
+literal does, another merged file becomes the target on that line or in that
+collection, the reference is inside the target, or a JSON key would exist
+twice (a pin's key). Positional uses of a source list (`SOURCES[3]`) shift
+when one entry goes; the report says to check them. `config/units.json` and
+`config/style_baseline.json` are left to `unit_manifest.py --write` and
+`style_lint.py --update` (a note says so). The old header stays.
+
+`--apply` refuses while the old unit holds code (anything but comments and
+preprocessor lines), then rewrites, appends the old bindings that the
+target lacks after the target's own lines (a key bound to two addresses is
+refused, so rekey renumbered `_$E` initializers first; the old `__FILE__`
+key goes when the target has one) and removes the old files with `git rm`.
+Then run the proofs of the merge recipe (U3 below).
 
 ## The unit manifest
 
@@ -144,12 +174,18 @@ from or extra in the manifest, or a name that is not a retail spelling.
   `#include "../math/FloatToIntFistp.h"` as a Python string, relative to the
   unit it reads, which resolves through no folder the tool knows. Only the
   whole suite with the private inputs found it.
-- **U3, merges** are not automated. Per merge, in one commit: move each
-  definition to its retail position in the target (`tools/unit_source.py`
-  finds definitions), union the bindings (`tools/audit_bindings.py`), point
-  the cases, targets and tests of the old file at the target (a `--list` dry
-  run of the old file to any free name lists them), delete the old file, then
-  `accuracy_diff` with 0 regressions and `unit_manifest.py --write`.
+- **U3, merges**: per merge, in one commit, move each definition to its
+  retail position in the target (`tools/unit_source.py` finds definitions)
+  and leave the old file without code; `move_unit.py OLD TARGET --merge
+  --apply` then points the cases, targets, tests and docs of the old file at
+  the target, appends its bindings and removes its files (above); then
+  `accuracy_diff` with 0 regressions and `unit_manifest.py --write`. The
+  merges up to VehicleMethods into Bike ran before `--merge` existed, by
+  hand. Their hand edits are the two gaps it closes: sibling units merged
+  (references to a deleted file, which rewritten can leave a source tuple
+  naming the target twice or a pin key twice), and tests that build
+  `src/krusty2/{owner}.cpp` from a class name, whose literals the report
+  now ties to the line that builds the path.
   - PCInputDeviceType (done 2026-12-07): `PCJoystickDevice.cpp` renamed with
     `move_unit.py` (its 29 cases and 2 score pins followed), then
     `PCKeyboardDevice.cpp` and `PCMouseDevice.cpp` appended after

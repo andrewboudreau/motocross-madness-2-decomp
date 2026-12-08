@@ -76,9 +76,42 @@ MENU = ('src/game/MenuUi.cpp', 'src/game/menuui.cpp')
 CHASE = ('src/game/ChaseCamera.cpp', 'src/game/ChaseCam.cpp')
 SCOOTER = ('src/core/garage/Scooter.cpp', 'src/core/Scooter.cpp')
 
+# A sibling unit whose code joins MenuUi.cpp (--merge), and a second one for batches.
+MERGE_FILES = {
+    **FILES,
+    'src/game/MenuUi.cpp': FILES['src/game/MenuUi.cpp'] + '// The parts came from MenuParts.cpp.\n',
+    'src/game/MenuParts.cpp': '// MenuParts.cpp\n#include "MenuParts.h"\nint MenuParts::Count() { return 2; }\n',
+    'src/game/MenuParts.h': 'class MenuParts { public: int Count(); };\n',
+    'src/game/MenuParts.bindings.json': (
+        '{\n  "__FILE__:menuparts.cpp": "0x0056a000",\n  "?Count@MenuParts@@QAEHXZ": "0x00401000"\n}\n'),
+    'src/game/MenuBits.cpp': '// MenuBits.cpp\nint menuBits;\n',
+    'src/game/targets.json': (
+        '[\n  {"source": "MenuUi.cpp", "bindings": "MenuUi.bindings.json"},\n'
+        '  {"source": "MenuParts.cpp", "bindings": "MenuParts.bindings.json"}\n]\n'),
+    'tests/test_menuparts.py': (
+        "SOURCES = (\n"
+        "    'src/game/MenuUi.cpp',\n"
+        "    'src/game/MenuParts.cpp',\n"
+        ")\n"
+        "CASE = {'source': 'src/game/MenuParts.cpp', 'bindings': 'src/game/MenuParts.bindings.json'}\n"
+        "PROVIDERS = [('MenuParts', 0x401000)]\n"
+        "PATHS = [ROOT / f'src/game/{owner}.cpp' for owner, _ in PROVIDERS]\n"
+        "PIECES = ['src/game/MenuParts.cpp', 'src/game/MenuBits.cpp']\n"),
+    'docs/MENU_PARTS.md': (
+        'Source: [MenuParts.cpp](../src/game/MenuParts.cpp).\n'
+        'MenuParts.cpp holds the parts of MenuUi.cpp.\n'
+        'MenuParts.cpp and MenuBits.cpp were slices.\n'),
+    'tests/pins.json': (
+        '{\n  "pins": {\n    "obj:src/game/MenuUi.cpp": 1,\n    "obj:src/game/MenuParts.cpp": 2\n  }\n}\n'),
+    'config/units.json': (
+        '{"units": [\n  {"path": "src/game/MenuParts.cpp", "planned": "src/game/MenuParts.cpp"}\n]}\n'),
+}
+PARTS = ('src/game/MenuParts.cpp', 'src/game/MenuUi.cpp')
+BITS = ('src/game/MenuBits.cpp', 'src/game/MenuUi.cpp')
 
-def raw(path: str) -> bytes:
-    text = FILES[path]
+
+def raw(path: str, files: dict = FILES) -> bytes:
+    text = files[path]
     return (text if path in LF else text.replace('\n', '\r\n')).encode('latin-1')
 
 
@@ -86,13 +119,13 @@ def git(root: Path, *args: str) -> str:
     return subprocess.run(['git', *args], cwd=root, check=True, capture_output=True, text=True).stdout
 
 
-def make_repo(td: str) -> Path:
+def make_repo(td: str, files: dict = FILES) -> Path:
     root = Path(td)
     git(root, 'init', '-q')
     git(root, 'config', 'core.autocrlf', 'false')
-    for path in FILES:
+    for path in files:
         (root / path).parent.mkdir(parents=True, exist_ok=True)
-        (root / path).write_bytes(raw(path))
+        (root / path).write_bytes(raw(path, files))
     git(root, 'add', '-A')
     return root
 
@@ -323,6 +356,140 @@ class ApplyTest(unittest.TestCase):
         self.assertFalse((self.root / 'src/core/garage/Scooter.cpp').exists())
         manifest = json.loads((self.root / 'src/core/garage/targets.json').read_bytes())
         self.assertTrue((self.root / 'src/core/garage' / manifest[0]['source']).resolve().is_file())
+
+
+@unittest.skipUnless(shutil.which('git'), 'git is needed for a synthetic repository')
+class MergePlanTest(unittest.TestCase):
+    """--merge dry runs: a unit whose code joins a sibling."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.td = tempfile.TemporaryDirectory()
+        cls.root = make_repo(cls.td.name, MERGE_FILES)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.td.cleanup()
+
+    def test_merge_rewrites_references_and_reports_duplicates(self):
+        plan = plan_moves(self.root, [PARTS], merge=True, pins=False)
+        merged = {'src/game/MenuParts.cpp': 'src/game/MenuUi.cpp',
+                  'src/game/MenuParts.bindings.json': 'src/game/MenuUi.bindings.json'}
+        self.assertEqual((plan.moves, plan.merged), (merged, merged))   # the header stays
+        self.assertEqual(changes(plan), {
+            ('manifest', 'src/game/targets.json', 'MenuParts.cpp', 'MenuUi.cpp'),
+            ('manifest', 'src/game/targets.json', 'MenuParts.bindings.json', 'MenuUi.bindings.json'),
+            ('repo-path', 'tests/test_menuparts.py', 'src/game/MenuParts.cpp', 'src/game/MenuUi.cpp'),
+            ('repo-path', 'tests/test_menuparts.py', 'src/game/MenuParts.bindings.json',
+             'src/game/MenuUi.bindings.json'),
+            ('doc-link', 'docs/MENU_PARTS.md', '../src/game/MenuParts.cpp', '../src/game/MenuUi.cpp'),
+            ('basename', 'docs/MENU_PARTS.md', 'MenuParts.cpp', 'MenuUi.cpp'),
+        })
+        # the case line and PIECES change; line 1 and 3 of the doc (one merged file each)
+        self.assertEqual(sorted(e.line for e in plan.edits if e.path != 'src/game/targets.json'),
+                         [1, 1, 3, 5, 5, 8])
+        found = [(f.path, f.line, f.kind) for f in plan.unclassified]
+        self.assertEqual(found, [
+            ('docs/MENU_PARTS.md', 2, 'merge'),         # the line names MenuUi.cpp already
+            ('src/game/MenuUi.cpp', 5, 'merge'),        # inside the target
+            ('tests/pins.json', 4, 'merge'),            # the key exists already
+            ('tests/test_menuparts.py', 3, 'merge'),    # the SOURCES tuple names it already
+            ('tests/test_menuparts.py', 6, 'stem'),     # a class name that builds a path
+        ])
+        reasons = {(f.path, f.line): f.reason for f in plan.unclassified}
+        self.assertIn('tuple holding it names MenuUi.cpp already', reasons['tests/test_menuparts.py', 3])
+        self.assertIn('line 7 builds a unit path from a name: where a class name reaches it, '
+                      'map the class to its unit', reasons['tests/test_menuparts.py', 6])
+        self.assertIn('the key obj:src/game/MenuUi.cpp exists already', reasons['tests/pins.json', 4])
+        # the generated unit list is left to its tool
+        self.assertEqual(plan.notes, ['link order: MenuParts.cpp goes; its code links in MenuUi.cpp',
+                                      'config/units.json is generated: run tools/unit_manifest.py --write '
+                                      'after the merge'])
+        self.assertNotIn('src/game/MenuParts.bindings.json', plan.files_edited())   # merged away, not scanned
+
+    def test_two_merges_into_one_target(self):
+        plan = plan_moves(self.root, [PARTS, BITS], merge=True, pins=False)
+        self.assertEqual(sorted(plan.merged), ['src/game/MenuBits.cpp', 'src/game/MenuParts.bindings.json',
+                                               'src/game/MenuParts.cpp'])
+        merges = sorted((f.path, f.line) for f in plan.unclassified if f.kind == 'merge')
+        self.assertEqual(merges, [('docs/MENU_PARTS.md', 2), ('docs/MENU_PARTS.md', 3), ('docs/MENU_PARTS.md', 3),
+                                  ('src/game/MenuUi.cpp', 5), ('tests/pins.json', 4), ('tests/test_menuparts.py', 3),
+                                  ('tests/test_menuparts.py', 8), ('tests/test_menuparts.py', 8)])
+        code, out, _ = run(*PARTS, '--merge', '--root', str(self.root))
+        self.assertEqual(code, 0)
+        self.assertIn('move_unit: 2 file(s) move or merge (2 into existing files)', out)
+        self.assertIn('src/game/MenuParts.cpp -> src/game/MenuUi.cpp  (merge)', out)
+
+    def test_merge_refusals(self):
+        refused = {
+            'merge target src/game/Gone.cpp is not a tracked file': [('src/game/MenuParts.cpp', 'src/game/Gone.cpp')],
+            'only a unit': [('src/game/MenuParts.h', 'src/game/MenuUi.h')],
+        }
+        for message, pairs in refused.items():
+            with self.subTest(message), self.assertRaisesRegex(MoveError, message):
+                plan_moves(self.root, pairs, merge=True, pins=False)
+        with self.assertRaisesRegex(MoveError, 'destination exists'):
+            plan_moves(self.root, [PARTS], pins=False)   # a merge needs --merge
+
+
+@unittest.skipUnless(shutil.which('git'), 'git is needed for a synthetic repository')
+class MergeApplyTest(unittest.TestCase):
+    """--merge --apply in a fresh synthetic repository."""
+
+    def setUp(self):
+        self.td = tempfile.TemporaryDirectory()
+        self.root = make_repo(self.td.name, MERGE_FILES)
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def test_merge_applies_once_the_code_has_moved(self):
+        before = {p: (self.root / p).read_bytes() for p in MERGE_FILES}
+        code, out, err = run(*PARTS, '--merge', '--apply', '--allow-unclassified', '--root', str(self.root))
+        self.assertEqual(code, 2)
+        self.assertIn('src/game/MenuParts.cpp still holds code (int MenuParts::Count() { return 2; })', err)
+        self.assertEqual({p: (self.root / p).read_bytes() for p in MERGE_FILES}, before)
+        # the definition has gone to MenuUi.cpp: only a comment and the include are left
+        (self.root / PARTS[0]).write_bytes(b'// MenuParts.cpp\r\n#include "MenuParts.h"\r\n')
+        code, out, err = run(*PARTS, '--merge', '--apply', '--allow-unclassified', '--root', str(self.root))
+        self.assertEqual(code, 0, err)
+        self.assertIn('applied 0 move(s) and 2 merge(s), rewrote 4 file(s)', out)
+        tracked = git(self.root, 'ls-files', 'src/game').split()
+        self.assertNotIn('src/game/MenuParts.cpp', tracked)
+        self.assertNotIn('src/game/MenuParts.bindings.json', tracked)
+        self.assertIn('src/game/MenuParts.h', tracked)
+        self.assertFalse((self.root / PARTS[0]).exists())
+        # the target's lines stay; MenuParts.cpp's __FILE__ key goes (the target has one)
+        self.assertEqual((self.root / 'src/game/MenuUi.bindings.json').read_bytes(),
+                         b'{\r\n  "__FILE__:menuui.cpp": "0x0056a000",\r\n'
+                         b'  "?Count@MenuParts@@QAEHXZ": "0x00401000"\r\n}\r\n')
+        self.assertEqual((self.root / 'src/game/targets.json').read_bytes(),
+                         raw('src/game/targets.json', MERGE_FILES).replace(b'"MenuParts.', b'"MenuUi.'))
+        test = (self.root / 'tests/test_menuparts.py').read_bytes()
+        self.assertIn(b"    'src/game/MenuParts.cpp',\r\n", test)   # reported, left alone
+        self.assertIn(b"CASE = {'source': 'src/game/MenuUi.cpp', 'bindings': 'src/game/MenuUi.bindings.json'}",
+                      test)
+        for path in ('src/game/MenuUi.cpp', 'tests/pins.json', 'config/units.json'):
+            self.assertEqual((self.root / path).read_bytes(), raw(path, MERGE_FILES), path)
+
+
+class UnionBindingsTest(unittest.TestCase):
+    def test_union_appends_and_refuses_conflicts(self):
+        target = '{\r\n  "__FILE__:menuui.cpp": "0x0056a000",\r\n  "a": "0x1"\r\n}\r\n'
+        self.assertEqual(
+            move_unit.union_bindings(target, '{"a": "0x00000001", "b": "0x2", "__FILE__:x.cpp": "0x5"}', 'MenuUi.cpp'),
+            '{\r\n  "__FILE__:menuui.cpp": "0x0056a000",\r\n  "a": "0x1",\r\n  "b": "0x2"\r\n}\r\n')
+        self.assertEqual(move_unit.union_bindings(target, '{"a": "0x1"}', 'MenuUi.cpp'), target)
+        with self.assertRaisesRegex(MoveError, 'a is bound to 0x1 in the target and to 0x3'):
+            move_unit.union_bindings(target, '{"a": "0x3"}', 'MenuUi.cpp')
+        # a target without a __FILE__ key takes the merged one under its own name
+        self.assertEqual(move_unit.union_bindings('{}\n', '{"__FILE__:x.cpp": "0x5"}', 'MenuUi.cpp'),
+                         '{\n  "__FILE__:menuui.cpp": "0x5"\n}\n')
+
+    def test_leftover_code_ignores_comments_and_preprocessor_lines(self):
+        self.assertEqual(move_unit.leftover_code('// a\r\n/* b\r\n c */\r\n#include "x.h"\r\n#define M(a) \\\r\n  (a)\r\n'),
+                         '')
+        self.assertEqual(move_unit.leftover_code('// a\nint x;\n'), 'int x;')
 
 
 if __name__ == '__main__':

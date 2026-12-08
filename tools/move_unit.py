@@ -5,6 +5,7 @@ usage:
   PYTHONPATH=. python tools/move_unit.py SRC DST [options]        # dry run
   PYTHONPATH=. python tools/move_unit.py SRC DST --apply
   PYTHONPATH=. python tools/move_unit.py --batch MOVES.json [--apply]
+  PYTHONPATH=. python tools/move_unit.py SRC DST --merge [--apply] # SRC's code has joined DST
 
 A unit ``X.cpp`` moves with its companions next to it: ``X.bindings.json`` and
 ``X.targets.json`` take the new stem; ``X.h`` follows the folder and keeps its
@@ -42,9 +43,11 @@ The dry run (the default) lists every edit grouped by kind. Kinds rewritten:
                 from src/krusty2/, and so does its new spelling)
 
 Anything else that may refer to a moved file is reported as unclassified and left
-alone: stem literals that are also C++ names, a basename that several files share,
-lines about renaming (history), file-name and stem literals in Python whose folder
-changes, path tails whose frame is unknown, loose-case spellings, ``??_C@`` binding
+alone: stem literals that are also C++ names (the report names the lines that build
+a unit path from a name, such as ``f'src/krusty2/{owner}.cpp'``: where a class name
+reaches one, the test needs a map from the class to its unit), a basename that
+several files share, lines about renaming (history), file-name and stem literals in
+Python whose folder changes, path tails whose frame is unknown, loose-case spellings, ``??_C@`` binding
 keys that encode a build path, and includes whose resolution would change.
 ``--apply`` refuses while unclassified references remain unless
 ``--allow-unclassified`` is given.
@@ -56,11 +59,25 @@ order and ``__FILE__`` keys are by basename).
 
 ``--apply`` runs ``git mv`` and writes byte-exact rewrites: files are read as
 Latin-1 and only the matched spans change, so line endings stay as they are.
-Merging two units is out of scope (docs/MOVING_UNITS.md).
+
+``--merge`` is for a unit whose definitions have joined an existing sibling unit
+(docs/MOVING_UNITS.md, U3): DST must exist, and SRC's ``X.bindings.json`` merges
+into DST's. References to SRC's files become references to DST's, as for a
+rename, but a rewrite is reported (``merge``) where the text already names DST
+(the line, or the Python tuple, list, set or dict holding the literal), where
+another merged file becomes DST there too, inside DST, or where a JSON key would
+then exist twice: the merged unit would be listed twice (check positional uses
+such as ``SOURCES[3]``) or name itself. config/units.json and
+config/style_baseline.json are left to the tools that regenerate them (a note
+says which). SRC's header stays. ``--apply`` refuses while SRC holds code (move the
+definitions to their retail places first and leave it without code), appends
+SRC's bindings that DST lacks (one key bound to two addresses is refused; SRC's
+``__FILE__`` key goes when DST has one) and removes SRC's files with ``git rm``.
 """
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import os
 import posixpath
@@ -99,6 +116,14 @@ FILE_KEY_RE = r'__FILE__:'
 PATH_LITERAL_KEY_RE = re.compile(r'"(\?\?_C@[^"]*[A-Za-z]\?3\?2[^"]*(?:motocross|\?2src\?2|\?2samples\?2)[^"]*)"',
                                  re.I)
 HISTORY_RE = re.compile(r'renam', re.I)
+# a unit path built from a name: f'src/krusty2/{owner}.cpp', 'src/krusty2/' + name + '.cpp'
+PATH_TEMPLATE_RE = re.compile(r'\{[A-Za-z_][^{}\'"\n]*\}\.(?:c|cpp|bindings\.json|targets\.json)(?![A-Za-z0-9_])'
+                              r'|\+\s*[\'"]\.(?:c|cpp|bindings\.json|targets\.json)[\'"]')
+# files a tool regenerates from the tree: a merge leaves them to it (their keys would collide)
+GENERATED = {'config/units.json': 'tools/unit_manifest.py --write',
+             'config/style_baseline.json': 'tools/style_lint.py --update'}
+# what is not code in a source: comments and preprocessor lines (with their continuations)
+NOT_CODE_RE = re.compile(r'//[^\n]*|/\*.*?\*/|^[ \t]*#(?:[^\n\\]|\\\r?\n|\\.)*', re.S | re.M)
 
 
 class MoveError(Exception):
@@ -134,6 +159,7 @@ class Plan:
     unclassified: list[Finding] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     pins: list[str] = field(default_factory=list)
+    merged: dict[str, str] = field(default_factory=dict)   # files that merge into an existing one
 
     def files_edited(self) -> list[str]:
         return sorted({e.path for e in self.edits})
@@ -260,6 +286,87 @@ def line_of(text: str, offset: int) -> int:
     return text.count('\n', 0, offset) + 1
 
 
+def py_collection_literals(text: str) -> list[tuple[int, int, int, str, str]]:
+    """The string literals that are items of a tuple, list, set or dict (keys and values)
+    in Python source: (start, end, collection id, value, kind). Empty if it does not parse."""
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return []
+    starts = [0] + [m.end() for m in re.finditer('\n', text)]
+
+    def offset(lineno: int, col: int) -> int:   # ast columns count UTF-8 bytes
+        line = text[starts[lineno - 1]:starts[lineno] if lineno < len(starts) else len(text)]
+        return starts[lineno - 1] + len(line.encode('utf-8')[:col].decode('utf-8', 'ignore'))
+
+    kinds = {ast.Tuple: 'tuple', ast.List: 'list', ast.Set: 'set', ast.Dict: 'dict'}
+    out = []
+    for node in ast.walk(tree):
+        kind = kinds.get(type(node))
+        if kind is None:
+            continue
+        items = node.elts if kind != 'dict' else [k for k in node.keys if k is not None] + node.values
+        for item in items:
+            if isinstance(item, ast.Constant) and isinstance(item.value, str):
+                out.append((offset(item.lineno, item.col_offset), offset(item.end_lineno, item.end_col_offset),
+                            id(node), item.value, kind))
+    return out
+
+
+def json_key_exists(text: str, e: Edit) -> str | None:
+    """The new text of the JSON key the edit falls in, when the file has that key already."""
+    q1, q2 = text.rfind('"', 0, e.start), text.find('"', e.end)
+    if q1 < 0 or q2 < 0 or '\n' in text[q1:q2] or not text[q2 + 1:q2 + 40].lstrip().startswith(':'):
+        return None
+    key = text[q1 + 1:e.start] + e.new + text[e.end:q2]
+    return key if re.search('"' + re.escape(key) + r'"\s*:', text) else None
+
+
+def leftover_code(text: str) -> str:
+    """The code a source still holds once comments and preprocessor lines are gone, abridged."""
+    rest = ' '.join(NOT_CODE_RE.sub(' ', text).split())
+    return rest[:60] + ('...' if len(rest) > 60 else '')
+
+
+def same_address(a, b) -> bool:
+    try:
+        return int(str(a), 16) == int(str(b), 16)
+    except ValueError:
+        return a == b
+
+
+def union_bindings(target_text: str, old_text: str, unit_name: str) -> str:
+    """The target's bindings with the merged unit's other keys appended in their order;
+    the target's own text stays byte for byte. One key bound to two addresses is refused.
+    The merged unit's __FILE__ key goes when the target has one (a unit loads one
+    __FILE__ literal); otherwise it takes the target unit's name (``unit_name``)."""
+    target = json.loads(target_text) if target_text.strip() else {}
+    old = json.loads(old_text) if old_text.strip() else {}
+    if not isinstance(target, dict) or not isinstance(old, dict):
+        raise MoveError('bindings must be JSON objects')
+    has_file = any(k.startswith('__FILE__:') for k in target)
+    added: dict[str, object] = {}
+    for key, value in old.items():
+        if key.startswith('__FILE__:'):
+            if has_file:
+                continue
+            key = '__FILE__:' + unit_name.lower()
+        if key in target or key in added:
+            have = target[key] if key in target else added[key]
+            if not same_address(have, value):
+                raise MoveError(f'{key} is bound to {have} in the target and to {value} in the merged unit')
+            continue
+        added[key] = value
+    if not added:
+        return target_text
+    newline = '\r\n' if '\r\n' in target_text else '\n'
+    lines = (',' + newline).join(f'  {json.dumps(k)}: {json.dumps(v)}' for k, v in added.items())
+    if not target:
+        return '{' + newline + lines + newline + '}' + newline
+    end = target_text.rstrip().rfind('}')
+    return target_text[:end].rstrip() + ',' + newline + lines + newline + target_text[end:]
+
+
 def wholesale_folders(files: list[str], moves: dict[str, str]) -> dict[str, str]:
     """Folders every file of which (recursively) moves to one new folder under the same
     relative path: {old folder: new folder}. Only then is the folder prefix itself
@@ -284,12 +391,16 @@ def wholesale_folders(files: list[str], moves: dict[str, str]) -> dict[str, str]
 # ---------------------------------------------------------------- planning
 
 def expand_moves(root: Path, pairs: list[tuple[str, str]], files: list[str], header: str = 'follow',
-                 also: list[tuple[str, str]] = ()) -> tuple[dict[str, str], dict[str, str]]:
-    """The requested moves plus their companions; raises MoveError on a refusal."""
+                 also: list[tuple[str, str]] = (), merge: bool = False
+                 ) -> tuple[dict[str, str], dict[str, str], dict[str, str]]:
+    """The requested moves plus their companions, and those of them that merge into an
+    existing file (``merge``: a unit into a sibling, its bindings into the sibling's);
+    raises MoveError on a refusal."""
     tracked = set(files)
     tree = Tree(files)
     primary: dict[str, str] = {}
     moves: dict[str, str] = {}
+    merged: dict[str, str] = {}
 
     def add(old: str, new: str, why: str):
         if old in moves and moves[old] != new:
@@ -305,6 +416,14 @@ def expand_moves(root: Path, pairs: list[tuple[str, str]], files: list[str], hea
             raise MoveError(f'{old}: source and destination are the same')
         if posixpath.splitext(old)[1].lower() != posixpath.splitext(new)[1].lower():
             raise MoveError(f'{old} -> {new}: the suffix must stay the same')
+        if merge:
+            if posixpath.splitext(old)[1].lower() not in UNIT_SUFFIXES:
+                raise MoveError(f'{old}: only a unit (.cpp, .c) merges into another')
+            if new not in tracked:
+                hit = tree.lookup(new)
+                raise MoveError(f'merge target {new} is not a tracked file'
+                                + (f' (did you mean {hit}?)' if hit else ''))
+            merged[old] = new
         primary[old] = new
         add(old, new, 'requested')
         old_dir, old_name = posixpath.split(old)
@@ -315,9 +434,14 @@ def expand_moves(root: Path, pairs: list[tuple[str, str]], files: list[str], hea
         for suffix in ('.bindings.json', '.targets.json'):
             companion = posixpath.join(old_dir, old_stem + suffix)
             if companion in tracked:
-                add(companion, posixpath.join(new_dir, new_stem + suffix), 'companion')
+                dest = posixpath.join(new_dir, new_stem + suffix)
+                if merge and dest in tracked:
+                    if suffix == '.targets.json':
+                        raise MoveError(f'{companion} and {dest} both exist: merge the manifests first')
+                    merged[companion] = dest
+                add(companion, dest, 'companion')
         own_header = posixpath.join(old_dir, old_stem + '.h')
-        if own_header in tracked and header != 'keep':
+        if own_header in tracked and header != 'keep' and not merge:
             if header == 'rename':
                 add(own_header, posixpath.join(new_dir, new_stem + '.h'), 'header')
             elif new_dir != old_dir:
@@ -332,6 +456,8 @@ def expand_moves(root: Path, pairs: list[tuple[str, str]], files: list[str], hea
     for old, new in moves.items():
         if new.split('/', 1)[0] == '..' or posixpath.isabs(new):
             raise MoveError(f'{new} is outside the repository')
+        if old in merged:
+            continue
         key = new.casefold()
         if key in seen:
             raise MoveError(f'{seen[key]} and {old} both move to {new}')
@@ -345,30 +471,33 @@ def expand_moves(root: Path, pairs: list[tuple[str, str]], files: list[str], hea
     units = build_units(root, files)
     staying = {posixpath.basename(u).casefold(): u for u in units if u not in moves}
     for old, new in moves.items():
+        if old in merged:
+            continue
         if old in units or (new.endswith('.cpp') and new.split('/', 1)[0] == 'src'):
             clash = staying.get(posixpath.basename(new).casefold())
             if clash:
                 raise MoveError(f'{new}: another build unit has the basename {posixpath.basename(clash)} '
                                 f'({clash}); link order and __FILE__ keys are by basename')
-    news = Counter(posixpath.basename(n).casefold() for o, n in moves.items() if o in units)
+    news = Counter(posixpath.basename(n).casefold() for o, n in moves.items() if o in units and o not in merged)
     for name, count in news.items():
         if count > 1:
             raise MoveError(f'two moved build units would share the basename {name}')
-    return primary, moves
+    return primary, moves, merged
 
 
 class Planner:
     def __init__(self, root: Path, moves: dict[str, str], primary: dict[str, str], files: list[str],
-                 stem_literals: str = 'auto'):
+                 stem_literals: str = 'auto', merged: dict[str, str] | None = None):
         self.root = root
         self.moves = moves
         self.primary = primary
+        self.merged = dict(merged or {})
         self.files = files
         self.stem_policy = stem_literals
         self.old_tree = Tree(files)
         self.new_tree = Tree([moves.get(f, f) for f in files])
         self.dirs = include_dirs(root)
-        self.plan = Plan(root, moves, primary)
+        self.plan = Plan(root, moves, primary, merged=self.merged)
         self.taken: dict[str, list[tuple[int, int]]] = defaultdict(list)
         self._identifiers: set[str] | None = None
         by_base: dict[str, list[str]] = defaultdict(list)
@@ -426,6 +555,8 @@ class Planner:
                 texts[rel] = text
         self.texts = texts
         for rel, text in texts.items():
+            if rel in self.merged:
+                continue   # merged away: its text goes
             self.scan_manifest(rel, text)
             self.scan_includes(rel, text)
             self.scan_doc_links(rel, text)
@@ -437,6 +568,8 @@ class Planner:
             self.scan_leftovers(rel, text)
         self.check_bindings()
         self.link_order_notes()
+        if self.merged:
+            self.merge_checks()
         self.plan.edits.sort(key=lambda e: (e.path, e.start))
         self.plan.unclassified.sort(key=lambda f: (f.path, f.line))
         return self.plan
@@ -662,14 +795,29 @@ class Planner:
             new, follows = self._stem_map[stem]
             if not follows:
                 self.report(rel, text, m.start(2), m.end(2), 'stem',
-                            'stem literal and the folder changes: check how the path is built')
+                            'stem literal and the folder changes: check how the path is built'
+                            + self.template_hint(text))
             elif self.stem_policy == 'none':
                 self.report(rel, text, m.start(2), m.end(2), 'stem', 'stem literal (--stem-literals none)')
             elif self.stem_policy == 'auto' and stem in self.identifiers:
                 self.report(rel, text, m.start(2), m.end(2), 'stem',
-                            f'stem literal, but {stem} is also a C/C++ name: a file stem or a class?')
+                            f'stem literal, but {stem} is also a C/C++ name: a file stem or a class?'
+                            + self.template_hint(text))
             else:
                 self.edit(rel, text, m.start(2), m.end(2), new, 'stem')
+
+    @staticmethod
+    def template_hint(text: str) -> str:
+        """The lines that build a unit path from a name (``f'src/krusty2/{owner}.cpp'``,
+        ``'src/krusty2/' + name + '.cpp'``). A literal that is a class name too may reach
+        one: then the test needs a map from the class to its unit, not a new literal."""
+        lines = sorted({line_of(text, m.start()) for m in PATH_TEMPLATE_RE.finditer(text)})
+        if not lines:
+            return ''
+        shown = ', '.join(map(str, lines[:4])) + (', ...' if len(lines) > 4 else '')
+        many = len(lines) > 1
+        return (f'; line{"s" if many else ""} {shown} build{"" if many else "s"} a unit path from a name: '
+                'where a class name reaches it, map the class to its unit')
 
     def scan_leftovers(self, rel: str, text: str) -> None:
         """path-suffix for a unique tail of a moved path; otherwise report path tails and
@@ -755,6 +903,98 @@ class Planner:
         frame = old[:len(old) - len(tail)]
         return prefix + new[len(frame):] if new.startswith(frame) else None
 
+    def merge_checks(self) -> None:
+        """A rewrite into a merge target is reported instead where the text already names
+        the target (its line, or the Python tuple, list, set or dict holding the literal),
+        where another merged file becomes the same target there, inside the target
+        itself, or where a JSON key would then exist twice: the merged unit would be
+        listed twice, or name itself. The files a tool regenerates are left to it."""
+        by_name: dict[str, str] = {}
+        for old in self.merged:
+            base = posixpath.basename(old)
+            by_name[base] = old
+            by_name.setdefault(base.lower(), old)          # __FILE__ keys are lower case
+            if posixpath.splitext(old)[1].lower() in UNIT_SUFFIXES:
+                by_name[posixpath.splitext(base)[0]] = old   # stem literals
+
+        def source_of(e: Edit) -> str | None:
+            tail = e.old.split('#', 1)[0].replace('\\', '/').rstrip('/').rsplit('/', 1)[-1]
+            return by_name.get(tail) or (by_name.get(tail.lower()) if e.kind == 'file-key' else None)
+
+        def names_re(target: str) -> re.Pattern:
+            base = posixpath.basename(target)
+            alternatives = [LEFT + re.escape(base) + RIGHT, re.escape(FILE_KEY_RE + base.lower()) + RIGHT]
+            if posixpath.splitext(base)[1].lower() in UNIT_SUFFIXES:
+                alternatives.append(r'(?P<q>[\'"])' + re.escape(posixpath.splitext(base)[0]) + r'(?P=q)')
+            return re.compile('|'.join(alternatives))
+
+        mine = [(e, self.merged[s]) for e in self.plan.edits for s in [source_of(e)] if s in self.merged]
+        named = {t: names_re(t) for t in set(self.merged.values())}
+        owner: dict[str, str] = {}   # each merged file -> the unit it joins
+        for o, t in self.merged.items():
+            if posixpath.splitext(o)[1].lower() in UNIT_SUFFIXES:
+                owner[o] = owner[posixpath.splitext(o)[0] + '.bindings.json'] = t
+        flagged: dict[int, str] = {}
+        by_line: dict[tuple[str, int, str], set[str]] = defaultdict(set)
+        for e, target in mine:
+            by_line[(e.path, e.line, target)].add(source_of(e))
+        collections = {}
+        dropped: set[int] = set()
+        for e, target in mine:
+            old = source_of(e)
+            base_old, base_target = posixpath.basename(old), posixpath.basename(target)
+            text = self.texts[e.path]
+            start = text.rfind('\n', 0, e.start) + 1
+            end = text.find('\n', e.start)
+            line = text[start:end if end >= 0 else len(text)]
+            if e.path in GENERATED:
+                dropped.add(id(e))
+                note = f'{e.path} is generated: run {GENERATED[e.path]} after the merge'
+                if note not in self.plan.notes:
+                    self.plan.notes.append(note)
+            elif e.path in (target, owner.get(old, target)):
+                flagged[id(e)] = f'names {base_old} inside {posixpath.basename(e.path)}, which it merges into: reword'
+            elif e.path.endswith('.json') and json_key_exists(text, e):
+                flagged[id(e)] = f'the key {json_key_exists(text, e)} exists already: merge the two entries'
+            elif named[target].search(line):
+                flagged[id(e)] = f'the line names {base_target} already: the merged unit would appear twice'
+            elif len(by_line[(e.path, e.line, target)]) > 1:
+                others = sorted(posixpath.basename(s) for s in by_line[(e.path, e.line, target)] if s != old)
+                flagged[id(e)] = f'{base_old} and {", ".join(others)} both become {base_target} on this line'
+            elif e.path.endswith('.py'):
+                if e.path not in collections:
+                    collections[e.path] = py_collection_literals(text)
+                found = collections[e.path]
+                holder = next((c for c in found if c[0] <= e.start and e.end <= c[1]), None)
+                if holder is None:
+                    continue
+                siblings = [c for c in found if c[2] == holder[2] and c is not holder]
+                if any(named[target].search(repr(c[3])) for c in siblings):
+                    flagged[id(e)] = (f'the {holder[4]} holding it names {base_target} already: the merged '
+                                      'unit would be listed twice (check positional uses)')
+                else:
+                    twins = {source_of(x) for x, t in mine if t == target and x.path == e.path
+                             and any(c[0] <= x.start and x.end <= c[1] for c in siblings)}
+                    twins.discard(old)
+                    if twins:
+                        flagged[id(e)] = (f'{base_old} and {", ".join(sorted(posixpath.basename(s) for s in twins))} '
+                                          f'both become {base_target} in this {holder[4]}')
+        if not flagged and not dropped:
+            return
+        keep = []
+        for e in self.plan.edits:
+            reason = flagged.get(id(e))
+            if reason is None:
+                if id(e) not in dropped:
+                    keep.append(e)
+                continue
+            text = self.texts[e.path]
+            start = text.rfind('\n', 0, e.start) + 1
+            end = text.find('\n', e.start)
+            line = text[start:end if end >= 0 else len(text)]
+            self.plan.unclassified.append(Finding(e.path, e.line, 'merge', line.strip()[:160], reason))
+        self.plan.edits = keep
+
     def check_bindings(self) -> None:
         for old in self.moves:
             if not old.endswith('.bindings.json'):
@@ -767,11 +1007,15 @@ class Planner:
     def link_order_notes(self) -> None:
         units = build_units(self.root, self.files)
         before = sorted(units, key=lambda p: (posixpath.basename(p).casefold(), p.casefold()))
-        after = sorted((self.moves.get(u, u) for u in units),
+        after = sorted((self.moves.get(u, u) for u in units if u not in self.merged),
                        key=lambda p: (posixpath.basename(p).casefold(), p.casefold()))
-        back = {v: k for k, v in self.moves.items()}
+        back = {v: k for k, v in self.moves.items() if k not in self.merged}
         for old, new in self.primary.items():
             if old not in units:
+                continue
+            if old in self.merged:
+                self.plan.notes.append(f'link order: {posixpath.basename(old)} goes; its code links in '
+                                       f'{posixpath.basename(new)}')
                 continue
             i, j = before.index(old), after.index(new)
             prev_b = before[i - 1] if i else None
@@ -806,11 +1050,11 @@ def fixture_pins(root: Path, plan: Plan) -> list[str]:
 
 
 def plan_moves(root: Path, pairs, header: str = 'follow', also=(), stem_literals: str = 'auto',
-               pins: bool = True) -> Plan:
+               pins: bool = True, merge: bool = False) -> Plan:
     root = Path(root)
     files = repository_files(root)
-    primary, moves = expand_moves(root, list(pairs), files, header, list(also))
-    plan = Planner(root, moves, primary, files, stem_literals).run()
+    primary, moves, merged = expand_moves(root, list(pairs), files, header, list(also), merge)
+    plan = Planner(root, moves, primary, files, stem_literals, merged).run()
     if pins:
         plan.pins = fixture_pins(root, plan)
     return plan
@@ -820,11 +1064,14 @@ def plan_moves(root: Path, pairs, header: str = 'follow', also=(), stem_literals
 
 def summary(plan: Plan, every: bool = False) -> str:
     kinds = plan.by_kind()
-    lines = [f'move_unit: {len(plan.moves)} file(s) move, {len(plan.edits)} edit(s) in '
+    head = (f'{len(plan.moves)} file(s) move or merge ({len(plan.merged)} into existing files)' if plan.merged
+            else f'{len(plan.moves)} file(s) move')
+    lines = [f'move_unit: {head}, {len(plan.edits)} edit(s) in '
              f'{len(plan.files_edited())} file(s), {len(plan.unclassified)} unclassified']
     lines.append('moves:')
     for old, new in sorted(plan.moves.items()):
-        lines.append(f'  {old} -> {new}' + ('' if old in plan.primary else '  (companion)'))
+        lines.append(f'  {old} -> {new}' + ('  (merge)' if old in plan.merged
+                                            else '' if old in plan.primary else '  (companion)'))
     lines.append('edits by kind:')
     for kind, edits in kinds.items():
         per_file = Counter(e.path for e in edits)
@@ -853,7 +1100,7 @@ def summary(plan: Plan, every: bool = False) -> str:
     if plan.pins:
         lines.append('object-hash pins to re-verify after the move (repin only a __FILE__-name change):')
         lines += [f'  {p}' for p in plan.pins]
-    news = ' '.join(sorted(n for o, n in plan.moves.items()))
+    news = ' '.join(sorted(set(plan.moves.values())))
     lines.append('after --apply: PYTHONPATH=. python tools/tests_for.py ' + news + ' --why')
     return '\n'.join(lines)
 
@@ -864,28 +1111,49 @@ def as_json(plan: Plan) -> dict:
         'edits': [e.__dict__ for e in plan.edits],
         'edit_counts': {k: len(v) for k, v in plan.by_kind().items()},
         'unclassified': [f.__dict__ for f in plan.unclassified],
-        'notes': plan.notes, 'pins': plan.pins,
+        'notes': plan.notes, 'pins': plan.pins, 'merged': plan.merged,
     }
 
 
 def apply_plan(plan: Plan) -> list[str]:
-    """git mv every move, then write the rewritten texts. Returns the paths written."""
+    """git mv every move, then write the rewritten texts; a merge appends the merged
+    unit's bindings to the target's and removes its files. Every refusal comes before
+    the first change. Returns the paths written."""
     root = plan.root
-    edited = plan.files_edited()
+    for old, new in sorted(plan.merged.items()):
+        if posixpath.splitext(old)[1].lower() in UNIT_SUFFIXES:
+            left = leftover_code((root / old).read_bytes().decode('latin-1'))
+            if left:
+                raise MoveError(f'{old} still holds code ({left}): move its definitions to their places '
+                                f'in {new} first')
     contents = {}
-    for path in edited:
-        text = (root / path).read_bytes().decode('latin-1')
-        contents[path] = plan.new_text(path, text).encode('latin-1')
+    for path in plan.files_edited():
+        if path not in plan.merged:
+            contents[path] = plan.new_text(path, (root / path).read_bytes().decode('latin-1'))
+    for old, new in sorted(plan.merged.items()):
+        if old.endswith('.bindings.json'):
+            unit = next((t for o, t in plan.merged.items() if posixpath.splitext(o)[1].lower() in UNIT_SUFFIXES
+                         and posixpath.splitext(o)[0] + '.bindings.json' == old), new)
+            base = contents.get(new)
+            if base is None:
+                base = (root / new).read_bytes().decode('latin-1')
+            contents[new] = union_bindings(base, (root / old).read_bytes().decode('latin-1'),
+                                           posixpath.basename(unit))
     for old, new in sorted(plan.moves.items()):
+        if old in plan.merged:
+            continue
         (root / new).parent.mkdir(parents=True, exist_ok=True)
         git(root, 'mv', '--', old, new)
     written = []
-    for path, data in contents.items():
+    for path, text in contents.items():
+        data = text.encode('latin-1')
         target = root / plan.moves.get(path, path)
         target.write_bytes(data)
         if target.read_bytes() != data:
             raise MoveError(f'{target}: write did not round-trip')
         written.append(plan.moves.get(path, path))
+    for old in sorted(plan.merged):
+        git(root, 'rm', '-q', '-f', '--', old)
     return written
 
 
@@ -906,6 +1174,9 @@ def main(argv=None) -> int:
     ap.add_argument('--batch', type=Path, help='JSON list of [old, new] pairs, planned together')
     ap.add_argument('--header', choices=('follow', 'rename', 'keep'), default='follow',
                     help='the unit\'s same-stem header: follow the folder (default), take the new stem, or stay')
+    ap.add_argument('--merge', action='store_true',
+                    help='SRC\'s definitions have joined DST, an existing unit: rewrite references to it, '
+                         'union the bindings and remove its files (--apply)')
     ap.add_argument('--also', nargs=2, action='append', default=[], metavar=('OLD', 'NEW'),
                     help='move another file with it (a doc, a fixture), rewriting its references too')
     ap.add_argument('--stem-literals', choices=('auto', 'all', 'none'), default='auto',
@@ -923,7 +1194,8 @@ def main(argv=None) -> int:
         ap.error('give SRC and DST, or --batch')
     try:
         pairs = load_batch(args.batch) if args.batch else [(args.src, args.dst)]
-        plan = plan_moves(args.root, pairs, args.header, [tuple(a) for a in args.also], args.stem_literals)
+        plan = plan_moves(args.root, pairs, args.header, [tuple(a) for a in args.also], args.stem_literals,
+                          merge=args.merge)
     except MoveError as exc:
         print(f'move_unit: refused: {exc}', file=sys.stderr)
         return 2
@@ -942,7 +1214,11 @@ def main(argv=None) -> int:
     except MoveError as exc:
         print(f'move_unit: apply failed: {exc}', file=sys.stderr)
         return 2
-    print(f'move_unit: applied {len(plan.moves)} move(s), rewrote {len(written)} file(s)')
+    if plan.merged:
+        print(f'move_unit: applied {len(plan.moves) - len(plan.merged)} move(s) and {len(plan.merged)} '
+              f'merge(s), rewrote {len(written)} file(s)')
+    else:
+        print(f'move_unit: applied {len(plan.moves)} move(s), rewrote {len(written)} file(s)')
     return 0
 
 
