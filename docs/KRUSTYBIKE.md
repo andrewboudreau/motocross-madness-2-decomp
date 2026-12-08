@@ -64,9 +64,10 @@ Three member types follow from how other units read the members; each has a
 
 ## Data
 
-The file data is in retail `.data` order (`0x0056cb88..0x0056d0a4`). The
-network and stall controls just before it (`0x0056cb3c..0x0056cb68`) are
-KrustyBikeState.cpp's ([KRUSTY_BIKE_STATE.md](KRUSTY_BIKE_STATE.md)).
+The file data is in retail `.data` order. The network and stall controls
+(`0x0056cb3c..0x0056cb68`) open it ([KRUSTY_BIKE_STATE.md](KRUSTY_BIKE_STATE.md));
+after the engine-size table (BikeClassData.cpp's) and an unbound word, the
+rest runs `0x0056cb88..0x0056d0a4`.
 
 - `s_KrustyTricks` (`0x0056cb88`): six `{id, name[32]}` records. CreateWrecker
   (slot 97) registers the wrecker's indexed clips by these names. Retail keeps

@@ -1,18 +1,41 @@
 # KrustyBike scalar state
 
-`src/krusty2/KrustyBikeState.cpp` supplies twelve writable scalars already
-used by canonical `KrustyBike.cpp`. This data-only grouping does not
-claim original translation-unit ownership. The existing declarations in
-`KrustyBikeTypes.h` are unchanged. The provider needs only built-in scalar types;
-including that class header would introduce unrelated per-TU vector constants
-and their dynamic initializers.
+`src/krusty2/KrustyBike.cpp` defines fourteen writable scalars that only it
+uses: the network settings and the stall hold InterpolateNetworkState reads,
+and the force-feedback pad's airborne flag. The declarations in
+`KrustyBikeTypes.h` are unchanged.
+
+## Owner
+
+`KrustyBikeState.cpp` defined them alone until W4 U5 (2026-12-08) merged it
+into KrustyBike.cpp, which defines them at the head of its file data, in
+`.data` order, with the two zero-filled words after them.
+
+- The two zero-filled words (`g_kbUseLatencyThreshold` `0x67c3a0`,
+  `g_kbPadActive` `0x67c3ac`) lie inside KrustyBike.obj's `.bss`, between its
+  own vector constants (`0x67c338..0x67c373`) and the TimeTo60 stopwatch
+  (`0x67c3b0`, `0x67c3b4`). One object's `.bss` is contiguous, so they are
+  the unit's (strong inference).
+- The twelve file-backed words (`0x56cb3c..0x56cb6b`) follow
+  Krusty3DObjects.obj's strings and precede the engine-size table
+  (`0x56cb6c`), an unbound word at `0x56cb80` whose value, `0x67c374`, is
+  an address in the unit's `.bss`, and the unit's own file data
+  (`s_KrustyTricks` `0x56cb88`).
+  VC6 puts an object's plain `.data` ahead of its strings, so they are not
+  Krusty3DObjects.obj's; no unit links between the two, and only
+  KrustyBike.cpp reads them. The position would also fit a data-only object
+  of its own, so this part is provisional (adjacency and the user).
+
+VC6 places the twelve at `.data` offsets 0..44, ahead of `s_KrustyTricks`,
+and the two words in alignment padding of the unit's `.bss`; no code section
+changed, and the data comparer places all fourteen equal from KrustyBike.obj.
 
 ## Storage and runtime writes
 
 Values below are confirmed from the executable pinned by SHA-256
 `31fde4cc686a5ee89ef9095b90235325b195596867ecacefe511263e1509b874`.
 All reside in retail `.data` with characteristics `0xc0000040` (read/write).
-Addresses through `0x56cb60` have file-backed four-byte values. The two addresses
+Addresses through `0x56cb68` have file-backed four-byte values. The two addresses
 at `0x67c3a0` and `0x67c3ac` are beyond the section's raw bytes, within its virtual
 size, and therefore loader-zeroed. Names remain inferred from decoded usage and
 configuration literals; scalar widths and write destinations are confirmed.
@@ -37,14 +60,14 @@ The first eleven receive configuration values in the existing complete
 Its three float writes use `fstp dword ptr`, following the configuration result
 conversion to seconds. The file's ExtrapLimit is **0.5f**, whereas the loader's
 100 ms fallback becomes **0.1f** at that later phase. The other defaults are
-500 ms and 200 ms. The provider preserves the initial bytes; it neither runs nor
-replaces those existing runtime configuration reads. Slot 94 at `0x4963f0`
+500 ms and 200 ms. The definitions keep the initial bytes; the loader's
+configuration reads replace them at run time. Slot 94 at `0x4963f0`
 (236 bytes) sets the pad-active latch to one and clears it to zero.
 
 The former `g_kbZeroVec` (0x0067c348) is KrustyBike.cpp's own `kVec3Zero`.
 `g_kbStallThreshold` 0x0056cb64 (1.0) and `g_kbStallHoldSec` 0x0056cb68 (3.0)
-are now defined in `src/krusty2/KrustyBikeState.cpp` after the network
-controls, in `.data` order; that is a data grouping, not an ownership claim.
+follow the network controls in `.data`; InterpolateNetworkState only reads
+them.
 
 ## Verification
 
@@ -54,15 +77,9 @@ $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_krusty_bike_state.py -v
 ```
 
-Authentic VC6 SP3 produces exactly twelve public definitions: 40 initialized
-bytes and 8 BSS bytes, with writable/readable section attributes and the expected
-four-byte extent for each scalar. There are no instructions, CRT initializer
-entries, external imports or runtime/data relocations (ordinary debug symbol
-relocations remain). The test compares all stored bytes and zero-fill provenance,
-checks each independently decoded write destination, verifies the actual caller
-COFF imports consume every provider, and retains all **76 complete strict
-KrustyBike comparisons**. These include the loader and pad-latch methods.
-
-Before the game linked, the isolated real build compiled 196/196 translation
-units and reduced unresolved names from 554 to 542: exactly these twelve were
-removed and none added. This closed storage dependencies.
+The test compiles KrustyBike.cpp and checks each scalar's definition in its
+object: initialized `.data` words with their file values, zero-filled `.bss`
+words, four bytes each. It checks that the unit's code names every one, the
+retail bytes and zero-fill provenance and each independently decoded write
+destination, and retains all **76 complete strict KrustyBike comparisons**.
+These include the loader and pad-latch methods.

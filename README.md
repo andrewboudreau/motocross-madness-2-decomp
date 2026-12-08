@@ -19,7 +19,7 @@ byte-for-byte equal to retail; 161 functions still differ.
 
 | Measure | Value |
 |---|---|
-| Source build | 201/201 translation units compile and link, all from `src/krusty2`; no bring-up or sample code |
+| Source build | 200/200 translation units compile and link, all from `src/krusty2`; no bring-up or sample code |
 | Linked census | 2695 of 2856 bound functions of 32 bytes or more are strict exact: 870,146 of 1,187,035 bytes (73.3%); 161 differ |
 | Calibration | 3062 of 3063 selected targets strict exact, in 3114 cases |
 | Physics runner | 1095 of 1155 comparisons strict exact |

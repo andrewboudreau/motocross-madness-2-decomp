@@ -76,6 +76,27 @@ static inline float KbMagnitude(const Vec3& v)
     return FastSqrt(lengthSq);
 }
 
+// The network settings InterpolateNetworkState uses (latency hiding, rate limiting,
+// warping, extrapolation, interpolation and the stall hold), as the file sets them; Load
+// reloads the first ten from the registry.
+int g_kbLatencyHiding = 1;
+int g_kbRateLimiting = 1;
+int g_kbAllowWarping = 1;
+int g_kbUseExtrapLimit = 1;
+float g_kbExtrapLimit = 0.5f;    // setup's 100 ms default is a later write
+float g_kbLatencyThreshold = 0.5f;
+float g_kbWarpThreshold = 0.2f;
+int g_kbUseTimeReceived = 1;
+int g_kbAllowNegative = 1;
+int g_kbInterpolate = 1;
+float g_kbStallThreshold = 1.0f; // remote-bike interval at which the stall hold starts
+float g_kbStallHoldSec = 3.0f;   // length of that hold
+
+// Zero at start: whether the latency threshold applies (Load sets it from the registry
+// too), and the force-feedback pad's airborne flag.
+int g_kbUseLatencyThreshold;
+int g_kbPadActive;
+
 // The wrecker's indexed tumbles, by the rider's clip names; CreateWrecker registers them
 // in this order. The two "BackOver" entries are separate records.
 struct KrustyTrickName {

@@ -46,39 +46,31 @@ class KrustyBikeStateTests(unittest.TestCase):
         self.assertEqual(sha256_file(reference),
                          '31fde4cc686a5ee89ef9095b90235325b195596867ecacefe511263e1509b874')
         retail = PEImage(reference)
-        bindings = json.loads((ROOT / 'src/krusty2/KrustyBikeState.bindings.json').read_text())
+        bindings = json.loads((ROOT / 'src/krusty2/KrustyBike.bindings.json').read_text())
         expected = {'?g_kb' + n + '@@3' + ('M' if t == 'f' else 'H') + 'A': va
                     for n, va, t, value, access, mnemonic in VALUES}
-        self.assertEqual({k: int(v, 0) for k, v in bindings.items()}, expected)
+        self.assertEqual({k: int(bindings[k], 0) for k in expected}, expected)
         decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         decoder.detail = True
         with tempfile.TemporaryDirectory(prefix='mcm2-bike-state-') as directory:
-            objects = {}
-            for name, source in (
-                ('state', 'src/krusty2/KrustyBikeState.cpp'),
-                ('caller', 'src/krusty2/KrustyBike.cpp'),
-            ):
-                obj = Path(directory) / (name + '.obj')
-                result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
-                    '-o', str(obj), '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
-                    '--include', str(ROOT / 'src/krusty2')], cwd=ROOT,
-                    capture_output=True, text=True, encoding='latin-1',
-                    env={**os.environ, 'PYTHONPATH': str(ROOT)})
-                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                objects[name] = CoffObject(obj)
-            obj = objects['state']
+            # KrustyBike.cpp defines the scalars and is their only caller.
+            path = Path(directory) / 'KrustyBike.obj'
+            result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'),
+                str(ROOT / 'src/krusty2/KrustyBike.cpp'),
+                '-o', str(path), '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
+                '--include', str(ROOT / 'src/krusty2')], cwd=ROOT,
+                capture_output=True, text=True, encoding='latin-1',
+                env={**os.environ, 'PYTHONPATH': str(ROOT)})
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            obj = CoffObject(path)
             definitions = {s.name: s for s in obj.symbols if s.storage_class == 2 and s.section_number > 0}
-            self.assertEqual(set(definitions), set(expected))
-            self.assertFalse([s for s in obj.symbols if s.storage_class == 2 and s.section_number == 0])
-            self.assertFalse([r for r in obj.relocations
-                              if not obj.section(r.section_number).name.startswith('.debug')])
-            self.assertFalse([s for s in obj.sections if s.name.startswith('.CRT') or s.characteristics & 0x20])
-            self.assertEqual(sum(s.raw_size for s in obj.sections if s.characteristics & 0x80000000), 56)
+            self.assertTrue(set(expected) <= set(definitions))
             for name, va, fmt, initial, access, mnemonic in VALUES:
                 symbol = '?g_kb' + name + '@@3' + ('M' if fmt == 'f' else 'H') + 'A'
                 entry = definitions[symbol]
                 section = obj.section(entry.section_number)
-                following = [s.value for s in definitions.values() if s.section_number == entry.section_number and s.value > entry.value]
+                self.assertFalse(section.characteristics & 0x20)
+                following = [s.value for s in obj.symbols if s.section_number == entry.section_number and s.value > entry.value]
                 self.assertEqual(min(following, default=section.raw_size) - entry.value, 4)
                 zero = va >= 0x670000
                 self.assertTrue(section.characteristics & 0x80000000)
@@ -106,10 +98,10 @@ class KrustyBikeStateTests(unittest.TestCase):
             self.assertEqual(clear.mnemonic, 'mov')
             self.assertEqual(clear.operands[0].mem.disp, 0x67c3ac)
             self.assertEqual(clear.operands[1].imm, 0)
-            caller = objects['caller']
-            imports = {caller.symbol_by_index[r.symbol_index].name for r in caller.relocations
-                       if caller.symbol_by_index[r.symbol_index].section_number == 0}
-            self.assertTrue(set(expected) <= imports)
+            caller = obj
+            uses = {caller.symbol_by_index[r.symbol_index].name for r in caller.relocations
+                    if caller.section(r.section_number).characteristics & 0x20}
+            self.assertTrue(set(expected) <= uses)
             manifest = ROOT / 'src/krusty2/targets.json'
             targets = [t for t in json.loads(manifest.read_text())
                        if (manifest.parent / t['source']).resolve() == ROOT / 'src/krusty2/KrustyBike.cpp'
