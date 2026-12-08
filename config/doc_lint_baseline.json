@@ -1,8 +1,6 @@
 {
   "notes": "Ratchet baseline for tools/doc_lint.py: per tracked Markdown file, the number of dead path and dead anchor references it holds. static_check fails when a count rises above its entry; a file or rule not listed allows none. Lower the counts with `python tools/doc_lint.py --update`; raising one needs --allow-increase (the rules are in the tool's docstring).",
   "files": {
-    "docs/EDIT_BOX_ON_CHAR.md": {"dead-path": 2},
-    "docs/GAMEUI.md": {"dead-path": 2},
     "docs/INITIALIZERS.md": {"dead-path": 1},
     "docs/INLINE_SHOCK_AXIS.md": {"dead-path": 1},
     "docs/MOVING_UNITS.md": {"dead-path": 1},

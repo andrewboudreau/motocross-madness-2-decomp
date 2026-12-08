@@ -411,11 +411,8 @@ TextureHasColor `0x0047b490` (119/220) in
 [resource parser](#uidialogreaddialogresource) `0x0046a920` (1615/16130) and
 [UIDropDownList::LayoutParts](#uidropdownlistlayoutparts) `0x0047a400`
 (887/962).
-UIMultiState::Draw `0x00478570` became strict exact on 2026-11-28
-([MULTI_STATE_DRAW.md](MULTI_STATE_DRAW.md)). The first five, UIMultiState::Draw and
-TextureHasColor were the `samples/ui/` fragments that the aggregate
-`samples/ui/GameUiNearMisses.cpp` included until 2026-11-28; they moved with
-unchanged scores and resolved digests. UIControl's deleting destructor
+UIMultiState::Draw `0x00478570` is strict exact since 2026-11-28
+([MULTI_STATE_DRAW.md](MULTI_STATE_DRAW.md)). UIControl's deleting destructor
 (`0x00470430`) is byte-exact and calibrated from gameui.cpp with the
 UIControl constructor.
 

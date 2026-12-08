@@ -26,21 +26,14 @@ all 11 direct calls, all 12 indirect calls, tables, returns, and boundaries.
 
 ## Source and dependency evidence
 
-The body is at its retail position in gameui.cpp, tagged `//! nonmatching` (until 2026-11-28 in `samples/ui/`, included by the aggregate `samples/ui/GameUiNearMisses.cpp`; the move kept every score and resolved digest).
-Earlier, when `GameUiNearMisses.cpp` first included the standalone body, a fresh
-same-path before/after comparison preserved **all 733 nondebug sections and
-3,912 relocations**, including every other complete strict/partial body,
-constants, vtables, and embedded filenames. There were no exclusions or
-filename substitutions in that extraction proof. Private reproduction is in
-`work/editbox45/preserve.py` and `extraction-proof.json`, with `before.obj` and
-`after.obj` produced from the same aggregate source path.
+The body is at its retail position in gameui.cpp, tagged `//! nonmatching`.
 
-The retained whole-object pin (now of gameui.cpp, still 733 nondebug
-sections and 3,914 relocations) normalizes only the checkout-dependent paths
-of the two `__FILE__` strings, gameui.cpp's and ContainerList.h's. All
-remaining section bytes, attributes, and relocation
-destinations/addends are retained. The standalone function equals the
-aggregate function, including its internal-label relocation offsets.
+The retained whole-object pin of gameui.cpp (733 nondebug sections and 3,914
+relocations) normalizes only the checkout-dependent paths of the two
+`__FILE__` strings, gameui.cpp's and ContainerList.h's. All remaining section
+bytes, attributes, and relocation destinations/addends are retained. The
+standalone function equals the one in gameui.cpp's object, including its
+internal-label relocation offsets.
 
 The candidate emits two nondebug sections: compiler directives and a
 1,056-byte text section containing the complete 1,044-byte function, its
