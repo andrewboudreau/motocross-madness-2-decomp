@@ -103,6 +103,11 @@ refused, so rekey renumbered `_$E` initializers first; the old `__FILE__`
 key goes when the target has one) and removes the old files with `git rm`.
 Then run the proofs of the merge recipe (U3 below).
 
+A body kept out of line keeps its calls when it joins its callers' unit:
+/O2 implies /Ob1, which expands only functions declared inline or defined in
+their class. So a caller
+is no reason to keep a fold or a helper in a file of its own (U5, 2026-12-07).
+
 ## The unit manifest
 
 ```bash

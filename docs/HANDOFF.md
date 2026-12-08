@@ -72,7 +72,7 @@ reason cited from the aligned listing (ROADMAP W7).
 | 13c1823a..1bdc7549 | W7: RadarOverlay::DrawTrackOutline 0x51c720 and the SP and MP race-info `HandleEvent` 0x4507a0 and 0x4513a0 are exact (block-scoped buffers make VC6 reload through the address kept from the loop test; both extents are now registered in full). LoadEventObjects 0x4de590 rose from 5876 to 6140 of 7952 and WriteTga 0x512990 from 418 to 570 of 1074 ([TGAFILE](TGAFILE.md) records that its census score fell). [PRECOMPILED_HEADERS](PRECOMPILED_HEADERS.md): retail's set-bearing units were `/YX` creators; a blanket PCH build costs 2 exact functions, so the build has none. SegmentSegmentDistance 73 -> 613/1471 is on a branch, not merged: it moves expected values in two test files. |
 | 510fc421, 31bc7b94 | W5 S1: 4,940 address comments that a binding or calibration case holds are gone (`tools/strip_address_comments.py`; token_equiv 340 files, objproof 222 IDENTICAL). Kept text is capitalised as a sentence unless it starts with a code word. The style lint has a ratchet baseline and `make prepush` runs the pre-push checks. |
 | (W3 shadow slice) | The shadow fill left the bring-up folder for `src/krusty2/FillTriangle.cpp`. The edge set-up 0x461d60 is a constructor (retail returns `this` in eax) and strict exact with a named initial numerator; the rasteriser 0x461e60 follows Hecker's TextureMapTriangle, returns 1 and is 653/1636. `X87FloatToInt.h` is deleted and AutoRaceTick left the game for the runtime's port, so no bring-up code is linked. |
-| f9939d5d, f7a2a536, 5275cb2e | PickFollowedRacer 0x4a9d20 (the retry counter declared in the random-pick branch) and CreatePodiumScene 0x45d480 (x*x held in a double) are exact; the picker moved into FollowRacer.cpp and no sample is linked. |
+| f9939d5d, f7a2a536, 5275cb2e | PickFollowedRacer 0x4a9d20 (the retry counter declared in the random-pick branch) and CreatePodiumScene 0x45d480 (x*x held in a double) are exact; the picker moved into MPFollow.cpp (then FollowRacer.cpp) and no sample is linked. |
 | 88eed16b, 5891643e | The gearbox views VehicleSpeedState and TireAux are folded into EngineGearbox, and its destructor is the shared 0x464e90. VehicleWheelAux stays a view, because dropping its forward declaration costs CreateRacers 6 bytes. SoultreePhysicsBaseObject +0xfc is a Vec3. KbSink loses its phantom slots. Terrain +0xbe8 is 3 in all 51 retail tracks. See NAMING.md. |
 | 4b957d0c, d8b4e20e | TerrainVec3 is folded into Vec3. The free operators are in `src/krusty2/Vec3Ops.h`, and Terrain.cpp emits `Vec3::operator*=` itself. SimulateLookAhead goes 1742 -> 1763. CollisionVec3 is not a name-only fold: its constructor is declared only. See NAMING.md. |
 
@@ -214,6 +214,11 @@ code 0x407440 and 0x47caa0, frame 0x44b200 and 0x46a920.
 - **Path-dependent pin.** The SceneManager pin in
   `tests/fixtures/soultree_attachment_emitters_objects.json` fails in a git
   worktree. Never repin it from a worktree.
+- **Member renames.** `tools/rename_members.py` rewrites a member access per
+  line, so a line that also reads another struct's member of the same name
+  gets that one renamed too; VC6 then names the other struct, and the line
+  needs a hand. Units it cannot compile at /O2 (three test fixtures that the
+  tests build at /Od) it skips: check them by hand.
 - **Decorators.** Never put code between `@unittest.skipUnless` and its class.
   A helper placed there broke CI once (fixed in 006a19ac).
 - **Line endings.** Tracked sources are CRLF. `sed -i` and

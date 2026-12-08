@@ -87,7 +87,7 @@ its comment), at most one per definition.
   tag. It also covers a definition placed by its linkage (AgeManager's
   comparator is not static, which would move it; `-> UNIT_LAYOUT.md#rules`)
   and one placed early because a later definition needs its declaration.
-  A unit with no span in `config/units.json` (CharacterDefaults.cpp) has no
+  A unit with no span in `config/units.json` (one that holds only folds or data) has no
   range, so every fold it defines takes the tag. Vtable order is `codegen`,
   not `order`.
 - `asm` goes on a definition containing `__asm`. Callers of the fistp helper
