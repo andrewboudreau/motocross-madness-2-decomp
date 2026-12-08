@@ -145,7 +145,6 @@ D3DIMSoultreeCharacter::~D3DIMSoultreeCharacter()
 }
 
 // The scene model (a D3DIMSoultreeObject) as this file uses it, and its materials.
-typedef SoultreeMaterial SceneItem;
 class ModelObject : public QuadTreeObject, public GameObject {
 public:
     virtual void ModelSlot2();
@@ -168,7 +167,7 @@ public:
     int pad_0x284;
     int useAutoLod;
     int lodTable;
-    SceneItem** items;                           // itemCount materials
+    SoultreeMaterial** items;                           // itemCount materials
     int itemCount;
     char pad_0x298[0x2d8 - 0x298];
 };
@@ -205,9 +204,9 @@ void D3DIMSoultreeCharacter::BuildModel()
         g_ResourceManager->SetItemObject(owner, NULL);
     ((ModelObject*)modelNode)->itemCount = loaded->itemCount;
     ((ModelObject*)modelNode)->items =
-        (SceneItem**)DebugMalloc(((ModelObject*)modelNode)->itemCount << 2, __FILE__, 235);
+        (SoultreeMaterial**)DebugMalloc(((ModelObject*)modelNode)->itemCount << 2, __FILE__, 235);
     for (int i = 0; i < ((ModelObject*)modelNode)->itemCount; i++) {
-        ((ModelObject*)modelNode)->items[i] = new(__FILE__, 237) SceneItem(1);
+        ((ModelObject*)modelNode)->items[i] = new(__FILE__, 237) SoultreeMaterial(1);
         ((ModelObject*)modelNode)->items[i]->Attach(static_cast<RenderTarget*>(renderContext),
                 &((ModelObject*)modelNode)->textureOptions,
                 reinterpret_cast<TextureMapManager*>(((ModelObject*)modelNode)->textureManager),
