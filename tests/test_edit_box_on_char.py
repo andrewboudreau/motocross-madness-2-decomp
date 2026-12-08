@@ -75,7 +75,7 @@ def complete_object(obj):
             section = obj.section(symbol.section_number)
             data = obj.data[section.raw_ptr+symbol.value:section.raw_ptr+section.raw_size]
             path = data.rstrip(b'\0').decode('latin1').replace('\\','/')
-            for tail in ('src/krusty2/gameui.cpp','src/krusty2/ContainerList.h','src/krusty2/UIDialogTick.cpp'):
+            for tail in ('src/krusty2/gameui.cpp','src/krusty2/ContainerList.h'):
                 if path.endswith('/'+tail):
                     files[symbol.section_number] = ('filename',tail)
     keys = {s.index:files.get(s.index,tuple(sorted(t.name for t in obj.symbols if t.section_number==s.index and t.storage_class==2)) or ('section',s.index)) for s in obj.sections}

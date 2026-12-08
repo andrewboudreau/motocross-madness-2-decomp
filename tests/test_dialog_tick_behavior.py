@@ -14,6 +14,7 @@ from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
 from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
+from gameui_unit import write_candidate
 
 ROOT = Path(__file__).resolve().parents[1]
 START, SIZE = 0x46ef00, 543
@@ -84,22 +85,24 @@ class DialogTickBehaviorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-dialog-tick-') as directory:
             output = Path(directory)
             objects = []
-            for source in ('src/krusty2/UIDialogTick.cpp', 'tests/fixtures/dialog_tick_compare.cpp'):
+            # The tick and its timer step, taken from gameui.cpp with its headers.
+            tick = write_candidate(output / 'dialog_tick.cpp', 'AdvanceTimer', 'UIDialog::Tick')
+            for source in (tick, ROOT / 'tests/fixtures/dialog_tick_compare.cpp'):
                 obj = output / (Path(source).stem + '.obj')
                 result = subprocess.run([
-                    sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
+                    sys.executable, str(ROOT / 'tools/compile.py'), str(source),
                     '-o', str(obj), '--vc6-root', str(compiler), '--profile', 'vc6_o2_mt',
                     '--include', str(ROOT / 'src/krusty2'),
                 ], cwd=ROOT, capture_output=True, text=True, encoding='latin-1',
                     env={**os.environ, 'PYTHONPATH': str(ROOT)})
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 objects.append(str(obj))
-                if source.startswith('src/'):
+                if source == tick:
                     candidate = CoffObject(obj)
                     entry = candidate.find_symbol(SYMBOL)
                     self.assertEqual(entry.extent_source, 'coff_function_aux')
                     self.assertEqual(entry.function_size, SIZE)
-                    bindings = json.loads((ROOT / 'src/krusty2/UIDialogTick.bindings.json').read_text())
+                    bindings = json.loads((ROOT / 'src/krusty2/gameui.bindings.json').read_text())
                     strict = match_object(candidate, SYMBOL, START, body, {k: int(v, 0) for k, v in bindings.items()})
                     self.assertTrue(strict['strict_exact'])
                     imports = {candidate.symbol_by_index[r.symbol_index].name for r in candidate.relocations

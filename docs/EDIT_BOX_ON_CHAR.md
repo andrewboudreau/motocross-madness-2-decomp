@@ -37,8 +37,8 @@ filename substitutions in that extraction proof. Private reproduction is in
 
 The retained whole-object pin (now of gameui.cpp, still 733 nondebug
 sections and 3,914 relocations) normalizes only the checkout-dependent paths
-of three existing `__FILE__` strings: gameui.cpp, ContainerList.h, and
-UIDialogTick.cpp. All remaining section bytes, attributes, and relocation
+of the two `__FILE__` strings, gameui.cpp's and ContainerList.h's. All
+remaining section bytes, attributes, and relocation
 destinations/addends are retained. The standalone function equals the
 aggregate function, including its internal-label relocation offsets.
 

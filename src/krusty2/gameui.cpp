@@ -1485,8 +1485,101 @@ void UIDialog::EndControlDraw(void* dc)
         DeleteObject((HGDIOBJ)drawClipRegion);
 }
 
-// UIDialog's tick, in its own file.
-#include "UIDialogTick.cpp"
+// Adds `elapsed` milliseconds to the timer; when the period has run out it
+// restarts the timer and returns 1.
+//! codegen: an inline step with a result test -> GAMEUI.md#uidialogtick
+static inline int AdvanceTimer(UITimer* timer, int elapsed)
+{
+    timer->elapsedTime += elapsed;
+    if ((unsigned int)timer->elapsedTime >= (unsigned int)timer->periodTime) {
+        timer->elapsedTime = 0;
+        return 1;
+    }
+    return 0;
+}
+
+// Runs the timers and the joystick focus moves.
+//! codegen: one hover request after the joystick arms -> GAMEUI.md#uidialogtick
+int UIDialog::Tick(float frameTime)
+{
+    if (lastFrameTime != 0.0f)
+        lastFrameTime = frameTime;
+    else
+        lastFrameTime = 0.001f;
+    if (sendFrameEvent) {
+        DialogEvent event;
+        event.gui = guiManager;
+        event.handled = 0;
+        event.kind = kDialogFrame;
+        event.controlName = 0;
+        event.dialog = this;
+        event.control = 0;
+        HandleEvent(&event);
+        sendFrameEvent = 0;
+    }
+    if (!isPaused && !isClosing) {
+        UITimer* timer;
+        for (int i = 0; (timer = timerList.Get(i)) != 0; i++) {
+            if (AdvanceTimer(timer, (int)(frameTime * 1000.0f))) {
+                UIControl* control;
+                if ((control = timer->targetControl) != 0) {
+                    control->HandleTimer((int)timer);
+                } else {
+                    DialogEvent event;
+                    event.code = timer->timerId;
+                    event.gui = guiManager;
+                    event.handled = 0;
+                    event.kind = kDialogTimer;
+                    event.controlName = 0;
+                    event.dialog = this;
+                    event.control = 0;
+                    HandleEvent(&event);
+                    if (event.handled)
+                        return 1;
+                }
+            }
+        }
+        GUIUser* user = guiUser;
+        UIControl* focus = (UIControl*)user->hoverControl;
+        user->SetCursorAnimation(focus && focus->mouseAnim ? focus->mouseAnim : cursorAnimation);
+        GUIInputDevice* device;
+        int j = 0;
+        while ((device = guiUser->GetAcceptedDevice(j++)) != 0) {
+            if (device->inputDevice->deviceKind == 2) {
+                int x = device->pointerPosition.x;
+                int y = device->pointerPosition.y;
+                if (focus) {
+                    UIControl* next = 0;
+                    if (x <= -1) {
+                        if (joystickCentred) {
+                            next = focus->PreviousFocusableControl();
+                            joystickCentred = 0;
+                        }
+                    } else if (x >= 1) {
+                        if (joystickCentred) {
+                            next = focus->NextFocusableControl();
+                            joystickCentred = 0;
+                        }
+                    } else if (y <= -1) {
+                        if (joystickCentred)
+                            joystickCentred = 0;
+                    } else if (y >= 1) {
+                        if (joystickCentred)
+                            joystickCentred = 0;
+                    } else {
+                        joystickCentred = 1;
+                    }
+                    if (next)
+                        RequestHover(next, 0, 0);
+                }
+            }
+        }
+        UpdatePointerHover();
+        GameObject::Tick(lastFrameTime);
+    }
+    return 1;
+}
+
 #include "DIKeyCodes.h"
 
 void UIDialog::UpdatePointerHover()

@@ -1,9 +1,9 @@
 """Validation units for single GameUi near misses in src/krusty2/gameui.cpp.
 
 The native behaviour tests link one gameui.cpp function at a time against
-retail helpers. Each unit is the canonical file's header includes (not the
-UIDialogTick.cpp body it includes further down) and the definitions under
-test, taken from the canonical file (tools/unit_source.py), never copied.
+retail helpers. Each unit is the canonical file's header includes and the
+definitions under test, taken from the canonical file (tools/unit_source.py),
+never copied.
 """
 from pathlib import Path
 

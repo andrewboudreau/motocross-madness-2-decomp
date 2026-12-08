@@ -27655,12 +27655,12 @@ CASES += [
     },
     {
         'name': 'UIDialog tick 0x46ef00',
-        'source': 'src/krusty2/UIDialogTick.cpp',
-        'bindings': 'src/krusty2/UIDialogTick.bindings.json',
+        'source': 'src/krusty2/gameui.cpp',
+        'bindings': 'src/krusty2/gameui.bindings.json',
         'symbol': '?Tick@UIDialog@@UAEHM@Z',
         'target_va': '0x0046ef00', 'target_size': 543,
         'includes': ['src/krusty2'],
-        'reason': 'UIDialog vtable slot 10, shared by 53 dialog vtables; gameui.cpp includes the body; see docs/GAMEUI.md',
+        'reason': 'UIDialog vtable slot 10, shared by 53 dialog vtables; see docs/GAMEUI.md',
     },
     {
         'name': 'Vehicle wheel attachment update',

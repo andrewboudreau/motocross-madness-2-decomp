@@ -86,11 +86,6 @@
       "path": "src/krusty2/InlineShockAxis.cpp",
       "included_by": "src/krusty2/Shock.cpp",
       "reason": "InlineShock::UpdateAxis 0x004f9f90 belongs to the Shock family unit; Shock.cpp includes the body, which also stays a standalone calibration case and native-test provider (docs/INLINE_SHOCK_AXIS.md)."
-    },
-    {
-      "path": "src/krusty2/UIDialogTick.cpp",
-      "included_by": "src/krusty2/gameui.cpp",
-      "reason": "UIDialog::Tick 0x0046ef00 (strict exact) belongs to gameui.cpp; gameui.cpp includes the body, which also stays a standalone calibration case and native-test provider (docs/GAMEUI.md)."
     }
   ],
   "candidate_sources": [],

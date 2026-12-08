@@ -536,11 +536,16 @@ the candidate emits 968 bytes with 76 matching positions (aligned 215 of 310). I
 14,793 native scenarios exercise the actual six direct game helpers while
 keeping explicit scripted DC, surface, GDI and IME boundaries.
 
-`src/krusty2/UIDialogTick.cpp` holds the complete dialog tick (UIDialog
-vtable slot 10, shared by 53 dialog vtables). It is strict exact: all 543
-bytes match with relocations resolved. `gameui.cpp` includes the body
-(`included_sources` in `config/game_build.json`). The file also stays a
-standalone calibration case and the native-test provider.
+### UIDialog::Tick
+
+The complete dialog tick (UIDialog vtable slot 10, shared by 53 dialog
+vtables). It is strict exact: all 543 bytes match with relocations resolved.
+It sits between EndControlDraw `0x0046eeb0` and UpdatePointerHover
+`0x0046f120`, where gameui.cpp defines it. Until 2026-12-07 (U3) the body was
+a file of its own that gameui.cpp included there; writing it in left the
+object unchanged. Its calibration case compiles gameui.cpp, and the native
+test takes the tick and AdvanceTimer from gameui.cpp with its headers
+(`tests/gameui_unit.py`).
 The reachable retail CFG spans `0x0046ef00..0x0046f11e` (543 bytes), including
 cold joystick branches beyond its sole return. The next byte is alignment.
 Two source shapes give retail's code:

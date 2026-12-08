@@ -56,8 +56,7 @@ def complete_object(obj, portable=False):
     """Include all public offsets, storage flags, bytes and relocation destinations."""
     files = {}
     if portable:
-        allowed = {'src/krusty2/gameui.cpp','src/krusty2/ContainerList.h',
-                   'src/krusty2/UIDialogTick.cpp'}
+        allowed = {'src/krusty2/gameui.cpp','src/krusty2/ContainerList.h'}
         for symbol in obj.symbols:
             if symbol.name.startswith('??_C@') and symbol.section_number>0:
                 section=obj.section(symbol.section_number)

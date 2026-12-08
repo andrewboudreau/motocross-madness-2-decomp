@@ -278,3 +278,10 @@ from or extra in the manifest, or a name that is not a retail spelling.
     now extracts it from the unit as it does CollisionLength. The tool
     rewrote a "moved from" line in PHYSICS_VALIDATION.md, history it cannot
     tell from a reference (fixed by hand).
+  - UIDialogTick into gameui (done 2026-12-07): a body kept in a file of
+    its own that gameui.cpp included at the retail place, between
+    EndControlDraw and UpdatePointerHover. gameui.cpp now holds the text and
+    its object is unchanged; the native test takes the tick from it.
+    `--merge` rewrites an included file's `included_sources` entry into one
+    that names the owner twice, and history in NAMING.md (both restored by
+    hand).
