@@ -40,6 +40,11 @@ VC6 matrix; see [matching status](VC6_MATCHING.md).
   Pair it with wrapper/core evidence before naming a special member.
 - A dword load proves width, not int/pointer/handle/enum identity or signedness.
 - Shared tiny addresses can reflect inheritance or linker folding.
+- A slot holding a 5-byte `jmp` to the base's function is an override that
+  only calls the base, folded with identical ones of other classes.
+  `tools/audit_game_vtables.py` follows the jump and reads the slot as the
+  base's, so only `tools/linked_data_accuracy.py` shows such an override
+  missing ([REBUILD_GAPS.md](REBUILD_GAPS.md#linked-data-accuracy)).
 - The 107 observed cpp and four header names are embedded-name evidence, not
   a complete original project. Nearby source references do not prove TU ranges.
 

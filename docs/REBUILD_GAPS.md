@@ -897,7 +897,7 @@ Result for the 222-unit build (2026-12-07):
 | string literals | 2,146 | 30,853 (30,852) | 0 | 0 | 110 (local `__FILE__` paths) |
 | `__real` constants | 340 | 1,440 | 0 | 0 | 0 |
 | GUIDs | 89 | 1,104 | 0 | 0 | 20 (320 B) |
-| vtables and COL words | 545 (279 + 266) | 27,808 | 92 (23 slots, 16 vtables) | 2,500 (625 slots) | 0 |
+| vtables and COL words | 545 (279 + 266) | 27,820 | 80 (20 slots, 13 vtables) | 2,500 (625 slots) | 0 |
 | RTTI records | 1,266 | 26,134 | 0 | 0 | 0 |
 | EH tables | 791 | 13,160 | 0 | 16 | 222 (5,720 B) |
 
@@ -927,27 +927,42 @@ thunks. An unknown vtable slot names a function without a binding.
   pairs, Gridbase.obj's 0x0056c0c4/0x0056c108 among them, are in units whose
   source lacks the header statics. This is the same question as the `kVec3`
   copies, and the report lists them by unit.
-- Vtables: 23 slots differ.
-  - 18 hold another byte-identical copy of a trivial body: `ret` (2),
-    `ret 4` (1), `xor eax,eax; ret` (6), `xor eax,eax; ret 4` (6),
-    `mov eax,1; ret` (2) or `mov eax,1; ret 4` (1). Retail keeps several
-    copies, and our slot's function binds a different one. The bindings of
-    `PCKeyboardDevice::DetectSubtype` (0x0044d710) and
-    slot 2 of `ConstraintMethodCollisionModel`'s QuadTreeObject vftable
-    (0x00464e90) are crossed: each vtable holds the other address.
-  - In the other 5, retail's slot holds a stub that only jumps to the
+- Vtables: 20 slots differ.
+  - 16 hold another byte-identical copy of a trivial body: `ret 4` (1),
+    `xor eax,eax; ret` (6), `xor eax,eax; ret 4` (6), `mov eax,1; ret` (2)
+    or `mov eax,1; ret 4` (1). Retail keeps several copies, and our slot's
+    function binds a different one. The bindings of
+    `PCKeyboardDevice::DetectSubtype` and slot 2 of
+    `ConstraintMethodCollisionModel`'s QuadTreeObject vftable, two `ret`
+    bodies, were crossed. They now bind the words the retail vtables hold,
+    0x00464e90 and 0x0044d710.
+  - In the other 4, retail's slot holds a stub that only jumps to the
     GameObject function our vtable names. RaceSound slots 4 and 5 hold
     0x00499ad0 (`jmp GameObject::Disable`) and 0x00499ac0
-    (`jmp GameObject::Enable`). Slot 14 of MorphBastardModifier,
-    ProjectedShadow and TextureMapManager holds 0x004de400
-    (`jmp GameObject::Render3D`).
+    (`jmp GameObject::Enable`). Slot 14 of ProjectedShadow and
+    TextureMapManager holds 0x004de400 (`jmp GameObject::Render3D`).
   - Sibling classes share each stub. 0x00499ad0 is slot 4 of nine vtables
     (Camera, six other cameras, KrustyUI and RaceSound), and 0x00499ac0 is
-    KrustyUI's slot 5 too. 0x004de400 is slot 14 of six vtables: the three
-    above, NationalRace, BaseQuarryEvent and Wrecker, and the last two bind it
-    as their own `Render3D`. So retail classes override these functions with
-    a body that calls the base, and one copy serves unrelated classes. How
-    they come to share it is unresolved. Our four classes have no override.
+    KrustyUI's slot 5 too. 0x004de400 is slot 14 of six vtables:
+    MorphBastardModifier, ProjectedShadow, TextureMapManager, NationalRace,
+    BaseQuarryEvent and Wrecker, and the last two bind it as their own
+    `Render3D`. So retail classes override these functions with a body that
+    calls the base (strong inference), and identical-code folding keeps one
+    copy for unrelated classes. Our link folds them too, but it keeps the
+    first object's copy (Camera.obj's `Disable`, MorphBastardModifier.obj's
+    `Render3D`), where retail kept the copies in krustyui.cpp's and
+    QuarryStuntEvent.cpp's code. Which copy retail's link keeps is
+    unresolved.
+  - MorphBastardModifier's `Render3D` override is written, and its slot
+    compares equal. The other three are written but held, because their
+    declarations move declaration-count sentinels (`tools/sentinels.py`).
+    TextureMapManager.h's one declaration moves the exact
+    `ManagedTextureGroup::DrawSelection` (1834 of 1834 to 1025 of 1838) and
+    `PCStartupDlg::AddCircuitRow` (756 to 747), wherever it stands in the
+    class and also as an inline body. RaceSound.h's two declarations or
+    ProjectedShadow.h's one move `BikeRace::CreateRacers` from 13400 to
+    13394; only all three headers together put it back. They wait for an
+    accepted window or a compensating change that is not padding.
 - RTTI: every record compares equal. Eleven complete object locators, mostly
   for secondary vftables (`??_R4Bike@@6BGameObject@@@`, the two-level
   `??_R4SoultreePhysicsObject@@6BGameObject@@SoultreePhysicsBaseObject@@@`),
@@ -997,10 +1012,12 @@ thunks. An unknown vtable slot names a function without a binding.
       `BaseQuarryEvent::CreateOverlays`, and our build now places it there
       too.
 
-    `Bike::UpdateRiderPose` (0x00407440) still multiplies by 0.0310559f where
-    retail reads 0x00550790, which is one of that near miss's open items:
-    there the source should read `verticalAccel / 32.2f`. 0x00555d80 (127.5f), read by
-    `ParticleManager::Render3D`, only lacked a binding.
+    `Bike::UpdateRiderPose` (0x00407440) now divides too,
+    `verticalAccel / 32.2f`, and reads 0x00550790 like VehicleCamera.
+    Bike.cpp keeps the literal 0.0310559f (0x00550ad0) for LoadBike's two
+    products, so its object proof adds the one `__real` and retargets one
+    relocation. 0x00555d80 (127.5f), read by `ParticleManager::Render3D`,
+    only lacked a binding.
   - Library or assembly data: 0x00575adc (65536.0f, read by `fmul`) and
     0x00575ae0 belong to the x87 span loops. 0x00575ae0 is a float slot that
     the loops store with `fstp` and multiply by. It is 0.0 in the image and is
