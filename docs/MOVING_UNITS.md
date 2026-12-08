@@ -228,6 +228,17 @@ from or extra in the manifest, or a name that is not a retail spelling.
     link-order count fell from 34 to 33, and no other plan changed (the
     evidence counts of nine other units fell, and Game.cpp's and
     ShadowCamera.cpp's spans no longer end or start at a fold).
+  - TerrainSupport into Terrain: held. TerrainSupport.cpp is a slice of
+    retail Terrain.cpp: AcquireOwnedObject `0x00505600` loads the unit's
+    `__FILE__`, and with the file statics (a PCCamera and ten PeakHolds,
+    initializers `0x00505480..0x005055ff`) it opens the unit, before
+    RetireOwnedObject; GetHeightRange `0x00508970` follows OnControlPress
+    ([TERRAIN_SUPPORT.md](TERRAIN_SUPPORT.md)). Merged, AcquireOwnedObject's
+    three `reinterpret_cast` lines (the TerrainSurfaceBase and surface
+    registry views, which Load writes too) raise Terrain.cpp's count in the
+    style baseline from 38 to 41. The total does not change, but the
+    ratchet is per file, so the merge waits for a decision on that count or
+    for the views to go.
   - VectorCalls into SoulTreePhysics: not done. The plan's only evidence
     (`between` 1) is Vec3ScaleCall `0x005015b0`, the out-of-line
     `Vec3 * float`. 128 retail call sites in 18 units reach it, the first
@@ -285,3 +296,9 @@ from or extra in the manifest, or a name that is not a retail spelling.
     `--merge` rewrites an included file's `included_sources` entry into one
     that names the owner twice, and history in NAMING.md (both restored by
     hand).
+  - InlineShockAxis into Shock: held. Shock.cpp includes the file where
+    UpdateAxis `0x004f9f90` lies, between the InlineShock destructor and
+    ClampAndStep ([INLINE_SHOCK_AXIS.md](INLINE_SHOCK_AXIS.md)). Written in,
+    its two `reinterpret_cast` lines (the ShockNode and ShockVec3 views)
+    raise Shock.cpp's count in the style baseline from 0 to 2, so it waits
+    with TerrainSupport's; `included_sources` keeps the file.
