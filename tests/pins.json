@@ -209,7 +209,7 @@
       "value": 42
     },
     "case_count:tests/test_gameplay_defaults.py": {
-      "covers": ["src/krusty2/Bike.cpp", "src/krusty2/BikeAI.cpp", "src/krusty2/GameplayDefaults.cpp", "src/krusty2/KrustyBike.cpp", "src/krusty2/MovingPart.cpp", "src/krusty2/Powertrain.cpp", "src/krusty2/Vehicle.cpp", "src/krusty2/VehicleDefaults.cpp", "src/krusty2/VehicleMethods.cpp", "src/krusty2/VehicleReset.cpp", "src/krusty2/VehicleWheelAttachment.cpp", "src/krusty2/targets.json", "tests/test_gameplay_defaults.py"],
+      "covers": ["src/krusty2/Bike.cpp", "src/krusty2/BikeAI.cpp", "src/krusty2/GameplayDefaults.cpp", "src/krusty2/KrustyBike.cpp", "src/krusty2/Mechanism.cpp", "src/krusty2/Powertrain.cpp", "src/krusty2/Vehicle.cpp", "src/krusty2/VehicleDefaults.cpp", "src/krusty2/VehicleMethods.cpp", "src/krusty2/VehicleReset.cpp", "src/krusty2/VehicleWheelAttachment.cpp", "src/krusty2/targets.json", "tests/test_gameplay_defaults.py"],
       "tests": ["tests/test_gameplay_defaults.py"],
       "value": 244
     },

@@ -29,7 +29,7 @@ at `0x00407dce` with the original allocated pointer in ECX, and stores the resul
 at primary+0x60c at `0x00407dee`. Its three arguments are the literal
 `Handlebars`, the model root and steering owner. The complete 48-byte constructor
 stores node+0x40, owner+0x44 and zero+0x48. That is MovingPart's strict constructor
-(src/krusty2/MovingPart.cpp), and Bike's handlebars are now a `MovingPart`.
+(src/krusty2/Mechanism.cpp), and Bike's handlebars are now a `MovingPart`.
 LoadBike remains an existing nonexact function, preserved in full by its whole
 object pin. The producer excerpt is not described as a newly strict loader.
 

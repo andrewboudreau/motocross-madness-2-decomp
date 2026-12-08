@@ -1,10 +1,11 @@
 # MediaControl and MovingPart
 
-Canonical reconstruction: `src/krusty2/MediaControl.*` and
-`src/krusty2/MovingPart.*`. The gap is `0x004a2350..0x004a2ac0`,
-between the Math3D vector set (`.CRT$XCU` 179-182, `0x004a2210..0x004a2340`)
-and the allocation accounting unit (`0x004a2ac0`). No `__FILE__` literal
-reaches it, so every file name is ours (tier 3).
+Canonical reconstruction: `src/krusty2/MediaControl.*`, and
+`src/krusty2/Mechanism.cpp` with `MovingPart.h`. The gap is
+`0x004a2350..0x004a2ac0`, between the quaternion helpers' vector set
+(`.CRT$XCU` 179-182, `0x004a2210..0x004a2340`) and the allocation accounting
+unit (`0x004a2ac0`). No `__FILE__` literal reaches it, so every file name is
+ours (tier 3).
 
 ## MovingPart (2 exact)
 
@@ -23,15 +24,17 @@ names are ours (tier 3).
 - The destructor is out of line and empty: the shared `RET` at
   `0x00464e90`, defined in GameplayDefaults.cpp
   ([GAMEPLAY_DEFAULTS.md](GAMEPLAY_DEFAULTS.md)).
-- Open: whether these two belong to the Math3D unit before them, to
-  MediaControl's unit, or to a unit of their own. Nothing calls across the
-  boundaries.
+- Nothing calls across the boundaries, and the two read no data, so
+  nothing ties them to the quaternion helpers' unit before them or to
+  MediaControl's after: U4 gave them a unit of their own, `Mechanism.cpp`,
+  whose name sorts in that bracket (provisional;
+  [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#status)).
 
 ### GetMatrixRow
 
 The source form that mattered: `GetMatrixRow` copies the three components
 into a local one by one, which gives retail's stack temporary
-(MovingPart.cpp tags it `//! codegen`). Returning `*(Vector3*)m->m[row]`
+(Mechanism.cpp tags it `//! codegen`). Returning `*(Vector3*)m->m[row]`
 copies straight to the hidden result, and a `Vector3(x, y, z)` temporary
 goes through the x87.
 
@@ -128,7 +131,7 @@ QueryInterface's `jne failed` test leaves there.
 ## Reproduce
 
 ```bash
-python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/krusty2/MovingPart.cpp -o work/MovingPart.obj
-python3 tools/match.py --exe "$MCM2_EXE" --target-va 0x004a23a0 --target-size 48 --obj work/MovingPart.obj --symbol '??0MovingPart' --bindings src/krusty2/MovingPart.bindings.json
+python3 tools/compile.py --compiler vc6 --vc6-root "$VC6_ROOT" src/krusty2/Mechanism.cpp -o work/Mechanism.obj
+python3 tools/match.py --exe "$MCM2_EXE" --target-va 0x004a23a0 --target-size 48 --obj work/Mechanism.obj --symbol '??0MovingPart' --bindings src/krusty2/Mechanism.bindings.json
 python3 tools/run_calibration.py --exe "$MCM2_EXE" --compiler vc6 --vc6-root "$VC6_ROOT"
 ```

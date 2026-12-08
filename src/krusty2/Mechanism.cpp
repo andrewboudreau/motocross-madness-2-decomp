@@ -1,4 +1,4 @@
-// MovingPart.cpp
+// Mechanism.cpp
 //
 // The matrix row getter and the moving part's constructor.
 
