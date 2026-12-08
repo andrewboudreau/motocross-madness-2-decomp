@@ -36,9 +36,12 @@ and `Guid.h` stand in for parts of particular SDK headers. `SdkCompat.h` holds
 the other names: those newer than VC98's DirectX 5 headers, and those a unit
 needs without including the SDK header (PCGame.cpp declares its Win32 imports
 itself). Each keeps the SDK's spelling and value, grouped by the SDK header
-that defines it and in that header's order. Some units still define SDK names
-themselves, among them bikerace.cpp (`DIK_*` codes), trkgame.cpp (`MB_*`,
-`IDNO`, a `DSERR_ALLOCATED` enumerator) and uiinfo.cpp (`WM_*`, `SC_*`).
+that defines it and in that header's order. A few units still define SDK
+names themselves:
+- bikerace.cpp, the thirteen `DIK_*` codes it tests: including
+  `DIKeyCodes.h` changes its object ([BIKERACE.md](BIKERACE.md#key-codes));
+- DeviceSetup.cpp, the `DIK_*` codes of its key table, as an enum;
+- Terrain.cpp and GraphicsTest.cpp, d3dtypes.h's `RGBA_*` colour macros.
 
 `SdkCompat.h` holds macros only. A declaration that a header adds changes
 the code of every unit that includes it (the declaration count is a compiler
@@ -50,7 +53,9 @@ defined them, so a unit includes it after `<windows.h>`. A macro can still
 move other units' RTTI COMDATs: `PCInputDevice.h` keeps `DIERR_INPUTLOST`,
 `DIERR_NOTACQUIRED` and `GET_DIDEVICE_SUBTYPE`, because taking them out of
 that header reorders KrustyUI.obj's and BikeRace.obj's
-([INPUT_DEVICES.md](INPUT_DEVICES.md#get_didevice_subtype)).
+([INPUT_DEVICES.md](INPUT_DEVICES.md#get_didevice_subtype)). Macros can move
+code too: `DIKeyCodes.h`'s, in bikerace.cpp, swap two instructions of
+CreateRacers. So objproof decides every move.
 
 Where a unit passes an SDK value to an API, or compares an API's result with
 one, it writes the SDK's name when the API fixes which name it is

@@ -32,6 +32,13 @@ irregular counts. After a header edit, re-run the full calibration. If slot 1
 regresses, keep new types local to the file that uses them (as
 EventManager.cpp and the EventManager near-miss sample do).
 
+Macros do not count. trkgame.cpp takes its SDK values from
+`src/sdk/SdkCompat.h`. An anonymous enum supplied nine of them until W5 S5.
+Its ten symbols are about five units of the declaration count. Removing it
+left the object identical. That is consistent with slot 1's flip window
+(3 to 6 units added, period 32;
+[VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#21-reproduction-on-trackgame-slot-1)).
+
 Slot 14 ignores input while an IME is open, then:
 - control 0x1d (with modifier 0x45) or controls 0x3d/0xc5 toggle menu 0x190;
 - control 1 opens menu 0x191.

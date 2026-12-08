@@ -71,9 +71,14 @@ In retail order.
 ### Key codes
 
 bikerace.cpp defines the thirteen DirectInput key codes it tests itself
-(DINPUT.H's values; DIKeyCodes.h has them too): including DIKeyCodes.h
-changes the unit's RTTI COMDAT order. The source tags the defines
-`//! codegen`.
+(DINPUT.H's values; DIKeyCodes.h has them too). Including DIKeyCodes.h
+instead changes the object. An earlier trial moved the unit's RTTI COMDAT
+order. In W5 S5's second round the include was tried at the end of the
+include block and in the third group after DemoDlg.h. Both times the only
+difference was CreateRacers' `xor edi, edi` / `mov ebx, 1` at +538, swapped
+out of retail's order (objproof CHANGED; the window under
+[CreateRacers](#createracers)). The header adds 115 macros and no
+declarations. The source tags the defines `//! codegen`.
 
 ### Create
 
