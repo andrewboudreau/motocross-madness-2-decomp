@@ -1,9 +1,10 @@
 # Independently evidenced empty lifecycle bodies
 
-Two missing providers now have their complete readable definitions in separate
-source files: `GUIManagerHooks.cpp` defines
-`GUIManager::OnPaletteChanged()`, and `SceneArchiveFinderLifetime.cpp`
-defines `SceneArchiveFinder::~SceneArchiveFinder()`.
+Two missing providers now have their complete readable definitions:
+GUIManager.cpp defines `GUIManager::OnPaletteChanged()` with the class's other
+methods, before its caller Tick (`GUIManagerHooks.cpp` until W4 U5;
+provisional, the class's unit), and `SceneArchiveFinderLifetime.cpp` defines
+`SceneArchiveFinder::~SceneArchiveFinder()`.
 Both bodies are empty because that is the complete observed retail behavior.
 They are separate C++ definitions, not aliases, wrappers or fallback dispatch.
 The GUI hook's original method name, the finder's original class name and their
@@ -37,10 +38,12 @@ The two selected roles have independent direct-call and lifecycle evidence:
   empty destructor independently of the GUI call. It does not release
   `sceneArchive`; no resource cleanup has been invented.
 
-Both definitions remain out of line in their own source files. Making them
-inline or exposing bodies in existing caller translation units could erase
-calls and change already verified caller bytes. Including only the relevant
-class declaration also avoids unrelated source or initializer dependencies.
+Both definitions remain out of line. Making them inline would erase calls
+and change already verified caller bytes. An out-of-line body in a caller's
+unit does not: with the hook defined before GUIManager::Tick, GUIManager.obj
+gains only the one-byte function and Tick keeps its call (objproof, U5). The
+finder's destructor stays in its own file, which includes only the class
+declaration.
 
 ## Verification
 
@@ -51,8 +54,9 @@ python -m unittest discover -s tests -p test_empty_lifecycle_providers.py -v
 ```
 
 Authentic VC6 SP3 emits each provider as a distinct public function with a
-one-byte COFF function extent, exactly matching the complete retail body. Each
-object has no external imports, CRT initialization or non-debug relocations.
+one-byte COFF function extent and no relocation, exactly matching the complete
+retail body. The finder's object has no external imports, CRT initialization
+or non-debug relocations.
 The focused test decodes full caller bodies from their true entries before
 checking the receiver setup, direct call sites and separate deallocation.
 Actual caller objects must retain calls to the role-specific provider symbols.

@@ -174,7 +174,7 @@
       "value": 121
     },
     "case_count:tests/test_empty_lifecycle_providers.py": {
-      "covers": ["src/krusty2/GUIManager.cpp", "src/krusty2/GUIManagerHooks.cpp", "src/krusty2/SceneArchiveFinderLifetime.cpp", "src/krusty2/SceneManager.cpp", "src/krusty2/gameui.cpp", "src/krusty2/trkgame.cpp", "tests/test_empty_lifecycle_providers.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/GUIManager.cpp", "src/krusty2/SceneArchiveFinderLifetime.cpp", "src/krusty2/SceneManager.cpp", "src/krusty2/gameui.cpp", "src/krusty2/trkgame.cpp", "tests/test_empty_lifecycle_providers.py", "tools/run_calibration.py"],
       "tests": ["tests/test_empty_lifecycle_providers.py"],
       "value": 524
     },
@@ -371,7 +371,7 @@
     "case_count:tests/test_uianim_connections.py": {
       "covers": ["src/krusty2/GUIManager.cpp", "src/krusty2/dlgprocs.cpp", "src/krusty2/gameui.cpp", "tests/test_uianim_connections.py", "tools/run_calibration.py"],
       "tests": ["tests/test_uianim_connections.py"],
-      "value": 205
+      "value": 206
     },
     "case_count:tests/test_vector_constructors.py#partial": {
       "covers": ["src/krusty2/Bike.cpp", "src/krusty2/BoundingBoxTree.cpp", "src/krusty2/CollisionObject.cpp", "src/krusty2/Vehicle.cpp", "src/krusty2/soultree.cpp", "src/krusty2/targets.json", "tests/test_vector_constructors.py", "tools/run_calibration.py"],
@@ -822,7 +822,7 @@
     "object_totals:tests/test_uianim_connections.py": {
       "covers": ["src/krusty2/GUIManager.cpp", "src/krusty2/dlgprocs.cpp", "tests/test_uianim_connections.py"],
       "tests": ["tests/test_uianim_connections.py"],
-      "value": {"sections": 768, "relocations": 5031}
+      "value": {"sections": 769, "relocations": 5031}
     },
     "overlay_restore_rect:src/krusty2/overlay.cpp#candidate": {
       "covers": ["src/krusty2/overlay.cpp"],
@@ -1652,7 +1652,7 @@
     "uianim:src/krusty2/GUIManager.cpp": {
       "covers": ["src/krusty2/GUIManager.cpp"],
       "tests": ["tests/test_uianim_connections.py"],
-      "value": {"sections": 211, "relocations": 876, "sha256": "39efee9531010342f912c7c97f9a2f06f36ff74ce864d7969d414990a1bffef4"}
+      "value": {"sections": 212, "relocations": 876, "sha256": "0bf947755623a7876abcfb2adbc5e04cf3511ba91ab1015e7230e5e7cd093206"}
     },
     "uianim:src/krusty2/dlgprocs.cpp": {
       "covers": ["src/krusty2/dlgprocs.cpp"],

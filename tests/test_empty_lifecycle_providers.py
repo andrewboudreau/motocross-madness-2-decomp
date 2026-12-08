@@ -17,7 +17,7 @@ from tools.run_calibration import CASES
 ROOT = Path(__file__).resolve().parents[1]
 GUI = '?OnPaletteChanged@GUIManager@@QAEXXZ'
 FINDER = '??1SceneArchiveFinder@@QAE@XZ'
-PROVIDERS = {'GUIManagerHooks': GUI, 'SceneArchiveFinderLifetime': FINDER}
+PROVIDERS = {'SceneArchiveFinderLifetime': FINDER}
 CALLERS = ('GUIManager', 'gameui', 'trkgame', 'SceneManager')
 
 
@@ -81,6 +81,13 @@ class EmptyLifecycleProviderTests(unittest.TestCase):
                 self.assertEqual((body, extent, relocations), (b'\xc3', 1, []))
                 self.assertTrue(compare(retail, obj, symbol, 0x464e90, 1,
                     ROOT / ('src/krusty2/' + stem + '.bindings.json'))['strict_exact'])
+            # GUIManager.cpp defines the GUI hook with the class's other methods.
+            obj = objects['src/krusty2/GUIManager.cpp']
+            entry = obj.find_symbol(GUI)
+            self.assertEqual((entry.function_size, entry.extent_source), (1, 'coff_function_aux'))
+            self.assertEqual(obj.symbol_extent(entry), (b'\xc3', 1, []))
+            self.assertTrue(compare(retail, obj, GUI, 0x464e90, 1,
+                ROOT / 'src/krusty2/GUIManager.bindings.json')['strict_exact'])
             # Actual complete caller TUs retain calls to separate role-specific
             # symbols. No provider is an alias of the other or a wrapper.
             for caller, symbol in (('GUIManager', GUI), ('gameui', GUI), ('trkgame', FINDER)):

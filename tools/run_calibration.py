@@ -27497,8 +27497,8 @@ CASES = [
     },
     {
         'name': 'GUIManager direct palette-related empty hook',
-        'bindings': 'src/krusty2/GUIManagerHooks.bindings.json',
-        'source': 'src/krusty2/GUIManagerHooks.cpp',
+        'bindings': 'src/krusty2/GUIManager.bindings.json',
+        'source': 'src/krusty2/GUIManager.cpp',
         'symbol': '?OnPaletteChanged@GUIManager@@QAEXXZ',
         'target_va': '0x00464e90',
         'target_size': 1,

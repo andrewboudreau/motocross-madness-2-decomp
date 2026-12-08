@@ -291,6 +291,13 @@ int GUIManager::OnControlRelease(ControlEvent* event, InputButtonState* entry)
     return result;
 }
 
+// GUIManager::Tick calls it when the palette has changed, and a dialog's
+// destructor in 8-bit modes when the GUI palette is not locked.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+void GUIManager::OnPaletteChanged()
+{
+}
+
 int GUIManager::Tick(float frameTime)
 {
     int previous = g_MemTagStack->Push("UI");
