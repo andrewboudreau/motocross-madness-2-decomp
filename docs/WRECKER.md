@@ -375,8 +375,8 @@ VCRDlg's slot 23. wrecker.cpp tags them `//! retail-quirk`.
 ### PushProbesOutOfBox
 
 `0x005329e0` (1312 bytes), near miss: 1200/1312 strict inside wrecker.cpp,
-1312 bytes compiled, 360 of 360 instructions aligned, no instruction
-differences (re-measured 2026-12-07). wrecker.cpp tags it
+1312 bytes compiled, 360 of 360 instructions aligned, equal but for frame
+slots and two jump targets (re-measured 2026-12-07). wrecker.cpp tags it
 `//! nonmatching`. It pushes the probes back out of the box
 boxCenter/boxHalfExtents and turns the mean push into the impulse
 pushImpulse. Every block matches in shape, including the per-axis clip
@@ -392,14 +392,17 @@ the mean through the inline `operator/` give retail's instructions: with
 `+=` VC6 computes the probe-array address base first (`mov ecx,
 [esi+0x104]; add ecx, edi`) where retail adds the base to the index
 register (240 against 763, compiled on its own). Compiled inside
-wrecker.cpp every instruction is equal (compiled on its own with copies of
-the unit's helpers, VC6 merged the z clip's two `outPrevious` updates and
-scored 763).
+wrecker.cpp every instruction is equal but for frame slots and two jump
+targets (compiled on its own with copies of the unit's helpers, VC6 merged
+the z clip's two `outPrevious` updates and scored 763).
 
-Left: the slot order (retail, nearest esp first: push, the y and x extent
+Left: a block-layout difference and the slot order. The clip tests at
++0x326 and +0x364 enter the duplicated `fld; fsub; fadd; jmp` tail at its
+first copy (+0x338) in retail, at its second (+0x376) here (linked census,
+2026-12-07). The slots, nearest esp first: retail push, the y and x extent
 copies, p, the z extent copy, previousPush, sum, a zero temporary, hits,
 the three previous copies, previousSum; here p, previousPush, sum, push, a
-zero temporary, then the six copies and hits as one group).
+zero temporary, then the six copies and hits as one group.
 
 Tried without a change: every order of the clip's five parameters (120),
 `else if`, an early return, the clip returning `out` by value, pointer

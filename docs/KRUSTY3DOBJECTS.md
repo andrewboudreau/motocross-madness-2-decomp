@@ -102,14 +102,21 @@ Slot 10 `0x0048a760` normalizes with `z*z + (x*x + y*y)` and a free
 ### VisualCue::Tick
 
 `0x0048b100` (slot 10), 2796 bytes; the event type (TrackGame `+0x2d74`)
-picks the mode through the jump table `0x0048bbec`. Near miss, register
-allocation only: strict 268 of 2816 bytes (to padding), 2800 compiled, 699
-of 759 instructions aligned (re-measured 2026-12-07, unchanged).
-Krusty3DObjects.cpp tags it `//! nonmatching`. VC6 caches 0 in ebx so it can
-test `hasFinished` with `cmp byte ptr [..], bl`, where retail caches 0 in edi
-and tests through cl, and uses ebp, not ebx, for the PointAt copy.
-Diagnostic: with that one test replaced by `== 2` the body gives 2735 of
-2796 bytes, with retail's three hide epilogues and its tail merges (below).
+picks the mode through the jump table `0x0048bbec`. Near miss: strict 268 of
+2816 bytes (to padding), 2800 compiled, 699 of 759 instructions aligned
+(re-measured 2026-12-07, unchanged). Krusty3DObjects.cpp tags it
+`//! nonmatching`. Not register allocation only: the linked build has 739
+instructions against retail's 752 (census of 2026-12-07). Retail gives the
+first hide, case 2/3's onTrack hide and case 4's hide their own `return 1`
+epilogues (+0x58..+0x63, +0x9e..+0xa9, +0xa5d..+0xa68); VC6 merges them
+into one block after the final epilogue (ours +0xac4, after +0xab3). VC6
+caches 0 in ebx so it can test `hasFinished` with `cmp byte ptr [..], bl`
+(ours +0x57), where retail caches 0 in edi and tests through cl (+0x4b);
+retail copies PointAt's by-value argument through ebp (+0x27a), VC6
+through edi; and VC6 caches 1 in edi from ours +0x568 where retail uses
+immediates. Diagnostic: with that one test replaced by `== 2` VC6 caches 0
+in edi like retail and the body gives 2735 of 2796 bytes, with retail's
+three hide epilogues and its tail merges (below).
 The data flow is decoded in `tools/emu_cases/visual_cue_tick.py`.
 
 The placement block, `UNKNOWN_PLACE_CUE` (tagged `//! codegen`): retail
@@ -162,8 +169,8 @@ Also 401 (2026-11-28): the first hide written as one `if (!cycleCues && (...))`,
 or as an empty then-arm with the hide in `else`; case 2/3's onTrack hide as an
 `else` arm around the placement, with one `return 1` after it.
 
-2026-12-01, 401 -> 268 strict, register allocation only. The diagnostic that
-settles it: replacing `cueView->localRacer->hasFinished` in the first hide test
+2026-12-01, 401 -> 268 strict; the register VC6 picks for 0 decides the
+rest. The diagnostic that settles it: replacing `cueView->localRacer->hasFinished` in the first hide test
 by `hasFinished == 2` (not retail's behaviour) makes VC6 cache 0 in edi like
 retail. On HEAD's source that gives 235; on the current source 2735 of 2796
 bytes, with retail's three hide epilogues, the raceTrack and stunt hides merged

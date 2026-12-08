@@ -476,7 +476,12 @@ indices with the inline-asm fistp helper, which also gives it its ebp frame.
 The first difference is register allocation: retail keeps nx/ny in ebx/edi
 across the crossing loops and loads p1 into edx in each region; here p1 gets
 edi. Only removing p1's loop compares, or adding two dummy reads of nx and ny
-per loop pass, moves it (probes, not source). The leaf cell's height bounds go
+per loop pass, moves it (probes, not source). The linked census (2026-12-07)
+counts it structural: at each axis's first-crossing test ours compares with
+`fcom [edi]` (+0x109, +0x2d2) where retail reloads p1 and compares a copy
+(`mov edx, [ebp + 0xc]; fld st(0); fcomp [edx]`, +0x105, +0x2ca), and
+retail's next test starts with that reload, which its compare path jumps
+over (+0x113, +0x2d9): 22 jmps against 21. The leaf cell's height bounds go
 through GridMin and GridMax, ternaries as retail compares them.
 
 Round of 2026-12-01: strict 165 -> 626/4140, aligned 1218 -> 1296/1387

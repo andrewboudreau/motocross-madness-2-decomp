@@ -220,9 +220,10 @@ retail multiplies straight from the fields (`fimul [ebx+0x244]`), which
 a by-value parameter turns into a stack copy (304 -> 158 differing
 instructions). What remains is stack-slot packing: retail has two scalar
 slots fewer (frame 0x78 against 0x80), puts the 12-byte format buffer
-over the dead `i`/`smallest` slots and `filled` over `texels`, keeps
-`now` in ebp through the overlay block and hoists the level-count loop's
-bound. Its "ManagedTextures:%d" row prints a `managedCount` local, as
+over the dead `i`/`smallest` slots and `filled` over `texels`, and
+hoists the level-count loop's bound into esi (+0x930) where ours reloads
+it each pass (+0x97d); both keep `now` in ebp (2026-12-07). Its
+"ManagedTextures:%d" row prints a `managedCount` local, as
 RepackWithPartialBlits' does, which gives retail's load order for that
 row (tools/rank_near_misses.py: 145 -> 94 differing instructions, size
 3757 -> 3754 against 3742); the rest is almost all slot or register
