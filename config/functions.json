@@ -105,7 +105,7 @@
       "diagnosis": "S",
       "reason": "dead code: retail keeps a dead `cnt += 2` store (`add ecx, 2; mov [esp + 0x10], ecx`, +0x13e) that `fstp [esp + 0x10]` overwrites at +0x165 and VC6 drops from our source: 133 instructions against 135; the rest is register roles",
       "doc": "BIKE.md#updateriderpose",
-      "note": "clamps are BikeMin(BikeMaxF(t,.25),.75) and BikeMaxF(BikeMin(a,32.2),-32.2), constants bound; left: retail's dead `cnt+=2` store (to the shared [esp+0x10] slot, tail-merged: the `idx > 2, idx != 10` arm also jumps into `add ecx, 2`), idx/next/step/cnt register roles swapped (declaration order of the four locals and `cnt += 2` placements in both arms are insensitive: VC6 drops the dead update), 0.0310559 read from the 0x550790 copy (binding gives 0x550ad0)",
+      "note": "clamps are BikeMin(BikeMaxF(t,.25),.75) and BikeMaxF(BikeMin(a,32.2),-32.2), constants bound, the lean divided by 32.2 (VC6's reciprocal constant, retail's 0x550790); left: retail's dead `cnt+=2` store (to the shared [esp+0x10] slot, tail-merged: the `idx > 2, idx != 10` arm also jumps into `add ecx, 2`), idx/next/step/cnt register roles swapped (declaration order of the four locals and `cnt += 2` placements in both arms are insensitive: VC6 drops the dead update)",
       "measured": {"symbol": "?UpdateRiderPose@Bike@@UAEXM@Z", "object": "Bike.obj", "score": 0.858, "size": 485, "first_divergence": {"offset": 156, "retail": "mov eax, dword ptr [esi + 0x6fc]", "built": "mov ecx, dword ptr [esi + 0x6fc]"}, "shape": {"kind": "structural", "insns": [133, 135], "diffs": [21, 21, 4, 4], "calls": true, "misreads": null}}
     },
     "0x004079c0": {
