@@ -150,8 +150,9 @@ it loads the flags byte through the full path (`mov cl, [ecx + ebx]`), and
 its loop test and latch load the scene into eax; ours loads it into ecx at
 the loop entry only, and the latch already matches. Every form that gives
 retail's body moves the scratch registers one step (entries in edx, the
-arms in eax/ecx for retail's edx/eax) from the loop head to the end of the
-function:
+arms in eax/ecx for retail's edx/eax) through the loop, the car arm's racer
+loop and the blocks after the animation loop up to `+0x19f0`; from `+0x1ade`
+both builds differ alike:
 - full paths in the test and both arms: 0.956, strict 6599, aligned 2112;
 - the entry pointer or a `SceneAnimation&` with a full-path test: the same;
 - a typed local per arm (`CollisionCharacter* other`, `CarProcedural*
