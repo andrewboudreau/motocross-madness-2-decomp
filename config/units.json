@@ -254,6 +254,7 @@
     {"path": "src/krusty2/Powertrain.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004d2940", "0x004d3334"], "functions": 4, "in_span": 4, "retail_order": 124, "planned": "src/krusty2/Powertrain.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/ProCircuit.cpp", "retail_name": "ProCircuit.cpp", "evidence": "confirmed", "counts": {"anchor": 5, "between": 3, "class": 1, "file_key": 1}, "span": ["0x004d3480", "0x004d49de"], "functions": 9, "in_span": 9, "retail_order": 125, "planned": "src/krusty2/ProCircuit.cpp", "plan": "keep"},
     {"path": "src/krusty2/ProCircuitProcs.cpp", "retail_name": "ProCircuitProcs.cpp", "evidence": "confirmed", "counts": {"anchor": 13, "between": 14, "doc": 1, "file_key": 1, "run": 2}, "span": ["0x004d4b20", "0x004da3de"], "functions": 29, "in_span": 29, "retail_order": 126, "planned": "src/krusty2/ProCircuitProcs.cpp", "plan": "keep"},
+    {"path": "src/krusty2/ProjectedCamera.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004da520", "0x004da565"], "functions": 2, "in_span": 2, "retail_order": 127, "planned": "src/krusty2/ProjectedCamera.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/ProjectedShadow.cpp", "retail_name": "ProjectedShadow.cpp", "evidence": "confirmed", "counts": {"anchor": 5, "between": 1, "class": 1, "doc": 1, "file_key": 1, "run": 10}, "span": ["0x004da570", "0x004dc4b5"], "functions": 17, "in_span": 17, "retail_order": 128, "planned": "src/krusty2/ProjectedShadow.cpp", "plan": "keep"},
     {"path": "src/krusty2/Quadtree.cpp", "retail_name": "Quadtree.cpp", "evidence": "confirmed", "counts": {"anchor": 4, "between": 18, "file_key": 1, "run": 4}, "span": ["0x004dc610", "0x004dddca"], "functions": 26, "in_span": 26, "retail_order": 129, "planned": "src/krusty2/Quadtree.cpp", "plan": "keep"},
     {"path": "src/krusty2/Quantize.cpp", "retail_name": "Quantize.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "between": 1, "class": 4}, "span": ["0x004dddd0", "0x004de297"], "functions": 7, "in_span": 7, "retail_order": 130, "planned": "src/krusty2/Quantize.cpp", "plan": "keep"},
@@ -272,7 +273,6 @@
     {"path": "src/krusty2/SceneManager.cpp", "retail_name": "SceneManager.cpp", "evidence": "confirmed", "counts": {"anchor": 15, "between": 26, "class": 2, "doc": 1, "file_key": 1}, "span": ["0x004e99d0", "0x004f1735"], "functions": 44, "in_span": 43, "retail_order": 138, "planned": "src/krusty2/SceneManager.cpp", "plan": "keep"},
     {"path": "src/krusty2/SelectGamePicProcs.cpp", "retail_name": "SelectGamePicProcs.cpp", "evidence": "confirmed", "counts": {"anchor": 6, "between": 26, "class": 8, "doc": 1, "file_key": 1}, "span": ["0x004f17a0", "0x004f93b6"], "functions": 44, "in_span": 40, "retail_order": 139, "planned": "src/krusty2/SelectGamePicProcs.cpp", "plan": "keep"},
     {"path": "src/krusty2/SelectiveGravityModel.cpp", "retail_name": "SelectiveGravityModel.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "class": 4, "file_key": 1}, "span": ["0x004f9760", "0x004f9a5a"], "functions": 6, "in_span": 6, "retail_order": 140, "planned": "src/krusty2/SelectiveGravityModel.cpp", "plan": "keep"},
-    {"path": "src/krusty2/ShadowCamera.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004da520", "0x004da565"], "functions": 2, "in_span": 2, "retail_order": 127, "planned": "src/krusty2/ShadowCamera.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/ShadowFill.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00461d60", "0x00461e5b"], "functions": 1, "in_span": 1, "retail_order": 47, "planned": "src/krusty2/ShadowFill.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/Shock.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004f9a60", "0x004fb1d8"], "functions": 19, "in_span": 19, "retail_order": 141, "planned": "src/krusty2/Shock.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/SkyCube.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004fb1e0", "0x004fb2ac"], "functions": 4, "in_span": 4, "retail_order": 142, "planned": "src/krusty2/SkyCube.cpp", "plan": "unnamed"},
@@ -332,8 +332,8 @@
   "baseline": {
     "retail_alphabetical": 0,
     "link_order": {
-      "current": 16,
-      "planned": 15
+      "current": 15,
+      "planned": 14
     },
     "line_order_total": 5,
     "line_order": {

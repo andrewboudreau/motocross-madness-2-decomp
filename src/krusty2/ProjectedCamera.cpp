@@ -1,4 +1,4 @@
-// ShadowCamera.cpp
+// ProjectedCamera.cpp
 //
 // The camera a projected shadow renders through, placed at its light.
 

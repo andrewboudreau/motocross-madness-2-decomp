@@ -746,8 +746,8 @@ CASES = [
     },
     {
         'name': 'ShadowCamera constructor',
-        'bindings': 'src/krusty2/ShadowCamera.bindings.json',
-        'source': 'src/krusty2/ShadowCamera.cpp',
+        'bindings': 'src/krusty2/ProjectedCamera.bindings.json',
+        'source': 'src/krusty2/ProjectedCamera.cpp',
         'symbol': '??0ShadowCamera@@QAE@H@Z',
         'target_va': '0x004da520',
         'target_size': 25,
@@ -755,8 +755,8 @@ CASES = [
     },
     {
         'name': 'ShadowCamera slot19 return 0',
-        'bindings': 'src/krusty2/ShadowCamera.bindings.json',
-        'source': 'src/krusty2/ShadowCamera.cpp',
+        'bindings': 'src/krusty2/ProjectedCamera.bindings.json',
+        'source': 'src/krusty2/ProjectedCamera.cpp',
         'symbol': '?OnInputEvent@ShadowCamera@@UAEHH@Z',
         'target_va': '0x004da550',
         'target_size': 5,
@@ -764,8 +764,8 @@ CASES = [
     },
     {
         'name': 'ShadowCamera slot22 return 0',
-        'bindings': 'src/krusty2/ShadowCamera.bindings.json',
-        'source': 'src/krusty2/ShadowCamera.cpp',
+        'bindings': 'src/krusty2/ProjectedCamera.bindings.json',
+        'source': 'src/krusty2/ProjectedCamera.cpp',
         'symbol': '?OnControlRelease@ShadowCamera@@UAEHPAUControlEvent@@PAUInputButtonState@@@Z',
         'target_va': '0x004da560',
         'target_size': 5,
