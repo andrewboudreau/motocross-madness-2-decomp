@@ -42,9 +42,7 @@ struct GuiDirectDrawClipper {
     virtual long __stdcall SetHWnd(unsigned long flags, void* window);   // SetHWnd
 };
 
-// DirectDraw and the primary surface, with the two methods
-// EnableWindowClipper calls on them (RenderInterfaces.h declares those
-// without arguments).
+// DirectDraw, with the method EnableWindowClipper calls on it.
 struct GuiDirectDraw {
     virtual long __stdcall QueryInterface();
     virtual long __stdcall AddRef();
@@ -52,38 +50,6 @@ struct GuiDirectDraw {
     virtual long __stdcall Compact();
     virtual long __stdcall CreateClipper(unsigned long flags, GuiDirectDrawClipper** clipper,
                                           void* outer);              // CreateClipper
-};
-
-struct GuiDirectDrawSurface {
-    virtual long __stdcall QueryInterface();
-    virtual long __stdcall AddRef();
-    virtual long __stdcall Release();
-    virtual long __stdcall AddAttachedSurface();
-    virtual long __stdcall AddOverlayDirtyRect();
-    virtual long __stdcall Blt();
-    virtual long __stdcall BltBatch();
-    virtual long __stdcall BltFast();
-    virtual long __stdcall DeleteAttachedSurface();
-    virtual long __stdcall EnumAttachedSurfaces();
-    virtual long __stdcall EnumOverlayZOrders();
-    virtual long __stdcall Flip();
-    virtual long __stdcall GetAttachedSurface();
-    virtual long __stdcall GetBltStatus();
-    virtual long __stdcall GetCaps();
-    virtual long __stdcall GetClipper();
-    virtual long __stdcall GetColorKey();
-    virtual long __stdcall GetDC();
-    virtual long __stdcall GetFlipStatus();
-    virtual long __stdcall GetOverlayPosition();
-    virtual long __stdcall GetPalette();
-    virtual long __stdcall GetPixelFormat();
-    virtual long __stdcall GetSurfaceDesc();
-    virtual long __stdcall Initialize();
-    virtual long __stdcall IsLost();
-    virtual long __stdcall Lock();
-    virtual long __stdcall ReleaseDC();
-    virtual long __stdcall Restore();
-    virtual long __stdcall SetClipper(GuiDirectDrawClipper* clipper); // SetClipper
 };
 
 // The ground fog, which FogVertices finds among the game's objects by its

@@ -57,7 +57,7 @@ struct DirectDrawMediaStream {
     virtual long __stdcall SetFormat();
     virtual long __stdcall GetDirectDraw();
     virtual long __stdcall SetDirectDraw();
-    virtual long __stdcall CreateSample(DirectDrawSurface* surface, const void* rect,
+    virtual long __stdcall CreateSample(IDirectDrawSurface7* surface, const void* rect,
                                         unsigned long flags, DirectDrawStreamSample** sample);
 };
 
@@ -112,14 +112,14 @@ public:
     int GetPosition(__int64* time);
     int GetDuration(__int64* duration);
     // Blits the frame into `destination`.
-    long BlitFrame(DirectDrawSurface* destination, void* destinationRect, void* sourceRect, int flags);
+    long BlitFrame(IDirectDrawSurface7* destination, void* destinationRect, void* sourceRect, int flags);
 
-    DirectDrawSurface* frameSurface;    // the frame's surface (the display's DirectDraw)
+    IDirectDrawSurface7* frameSurface;    // the frame's surface (the display's DirectDraw)
     int frameWidth;                           // the video format's width
     int frameHeight;                          // and height
-    DirectDrawSurface* sampleSurface;   // the sample's surface (IDirectDrawSurface4)
+    IDirectDrawSurface7* sampleSurface;   // the sample's surface (IDirectDrawSurface4)
     int frameRect[4];
-    DirectDrawSurface* field_0x4c;      // released by the destructor only
+    IDirectDrawSurface7* field_0x4c;      // released by the destructor only
     AMMultiMediaStream* multiMediaStream;
     DirectDraw* directDraw;   // IDirectDraw of the display's DirectDraw
     DirectDraw* displayDirectDraw; // the display's DirectDraw (not released)

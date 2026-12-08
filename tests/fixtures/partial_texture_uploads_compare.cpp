@@ -88,7 +88,7 @@ PCRenderTarget::PCRenderTarget(){
 }
 PCRenderTarget::~PCRenderTarget(){Event(5,Identity(this));}
 RenderTarget* PCRenderTarget::InitializeRenderTarget(PCVideoCard* d,const Guid* id,
-        DirectDrawSurface* surface,int wantZ,int frames) {
+        IDirectDrawSurface7* surface,int wantZ,int frames) {
     EventRecord& r=Event(6,Identity(this),Identity(d),(int)surface,wantZ,frames);
     memcpy(r.args+5,id,sizeof(*id));
     if(scenario.throwOperation==1)throw 73;
@@ -209,7 +209,7 @@ static void Run(int retail){
     LpGame=(TrackGame*)gameStorage;*(TrackGame**)0x56e26c=LpGame;
     LpGame->display=(PCVideoCard*)0x12345678;LpGame->renderTarget=(RenderTarget*)0x23456789;
     Display()->displayModeCount=scenario.modeCount;Display()->displayModes=modes;Display()->surfacePalette=(void*)0x89abcdef;
-    Display()->backBuffer=(DirectDrawSurface*)0x13572468;Display()->frameBufferCount=3;
+    Display()->backBuffer=(IDirectDrawSurface7*)0x13572468;Display()->frameBufferCount=3;
     for(int i=0;i<4;++i){modes[i].width=(scenario.matchMask&(1<<i))?640:800;modes[i].height=480;modes[i].bitDepth=16;}
     // Existing target is not constructed or owned by this method. Give it the
     // scripted class vtable without adding fixture events to the scenario.

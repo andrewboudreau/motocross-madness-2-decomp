@@ -40,7 +40,7 @@ static void Finish(){if(scenario.mutateAt==observed.count){MediaControl* m=Media
 case 0:Context()=Target(1);break;
 case 1:Target(0)->targetDisplay=Display(1);Target(1)->targetDisplay=Display(0);m->displayDirectDraw=(DirectDraw*)Obj(DisplayDraw,1);break;
 case 2:m->multiMediaStream=(AMMultiMediaStream*)Obj(Multi,1);m->videoStream=(DirectDrawMediaStream*)Obj(Video,1);m->videoDrawStream=(DirectDrawMediaStream*)Obj(VideoDraw,1);m->directDraw=(DirectDraw*)Obj(Draw,1);m->frameWidth^=0x55;m->frameHeight^=0xaa;m->doneCallback=(void(__cdecl*)(UIDialog*))0x12776655;break;
-case 3:Target(0)->renderSurface=(DirectDrawSurface*)Obj(RenderSurface,1);Target(1)->renderSurface=(DirectDrawSurface*)Obj(RenderSurface,0);m->frameWidth=-7;m->frameHeight=0x7fffffff;break;
+case 3:Target(0)->renderSurface=(IDirectDrawSurface7*)Obj(RenderSurface,1);Target(1)->renderSurface=(IDirectDrawSurface7*)Obj(RenderSurface,0);m->frameWidth=-7;m->frameHeight=0x7fffffff;break;
 }}if(scenario.throwAt==observed.count)throw 0x761;}
 static void Out(void** out,int role,int stage){if(scenario.resultAt==stage && scenario.outputMode==2)return;if(Status(stage)<0 && !scenario.writeOnFailure)return;Object* object=(scenario.resultAt==stage && scenario.outputMode==1)?0:Obj(role,scenario.initial&1);*out=object;if(object)++object->refs;++observed.outputs;}
 GameObject* GameObject::SetRenderContext(void* target){if(this!=Media())Fail(84);Begin(1,TargetIndex(target));Finish();renderContext=target;return (GameObject*)0x11223344;}
@@ -100,8 +100,8 @@ static void Invoke(){union{MediaControl*(MediaControl::*method)(void*,const char
 }
 static void Run(int retail){retailActive=retail;memset(&observed,0,sizeof(observed));observed.result=-501;memset(&world,0x53+scenario.seed%19,sizeof(world));MediaControl* m=Media();*(DWORD*)m=(DWORD)mediaTable;Ref()=7;Context()=Target(0);
     for(int n=0;n<20;++n){world.objects[n].table=(DWORD)comTable;world.objects[n].refs=10+n;world.objects[n].calls=0;}
-    for(n=0;n<2;++n){Target(n)->targetDisplay=Display(n);Target(n)->renderSurface=(DirectDrawSurface*)Obj(RenderSurface,n);Display(n)->directDraw=(DirectDraw*)Obj(DisplayDraw,n);for(int k=0;k<scenario.pathLength;++k)world.names[n][k]='A'+(k+n)%26;world.names[n][scenario.pathLength]=0;}
-    m->multiMediaStream=scenario.initial?(AMMultiMediaStream*)Obj(Multi,1):0;m->videoStream=scenario.initial?(DirectDrawMediaStream*)Obj(Video,1):0;m->videoDrawStream=scenario.initial?(DirectDrawMediaStream*)Obj(VideoDraw,1):0;m->directDraw=scenario.initial?(DirectDraw*)Obj(Draw,1):0;m->sampleSurface=scenario.initial?(DirectDrawSurface*)Obj(SampleSurface,1):0;m->frameSurface=scenario.initial?(DirectDrawSurface*)Obj(FrameSurface,1):0;m->videoSample=scenario.initial?(DirectDrawStreamSample*)Obj(Sample,1):0;
+    for(n=0;n<2;++n){Target(n)->targetDisplay=Display(n);Target(n)->renderSurface=(IDirectDrawSurface7*)Obj(RenderSurface,n);Display(n)->directDraw=(DirectDraw*)Obj(DisplayDraw,n);for(int k=0;k<scenario.pathLength;++k)world.names[n][k]='A'+(k+n)%26;world.names[n][scenario.pathLength]=0;}
+    m->multiMediaStream=scenario.initial?(AMMultiMediaStream*)Obj(Multi,1):0;m->videoStream=scenario.initial?(DirectDrawMediaStream*)Obj(Video,1):0;m->videoDrawStream=scenario.initial?(DirectDrawMediaStream*)Obj(VideoDraw,1):0;m->directDraw=scenario.initial?(DirectDraw*)Obj(Draw,1):0;m->sampleSurface=scenario.initial?(IDirectDrawSurface7*)Obj(SampleSurface,1):0;m->frameSurface=scenario.initial?(IDirectDrawSurface7*)Obj(FrameSurface,1):0;m->videoSample=scenario.initial?(DirectDrawStreamSample*)Obj(Sample,1):0;
     if(scenario.invalid==2)Target(0)->targetDisplay=0;if(scenario.invalid==3)Display(0)->directDraw=0;if(scenario.invalid==4)Target(0)->renderSurface=0;
     try{Invoke();}catch(int code){observed.exception=code;}observed.state=world;
 }

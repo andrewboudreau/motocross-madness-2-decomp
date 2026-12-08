@@ -44,8 +44,8 @@ static void Boundary(RECT*rect){
  case 1:OverlayObject()->largeFont=(void*)0x7777;break;
  case 2:OverlayObject()->sharedTexture=Texture(0);break;
  case 3:OverlayObject()->overlayTexture=Texture(0);break;
- case 4:Texture(1)->systemSurface=(DirectDrawSurface*)&w.surfaces[0];break;
- case 5:Texture(2)->systemSurface=(DirectDrawSurface*)&w.surfaces[1];break;
+ case 4:Texture(1)->systemSurface=(IDirectDrawSurface7*)&w.surfaces[0];break;
+ case 5:Texture(2)->systemSurface=(IDirectDrawSurface7*)&w.surfaces[1];break;
  case 6:OverlayObject()->rowRects[0].left=-77;OverlayObject()->rowRects[0].right=111;break;
  case 7:memcpy(OverlayObject()->rowText[0],"changed row",12);break;
  case 8:OverlayObject()->sourceRect.top=1;break;
@@ -100,7 +100,7 @@ static void Setup(){
  for(int row=first;row<rows;row++){int rank=row-first;if(row==rows-1&&ownRank>=rank)rank=ownRank;Line(o->drawnRowText[row],rank+1,order[rank]);}
  if(!sc.cached)memset(o->drawnRowText,0,sizeof(o->drawnRowText));
  for(int rr=0;rr<8;rr++){o->rowRects[rr].left=rr*3-17;o->rowRects[rr].right=180-rr*2;o->rowRects[rr].top=rr*13-21;o->rowRects[rr].bottom=rr*13-8;}
- for(int t=0;t<3;t++){PCTextureMap*map=Texture(t);At(map,0)=(DWORD)textureTable;map->textureWidth=sc.width;map->textureHeight=128;map->mapFormat=sc.format;map->systemSurface=(DirectDrawSurface*)&w.surfaces[t];map->textureSurface=(DirectDrawSurface*)&w.surfaces[3];map->usesColorKey=sc.key;map->colorKeyValue=0x1234;}
+ for(int t=0;t<3;t++){PCTextureMap*map=Texture(t);At(map,0)=(DWORD)textureTable;map->textureWidth=sc.width;map->textureHeight=128;map->mapFormat=sc.format;map->systemSurface=(IDirectDrawSurface7*)&w.surfaces[t];map->textureSurface=(IDirectDrawSurface7*)&w.surfaces[3];map->usesColorKey=sc.key;map->colorKeyValue=0x1234;}
  for(int n=0;n<6;n++){w.surfaces[n].table=(DWORD)surfaceTable;for(int k=0;k<4096;k++)w.pixels[n][k]=(BYTE)(17*k+29*n);}
  for(int g=0;g<2;g++)for(int k=0;k<4096;k++)guard[g][k]=(BYTE)(k*11+g*17);w.font=0x4444;memcpy(w.game[1],w.game[0],sizeof(TrackGame));((TrackGame*)w.game[1])->mode.raceSettings.raceMode=0;((TrackGame*)w.game[1])->mode.raceSettings.timeLimitMinutes=4.5f;
  switch(sc.fault){case 1:receiver=(StatsOverlay*)1;break;case 2:LpGame=(TrackGame*)1;break;case 3:LpGame->quarryEvent=(TrackGameViewOwner*)1;break;case 4:At(w.racers[0],4)=1;break;case 5:o->sharedTexture=(TextureMap*)1;break;case 6:o->overlayTexture=(TextureMap*)1;break;case 9:receiver=(StatsOverlay*)(guard[1]+4096-(0x5b0+sc.available));break;}

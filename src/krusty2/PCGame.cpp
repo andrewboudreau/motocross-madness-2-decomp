@@ -471,7 +471,7 @@ int PCGame::SetRenderStates()
 RenderTarget* PCGame::CreateRenderTarget()
 {
     int frames = display->renderSurface ? 1 : display->frameBufferCount;
-    DirectDrawSurface* surface =
+    IDirectDrawSurface7* surface =
         display->renderSurface ? display->renderSurface : display->backBuffer;
     RenderTarget* target = (new(__FILE__, 984) PCRenderTarget)
         ->InitializeRenderTarget(display, &deviceGuid, surface, useZBuffer, frames);
@@ -632,7 +632,7 @@ int PCGame::ProfileDisplays()
                                 g_Displays[i]->ProbeNonLocalTextureMemory(&value, target);
                             sprintf(name, "DriverInfo\\%s\\IsAGP", g_Displays[i]->driverGuidText);
                             SetRegistryFlag(name, g_Displays[i]->isAGP);
-                            DirectDrawSurface* surfaces[10];
+                            IDirectDrawSurface7* surfaces[10];
                             int count;
                             for (count = 0; count < 10; count++) {
                                 DDSurfaceDesc2 desc;

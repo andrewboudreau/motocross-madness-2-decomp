@@ -65,7 +65,7 @@ static inline int ModeWidth(PCVideoCard* display)
 
 // The default background drawing, which draws nothing.
 //! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
-int BackgroundImage::DrawBackground(DirectDrawSurface* surface)
+int BackgroundImage::DrawBackground(IDirectDrawSurface7* surface)
 {
     return 1;
 }
@@ -400,7 +400,7 @@ int BackgroundImage::DrawImageRect(PCTextureMap* image, int x, int y, CameraRect
 int BackgroundImage::GetDc(void** dc, CameraRect* rect, int index, int dirty, int* frames, int* more,
                            CameraRect* clip)
 {
-    DirectDrawSurface* surface;
+    IDirectDrawSurface7* surface;
     *dc = NULL;
     *more = 0;
     surface = NULL;

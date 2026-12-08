@@ -117,7 +117,7 @@ int PCRenderTarget::DrawIndexedPrimitiveVB(int,int,int,int,int,int,int){Fail(86)
 void PCRenderTarget::SetAlphaTest(int){Fail(86);}
 void PCRenderTarget::DisableAlphaTest(){Fail(86);}
 RenderTarget* PCRenderTarget::InitializeRenderTarget(PCVideoCard* display,const Guid* id,
-        DirectDrawSurface* surface,int wantZ,int frames) {
+        IDirectDrawSurface7* surface,int wantZ,int frames) {
     int n=Index(display);
     EventRecord& r=Event(6,n,this==(void*)Target(n),this==0,wantZ,frames,(int)surface);
     memcpy(r.data,id,sizeof(*id));
@@ -208,12 +208,12 @@ static long __stdcall VidMem(void* self,DDSCaps2* caps,DWORD* total,DWORD* avail
     memcpy(r.data,caps,sizeof(*caps)); *total=0x1000000+scenario.seed*256+n; *available=*total-4096;
     return scenario.seed&1?-1:0; // Writes are retained even if the HRESULT fails.
 }
-static long __stdcall CreateSurface(void* self,DDSurfaceDesc2* desc,DirectDrawSurface** out,void* outer) {
+static long __stdcall CreateSurface(void* self,DDSurfaceDesc2* desc,IDirectDrawSurface7** out,void* outer) {
     int n=DrawIndex(self),at=created[n]++;
     EventRecord& r=Event(24,n,at,(int)outer); memcpy(r.data,desc,sizeof(*desc));
     if (at==scenario.surfaceLimit) return -1;
     if (at>=10) Fail(91);
-    *out=(DirectDrawSurface*)&surfaceObjects[n][at]; observed.surfaceAlive[n][at]=1;
+    *out=(IDirectDrawSurface7*)&surfaceObjects[n][at]; observed.surfaceAlive[n][at]=1;
     return 0;
 }
 static long __stdcall Release(void* self) {
@@ -282,7 +282,7 @@ static void Run(int retail) {
     for (int n=0;n<4;++n) {
         g_Displays[n]=Display(n);*(DWORD*)Display(n)=(DWORD)displayTable;
         Display(n)->directDraw=(DirectDraw*)&drawObjects[n];
-        Display(n)->backBuffer=(DirectDrawSurface*)&surfaceObjects[n][10];
+        Display(n)->backBuffer=(IDirectDrawSurface7*)&surfaceObjects[n][10];
         Display(n)->frameBufferCount=1+n;Display(n)->displayModes=modes[n];
         Display(n)->displayModeCount=scenario.modeCount;Display(n)->driverCaps=0;
         sprintf(Display(n)->driverGuidText,"driver-%d-%d",scenario.seed,n);

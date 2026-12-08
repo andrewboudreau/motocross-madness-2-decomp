@@ -36,7 +36,7 @@ class TextureMapManager;
 
 // The shadow texture.
 class PCTextureMap;
-struct DirectDrawSurface;
+struct IDirectDrawSurface7;
 
 // The camera at the light.
 class ShadowCamera;
@@ -131,7 +131,7 @@ public:
     PCTextureMap* texture;        // the shadow texture
     ShadowCamera* camera;         // the camera at the light
     PCRenderTarget* renderTarget; // the render target Init attached
-    DirectDrawSurface* textureSurface; // the shadow texture's surface
+    IDirectDrawSurface7* textureSurface; // the shadow texture's surface
     short* heightMap;             // the shadow texture's texels, from its last lock
     ShadowRect clipRect;          // the texels the casters cover; the whole texture after Init
     int prevMinX;                 // the clipRect uploaded last time (RenderPre3D)

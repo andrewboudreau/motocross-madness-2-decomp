@@ -13,7 +13,7 @@ from tools.match import compare
 from tools.unit_source import standalone_source
 
 ROOT = Path(__file__).resolve().parents[1]
-SYMBOL = '?CopyRectTo@PCTextureMap@@QAEHKKPAUDirectDrawSurface@@PAUWin32Rect@@HPAE@Z'
+SYMBOL = '?CopyRectTo@PCTextureMap@@QAEHKKPAUIDirectDrawSurface7@@PAUWin32Rect@@HPAE@Z'
 INDIRECT = {0x4c7b87: 'dword ptr [ecx + 0x1c]', 0x4c7bd5: 'dword ptr [ecx + 0x64]',
             0x4c7c07: 'dword ptr [ecx + 0x64]', 0x4c7dfb: 'dword ptr [ecx + 0x80]',
             0x4c7e13: 'dword ptr [ecx + 0x80]'}

@@ -940,7 +940,7 @@
       "reason": "code placement: ours forms the 8-bit row pointer `line = from - left` (+0x18c) above the inner loop's `cmp ebp, edx; jg` guard (+0x190), where retail forms it after the guard with `left - to` (+0x192..+0x198), spills it, and enters the loop past its reload with an extra jmp (+0x19e)",
       "doc": "TEXTURE_RECT_COPY.md#source-form-and-access-order",
       "note": "199/232 insns aligned (746 compiled); a walking source pointer (16-bit) and a `from - left` row pointer (8-bit) give retail's loops without volatile; left: `top`/`bottom` in edi/ebx where retail has ebx/edi, and the 8-bit loop spills `left - to` where retail spills the row pointer (TEXTURE_RECT_COPY.md)",
-      "measured": {"symbol": "?CopyRectTo@PCTextureMap@@QAEHKKPAUDirectDrawSurface@@PAUWin32Rect@@HPAE@Z", "object": "PCTexMap.obj", "score": 0.861, "size": 750, "first_divergence": {"offset": 226, "retail": "mov ebx, dword ptr [eax + 4]", "built": "mov edi, dword ptr [eax + 4]"}, "shape": {"kind": "structural", "insns": [230, 232], "diffs": [39, 39, 16, 16], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?CopyRectTo@PCTextureMap@@QAEHKKPAUIDirectDrawSurface7@@PAUWin32Rect@@HPAE@Z", "object": "PCTexMap.obj", "score": 0.861, "size": 750, "first_divergence": {"offset": 226, "retail": "mov ebx, dword ptr [eax + 4]", "built": "mov edi, dword ptr [eax + 4]"}, "shape": {"kind": "structural", "insns": [230, 232], "diffs": [39, 39, 16, 16], "calls": true, "misreads": null}}
     },
     "0x004ca520": {
       "unit": "src/krusty2/PCVideoCard.cpp",

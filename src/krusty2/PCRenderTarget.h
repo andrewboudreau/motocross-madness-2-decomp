@@ -51,7 +51,7 @@ public:
     // Attaches the display, the device GUID, the surface and the frame
     // modulus; returns the target or 0.
     RenderTarget* InitializeRenderTarget(PCVideoCard* display, const Guid* deviceId,
-        DirectDrawSurface* surface, int wantZBuffer, int frames);
+        IDirectDrawSurface7* surface, int wantZBuffer, int frames);
     // Measures texture memory by creating 256x256, then 32x32 surfaces until
     // creation fails; *value gets the bytes (PCGame's CreateRenderTarget).
     int MeasureTextureMemory(int* value);
@@ -61,8 +61,8 @@ public:
     static long __stdcall EnumZBufferFormatCallback(DDPixelFormat* format, void* context);
 
     // The surface: Blt, Lock, GetSurfaceDesc and GetDC go to it.
-    DirectDrawSurface* renderSurface;
-    DirectDrawSurface* zbuffer;    // created with DDSCAPS_ZBUFFER and attached to the surface
+    IDirectDrawSurface7* renderSurface;
+    IDirectDrawSurface7* zbuffer;    // created with DDSCAPS_ZBUFFER and attached to the surface
     Direct3DDevice* device;      // created by the Direct3D object's method 4 (CreateDevice)
     Guid deviceGuid;             // Direct3D device GUID (PCGame's); cleared by the constructor
     unsigned char field_0x64[0x164 - 0x64];

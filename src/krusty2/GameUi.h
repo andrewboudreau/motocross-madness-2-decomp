@@ -11,7 +11,7 @@
 #include "MediaControl.h"
 
 class GUIManager;
-struct DirectDrawSurface;
+struct IDirectDrawSurface7;
 class Sound;
 class GameObjectIterator;
 struct CameraRect;

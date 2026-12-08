@@ -887,7 +887,7 @@ struct BltFillEffects {
 //! codegen: the page tail in its own block, one `return 1`, the outline's locals -> TEXTUREMAPMANAGER.md#drawselection
 int ManagedTextureGroup::DrawSelection(PCRenderTarget* target)
 {
-    DirectDrawSurface* surface = target->renderSurface;
+    IDirectDrawSurface7* surface = target->renderSurface;
     if (groupManager->debugGroup != this)
         return 0;
     if (reinterpret_cast<Game*>(LpGame)->testKey) {
@@ -970,7 +970,7 @@ int ManagedTextureGroup::DrawSelection(PCRenderTarget* target)
                     int top = (int)(page->textureHeight * region->top) + 20;
                     int side = (int)(managed->pageScale * 256.0f);
                     int levelSide = managed->textureWidth;
-                    DirectDrawSurface* level = managed->systemSurface;
+                    IDirectDrawSurface7* level = managed->systemSurface;
                     DDSurfaceDesc2 desc;
                     memset(&desc, 0, sizeof(desc));
                     desc.size = sizeof(desc);

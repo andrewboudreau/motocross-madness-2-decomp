@@ -25,8 +25,8 @@ extern int g_DebugCountTextureMemory;
 // first for mipmapped textures, the second for single-level 555 and 565 ones.
 // CreateSurface reuses and AddRefs them; TextureMapManager clears and
 // releases them.
-extern DirectDrawSurface* g_SharedMipTextureSurfaces[10];
-extern DirectDrawSurface* g_SharedTextureSurfaces[10];
+extern IDirectDrawSurface7* g_SharedMipTextureSurfaces[10];
+extern IDirectDrawSurface7* g_SharedTextureSurfaces[10];
 
 // A debug switch: when set, CreateSurface dumps the first level of every
 // texture with DumpLevel. PCTexMap.cpp defines it.
@@ -74,23 +74,23 @@ public:
     int RestoreTextureSurface();              // recreates a lost texture surface
     // Copies `rect` of the system surface to (x, y) in `destination`,
     // blending through `table` when given.
-    int CopyRectTo(unsigned long x, unsigned long y, DirectDrawSurface* destination,
+    int CopyRectTo(unsigned long x, unsigned long y, IDirectDrawSurface7* destination,
                               struct Win32Rect* rect, int flags, unsigned char* table);
     // Blits the system surface into `destination` unless `skip`.
-    int BlitTo(void* destinationRect, DirectDrawSurface* destination,
+    int BlitTo(void* destinationRect, IDirectDrawSurface7* destination,
                               void* sourceRect, int flags, int skip);
     // The mip level whose width is `width`, or 0.
-    DirectDrawSurface* FindMipLevel(int width);
-    int DumpLevel(DirectDrawSurface* surface, const char* name);             // dumps a level
+    IDirectDrawSurface7* FindMipLevel(int width);
+    int DumpLevel(IDirectDrawSurface7* surface, const char* name);             // dumps a level
     void SetColorKey(unsigned int color);           // sets the colour key
-    int ColorKeyLevel(DirectDrawSurface* surface, unsigned int color);         // keys a level
+    int ColorKeyLevel(IDirectDrawSurface7* surface, unsigned int color);         // keys a level
     // Creates the system surface in the first of `formats` (0-terminated)
     // the device accepts.
     int CreateSystemSurface(DDSurfaceDesc2* desc, int flags, int* formats);
     void WriteLevel(DDSurfaceDesc2* desc, const char* name);            // writes a level
 
-    DirectDrawSurface* systemSurface;    // system-memory surface (counted in DirectX memory)
-    DirectDrawSurface* textureSurface;   // texture surface
+    IDirectDrawSurface7* systemSurface;    // system-memory surface (counted in DirectX memory)
+    IDirectDrawSurface7* textureSurface;   // texture surface
     void* texturePalette;                      // palette for 8-bit textures
     VfwDecompressor* videoDecoder;
 };

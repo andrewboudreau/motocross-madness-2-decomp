@@ -551,7 +551,7 @@ void GUIManager::SetGuiPalette(Palette8* palette)
 PCTextureMap* GUIManager::CopyScreenToTexture(int dim, CameraRect* rect)
 {
     DDSurfaceDesc2 desc;
-    DirectDrawSurface* surface;
+    IDirectDrawSurface7* surface;
     PCVideoCard* display;
     PCTextureMap* texture = NULL;
     unsigned char* bits;
@@ -772,7 +772,7 @@ int GUIManager::EnableWindowClipper(int enable)
         }
         ((GuiDirectDraw*)LpGame->display->directDraw)
             ->CreateClipper(0, &windowClipper, NULL);
-        ((GuiDirectDrawSurface*)LpGame->display->primarySurface)->SetClipper(windowClipper);
+        LpGame->display->primarySurface->SetClipper((DirectDrawClipper*)windowClipper);
         if (windowClipper)
             windowClipper->SetHWnd(0, LpGame->windowHandle);
     } else {
@@ -781,7 +781,7 @@ int GUIManager::EnableWindowClipper(int enable)
             windowClipper->Release();
             windowClipper = NULL;
         }
-        ((GuiDirectDrawSurface*)LpGame->display->primarySurface)->SetClipper(NULL);
+        LpGame->display->primarySurface->SetClipper(NULL);
     }
     display = LpGame->display;
     display->SetGDISurfaceVisible(enable);

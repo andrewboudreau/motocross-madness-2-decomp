@@ -68,29 +68,29 @@ struct Direct3DDevice {
     virtual long __stdcall CaptureStateBlock();
     virtual long __stdcall DeleteStateBlock();
     virtual long __stdcall CreateStateBlock();
-    virtual long __stdcall Load(struct DirectDrawSurface* destination, void* point,
-                                struct DirectDrawSurface* source, void* rect,
+    virtual long __stdcall Load(struct IDirectDrawSurface7* destination, void* point,
+                                struct IDirectDrawSurface7* source, void* rect,
                                 int flags);
 };
 
-// A DirectDraw surface (IDirectDrawSurface7); the render target draws to one.
-struct DirectDrawSurface {
+// A DirectDraw surface; the render target draws to one.
+struct IDirectDrawSurface7 {
     virtual long __stdcall QueryInterface(const Guid* iid, void** object);
     virtual long __stdcall AddRef();
     virtual long __stdcall Release();
-    virtual long __stdcall AddAttachedSurface(DirectDrawSurface* surface);
+    virtual long __stdcall AddAttachedSurface(IDirectDrawSurface7* surface);
     virtual long __stdcall AddOverlayDirtyRect();
-    virtual long __stdcall Blt(void* destination, DirectDrawSurface* source,
+    virtual long __stdcall Blt(void* destination, IDirectDrawSurface7* source,
                                void* sourceRect, int flags, void* effects);
     virtual long __stdcall BltBatch();
-    virtual long __stdcall BltFast(long x, long y, DirectDrawSurface* source, void* rect,
+    virtual long __stdcall BltFast(long x, long y, IDirectDrawSurface7* source, void* rect,
                                    int flags);
     virtual long __stdcall DeleteAttachedSurface();
     virtual long __stdcall EnumAttachedSurfaces();
     virtual long __stdcall EnumOverlayZOrders();
-    virtual long __stdcall Flip(DirectDrawSurface* target, unsigned long flags);
+    virtual long __stdcall Flip(IDirectDrawSurface7* target, unsigned long flags);
     virtual long __stdcall GetAttachedSurface(DDSCaps2* caps,
-                                              DirectDrawSurface** surface);
+                                              IDirectDrawSurface7** surface);
     virtual long __stdcall GetBltStatus(unsigned long flags);
     virtual long __stdcall GetCaps(DDSCaps2* caps);
     virtual long __stdcall GetClipper();
@@ -193,7 +193,7 @@ struct DirectDraw {
                                           void* outer);
     virtual long __stdcall CreatePalette(unsigned long flags, void* entries, DirectDrawPalette** palette,
                                           void* outer);
-    virtual long __stdcall CreateSurface(DDSurfaceDesc2* desc, DirectDrawSurface** surface,
+    virtual long __stdcall CreateSurface(DDSurfaceDesc2* desc, IDirectDrawSurface7** surface,
                                           void* outer);
     virtual long __stdcall DuplicateSurface();
     virtual long __stdcall EnumDisplayModes(unsigned long flags, DDSurfaceDesc2* desc, void* context,
@@ -203,7 +203,7 @@ struct DirectDraw {
     virtual long __stdcall GetCaps(void* driverCaps, void* emulationCaps);
     virtual long __stdcall GetDisplayMode(DDSurfaceDesc2* desc);
     virtual long __stdcall GetFourCCCodes();
-    virtual long __stdcall GetGDISurface(DirectDrawSurface** surface);
+    virtual long __stdcall GetGDISurface(IDirectDrawSurface7** surface);
     virtual long __stdcall GetMonitorFrequency();
     virtual long __stdcall GetScanLine();
     virtual long __stdcall GetVerticalBlankStatus();
@@ -228,7 +228,7 @@ struct Direct3D {
     virtual long __stdcall AddRef();
     virtual long __stdcall Release();
     virtual long __stdcall EnumDevices();
-    virtual long __stdcall CreateDevice(const Guid* device, DirectDrawSurface* surface,
+    virtual long __stdcall CreateDevice(const Guid* device, IDirectDrawSurface7* surface,
                                           Direct3DDevice** result);
     virtual long __stdcall CreateVertexBuffer();
     virtual long __stdcall EnumZBufferFormats(const Guid* device,

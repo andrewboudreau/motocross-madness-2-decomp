@@ -28,7 +28,7 @@ extern "C" const Guid IID_IDirectDrawSurface4;
 
 int MediaControl::IsDirectShowInstalled()
 {
-    DirectDrawSurface* graph;
+    IDirectDrawSurface7* graph;
     if (CoCreateInstance(*(const GUID*)&CLSID_FilterGraph, NULL, CLSCTX_INPROC_SERVER,
                          *(const GUID*)&IID_IGraphBuilder, (void**)&graph) >= 0) {
         graph->Release();
@@ -102,7 +102,7 @@ MediaControl::~MediaControl()
 MediaControl* MediaControl::Open(void* target, const char* file,
                                                   void (*done)(UIDialog* dialog), UIDialog* owner)
 {
-    DirectDrawSurface* surface;
+    IDirectDrawSurface7* surface;
     DDSurfaceDesc2 frameDesc;
     DDSurfaceDesc format;
     unsigned short path[MAX_PATH];
@@ -326,7 +326,7 @@ int MediaControl::GetDuration(__int64* duration)
     return multiMediaStream->GetDuration(duration) >= 0;
 }
 
-long MediaControl::BlitFrame(DirectDrawSurface* destination, void* destinationRect,
+long MediaControl::BlitFrame(IDirectDrawSurface7* destination, void* destinationRect,
                                          void* sourceRect, int flags)
 {
     if (!sampleSurface) {

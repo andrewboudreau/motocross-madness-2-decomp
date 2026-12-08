@@ -22,7 +22,7 @@ PROVIDERS = (
     ('MSZoneInterface', 'TrackGame.h', 'MSZoneInterfaceBase::MSZoneInterfaceBase(',
      '??0MSZoneInterfaceBase@@QAE@XZ', 0x4676a0, 16),
     ('BackgroundImage', 'BackgroundImage.h', 'int BackgroundImage::DrawBackground(',
-     '?DrawBackground@BackgroundImage@@UAEHPAUDirectDrawSurface@@@Z', 0x4627f0, 8),
+     '?DrawBackground@BackgroundImage@@UAEHPAUIDirectDrawSurface7@@@Z', 0x4627f0, 8),
 )
 
 

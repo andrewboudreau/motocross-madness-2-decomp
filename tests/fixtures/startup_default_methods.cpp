@@ -26,8 +26,8 @@ int main() {
         BackgroundImage* background = reinterpret_cast<BackgroundImage*>(image.bytes + 16);
         // Qualified call tests this exact default without invoking an invented vtable.
         if (background->BackgroundImage::DrawBackground(0) != 1 ||
-            background->BackgroundImage::DrawBackground(reinterpret_cast<DirectDrawSurface*>(1)) != 1 ||
-            background->BackgroundImage::DrawBackground(reinterpret_cast<DirectDrawSurface*>(image.bytes)) != 1)
+            background->BackgroundImage::DrawBackground(reinterpret_cast<IDirectDrawSurface7*>(1)) != 1 ||
+            background->BackgroundImage::DrawBackground(reinterpret_cast<IDirectDrawSurface7*>(image.bytes)) != 1)
             return 2;
         if (memcmp(image.bytes, imageExpected.bytes, sizeof(image.bytes))) return 3;
     }

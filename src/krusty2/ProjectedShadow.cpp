@@ -135,7 +135,7 @@ ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager
             texture->systemSurface->PageLock(0);
 
             int savedHeight = Host()->targetHeight;
-            DirectDrawSurface* savedSurface = Host()->renderSurface;
+            IDirectDrawSurface7* savedSurface = Host()->renderSurface;
             int savedWidth = Host()->targetWidth;
             Host()->targetWidth = texture->textureWidth;
             Host()->targetHeight = texture->textureHeight;

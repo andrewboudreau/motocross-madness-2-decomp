@@ -325,10 +325,10 @@ int CacheTexture::CopyMipLevels(CacheTextureRegion* region, int level)
     int side = rect.right - rect.left;
     int levelWidth = width;
     Win32Rect whole = rect;
-    DirectDrawSurface* source = region->occupant->systemSurface;
-    DirectDrawSurface* destination = systemSurface;
-    DirectDrawSurface* nextSource = NULL;
-    DirectDrawSurface* nextDestination = NULL;
+    IDirectDrawSurface7* source = region->occupant->systemSurface;
+    IDirectDrawSurface7* destination = systemSurface;
+    IDirectDrawSurface7* nextSource = NULL;
+    IDirectDrawSurface7* nextDestination = NULL;
     int sourceSide = region->occupant->textureWidth;
     DDSCaps2 caps;
     memset(&caps, 0, sizeof(caps));

@@ -66,10 +66,10 @@ public:
     DirectDraw* directDraw;    // IDirectDraw7 (DirectDrawCreateEx)
     Direct3D* direct3D;        // IDirect3D7 (QueryInterface)
     void* surfacePalette;
-    DirectDrawSurface* primarySurface;   // primary; PCGame's OnActivate restores it when lost
-    DirectDrawSurface* backBuffer;       // back buffer; the render target draws to it when there is no renderSurface
+    IDirectDrawSurface7* primarySurface;   // primary; PCGame's OnActivate restores it when lost
+    IDirectDrawSurface7* backBuffer;       // back buffer; the render target draws to it when there is no renderSurface
     DirectDrawGammaControl* gammaControl;
-    DirectDrawSurface* renderSurface;    // windowed render surface
+    IDirectDrawSurface7* renderSurface;    // windowed render surface
     DirectDrawClipper* clipper;
     void* windowHandle;                        // window handle
     // Hardware caps (the DDCAPS layout; GetCaps).

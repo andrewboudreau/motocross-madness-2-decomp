@@ -175,9 +175,9 @@ int PCTextureMap::LoadSurface(FileStream* stream, int width, int height, int min
                 memset(&caps, 0, sizeof(caps));
                 caps.caps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
                 int surfaceSide = levelWidth;
-                DirectDrawSurface* surface = systemSurface;
+                IDirectDrawSurface7* surface = systemSurface;
                 for (; surfaceSide > levelSide; surfaceSide /= 2) {
-                    DirectDrawSurface* next;
+                    IDirectDrawSurface7* next;
                     long result = surface->GetAttachedSurface(&caps, &next);
                     if (result && result != (long)DDERR_NOTFOUND)
                         return 0;
@@ -629,8 +629,8 @@ int PCTextureMap::Upload(Win32Rect* rect, int mode)
 {
     if (!systemSurface || !textureSurface)
         return 0;
-    DirectDrawSurface* source = systemSurface;
-    DirectDrawSurface* destination = textureSurface;
+    IDirectDrawSurface7* source = systemSurface;
+    IDirectDrawSurface7* destination = textureSurface;
     if (mode > 0 || mode == -1 && LpGame->display->partialTextureUploadResult > 0 ||
         LpGame->display->partialTextureUploadResult <= 0) {
         Win32Rect area;
@@ -652,8 +652,8 @@ int PCTextureMap::Upload(Win32Rect* rect, int mode)
                 break;
             if (destination->BltFast(area.left, area.top, source, &area, DDBLTFAST_WAIT))
                 return 0;
-            DirectDrawSurface* nextSource;
-            DirectDrawSurface* nextDestination;
+            IDirectDrawSurface7* nextSource;
+            IDirectDrawSurface7* nextDestination;
             long sourceResult = source->GetAttachedSurface(&caps, &nextSource);
             long destinationResult = destination->GetAttachedSurface(&caps, &nextDestination);
             if (sourceResult || destinationResult)
@@ -678,7 +678,7 @@ int PCTextureMap::Upload(Win32Rect* rect, int mode)
 // Fills each mip level by downsampling the level above it.
 int PCTextureMap::BuildMipLevels(int filter)
 {
-    DirectDrawSurface* level;
+    IDirectDrawSurface7* level;
     void* sourceBits;
     int bytesPerPixel;
     int stride;
@@ -688,7 +688,7 @@ int PCTextureMap::BuildMipLevels(int filter)
     memset(&caps, 0, sizeof(caps));
     caps.caps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
     bytesPerPixel = PixelFormatBytesPerPixel(mapFormat);
-    DirectDrawSurface* parent = systemSurface;
+    IDirectDrawSurface7* parent = systemSurface;
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
     if (parent->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_NOSYSLOCK, NULL))
@@ -756,7 +756,7 @@ int PCTextureMap::UnlockSurface(void* rect)
 
 void* PCTextureMap::LockLevel(int level)
 {
-    DirectDrawSurface* surface = FindMipLevel(level);
+    IDirectDrawSurface7* surface = FindMipLevel(level);
     if (surface) {
         DDSurfaceDesc2 desc;
         memset(&desc, 0, sizeof(desc));
@@ -769,13 +769,13 @@ void* PCTextureMap::LockLevel(int level)
 
 int PCTextureMap::UnlockLevel(int level)
 {
-    DirectDrawSurface* surface = FindMipLevel(level);
+    IDirectDrawSurface7* surface = FindMipLevel(level);
     if (surface && !surface->Unlock(NULL))
         return 1;
     return 0;
 }
 
-int PCTextureMap::BlitTo(void* destinationRect, DirectDrawSurface* destination,
+int PCTextureMap::BlitTo(void* destinationRect, IDirectDrawSurface7* destination,
                                         void* sourceRect, int flags, int skip)
 {
     if (!skip)
@@ -790,7 +790,7 @@ int PCTextureMap::BlitTo(void* destinationRect, DirectDrawSurface* destination,
 // reads a byte at the address held in the destination pixel (a low value
 // faults).
 //! nonmatching -> TEXTURE_RECT_COPY.md#source-form-and-access-order
-int PCTextureMap::CopyRectTo(unsigned long x, unsigned long y, DirectDrawSurface* destination,
+int PCTextureMap::CopyRectTo(unsigned long x, unsigned long y, IDirectDrawSurface7* destination,
                                         Win32Rect* rect, int flags, unsigned char* table)
 {
     DDSurfaceDesc2 source;
@@ -889,7 +889,7 @@ void PCTextureMap::SetColorKey(unsigned int color)
 // (converted to the texture's format) the colour key. Magenta itself only
 // sets the key, except in format 8888, where the key pixels also lose
 // their alpha.
-int PCTextureMap::ColorKeyLevel(DirectDrawSurface* surface, unsigned int color)
+int PCTextureMap::ColorKeyLevel(IDirectDrawSurface7* surface, unsigned int color)
 {
     if (color == 0xff00ff && mapFormat != 8888) {
         SetColorKey(color);
@@ -958,9 +958,9 @@ int PCTextureMap::ApplyColorKey(unsigned int color)
     if (systemSurface) {
         ColorKeyLevel(systemSurface, color);
         if (mipCount > 1) {
-            DirectDrawSurface* surface;
+            IDirectDrawSurface7* surface;
             DDSCaps2 caps;
-            DirectDrawSurface* top = systemSurface;
+            IDirectDrawSurface7* top = systemSurface;
             memset(&caps, 0, sizeof(caps));
             caps.caps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
             long result = top->GetAttachedSurface(&caps, &surface);
@@ -990,16 +990,16 @@ int PCTextureMap::ApplyColorKey(unsigned int color)
 // Follows the attached mip surfaces, halving the width, until it
 // reaches `width`.
 //! codegen: a separate `next` local, which shares the dead parameter's stack slot -> PCTEXTUREMAP.md#findmiplevel
-DirectDrawSurface* PCTextureMap::FindMipLevel(int width)
+IDirectDrawSurface7* PCTextureMap::FindMipLevel(int width)
 {
     DDSCaps2 caps;
     memset(&caps, 0, sizeof(caps));
     int size = textureWidth;
-    DirectDrawSurface* surface = systemSurface;
+    IDirectDrawSurface7* surface = systemSurface;
     caps.caps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
     long result = 0;
     while (size != width) {
-        DirectDrawSurface* next;
+        IDirectDrawSurface7* next;
         result = surface->GetAttachedSurface(&caps, &next);
         if (result)
             break;
@@ -1019,9 +1019,9 @@ int PCTextureMap::DumpAllLevels()
     if (systemSurface) {
         DumpLevel(systemSurface, NULL);
         if (mipCount > 1) {
-            DirectDrawSurface* surface;
+            IDirectDrawSurface7* surface;
             DDSCaps2 caps;
-            DirectDrawSurface* top = systemSurface;
+            IDirectDrawSurface7* top = systemSurface;
             memset(&caps, 0, sizeof(caps));
             caps.caps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
             long result = top->GetAttachedSurface(&caps, &surface);
@@ -1039,7 +1039,7 @@ int PCTextureMap::DumpAllLevels()
 }
 
 // Locks a level and writes it to a file with WriteLevel.
-int PCTextureMap::DumpLevel(DirectDrawSurface* surface, const char* name)
+int PCTextureMap::DumpLevel(IDirectDrawSurface7* surface, const char* name)
 {
     DDSurfaceDesc2 desc;
     memset(&desc, 0, sizeof(desc));

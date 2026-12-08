@@ -64,7 +64,7 @@
   "?ProfileEveryDisplay@PCGame@@QAEHXZ": "0x004c16b0",
   "?LoadDisplayProfile@PCGame@@QAEHPAVPCVideoCard@@@Z": "0x004c16f0",
   "?DeleteDisplayProfiles@PCGame@@QAEHXZ": "0x004c1a00",
-  "?InitializeRenderTarget@PCRenderTarget@@QAEPAVRenderTarget@@PAVPCVideoCard@@PBUGuid@@PAUDirectDrawSurface@@HH@Z": "0x004c4f80",
+  "?InitializeRenderTarget@PCRenderTarget@@QAEPAVRenderTarget@@PAVPCVideoCard@@PBUGuid@@PAUIDirectDrawSurface7@@HH@Z": "0x004c4f80",
   "?MeasureTextureMemory@PCRenderTarget@@QAEHPAH@Z": "0x004c5950",
   "?SaveScreenshot@PCRenderTarget@@QAEXXZ": "0x004c5d00",
   "?EnumerateDisplays@@YAHPAX@Z": "0x004c9600",

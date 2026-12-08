@@ -31,7 +31,7 @@ public:
     virtual int OnActivate();
     // Draws the background into `surface` (the off-screen copy, or the
     // render surface for a full restore); this class draws nothing.
-    virtual int DrawBackground(DirectDrawSurface* surface);
+    virtual int DrawBackground(IDirectDrawSurface7* surface);
 
     void SetImage(PCTextureMap* image);                // sets the image
     int AllocRegion(int owner);               // allocates a region
@@ -62,7 +62,7 @@ public:
     int imageVisible;                      // visible
     int imageRegion;                       // the image's region
     int fullRedrawsOwed;                   // full redraws the image still owes
-    DirectDrawSurface* offscreenCopy; // off-screen copy
+    IDirectDrawSurface7* offscreenCopy; // off-screen copy
     int copyValid;                         // the copy holds the background
     int field_0x44;
     int regionCapacity;                    // regions allocated
@@ -74,7 +74,7 @@ public:
     int copyDcNext;                           // GetDc with the copy current alternates: set, the next DC is the off-screen copy's, else the back buffer's
     int lastDcRegion;                         // GetDc's last dirty region handed out (-1 after the last)
     int lastDcRegionCopied;                   // GetDc: lastDcRegion's copy DC was handed out after its back-buffer DC
-    DirectDrawSurface* heldDcSurface; // surface whose DC is held
+    IDirectDrawSurface7* heldDcSurface; // surface whose DC is held
     void* heldDc;                          // the DC
 };
 

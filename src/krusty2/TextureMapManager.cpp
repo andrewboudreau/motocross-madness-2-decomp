@@ -111,8 +111,8 @@ void TextureMapList::AppendList(TextureMapList* other)
 // The shared system-memory texture surfaces PCTextureMap.h declares, one per
 // mip count and zero at start: the texture maps reuse them, the constructor
 // clears them and the destructor releases ten of each.
-DirectDrawSurface* g_SharedMipTextureSurfaces[10];
-DirectDrawSurface* g_SharedTextureSurfaces[10];
+IDirectDrawSurface7* g_SharedMipTextureSurfaces[10];
+IDirectDrawSurface7* g_SharedTextureSurfaces[10];
 
 TextureMapManager::TextureMapManager() : GameObject(1)
 {

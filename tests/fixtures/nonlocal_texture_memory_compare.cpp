@@ -50,7 +50,7 @@ static void Callback(int op){
     if(scenario.mutation==1 && valuePointer)*valuePointer=scenario.seed*100+op;
     if(scenario.mutation==2 && op==5)Display()->directDraw=(DirectDraw*)world.drawObjects[1];
     if(scenario.mutation==3 && op==1){
-        Display()->backBuffer=(DirectDrawSurface*)world.surfaceObjects[1];Display()->frameBufferCount=-scenario.seed;
+        Display()->backBuffer=(IDirectDrawSurface7*)world.surfaceObjects[1];Display()->frameBufferCount=-scenario.seed;
     }
     if(scenario.mutation==4 && op==7){if(valuePointer)*valuePointer=0x76543210;Target(0)->surfacePixelFormat^=0x314;}
     if(scenario.mutation==5 && op==8){if(valuePointer)*valuePointer=0x12345678;Target(0)->deviceCaps=17;}
@@ -116,7 +116,7 @@ void PCRenderTarget::SetAlphaTest(int){Fail(86);}
 void PCRenderTarget::DisableAlphaTest(){Fail(86);}
 
 RenderTarget* PCRenderTarget::InitializeRenderTarget(PCVideoCard* display,const Guid* id,
-    DirectDrawSurface* surface,int wantZ,int frames){
+    IDirectDrawSurface7* surface,int wantZ,int frames){
     if(display!=Display() ||(this &&this!=Target(0)))Fail(89);
     EventRecord& r=Event(4,this==(void*)Target(0),this==0,(int)surface,wantZ,frames);
     memcpy(r.data,id,sizeof(*id));Callback(4);
@@ -138,12 +138,12 @@ void FillPixelFormat(int format,void* pixelFormat){
 }
 static int DrawIndex(void* p){for(int i=0;i<2;++i)if(p==world.drawObjects[i])return i;Fail(90);return -1;}
 static int SurfaceIndex(void* p){for(int i=0;i<2;++i)if(p==world.surfaceObjects[i])return i;Fail(91);return -1;}
-static long __stdcall CreateSurface(void* self,DDSurfaceDesc2* desc,DirectDrawSurface** out,void* outer){
+static long __stdcall CreateSurface(void* self,DDSurfaceDesc2* desc,IDirectDrawSurface7** out,void* outer){
     int index=DrawIndex(self);EventRecord& r=Event(6,index,(int)outer);memcpy(r.data,desc,sizeof(*desc));Callback(6);
     if(scenario.fail==4)return -1;
-    if(scenario.fail==11){*out=(DirectDrawSurface*)world.surfaceObjects[index];observed.surfaceAlive[index]=1;return 1;}
+    if(scenario.fail==11){*out=(IDirectDrawSurface7*)world.surfaceObjects[index];observed.surfaceAlive[index]=1;return 1;}
     if(scenario.fail==6){*out=0;return 0;}
-    *out=(DirectDrawSurface*)world.surfaceObjects[index];observed.surfaceAlive[index]=1;return 0;
+    *out=(IDirectDrawSurface7*)world.surfaceObjects[index];observed.surfaceAlive[index]=1;return 0;
 }
 static long __stdcall GetCaps(void* self,DDSCaps2* caps){
     int index=SurfaceIndex(self);EventRecord& r=Event(7,index);Callback(7);
@@ -216,7 +216,7 @@ static void Run(int retail){
     for(int i=0;i<2;++i){*(DWORD*)Target(i)=targetVptr;world.drawObjects[i][0]=(DWORD)drawTable;
         world.surfaceObjects[i][0]=(DWORD)surfaceTable;Target(i)->surfacePixelFormat=0x22b8+i+scenario.seed;}
     Display()->directDraw=scenario.fail==7?0:(DirectDraw*)world.drawObjects[0];
-    Display()->backBuffer=(DirectDrawSurface*)world.surfaceObjects[0];Display()->frameBufferCount=2+scenario.seed;
+    Display()->backBuffer=(IDirectDrawSurface7*)world.surfaceObjects[0];Display()->frameBufferCount=2+scenario.seed;
     Display()->displayModes=world.modes;Display()->displayModeCount=scenario.modes<2?scenario.modes-1:5;
     for(i=0;i<5;++i){world.modes[i].width=640;world.modes[i].height=480;world.modes[i].bitDepth=16;}
     // 0: negative count; 1: zero; 2: all nonmatching; 3: first; 4: middle; 5: last.

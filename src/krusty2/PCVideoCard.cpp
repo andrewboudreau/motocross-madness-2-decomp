@@ -450,7 +450,7 @@ failed:
 int PCVideoCard::Present()
 {
     RECT rect;
-    DirectDrawSurface* source;
+    IDirectDrawSurface7* source;
     unsigned int now;
 
     if (useFlipChain && !freezeFrameIndex) {
@@ -532,7 +532,7 @@ int PCVideoCard::CreateModeSurfaces(int hardware)
 int PCVideoCard::ProbeNonLocalTextureMemory(int* value, RenderTarget* target)
 {
     RenderTarget* render = NULL;
-    DirectDrawSurface* surface;
+    IDirectDrawSurface7* surface;
     DDSCaps2 caps;
     DDSurfaceDesc2 desc;
     int result;
@@ -964,7 +964,7 @@ float MeanTextureChannelDifference(TextureMap* first, TextureMap* second)
 int PCVideoCard::SetGDISurfaceVisible(int enable)
 {
     if (enable) {
-        DirectDrawSurface* gdi = NULL;
+        IDirectDrawSurface7* gdi = NULL;
         directDraw->GetGDISurface(&gdi);
         int i = 0;
         if (primarySurface != gdi) do {

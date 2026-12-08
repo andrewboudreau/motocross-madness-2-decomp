@@ -111,7 +111,7 @@ moving the `surface = 0` store before the memset changes it. Retail's ebx
 holds &videoStream and then videoStream itself (the QueryInterface `this`)
 before the zero; VC6 here reloads it into eax.
 
-The zero register itself is reachable: `DirectDrawSurface* surface
+The zero register itself is reachable: `IDirectDrawSurface7* surface
 = 0;` as a declaration initialiser (with the later `surface = 0` kept)
 makes VC6 keep the zero in a register and reproduces retail's frame (637
 bytes). But retail births the `xor ebx, ebx` inside the inlined memset

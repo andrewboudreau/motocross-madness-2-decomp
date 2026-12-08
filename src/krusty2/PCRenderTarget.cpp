@@ -36,7 +36,7 @@ PCRenderTarget::PCRenderTarget()
 // depth when `zbuffer` is set, then creates the device and collects its caps
 // and texture formats. On any failure the target deletes itself.
 RenderTarget* PCRenderTarget::InitializeRenderTarget(PCVideoCard* display, const Guid* deviceId,
-    DirectDrawSurface* surface, int wantZBuffer, int frames)
+    IDirectDrawSurface7* surface, int wantZBuffer, int frames)
 {
     DDPixelFormat format;
     DDSurfaceDesc2 desc;
@@ -343,7 +343,7 @@ long PCRenderTarget::ClearTexture(int stage)
 // fails or a surface lands in system memory (0x20000000), then frees them.
 int PCRenderTarget::MeasureTextureMemory(int* value)
 {
-    DirectDrawSurface* surfaces[0x4000];
+    IDirectDrawSurface7* surfaces[0x4000];
     DDSurfaceDesc2 desc;
     DDSCaps2 caps;
     int count = 0;

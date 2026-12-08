@@ -7,7 +7,7 @@ literals; TextureMap's sits among `Texmap.cpp`'s. Canonical source:
 `src/krusty2/PCTextureMap.h` / `PCTexMap.cpp`. Names are
 provisional.
 
-The texture wraps two DirectDraw 7-style surfaces (`DirectDrawSurface`,
+The texture wraps two DirectDraw 7 surfaces (`IDirectDrawSurface7`,
 see `RenderInterfaces.h`): `systemSurface` at +0x70 and `textureSurface`
 at +0x74, with `texturePalette` at +0x78. These are provisional role names;
 their offsets and declaration order are preserved. `videoDecoder` at +0x7c,
