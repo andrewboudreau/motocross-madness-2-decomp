@@ -27616,8 +27616,8 @@ CASES = [
     },
     {
         'name': 'UIEditBox release event and base handling',
-        'bindings': 'src/krusty2/UIEditBoxEvents.bindings.json',
-        'source': 'src/krusty2/UIEditBoxEvents.cpp',
+        'bindings': 'src/krusty2/gameui.bindings.json',
+        'source': 'src/krusty2/gameui.cpp',
         'symbol': '?ButtonUp@UIEditBox@@UAEHHPAH@Z',
         'target_va': '0x00474b10',
         'target_size': 144,
@@ -27625,8 +27625,8 @@ CASES = [
     },
     {
         'name': 'UIEditBox redraw update',
-        'bindings': 'src/krusty2/UIEditBoxEvents.bindings.json',
-        'source': 'src/krusty2/UIEditBoxEvents.cpp',
+        'bindings': 'src/krusty2/gameui.bindings.json',
+        'source': 'src/krusty2/gameui.cpp',
         'symbol': '?UpdateNeedsRedraw@UIEditBox@@UAEXXZ',
         'target_va': '0x00479100',
         'target_size': 107,

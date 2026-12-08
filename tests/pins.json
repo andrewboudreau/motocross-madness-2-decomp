@@ -176,7 +176,7 @@
     "case_count:tests/test_empty_lifecycle_providers.py": {
       "covers": ["src/krusty2/GUIManager.cpp", "src/krusty2/GUIManagerHooks.cpp", "src/krusty2/SceneArchiveFinderLifetime.cpp", "src/krusty2/SceneManager.cpp", "src/krusty2/gameui.cpp", "src/krusty2/trkgame.cpp", "tests/test_empty_lifecycle_providers.py", "tools/run_calibration.py"],
       "tests": ["tests/test_empty_lifecycle_providers.py"],
-      "value": 521
+      "value": 523
     },
     "case_count:tests/test_file_printf_connection.py": {
       "covers": ["src/krusty2/EcoSystem.cpp", "src/krusty2/FileStream.cpp", "src/krusty2/TextureCache.cpp", "tests/test_file_printf_connection.py", "tools/run_calibration.py"],
@@ -556,12 +556,12 @@
     "edit_box_draw:src/krusty2/gameui.cpp": {
       "covers": ["src/krusty2/gameui.cpp"],
       "tests": ["tests/test_edit_box_draw.py", "tests/test_multi_state_draw.py"],
-      "value": {"sections": 740, "relocations": 3914, "sha256": "d35de8ea0fc1b128a8a1e896ba92d54ae41657770f94c97890a5888b7932a7ba"}
+      "value": {"sections": 742, "relocations": 3917, "sha256": "3d5f5b4b3df3425edd59ff8e19c417087d9ba385067fb7fcaf9e4f9e19ab1c12"}
     },
     "edit_box_on_char:src/krusty2/gameui.cpp": {
       "covers": ["src/krusty2/gameui.cpp"],
       "tests": ["tests/test_edit_box_on_char.py"],
-      "value": {"sections": 740, "relocations": 3914, "sha256": "0b4bb409b2c8d96f542ea172c5eacca56303119796b18ba9d05ed4175ee4f060"}
+      "value": {"sections": 742, "relocations": 3917, "sha256": "83c63d43e1006f700eb7cf87c3904d680e9c1eb796ce9805ebfeca6058821373"}
     },
     "file_printf:src/krusty2/EcoSystem.cpp": {
       "covers": ["src/krusty2/EcoSystem.cpp"],

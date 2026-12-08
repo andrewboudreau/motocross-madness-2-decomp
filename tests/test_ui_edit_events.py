@@ -15,8 +15,11 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-METHODS = [('?ButtonUp@UIEditBox@@UAEHHPAH@Z', 0x474b10, 144, 56),
-           ('?UpdateNeedsRedraw@UIEditBox@@UAEXXZ', 0x479100, 107, 38)]
+# gameui.cpp defines both methods; each calls only the named helpers.
+METHODS = [('int UIEditBox::ButtonUp(', '?ButtonUp@UIEditBox@@UAEHHPAH@Z', 0x474b10, 144, 56,
+            {'?GetName@UIControl@@QAEPADXZ', '?ButtonUp@UIControl@@UAEHHPAH@Z'}),
+           ('void UIEditBox::UpdateNeedsRedraw(', '?UpdateNeedsRedraw@UIEditBox@@UAEXXZ', 0x479100, 107, 38,
+            {'?FindLastAnchor@UIControl@@QAEPAV1@PAV1@@Z'})]
 HELPERS = [
     ('int UIControl::ButtonUp(', '?ButtonUp@UIControl@@UAEHHPAH@Z', 0x472250, 84),
     ('UIControl* UIControl::FindLastAnchor(', '?FindLastAnchor@UIControl@@QAEPAV1@PAV1@@Z', 0x470850, 32),
@@ -51,17 +54,18 @@ class UIEditEventsTests(unittest.TestCase):
         cls = next(c for c in parse_rtti(image) if c.name == 'UIEditBox')
         self.assertEqual([(b.name, b.mdisp, b.pdisp, b.vdisp) for b in cls.bases],
                          [(n, 0, -1, 0) for n in ('UIEditBox', 'UIControl', 'GameObject', 'BaseObject')])
-        for _, va, _, slot in METHODS:
+        for _, _, va, _, slot, _ in METHODS:
             self.assertEqual(word(table + 4 * slot), va)
         with tempfile.TemporaryDirectory(prefix='mcm2-ui-edit-events-') as directory:
             output = Path(directory)
+            # The native run links the two methods and the five helpers, copied
+            # from gameui.cpp, with the fixture: gameui.obj does not link alone.
             helper = output / 'helpers.cpp'
             canonical = (ROOT / 'src/krusty2/gameui.cpp').read_text()
-            helper.write_text('#include "GameUi.h"\n#include "DialogProc.h"\n' + '\n'.join(
-                function_text(canonical, signature) for signature, _, _, _ in HELPERS))
+            helper.write_text('#include "GameUi.h"\n#include "DialogEventKind.h"\n#include "DialogProc.h"\n'
+                + '\n'.join(function_text(canonical, row[0]) for row in METHODS + HELPERS))
             paths, objects = {}, {}
-            for source in ('src/krusty2/UIEditBoxEvents.cpp', 'src/krusty2/gameui.cpp',
-                           str(helper), 'tests/fixtures/ui_edit_events.cpp'):
+            for source in ('src/krusty2/gameui.cpp', str(helper), 'tests/fixtures/ui_edit_events.cpp'):
                 path = output / (Path(source).stem + '.obj')
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                     '-o', str(path), '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
@@ -69,15 +73,18 @@ class UIEditEventsTests(unittest.TestCase):
                     capture_output=True, text=True, encoding='latin1')
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 paths[Path(source).stem], objects[Path(source).stem] = path, CoffObject(path)
-            provider = objects['UIEditBoxEvents']
-            self.assertEqual({s.name for s in provider.symbols if s.storage_class == 2
-                              and s.section_number > 0 and s.type == 0x20}, {r[0] for r in METHODS})
-            self.assertEqual({s.name for s in provider.symbols if s.storage_class == 2 and s.section_number == 0},
-                             {r[1] for r in HELPERS[:3]})
-            for symbol, address, extent, _ in METHODS:
-                self.assertEqual(provider.symbol_extent(provider.find_symbol(symbol))[1], extent)
-                self.assertTrue(compare(image, provider, symbol, address, extent,
-                    ROOT / 'src/krusty2/UIEditBoxEvents.bindings.json')['strict_exact'])
+            copy = objects['helpers']
+            self.assertEqual({s.name for s in copy.symbols if s.storage_class == 2
+                              and s.section_number > 0 and s.type == 0x20},
+                             {r[1] for r in METHODS} | {r[1] for r in HELPERS})
+            for _, symbol, address, extent, _, calls in METHODS:
+                for obj in (objects['gameui'], copy):
+                    _, size, relocations = obj.symbol_extent(obj.find_symbol(symbol))
+                    self.assertEqual(size, extent)
+                    self.assertEqual({obj.symbol_by_index[r.symbol_index].name for r in relocations
+                                      if r.type == 0x14}, calls)
+                    self.assertTrue(compare(image, obj, symbol, address, extent,
+                        ROOT / 'src/krusty2/gameui.bindings.json')['strict_exact'], symbol)
             for _, symbol, address, extent in HELPERS:
                 for obj in (objects['gameui'], objects['helpers']):
                     self.assertEqual(obj.symbol_extent(obj.find_symbol(symbol))[1], extent)
@@ -90,13 +97,13 @@ class UIEditEventsTests(unittest.TestCase):
             col = relocs[entry.value - 4]
             section = obj.sections[col.section_number - 1]
             self.assertEqual(struct.unpack_from('<I', obj.data, section.raw_ptr + col.value + 4)[0], 0)
-            for symbol, _, _, slot in METHODS:
+            for _, symbol, _, _, slot, _ in METHODS:
                 self.assertEqual(relocs[entry.value + 4 * slot].name, symbol)
             compiler = Path(os.environ['VC6_ROOT'])
             executable = output / 'events.exe'
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')), '/nologo',
                 '/subsystem:console', f'/out:{executable}', f'/libpath:{find_child_ci(infer_vc98_root(compiler), "lib")}',
-                *(str(paths[key]) for key in ('UIEditBoxEvents', 'helpers', 'ui_edit_events')), 'kernel32.lib'],
+                *(str(paths[key]) for key in ('helpers', 'ui_edit_events')), 'kernel32.lib'],
                 cwd=ROOT, capture_output=True, text=True, encoding='latin1')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)

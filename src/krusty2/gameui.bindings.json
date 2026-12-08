@@ -740,5 +740,7 @@
   "?HandleTimer@UIControl@@UAEXH@Z": "0x00464e80",
   "?IsInteractive@UIDropDownList@@UAEHXZ": "0x00467ae0",
   "?IsInteractive@UIStaticText@@UAEHXZ": "0x00478fe0",
-  "?SetState@UIStaticText@@UAEXH@Z": "0x00479220"
+  "?SetState@UIStaticText@@UAEXH@Z": "0x00479220",
+  "?ButtonUp@UIEditBox@@UAEHHPAH@Z": "0x00474b10",
+  "?UpdateNeedsRedraw@UIEditBox@@UAEXXZ": "0x00479100"
 }
