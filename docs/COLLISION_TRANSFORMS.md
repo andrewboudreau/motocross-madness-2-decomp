@@ -1,8 +1,13 @@
 # Collision transform providers
 
-`src/krusty2/CollisionTransforms.cpp` supplies two complete readable
-C++ bodies, grouped by their use in collision queries. This filename does
-not claim original translation-unit identity.
+Two complete readable C++ bodies: `InvertRigidTransform` in
+`src/krusty2/CollisionTransforms.cpp`, whose filename does not claim
+original translation-unit identity, and `MoveBox`, which U4 moved into
+`src/krusty2/BoundingBoxTreeQuery.cpp`: retail places it between that
+unit's TreeBoxOverlap `0x00428c20` and GrowBoxByTransformedBox `0x004290d0`,
+inside the object whose two initializer sets (`0x00424690..` and
+`0x00429400..`) share one `.CRT$XCU` run, entries 36 to 44 (strong
+inference; [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#status)).
 
 | Provider | Retail extent | Direct retail callers |
 |---|---|---|
@@ -11,12 +16,14 @@ not claim original translation-unit identity.
 
 Both match the full compiler-reported extent under authentic VC6 SP3
 `/O2 /GR /GX /MT /Z7`. MoveBox has thirteen resolved literal relocations
-(zero at `0x00550484`, half at `0x005507f4`); the inverse has none. Both
-production caller units import the shared MoveBox symbol. CollisionObject's
+(zero at `0x00550484`, half at `0x005507f4`); the inverse has none.
+CollisionObject imports MoveBox, and the query unit, which defines it, calls
+it from LeafNodeQuery. CollisionObject's
 former `CollisionInvertRigidCall` now imports `InvertRigidTransform(Matrix4*)`.
 The calling convention, pointer layout and caller instructions are preserved.
 These supply two previously missing linker names, with no new game dependency:
-the provider object's only undefined symbol is the CRT `__fltused` marker.
+CollisionTransforms.cpp's object's only undefined symbol is the CRT
+`__fltused` marker.
 
 MoveBox expands a center/half-extents box to contain both its original and
 transformed bounds. All matrix reads and bound calculations precede the final
@@ -34,18 +41,23 @@ query-header inline; changing the pointer type introduces no body difference.
 
 The inverse sits between ReadPointNode and Camera.cpp, without its own literal
 source reference. Similarity to the builder inline is supporting context, not
-proof of original TU ownership. MoveBox's name and the query-unit attribution
-also remain inferred. Neither promotion relies on a shared tiny-address alias.
+proof of original TU ownership. MoveBox's name remains inferred; its
+query-unit attribution rests on the code and initializer order above. Neither
+promotion relies on a shared tiny-address alias.
 
 The Math3D header naturally emits four private vector constants and four
-initializer entries in this grouping. Their storage remains local to the
-object; no retail initializer addresses or original TU identity are claimed.
+initializer entries in CollisionTransforms.cpp's object. Their storage remains
+local to the object; retail has no initializer set between BoundingBoxTreeBuild's
+(`.CRT$XCU` 45 to 48) and Camera's (49 to 52), so this set is ours, and no
+original TU identity is claimed.
 The test verifies local storage and closure as well as function bytes.
 
 `tests/test_collision_transform_providers.py` verifies the pinned private image,
 all six direct calls, both provider extents, the affected strict caller targets,
-and actual COFF imports. On native Windows it also links the real providers
-into a source-only executable and checks 229 finite geometry/alias cases:
+and actual COFF imports. On native Windows it also links the inverse's object
+and MoveBox, compiled from BoundingBoxTreeQuery.cpp's own text and checked
+byte for byte against that unit's MoveBox, into a source-only executable and
+checks 229 finite geometry/alias cases:
 affine box unions against an independent eight-corner oracle, identical output
 pointers, matrix translation overlapping the output center, rigid inverse
 composition/double inversion, and preservation of the fourth column on a
@@ -71,4 +83,4 @@ first two products are grouped. With the point passed through a local pointer,
 that makes both rows load the point's component before the matrix element.
 `grown` is assigned after the last rotation: VC6 hoists the x and y copies but
 keeps the z copy after the last read of `hz.z`, whose slot it shares.
-CollisionTransforms.cpp tags MoveBox and the helper `//! codegen`.
+BoundingBoxTreeQuery.cpp tags MoveBox and the helper `//! codegen`.

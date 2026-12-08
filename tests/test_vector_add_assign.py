@@ -20,7 +20,6 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'src/krusty2/VectorAddAssign.cpp'
 VEHICLE = 'src/krusty2/Vehicle.cpp'
 QUERY = 'src/krusty2/BoundingBoxTreeQuery.cpp'
-TRANSFORM = 'src/krusty2/CollisionTransforms.cpp'
 COLLISION = 'src/krusty2/CollisionObject.cpp'
 FIXTURE = 'tests/fixtures/vector_add_assign_compare.cpp'
 VIEW = '??YVec3AddAssignCall@@QAEAAU0@ABUVec3@@@Z'
@@ -98,7 +97,7 @@ class VectorAddAssignTests(unittest.TestCase):
             emission = output/'canonical.cpp'
             emission.write_text('#include "Vec3.h"\nVec3& (Vec3::*g_CanonicalAdd)(const Vec3&) = &Vec3::operator+=;\n')
             objects, paths = {}, {}
-            jobs = [(s, ROOT/s, []) for s in (SOURCE, VEHICLE, QUERY, TRANSFORM, COLLISION)]
+            jobs = [(s, ROOT/s, []) for s in (SOURCE, VEHICLE, QUERY, COLLISION)]
             jobs += [('canonical', emission, []), (FIXTURE, ROOT/FIXTURE, ['--extra','/Od'])]
             for index,(key,source,extra) in enumerate(jobs):
                 obj=output/('unit%d.obj'%index)
@@ -108,7 +107,7 @@ class VectorAddAssignTests(unittest.TestCase):
                     encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 objects[key],paths[key]=CoffObject(obj),obj
-            for source in (VEHICLE,QUERY,TRANSFORM):
+            for source in (VEHICLE,QUERY):
                 check_pin(self,'vector_add_assign:'+source,fingerprint(objects[source],source))
             strict=0
             for source,symbol in ((SOURCE,VIEW),(VEHICLE,CANONICAL),(COLLISION,CANONICAL),('canonical',CANONICAL)):

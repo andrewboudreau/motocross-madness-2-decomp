@@ -18,6 +18,23 @@ EXE = Path(os.environ.get('MCM2_EXE', ROOT / 'work/game/mcm2.exe'))
 MOVE = '?MoveBox@@YAXPAUVec3@@0PBUMatrix4@@@Z'
 INVERSE = '?InvertRigidTransform@@YAXPAUMatrix4@@@Z'
 
+
+def extract(text, signature):
+    start = text.index(signature)
+    brace = text.index('{', start)
+    depth, end = 1, brace + 1
+    while depth:
+        depth += (text[end] == '{') - (text[end] == '}')
+        end += 1
+    return text[start:end]
+
+
+def function(obj, name):
+    symbol = obj.find_symbol(name)
+    raw, _, relocs = obj.symbol_extent(symbol)
+    return raw, [(r.virtual_address - symbol.value, r.type, obj.symbol_by_index[r.symbol_index].name)
+                 for r in relocs]
+
 @unittest.skipUnless(os.environ.get('VC6_ROOT') and EXE.is_file(),
                      'requires VC6_ROOT and private retail image')
 class CollisionTransformProviders(unittest.TestCase):
@@ -49,9 +66,13 @@ class CollisionTransformProviders(unittest.TestCase):
                 return path
             for name, source in sources.items():
                 objects[name]=CoffObject(compile_source(source,name))
+            def definitions(obj):
+                return {s.name for s in obj.symbols if s.storage_class==2 and s.section_number>0}
             provider=objects['CollisionTransforms']
-            definitions={s.name for s in provider.symbols if s.storage_class==2 and s.section_number>0}
-            self.assertTrue({MOVE,INVERSE}<=definitions)
+            self.assertIn(INVERSE,definitions(provider))
+            # MoveBox lies among BoundingBoxTreeQuery.cpp's functions in retail; U4 moved it there.
+            self.assertNotIn(MOVE,definitions(provider))
+            self.assertIn(MOVE,definitions(objects['BoundingBoxTreeQuery']))
             self.assertEqual({s.name for s in provider.symbols if s.section_number==0},{'__fltused'})
             constants=[s for s in provider.symbols if s.name.startswith('_kVec3')]
             self.assertEqual(len(constants),4)
@@ -71,22 +92,32 @@ class CollisionTransformProviders(unittest.TestCase):
                     self.assertTrue(report['strict_exact'],report)
                     self.assertEqual(report['candidate_size'],target['target_size'])
                     matched.add((name,int(target['target_va'],0)))
-            self.assertTrue({('CollisionTransforms',0x428db0),('CollisionTransforms',0x42e2b0)}<=matched)
+            self.assertTrue({('BoundingBoxTreeQuery',0x428db0),('CollisionTransforms',0x42e2b0)}<=matched)
             def imports(obj):
                 return {obj.symbol_by_index[r.symbol_index].name for r in obj.relocations
                         if obj.symbol_by_index[r.symbol_index].section_number==0}
             self.assertTrue({MOVE,INVERSE}<=imports(objects['CollisionObject']))
-            self.assertIn(MOVE,imports(objects['BoundingBoxTreeQuery']))
+            query=objects['BoundingBoxTreeQuery']
+            self.assertIn(MOVE,{query.symbol_by_index[r.symbol_index].name for r in query.relocations})
             self.assertFalse(any('CollisionInvertRigidCall' in s for s in imports(objects['CollisionObject'])))
             if os.name=='nt':
                 fixture=compile_source('tests/fixtures/collision_transforms.cpp','fixture')
+                # MoveBox from BoundingBoxTreeQuery.cpp's own text, byte for byte the query
+                # unit's, so the fixture links without the rest of that unit.
+                query_text=(ROOT/sources['BoundingBoxTreeQuery']).read_text(encoding='latin-1')
+                movebox=Path(tmp)/'movebox.cpp'
+                movebox.write_text('#include "BoundingBoxTreeQuery.h"\n'
+                    +extract(query_text,'inline void TransformPointPtrInline(')+'\n'
+                    +extract(query_text,'void MoveBox(')+'\n',encoding='latin-1')
+                movebox_object=compile_source(movebox,'movebox')
+                self.assertEqual(function(CoffObject(movebox_object),MOVE),function(query,MOVE))
                 compiler=Path(os.environ['VC6_ROOT'])
                 linker=find_child_ci(find_vc6_bin(compiler),'link.exe')
                 libraries=find_child_ci(infer_vc98_root(compiler),'lib')
                 executable=Path(tmp)/'transforms.exe'
                 result=subprocess.run([str(linker),'/nologo','/subsystem:console',
                     '/out:'+str(executable),'/libpath:'+str(libraries),
-                    str(Path(tmp)/'CollisionTransforms.obj'),str(fixture)],
+                    str(Path(tmp)/'CollisionTransforms.obj'),str(movebox_object),str(fixture)],
                     capture_output=True,text=True,encoding='latin-1')
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 result=subprocess.run([str(executable)],capture_output=True,text=True,timeout=30)

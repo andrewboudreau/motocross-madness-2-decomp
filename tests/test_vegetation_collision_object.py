@@ -163,8 +163,7 @@ class VegetationCollisionTests(unittest.TestCase):
             candidate = out/'VegetationCollisionObject.cpp'
             candidate.write_text(candidate_source(), encoding='latin-1')
             sources = [CANDIDATE, ECO, COLLISION, QUERY,
-                       'src/krusty2/CollisionTransforms.cpp', 'src/krusty2/VectorCalls.cpp',
-                       'src/krusty2/FastMath.cpp']
+                       'src/krusty2/VectorCalls.cpp', 'src/krusty2/FastMath.cpp']
             for index, source in enumerate(sources):
                 paths[source], objects[source] = compile_source(candidate if source == CANDIDATE else ROOT/source, 'unit%d'%index,
                                                                source not in (CANDIDATE, ECO))
@@ -235,10 +234,10 @@ class VegetationCollisionTests(unittest.TestCase):
                        (transform_object, COLLISION, '?CollisionMatrixMultiply@@', 0x436500, 532),
                        (transform_object, COLLISION, '?CollisionLength@@', 0x435ec0, 74),
                        (transform_object, QUERY, '?Vec3TransformPoint@@', 0x42a510, 100),
-                       (objects[sources[4]], sources[4], '?MoveBox@@', 0x428db0, 789),
-                       (objects[sources[5]], sources[5], '?Vec3DotCall@@', 0x40ae30, 29),
-                       (objects[sources[6]], sources[6], '?FastSqrt@@', 0x460b50, 85),
-                       (objects[sources[6]], sources[6], '?InitFastSqrtTable@@', 0x460ae0, 97),
+                       (objects[QUERY], QUERY, '?MoveBox@@', 0x428db0, 789),
+                       (objects[sources[4]], sources[4], '?Vec3DotCall@@', 0x40ae30, 29),
+                       (objects[sources[5]], sources[5], '?FastSqrt@@', 0x460b50, 85),
+                       (objects[sources[5]], sources[5], '?InitFastSqrtTable@@', 0x460ae0, 97),
                        (objects[ECO], ECO, '??0Vegetation@@', 0x456650, 58),
                        (objects[ECO], ECO, '?PlaceStoredObjects@EcoSystem', 0x4598d0, 455),
                        (objects[COLLISION], COLLISION, '?QueryCollisions@', 0x438e70, 1102)]
@@ -313,8 +312,17 @@ class VegetationCollisionTests(unittest.TestCase):
             original_expressions = sum_expressions(original_raw[0x4d:], 0x4d)
             self.assertNotEqual(original_expressions[0x48], retail_expressions[0x48])
             fixture_path, _ = compile_source(ROOT/'tests/fixtures/vegetation_collision_compare.cpp', 'fixture', True)
-            common = [paths[CANDIDATE], parameters_path, fixture_path,
-                      paths[sources[4]], paths[sources[5]], paths[sources[6]]]
+            # SetTransform calls MoveBox, BoundingBoxTreeQuery.cpp's since U4: the program links it
+            # compiled alone from that unit's own text, byte for byte the query unit's.
+            query_text = (ROOT/QUERY).read_text(encoding='latin-1')
+            movebox = out/'movebox.cpp'
+            movebox.write_text('#include "BoundingBoxTreeQuery.h"\n'
+                               + extract(query_text, 'inline void TransformPointPtrInline(') + '\n'
+                               + extract(query_text, 'void MoveBox(') + '\n', encoding='latin-1')
+            movebox_path, movebox_object = compile_source(movebox, 'movebox', True)
+            self.assertEqual(function(movebox_object, '?MoveBox@@'), function(objects[QUERY], '?MoveBox@@'))
+            common = [paths[CANDIDATE], parameters_path, fixture_path, movebox_path,
+                      paths[sources[4]], paths[sources[5]]]
             for label, provider, exit_code in [('original', original_path, 9), ('corrected', transform_path, 0)]:
                 executable = out/(label+'.exe')
                 result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')),

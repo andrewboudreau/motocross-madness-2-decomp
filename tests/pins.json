@@ -71,7 +71,7 @@
     "bvh_vector:src/krusty2/BoundingBoxTreeQuery.cpp": {
       "covers": ["src/krusty2/BoundingBoxTreeQuery.cpp"],
       "tests": ["tests/test_bvh_vector_connections.py"],
-      "value": {"sections": 64, "relocations": 929, "sha256": "4b954be47a161e89d113253aa7179a136fd92965b51ca244013a277f9f9c57f8"}
+      "value": {"sections": 65, "relocations": 942, "sha256": "0e594b1c9e3b2bdf29513fd0333bcdc76cd0099f885a172f9accd226fa4b53ad"}
     },
     "candidate_sections:src/krusty2/gameui.cpp:0x4738a0": {
       "covers": ["src/krusty2/gameui.cpp"],
@@ -381,10 +381,10 @@
     "case_count:tests/test_vector_constructors.py#strict": {
       "covers": ["samples/physics/helpers/targets.json", "src/krusty2/Bike.cpp", "src/krusty2/BoundingBoxTreeQuery.cpp", "src/krusty2/Camera.cpp", "src/krusty2/CollisionObject.cpp", "src/krusty2/CollisionPoint.cpp", "src/krusty2/CollisionVectorConstructor.cpp", "src/krusty2/Vehicle.cpp", "src/krusty2/soultree.cpp", "src/krusty2/targets.json", "tests/test_vector_constructors.py", "tools/run_calibration.py"],
       "tests": ["tests/test_vector_constructors.py"],
-      "value": 375
+      "value": 376
     },
     "case_count:tests/test_vegetation_collision_object.py": {
-      "covers": ["src/krusty2/BoundingBoxTreeQuery.cpp", "src/krusty2/CollisionObject.cpp", "src/krusty2/CollisionTransforms.cpp", "src/krusty2/EcoSystem.cpp", "src/krusty2/FastMath.cpp", "src/krusty2/VectorCalls.cpp", "tests/test_vegetation_collision_object.py"],
+      "covers": ["src/krusty2/BoundingBoxTreeQuery.cpp", "src/krusty2/CollisionObject.cpp", "src/krusty2/EcoSystem.cpp", "src/krusty2/FastMath.cpp", "src/krusty2/VectorCalls.cpp", "tests/test_vegetation_collision_object.py"],
       "tests": ["tests/test_vegetation_collision_object.py"],
       "value": 13
     },
@@ -1667,12 +1667,7 @@
     "vector_add_assign:src/krusty2/BoundingBoxTreeQuery.cpp": {
       "covers": ["src/krusty2/BoundingBoxTreeQuery.cpp"],
       "tests": ["tests/test_vector_add_assign.py"],
-      "value": {"sections": 64, "relocations": 929, "sha256": "4b954be47a161e89d113253aa7179a136fd92965b51ca244013a277f9f9c57f8"}
-    },
-    "vector_add_assign:src/krusty2/CollisionTransforms.cpp": {
-      "covers": ["src/krusty2/CollisionTransforms.cpp"],
-      "tests": ["tests/test_vector_add_assign.py"],
-      "value": {"sections": 16, "relocations": 33, "sha256": "c1b65da4e3f8856d13897e2a42f3695929a3a917665792aefdcfbd7077f4547c"}
+      "value": {"sections": 65, "relocations": 942, "sha256": "0e594b1c9e3b2bdf29513fd0333bcdc76cd0099f885a172f9accd226fa4b53ad"}
     },
     "vector_add_assign:src/krusty2/Vehicle.cpp": {
       "covers": ["src/krusty2/Vehicle.cpp"],
