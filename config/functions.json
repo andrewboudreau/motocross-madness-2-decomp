@@ -846,7 +846,7 @@
       "reason": "scheduling only: 2 of 78 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order",
       "doc": "FOLLOWRACER.md#trackgameviewownersetfollowedracer",
       "note": "retail pushes the three slot-50 arguments before the `fstp` into +0x760; VC6 stores after the first push (forms tried: docs/FOLLOWRACER.md)",
-      "measured": {"symbol": "?SetFollowedRacer@TrackGameViewOwner@@QAEXPAVKrustyBike@@0H@Z", "object": "FollowRacer.obj", "score": 0.987, "size": 272, "first_divergence": {"offset": 71, "retail": null, "built": "fstp dword ptr [ebp + 0x760]"}, "shape": {"kind": "scheduling", "insns": [78, 78], "diffs": [2, 2, 2, 2], "calls": true, "misreads": 0}}
+      "measured": {"symbol": "?SetFollowedRacer@TrackGameViewOwner@@QAEXPAVKrustyBike@@0H@Z", "object": "MPFollow.obj", "score": 0.987, "size": 272, "first_divergence": {"offset": 71, "retail": null, "built": "fstp dword ptr [ebp + 0x760]"}, "shape": {"kind": "scheduling", "insns": [78, 78], "diffs": [2, 2, 2, 2], "calls": true, "misreads": 0}}
     },
     "0x004aced0": {
       "unit": "src/krusty2/Net.cpp",
@@ -1308,7 +1308,7 @@
       "reason": "block layout: retail closes the second loop with jle past it and jmp back to the top (+0x1d1, +0x1d3) and places the shared return-0 epilogue right after it (+0x1d8..+0x1e1), where ours closes it with jg to the top (+0x1d1) and places that epilogue among the others (+0x20b..+0x216); the same 7 epilogue instructions",
       "doc": "CACHE_TEXTURE_MIPS.md#forms-tried",
       "note": "the failed Blt returns 0 from inside the second loop, so its result is no longer spilled and retested; every instruction up to the second loop's latch is retail's; left: retail places the shared `return 0` block right after that loop (`jle; jmp top`), VC6 among the epilogues (`jg top`)",
-      "measured": {"symbol": "?CopyMipLevels@CacheTexture@@QAEHPAUCacheTextureRegion@@H@Z", "object": "CacheTexture.obj", "score": 0.954, "size": 558, "first_divergence": {"offset": 465, "retail": "jle X", "built": "jg X"}, "shape": {"kind": "structural", "insns": [183, 184], "diffs": [16, 16, 16, 16], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?CopyMipLevels@CacheTexture@@QAEHPAUCacheTextureRegion@@H@Z", "object": "TextureCachePage.obj", "score": 0.954, "size": 558, "first_divergence": {"offset": 465, "retail": "jle X", "built": "jg X"}, "shape": {"kind": "structural", "insns": [183, 184], "diffs": [16, 16, 16, 16], "calls": true, "misreads": null}}
     },
     "0x00512990": {
       "unit": "src/krusty2/Tgafile.cpp",
