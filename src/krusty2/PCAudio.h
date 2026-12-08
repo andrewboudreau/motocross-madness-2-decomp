@@ -52,7 +52,7 @@ struct IDirectSoundNotify {
     virtual long __stdcall SetNotificationPositions(unsigned long count, const struct DSBPositionNotify* positions);
 };
 
-struct KsPropertySet {
+struct IKsPropertySet {
     virtual long __stdcall QueryInterface(const Guid& iid, void** result);
     virtual unsigned long __stdcall AddRef();
     virtual unsigned long __stdcall Release();
@@ -225,7 +225,7 @@ public:
     SoundGroup* soundGroup;
     IDirectSoundBuffer* dsBuffer;
     IDirectSound3DBuffer* dsBuffer3D;        // the buffer's 3D interface
-    KsPropertySet* propertySet;
+    IKsPropertySet* propertySet;
     IDirectSoundBuffer* pendingBuffer;      // buffer being loaded (streaming)
     IDirectSound3DBuffer* pendingBuffer3D;
     IDirectSoundBuffer** duplicateBuffers;
