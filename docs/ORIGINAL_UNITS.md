@@ -267,6 +267,10 @@ sets and [UNATTRIBUTED.md](UNATTRIBUTED.md) the gap rows.
   Bike's methods start at `0x00405190`, ahead of the constructor
   `0x00407700`, which holds the first xref. CollisionObject.cpp's first function, the hull cleanup `0x00431da0`,
   holds its first xref; the shape setters pass lines `0xd8..0x18a`.
+  CollisionObject::Tick moved in from `CollisionObjectTick.cpp` (U5,
+  2026-12-07; provisional, the class's unit): an identical-code fold with
+  Overlay::Tick at `0x00499ae0`, inside krustyui.cpp's span
+  ([COLLISION_TICK.md](COLLISION_TICK.md)).
 - **CollisionCharacter.cpp** (confirmed): string `0x00568554`, one xref
   `0x00431a12`, the debug `new(0xb8, __FILE__, 27)` of the CollisionObject in
   Load `0x004319c0`. The unit runs from the constructor `0x004318d0`, after
@@ -454,7 +458,8 @@ is defined before them. Character's five default hooks (in Motnctrl.cpp,
 folds at `0x00464e80`/`0x00464e90` inside FollowCam.cpp's span, which
 carries no ownership evidence. The seven UI control defaults and UIEditBox's
 two folds in gameui.cpp (`UIControlDefaults.cpp` and `UIEditBoxEvents.cpp`
-until U5) and StatsOverlay::SetCueIndex in TrackOverlay.cpp
-(`StatsOverlayDefaults.cpp`) have no order either; UIStaticText's
+until U5) StatsOverlay::SetCueIndex in TrackOverlay.cpp
+(`StatsOverlayDefaults.cpp`) and CollisionObject::Tick in
+CollisionObject.cpp (`CollisionObjectTick.cpp`) have no order either; UIStaticText's
 predicate, at the address it shares with UIStatic's (`0x00478fe0`), heads
 UIStaticText's section, where the line order stays ascending.

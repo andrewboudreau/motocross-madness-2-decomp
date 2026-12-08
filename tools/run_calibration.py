@@ -221,8 +221,8 @@ CASES = [
     },
     {
         'name': 'CollisionObject secondary-base tick forwarding',
-        'bindings': 'src/krusty2/CollisionObjectTick.bindings.json',
-        'source': 'src/krusty2/CollisionObjectTick.cpp',
+        'bindings': 'src/krusty2/CollisionObject.bindings.json',
+        'source': 'src/krusty2/CollisionObject.cpp',
         'symbol': '?Tick@CollisionObject@@UAEHM@Z',
         'target_va': '0x00499ae0',
         'target_size': 13,

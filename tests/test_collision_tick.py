@@ -14,11 +14,19 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha
 from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
-PROVIDER = 'src/krusty2/CollisionObjectTick.cpp'
 COLLISION = 'src/krusty2/CollisionObject.cpp'
 CONSTRAINT = 'src/krusty2/ConstraintMethodCollisionModel.cpp'
 GAME = 'src/krusty2/gameobj.cpp'
 TICK = '?Tick@CollisionObject@@UAEHM@Z'
+
+
+def function_text(source, signature):
+    start = source.index(signature)
+    end, depth = source.index('{', start) + 1, 1
+    while depth:
+        depth += (source[end] == '{') - (source[end] == '}')
+        end += 1
+    return source[start:end]
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -54,35 +62,44 @@ class CollisionTickTests(unittest.TestCase):
             output = Path(directory)
             paths, objects = {}, {}
             fixture = 'tests/fixtures/collision_tick.cpp'
-            for index, source in enumerate((PROVIDER, COLLISION, CONSTRAINT, GAME, fixture)):
+            # The native run links a copy of CollisionObject.cpp's Tick with the
+            # fixture: CollisionObject.obj does not link on its own.
+            copy = output / 'tick.cpp'
+            copy.write_text('#include "CollisionObject.h"\n' + function_text(
+                (ROOT / COLLISION).read_text(encoding='latin1'), 'int CollisionObject::Tick(') + '\n')
+            for index, source in enumerate((COLLISION, str(copy), CONSTRAINT, GAME, fixture)):
                 obj = output / ('unit%d.obj' % index)
                 result = subprocess.run([sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                     '-o', str(obj), '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt',
                     '--include', str(ROOT / 'src/krusty2')], cwd=ROOT, capture_output=True, text=True, encoding='latin1')
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 paths[source], objects[source] = obj, CoffObject(obj)
-            for source, symbol, va, size in (
-                (PROVIDER, TICK, 0x499ae0, 13),
-                (GAME, '?Tick@GameObject@@UAEHM@Z', 0x4693d0, 94),
-                (CONSTRAINT, '?Tick@ConstraintMethodCollisionModel@@UAEHM@Z', 0x43ba40, 37)):
+            for source, symbol, va, size, bindings in (
+                (COLLISION, TICK, 0x499ae0, 13, COLLISION),
+                (str(copy), TICK, 0x499ae0, 13, COLLISION),
+                (GAME, '?Tick@GameObject@@UAEHM@Z', 0x4693d0, 94, GAME),
+                (CONSTRAINT, '?Tick@ConstraintMethodCollisionModel@@UAEHM@Z', 0x43ba40, 37, CONSTRAINT)):
                 obj = objects[source]
                 self.assertEqual(obj.symbol_extent(obj.find_symbol(symbol))[1], size)
                 self.assertTrue(compare(retail, obj, symbol, va, size,
-                                        (ROOT / source).with_suffix('.bindings.json'))['strict_exact'], symbol)
+                                        (ROOT / bindings).with_suffix('.bindings.json'))['strict_exact'], symbol)
             obj = objects[COLLISION]
             table = obj.find_symbol('??_7CollisionObject@@6BGraphicsTest@@@')
             relocations = {r.virtual_address: obj.symbol_by_index[r.symbol_index].name
                            for r in obj.relocations if r.section_number == table.section_number}
             self.assertEqual(relocations[table.value + 40], TICK)
             # Code itself is entered on GameObject+0, i.e. complete CollisionObject+12.
-            obj = objects[PROVIDER]
+            # Its one call is GameObject::Tick's, in the unit and in the copy.
+            _, _, calls = obj.symbol_extent(obj.find_symbol(TICK))
+            self.assertEqual([obj.symbol_by_index[r.symbol_index].name for r in calls], ['?Tick@GameObject@@UAEHM@Z'])
+            obj = objects[str(copy)]
             external = {s.name for s in obj.symbols if s.section_number == 0 and s.storage_class == 2}
             self.assertEqual(external, {'?Tick@GameObject@@UAEHM@Z', '__fltused'})
             compiler = Path(os.environ['VC6_ROOT'])
             executable = output / 'tick.exe'
             result = subprocess.run([str(find_child_ci(find_vc6_bin(compiler), 'link.exe')), '/nologo',
                 '/subsystem:console', f'/out:{executable}', f'/libpath:{find_child_ci(infer_vc98_root(compiler), "lib")}',
-                str(paths[PROVIDER]), str(paths[fixture]), 'kernel32.lib'], cwd=ROOT,
+                str(paths[str(copy)]), str(paths[fixture]), 'kernel32.lib'], cwd=ROOT,
                 capture_output=True, text=True, encoding='latin1')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)

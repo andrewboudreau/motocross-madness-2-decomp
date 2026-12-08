@@ -1,10 +1,16 @@
 # Collision tick forwarding
 
-`src/krusty2/CollisionObjectTick.cpp` supplies the missing
-`CollisionObject::Tick(float)` body. Authentic VC6 SP3 `/O2 /GR /GX /MT /Z7`
-emits all 13 bytes at retail `0x00499ae0` exactly after resolving its one call
-to `GameObject::Tick` (`0x004693d0`). No padding is substituted for function
-bytes, and no original translation-unit ownership is claimed.
+`src/krusty2/CollisionObject.cpp` defines `CollisionObject::Tick(float)`
+(`CollisionObjectTick.cpp` until W4 U5). Authentic VC6 SP3
+`/O2 /GR /GX /MT /Z7` emits all 13 bytes at retail `0x00499ae0` exactly after
+resolving its one call to `GameObject::Tick` (`0x004693d0`). No padding is
+substituted for function bytes.
+
+The unit is provisional, the class's unit: `0x00499ae0` is an identical-code
+fold (with Overlay::Tick) inside krustyui.cpp's span, so it places no owner
+and the method's place in the file is unknown (an `//! order` tag; it precedes
+Render3D). CollisionObject.cpp holds every other out-of-line CollisionObject
+method and emits its tables.
 
 ## Identity and receiver
 
@@ -33,10 +39,13 @@ emitted table relocation uses the newly supplied method name at slot 10.
 `tests/test_collision_tick.py` verifies both RTTI/base relations and table
 identities directly from the hash-pinned retail image, decodes the complete
 forwarder and caller, checks all three bodies strictly, and inspects the
-compiled table relocation. The new provider imports only GameObject::Tick and
-the ordinary CRT floating-point marker.
+compiled table relocation. The method's one call is GameObject::Tick's.
 
-Its native fixture executes the actual provider in 4,096 cases with complete
+The native fixture links a copy of the method compiled from CollisionObject.cpp's
+text, since that object does not link on its own; the copy is strict too and
+imports only GameObject::Tick and the ordinary CRT floating-point marker.
+
+That fixture executes the copy in 4,096 cases with complete
 guarded object storage. A scripted GameObject::Tick boundary checks the exact
 secondary receiver and raw argument bits, mutates both base regions, returns
 varying signed values or throws after mutation. Inputs include signed zero,

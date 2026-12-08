@@ -833,6 +833,13 @@ void CollisionObject::DrawSegmentTreeLevel(CollisionTreeNode* node, int depth, c
     }
 }
 
+// A collision object's frame is GameObject's.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+int CollisionObject::Tick(float frameTime)
+{
+    return GameObject::Tick(frameTime);
+}
+
 // The collision debug overlay. debugDrawMode 0 draws nothing and 5 adds the
 // translucent bounding sphere. A hull or a model draws its trees, a static mesh
 // its polyline tree, a sphere a wire sphere, and a capsule its two end spheres

@@ -391,7 +391,7 @@
     "case_count:tests/test_vegetation_connections.py": {
       "covers": ["src/krusty2/CollisionObject.cpp", "src/krusty2/EcoSystem.cpp", "src/krusty2/targets.json", "tests/test_vegetation_connections.py", "tools/run_calibration.py"],
       "tests": ["tests/test_vegetation_connections.py"],
-      "value": 121
+      "value": 122
     },
     "case_count:tests/test_vehicle_input_subtype.py": {
       "covers": ["src/krusty2/Bike.cpp", "src/krusty2/BikeAI.cpp", "src/krusty2/DeviceSetup.cpp", "src/krusty2/InputDevice.cpp", "src/krusty2/JoystickDevice.cpp", "src/krusty2/KeyboardDevice.cpp", "src/krusty2/KeyboardMouse.cpp", "src/krusty2/KrustyBike.cpp", "src/krusty2/Vehicle.cpp", "src/krusty2/VehicleDefaults.cpp", "src/krusty2/VehicleMethods.cpp", "src/krusty2/VehicleReset.cpp", "src/krusty2/VehicleWheelAttachment.cpp", "tests/fixtures/vehicle_input_objects.json", "tests/test_vehicle_input_subtype.py"],
@@ -466,7 +466,7 @@
     "collision_object_zero:src/krusty2/CollisionObject.cpp": {
       "covers": ["src/krusty2/CollisionObject.cpp"],
       "tests": ["tests/test_collision_object_zero.py"],
-      "value": {"sections": 136, "relocations": 732, "sha256": "548f91047885eb10ff08d34f101fc7312bac4c3bec54a668a31a56ea82d12f8e"}
+      "value": {"sections": 137, "relocations": 733, "sha256": "7fedc3677077e4d55651b36cc177598ad2117a9baa70891b47ef304b65f5d7e8"}
     },
     "collision_point_storage:src/krusty2/CollisionPoint.cpp": {
       "covers": ["src/krusty2/CollisionPoint.cpp"],
@@ -481,7 +481,7 @@
     "d3dim_vtable:src/krusty2/CollisionObject.cpp": {
       "covers": ["src/krusty2/CollisionObject.cpp"],
       "tests": ["tests/test_d3dim_vtable_connections.py"],
-      "value": {"sections": 136, "relocations": 732, "sha256": "2eb563c7096820f082b6eacf41db92568a7f3fe888b21b06f48dd056df2b75a6"}
+      "value": {"sections": 137, "relocations": 733, "sha256": "defe58d97f0d9b873e0afdbc6c7141fb13205ff43cb8ee576ec8a18a343a6a51"}
     },
     "d3dim_vtable:src/krusty2/D3DIMSoultreeMotnctrl.cpp": {
       "covers": ["src/krusty2/D3DIMSoultreeMotnctrl.cpp"],
@@ -1677,7 +1677,7 @@
     "vegetation_collision:src/krusty2/CollisionObject.cpp": {
       "covers": ["src/krusty2/CollisionObject.cpp"],
       "tests": ["tests/test_vegetation_collision_object.py"],
-      "value": {"sections": 136, "relocations": 732, "sha256": "548f91047885eb10ff08d34f101fc7312bac4c3bec54a668a31a56ea82d12f8e", "filenames": ["src/krusty2/CollisionObject.cpp"]}
+      "value": {"sections": 137, "relocations": 733, "sha256": "7fedc3677077e4d55651b36cc177598ad2117a9baa70891b47ef304b65f5d7e8", "filenames": ["src/krusty2/CollisionObject.cpp"]}
     },
     "vegetation_collision:src/krusty2/CollisionObject.cpp#original_transform": {
       "covers": ["src/krusty2/CollisionObject.cpp"],
@@ -1687,7 +1687,7 @@
     "vegetation_connections:src/krusty2/CollisionObject.cpp": {
       "covers": ["src/krusty2/CollisionObject.cpp"],
       "tests": ["tests/test_vegetation_connections.py"],
-      "value": {"sections": 136, "relocations": 732, "sha256": "2eb563c7096820f082b6eacf41db92568a7f3fe888b21b06f48dd056df2b75a6"}
+      "value": {"sections": 137, "relocations": 733, "sha256": "defe58d97f0d9b873e0afdbc6c7141fb13205ff43cb8ee576ec8a18a343a6a51"}
     },
     "vegetation_connections:src/krusty2/EcoSystem.cpp": {
       "covers": ["src/krusty2/EcoSystem.cpp"],
