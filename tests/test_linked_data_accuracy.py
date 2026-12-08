@@ -371,7 +371,7 @@ class RunClassTests(unittest.TestCase):
         self.assertEqual(self.cls(0x56c170, b'cpp\0', refs=3, game_refs=3, before=ord('.')), 'string tail')
         self.assertEqual(self.cls(0x575adc, struct.pack('<f', 0.2), refs=1, game_refs=0),
                          'library or assembly data')
-        self.assertEqual(self.cls(0x55258c, struct.pack('<f', 0.2), refs=1, game_refs=1), 'named constant')
+        self.assertEqual(self.cls(0x55258c, struct.pack('<f', 0.2), refs=1, game_refs=1), 'reciprocal constant')
         self.assertEqual(self.cls(0x56cb80, struct.pack('<II', 0x67c374, 0), refs=4, game_refs=4,
                                   targets=[0x56cb80]), 'end of previous table')
         self.assertEqual(self.cls(0x56db20, struct.pack('<I', 7), refs=1, game_refs=1), 'referenced data')

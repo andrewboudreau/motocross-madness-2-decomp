@@ -43,7 +43,7 @@ before its vtable.
 
 Retail game data ranges that no bound symbol covers are listed too, split at
 anchors, with the instructions that refer into them, and classified (vtable
-COL slot, GUID, ``__FILE__`` path, named constant, data our source lacks...)
+COL slot, GUID, ``__FILE__`` path, reciprocal constant, data our source lacks...)
 with the objects of the bound symbols around them as the likely owner.
 
 Comparison. Plain bytes compare directly; ``.bss`` symbols compare as zeros.
@@ -989,8 +989,10 @@ RUN_CLASSES = {
     'string tail': 'the end of a string an anchor splits (a code reference into its middle)',
     'library or assembly data': "read only by code past the game's compiled functions (the LIBCMT "
                                 'span and the x87 span loops after it)',
-    'named constant': "retail reads this unit's own copy of a constant; our build reads the shared "
-                      '`__real` with the same value (provisional: value match)',
+    'reciprocal constant': 'a `__real` our build holds under the other name: VC6 /O2 names the '
+                           "constant of a division by a literal after the unrounded reciprocal, so it "
+                           "never folds with the literal's copy (provisional: the value matches one of "
+                           'our `__real`s)',
     'end of previous table': 'code names it only as the end of the table before it; its bytes are '
                              'data our source lacks',
     'referenced data': 'data retail code reads that our source lacks or holds unbound',
@@ -1045,7 +1047,7 @@ def classify_run(g: dict, piece: bytes, before: int, ctx: dict, path: bool = Fal
     if g['code_ref_count']:
         value = piece.rstrip(b'\0')
         if len(value) <= 8 and any(piece[:n] in ctx['reals'] for n in (4, 8)):
-            return 'named constant'
+            return 'reciprocal constant'
         if targets == {va} and va in ctx['bound_ends']:
             return 'end of previous table'
         return 'referenced data'
