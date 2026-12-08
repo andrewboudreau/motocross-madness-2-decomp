@@ -63,6 +63,7 @@
   "??1PCKeyboardDevice@@UAE@XZ": "0x004c4400",
   "??1PCKeyboardDevice@@UAE@XZ$ehhandler": "0x0054cc88",
   "??_7PCKeyboardDevice@@6B@": "0x00555f58",
+  "?DetectSubtype@PCKeyboardDevice@@UAEXXZ": "0x00464e90",
   "?GetKey@ControlMapping@@QAEXHPAH@Z": "0x0043cba0",
   "?RepeatKeys@KeyboardDevice@@QAEXHH@Z": "0x0048a0c0",
   "?ModifierHolds@KeyboardDevice@@QAEHH@Z": "0x0048a240",
