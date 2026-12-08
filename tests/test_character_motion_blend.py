@@ -168,7 +168,6 @@ class CharacterMotionBlendTests(unittest.TestCase):
             compile_file('src/krusty2/FastMath.cpp', 'fast')
             compile_file('src/krusty2/VectorCalls.cpp', 'vectors')
             compile_file('src/krusty2/Mechanics.cpp', 'math')
-            compile_file('src/krusty2/QuatState.cpp', 'state')
             compile_file('src/krusty2/CrossProduct.cpp', 'cross')
             compile_file('tests/fixtures/character_motion_blend_compare.cpp', 'fixture', ('/Od', '/Op'))
             # BlendFirst is inlined into the method, as retail expands the first interpolation in place.
@@ -231,7 +230,7 @@ class CharacterMotionBlendTests(unittest.TestCase):
             def execute(label, body='candidate', pose='pose'):
                 exe = output/(label+'.exe')
                 run = subprocess.run([str(linker), '/nologo', '/subsystem:console', '/base:0x100000', '/fixed', '/opt:ref',
-                    '/out:'+str(exe), '/libpath:'+str(library), *[str(paths[name]) for name in (body, pose, 'fixture', 'fast', 'vectors', 'math', 'state', 'cross')], 'kernel32.lib'],
+                    '/out:'+str(exe), '/libpath:'+str(library), *[str(paths[name]) for name in (body, pose, 'fixture', 'fast', 'vectors', 'math', 'cross')], 'kernel32.lib'],
                     capture_output=True, text=True, encoding='latin1')
                 self.assertEqual(run.returncode, 0, run.stdout+run.stderr)
                 return subprocess.run([str(exe), str(image)], capture_output=True, text=True, timeout=60)

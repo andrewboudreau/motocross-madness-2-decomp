@@ -21,7 +21,6 @@ from test_edit_box_on_char import extract
 import test_eco_quadtree_connections as views
 
 ROOT=Path(__file__).resolve().parents[1]
-STATE='src/krusty2/QuatState.cpp'
 QUAT='src/krusty2/Mechanics.cpp'
 RIGID='src/krusty2/PhysicsRigidBody.cpp'
 VALUE='?g_QuatIdentity@@3UQuat@@A'
@@ -108,18 +107,19 @@ class QuaternionStorageTests(unittest.TestCase):
                 result=subprocess.run(command,capture_output=True,text=True,env={**os.environ,'PYTHONPATH':str(TOOL_ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 paths[key]=destination;objects[key]=CoffObject(destination);return objects[key]
-            state=compile_source(ROOT/STATE,'state',False)
-            nonempty=[s for s in state.sections if s.raw_size and not s.name.startswith('.debug') and s.name!='.drectve']
-            self.assertEqual([(s.name,s.raw_size)for s in nonempty],[('.bss',16)])
-            self.assertEqual(nonempty[0].characteristics,0xc0400080)
-            self.assertEqual((state.find_symbol(VALUE).section_number,state.find_symbol(VALUE).value),(nonempty[0].index,0))
-            self.assertFalse([r for r in state.relocations if not state.section(r.section_number).name.startswith('.debug')])
-            self.assertEqual([s.name for s in state.symbols if s.storage_class==2],[VALUE])
-            self.assertFalse(any(s.type==32 for s in state.symbols))
-            self.assertFalse(any(s.name.startswith('.CRT')for s in state.sections))
             for source in FILENAMES:
                 obj=compile_source(ROOT/source,Path(source).stem)
                 check_pin(self,'quaternion_storage:'+source,fingerprint(whole(obj)))
+            # Mechanics.cpp defines the storage in its zero-filled .bss, and only
+            # QuatNormalize's four component loads name it: no initializer writes it.
+            quat=objects['Mechanics'];definition=quat.find_symbol(VALUE)
+            storage=quat.section(definition.section_number)
+            self.assertEqual((definition.storage_class,storage.name,storage.raw_ptr),(2,'.bss',0))
+            self.assertTrue(storage.characteristics&0x80000000);self.assertTrue(storage.characteristics&0x80)
+            self.assertLessEqual(definition.value+16,storage.raw_size)
+            sites=[r.section_number for r in quat.relocations if quat.symbol_by_index[r.symbol_index].name==VALUE
+                   and not quat.section(r.section_number).name.startswith('.debug')]
+            self.assertEqual(sites,[quat.find_symbol(NORMALIZE).section_number]*4)
             full=objects['PhysicsRigidBody']
             original=(ROOT/RIGID).read_text();reset_source=out/'ResetState.cpp'
             reset_source.write_text('#include <string.h>\n#include "'+str(ROOT/'src/krusty2/PhysicsBody.h').replace('\\','/')+'"\n#include "'+str(ROOT/'src/krusty2/Math3D.h').replace('\\','/')+'"\n'+extract(original,'void PhysicsRigidBody::ResetState()')+'\n')
@@ -141,15 +141,16 @@ class QuaternionStorageTests(unittest.TestCase):
             compile_source(ROOT/'src/krusty2/FastMath.cpp','fast')
             def execute(provider,label):
                 exe=out/(label+'.exe');mapping=out/(label+'.map')
-                command=[str(find_child_ci(find_vc6_bin(vc),'link.exe')),'/nologo','/subsystem:console','/base:0x100000','/fixed','/opt:ref','/include:'+NORMALIZE,'/include:'+RESET,'/map:'+str(mapping),'/out:'+str(exe),'/libpath:'+str(find_child_ci(infer_vc98_root(vc),'lib')),str(provider),str(paths['Mechanics']),str(paths['fast']),str(paths['reset']),str(paths['fixture']),'kernel32.lib']
+                command=[str(find_child_ci(find_vc6_bin(vc),'link.exe')),'/nologo','/subsystem:console','/base:0x100000','/fixed','/opt:ref','/include:'+NORMALIZE,'/include:'+RESET,'/map:'+str(mapping),'/out:'+str(exe),'/libpath:'+str(find_child_ci(infer_vc98_root(vc),'lib')),str(provider),str(paths['fast']),str(paths['reset']),str(paths['fixture']),'kernel32.lib']
                 result=subprocess.run(command,capture_output=True,text=True);self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 symbols={m[1]:m[2]for m in re.finditer(r'^\s+\S+:\S+\s+(\S+)\s+([0-9a-fA-F]{8})\s',mapping.read_text(),re.M)}
                 return subprocess.run([str(exe),str(image),symbols[NORMALIZE],symbols[RESET]],capture_output=True,text=True,timeout=30)
-            result=execute(paths['state'],'actual')
+            result=execute(paths['Mechanics'],'actual')
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
             self.assertEqual(result.stdout.strip(),'Quaternion storage: 2 initial, 10848 normalize, 128 reset, 156 guarded reset (148 AV) cases')
-            control=out/'wrong-identity.cpp';control.write_text((ROOT/STATE).read_text().replace('Quat g_QuatIdentity;','Quat g_QuatIdentity = {1,0,0,0};').replace('"Quat.h"','"'+str(ROOT/'src/krusty2/Quat.h').replace('\\','/')+'"'))
-            compile_source(control,'wrong-identity',False)
+            text=(ROOT/QUAT).read_text();self.assertEqual(text.count('Quat g_QuatIdentity;'),1)
+            control=out/'wrong-identity.cpp';control.write_text(text.replace('Quat g_QuatIdentity;','Quat g_QuatIdentity = {1,0,0,0};'))
+            compile_source(control,'wrong-identity')
             negative=execute(paths['wrong-identity'],'wrong-identity')
             self.assertEqual(negative.returncode,2,negative.stdout+negative.stderr)
             check_pin(self,'case_count:tests/test_quaternion_storage.py',strict)

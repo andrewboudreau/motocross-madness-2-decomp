@@ -27,7 +27,6 @@ COLLISION = 'src/krusty2/CollisionObject.cpp'
 NODE = 'src/krusty2/soultree.cpp'
 VECTOR = 'src/krusty2/VectorCalls.cpp'
 MATH = 'src/krusty2/Mechanics.cpp'
-STATE = 'src/krusty2/QuatState.cpp'
 FAST = 'src/krusty2/FastMath.cpp'
 DIVIDE = 'src/krusty2/ConstraintMethodCollisionModel.cpp'
 CTOR = 'src/krusty2/CollisionVectorConstructor.cpp'
@@ -172,7 +171,7 @@ class CollisionPointConsumersTests(unittest.TestCase):
             for key, text in extracted.items():
                 sources[key] = output/(key+'.cpp')
                 sources[key].write_text(text+'\n')
-            jobs = [(s, ROOT/s, []) for s in (SOUL, VEHICLE, POINT, COLLISION, NODE, VECTOR, MATH, STATE, FAST, DIVIDE, CTOR)]
+            jobs = [(s, ROOT/s, []) for s in (SOUL, VEHICLE, POINT, COLLISION, NODE, VECTOR, MATH, FAST, DIVIDE, CTOR)]
             jobs += [(key, source, []) for key, source in sources.items()]
             jobs += [(FIXTURE, ROOT/FIXTURE, ['--extra', '/Od']),
                      ('layout', ROOT/FIXTURE, ['--extra', '/DCONTACT_LAYOUT'])]
@@ -255,7 +254,7 @@ class CollisionPointConsumersTests(unittest.TestCase):
             executable, mapping = output/'consumers.exe', output/'consumers.map'
             result = subprocess.run([str(linker), '/nologo', '/subsystem:console', '/base:0x100000', '/fixed', '/opt:ref',
                 f'/out:{executable}', f'/map:{mapping}', f'/libpath:{libraries}', str(native_point),
-                *(str(paths[k]) for k in ('slot', 'length', 'scene', VECTOR, MATH, STATE, FAST, 'divide', CTOR, FIXTURE, 'layout')),
+                *(str(paths[k]) for k in ('slot', 'length', 'scene', VECTOR, MATH, FAST, 'divide', CTOR, FIXTURE, 'layout')),
                 'kernel32.lib'], cwd=ROOT, capture_output=True, text=True, encoding='latin1')
             self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
             addresses = {}

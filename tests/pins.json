@@ -269,7 +269,7 @@
       "value": 41
     },
     "case_count:tests/test_quaternion_storage.py": {
-      "covers": ["src/krusty2/Mechanics.cpp", "src/krusty2/PhysicsRigidBody.cpp", "src/krusty2/QuatState.cpp", "tests/test_quaternion_storage.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/Mechanics.cpp", "src/krusty2/PhysicsRigidBody.cpp", "tests/test_quaternion_storage.py", "tools/run_calibration.py"],
       "tests": ["tests/test_quaternion_storage.py"],
       "value": 14
     },
@@ -862,7 +862,7 @@
     "quaternion_storage:src/krusty2/Mechanics.cpp": {
       "covers": ["src/krusty2/Mechanics.cpp"],
       "tests": ["tests/test_quaternion_storage.py"],
-      "value": {"sections": 26, "relocations": 51, "sha256": "9f8fd2b790a6a2098229fb1681824b264b65cc038f0fc2e166dc9a0967ef4230"}
+      "value": {"sections": 26, "relocations": 51, "sha256": "1a9ac1b5c94be36174c336a45c7391cdabd5ec2f8d206478a572db6e38c74e13"}
     },
     "quaternion_storage:src/krusty2/PhysicsRigidBody.cpp": {
       "covers": ["src/krusty2/PhysicsRigidBody.cpp"],

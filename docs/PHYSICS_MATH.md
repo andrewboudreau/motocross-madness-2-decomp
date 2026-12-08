@@ -25,7 +25,7 @@ When this slice landed, the three other functions had no compiled caller using
 these exact names, so it supplied four then-unresolved names rather than
 claiming seven new connections. `Vec3Normalize` calls the existing
 `FastInvSqrt` provider; the remaining external dependencies are VC6 runtime
-`__CIacos` and `__fltused`, and `g_QuatIdentity` (QuatState.cpp), which
+`__CIacos` and `__fltused`, and `g_QuatIdentity` (Mechanics.cpp), which
 Mechanics.cpp's QuatNormalize reads.
 
 The source preserves the angle extractor's three null-pointer checks, its

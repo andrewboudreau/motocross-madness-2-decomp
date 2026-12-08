@@ -1,11 +1,23 @@
 # Shared quaternion fallback storage
 
-`src/krusty2/QuatState.cpp` supplies the existing missing
-`g_QuatIdentity` symbol as sixteen zero-initialized writable bytes. The symbol
-name is provisional and retained for source compatibility. It does **not**
-establish a mathematical identity quaternion or original translation-unit
-ownership. The earlier `{1,0,0,0}` and runtime-initializer comments were
+`src/krusty2/Mechanics.cpp` defines `g_QuatIdentity` as sixteen
+zero-initialized writable bytes. The symbol name is provisional and retained
+for source compatibility. It does **not** establish a mathematical identity
+quaternion. The earlier `{1,0,0,0}` and runtime-initializer comments were
 unsupported and are corrected without changing consumer code.
+
+## Owner
+
+`QuatState.cpp` defined it alone until W4 U5 (2026-12-08) merged it into
+Mechanics.cpp (provisional: adjacency and the user). The storage directly
+follows Mechanics.obj's `.bss` block (its four vector constants,
+`0x00685070..0x006850ab`) and precedes MemTag.obj's (`0x006850c0`). Of the
+units linked between those two, Mechanism.cpp has no data and MediaControl.cpp
+no `.bss`, and only Mechanics.cpp reads it (QuatNormalize); the other reader,
+PhysicsRigidBody::ResetState, links elsewhere. The position alone would also
+fit a data-only object of its own, so the owner is not proven. VC6 puts the
+definition at offset 32 of the unit's `.bss` (76 bytes, from 60); no code
+section changed, and the data comparer places it equal from Mechanics.obj.
 
 ## Retail storage evidence
 
@@ -43,19 +55,18 @@ The provider therefore remains writable. Derivative-history reset is also
 consistent with zero values, but that semantic inference is not used to replace
 the concrete PE evidence.
 
-## Readable provider and unchanged consumers
+## Readable definition and unchanged consumers
 
-The provider uses the same ordinary four-float POD shape already declared
+The definition uses the same ordinary four-float POD shape already declared
 independently by Mechanics.cpp and Math3D.h, with no constructor or initializer
 expression. It introduces no new type hierarchy or complete-class identity
 claim. The existing scalar-first interpretation is inferred from the arithmetic;
 the retained layout probe separately checks the four offsets and size 16.
 
-Authentic VC6 emits one 16-byte `.bss` section with characteristics `0xc0400080`
-and the usual 40-byte compiler directive section. The sole external definition
-is `?g_QuatIdentity@@3UQuat@@A` at BSS offset zero. There are no nondebug
-relocations, imports, functions, read-only payloads or CRT startup entries.
-Debug-symbol relocations are not runtime dependencies.
+Authentic VC6 places `?g_QuatIdentity@@3UQuat@@A` in Mechanics.obj's
+zero-filled `.bss`. Its only nondebug relocations are QuatNormalize's four
+component loads; no CRT startup entry writes it. Debug-symbol relocations are
+not runtime dependencies.
 
 Only comments change in the existing Mechanics.cpp and Math3D.h. The old complete
 QuatUtil, PhysicsRigidBody sample and canonical Math3D objects retain all
@@ -65,8 +76,8 @@ path/section exclusions. Original strict and partial bodies are preserved.
 
 ## Actual-consumer native validation
 
-The test compiles the complete actual Mechanics.cpp and the new storage provider
-as separate objects. It extracts the actual ResetState source body with its
+The test compiles the complete actual Mechanics.cpp, which defines the storage,
+and checks the definition in its object. It extracts the actual ResetState source body with its
 genuine PhysicsBody header and compares the complete emitted body and named
 relocations to the original complete sample. The source is not replaced by
 an implementation of expected behavior. ResetState remains a sample consumer;
@@ -114,8 +125,9 @@ whole rigid-body simulation is claimed.
 
 The fixture checks the explicit 32-bit hidden-output convention for the
 normalizer and a four-byte member-entry representation for the single-inheritance
-reset consumer. A negative control builds the conventional `{1,0,0,0}` value;
-the same executable rejects it at the initial loader-zero assertion with exit 2.
+reset consumer. A negative control builds a copy of Mechanics.cpp with the
+conventional `{1,0,0,0}` value; the same executable rejects it at the initial
+loader-zero assertion with exit 2.
 
 ## Reproduction
 

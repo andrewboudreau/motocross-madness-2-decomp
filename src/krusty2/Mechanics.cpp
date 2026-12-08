@@ -22,7 +22,10 @@ static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 // The quaternion, scalar part first.
 #include "Quat.h"
 
-extern Quat g_QuatIdentity;   // the fallback for a zero quaternion (zero, despite the name)
+// The quaternion QuatNormalize returns for a zero quaternion, and the rigid
+// body's reset reads. It starts out as zero bytes; despite its name, nothing
+// is known to set it to the identity.
+Quat g_QuatIdentity;
 
 // An all-zero matrix.
 Matrix4 MatrixZero()
