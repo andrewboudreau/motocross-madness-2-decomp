@@ -138,16 +138,16 @@ int GameCursor::RenderPost3D()
         RECT frame;
 
         GetCursorPos(&s_mouse);
-        GetWindowRect((HWND)g_TrackGame->windowHandle, &window);
-        GetClientRect((HWND)g_TrackGame->windowHandle, &client);
+        GetWindowRect((HWND)LpGame->windowHandle, &window);
+        GetClientRect((HWND)LpGame->windowHandle, &client);
         area = client;
         frame.left = 0;
         frame.top = 0;
         frame.right = 10;
         frame.bottom = 10;
-        AdjustWindowRectEx(&frame, GetWindowLongA((HWND)g_TrackGame->windowHandle, GWL_STYLE),
-                           GetMenu((HWND)g_TrackGame->windowHandle) != NULL,
-                           GetWindowLongA((HWND)g_TrackGame->windowHandle, GWL_EXSTYLE));
+        AdjustWindowRectEx(&frame, GetWindowLongA((HWND)LpGame->windowHandle, GWL_STYLE),
+                           GetMenu((HWND)LpGame->windowHandle) != NULL,
+                           GetWindowLongA((HWND)LpGame->windowHandle, GWL_EXSTYLE));
         client.left = UNKNOWN_ABS(frame.left) + window.left;
         client.right += UNKNOWN_ABS(frame.left);
         client.top = UNKNOWN_ABS(frame.top) + window.top;
@@ -155,7 +155,7 @@ int GameCursor::RenderPost3D()
         cursorX = s_mouse.x - client.left;
         cursorY = s_mouse.y - client.top;
 
-        if (g_TrackGame->fullScreen) {
+        if (LpGame->fullScreen) {
             cursorX = max(0, min(cursorX, client.right));
             cursorY = max(0, min(cursorY, client.bottom));
         } else if (cursorX < 0 || cursorY < 0 || cursorX > area.right || cursorY > area.bottom) {

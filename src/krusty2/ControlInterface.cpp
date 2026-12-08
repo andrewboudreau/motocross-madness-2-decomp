@@ -26,8 +26,8 @@ static inline float BindingMin(float a, float b)
 int TestInputEvent(int control, int kind, const ControlEvent* event, int modifier)
 {
     if (event->control == control && event->kind == kind &&
-        (!g_TrackGame->controlInterface->keyboard ||
-         g_TrackGame->controlInterface->keyboard->ModifierHolds(modifier)))
+        (!LpGame->controlInterface->keyboard ||
+         LpGame->controlInterface->keyboard->ModifierHolds(modifier)))
         return 1;
     return 0;
 }
@@ -162,7 +162,7 @@ void ControlBinding::Adjust(float delta)
 // Asks the owning device to drop bindings with this id.
 void ControlBinding::Unbind()
 {
-    if (g_TrackGame->controlInterface && owner)
+    if (LpGame->controlInterface && owner)
         owner->RemoveBindings(bindingId);
 }
 
@@ -235,27 +235,27 @@ int ControlInterface::DispatchInput(int value)
         switch (event->kind) {
         case 0:
             if (event->pressed == 0)
-                g_TrackGame->OnControlRelease(
+                LpGame->OnControlRelease(
                     event, &keyboard->keyStates[event->control]);
             if (event->pressed == 1)
-                g_TrackGame->OnControlPress(
+                LpGame->OnControlPress(
                     event, &keyboard->keyStates[event->control]);
             break;
         case 1:
             if (event->pressed == 0)
-                g_TrackGame->OnControlRelease(
+                LpGame->OnControlRelease(
                     event, &mouse->buttonStates[event->control]);
             if (event->pressed == 1)
-                g_TrackGame->OnControlPress(
+                LpGame->OnControlPress(
                     event, &mouse->buttonStates[event->control]);
             break;
         case 2:
         case 3:
             if (event->pressed == 0)
-                g_TrackGame->OnControlRelease(
+                LpGame->OnControlRelease(
                     event, &joysticks[event->device]->buttonStates[event->control]);
             if (event->pressed == 1)
-                g_TrackGame->OnControlPress(
+                LpGame->OnControlPress(
                     event, &joysticks[event->device]->buttonStates[event->control]);
             break;
         }

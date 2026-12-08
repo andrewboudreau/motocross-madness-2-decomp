@@ -43,11 +43,11 @@ Fog* Fog::Create(void* target, unsigned int color, float visibility, float hazin
     this->nearScale = nearScale;
     visibilityOffset = 0;
     minimumDistance = minimum;
-    if (g_TrackGame->bladeRenderer) {
+    if (LpGame->bladeRenderer) {
         renderFog = 0;
     } else {
         sprintf(name, "DriverInfo\\%s\\RenderFog", TARGET()->targetDisplay->driverGuidText);
-        renderFog = g_TrackGame->GetRegistryFlag(name, 1);
+        renderFog = LpGame->GetRegistryFlag(name, 1);
         if (TARGET()->triRasterCaps & D3DPRASTERCAPS_FOGVERTEX) {
             fogKind = D3DPRASTERCAPS_FOGVERTEX;
         } else if (TARGET()->targetDisplay->isPowerVR || (TARGET()->triRasterCaps & D3DPRASTERCAPS_FOGTABLE)) {
@@ -56,7 +56,7 @@ Fog* Fog::Create(void* target, unsigned int color, float visibility, float hazin
             fogKind = D3DPRASTERCAPS_FOGRANGE;
         }
         // Not Windows NT.
-        if (g_TrackGame->osVersion.platformId != VER_PLATFORM_WIN32_NT && !(TARGET()->targetDisplay->driverCaps & DDCAPS_GDI)
+        if (LpGame->osVersion.platformId != VER_PLATFORM_WIN32_NT && !(TARGET()->targetDisplay->driverCaps & DDCAPS_GDI)
             && (TARGET()->triRasterCaps & D3DPRASTERCAPS_FOGTABLE)) {
             fogKind = D3DPRASTERCAPS_FOGTABLE;
         }
@@ -193,10 +193,10 @@ int Fog::OnControlRelease(ControlEvent* event, InputButtonState* entry)
 {
     char name[256];
 
-    if (TestInputEvent(DIK_F11, 0, event, kModifierShift) && !g_TrackGame->bladeRenderer) {
+    if (TestInputEvent(DIK_F11, 0, event, kModifierShift) && !LpGame->bladeRenderer) {
         renderFog = 1 - renderFog;
         sprintf(name, "DriverInfo\\%s\\RenderFog", TARGET()->targetDisplay->driverGuidText);
-        g_TrackGame->SetRegistryFlag(name, renderFog);
+        LpGame->SetRegistryFlag(name, renderFog);
         return 1;
     }
     if (TestInputEvent(DIK_F, 0, event, kModifierDebug)) {

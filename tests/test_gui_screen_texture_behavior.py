@@ -19,7 +19,7 @@ DEPENDENCIES={0x511970,0x404c80,0x468dd0,0x468f10,0x4e8cc0,0x4a2e20,0x4a2e60,0x4
 IMPORTS={'??3@YAXPAXPBDH@Z','?DebugFree@@YAXPAXPBDH@Z','??0PCTextureMap@@QAE@PAVTextureMapManager@@H@Z',
  '??2@YAPAXIPBDH@Z','?DebugMalloc@@YAPAXIPBDH@Z','?EnableByClassName@GameObject@@IAEXPBD@Z',
  '?AdvanceFrame@RenderTarget@@QAEXXZ','?DisableByClassName@GameObject@@IAEXPBD@Z',
- '?ReleaseDc@BackgroundImage@@QAEHXZ','?PixelFormatBytesPerPixel@@YAHH@Z','?g_TrackGame@@3PAVTrackGame@@A','___CxxFrameHandler','__except_list'}
+ '?ReleaseDc@BackgroundImage@@QAEHXZ','?PixelFormatBytesPerPixel@@YAHH@Z','?LpGame@@3PAVTrackGame@@A','___CxxFrameHandler','__except_list'}
 
 @unittest.skipUnless(os.name=='nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
  'requires native VC6 and private retail image')

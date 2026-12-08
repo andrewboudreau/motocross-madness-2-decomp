@@ -91,7 +91,7 @@ It hands the window to `StoreMainWindow` `0x00447910` (DebugOverlay.h).
 - `0x00537104` is bound as `setlocale` from its `(0, "")` arguments and CRT
   position. The library routine itself has not been compared.
 - `0x0056e270` (the required DirectX version, an initialised DWORD of 0x700)
-  sits next to `g_TrackGame`. Its original defining unit is unproven: Main.cpp
+  sits next to `LpGame`. Its original defining unit is unproven: Main.cpp
   defines it beside the start-up check that reads it rather than infer
   ownership from data adjacency.
 

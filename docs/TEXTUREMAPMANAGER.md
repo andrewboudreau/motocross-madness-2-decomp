@@ -268,9 +268,9 @@ and the excess clamp loops store `pages` before `spare`/`unused`. Left:
 retail stores `dropped = 0` after the empty-list return (every placement
 there spills `managed` and costs about 140 more differences). The
 "ManagedTextures:%d" row prints a `managedCount` local read just before
-it: VC6 then loads the count, debugPage and g_TrackGame in retail's order
+it: VC6 then loads the count, debugPage and LpGame in retail's order
 and the later rows keep retail's registers (passing the field directly
-loads g_TrackGame second and every later row inherits the rotation).
+loads LpGame second and every later row inherits the rotation).
 Also left: the Managed/Ideal rows issue the fmul after the overlay load
 (retail: before; `9.5e-07f * x`, an implicit conversion and `/ 1048576.0f`
 change nothing) and the " 32:" row loads its second count

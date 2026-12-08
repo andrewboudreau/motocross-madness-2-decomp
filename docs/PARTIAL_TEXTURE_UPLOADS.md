@@ -102,7 +102,7 @@ not a proof for arbitrary dependency side effects or all possible inputs.
 
 The body's game-owned direct dependencies have canonical providers: `LoadFile`, `FreeFile`, `SetFullscreenDisplayMode`, the render-target
 and texture constructors, `InitializeRenderTarget`, `TestPartialTextureUpload`,
-debug allocation, the HAL GUID and `g_TrackGame`. Its virtual texture operations
+debug allocation, the HAL GUID and `LpGame`. Its virtual texture operations
 use the existing canonical declarations. `TestPartialTextureUpload` itself
 depends on the separate channel-difference candidate; validating this probe
 does not validate that dependency.

@@ -41,7 +41,7 @@ is neither assigned meaning nor initialized by these bodies. The former sample's
 `0x50` size was insufficient for use by that actual caller.
 
 Texture ownership and selection now use TextureMap's real BaseObject slots
-and slot 19, Bind. Apply reads the shared `g_TrackGame` pointer, Game's render
+and slot 19, Bind. Apply reads the shared `LpGame` pointer, Game's render
 target at `+0x10`, and PCRenderTarget's device at `+0x50`. Device slot 16 is
 the COM-style, stdcall material setter; only that interface's declaration is
 named SetMaterial. Select's untextured path calls RenderTarget slot 7,

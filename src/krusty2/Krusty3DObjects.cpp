@@ -305,7 +305,7 @@ int VisualCue::Tick(float frameTime)
             return 1;
         }
     }
-    switch (g_TrackGame->mode.raceSettings.eventType) {
+    switch (LpGame->mode.raceSettings.eventType) {
     case kEventNationals:
     case kEventSupercross: {
         if (cueView->raceTrack) {
@@ -333,11 +333,11 @@ int VisualCue::Tick(float frameTime)
     case kEventBaja:
     case kEventEnduro: {
         UNKNOWN_PLACE_CUE();
-        KrustyBike* ref = g_TrackGame->bajaEnduroEvent->raceView->raceCamera->krustyBike;
+        KrustyBike* ref = LpGame->bajaEnduroEvent->raceView->raceCamera->krustyBike;
         if (!ref)
             return 1;
         direction =
-            ((RaceGateEvent*)g_TrackGame->bajaEnduroEvent)->gateSources[ref->lapGate].center - arcadeView->eyePosition;
+            ((RaceGateEvent*)LpGame->bajaEnduroEvent)->gateSources[ref->lapGate].center - arcadeView->eyePosition;
         SetAxes(&direction, &kVec3YAxis, 1, 1);
         scale = modelScale;
         break;
@@ -364,21 +364,21 @@ int VisualCue::Tick(float frameTime)
     }
     case kEventTag: {
         UNKNOWN_PLACE_CUE();
-        if (g_TrackGame->mode.raceSettings.tagBall) {
+        if (LpGame->mode.raceSettings.tagBall) {
             Vector3 target;
-            ((SoultreeObject*)g_TrackGame->tagEvent->ball->sceneObject)->GetPosition((Vec3*)&target);
+            ((SoultreeObject*)LpGame->tagEvent->ball->sceneObject)->GetPosition((Vec3*)&target);
             direction = target - arcadeView->eyePosition;
             SetAxes(&direction, &kVec3YAxis, 1, 1);
             scale = modelScale;
         } else {
             KrustyBike* followed = NULL;
-            if (g_TrackGame->tagEvent->raceCamera->isEnabled)
-                followed = ((KrustyBikeCamera*)g_TrackGame->tagEvent->raceCamera)->krustyBike;
-            if (!g_TrackGame->tagEvent->followedRacer)
+            if (LpGame->tagEvent->raceCamera->isEnabled)
+                followed = ((KrustyBikeCamera*)LpGame->tagEvent->raceCamera)->krustyBike;
+            if (!LpGame->tagEvent->followedRacer)
                 return 1;
-            if (followed == g_TrackGame->tagEvent->followedRacer)
+            if (followed == LpGame->tagEvent->followedRacer)
                 { isVisible = 0; return 1; }
-            direction = *(Vector3*)&g_TrackGame->tagEvent->followedRacer->position - arcadeView->eyePosition;
+            direction = *(Vector3*)&LpGame->tagEvent->followedRacer->position - arcadeView->eyePosition;
             SetAxes(&direction, &kVec3YAxis, 1, 1);
             scale = modelScale;
         }
@@ -686,7 +686,7 @@ int BonusObjectManager::Tick(float frameTime)
     int digit;
     int place;
 
-    if (currentKey == -1 || g_TrackGame->uiInteractionBlocked)
+    if (currentKey == -1 || LpGame->uiInteractionBlocked)
         return 1;
     if (raceView->localRacer->crashState && elapsed > 2.0f) {
         HideDigits();
@@ -701,9 +701,9 @@ int BonusObjectManager::Tick(float frameTime)
         raceView->localRacer->modelNode->GetPosition((Vec3*)&position);
         position += t * keyPositionChange + keyPosition;
         baseFrame->TranslateIn(NULL, *(Vec3*)&position);
-        if (camera != g_TrackGame->renderTarget->currentCamera || camera->fieldOfView != placedFieldOfView ||
+        if (camera != LpGame->renderTarget->currentCamera || camera->fieldOfView != placedFieldOfView ||
             isResizePending) {
-            camera = g_TrackGame->renderTarget->currentCamera;
+            camera = LpGame->renderTarget->currentCamera;
             placedFieldOfView = camera->fieldOfView;
             Vector3 delta = position - camera->eyePosition;
             isResizePending = 0;

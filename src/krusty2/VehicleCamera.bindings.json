@@ -30,7 +30,7 @@
   "?SelectNextCameraState@VehicleCamera@@UAEXXZ": "0x0052bff0",
   "?IsSubjectCrashed@VehicleCamera@@UAE_NXZ": "0x00417490",
   "?ShouldFollowSubject@VehicleCamera@@UAE_NXZ": "0x0052d010",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "__real@4@3ff5da740e0000000000": "0x005507a8",
   "__real@4@3ff8b5dcc60000000000": "0x005507ac",
   "__real@4@3ffd8000000000000000": "0x005507f8",

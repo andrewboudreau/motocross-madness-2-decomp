@@ -24,7 +24,7 @@ through null, so mip-mapped cases use the five listed formats.
 Layout (src/krusty2/PCTextureMap.h): +0x10 owner manager, +0x14/+0x18 size, +0x1c
 minimum mip size, +0x20 format, +0x24 mip count, +0x2c colour mapper, +0x3c average
 colour, +0x44 state pair count, +0x48 pairs, +0x70 system surface, +0x78 palette;
-g_TrackGame +0x0c display (+0x190 IDirectDraw7), +0x2d0 bladeRenderer, +0x2d5 bit 2
+LpGame +0x0c display (+0x190 IDirectDraw7), +0x2d0 bladeRenderer, +0x2d5 bit 2
 texturesCached; TextureContext +0x0c opaque, +0x10 alpha format.
 """
 import struct

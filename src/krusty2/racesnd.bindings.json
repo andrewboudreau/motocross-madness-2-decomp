@@ -149,7 +149,7 @@
   "?UnlockBuffer@Sound@@QAEHPAXK0K@Z": "0x004bd080",
   "?UpdateRacerSounds@RaceSound@@QAEHM@Z": "0x004e39b0",
   "?g_ResourceManager@@3PAVResourceManager@@A": "0x00572b44",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "_$E1": "0x004e4900",
   "_$E10": "0x004e49f0",
   "_$E11": "0x004e49e0",

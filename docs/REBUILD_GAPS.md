@@ -841,8 +841,8 @@ which need an `INITGUID` unit.
 
 The four aliased addresses are the vector constants 0x00689c00/10/20/60, bound
 both as `kVec3ZAxis`/`kVec3Zero`/`kVec3XAxis`/`kVec3YAxis` and as
-`s_UnknownVector689cNN`. 0x0056e26c is bound only as `g_TrackGame`, which
-`MSZoneInterface.cpp` defines as `TrackGame* g_TrackGame = &g_TrackGameInstance;`
+`s_UnknownVector689cNN`. 0x0056e26c is bound only as `LpGame`, which
+`MSZoneInterface.cpp` defines as `TrackGame* LpGame = &g_TrackGameInstance;`
 ([TRACKGAME_GLOBAL](TRACKGAME_GLOBAL.md)). A link resolves each aliased address only if
 there is one name and one definition. The lists are in `globals.json`
 (`python tools/rebuild_data_coverage.py --no-code-refs`, written under

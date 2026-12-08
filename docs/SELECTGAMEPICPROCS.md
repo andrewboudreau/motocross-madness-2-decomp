@@ -174,7 +174,7 @@ nor the zero web demotes the index: with a `volatile byModel` the index
 stays in ebp (219/840, KrustyUI still edi), and with nonzero `bike`/`rider`
 initialisers or the loop starting at 1 it stays in ebp too. The exact
 siblings use the same loop: SPBikeRiderDlg `0x0044f750` keeps the index in
-esi and `g_TrackGame` in ebp, PCCentralBikeRiderDlg `0x004d6fc0` reads the
+esi and `LpGame` in ebp, PCCentralBikeRiderDlg `0x004d6fc0` reads the
 row in place. Also flat at 110 (2026-12-07): the row read in place
 everywhere (no `entry` local; aligned 214 of 264), `this` for `self`, the
 network manufacturer read in place, `kind` written out three times, the SP
@@ -197,5 +197,5 @@ LookAt copy's `mov edi, esp` is scheduled early (1214).
 
 Exact: `0x004f8d20` (1213 bytes), the MP twin of SPBikeRiderDlg's
 `0x004500e0`. Retail reads TrackGame's KrustyUI again after each model is
-hidden: the loop that hides the models assigns `ui = g_TrackGame->ui`
+hidden: the loop that hides the models assigns `ui = LpGame->ui`
 after each Disable call.

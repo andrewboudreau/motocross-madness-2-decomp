@@ -257,7 +257,7 @@ int TrackGame::CreateGameObjects()
     eventManager = new(__FILE__, 382) EventManager(1);
     if (!childRoot->AppendChild(eventManager->SetRenderContext(renderTarget), -1))
         return 0;
-    if (network) {
+    if (LpNetworkInterface) {
         char address[32];
         unsigned long size = sizeof(address);
         GetRegistryString("debugIP", "", address, &size);
@@ -272,11 +272,11 @@ int TrackGame::CreateGameObjects()
                 SendDebugMessage("Connected! to MCM2\n");
             }
         }
-        if (network->lobbyConnected) {
+        if (LpNetworkInterface->lobbyConnected) {
             ui->gui->ShowCursors(1);
             ui->BuildGarageScene(-1);
             char name[16];
-            network->GetPlayerName(network->localPlayer, name);
+            LpNetworkInterface->GetPlayerName(LpNetworkInterface->localPlayer, name);
             if (strcmp(mode.profileName, name)) {
                 int count = strlen(name);
                 int length = count > 15 ? 15 : count;
@@ -287,7 +287,7 @@ int TrackGame::CreateGameObjects()
             }
             networkGameObject = new(__FILE__, 430) MSZoneInterface;
             if (networkGameObject)
-                networkGameObject->SetDirectPlay(network->directPlay, network->lobby);
+                networkGameObject->SetDirectPlay(LpNetworkInterface->LpDirectPlayX, LpNetworkInterface->lobby);
             ui->OpenMenu(kMenuMultiPlayer866);
         }
     }
@@ -321,7 +321,7 @@ int TrackGame::OnControlPress(ControlEvent* event, InputButtonState* entry)
         }
         if (event->kind == 0 && event->control == 0x1d &&
             controlInterface->keyboard->IsButtonDown(DIK_NUMLOCK, kModifierAny, NULL) && ui) {
-            if (network)
+            if (LpNetworkInterface)
                 goto handled;
             goto toggle;
         }
@@ -348,7 +348,7 @@ int TrackGame::OnControlPress(ControlEvent* event, InputButtonState* entry)
         }
         return 1;
     }
-    if (!network && (TestInputEvent(DIK_F3, 0, event, kModifierNone) ||
+    if (!LpNetworkInterface && (TestInputEvent(DIK_F3, 0, event, kModifierNone) ||
                         TestInputEvent(DIK_PAUSE, 0, event, kModifierNone))) {
 toggle:
         if (menuIsOpen)

@@ -149,7 +149,7 @@ UIDialog::~UIDialog()
     if (guiManager) {
         if (isModal)
             guiManager->SwapModalDialog(previousModalDialog);
-        if (g_TrackGame->renderTarget->surfacePixelFormat == 8) {
+        if (LpGame->renderTarget->surfacePixelFormat == 8) {
             if (!guiManager || !guiManager->IsPaletteLocked())
                 guiManager->OnPaletteChanged();
         }
@@ -158,7 +158,7 @@ UIDialog::~UIDialog()
         if ((showFlags & 4) && (showFlags & 0x10))
             guiManager->ReleaseBackgroundGrab();
     }
-    if (dialogBackground && !g_TrackGame->shuttingDown)
+    if (dialogBackground && !LpGame->shuttingDown)
         dialogBackground->MarkAllDirty();
     if (parentDialog) {
         if (parentDialog->dialogPalette && parentDialog->dialogPalette != dialogPalette &&
@@ -175,16 +175,16 @@ UIDialog::~UIDialog()
                 imageTable[i]->Release();
         }
     }
-    if (!g_TrackGame->shuttingDown && g_ResourceManager && resourceArchive)
+    if (!LpGame->shuttingDown && g_ResourceManager && resourceArchive)
         g_ResourceManager->RemoveArchiveItems(resourceArchive);
     if ((ownsPalette && dialogPalette && !parentDialog) ||
         (dialogPalette && parentDialog && parentDialog->dialogPalette != dialogPalette))
         ((Palette8*)dialogPalette)->Release();
-    if (!g_TrackGame->shuttingDown && ownsBackground && parentBackground) {
+    if (!LpGame->shuttingDown && ownsBackground && parentBackground) {
         dialogBackground->currentImage->Release();
         dialogBackground->SetImage(parentBackground);
     }
-    if (!g_TrackGame->shuttingDown && parentDialog && parentDialog->dialogBackground)
+    if (!LpGame->shuttingDown && parentDialog && parentDialog->dialogBackground)
         parentDialog->dialogBackground->MarkAllDirty();
     int i = 0;
     UITimer* timer;
@@ -358,7 +358,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
 {
     char backgroundImage[0x80];
     backgroundImage[0] = 0;
-    int depth = g_TrackGame->renderTarget->surfacePixelFormat;
+    int depth = LpGame->renderTarget->surfacePixelFormat;
     memset(sectionTable, 0, sizeof(sectionTable));
     int setType = 1;
     ParameterBlock parameters;
@@ -527,9 +527,9 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
             switch (sectionTable[i].sectionKind) {
             case 0:
                 if (pass == 0) {
-                    parameters.GetInt("ScreenWidth", g_TrackGame->renderTarget->targetWidth,
+                    parameters.GetInt("ScreenWidth", LpGame->renderTarget->targetWidth,
                                                      &screenWidth);
-                    parameters.GetInt("ScreenHeight", g_TrackGame->renderTarget->targetHeight,
+                    parameters.GetInt("ScreenHeight", LpGame->renderTarget->targetHeight,
                                                      &screenHeight);
                     parameters.GetInt("NoScale", 0, &scaleToScreen);
                     scaleToScreen = !scaleToScreen;
@@ -622,7 +622,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
                         dialogFontItalic = italic;
                         dialogFontBold = bold;
                     }
-                    if (g_TrackGame->renderTarget->surfacePixelFormat == 8) {
+                    if (LpGame->renderTarget->surfacePixelFormat == 8) {
                         int load = 1;
                         if (guiManager) {
                             if (guiManager->IsPaletteLocked())
@@ -1792,7 +1792,7 @@ void UIDialog::DrawControlText(void* dc, UIControl* control, int transparent)
 // codes. `size` receives the visible length and the total width.
 char* UIDialog::SplitTextLines(char* text, unsigned int color, void* font, void* table, int* size)
 {
-    if (g_TrackGame->imeLibrary)
+    if (LpGame->imeLibrary)
         return NULL;
     if (!strchr(text, '~') && (!strchr(text, '|') || !table))
         return NULL;
@@ -2171,7 +2171,7 @@ int UIControl::GetHeight()
 //! codegen: two independent guiUser tests -> GAMEUI.md#uicontrol-destructor
 UIControl::~UIControl()
 {
-    if (ownerDialog && !g_TrackGame->shuttingDown) {
+    if (ownerDialog && !LpGame->shuttingDown) {
         pendingRelease = 1;
         ToolTip* tip = NULL;
         if (ownerDialog->guiUser && ownerDialog->guiUser->focusControl == this) {
@@ -2413,14 +2413,14 @@ void UIControl::SetText(const char* text)
             if (!textLines) {
                 controlTextLength = textExtent[0] = strlen(controlText);
                 HDC dc;
-                if (!g_TrackGame->PCTarget()->renderSurface->GetDC((void**)&dc)) {
+                if (!LpGame->PCTarget()->renderSurface->GetDC((void**)&dc)) {
                     HGDIOBJ font =
                         (HGDIOBJ)(fontHandle ? fontHandle : (ownerDialog ? (int)ownerDialog->dialogFont : 0));
                     HGDIOBJ old = SelectObject(dc, font);
                     SIZE size;
                     GetTextExtentPoint32A(dc, controlText, controlTextLength, &size);
                     SelectObject(dc, old);
-                    g_TrackGame->PCTarget()->renderSurface->ReleaseDC(dc);
+                    LpGame->PCTarget()->renderSurface->ReleaseDC(dc);
                     textExtent[1] = size.cx;
                 } else {
                     textExtent[1] = 0;
@@ -2494,9 +2494,9 @@ int UIControl::Tick(float frameTime)
     screenArea[0] = max(0, screenArea[0]);
     screenArea[1] = max(0, screenArea[1]);
     int right = screenArea[2];
-    screenArea[2] = min(g_TrackGame->renderTarget->targetWidth, right);
+    screenArea[2] = min(LpGame->renderTarget->targetWidth, right);
     int bottom = screenArea[3];
-    screenArea[3] = min(g_TrackGame->renderTarget->targetHeight, bottom);
+    screenArea[3] = min(LpGame->renderTarget->targetHeight, bottom);
     return GameObject::Tick(frameTime);
 }
 
@@ -2529,8 +2529,8 @@ void UIControl::ScaleArea()
     visibleArea[1] = max(0, -screenArea[1]);
     int width = right - left;
     int height = bottom - top;
-    int over = screenArea[2] - g_TrackGame->renderTarget->targetWidth;
-    int under = screenArea[3] - g_TrackGame->renderTarget->targetHeight;
+    int over = screenArea[2] - LpGame->renderTarget->targetWidth;
+    int under = screenArea[3] - LpGame->renderTarget->targetHeight;
     if (over > 0)
         width -= over;
     visibleArea[2] = width;
@@ -2968,8 +2968,8 @@ int UIControl::OnControlPress(ControlEvent* event, InputButtonState* entry)
     if (ownerDialog->guiUser->UsesEventDevice(event)) {
         if (event->kind == 0) {
             if (keyBind && keyBind == event->control &&
-                !g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_LSHIFT, 0x3f, NULL) &&
-                !g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_RSHIFT, 0x3f, NULL) &&
+                !LpGame->controlInterface->keyboard->IsButtonDown(DIK_LSHIFT, 0x3f, NULL) &&
+                !LpGame->controlInterface->keyboard->IsButtonDown(DIK_RSHIFT, 0x3f, NULL) &&
                 IsEnabled() && shown) {
                 ownerDialog->guiUser->RequestHover(this, NULL, 1);
                 ButtonDown(0, 0);
@@ -3283,7 +3283,7 @@ UIFrame::UIFrame(const char* file, void* textures, int soundGroup, int duplicate
 {
     TgaFile* image = NULL;
     if (_stricmp(".wav", file + strlen(file) - 4)) {
-        int format = g_TrackGame->renderTarget->surfacePixelFormat;
+        int format = LpGame->renderTarget->surfacePixelFormat;
         ownsSound = 0;
         isSound = 0;
         frameSound = NULL;
@@ -3323,7 +3323,7 @@ int UIFrame::LoadFromStream(void* stream, int offset, void* palette)
     if (stream) {
         TgaFile* image = ReadWholeFile((FileStream*)stream, NULL, offset);
         if (image) {
-            int format = g_TrackGame->renderTarget->surfacePixelFormat;
+            int format = LpGame->renderTarget->surfacePixelFormat;
             frameWidth = image->width;
             frameHeight = image->height;
             frameTexture = new(__FILE__, 5078) PCTextureMap((TextureMapManager*)frameTextures, 1);
@@ -3603,7 +3603,7 @@ int UIButton::ButtonUp(int button, int* position)
 int UIButton::ContainsPoint(POINT point, int state)
 {
     int opaque = 0;
-    int format = g_TrackGame->renderTarget->surfacePixelFormat;
+    int format = LpGame->renderTarget->surfacePixelFormat;
     RECT rect = *(RECT*)screenArea;
     if (PtInRect(&rect, point)) {
         point.x -= rect.left;
@@ -3791,11 +3791,11 @@ int UIEditBox::Draw()
                     FrameRect((HDC)dc, (RECT*)&rect, (HBRUSH)GetStockObject(WHITE_BRUSH));
             }
             ownerDialog->EndControlDraw(dc);
-            if (g_TrackGame->display->freezeFrameIndex &&
+            if (LpGame->display->freezeFrameIndex &&
                 ownerDialog->guiUser->focusControl == this) {
                 if (ownerDialog && ownerDialog->dialogBackground)
                     ownerDialog->dialogBackground->ReleaseDc();
-                HIMC context = ImmGetContext((HWND)g_TrackGame->windowHandle);
+                HIMC context = ImmGetContext((HWND)LpGame->windowHandle);
                 if (ImmGetOpenStatus(context)) {
                     COMPOSITIONFORM composition;
                     composition.dwStyle = CFS_FORCE_POSITION;
@@ -3804,7 +3804,7 @@ int UIEditBox::Draw()
                     ImmSetCompositionWindow(context, &composition);
                 }
                 if (context)
-                    ImmReleaseContext((HWND)g_TrackGame->windowHandle, context);
+                    ImmReleaseContext((HWND)LpGame->windowHandle, context);
             }
         }
     } while (more);
@@ -3879,13 +3879,13 @@ void UIEditBox::SetEditText(char* text)
     textLength = length;
     controlTextLength = length;
     HDC dc;
-    if (!g_TrackGame->PCTarget()->renderSurface->GetDC((void**)&dc)) {
+    if (!LpGame->PCTarget()->renderSurface->GetDC((void**)&dc)) {
         HGDIOBJ font = (HGDIOBJ)(fontHandle ? fontHandle : (ownerDialog ? (int)ownerDialog->dialogFont : 0));
         HGDIOBJ old = SelectObject(dc, font);
         SIZE size;
         GetTextExtentPoint32A(dc, controlText, controlTextLength, &size);
         SelectObject(dc, old);
-        g_TrackGame->PCTarget()->renderSurface->ReleaseDC(dc);
+        LpGame->PCTarget()->renderSurface->ReleaseDC(dc);
         textExtent[1] = size.cx;
         textWidth = size.cx;
     } else {
@@ -5994,7 +5994,7 @@ void UIMultiState::SetStateText(int index, const char* text)
                 stateTable[index].textExtent[0] = strlen(stateTable[index].text);
                 stateTable[index].textLength = stateTable[index].textExtent[0];
                 HDC dc;
-                if (!g_TrackGame->PCTarget()->renderSurface->GetDC((void**)&dc)) {
+                if (!LpGame->PCTarget()->renderSurface->GetDC((void**)&dc)) {
                     HGDIOBJ font =
                         (HGDIOBJ)(fontHandle ? fontHandle : (ownerDialog ? (int)ownerDialog->dialogFont : 0));
                     HGDIOBJ old = SelectObject(dc, font);
@@ -6002,7 +6002,7 @@ void UIMultiState::SetStateText(int index, const char* text)
                     GetTextExtentPoint32A(dc, stateTable[index].text,
                                           stateTable[index].textLength, &size);
                     SelectObject(dc, old);
-                    g_TrackGame->PCTarget()->renderSurface->ReleaseDC(dc);
+                    LpGame->PCTarget()->renderSurface->ReleaseDC(dc);
                     stateTable[index].textExtent[1] = size.cx;
                 } else {
                     stateTable[index].textExtent[1] = 0;
@@ -6064,7 +6064,7 @@ int UIMultiState::ButtonDown(int button, int position)
 int UIMultiState::ContainsPoint(POINT point, int state)
 {
     int opaque = 0;
-    int format = g_TrackGame->renderTarget->surfacePixelFormat;
+    int format = LpGame->renderTarget->surfacePixelFormat;
     if (PtInRect((RECT*)screenArea, point)) {
         point.x -= ((RECT*)screenArea)->left;
         point.y -= ((RECT*)screenArea)->top;

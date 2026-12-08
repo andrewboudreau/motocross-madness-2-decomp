@@ -130,7 +130,7 @@ PCVideoCard* PCVideoCard::InitializeDisplay(Guid* guid, char* description, char*
     char key[256];
 
     windowHandle = window;
-    isPowerVR = g_TrackGame->GetRegistryFlag("IsPowerVR", 0);
+    isPowerVR = LpGame->GetRegistryFlag("IsPowerVR", 0);
     if (DirectDrawCreateEx(guid, (void**)&directDraw, IID_IDirectDraw7, NULL))
         goto failed;
     if (directDraw->GetDeviceIdentifier(&deviceIdentifier, 0))
@@ -157,7 +157,7 @@ PCVideoCard* PCVideoCard::InitializeDisplay(Guid* guid, char* description, char*
             driverGuid.data4[2], driverGuid.data4[3], driverGuid.data4[4], driverGuid.data4[5],
             driverGuid.data4[6], driverGuid.data4[7]);
     sprintf(key, "DriverInfo\\%s\\WaitForFlip", driverGuidText);
-    waitForFlip = g_TrackGame->GetRegistryFlag(key, 0);
+    waitForFlip = LpGame->GetRegistryFlag(key, 0);
     strncpy(driverDescription, description, sizeof(driverDescription));
     strncpy(driverName, name, sizeof(driverName));
     videoMemoryBudget = driverVideoMemory;
@@ -233,14 +233,14 @@ int PCVideoCard::SetFullscreenCooperativeLevel()
     SetWindowLongA((HWND)windowHandle, GWL_STYLE,
                    GetWindowLongA((HWND)windowHandle, GWL_STYLE) & (WS_POPUP | WS_SYSMENU));
     ShowWindow((HWND)windowHandle, SW_SHOW);
-    if (g_TrackGame->imeLibrary)
+    if (LpGame->imeLibrary)
         SaveImeStatus();
     if (directDraw->SetCooperativeLevel(windowHandle,
                                       DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT | DDSCL_EXCLUSIVE |
                                           DDSCL_FPUSETUP))
         return 0;
     cooperativeLevel = DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT | DDSCL_EXCLUSIVE | DDSCL_FPUSETUP;
-    if (g_TrackGame->imeLibrary)
+    if (LpGame->imeLibrary)
         RestoreImeStatus();
     return 1;
 }
@@ -252,7 +252,7 @@ int PCVideoCard::SetWindowedCooperativeLevel(int x, int y, int width, int height
     RECT rect;
     RECT workArea;
 
-    if (g_TrackGame->imeLibrary)
+    if (LpGame->imeLibrary)
         SaveImeStatus();
     if (directDraw->SetCooperativeLevel(windowHandle, DDSCL_NORMAL | DDSCL_FPUSETUP))
         return 0;
@@ -270,7 +270,7 @@ int PCVideoCard::SetWindowedCooperativeLevel(int x, int y, int width, int height
                  rect.bottom - rect.top, SWP_NOZORDER);
     if (!width && !height)
         ShowWindow((HWND)windowHandle, SW_HIDE);
-    if (g_TrackGame->imeLibrary)
+    if (LpGame->imeLibrary)
         RestoreImeStatus();
     return 1;
 }
@@ -426,7 +426,7 @@ int PCVideoCard::Present()
         return 1;
     }
     source = renderSurface ? renderSurface : backBuffer;
-    if (primarySurface->Blt(&g_TrackGame->windowRect, source, NULL, DDBLT_WAIT, NULL))
+    if (primarySurface->Blt(&LpGame->windowRect, source, NULL, DDBLT_WAIT, NULL))
         goto failed;
     now = ReadClock();
     lastFrameTime = now - lastPresentTime;
@@ -682,8 +682,8 @@ int PCVideoCard::ProbePartialTextureUploads(RenderTarget* target)
                                  ->InitializeRenderTarget(this, &IID_IDirect3DHALDevice, backBuffer, 1, frameBufferCount);
                     if (render) {
                         result = 1;
-                        g_TrackGame->renderTarget = render;
-                        g_TrackGame->display = this;
+                        LpGame->renderTarget = render;
+                        LpGame->display = this;
                         break;
                     }
                     result = -3;
@@ -741,8 +741,8 @@ int PCVideoCard::ProbePartialTextureUploads(RenderTarget* target)
     }
     if (!target && render) {
         delete render;
-        g_TrackGame->renderTarget = NULL;
-        g_TrackGame->display = NULL;
+        LpGame->renderTarget = NULL;
+        LpGame->display = NULL;
     }
     partialTextureUploadResult = result;
     return result;
@@ -817,7 +817,7 @@ int TestPartialTextureUpload(PCRenderTarget* target, Win32Rect* area, PCTextureM
         clear.top = 0;
         clear.bottom = viewport.y + viewport.height;
         failed |= target->device->Clear(1, &clear, D3DCLEAR_ZBUFFER, 0, target->zClearValue, 0) != 0; // Clear z
-        g_TrackGame->SetRenderStates();
+        LpGame->SetRenderStates();
         rendered->Bind();
         target->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
         target->SetRenderState(D3DRENDERSTATE_COLORKEYENABLE, 0, 0);
@@ -916,7 +916,7 @@ int PCVideoCard::SetGDISurfaceVisible(int enable)
                 return 0;
             if (directDraw->GetGDISurface(&gdi))
                 return 0;
-            g_TrackGame->renderTarget->AdvanceFrame();
+            LpGame->renderTarget->AdvanceFrame();
             if (++i > frameBufferCount)
                 return 0;
         } while (primarySurface != gdi);

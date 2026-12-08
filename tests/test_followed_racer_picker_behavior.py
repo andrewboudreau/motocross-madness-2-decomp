@@ -86,7 +86,7 @@ class FollowedRacerPickerBehaviorTests(unittest.TestCase):
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number > 0 and s.type == 0x20}, {SYMBOL, '??_H@YGXPAXIHP6EX0@Z@Z'})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number == 0},
                 {NEXT, '?Send@NetworkInterface@@QAEHHPAXHHH@Z', '?QueueRecord@VCRInterface@@QAEHHHPBXI@Z',
-                 '?g_TrackGame@@3PAVTrackGame@@A', '_rand', '__ftol', '__fltused'})
+                 '?LpGame@@3PAVTrackGame@@A', '_rand', '__ftol', '__fltused'})
             self.assertFalse(any(s.name.startswith(('.CRT', '.text$x', '.xdata')) for s in candidate.sections))
             report = compare(image, candidate, SYMBOL, 0x4a9d20, 340, unit.with_suffix('.bindings.json'))
             self.assertTrue(report['strict_exact'])

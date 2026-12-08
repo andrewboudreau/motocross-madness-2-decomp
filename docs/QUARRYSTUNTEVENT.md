@@ -180,7 +180,7 @@ Facts the loader establishes:
 `0x004e0560`, the race memory estimate, exact: it sums into a local and
 picks the bajaEnduroEvent constant with an if/else assignment; VC6 still
 emits the branchless neg/sbb/and/add last. With the ternary inside the
-return VC6 keeps g_TrackGame in a register across the first loop and spills
+return VC6 keeps LpGame in a register across the first loop and spills
 a count (frame 0xc against retail's `push ecx`, 22 of 331).
 QuarryStuntEvent.cpp tags it `//! codegen`.
 
@@ -196,8 +196,8 @@ after it; the source's statement order gives that.
 ### PrepareGeometry
 
 Slot 12 `0x004e14a0` (the "Atmosphere" debug page) reads its guard
-through `TrackGame* game = g_TrackGame;` (`game->testKey &&
-game->debugOverlay`) and keeps `g_TrackGame->` everywhere else; the source
+through `TrackGame* game = LpGame;` (`game->testKey &&
+game->debugOverlay`) and keeps `LpGame->` everywhere else; the source
 tags it `//! codegen`. With the global in the guard, VC6 keeps the overlay
 from the null test in ecx for NewPage and puts the page in edx. In retail
 the overlay value dies at the test, the page takes ecx and NewPage reloads

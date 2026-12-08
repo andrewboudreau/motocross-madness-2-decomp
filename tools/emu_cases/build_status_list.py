@@ -4,7 +4,7 @@ The linked body is src/krusty2/RaceStatus.cpp's, cdecl
 (list, view). Offsets from the retail body: view +0x38 local racer, +0x3c racer slots, +0x40
 AI racers, +0xc8 gate list, +0x158 racer count; racer +0x0c position, +0x744 status node;
 status node 0x54 bytes (+0 creation order, +4 racer, +0x28 position, +0x34 next gate, +0x50
-next); g_TrackGame+0x18 player count, +0x2d70 race mode, +0x2d94 AI racer count. Racers are
+next); LpGame+0x18 player count, +0x2d70 race mode, +0x2d94 AI racer count. Racers are
 drawn from a small pool, so the AI and slot arrays repeat each other and the local racer
 (HasStatusNode 0x004e5c70 runs as retail code and skips them). DebugCalloc 0x004a2fc0 is a stub
 that notes count, size and line (not __FILE__) and fails on a chosen call; a null list and a

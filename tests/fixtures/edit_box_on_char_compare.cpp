@@ -5,7 +5,7 @@
 #include <string.h>
 class UIEditBox {public:virtual int OnChar(int);};
 class UIControl {public:virtual void RequestRedraw();};
-class TrackGame;TrackGame* g_TrackGame;
+class TrackGame;TrackGame* LpGame;
 class Probe {public:void Report(int*);int Child(int);void Redraw();};
 static BYTE referenceSpace[0x800000]={1};
 struct World {BYTE control[0x250],dialog[2][0x580],gui[0x380],user[2][0x1e0],target[2][0x60],surface[2][8],children[2][0x30],text[2][128],sound[2][0x200],group[0x50],audio[0x480],game[0x10],buffers[3][8];DWORD duplicates[2];};
@@ -71,7 +71,7 @@ static void Setup(){memset(&world,0,sizeof(world));memset(guard,0x59,4096);activ
  for(int i=0;i<2;++i){At(world.dialog[i],0)=(DWORD)dialogs;At(world.dialog[i],0x34)=(DWORD)world.user[i];At(world.dialog[i],0x18)=(DWORD)world.target[i];At(world.dialog[i],0xd8)=0x5678+i;At(world.target[i],0x48)=(DWORD)world.surface[i];At(world.surface[i],0)=(DWORD)surfaces;At(world.children[i],0)=(DWORD)children;world.children[i][0x25]=1;At(world.sound[i],8)=(DWORD)world.group;At(world.sound[i],12)=(DWORD)world.buffers[i];At(world.sound[i],0x20)=(DWORD)world.duplicates;At(world.sound[i],0x24)=1;At(world.sound[i],0x1a0)=-22;At(world.sound[i],0x1e8)=0x20;world.sound[i][0x1f5]=1;for(int j=0;j<128;++j)world.text[i][j]=(BYTE)('a'+(j+i)%25);world.text[i][sc.length]=0;}
  for(i=0;i<3;++i)At(world.buffers[i],0)=(DWORD)soundBuffers;
  world.duplicates[0]=(DWORD)world.buffers[2];world.duplicates[1]=0;world.group[0x2c]=sc.groupMode==1?0:1;world.group[0x25]=sc.groupMode==2?4:0;
- At(world.game,4)=(DWORD)world.audio;world.audio[0x2c]=(BYTE)sc.audio;g_TrackGame=(TrackGame*)world.game;*(DWORD*)0x56e26c=(DWORD)world.game;
+ At(world.game,4)=(DWORD)world.audio;world.audio[0x2c]=(BYTE)sc.audio;LpGame=(TrackGame*)world.game;*(DWORD*)0x56e26c=(DWORD)world.game;
  At(world.control,0)=(DWORD)controls;At(world.control,0xb8)=(DWORD)world.dialog[0];At(world.control,0xbc)=(DWORD)world.gui;At(world.control,0xc0)=(DWORD)world.text[0];At(world.control,0xd0)=sc.length;At(world.control,0x1ec)=sc.cursor;At(world.control,0x1f0)=sc.capacity;At(world.control,0x228)=sc.lead;At(world.control,0x22c)=sc.drop;At(world.control,0x74)=0x314;At(world.control,0x128)=0x8765;At(world.control,0x1b8)=7;At(world.control,0x1bc)=5;strcpy((char*)world.control+0xf4,"EditPlayerName");At(world.gui,0x34c)=sc.volume;
  if(sc.sounds&1)At(world.control,0x204)=(DWORD)world.sound[0];if(sc.sounds&2)At(world.control,0x208)=(DWORD)world.sound[1];if(sc.accepted)At(world.control,0x210)=(DWORD)acceptedText;
  if(sc.dbcs&&sc.length>=2){world.text[0][0]=0x81;world.text[0][1]=0x40;}

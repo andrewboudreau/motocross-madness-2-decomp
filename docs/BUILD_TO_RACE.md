@@ -125,7 +125,7 @@ case. The other 73 were checked:
 | `LocalToWorldDirection` (TireNode view) | 0x4fd5c0 | Case `tire_node_local_to_world_direction`; 400 runs. The drawing function's view and its case `soultree_local_to_world_direction` were retired: D3DIMSoulTree.cpp calls the SoultreeObject body directly. |
 | `Vec3::operator-=` | 0x413160 | Strict exact (33 of 33 bytes). |
 | `MainDlg::HandleEvent` | 0x44b200 | Instruction review: the frame is retail's 0x6c4 (0xc64 until the profile-delete buffers moved into their block, 2026-12-07); retail keeps the constant 1 in `edi`, and swaps the operands of one 16-byte `repe cmpsd` equality test. |
-| `MPRaceInfoDlg::HandleEvent` | 0x4513a0 | Instruction review: register choice, and one reload of `g_TrackGame+0x570` with no store or call in between. |
+| `MPRaceInfoDlg::HandleEvent` | 0x4513a0 | Instruction review: register choice, and one reload of `LpGame+0x570` with no store or call in between. |
 | `PCCentralBikeRiderDlg::Tick`, `MPBikeRiderDlg::Tick`, `SPBikeRiderDlg::Tick` | 0x4d72c0, 0x4f8820, 0x44fae0 | Instruction review: in the by-value `Vector3` copy to the camera, one store to the outgoing argument area moves past a load from the source vector. |
 | `EcoSystem::WriteListing` | 0x458da0 | Instruction review: base and index swapped in four address operands. |
 | `ManagedTextureGroup::RepackWholePages` | 0x50c960 | Instruction review: stack slots (frame 0x78 against 0x80); register choice in the `Contains` loop; the `plannedLevel` store moves past two loads from `groupManager`; the levels loop rereads its bound, while retail loads it once (the loop writes only the stack). |

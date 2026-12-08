@@ -363,7 +363,7 @@ int CacheTexture::CopyMipLevels(CacheTextureRegion* region, int level)
     }
     if (result)
         return 0;
-    if (g_TrackGame->display->partialTextureUploadResult > 0)
+    if (LpGame->display->partialTextureUploadResult > 0)
         Upload(&whole, -1);
     else
         field_0x188 = 1;

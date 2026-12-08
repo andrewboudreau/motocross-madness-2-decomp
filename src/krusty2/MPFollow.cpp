@@ -57,7 +57,7 @@ void TagBall::SetRecorder(KrustyVCR* vcr)
 //! codegen: tries declared in its branch, the scale parenthesised, the id stored first -> FOLLOWRACER.md#trackgameviewownerpickfollowedracer
 void TrackGameViewOwner::PickFollowedRacer()
 {
-    if (!g_TrackGame->network || !g_TrackGame->network->isHost)
+    if (!LpGame->LpNetworkInterface || !LpGame->LpNetworkInterface->isHost)
         return;
     int racing = 0;
     int iterator = 0;
@@ -91,8 +91,8 @@ void TrackGameViewOwner::PickFollowedRacer()
     VcrFollowRecord follow;
     follow.followedRacerId = followedRacer->netId;
     follow.request = 0;
-    g_TrackGame->network->Send(0x87, &follow, sizeof(follow), g_TrackGame->network->localPlayer, 0);
-    if (raceView->replayVcr && g_TrackGame->mode.saveReplay && !g_TrackGame->playingReplay)
+    LpGame->LpNetworkInterface->Send(0x87, &follow, sizeof(follow), LpGame->LpNetworkInterface->localPlayer, 0);
+    if (raceView->replayVcr && LpGame->mode.saveReplay && !LpGame->playingReplay)
         raceView->replayVcr->QueueRecord(0x87, followedRacer->netId, &follow, 1);
 }
 

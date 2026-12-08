@@ -109,7 +109,7 @@ class GlobalsTests(unittest.TestCase):
         self.assertTrue(defines_variable('int g_a = 3;\n', 'g_a'))
         self.assertTrue(defines_variable('Foo* g_list[4];\n', 'g_list'))
         self.assertTrue(defines_variable('static Mgr Holder::s_m(1, 2);\n', 'Holder::s_m'))
-        self.assertTrue(defines_variable('TrackGame* g_TrackGame = &g_x;\n', 'g_TrackGame'))
+        self.assertTrue(defines_variable('TrackGame* LpGame = &g_x;\n', 'LpGame'))
         self.assertFalse(defines_variable('extern int g_a;\n', 'g_a'))
         self.assertFalse(defines_variable('    int g_a = 3;\n', 'g_a'))  # function scope
         self.assertFalse(defines_variable('int g_a(int x);\n', 'g_a'))

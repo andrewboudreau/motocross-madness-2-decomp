@@ -2,7 +2,7 @@
 
 SetRenderContext (0x004692f0) is stubbed; the render target is preset at +0x18. The
 CreateFontIndirectA import slot (0x0055006c) points at a stub that logs the LOGFONT it receives
-and returns the case's handle (0 takes the Release path, virtual slot 2). g_TrackGame->ui->gui
+and returns the case's handle (0 takes the Release path, virtual slot 2). LpGame->ui->gui
 carries the tooltip face, bold and italic flags, or is null.
 
 The x/y scaling (`size * (1/640) * x - 0.5`) gives exact ties at 640x480 and near-ties at other

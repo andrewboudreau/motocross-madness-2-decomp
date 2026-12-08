@@ -23,7 +23,7 @@ INDIRECT = {0x4c72c7: 'dword ptr [eax + 0x64]', 0x4c733c: 'dword ptr [edi + 0x10
             0x4c7349: 'dword ptr [edx + 0x80]', 0x4c739c: 'dword ptr [edx + 0x48]',
             0x4c73e9: 'dword ptr [edx + 0x48]', 0x4c73fb: 'dword ptr [eax]'}
 IMPORTS = {'??3@YAXPAXPBDH@Z', '?PixelFormatBytesPerPixel@@YAHH@Z',
-           '??0PCTextureMap@@QAE@PAVTextureMapManager@@H@Z', '?g_TrackGame@@3PAVTrackGame@@A',
+           '??0PCTextureMap@@QAE@PAVTextureMapManager@@H@Z', '?LpGame@@3PAVTrackGame@@A',
            '?AddTexture@ManagedTextureGroup@@QAEXPAVManagedTexture@@@Z',
            '??0ManagedTexture@@QAE@PAVTextureMapManager@@@Z', '??2@YAPAXIPBDH@Z',
            '___CxxFrameHandler', '__except_list'}

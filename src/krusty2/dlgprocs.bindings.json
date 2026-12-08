@@ -467,7 +467,7 @@
   "?SetRenderContext@GameObject@@UAEPAV1@PAX@Z": "0x004692f0",
   "?PreTick@GameObject@@UAEHH@Z": "0x00469430",
   "?g_BikeClassEngineSizes@@3PAHA": "0x0056cb6c",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "?g_RemoveProfileRow@@3HA": "0x0059adbc",
   "?g_LoadingTimerTicks@@3HA": "0x0059adfc",
   "?g_IntroSkipped@@3HA": "0x0059ae00",

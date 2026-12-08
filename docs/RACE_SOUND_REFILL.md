@@ -83,7 +83,7 @@ methods are extracted verbatim from canonical source into a temporary validation
 translation unit; each complete body is strict against retail and identical to
 its canonical object's body and relocations. Both executions call those actual
 methods. Their DirectSound virtual calls are scripted at slots 4, 11 and 19.
-`GetBufferPosition` also follows the actual `g_TrackGame->soundInterface` chain.
+`GetBufferPosition` also follows the actual `LpGame->soundInterface` chain.
 
 The test checks all eleven original retail call sites and all six candidate
 `rand` relocations before the private runtime redirects. Only those dependency

@@ -138,7 +138,7 @@
   "?WorldToLocalDirection@SoultreeObject@@QAE?AUVec3@@ABU2@@Z": "0x004fd710",
   "?WorldToLocalPoint@SoultreeObject@@QAE?AUVec3@@ABU2@@Z": "0x004fd7f0",
   "??_C@_00A@?$AA@": "0x00577738",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "_$E1": "0x00407890",
   "_$E10": "0x00407980",
   "_$E11": "0x00407970",

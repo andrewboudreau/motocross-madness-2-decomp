@@ -9,7 +9,7 @@
 #include "TrackOverlay.h"
 #include "TrackGame.h"
 #include "KrustyBikeCore.h"
-TrackGame* g_TrackGame;
+TrackGame* LpGame;
 extern int s_UnknownGlobal68a444;
 extern "C" int __cdecl _output();
 static BYTE referenceSpace[0x800000]={1};
@@ -36,9 +36,9 @@ static ChatOverlay* Chat(){return (ChatOverlay*)receiver;}
 static NameOverlay* Tag(int n){return (NameOverlay*)w.tags[n];}
 static void Capture(){
     for(int i=0;i<2;i++)memcpy(w.guards[i],guard[i],4096);
-    w.gamePointer=(DWORD)g_TrackGame;w.debugFlag=s_UnknownGlobal68a444;
+    w.gamePointer=(DWORD)LpGame;w.debugFlag=s_UnknownGlobal68a444;
 }
-static void Sync(){*(DWORD*)0x56e26c=(DWORD)g_TrackGame;*(int*)0x68a444=s_UnknownGlobal68a444;}
+static void Sync(){*(DWORD*)0x56e26c=(DWORD)LpGame;*(int*)0x68a444=s_UnknownGlobal68a444;}
 static Event& Begin(int kind){if(got.count==8)ExitProcess(80);Capture();Event&e=got.events[got.count++];e.kind=kind;e.before=w;return e;}
 static void Finish(Event&e){Capture();e.after=w;}
 static void Boundary(RECT*rect){
@@ -51,8 +51,8 @@ static void Boundary(RECT*rect){
         case 3:c->nameTagRects[sc.index].left=-17;c->nameTagRects[sc.index].right=101;break;
         case 4:Tag(0)->drawWidth=23;Tag(0)->sourceWidth=27;break;
         case 5:c->nameTagFont=(void*)0x8888;break;
-        case 6:g_TrackGame=(TrackGame*)w.game[1];break;
-        case 7:g_TrackGame->mode.showRiderNames^=1;g_TrackGame->mode.showRiderPositions^=1;break;
+        case 6:LpGame=(TrackGame*)w.game[1];break;
+        case 7:LpGame->mode.showRiderNames^=1;LpGame->mode.showRiderPositions^=1;break;
         case 8:s_UnknownGlobal68a444^=1;break;
         case 9:memcpy(c->cueRacerName,"mutated cue",12);break;
         case 10:if(rect){rect->left=-31;rect->right=119;rect->top=13;}break;
@@ -111,13 +111,13 @@ static void Setup(){
         TrackGame*g=(TrackGame*)w.game[i];g->mode.showRiderNames=sc.names^i;g->mode.showRiderPositions=sc.positions^i;
     }
     for(i=0;i<sc.cueLength;i++)c->cueRacerName[i]=(char)('a'+i%26);c->cueRacerName[sc.cueLength]=0;
-    w.selectedFont=0x1234;g_TrackGame=(TrackGame*)w.game[0];s_UnknownGlobal68a444=sc.debug;
+    w.selectedFont=0x1234;LpGame=(TrackGame*)w.game[0];s_UnknownGlobal68a444=sc.debug;
     if(sc.alias==1)c->nameTags[sc.index]=(NameOverlay*)(w.object+0x200);
     if(sc.alias==2)c->nameTags[sc.index]=(NameOverlay*)(w.object+0x214);
     if(sc.alias==3)c->nameTags[sc.index]=(NameOverlay*)(w.object+0x208);
     if(sc.fault==1)c->nameTags[sc.index]=(NameOverlay*)1;
     if(sc.fault==2)c->racers[sc.index]=(KrustyBike*)1;
-    if(sc.fault==3)g_TrackGame=(TrackGame*)1;
+    if(sc.fault==3)LpGame=(TrackGame*)1;
     if(sc.fault==4)receiver=(BYTE*)1;
     if(sc.fault==5){
         BYTE*p=guard[0]+4096-(0x124+sc.available);memcpy(p,w.tags[0],0x124+sc.available);c->nameTags[sc.index]=(NameOverlay*)p;

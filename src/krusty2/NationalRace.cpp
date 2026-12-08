@@ -40,7 +40,7 @@ int NationalRace::Create3DObjects(const TextureContext* textures)
 
     if (!BaseQuarryEvent::Create3DObjects(textures))
         return 0;
-    runwayLights = (new (__FILE__, 53) RunwayLights(g_TrackGame->mode.visualCuesOn))
+    runwayLights = (new (__FILE__, 53) RunwayLights(LpGame->mode.visualCuesOn))
                      ->SetupLights(renderContext, lightManager, textures, eventTerrain);
     if (!AppendChild(runwayLights, -1)) {
         sprintf(message, "Runway Lights not loaded.\n");
@@ -55,9 +55,9 @@ void NationalRace::CreateOverlays()
     char message[128];
 
     BaseQuarryEvent::CreateOverlays();
-    g_TrackGame->LoadResourceString(0x913, name, sizeof(name));
+    LpGame->LoadResourceString(0x913, name, sizeof(name));
     finishText = new (__FILE__, 71) DropTextOverlay(1);
-    finishText = finishText->Setup(renderContext, g_TrackGame->textureManager, 3.0f, 0, sizeof(name), name);
+    finishText = finishText->Setup(renderContext, LpGame->textureManager, 3.0f, 0, sizeof(name), name);
     if (!finishText)
         sprintf(message, "Drop Text Overlay not created.\n");
 }
@@ -71,9 +71,9 @@ void NationalRace::AttachOverlays()
 int NationalRace::Tick(float frameTime)
 {
     BaseQuarryEvent::Tick(frameTime);
-    if (g_TrackGame->mode.raceSettings.raceMode && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace &&
-        !g_TrackGame->uiInteractionBlocked && !finishTextShown) {
-        if (raceView->localRacer->lapCount + 1 == g_TrackGame->mode.raceSettings.lapCount &&
+    if (LpGame->mode.raceSettings.raceMode && LpGame->mode.raceSettings.raceMode != kRaceModeGhostRace &&
+        !LpGame->uiInteractionBlocked && !finishTextShown) {
+        if (raceView->localRacer->lapCount + 1 == LpGame->mode.raceSettings.lapCount &&
             raceView->isRacing) {
             if (finishText)
                 finishText->ReshowText();

@@ -402,7 +402,7 @@ Vector3 VehicleCamera::ComputeLookAheadPoint(unsigned char a, float dt)
 Vector3 VehicleCamera::GetLeadTargetPoint(float dt)
 {
     Vector3 result = TargetPoint();
-    if (cameraState != kCameraLookAtTarget && !g_TrackGame->paused) {
+    if (cameraState != kCameraLookAtTarget && !LpGame->paused) {
         if (vehicleMode) {
             if (!vehicle->crashState) {
                 float lead = 0.2f < dt ? 0.2f : dt;

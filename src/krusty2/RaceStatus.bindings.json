@@ -19,7 +19,7 @@
   "?PointAt@Track@@QAEHUTrackPos@@PAUVec3@@@Z": "0x00518080",
   "?SegmentDirection@Track@@QAEHPAUTrackSegment@@PAUVec3@@@Z": "0x00518130",
   "?CompareScoresDescending@@YAHPBX0@Z": "0x005199f0",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "?g_TrackSearchAhead@@3MA": "0x00572988",
   "?g_TrackSearchBehind@@3MA": "0x0057298c",
   "?g_GateDebugBoxLine@@3PAUVector3@@A": "0x00689c30",

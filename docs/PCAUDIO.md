@@ -190,7 +190,7 @@ breaks Game.cpp's initializer matches. PCAudio.cpp tags it `//! codegen`.
 ### SoundSystem
 
 `SoundSystem()` is a macro for
-`(PCSoundInterface*)g_TrackGame->soundInterface`; as an inline function
+`(PCSoundInterface*)LpGame->soundInterface`; as an inline function
 VC6 allocates the two loads to other registers (tagged `//! codegen`).
 
 ### LoadEntrySound

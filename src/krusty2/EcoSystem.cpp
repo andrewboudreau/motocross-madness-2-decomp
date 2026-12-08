@@ -183,9 +183,9 @@ int VegetationDefinition::LoadModel(TextureMapManager* textures, int modelFlags)
             block->SelectSection("Material - 0");
             block->ReadString("TextureMap", path, -1);
             int format = 1555;
-            if (!g_TrackGame->bladeRenderer && (((PCRenderTarget*)g_TrackGame->renderTarget)->triTextureCaps & 8)
-                && g_TrackGame->GetRegistryFlag("KeyColorTrees", 0))
-                format = g_TrackGame->renderTarget->surfacePixelFormat;
+            if (!LpGame->bladeRenderer && (((PCRenderTarget*)LpGame->renderTarget)->triTextureCaps & 8)
+                && LpGame->GetRegistryFlag("KeyColorTrees", 0))
+                format = LpGame->renderTarget->surfacePixelFormat;
             modelTexture = TerrainLoadTexture(textures, path, format, NULL, 2, 5, 6, NULL, 0x80, 0xff00ff, 1, 1);
             if (!modelTexture->IsResident()) {
                 int loaded = modelTexture->mapFormat;
@@ -781,7 +781,7 @@ void EcoSystem::BuildCollisionObjects(VegetationDefinition* definition)
     for (i = 0; i < definition->collisionCount; i++) {
         VegetationCollisionDefinition* shape = &definition->collisionDefinitions[i];
         definition->collisionObjects[i] = new(__FILE__, 941) CollisionObject(1);
-        definition->collisionObjects[i]->Configure(g_TrackGame->renderTarget, 0, 0, 1);
+        definition->collisionObjects[i]->Configure(LpGame->renderTarget, 0, 0, 1);
         AppendChild(definition->collisionObjects[i], -1);
         definition->collisionObjects[i]->ownerType = 0x3e8;
         if (shape->type == 0) {
@@ -1130,7 +1130,7 @@ EcoSystem* EcoSystem::Create(void* view, TextureMapManager* textures, Terrain* t
 {
     int i;
     GameObject::SetRenderContext(view);
-    g_UnknownGlobal59af14 = g_TrackGame->bladeRenderer ? s_softwareDetailLevels : s_hardwareDetailLevels;
+    g_UnknownGlobal59af14 = LpGame->bladeRenderer ? s_softwareDetailLevels : s_hardwareDetailLevels;
     SetDetailLevel(level);
     groundTerrain = terrain;
     textureManager = textures;
@@ -1397,7 +1397,7 @@ int EcoSystem::GenerateObjects(int checkCodes)
             count++;
         }
     }
-    int mode = g_TrackGame->GetRegistryInt("EcoGen", 0);
+    int mode = LpGame->GetRegistryInt("EcoGen", 0);
     rangeX = g_collisionQuadTree->extentX;
     rangeZ = g_collisionQuadTree->extentZ;
     if (mode == 5) {
@@ -1672,7 +1672,7 @@ void EcoSystem::SetRenderStates(int format)
 {
     float alphaReference;
     if (format == 1555) {
-        alphaReference = (float)(g_TrackGame->bladeRenderer ? 0 : 0xc0);
+        alphaReference = (float)(LpGame->bladeRenderer ? 0 : 0xc0);
         ECO_VIEW->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
         ECO_VIEW->SetRenderState(D3DRENDERSTATE_COLORKEYENABLE, 0, 0);
     } else if (format == 4444 || format == 8888) {
@@ -1715,7 +1715,7 @@ void EcoSystem::SetRenderStates(int format)
     }
     if (format == 1555) {
         ECO_VIEW->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTFP_NONE);
-        if (g_TrackGame->bladeRenderer) {
+        if (LpGame->bladeRenderer) {
             ECO_VIEW->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_POINT);
             ECO_VIEW->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_POINT);
         } else {
@@ -1866,7 +1866,7 @@ int EcoSystem::Render3D()
     float cosine = inverse * camera->viewDirection.z;
     s_billboardsDrawn = 0;
     s_geometryDrawn = 0;
-    if (g_TrackGame->bladeRenderer)
+    if (LpGame->bladeRenderer)
         ECO_VIEW->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, g_UnknownGlobal59af14[detailLevel].texturePerspective, 0);
     if (geometryCount) {
         SetRenderStates(definitionTable[vegetation[0].definitionIndex]->modelTexture->mapFormat);
@@ -1877,7 +1877,7 @@ int EcoSystem::Render3D()
         }
     }
     s_geometryRenderTicks = ReadClock() - start;
-    if (g_TrackGame->bladeRenderer)
+    if (LpGame->bladeRenderer)
         ECO_VIEW->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, 0, 0);
     if (billboardCount) {
         definitionTable[vegetation[0].definitionIndex]->billboardTexture->Bind();
@@ -2009,35 +2009,35 @@ int EcoSystem::Render3D()
         }
     }
     s_renderTicks = ReadClock() - start;
-    DebugOverlay* overlay = g_TrackGame->debugOverlay;
+    DebugOverlay* overlay = LpGame->debugOverlay;
     if (overlay) {
         if (s_debugPage < 0)
             { int page = overlay->nextPage++; s_debugPage = page; }
         s_prepareGeometryPeak.Record(s_prepareGeometryTicks);
         s_renderPeak.Record(s_renderTicks);
-        g_TrackGame->debugOverlay->Title(s_debugPage, "Ecosystem:%d objects", totalObjects);
-        g_TrackGame->debugOverlay->Print(s_debugPage, "Visible  2D %d 3D %d", billboardCount,
+        LpGame->debugOverlay->Title(s_debugPage, "Ecosystem:%d objects", totalObjects);
+        LpGame->debugOverlay->Print(s_debugPage, "Visible  2D %d 3D %d", billboardCount,
                                                        geometryCount);
-        g_TrackGame->debugOverlay->Print(s_debugPage, "Rendered 2D %d 3D %d",
+        LpGame->debugOverlay->Print(s_debugPage, "Rendered 2D %d 3D %d",
                                                        s_billboardsDrawn, s_geometryDrawn);
-        g_TrackGame->debugOverlay->Print(s_debugPage, "Memory %d",
+        LpGame->debugOverlay->Print(s_debugPage, "Memory %d",
                                                        g_MemTagStack->GetBytes("EcoSystem"));
-        g_TrackGame->debugOverlay->Print(s_debugPage, "PrepareGeometry %d %d",
+        LpGame->debugOverlay->Print(s_debugPage, "PrepareGeometry %d %d",
                                                        s_prepareGeometryTicks, s_prepareGeometryPeak.Peak());
-        g_TrackGame->debugOverlay->Print(s_debugPage, "Render %d(3d:%d) %d",
+        LpGame->debugOverlay->Print(s_debugPage, "Render %d(3d:%d) %d",
                                                        s_renderTicks, s_geometryRenderTicks,
                                                        s_renderPeak.Peak());
-        g_TrackGame->debugOverlay->Print(s_debugPage, "Total Transforms %d",
+        LpGame->debugOverlay->Print(s_debugPage, "Total Transforms %d",
                                                        ECO_VIEW->verticesDrawn - verticesBefore);
-        g_TrackGame->debugOverlay->Print(s_debugPage, "Total Triangles  %d",
+        LpGame->debugOverlay->Print(s_debugPage, "Total Triangles  %d",
                                                        ECO_VIEW->trianglesDrawn - trianglesBefore);
     }
     g_MemTagStack->Pop(category);
     ECO_VIEW->SetRenderState(D3DRENDERSTATE_SHADEMODE, savedShadeMode, 0);
     ECO_VIEW->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, savedPerspective, 0);
-    ECO_VIEW->SetTextureStageState(0, D3DTSS_MAGFILTER, g_TrackGame->magFilter);
-    ECO_VIEW->SetTextureStageState(0, D3DTSS_MINFILTER, g_TrackGame->minFilter);
-    ECO_VIEW->SetTextureStageState(0, D3DTSS_MIPFILTER, g_TrackGame->mipFilter);
+    ECO_VIEW->SetTextureStageState(0, D3DTSS_MAGFILTER, LpGame->magFilter);
+    ECO_VIEW->SetTextureStageState(0, D3DTSS_MINFILTER, LpGame->minFilter);
+    ECO_VIEW->SetTextureStageState(0, D3DTSS_MIPFILTER, LpGame->mipFilter);
     ECO_VIEW->DisableAlphaTest();
     return GameObject::Render3D();
 }
@@ -2149,9 +2149,9 @@ int PreloadEcosystem(TextureMapManager* textures, char* path, FileStream* stream
                     block->SelectSection("Material - 0");
                     block->ReadString("TextureMap", sltName, -1);
                     int format = 1555;
-                    if (!g_TrackGame->bladeRenderer && (((PCRenderTarget*)g_TrackGame->renderTarget)->triTextureCaps & 8)
-                        && g_TrackGame->GetRegistryFlag("KeyColorTrees", 0))
-                        format = g_TrackGame->renderTarget->surfacePixelFormat;
+                    if (!LpGame->bladeRenderer && (((PCRenderTarget*)LpGame->renderTarget)->triTextureCaps & 8)
+                        && LpGame->GetRegistryFlag("KeyColorTrees", 0))
+                        format = LpGame->renderTarget->surfacePixelFormat;
                     TextureMap* texture = TerrainLoadTexture(textures, sltName, format, NULL, 2, 5, 6, NULL, 0x80, 0xff00ff, 1, 1);
                     if (!texture->IsResident()) {
                         g_UnknownGlobal59af10++;

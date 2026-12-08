@@ -112,7 +112,7 @@ class NextBikeConnectionsTests(unittest.TestCase):
                 _, extent, relocations = obj.symbol_extent(entry)
                 self.assertEqual(extent, 162)
                 self.assertEqual({obj.symbol_by_index[r.symbol_index].name for r in relocations},
-                                 {'?g_TrackGame@@3PAVTrackGame@@A'})
+                                 {'?LpGame@@3PAVTrackGame@@A'})
 
             retired = {
                 '?NextBike@KbRace@@QAEPAVKrustyBike@@PAH@Z',

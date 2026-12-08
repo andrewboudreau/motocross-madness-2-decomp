@@ -156,7 +156,7 @@ prepared state do not demonstrate integrated HUD rendering, startup or racing.
 
 DrawNameTag is exact and compiles as part of TrackOverlay.cpp in the
 functional build. Its game dependencies are the canonical flag and
-`g_TrackGame`; the other imports are the actual CRT and OS functions listed
+`LpGame`; the other imports are the actual CRT and OS functions listed
 above. This is not integrated HUD or racing validation.
 
 ```powershell

@@ -15,7 +15,7 @@ control is +0x1d4, screen-area left +0x160, font height +0xdc), render context +
 screen area +0x2c, visible area +0x4c, control text +0xc0 (its length +0xd0), text align
 +0xd8, margins +0xe8/+0xec, font height +0x160, region +0x1b8, redraw count +0x1bc,
 needsRedraw +0x1c0, texture +0x1cc (colour key +0x30), text width +0x1fc, scroll +0x200,
-brush +0x20c, caret rectangle +0x214. GetWidth is slot 61. g_TrackGame 0x0056e26c: display
+brush +0x20c, caret rectangle +0x214. GetWidth is slot 61. LpGame 0x0056e26c: display
 +0xc (freeze-frame index +0x6c), window +0x31c.
 
 Callees are replayed. Modelled: GetWidth (case-chosen widths), DrawImage (writes the

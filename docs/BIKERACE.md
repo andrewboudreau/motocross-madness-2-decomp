@@ -143,11 +143,11 @@ facts that put every buffer and scalar at retail's offset:
 - `RandomSkill` takes `const float&` base and range and writes through a
   `float&`. Retail reads them from memory after the `rand()` calls, and
   spills the random offset into the skill's own slot.
-- The pro circuit block caches `g_TrackGame` in a local and takes each
+- The pro circuit block caches `LpGame` in a local and takes each
   computer racer as `&circuit->racers[n]`.
 - The network loops, the grid entries and the event AI records and front
   end tables (`GridPlayer`, `EventAi`, `UiBike`, `UiManufacturer`,
-  `UiRider`) read through `g_TrackGame` at each use; for an event AI record
+  `UiRider`) read through `LpGame` at each use; for an event AI record
   retail keeps only the byte offset n * 0x50 live. With cached locals, VC6
   merges the failure tails differently.
 - The offline player branch comes first in the source: its `new` carries

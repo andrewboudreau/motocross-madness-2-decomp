@@ -115,25 +115,25 @@ int ControlSetup::BindAxis(ControlBinding* binding, int kind,
         return 0;
     switch (kind) {
     case 2:
-        if (g_TrackGame->controlInterface->activeJoystick)
-            g_TrackGame->controlInterface->activeJoystick->AttachAxisBinding(binding, 0.018f,
+        if (LpGame->controlInterface->activeJoystick)
+            LpGame->controlInterface->activeJoystick->AttachAxisBinding(binding, 0.018f,
                                                                                 0.01f);
         break;
     case 1:
-        if (g_TrackGame->controlInterface->mouse) {
+        if (LpGame->controlInterface->mouse) {
             switch (code) {
             case -3:
-                g_TrackGame->controlInterface->mouse->AttachBinding(binding);
+                LpGame->controlInterface->mouse->AttachBinding(binding);
                 return 1;
             case -5:
-                g_TrackGame->controlInterface->mouse->AttachBinding(binding);
+                LpGame->controlInterface->mouse->AttachBinding(binding);
                 return 1;
             }
             return 1;
         }
         break;
     case 0:
-        g_TrackGame->controlInterface->keyboard->BindKeys(binding, code, code2, 0.018f,
+        LpGame->controlInterface->keyboard->BindKeys(binding, code, code2, 0.018f,
                                                                       0.01f);
         return 1;
     }
@@ -146,18 +146,18 @@ int ControlSetup::BindButton(int control, int code, int kind)
         return 0;
     switch (kind) {
     case 2: {
-        ControlInterface* controls = g_TrackGame->controlInterface;
+        ControlInterface* controls = LpGame->controlInterface;
         if (controls->activeJoystick)
-            g_TrackGame->controlMapping->SetJoystickButton(control, code,
+            LpGame->controlMapping->SetJoystickButton(control, code,
                                                                controls->activeJoystickIndex);
         break;
     }
     case 1:
-        if (g_TrackGame->controlInterface->mouse)
-            g_TrackGame->controlMapping->SetMouseButton(control, code);
+        if (LpGame->controlInterface->mouse)
+            LpGame->controlMapping->SetMouseButton(control, code);
         break;
     case 0:
-        g_TrackGame->controlMapping->SetKey(control, code);
+        LpGame->controlMapping->SetKey(control, code);
         break;
     }
     return 0;
@@ -188,35 +188,35 @@ static inline int AxisOfCode(int code)
 // the button mapping of rows 4-13.
 void ControlSetup::ApplyDevice(const char* path, int device)
 {
-    if (g_TrackGame->controlMapping)
-        g_TrackGame->controlMapping->Clear();
+    if (LpGame->controlMapping)
+        LpGame->controlMapping->Clear();
     if (device != -1)
         currentDevice = device;
-    g_TrackGame->steerBinding.Unbind();
-    g_TrackGame->leanBinding.Unbind();
-    g_TrackGame->throttleBinding.Unbind();
+    LpGame->steerBinding.Unbind();
+    LpGame->leanBinding.Unbind();
+    LpGame->throttleBinding.Unbind();
 
-    g_TrackGame->steerBinding =
-        ControlBinding(-1.0f, 1.0f, 0.0f, g_TrackGame->controlInterface->NextBindingId(),
+    LpGame->steerBinding =
+        ControlBinding(-1.0f, 1.0f, 0.0f, LpGame->controlInterface->NextBindingId(),
                               AxisOfCode(assignments[currentDevice][0].code), 0.04f);
-    g_TrackGame->leanBinding =
-        ControlBinding(-1.0f, 1.0f, 0.0f, g_TrackGame->controlInterface->NextBindingId(),
+    LpGame->leanBinding =
+        ControlBinding(-1.0f, 1.0f, 0.0f, LpGame->controlInterface->NextBindingId(),
                               AxisOfCode(assignments[currentDevice][2].code), 0.0f);
-    BindAxis(&g_TrackGame->steerBinding, assignments[currentDevice][0].kind,
+    BindAxis(&LpGame->steerBinding, assignments[currentDevice][0].kind,
                           assignments[currentDevice][0].code, assignments[currentDevice][1].code);
-    BindAxis(&g_TrackGame->leanBinding, assignments[currentDevice][2].kind,
+    BindAxis(&LpGame->leanBinding, assignments[currentDevice][2].kind,
                           assignments[currentDevice][2].code, assignments[currentDevice][3].code);
 
     if (assignments[currentDevice][4].kind == 2 && assignments[currentDevice][4].code < 0) {
         if (assignments[currentDevice][4].code == -6 || assignments[currentDevice][4].code == -7) {
-            g_TrackGame->throttleBinding = ControlBinding(
-                0.0f, 1.0f, 0.0f, g_TrackGame->controlInterface->NextBindingId(), 2, 0.0f);
-            BindAxis(&g_TrackGame->throttleBinding, assignments[currentDevice][4].kind, -7, -6);
+            LpGame->throttleBinding = ControlBinding(
+                0.0f, 1.0f, 0.0f, LpGame->controlInterface->NextBindingId(), 2, 0.0f);
+            BindAxis(&LpGame->throttleBinding, assignments[currentDevice][4].kind, -7, -6);
         }
         if (assignments[currentDevice][4].code == -12 || assignments[currentDevice][4].code == -13) {
-            g_TrackGame->throttleBinding = ControlBinding(
-                1.0f, 1.0f, 0.0f, g_TrackGame->controlInterface->NextBindingId(), 5, 0.0f);
-            BindAxis(&g_TrackGame->throttleBinding, assignments[currentDevice][4].kind, -13,
+            LpGame->throttleBinding = ControlBinding(
+                1.0f, 1.0f, 0.0f, LpGame->controlInterface->NextBindingId(), 5, 0.0f);
+            BindAxis(&LpGame->throttleBinding, assignments[currentDevice][4].kind, -13,
                                   -12);
         }
     }
@@ -229,7 +229,7 @@ void ControlSetup::ApplyDevice(const char* path, int device)
 // its subtype, else 1 with at least four buttons, else 0); 6 without one.
 int ControlSetup::ChooseDefaultDevice()
 {
-    ControlInterface* controls = g_TrackGame->controlInterface;
+    ControlInterface* controls = LpGame->controlInterface;
     if (controls->joystickCount && controls->activeJoystick) {
         JoystickDevice* joystick = controls->activeJoystick;
         if (joystick->deviceSubtype == 4)
@@ -258,7 +258,7 @@ int FormatKeyName(int code, char* text)
         strcpy(text, "Unknown");
         return 0;
     }
-    g_TrackGame->LoadResourceString(0x1406, prefix, 0x80);
+    LpGame->LoadResourceString(0x1406, prefix, 0x80);
     sprintf(text, "%s %s", prefix, name);
     return 1;
 }
@@ -318,7 +318,7 @@ int ControlSetup::FormatAssignmentName(int kind, int code, char* text)
         case DIK_RBRACKET: return FormatKeyName(DIK_RBRACKET, text);
         case DIK_RETURN: return FormatKeyName(DIK_RETURN, text);
         case DIK_LCONTROL:
-            g_TrackGame->LoadResourceString(0x13c7, text, 0x80);
+            LpGame->LoadResourceString(0x13c7, text, 0x80);
             return 1;
         case DIK_A: return FormatKeyName(DIK_A, text);
         case DIK_S: return FormatKeyName(DIK_S, text);
@@ -333,7 +333,7 @@ int ControlSetup::FormatAssignmentName(int kind, int code, char* text)
         case DIK_APOSTROPHE: return FormatKeyName(DIK_APOSTROPHE, text);
         case DIK_GRAVE: return FormatKeyName(DIK_GRAVE, text);
         case DIK_LSHIFT:
-            g_TrackGame->LoadResourceString(0x13c5, text, 0x80);
+            LpGame->LoadResourceString(0x13c5, text, 0x80);
             return 1;
         case DIK_BACKSLASH: return FormatKeyName(DIK_BACKSLASH, text);
         case DIK_Z: return FormatKeyName(DIK_Z, text);
@@ -343,23 +343,23 @@ int ControlSetup::FormatAssignmentName(int kind, int code, char* text)
         case DIK_B: return FormatKeyName(DIK_B, text);
         case DIK_M: return FormatKeyName(DIK_M, text);
         case DIK_RSHIFT:
-            g_TrackGame->LoadResourceString(0x13c6, text, 0x80);
+            LpGame->LoadResourceString(0x13c6, text, 0x80);
             return 1;
         case DIK_MULTIPLY: return FormatKeyName(DIK_MULTIPLY, text);
         case DIK_LMENU:
-            g_TrackGame->LoadResourceString(0x13c3, text, 0x80);
+            LpGame->LoadResourceString(0x13c3, text, 0x80);
             return 1;
         case DIK_SPACE: return FormatKeyName(DIK_SPACE, text);
         case DIK_F13: return FormatKeyName(DIK_F13, text);
         case DIK_F14: return FormatKeyName(DIK_F14, text);
         case DIK_F15: return FormatKeyName(DIK_F15, text);
         case DIK_RCONTROL:
-            g_TrackGame->LoadResourceString(0x13c8, text, 0x80);
+            LpGame->LoadResourceString(0x13c8, text, 0x80);
             return 1;
         case DIK_NUMPADCOMMA: return FormatKeyName(DIK_NUMPADCOMMA, text);
         case DIK_DIVIDE: return FormatKeyName(DIK_DIVIDE, text);
         case DIK_RMENU:
-            g_TrackGame->LoadResourceString(0x13c4, text, 0x80);
+            LpGame->LoadResourceString(0x13c4, text, 0x80);
             return 1;
         case DIK_UP: return FormatKeyName(DIK_UP, text);
         case DIK_LEFT: return FormatKeyName(DIK_LEFT, text);
@@ -370,14 +370,14 @@ int ControlSetup::FormatAssignmentName(int kind, int code, char* text)
         if (code < 0) {
             switch (code) {
             case -3:
-                g_TrackGame->LoadResourceString(0xfe1, text, 0x80);
+                LpGame->LoadResourceString(0xfe1, text, 0x80);
                 return 1;
             case -5:
-                g_TrackGame->LoadResourceString(0xfe2, text, 0x80);
+                LpGame->LoadResourceString(0xfe2, text, 0x80);
                 return 1;
             }
         } else {
-            g_TrackGame->LoadResourceString(0xfe3, name, 0x80);
+            LpGame->LoadResourceString(0xfe3, name, 0x80);
             sprintf(text, "%s %d", name, code + 1);
             return 1;
         }
@@ -385,28 +385,28 @@ int ControlSetup::FormatAssignmentName(int kind, int code, char* text)
         if (code < 0) {
             switch (code) {
             case -3:
-                g_TrackGame->LoadResourceString(0xfe4, text, 0x80);
+                LpGame->LoadResourceString(0xfe4, text, 0x80);
                 return 1;
             case -5:
-                g_TrackGame->LoadResourceString(0xfe5, text, 0x80);
+                LpGame->LoadResourceString(0xfe5, text, 0x80);
                 return 1;
             case -7:
-                g_TrackGame->LoadResourceString(0xfe6, text, 0x80);
+                LpGame->LoadResourceString(0xfe6, text, 0x80);
                 return 1;
             case -9:
-                g_TrackGame->LoadResourceString(0xfe7, text, 0x80);
+                LpGame->LoadResourceString(0xfe7, text, 0x80);
                 return 1;
             case -11:
-                g_TrackGame->LoadResourceString(0xfe8, text, 0x80);
+                LpGame->LoadResourceString(0xfe8, text, 0x80);
                 return 1;
             case -13:
-                g_TrackGame->LoadResourceString(0xfe9, text, 0x80);
+                LpGame->LoadResourceString(0xfe9, text, 0x80);
                 return 1;
             default:
                 return 0;
             }
         } else {
-            g_TrackGame->LoadResourceString(0xfea, name, 0x80);
+            LpGame->LoadResourceString(0xfea, name, 0x80);
             sprintf(text, "%s %d", name, code + 1);
             return 1;
         }

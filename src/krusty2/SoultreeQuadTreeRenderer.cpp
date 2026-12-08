@@ -46,16 +46,16 @@ SoultreeQuadTreeRenderer::~SoultreeQuadTreeRenderer()
 // Shows the model counts on the debug overlay.
 int SoultreeQuadTreeRenderer::Render3D()
 {
-    DebugOverlay* log = g_TrackGame->debugOverlay;
+    DebugOverlay* log = LpGame->debugOverlay;
     if (log) {
         if (statsId < 0) {
             int line = log->nextPage++;
             statsId = line;
         }
-        g_TrackGame->debugOverlay->Title(statsId, "SoultreeQuadTreeRenderer");
-        g_TrackGame->debugOverlay->Print(statsId, "Total Objects in scene : %i\n", sceneObjectCount);
-        g_TrackGame->debugOverlay->Print(statsId, "Objects Visible        : %i\n", visibleCount);
-        g_TrackGame->debugOverlay->Print(statsId, "Objects in list        : %i\n", g_soultreeNodeCount);
+        LpGame->debugOverlay->Title(statsId, "SoultreeQuadTreeRenderer");
+        LpGame->debugOverlay->Print(statsId, "Total Objects in scene : %i\n", sceneObjectCount);
+        LpGame->debugOverlay->Print(statsId, "Objects Visible        : %i\n", visibleCount);
+        LpGame->debugOverlay->Print(statsId, "Objects in list        : %i\n", g_soultreeNodeCount);
     }
     return GraphicsTest::Render3D();
 }
@@ -134,7 +134,7 @@ void SoultreeQuadTreeRenderer::RemoveNodesFromQuadtree()
 // some are in, takes them out.
 int SoultreeQuadTreeRenderer::OnControlPress(ControlEvent* event, InputButtonState* entry)
 {
-    if (g_TrackGame->testKey && TestInputEvent(DIK_X, 0, event, kModifierDebug)) {
+    if (LpGame->testKey && TestInputEvent(DIK_X, 0, event, kModifierDebug)) {
         if (!sceneObjectCount)
             InsertNodesInQuadtree();
         else

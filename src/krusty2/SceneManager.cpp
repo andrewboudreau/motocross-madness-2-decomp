@@ -393,12 +393,12 @@ void Scene::OnEnable()
 //! retail-quirk: entries[i] tested with the set's index; the motion index passed as the time -> SCENEMANAGER.md#scenetick
 int Scene::Tick(float frameTime)
 {
-    if (g_TrackGame->paused) {
+    if (LpGame->paused) {
         return 1;
     }
     // The argument is not used: the game's frame time, scaled by the replay
     // speed, drives the entries and GameObject::Tick.
-    float dt = g_TrackGame->frameTime * g_TrackGame->replaySpeed;
+    float dt = LpGame->frameTime * LpGame->replaySpeed;
 
     if (animationTable) {
         int i;
@@ -1041,7 +1041,7 @@ int Scene::OpenResourceFiles()
         sprintf(key, "ResourceFile%d", i);
         while (parameters.GetString(key, "", file, 0x7f)) {
             sprintf(name, "%s\\%s", "Res", file);
-            if (!g_TrackGame->FindDataFile(name, path))
+            if (!LpGame->FindDataFile(name, path))
                 return 0;
             g_ResourceManager->AddArchive(path, 0);
             sprintf(key, "ResourceFile%d", ++i);
@@ -1196,7 +1196,7 @@ int Scene::ReadStaticModels(LightManager* lights, ParticleManager* particleManag
         sprintf(sltPath, "%s\\%s", "Res", slt);
         strcpy(strrchr(slt, '.'), ".col");
         sprintf(path, "%s\\%s", "Res", slt);
-        if (!g_TrackGame->sceneObject->OpenArchiveFile(stream, path, "rb", (int)colPath)) {
+        if (!LpGame->sceneObject->OpenArchiveFile(stream, path, "rb", (int)colPath)) {
             strcpy(strrchr(slt, '.'), "");
             colPath[0] = 0;
         }
@@ -1462,7 +1462,7 @@ int Scene::ReadAnimations(LightManager* lights, TextureMapManager* textureManage
             sprintf(text, "%s\\%s", "Res", vue);
             FileStream* stream =
                 new(__FILE__, 2216) FileStream(g_ResourceManager);
-            if (!g_TrackGame->sceneObject->OpenArchiveFile(stream, text, "rb", (int)vuePath)) {
+            if (!LpGame->sceneObject->OpenArchiveFile(stream, text, "rb", (int)vuePath)) {
                 sprintf(sound, "No procedural vue file found in resources.  Aborting.\n");
                 delete stream;
                 return 0;
@@ -1519,7 +1519,7 @@ int Scene::ReadAnimations(LightManager* lights, TextureMapManager* textureManage
         FileStream* stream =
             new(__FILE__, 2281) FileStream(g_ResourceManager);
         sprintf(text, "%s\\%s", "Res", colPath);
-        if (!g_TrackGame->sceneObject->OpenArchiveFile(stream, text, "rb", (int)colPath))
+        if (!LpGame->sceneObject->OpenArchiveFile(stream, text, "rb", (int)colPath))
             colPath[0] = 0;
         delete stream;
         if (!ReadVector(&animationTable->entries[i].position, name, "Position", "0.0,0.0,0.0", 0, NULL))
@@ -1873,7 +1873,7 @@ int Scene::Load(void* owner, LightManager* lights, ParticleManager* particleMana
             return 0;
         if (sceneLights[i].emitsLight) {
             const char* flare = sceneLights[i].hasLensFlare ? sceneLights[i].lensFlareTexture : NULL;
-            TextureMapManager* flareTextures = sceneLights[i].hasLensFlare ? g_TrackGame->textureManager : NULL;
+            TextureMapManager* flareTextures = sceneLights[i].hasLensFlare ? LpGame->textureManager : NULL;
             sceneLights[i].emitter =
                 (new(__FILE__, 2798) LightEmitter(1))
                     ->Create(renderContext, sceneLights[i].type, sceneLights[i].color,
@@ -1901,7 +1901,7 @@ int Scene::Load(void* owner, LightManager* lights, ParticleManager* particleMana
 // object and to the shadow casters, re-enabling those without flag 2.
 void Scene::SetDetailLevel(int level)
 {
-    g_ActiveLodSettings = g_TrackGame->bladeRenderer ? g_BladeLodSettings
+    g_ActiveLodSettings = LpGame->bladeRenderer ? g_BladeLodSettings
                                                      : g_NonBladeLodSettings;
     if (animationTable) {
         int i;

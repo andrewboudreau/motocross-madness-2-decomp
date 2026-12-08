@@ -413,4 +413,4 @@ exact:
   through a pointer that may alias it; a local copy (`T* g = g_X;`) is never reloaded. A
   retail reload of the global after a `*out = v` store therefore means the source read the
   global there. KrustyBike slot 11 (`0x491d10`): dropping the local copy gives retail's
-  `mov ebx, [g_TrackGame]` after case 4's `*a3 = bodyForward` (aligned 275 -> 309).
+  `mov ebx, [LpGame]` after case 4's `*a3 = bodyForward` (aligned 275 -> 309).

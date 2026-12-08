@@ -320,16 +320,16 @@ int VisibilityQuadTree::PrepareGeometry()
         cam = View()->currentCamera;
     Query(cam->eyePosition.x, cam->eyePosition.z, cam);
     g_visibilityQueryTicks = ReadClock() - start;
-    if (g_TrackGame->debugOverlay) {
+    if (LpGame->debugOverlay) {
         if (statsId < 0) {
-            DebugOverlay* log = g_TrackGame->debugOverlay;
+            DebugOverlay* log = LpGame->debugOverlay;
             int line = log->nextPage++;
             statsId = line;
         }
         g_visibilityTickStat.Record(g_visibilityQueryTicks);
-        g_TrackGame->debugOverlay->Title(statsId, "QuadTree");
-        g_TrackGame->debugOverlay->Print(statsId, "Memory %d", g_MemTagStack->GetBytes("QuadTree"));
-        g_TrackGame->debugOverlay->Print(statsId, "PrepareGeometry %d %d", g_visibilityQueryTicks,
+        LpGame->debugOverlay->Title(statsId, "QuadTree");
+        LpGame->debugOverlay->Print(statsId, "Memory %d", g_MemTagStack->GetBytes("QuadTree"));
+        LpGame->debugOverlay->Print(statsId, "PrepareGeometry %d %d", g_visibilityQueryTicks,
                 g_visibilityTickStat.Peak());
     }
     return 1;

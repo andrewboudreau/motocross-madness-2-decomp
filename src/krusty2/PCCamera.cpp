@@ -59,5 +59,5 @@ int PCCamera::RenderPre3D()
 void PCCamera::TakeScreenshot()
 {
     PCOwner()->SaveScreenshot();
-    g_TrackGame->ResetClock();
+    LpGame->ResetClock();
 }

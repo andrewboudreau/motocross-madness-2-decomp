@@ -33,7 +33,7 @@ RenderTarget::~RenderTarget() {}
 // frameModulus; the frame count always does.
 void RenderTarget::AdvanceFrame()
 {
-    if (!g_TrackGame->display->freezeFrameIndex) {
+    if (!LpGame->display->freezeFrameIndex) {
         if (++frameIndex == frameModulus)
             frameIndex = 0;
     }

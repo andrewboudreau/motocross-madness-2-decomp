@@ -11,7 +11,7 @@ static BYTE referenceSpace[0x800000]={1};
 struct Surface {DWORD table;int refs,locks,palettes;BYTE tail[48];};
 struct World {BYTE texture[0x100],games[2][0x300],displays[2][0x1b0],managers[2][64],choice[24],palette[128],surfacePalette[64],source[512],destination[2][512],scratch[512];Surface surfaces[4];};
 static World world;
-TrackGame* g_TrackGame;DirectDrawSurface* g_SharedMipTextureSurfaces[10];DirectDrawSurface* g_SharedTextureSurfaces[10];int g_DebugDumpTextureLevels;
+TrackGame* LpGame;DirectDrawSurface* g_SharedMipTextureSurfaces[10];DirectDrawSurface* g_SharedTextureSurfaces[10];int g_DebugDumpTextureLevels;
 struct Scenario {int seed,width,height,minimum,stride,sourceFormat,format,flags,choice,opaqueFormat,alphaFormat,bits,palette,surfacePalette,existing,shared,blade,cached,checkMemory,dump,fallback,failAt,status,writeOnFailure,outputMode,nullScratch,pitch,stateCount,throwAt,mutateAt,mutation,invalid;};
 static Scenario scenario;
 struct State {World world;DWORD shared[20];int game,dump;};
@@ -23,13 +23,13 @@ static DWORD& At(void* p,int offset){return *(DWORD*)((BYTE*)p+offset);}
 static void Fail(int code){printf("Invariant%d check%d ref%d last%d\n",code,checks,retailActive,observed.count?observed.events[observed.count-1].kind:0);fflush(stdout);ExitProcess(code);}
 template<class T>static DWORD Address(T p){if(sizeof(p)!=4)Fail(80);union{T p;DWORD a;}u;u.p=p;return u.a;}
 static int Identity(const void* p){if(!p)return 0;if(p==world.texture)return 1;if(p==world.palette)return 2;if(p==world.surfacePalette)return 3;if(p==world.source)return 4;if(p==world.choice)return 5;if(p==world.scratch)return 6;for(int i=0;i<2;++i){if(p==world.games[i])return 10+i;if(p==world.displays[i])return 20+i;if(p==world.managers[i])return 30+i;if(p==world.destination[i])return 40+i;}for(i=0;i<4;++i)if(p==&world.surfaces[i])return 50+i;return(int)p;}
-static void FromReference(){if(!retailActive)return;g_TrackGame=*(TrackGame**)0x56e26c;memcpy(g_SharedMipTextureSurfaces,(void*)0x68a36c,40);memcpy(g_SharedTextureSurfaces,(void*)0x68a394,40);g_DebugDumpTextureLevels=*(int*)0x689968;}
-static void ToReference(){if(!retailActive)return;*(TrackGame**)0x56e26c=g_TrackGame;memcpy((void*)0x68a36c,g_SharedMipTextureSurfaces,40);memcpy((void*)0x68a394,g_SharedTextureSurfaces,40);*(int*)0x689968=g_DebugDumpTextureLevels;}
-static void Snapshot(State& s){FromReference();s.world=world;memcpy(s.shared,g_SharedMipTextureSurfaces,40);memcpy(s.shared+10,g_SharedTextureSurfaces,40);s.game=Identity(g_TrackGame);s.dump=g_DebugDumpTextureLevels;}
+static void FromReference(){if(!retailActive)return;LpGame=*(TrackGame**)0x56e26c;memcpy(g_SharedMipTextureSurfaces,(void*)0x68a36c,40);memcpy(g_SharedTextureSurfaces,(void*)0x68a394,40);g_DebugDumpTextureLevels=*(int*)0x689968;}
+static void ToReference(){if(!retailActive)return;*(TrackGame**)0x56e26c=LpGame;memcpy((void*)0x68a36c,g_SharedMipTextureSurfaces,40);memcpy((void*)0x68a394,g_SharedTextureSurfaces,40);*(int*)0x689968=g_DebugDumpTextureLevels;}
+static void Snapshot(State& s){FromReference();s.world=world;memcpy(s.shared,g_SharedMipTextureSurfaces,40);memcpy(s.shared+10,g_SharedTextureSurfaces,40);s.game=Identity(LpGame);s.dump=g_DebugDumpTextureLevels;}
 static Event& Begin(int kind,const void* p=0,int a=0,int b=0,int c=0,int d=0){FromReference();if(observed.count>=40)Fail(81);Event& e=observed.events[observed.count++];e.kind=kind;e.who=Identity(p);e.args[0]=a;e.args[1]=b;e.args[2]=c;e.args[3]=d;return e;}
 static void Finish(){Event& e=observed.events[observed.count-1];Snapshot(e.state);
  if(scenario.mutateAt==observed.count){switch(scenario.mutation){
- case 0:g_TrackGame=(TrackGame*)world.games[1];g_DebugDumpTextureLevels=!g_DebugDumpTextureLevels;break;
+ case 0:LpGame=(TrackGame*)world.games[1];g_DebugDumpTextureLevels=!g_DebugDumpTextureLevels;break;
  case 1:At(world.texture,0x70)=(DWORD)&world.surfaces[2];At(world.texture,0x10)=(DWORD)world.managers[1];At(world.texture,0x78)=(DWORD)world.surfacePalette;break;
  case 2:At(world.texture,0x20)=565;At(world.texture,0x24)=2;At(world.texture,0x14)=9;At(world.texture,0x18)=7;At(world.choice,0xc)=8;At(world.choice,0x10)=8888;break;
  case 3:for(int j=0;j<10;++j){g_SharedTextureSurfaces[j]=(DirectDrawSurface*)&world.surfaces[3];g_SharedMipTextureSurfaces[j]=(DirectDrawSurface*)&world.surfaces[3];}At(world.games[0],0x2d0)=1;At(world.games[0],0x2d4)^=0x400;break;
@@ -94,7 +94,7 @@ static void Run(int retail){retailActive=retail;memset(&observed,0,sizeof(observ
  for(n=0;n<10;++n){g_SharedMipTextureSurfaces[n]=scenario.shared?(DirectDrawSurface*)&world.surfaces[1]:0;g_SharedTextureSurfaces[n]=scenario.shared?(DirectDrawSurface*)&world.surfaces[1]:0;}
  At(world.texture,0)=(DWORD)textureTable;At(world.texture,0x10)=(DWORD)world.managers[0];At(world.texture,0x70)=scenario.existing?(DWORD)&world.surfaces[2]:0;At(world.texture,0x44)=scenario.stateCount;At(world.choice,0xc)=scenario.opaqueFormat;At(world.choice,0x10)=scenario.alphaFormat;
  for(n=0;n<512;++n){world.source[n]=(BYTE)(n*37+scenario.seed);world.destination[0][n]=(BYTE)(n*17+41);world.destination[1][n]=(BYTE)(n*11+43);}
- g_TrackGame=(TrackGame*)world.games[0];g_DebugDumpTextureLevels=scenario.dump;if(scenario.invalid==1)g_TrackGame=0;if(scenario.invalid==2)At(world.games[0],0xc)=0;if(scenario.invalid==3)At(world.displays[0],0x190)=0;ToReference();
+ LpGame=(TrackGame*)world.games[0];g_DebugDumpTextureLevels=scenario.dump;if(scenario.invalid==1)LpGame=0;if(scenario.invalid==2)At(world.games[0],0xc)=0;if(scenario.invalid==3)At(world.displays[0],0x190)=0;ToReference();
  try{Invoke();}catch(int code){observed.exception=code;}Snapshot(observed.state);
 }
 static void Compare(){Run(1);expected=observed;Run(0);++checks;if(memcmp(&expected,&observed,sizeof(observed))){BYTE* a=(BYTE*)&expected,*b=(BYTE*)&observed;int i=0;while(a[i]==b[i])++i;printf("Mismatch%d offset%d %02x/%02x dims%d,%d min%d format%d/%d flags%x choice%d existing%d shared%d fail%d/%d out%d invalid%d throw%d mutate%d/%d events%d/%d\n",checks,i,a[i],b[i],scenario.width,scenario.height,scenario.minimum,scenario.sourceFormat,scenario.format,scenario.flags,scenario.choice,scenario.existing,scenario.shared,scenario.failAt,scenario.status,scenario.outputMode,scenario.invalid,scenario.throwAt,scenario.mutateAt,scenario.mutation,expected.count,observed.count);fflush(stdout);ExitProcess(2);}}

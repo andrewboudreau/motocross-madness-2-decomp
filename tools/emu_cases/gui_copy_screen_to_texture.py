@@ -16,7 +16,7 @@ names are literals at different addresses in the two images, so those calls are 
 by text. Allocation never fails here: both bodies write through the results unchecked.
 
 Layout (src/krusty2/GUIManager.h, TrackGame.h): GUIManager +0x3c background,
-+0xd8 the GUI texture manager; g_TrackGame +0x0c display (+0x19c primary, +0x1a8 render
++0xd8 the GUI texture manager; LpGame +0x0c display (+0x19c primary, +0x1a8 render
 surface), +0x10 render target (+0x28 pixel format), +0x34 child root, vtable +0x20
 RenderFrame and +0x24 PresentFrame.
 """

@@ -95,7 +95,7 @@ ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager
 
     char name[0x100];
     sprintf(name, "DriverInfo\\%s\\DestColorShadow", Host()->targetDisplay->driverGuidText);
-    if (reinterpret_cast<ShadowSettings*>(g_TrackGame)->QueryFlag(name, 0) && (Host()->triSrcBlendCaps & 0x100) && (Host()->triDestBlendCaps & 1)) {
+    if (reinterpret_cast<ShadowSettings*>(LpGame)->QueryFlag(name, 0) && (Host()->triSrcBlendCaps & 0x100) && (Host()->triDestBlendCaps & 1)) {
         formatA = 9;
         formatB = 1;
     } else {

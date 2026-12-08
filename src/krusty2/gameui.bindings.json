@@ -494,7 +494,7 @@
   "?UpdateBoundValues@UIDialog@@QAEXH@Z$ehhandler": "0x0054b04b",
   "?UpdateScrollBars@UIListBox@@QAEXXZ": "0x00477bc0",
   "?UpdateScrollBars@UIListBox@@QAEXXZ$ehhandler": "0x0054b3db",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "?g_TextRunX@@3HA": "0x0065b564",
   "?g_TextRunColor@@3IA": "0x0065b574",
   "?g_AlignedTextY@@3HA": "0x0065b584",

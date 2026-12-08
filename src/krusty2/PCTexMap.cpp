@@ -268,8 +268,8 @@ int PCTextureMap::CreateSystemSurface(DDSurfaceDesc2* desc, int flags, int* form
         mapFormat = *formats;
         if (desc->flags & 0x1000)
             FillPixelFormat(mapFormat, &desc->pixelFormat);
-        if ((flags & 4 || g_TrackGame->renderTarget->SupportsTextureFormat(mapFormat)) &&
-            !g_TrackGame->display->directDraw->CreateSurface(desc, &systemSurface, NULL)) {
+        if ((flags & 4 || LpGame->renderTarget->SupportsTextureFormat(mapFormat)) &&
+            !LpGame->display->directDraw->CreateSurface(desc, &systemSurface, NULL)) {
             float scale = 1.0f;
             if (mipCount != 1)
                 scale = 4.0f / 3.0f;
@@ -330,8 +330,8 @@ int PCTextureMap::CreateSurface(void* bits, int width, int height, int stride, i
                 desc.caps[0] = DDSCAPS_SYSTEMMEMORY;
             } else {
                 desc.caps[0] = DDSCAPS_TEXTURE;
-                if (!(flags & 8) && !g_TrackGame->bladeRenderer &&
-                    !(g_TrackGame->texturesCached) &&
+                if (!(flags & 8) && !LpGame->bladeRenderer &&
+                    !(LpGame->texturesCached) &&
                     (mapFormat == 555 || mapFormat == 565)) {
                     shared = 1;
                     if (g_SharedTextureSurfaces[mipCount]) {
@@ -365,7 +365,7 @@ int PCTextureMap::CreateSurface(void* bits, int width, int height, int stride, i
                     int formats[] = {mapFormat, 555, 0};
                     if (!CreateSystemSurface(&desc, flags, formats))
                         goto failed;
-                } else if (g_TrackGame->display->directDraw->CreateSurface(&desc, &systemSurface, NULL)) {
+                } else if (LpGame->display->directDraw->CreateSurface(&desc, &systemSurface, NULL)) {
                     goto failed;
                 }
             }
@@ -403,8 +403,8 @@ int PCTextureMap::CreateSurface(void* bits, int width, int height, int stride, i
                 desc.caps[0] = DDSCAPS_MIPMAP | DDSCAPS_COMPLEX | DDSCAPS_SYSTEMMEMORY;
             } else {
                 desc.caps[0] = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP | DDSCAPS_COMPLEX;
-                if (!(flags & 8) && !g_TrackGame->bladeRenderer &&
-                    !(g_TrackGame->texturesCached) &&
+                if (!(flags & 8) && !LpGame->bladeRenderer &&
+                    !(LpGame->texturesCached) &&
                     (mapFormat == 555 || mapFormat == 565)) {
                     shared = 1;
                     if (g_SharedMipTextureSurfaces[mipCount]) {
@@ -502,7 +502,7 @@ TextureMap* PCTextureMap::Clone()
         copy->mapFlags |= 1;
         ((ManagedTexture*)this)->group->AddTexture((ManagedTexture*)copy);
     } else {
-        manager = g_TrackGame->textureManager;
+        manager = LpGame->textureManager;
         copy = new(__FILE__, 986) PCTextureMap(manager, 1);
     }
     if (systemSurface) {
@@ -573,7 +573,7 @@ int PCTextureMap::CreateTextureSurface(int upload, int asRenderTarget, int local
         DDSCaps2 caps;
         if (systemSurface->GetCaps(&caps))
             goto failed;
-        if (caps.caps & DDSCAPS_NONLOCALVIDMEM && !localVideo || g_TrackGame->bladeRenderer) {
+        if (caps.caps & DDSCAPS_NONLOCALVIDMEM && !localVideo || LpGame->bladeRenderer) {
             textureSurface = systemSurface;
             systemSurface->AddRef();
         } else {
@@ -584,11 +584,11 @@ int PCTextureMap::CreateTextureSurface(int upload, int asRenderTarget, int local
                 goto failed;
             desc.flags &= 0x3f087;
             desc.caps[0] = desc.caps[0] & 0xcffff7ff | (asRenderTarget ? DDSCAPS_3DDEVICE : 0) | DDSCAPS_VIDEOMEMORY;
-            if (g_TrackGame->display->isAGP && localVideo)
+            if (LpGame->display->isAGP && localVideo)
                 desc.caps[0] |= DDSCAPS_LOCALVIDMEM;
             desc.pitch = 0;
             if (!textureSurface &&
-                g_TrackGame->display->directDraw->CreateSurface(&desc, &textureSurface, NULL))
+                LpGame->display->directDraw->CreateSurface(&desc, &textureSurface, NULL))
                 goto failed;
             if (texturePalette && mapFormat == 8 && textureSurface->SetPalette(texturePalette))
                 goto failed;
@@ -628,10 +628,10 @@ int PCTextureMap::Upload(Win32Rect* rect, int mode)
         return 0;
     DirectDrawSurface* source = systemSurface;
     DirectDrawSurface* destination = textureSurface;
-    if (mode > 0 || mode == -1 && g_TrackGame->display->partialTextureUploadResult > 0 ||
-        g_TrackGame->display->partialTextureUploadResult <= 0) {
+    if (mode > 0 || mode == -1 && LpGame->display->partialTextureUploadResult > 0 ||
+        LpGame->display->partialTextureUploadResult <= 0) {
         Win32Rect area;
-        if (rect && g_TrackGame->display->partialTextureUploadResult > 0) {
+        if (rect && LpGame->display->partialTextureUploadResult > 0) {
             area = *rect;
         } else {
             area.left = 0;
@@ -667,7 +667,7 @@ int PCTextureMap::Upload(Win32Rect* rect, int mode)
         return 1;
     }
     if (destination != source)
-        ((PCRenderTarget*)g_TrackGame->renderTarget)
+        ((PCRenderTarget*)LpGame->renderTarget)
             ->device->Load(destination, NULL, source, NULL, 0);
     return 0;
 }
@@ -722,7 +722,7 @@ failed:
 int PCTextureMap::SetAsTexture()
 {
     if (textureSurface &&
-        !((PCRenderTarget*)g_TrackGame->renderTarget)->device->SetTexture(0, textureSurface))
+        !((PCRenderTarget*)LpGame->renderTarget)->device->SetTexture(0, textureSurface))
         return 1;
     return 0;
 }
@@ -731,7 +731,7 @@ void PCTextureMap::Bind()
 {
     SetAsTexture();
     for (int i = 0; i < statePairCount; i++)
-        g_TrackGame->renderTarget->SetRenderState(statePairs[i].state, statePairs[i].value, 0);
+        LpGame->renderTarget->SetRenderState(statePairs[i].state, statePairs[i].value, 0);
 }
 
 void* PCTextureMap::LockSurface(void* rect, long* pitch, int flags)

@@ -10,7 +10,7 @@
 #include "BackgroundImage.h"
 #include "TrackGame.h"
 #include "PCVideoCard.h"
-TrackGame* g_TrackGame;
+TrackGame* LpGame;
 MemTagStack* g_MemTagStack;int g_UnclaimedBytes;
 extern CameraRect* g_ControlDrawClipRect;extern CameraRect g_ControlDrawRect;
 extern int g_ControlDrawResult,g_AlignedTextX,g_AlignedTextY;
@@ -95,7 +95,7 @@ static void Setup(){memset(guard,0xa7,4096);if(sc.nullText){void*p=malloc(64);if
  At(w.target,0x48)=(DWORD)w.surface[0];At(w.target,0x14)=3;At(w.target,0x18)=0;At(w.target,0x1c)=42;At(w.target,0xc)=640;At(w.target,0x10)=480;
  At(w.texture,0x70)=(DWORD)w.surface[2];At(w.background,0x18)=(DWORD)w.target;At(w.background,0x3c)=(DWORD)w.surface[1];At(w.background,0x40)=sc.copyValid;At(w.background,0x48)=8;At(w.background,0x50)=(DWORD)w.regions;
  for(int j=0;j<8;j++){At(w.regions,j*64)=3;At(w.regions,j*64+0x38)=42;At(w.regions,j*64+4)=0;At(w.regions,j*64+8)=0;At(w.regions,j*64+12)=640;At(w.regions,j*64+16)=480;}
- At(w.game,0x10)=(DWORD)w.target;At(w.game,0xc)=(DWORD)w.display;At(w.game,0x31c)=0x3333;At(w.display,0x6c)=sc.freeze;g_TrackGame=(TrackGame*)w.game;*(DWORD*)0x56e26c=(DWORD)w.game;
+ At(w.game,0x10)=(DWORD)w.target;At(w.game,0xc)=(DWORD)w.display;At(w.game,0x31c)=0x3333;At(w.display,0x6c)=sc.freeze;LpGame=(TrackGame*)w.game;*(DWORD*)0x56e26c=(DWORD)w.game;
  editReceiver=w.edit;
  if(sc.alias){BYTE*p=sc.alias==1?w.edit+0x224:w.dialog+0x200;memcpy(p,"alias",6);At(w.edit,0xc0)=(DWORD)p;At(w.edit,0xd0)=5;}
  if(sc.fault>=1&&sc.fault<=4){editReceiver=guard+4096-(0x210+sc.fault*4);memcpy(editReceiver,w.edit,0x210+sc.fault*4);At(w.user,0x1d4)=(DWORD)editReceiver;}

@@ -15,7 +15,7 @@ the camera; the vegetation/collision rectangle is 32 x 32 around the podium.
 Memory is "universal" (as tools/emu_cases/bike_race_create.py): the replay arena is 16-byte cells
 of the generic fake vptr and three cell pointers, and the objects the body walks have that vptr
 and cell pointers everywhere else. On top of that the case sets what steers the body:
-g_TrackGame's pro circuit (none, or one whose race index is or is not the series' last), race
+LpGame's pro circuit (none, or one whose race index is or is not the series' last), race
 mode, races, racesRun, showPodiums, network, results[0].position, event type, soundOn and
 networkGame; the grid's racer count (odd and even), podium position and direction (zero or not),
 the grid spacing, the race view's node owner (null or not) and the lights (null or not); the

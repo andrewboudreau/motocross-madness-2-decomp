@@ -5,7 +5,7 @@ offsets from the retail body: the view matrix's first column +0xac/+0xbc/+0xcc, 
 view direction +0x17c, followDistance +0x220 (around the 7 and 50 thresholds), followPitch
 +0x22c (near the +-1.55 clamp), followYaw +0x234 (near +-pi), cameraState +0x244, overrideActive
 +0x268, isMovingTarget +0x26c, isSettled +0x274, cachedTarget +0x2a8 and targetDistance +0x2c0
-(around the 0 and 6.5 thresholds). g_TrackGame (0x0056e26c) +0x14 is the ControlInterface:
+(around the 0 and 6.5 thresholds). LpGame (0x0056e26c) +0x14 is the ControlInterface:
 slot 3 IsDeviceButtonDown(control, device, mask, 0) is a logged stub answering from the case's
 pressed-key set (keys 0x48/0x50/0x4b/0x4d/0x4a/0x0c/0x4e/0x0d on device 0, buttons 2/3 on
 device 2); its active joystick +0x0c (present or null) has slot 4 (index, &x, &y), a logged

@@ -14,7 +14,7 @@ typedef char ViewLocal[offsetof(BikeRace, localRacer) == 0x38 ? 1 : -1];
 typedef char GamePlayers[offsetof(TrackGame, playerCount) == 0x18 ? 1 : -1];
 typedef char GameBlocked[offsetof(TrackGame, uiInteractionBlocked) == 0x3430 ? 1 : -1];
 
-TrackGame* g_TrackGame;
+TrackGame* LpGame;
 
 // No game constructor or racer vtable is needed: NextBike only returns these
 // primary pointers. Exact full-body proofs bind this execution to production.
@@ -27,7 +27,7 @@ int main() {
     KrustyBike* slots[32];
     KrustyBike* ai[32];
     BikeRace* race = reinterpret_cast<BikeRace*>(raceStorage);
-    g_TrackGame = reinterpret_cast<TrackGame*>(gameStorage);
+    LpGame = reinterpret_cast<TrackGame*>(gameStorage);
     unsigned cases = 0;
     for (int players = 0; players <= 4; ++players)
     for (int blocked = 0; blocked != 2; ++blocked)
@@ -44,11 +44,11 @@ int main() {
         race->localRacer = reinterpret_cast<KrustyBike*>(&tokens[31]);
         race->racerSlots = slots;
         race->aiRacers = nullAi ? 0 : ai;
-        g_TrackGame->playerCount = players;
-        g_TrackGame->uiInteractionBlocked = blocked;
-        g_TrackGame->mode.raceSettings.raceMode = mode ? 4 : 0;
-        g_TrackGame->mode.raceSettings.aiRacerCount = count;
-        g_TrackGame->mode.raceSettings.multiplayerAiRacerCount = count;
+        LpGame->playerCount = players;
+        LpGame->uiInteractionBlocked = blocked;
+        LpGame->mode.raceSettings.raceMode = mode ? 4 : 0;
+        LpGame->mode.raceSettings.aiRacerCount = count;
+        LpGame->mode.raceSettings.multiplayerAiRacerCount = count;
         memcpy(savedRace, raceStorage, sizeof(savedRace));
         memcpy(savedGame, gameStorage, sizeof(savedGame));
         for (int start = 0; start != 12; ++start) {

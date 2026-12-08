@@ -44,14 +44,14 @@ static const char kSessionNameCharacters[] =
 void JoinSelectedSession(DialogEvent* event)
 {
     int selection = static_cast<UIListBox*>(event->dialog->FindControl("LstSessions", kControlAny))->GetSelectedRow();
-    g_TrackGame->mode.selectedSession = selection;
+    LpGame->mode.selectedSession = selection;
     if (selection != -1 && event->dialog &&
         static_cast<HostJoinDlg*>(event->dialog)->openingMenu != kMenuHostJoin85d &&
-        g_TrackGame->mode.sessions.entries[g_TrackGame->mode.selectedSession].instance &&
-        g_TrackGame->network->JoinSession(
-            (const GUID*)g_TrackGame->mode.sessions.entries[g_TrackGame->mode.selectedSession].instance,
+        LpGame->mode.sessions.entries[LpGame->mode.selectedSession].instance &&
+        LpGame->LpNetworkInterface->JoinSession(
+            (const GUID*)LpGame->mode.sessions.entries[LpGame->mode.selectedSession].instance,
             0x80)) {
-        g_TrackGame->ui->OpenMenu(kMenuMultiPlayer866);
+        LpGame->ui->OpenMenu(kMenuMultiPlayer866);
         event->dialog->EndDialog(0x63);
         event->handled = 1;
     }
@@ -70,8 +70,8 @@ void HostJoinDlg::HandleEvent(DialogEvent* event)
         control->SetRowTextColor(0xfeb97a, -1);
         control->SetSelectColor(0xffffff);
         control->SetSelectBoxColor(0xfeb97a);
-        g_TrackGame->mode.selectedSession = 0;
-        control->BindValue(&g_TrackGame->mode.selectedSession);
+        LpGame->mode.selectedSession = 0;
+        control->BindValue(&LpGame->mode.selectedSession);
         UpdateBoundValues(0);
         control->SelectRow(0);
         RequestHover(control, 0, 0);
@@ -91,7 +91,7 @@ void HostJoinDlg::HandleEvent(DialogEvent* event)
         } else if (!_stricmp("ButJoin", event->controlName)) {
             UpdateBoundValues(1);
             if (openingMenu == kMenuHostJoin85d)
-                g_TrackGame->ui->OpenMenu(kMenuTCPAddress);
+                LpGame->ui->OpenMenu(kMenuTCPAddress);
             else
                 JoinSelectedSession(event);
         } else if (!_stricmp("ButCancel", event->controlName)) {
@@ -106,15 +106,15 @@ void HostJoinDlg::HandleEvent(DialogEvent* event)
         int selection = list->GetRowData(-1);
         list->RemoveAllRows();
         g_SessionListCount = 0;
-        if (g_TrackGame->network->EnumSessions(
-                g_TrackGame->mode.sessions.entries, &g_SessionListCount, 0x91) < 0) {
+        if (LpGame->LpNetworkInterface->EnumSessions(
+                LpGame->mode.sessions.entries, &g_SessionListCount, 0x91) < 0) {
             EndNetworkGame();
             event->dialog->EndDialog(0xd);
             event->handled = 1;
             break;
         }
         for (int i = 0; i < g_SessionListCount; i++) {
-            char* name = g_TrackGame->mode.sessions.entries[i].name;
+            char* name = LpGame->mode.sessions.entries[i].name;
             list->AddRow(name, (int)name, 0);
         }
         list->SelectRowByData(selection);
@@ -134,29 +134,29 @@ void HostJoinDlg::HandleEvent(DialogEvent* event)
             if (openingMenu == kMenuHostJoin85d) {
                 void* address;
                 unsigned long size;
-                if (!g_TrackGame->network->CreateAddress(DPSPGUID_TCPIP, "", "", NULL,
+                if (!LpGame->LpNetworkInterface->CreateAddress(DPSPGUID_TCPIP, "", "", NULL,
                                                                              &address, &size))
                     break;
-                if (!g_TrackGame->network->InitializeConnection(address, size, 4))
+                if (!LpGame->LpNetworkInterface->InitializeConnection(address, size, 4))
                     break;
                 DebugFree(address, __FILE__, 179);
             }
-            if (g_TrackGame->network->CreateSession(
-                    g_TrackGame->mode.playerName, 0x80)) {
-                g_TrackGame->ui->OpenMenu(kMenuMultiPlayer866);
+            if (LpGame->LpNetworkInterface->CreateSession(
+                    LpGame->mode.playerName, 0x80)) {
+                LpGame->ui->OpenMenu(kMenuMultiPlayer866);
                 event->dialog->EndDialog(0x63);
                 event->handled = 1;
             }
         } else if (event->code == 0xf) {
             guiManager->RecreateCursors(guiManager->waitCursorImage, 1);
             g_SessionListCount = 0;
-            long result = g_TrackGame->network->EnumSessions(
-                g_TrackGame->mode.sessions.entries, &g_SessionListCount, 0x81);
+            long result = LpGame->LpNetworkInterface->EnumSessions(
+                LpGame->mode.sessions.entries, &g_SessionListCount, 0x81);
             if (g_SessionListCount > 0 && result >= 0 &&
-                g_TrackGame->network->JoinSession(
-                    (const GUID*)g_TrackGame->mode.sessions.entries[0].instance, 0)) {
+                LpGame->LpNetworkInterface->JoinSession(
+                    (const GUID*)LpGame->mode.sessions.entries[0].instance, 0)) {
                 guiManager->RecreateCursors(guiManager->cursorImage, 1);
-                g_TrackGame->ui->OpenMenu(kMenuMultiPlayer866);
+                LpGame->ui->OpenMenu(kMenuMultiPlayer866);
                 event->dialog->EndDialog(0x63);
                 event->handled = 1;
             } else {
@@ -165,7 +165,7 @@ void HostJoinDlg::HandleEvent(DialogEvent* event)
                 EndNetworkGame();
                 EnsureNetworkInterface();
                 guiManager->RecreateCursors(guiManager->cursorImage, 1);
-                g_TrackGame->ui->OpenMenu(kMenuConnectError);
+                LpGame->ui->OpenMenu(kMenuConnectError);
             }
         } else if (event->code == 0xd) {
             EndDialog(0xd);
@@ -196,10 +196,10 @@ void SerialPopupDlg::HandleEvent(DialogEvent* event)
     case kDialogInit: {
         UIMultiState* control = static_cast<UIMultiState*>(FindControl("ButPort", kControlMultiState));
         control->SetStateCount(4);
-        control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x147b);
-        control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x147c);
-        control->SetStateTextFromResource(2, g_TrackGame->resourceInstance, 0x147d);
-        control->SetStateTextFromResource(3, g_TrackGame->resourceInstance, 0x147e);
+        control->SetStateTextFromResource(0, LpGame->resourceInstance, 0x147b);
+        control->SetStateTextFromResource(1, LpGame->resourceInstance, 0x147c);
+        control->SetStateTextFromResource(2, LpGame->resourceInstance, 0x147d);
+        control->SetStateTextFromResource(3, LpGame->resourceInstance, 0x147e);
         g_SerialSettings.port = 0;
         control->BindValue(&g_SerialSettings.port);
 
@@ -214,28 +214,28 @@ void SerialPopupDlg::HandleEvent(DialogEvent* event)
 
         control = static_cast<UIMultiState*>(FindControl("ButStop", kControlMultiState));
         control->SetStateCount(3);
-        control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x1478);
-        control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1479);
-        control->SetStateTextFromResource(2, g_TrackGame->resourceInstance, 0x147a);
+        control->SetStateTextFromResource(0, LpGame->resourceInstance, 0x1478);
+        control->SetStateTextFromResource(1, LpGame->resourceInstance, 0x1479);
+        control->SetStateTextFromResource(2, LpGame->resourceInstance, 0x147a);
         g_SerialSettings.stopBits = 0;
         control->BindValue(&g_SerialSettings.stopBits);
 
         control = static_cast<UIMultiState*>(FindControl("ButParity", kControlMultiState));
         control->SetStateCount(4);
-        control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x146f);
-        control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1470);
-        control->SetStateTextFromResource(2, g_TrackGame->resourceInstance, 0x1471);
-        control->SetStateTextFromResource(3, g_TrackGame->resourceInstance, 0x1472);
+        control->SetStateTextFromResource(0, LpGame->resourceInstance, 0x146f);
+        control->SetStateTextFromResource(1, LpGame->resourceInstance, 0x1470);
+        control->SetStateTextFromResource(2, LpGame->resourceInstance, 0x1471);
+        control->SetStateTextFromResource(3, LpGame->resourceInstance, 0x1472);
         g_SerialSettings.parity = 0;
         control->BindValue(&g_SerialSettings.parity);
 
         control = static_cast<UIMultiState*>(FindControl("ButFlow", kControlMultiState));
         control->SetStateCount(5);
-        control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x1474);
-        control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1473);
-        control->SetStateTextFromResource(2, g_TrackGame->resourceInstance, 0x1476);
-        control->SetStateTextFromResource(3, g_TrackGame->resourceInstance, 0x1477);
-        control->SetStateTextFromResource(4, g_TrackGame->resourceInstance, 0x1475);
+        control->SetStateTextFromResource(0, LpGame->resourceInstance, 0x1474);
+        control->SetStateTextFromResource(1, LpGame->resourceInstance, 0x1473);
+        control->SetStateTextFromResource(2, LpGame->resourceInstance, 0x1476);
+        control->SetStateTextFromResource(3, LpGame->resourceInstance, 0x1477);
+        control->SetStateTextFromResource(4, LpGame->resourceInstance, 0x1475);
         g_SerialSettings.flowControl = 4;
         control->BindValue(&g_SerialSettings.flowControl);
 
@@ -264,14 +264,14 @@ void TCPAddressDlg::HandleEvent(DialogEvent* event)
         break;
     case kDialogInit: {
         UIControl* control = FindControl("TitleText", kControlAny);
-        control->SetTextFromResource(g_TrackGame->resourceInstance, 0x898);
+        control->SetTextFromResource(LpGame->resourceInstance, 0x898);
         control = FindControl("OkButton", kControlAny);
-        control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13e9);
+        control->SetTextFromResource(LpGame->resourceInstance, 0x13e9);
         control = FindControl("CancelButton", kControlAny);
-        control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13dc);
+        control->SetTextFromResource(LpGame->resourceInstance, 0x13dc);
         control = FindControl("TxtPrompt", kControlStaticText);
         control->wordWrap = 1;
-        control->SetTextFromResource(g_TrackGame->resourceInstance, 0x899);
+        control->SetTextFromResource(LpGame->resourceInstance, 0x899);
         control = FindControl("EditBox", kControlAny);
         guiUser->RequestFocus(control, NULL, 0);
         break;
@@ -281,19 +281,19 @@ void TCPAddressDlg::HandleEvent(DialogEvent* event)
 
 void EndNetworkGame()
 {
-    if (g_TrackGame->network) {
-        delete g_TrackGame->network;
-        g_TrackGame->network = NULL;
+    if (LpGame->LpNetworkInterface) {
+        delete LpGame->LpNetworkInterface;
+        LpGame->LpNetworkInterface = NULL;
     }
-    g_TrackGame->playerCount = 1;
-    g_TrackGame->networkAiRacerCount = 0;
-    g_TrackGame->mode.raceSettings.networkPlayerCount = 0;
-    g_TrackGame->mode.raceSettings.multiplayerAiRacerCount = 0;
+    LpGame->playerCount = 1;
+    LpGame->networkAiRacerCount = 0;
+    LpGame->mode.raceSettings.networkPlayerCount = 0;
+    LpGame->mode.raceSettings.multiplayerAiRacerCount = 0;
 }
 
 int EnsureNetworkInterface()
 {
-    if (!g_TrackGame->network && !g_TrackGame->CreateNetworkInterface(1)) {
+    if (!LpGame->LpNetworkInterface && !LpGame->CreateNetworkInterface(1)) {
         EndNetworkGame();
         return 0;
     }
@@ -310,14 +310,14 @@ void SessionDlg::HandleEvent(DialogEvent* event)
             HandleMenuOk(300, event);
         break;
     case kDialogInit: {
-        FindControl("TitleText", kControlStaticText)->SetTextFromResource(g_TrackGame->resourceInstance, 0x911);
+        FindControl("TitleText", kControlStaticText)->SetTextFromResource(LpGame->resourceInstance, 0x911);
         UIEditBox* control = static_cast<UIEditBox*>(FindControl("OKButton", kControlAny));
-        control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13e9);
+        control->SetTextFromResource(LpGame->resourceInstance, 0x13e9);
         control = static_cast<UIEditBox*>(FindControl("CancelButton", kControlAny));
-        control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13dc);
+        control->SetTextFromResource(LpGame->resourceInstance, 0x13dc);
         control = static_cast<UIEditBox*>(FindControl("EditBox", kControlAny));
         control->SetCapacity(11);
-        control->SetEditText(g_TrackGame->mode.playerName);
+        control->SetEditText(LpGame->mode.playerName);
         control->SetAcceptedCharacters(kSessionNameCharacters);
         guiUser->RequestFocus(control, NULL, 0);
         break;
@@ -341,16 +341,16 @@ void WaitOrCallDlg::HandleEvent(DialogEvent* event)
                                               this, 0, NULL, 1);
             return;
         } else if (!_stricmp("ButMiddle", event->controlName)) {
-            SendMessageA((HWND)g_TrackGame->windowHandle, WM_SYSCOMMAND, SC_MINIMIZE, 0);
+            SendMessageA((HWND)LpGame->windowHandle, WM_SYSCOMMAND, SC_MINIMIZE, 0);
             g_SessionListCount = 0;
-            g_TrackGame->network->EnumSessions(
-                g_TrackGame->mode.sessions.entries, &g_SessionListCount, 1);
-            SendMessageA((HWND)g_TrackGame->windowHandle, WM_SYSCOMMAND, SC_RESTORE, 0);
+            LpGame->LpNetworkInterface->EnumSessions(
+                LpGame->mode.sessions.entries, &g_SessionListCount, 1);
+            SendMessageA((HWND)LpGame->windowHandle, WM_SYSCOMMAND, SC_RESTORE, 0);
             if (g_SessionListCount >= 1 &&
-                g_TrackGame->network->JoinSession(
-                    (const GUID*)g_TrackGame->mode.sessions.entries[g_TrackGame->mode.selectedSession].instance,
+                LpGame->LpNetworkInterface->JoinSession(
+                    (const GUID*)LpGame->mode.sessions.entries[LpGame->mode.selectedSession].instance,
                     0)) {
-                g_TrackGame->ui->OpenMenu(kMenuMultiPlayer866);
+                LpGame->ui->OpenMenu(kMenuMultiPlayer866);
                 event->dialog->EndDialog(0x63);
                 event->handled = 1;
             } else {
@@ -360,23 +360,23 @@ void WaitOrCallDlg::HandleEvent(DialogEvent* event)
         }
         break;
     case kDialogInit: {
-        FindControl("TitleText", kControlStaticText)->SetTextFromResource(g_TrackGame->resourceInstance, 0x952);
+        FindControl("TitleText", kControlStaticText)->SetTextFromResource(LpGame->resourceInstance, 0x952);
         UIControl* control = FindControl("ButRight", kControlAny);
-        control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13dc);
+        control->SetTextFromResource(LpGame->resourceInstance, 0x13dc);
         control = FindControl("ButLeft", kControlAny);
-        control->SetTextFromResource(g_TrackGame->resourceInstance, 0x950);
+        control->SetTextFromResource(LpGame->resourceInstance, 0x950);
         control = FindControl("ButMiddle", kControlAny);
-        control->SetTextFromResource(g_TrackGame->resourceInstance, 0x951);
+        control->SetTextFromResource(LpGame->resourceInstance, 0x951);
         return;
     }
     case 9:
         if (event->code == 0x14) {
-            SendMessageA((HWND)g_TrackGame->windowHandle, WM_SYSCOMMAND, SC_MINIMIZE, 0);
-            int opened = g_TrackGame->network->CreateSession(
-                g_TrackGame->mode.playerName, 0);
-            SendMessageA((HWND)g_TrackGame->windowHandle, WM_SYSCOMMAND, SC_RESTORE, 0);
+            SendMessageA((HWND)LpGame->windowHandle, WM_SYSCOMMAND, SC_MINIMIZE, 0);
+            int opened = LpGame->LpNetworkInterface->CreateSession(
+                LpGame->mode.playerName, 0);
+            SendMessageA((HWND)LpGame->windowHandle, WM_SYSCOMMAND, SC_RESTORE, 0);
             if (opened) {
-                g_TrackGame->ui->OpenMenu(kMenuMultiPlayer866);
+                LpGame->ui->OpenMenu(kMenuMultiPlayer866);
                 event->dialog->EndDialog(0x63);
                 event->handled = 1;
                 return;
@@ -399,18 +399,18 @@ void ConnectErrorDlg::HandleEvent(DialogEvent* event)
     case kDialogInit: {
         UIControl* control = FindControl("TitleText", kControlAny);
         control->SetTextAlign(kTextAlignCenter | kTextAlignTop);
-        control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13c2);
+        control->SetTextFromResource(LpGame->resourceInstance, 0x13c2);
         control = FindControl("ButLeft", kControlButton);
         control->Show(0, 1);
         control->keyBind = 0;
         control = FindControl("ButRight", kControlAny);
         control->Show(0, 1);
         control = FindControl("ButMiddle", kControlAny);
-        control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13e9);
+        control->SetTextFromResource(LpGame->resourceInstance, 0x13e9);
         control->keyBind = 0x1c;
         control = FindControl("TxtPrompt", kControlStaticText);
         control->wordWrap = 1;
-        control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13c9);
+        control->SetTextFromResource(LpGame->resourceInstance, 0x13c9);
         break;
     }
     }
@@ -433,10 +433,10 @@ void PlayerRemovedDlg::HandleEvent(DialogEvent* event)
         control = FindControl("ButMiddle", kControlButton);
         control->Show(0, 1);
         control = FindControl("ButRight", kControlButton);
-        control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13e9);
+        control->SetTextFromResource(LpGame->resourceInstance, 0x13e9);
         control->keyBind = 0x1c;
         control = FindControl("TitleText", kControlStaticText);
-        control->SetTextFromResource(g_TrackGame->resourceInstance, 0x13d1);
+        control->SetTextFromResource(LpGame->resourceInstance, 0x13d1);
         break;
     }
     }

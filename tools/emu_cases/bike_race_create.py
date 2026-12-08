@@ -5,13 +5,13 @@ call-record/replay mode).
 The linked body is in src/krusty2/bikerace.cpp (the quarry loader
 0x004de590 calls it directly). Every callee is replayed. The memory the body
 walks is "universal": the replay arena is 16-byte cells (the generic fake vptr, then three cell
-pointers), and the race object, the scene, its environment, the arguments and g_TrackGame are
+pointers), and the race object, the scene, its environment, the arguments and LpGame are
 objects with that vptr and cell pointers everywhere else, so any pointer chain stays readable and
 every virtual call lands on a logged fake slot whose pops and float return come from the retail
 call sites. The scene entries (start/finish gates) and the racers carry a virtual base (+4
 vbtable, +8 base vptr); the racer slots (+0x3c) carry the network player id and the signed racer
 index the multiplayer plates match against. On top of that the case sets what steers the body:
-g_TrackGame's event type (0..5 and 7), race mode (0..4), player count, AI and multiplayer AI
+LpGame's event type (0..5 and 7), race mode (0..4), player count, AI and multiplayer AI
 counts (0..3), random gates, stunt mode, track name/number, playingReplay, useReplayTape, the
 ghost file's first byte, forceFeedback, the player indicator, the plate number and the eight racer
 slots; KrustyUI's playingDemo; the scene's terrain file (with and without an extension, 0..254
@@ -244,7 +244,7 @@ def setup(ctx, c):
     racers = ctx.alloc(0x20, struct.pack('<8I', *(universal(0x800, True) for _ in range(8))))
     ctx.pack(this + 0x38, 'I', universal(0x800, True))    # the local racer
     ctx.pack(this + 0x40, 'I', racers)                     # the AI racers
-    # The racer slots, matched against g_TrackGame's racers by network player id (+0x11bc) and
+    # The racer slots, matched against LpGame's racers by network player id (+0x11bc) and
     # racer index (+0x11c0, a signed byte) when painting the multiplayer plates.
     slots = []
     for pid, index in c['racer_ids']:

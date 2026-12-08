@@ -1,11 +1,11 @@
 """PCLastRaceDlg::PayOutRace 0x004d8c40, the pro-circuit race payout (tools/emu_diff.py case).
 
 The linked body is src/krusty2/ProCircuitProcs.cpp's. Offsets from the retail
-body: g_TrackGame+0x3444 the circuit (series +0x40, feesPaid +0x454, racerCount +0x460, racers
+body: LpGame+0x3444 the circuit (series +0x40, feesPaid +0x454, racerCount +0x460, racers
 +0x465 stride 0x140 with race stats points/purse/repair/medical/rank/stunt at +0..+0x14, the
 season stats at +0x18..+0x2c and money +0x30, entry fees +0x1229, purse multiplier +0x1241,
 repair/medical/stunt caps +0x1245/+0x1249/+0x124d, place percentages +0x1251) and
-g_TrackGame+0x570 the event manager (result count +0x4c, results inline from +0x50 stride
+LpGame+0x570 the event manager (result count +0x4c, results inline from +0x50 stride
 0x50: racer +0, position +4, points +0x28, repairs +0x34, medical +0x38, stunts +0x3c).
 Fees, multipliers, caps and the medical/repair/stunt amounts are random around the cap
 crossings (the __min arms), percentages random or tied, points tied often (both bodies run

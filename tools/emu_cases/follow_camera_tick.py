@@ -5,7 +5,7 @@ the flags and states set from the case; offsets from src/krusty2/FollowCamera.h,
 against the retail body: renderContext +0x18 (currentCamera +8), fieldOfView +0x16c, eye
 +0x170, min/max field of view +0x1dc/+0x1e0, FollowCamera fields +0x220..+0x304 (cameraState
 +0x244, savedCameraState +0x248, resumeState +0x250, targetFieldOfView +0x258, overrideActive
-+0x268, the bytes +0x274..+0x279, the eases +0x27c..+0x294), g_TrackGame (0x0056e26c) paused
++0x268, the bytes +0x274..+0x279, the eases +0x27c..+0x294), LpGame (0x0056e26c) paused
 +0x1c4 and controlInterface +0x14 (slot 3 IsDeviceButtonDown, four arguments, retail pushes
 0xc7/0xcf).
 

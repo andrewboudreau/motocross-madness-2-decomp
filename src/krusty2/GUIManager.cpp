@@ -39,7 +39,7 @@ extern int g_TickTime;
 // Table-driven square root.
 float FastSqrt(float value);
 
-#define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)
+#define SoundSystem() ((PCSoundInterface*)LpGame->soundInterface)
 
 // The ground fog base: no GroundFog object found yet.
 //! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
@@ -71,7 +71,7 @@ void GroundFogableObject::FogVertices(GroundFogVertex* vertices, int count)
     if (groundFog == (GroundFog*)1)
         return;
     if (!groundFog) {
-        groundFog = (GroundFog*)g_TrackGame->childRoot->FindByClassName(1, "GroundFog");
+        groundFog = (GroundFog*)LpGame->childRoot->FindByClassName(1, "GroundFog");
         if (!groundFog) {
             groundFog = (GroundFog*)1;
             return;
@@ -231,7 +231,7 @@ GUIManager* GUIManager::SetUp(void* target, Palette8* palette, TextureMapManager
     setupCallback = callback;
     toolTipFont = CreateFontA(12, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
                               CLIP_DEFAULT_PRECIS, PROOF_QUALITY, VARIABLE_PITCH, "Arial");
-    controls = g_TrackGame->controlInterface;
+    controls = LpGame->controlInterface;
     if (controls->mouse) {
         mouseDevice = (GUIInputDevice*)AppendChild(
             (new(__FILE__, 162) GUIInputDevice)
@@ -352,7 +352,7 @@ int GUIManager::RenderPost3D()
         GameObject::RenderPost3D();
     } else {
         waitFrames = max(0, waitFrames - 1);
-        g_TrackGame->renderTarget->Clear(NULL, 0);
+        LpGame->renderTarget->Clear(NULL, 0);
         if (!waitFrames && redrawBackground) {
             redrawBackground->MarkAllDirty();
             redrawBackground = NULL;
@@ -572,20 +572,20 @@ PCTextureMap* GUIManager::CopyScreenToTexture(int dim, CameraRect* rect)
     unsigned int line;
     unsigned int x;
 
-    format = g_TrackGame->renderTarget->surfacePixelFormat;
+    format = LpGame->renderTarget->surfacePixelFormat;
     bytesPerPixel = PixelFormatBytesPerPixel(format);
     if (guiBackground)
         guiBackground->ReleaseDc();
-    g_TrackGame->childRoot->DisableByClassName("GUICursor");
-    g_TrackGame->childRoot->DisableByClassName("ToolTip");
-    g_TrackGame->RenderFrame();
-    g_TrackGame->PresentFrame();
-    g_TrackGame->renderTarget->AdvanceFrame();
-    g_TrackGame->childRoot->EnableByClassName("GUICursor");
-    g_TrackGame->childRoot->EnableByClassName("ToolTip");
+    LpGame->childRoot->DisableByClassName("GUICursor");
+    LpGame->childRoot->DisableByClassName("ToolTip");
+    LpGame->RenderFrame();
+    LpGame->PresentFrame();
+    LpGame->renderTarget->AdvanceFrame();
+    LpGame->childRoot->EnableByClassName("GUICursor");
+    LpGame->childRoot->EnableByClassName("ToolTip");
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
-    display = g_TrackGame->display;
+    display = LpGame->display;
     if (display->renderSurface)
         surface = display->renderSurface;
     else
@@ -657,9 +657,9 @@ void GUIManager::RedrawFrame()
         guiBackground->ReleaseDc();
         guiBackground->MarkAllDirty();
     }
-    g_TrackGame->RenderFrame();
-    g_TrackGame->PresentFrame();
-    g_TrackGame->renderTarget->AdvanceFrame();
+    LpGame->RenderFrame();
+    LpGame->PresentFrame();
+    LpGame->renderTarget->AdvanceFrame();
 }
 
 GUIUser* GUIManager::GetUser(int index)
@@ -752,7 +752,7 @@ PCTextureMap* GUIManager::CreateFilledTexture(int width, int height, unsigned lo
         for (pixel = bits; pixel < bits + width * height; pixel++)
             *pixel = fill;
         if (texture->CreateSurface(bits, width, height, width, width, 0x378,
-                                   g_TrackGame->renderTarget->surfacePixelFormat,
+                                   LpGame->renderTarget->surfacePixelFormat,
                                    guiPalette ? guiPalette->colorMapper : NULL, 4,
                                    guiPalette ? guiPalette->ddPalette : NULL, 1, 0, 2, 1, NULL, 0x80, 0xff00ff))
             texture->ApplyColorKey(0xff00ff);
@@ -770,20 +770,20 @@ int GUIManager::EnableWindowClipper(int enable)
             windowClipper->SetClipList(NULL, 0);
             windowClipper->Release();
         }
-        ((GuiDirectDraw*)g_TrackGame->display->directDraw)
+        ((GuiDirectDraw*)LpGame->display->directDraw)
             ->CreateClipper(0, &windowClipper, NULL);
-        ((GuiDirectDrawSurface*)g_TrackGame->display->primarySurface)->SetClipper(windowClipper);
+        ((GuiDirectDrawSurface*)LpGame->display->primarySurface)->SetClipper(windowClipper);
         if (windowClipper)
-            windowClipper->SetHWnd(0, g_TrackGame->windowHandle);
+            windowClipper->SetHWnd(0, LpGame->windowHandle);
     } else {
         if (windowClipper) {
             windowClipper->SetClipList(NULL, 0);
             windowClipper->Release();
             windowClipper = NULL;
         }
-        ((GuiDirectDrawSurface*)g_TrackGame->display->primarySurface)->SetClipper(NULL);
+        ((GuiDirectDrawSurface*)LpGame->display->primarySurface)->SetClipper(NULL);
     }
-    display = g_TrackGame->display;
+    display = LpGame->display;
     display->SetGDISurfaceVisible(enable);
     return 1;
 }
@@ -983,9 +983,9 @@ GUIInputDevice* GUIInputDevice::Bind(void* target, InputDevice* device, float mi
         rangeY = (float)(((RenderTarget*)renderContext)->targetHeight - 1);
     }
     bindingX = ControlBinding(rangeMinX, rangeX, 0.0f,
-                                       g_TrackGame->controlInterface->NextBindingId(), 0, 0.0f);
+                                       LpGame->controlInterface->NextBindingId(), 0, 0.0f);
     bindingY = ControlBinding(rangeMinY, rangeY, 0.0f,
-                                       g_TrackGame->controlInterface->NextBindingId(), 1, 0.0f);
+                                       LpGame->controlInterface->NextBindingId(), 1, 0.0f);
     if (inputDevice->deviceKind == 2) {
         ((JoystickDevice*)inputDevice)->AttachAxisBinding(&bindingX, 0.01f, 0.01f);
         ((JoystickDevice*)inputDevice)->AttachAxisBinding(&bindingY, 0.01f, 0.01f);
@@ -1016,9 +1016,9 @@ void GUIInputDevice::Rebind()
         rangeY = (float)(((RenderTarget*)renderContext)->targetHeight - 1);
     }
     bindingX = ControlBinding(rangeMinX, rangeX, (float)cursorX,
-                                       g_TrackGame->controlInterface->NextBindingId(), 0, 0.0f);
+                                       LpGame->controlInterface->NextBindingId(), 0, 0.0f);
     bindingY = ControlBinding(rangeMinY, rangeY, (float)cursorY,
-                                       g_TrackGame->controlInterface->NextBindingId(), 1, 0.0f);
+                                       LpGame->controlInterface->NextBindingId(), 1, 0.0f);
     if (inputDevice->deviceKind == 2) {
         ((JoystickDevice*)inputDevice)->AttachAxisBinding(&bindingX, 0.01f, 0.01f);
         ((JoystickDevice*)inputDevice)->AttachAxisBinding(&bindingY, 0.01f, 0.01f);
@@ -1035,7 +1035,7 @@ int GUIInputDevice::Tick(float frameTime)
     GameObject::Tick(frameTime);
     kind = inputDevice->deviceKind;
     if (kind) {
-        if (g_TrackGame->fullScreen) {
+        if (LpGame->fullScreen) {
             POINT* position = &pointerPosition;
             position->x = (int)bindingX.currentValue;
             position->y = (int)bindingY.currentValue;
@@ -1195,7 +1195,7 @@ int GUIUser::MoveFocus(UIControl* control, UIControl** previous)
             *previous = focusControl;
         hoverControl = control;
         focusControl = control;
-        if (g_TrackGame->display->freezeFrameIndex) {
+        if (LpGame->display->freezeFrameIndex) {
             if (control->controlType == kControlEditBox) {
                 UIEditBox* edit = (UIEditBox*)control;
                 if (edit->acceptedCharacters && !strcmp((char*)edit->acceptedCharacters, "0123456789"))
@@ -1221,12 +1221,12 @@ void GUIUser::EnableImeInput(int enable)
     UIControl* control;
 
     if (enable) {
-        ImmAssociateContext((HWND)g_TrackGame->windowHandle, (HIMC)g_TrackGame->inputContext);
+        ImmAssociateContext((HWND)LpGame->windowHandle, (HIMC)LpGame->inputContext);
         area = *(RECT*)((UIEditBox*)focusControl)->caretRect;
         composition.dwStyle = CFS_FORCE_POSITION;
         composition.ptCurrentPos.x = area.left;
         composition.ptCurrentPos.y = area.top;
-        ImmSetCompositionWindow((HIMC)g_TrackGame->inputContext, &composition);
+        ImmSetCompositionWindow((HIMC)LpGame->inputContext, &composition);
         font.lfWidth = 0;
         font.lfQuality = PROOF_QUALITY;
         font.lfPitchAndFamily = VARIABLE_PITCH;
@@ -1254,20 +1254,20 @@ void GUIUser::EnableImeInput(int enable)
             font.lfItalic = (BYTE)control->ownerGui->toolTipItalic;
         }
         strcpy(font.lfFaceName, face);
-        ImmSetCompositionFontA((HIMC)g_TrackGame->inputContext, &font);
+        ImmSetCompositionFontA((HIMC)LpGame->inputContext, &font);
         position.x = 550;
         position.y = 450;
-        ImmSetStatusWindowPos((HIMC)g_TrackGame->inputContext, &position);
-        window = ImmGetDefaultIMEWnd((HWND)g_TrackGame->windowHandle);
+        ImmSetStatusWindowPos((HIMC)LpGame->inputContext, &position);
+        window = ImmGetDefaultIMEWnd((HWND)LpGame->windowHandle);
         if (window)
             SendMessageA(window, WM_IME_CONTROL, IMC_OPENSTATUSWINDOW, 0);
-        ImmSetOpenStatus((HIMC)g_TrackGame->inputContext, 0);
+        ImmSetOpenStatus((HIMC)LpGame->inputContext, 0);
     } else {
-        window = ImmGetDefaultIMEWnd((HWND)g_TrackGame->windowHandle);
+        window = ImmGetDefaultIMEWnd((HWND)LpGame->windowHandle);
         if (window)
             SendMessageA(window, WM_IME_CONTROL, IMC_CLOSESTATUSWINDOW, 0);
-        ImmNotifyIME((HIMC)g_TrackGame->inputContext, NI_COMPOSITIONSTR, CPS_CANCEL, 0);
-        ImmAssociateContext((HWND)g_TrackGame->windowHandle, (HIMC)g_TrackGame->previousInputContext);
+        ImmNotifyIME((HIMC)LpGame->inputContext, NI_COMPOSITIONSTR, CPS_CANCEL, 0);
+        ImmAssociateContext((HWND)LpGame->windowHandle, (HIMC)LpGame->previousInputContext);
     }
 }
 
@@ -1299,7 +1299,7 @@ void GUIUser::AcceptKeyboardAndJoysticks()
 
     if (userGui->keyboardDevice)
         AcceptDevice(userGui->keyboardDevice);
-    for (i = 0; i < g_TrackGame->controlInterface->joystickCount; i++)
+    for (i = 0; i < LpGame->controlInterface->joystickCount; i++)
         AcceptDevice(userGui->joystickDevices[i]);
 }
 
@@ -1321,9 +1321,9 @@ void GUIUser::CreateCursor(const char* image, int visible)
         userGui->guiBackground->ReleaseDc();
     if (userCursor || !pointerDevice)
         return;
-    if (g_TrackGame->fullScreen) {
-        if (g_TrackGame->renderTarget->surfacePixelFormat > 8 ||
-            (g_TrackGame->renderTarget->surfacePixelFormat == 8 && userGui->guiPalette)) {
+    if (LpGame->fullScreen) {
+        if (LpGame->renderTarget->surfacePixelFormat > 8 ||
+            (LpGame->renderTarget->surfacePixelFormat == 8 && userGui->guiPalette)) {
             palette = userGui->guiPalette ? userGui->guiPalette->colorMapper : NULL;
             if (!image)
                 image = cursorImage;
@@ -1335,8 +1335,8 @@ void GUIUser::CreateCursor(const char* image, int visible)
                 -1);
         }
     } else {
-        if (g_TrackGame->renderTarget->surfacePixelFormat > 8 ||
-            (g_TrackGame->renderTarget->surfacePixelFormat == 8 && userGui->guiPalette)) {
+        if (LpGame->renderTarget->surfacePixelFormat > 8 ||
+            (LpGame->renderTarget->surfacePixelFormat == 8 && userGui->guiPalette)) {
             palette = userGui->guiPalette ? userGui->guiPalette->colorMapper : NULL;
             if (!image)
                 image = cursorImage;
@@ -1371,11 +1371,11 @@ void GUIUser::RecreateCursor(const char* image, int redraw)
     int visible;
     int defaultImage;
 
-    if (g_TrackGame->shuttingDown || !pointerDevice)
+    if (LpGame->shuttingDown || !pointerDevice)
         return;
     visible = userCursor ? userCursor->isEnabled : 1;
     ReleaseCursor();
-    if (g_TrackGame->renderTarget->surfacePixelFormat == 8 && !userGui->guiPalette)
+    if (LpGame->renderTarget->surfacePixelFormat == 8 && !userGui->guiPalette)
         return;
     defaultImage = !image;
     CreateCursor(image ? image : cursorImage, visible);
@@ -1387,7 +1387,7 @@ void GUIUser::RecreateCursor(const char* image, int redraw)
 
 void GUIUser::ReleaseCursor()
 {
-    if (!g_TrackGame->shuttingDown && userCursor)
+    if (!LpGame->shuttingDown && userCursor)
         userCursor->Release();
     userCursor = NULL;
 }
@@ -1430,11 +1430,11 @@ int GUIUser::UsesDevice(InputDevice* device)
 int GUIUser::UsesEventDevice(ControlEvent* event)
 {
     if (event->kind == 0)
-        return UsesDevice((InputDevice*)g_TrackGame->controlInterface->keyboard);
+        return UsesDevice((InputDevice*)LpGame->controlInterface->keyboard);
     if (event->kind == 1)
-        return UsesDevice(g_TrackGame->controlInterface->mouse);
+        return UsesDevice(LpGame->controlInterface->mouse);
     if (event->kind == 2 || event->kind == 3)
-        return UsesDevice(g_TrackGame->controlInterface->joysticks[event->device]);
+        return UsesDevice(LpGame->controlInterface->joysticks[event->device]);
     return 0;
 }
 
@@ -1456,11 +1456,11 @@ GUIInputDevice* GUIUser::FindDevice(InputDevice* device)
 GUIInputDevice* GUIUser::FindEventDevice(ControlEvent* event)
 {
     if (event->kind == 0)
-        return FindDevice((InputDevice*)g_TrackGame->controlInterface->keyboard);
+        return FindDevice((InputDevice*)LpGame->controlInterface->keyboard);
     if (event->kind == 1)
-        return FindDevice(g_TrackGame->controlInterface->mouse);
+        return FindDevice(LpGame->controlInterface->mouse);
     if (event->kind == 2 || event->kind == 3)
-        return FindDevice(g_TrackGame->controlInterface->joysticks[event->device]);
+        return FindDevice(LpGame->controlInterface->joysticks[event->device]);
     return NULL;
 }
 
@@ -1575,23 +1575,23 @@ int HiResMeter::Tick(float frameTime)
     HiResMeterTimer* entry;
     int i;
 
-    if (g_TrackGame->debugOverlay) {
+    if (LpGame->debugOverlay) {
         if (overlayPage < 0)
-            overlayPage = g_TrackGame->debugOverlay->NewPage();
-        if (g_TrackGame->debugOverlay->shownPage != overlayPage) {
+            overlayPage = LpGame->debugOverlay->NewPage();
+        if (LpGame->debugOverlay->shownPage != overlayPage) {
             ResetTimerStats();
             return 1;
         }
-        g_TrackGame->debugOverlay->Title(
+        LpGame->debugOverlay->Title(
             overlayPage, "MS Timers [CallsThisTick-->TotMSThisTick (AvgMSPerTick)] : (Per-call Peak/Avg)");
-        g_TrackGame->debugOverlay->Print(overlayPage, "Previous Game Tick: % 3d  MS",
+        LpGame->debugOverlay->Print(overlayPage, "Previous Game Tick: % 3d  MS",
                                                                 g_TickTime);
         for (i = 0; i < timerCount; i++) {
             entry = &timers[i];
             if (entry->calls != 0.0f) {
                 entry->ticks += 1.0f;
                 entry->msAllTicks = entry->msAllTicks + entry->msThisTick;
-                g_TrackGame->debugOverlay->Print(
+                LpGame->debugOverlay->Print(
                     overlayPage, "%24.24s [%4.0f --> %6.3f (%6.3f)] : (%6.3f / %5.3f) MS", entry->name,
                     entry->callsThisTick, entry->msThisTick, entry->msAllTicks / entry->ticks,
                     entry->peakMs, entry->totalMs / entry->calls);

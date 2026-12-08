@@ -355,7 +355,7 @@ int PCGame::SwitchDisplayMode(int mode)
 // memory cannot hold with "MinimumTextureMB" left over.
 int PCGame::FilterDisplayModes(PCVideoCard* display)
 {
-    int reserve = g_TrackGame->GetRegistryInt("MinimumTextureMB", 2) << 20;
+    int reserve = LpGame->GetRegistryInt("MinimumTextureMB", 2) << 20;
     if (fullScreen && !display->keepAllDisplayModes) {
         int i;
         if (GetRegistryFlag("HighestRefreshOnly", 1)) {

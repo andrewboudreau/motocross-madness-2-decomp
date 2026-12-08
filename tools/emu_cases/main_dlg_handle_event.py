@@ -9,7 +9,7 @@ compares (or another), kind 9 with codes 0x1e/0x32 (add or remove a profile row)
 
 Pointers resolve into a "sink": a 256-aligned block whose every dword is its own address, so
 any field, vtable or slot read through it stays readable and its strings are empty (the low
-byte is 0). g_TrackGame 0x0056e26c and the dialog are sink-filled blocks with the fields the
+byte is 0). LpGame 0x0056e26c and the dialog are sink-filled blocks with the fields the
 body branches on set: game +0x08 network, +0x56c the UI (+0x2c gui, +0x48c profileLoaded,
 +0x4b0 userNameDialogOpen), +0x3338 the profile directory (+0x04 count), +0x3444 the pro
 circuit; dialog +0x7f58 movie control, +0x7f60..+0x7f68 the menu animations, +0x7f6c..+0x7f74

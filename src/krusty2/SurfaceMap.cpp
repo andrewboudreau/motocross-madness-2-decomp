@@ -50,7 +50,7 @@ void SurfaceMap::SetTexture(TextureMap* tex)
 
 int SurfaceMap::Apply()
 {
-    return static_cast<PCRenderTarget*>(reinterpret_cast<Game*>(g_TrackGame)->renderTarget)->device->SetMaterial(&material) == 0;
+    return static_cast<PCRenderTarget*>(reinterpret_cast<Game*>(LpGame)->renderTarget)->device->SetMaterial(&material) == 0;
 }
 
 void SurfaceMap::Select()
@@ -60,8 +60,8 @@ void SurfaceMap::Select()
         texture->Bind();
         return;
     }
-    reinterpret_cast<Game*>(g_TrackGame)->renderTarget->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
-    reinterpret_cast<Game*>(g_TrackGame)->renderTarget->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+    reinterpret_cast<Game*>(LpGame)->renderTarget->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    reinterpret_cast<Game*>(LpGame)->renderTarget->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
 }
 
 SurfaceMap::~SurfaceMap()

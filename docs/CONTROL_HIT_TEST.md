@@ -47,7 +47,7 @@ gameui.cpp `__FILE__` loads; neither loads the name itself); this is bounded
 functional evidence, not a claim of byte identity.
 
 The standalone's only external requirements are the existing
-`PixelFormatBytesPerPixel`, `g_TrackGame`, USER32 `PtInRect`, and CRT `__ftol` /
+`PixelFormatBytesPerPixel`, `LpGame`, USER32 `PtInRect`, and CRT `__ftol` /
 `__fltused`. There are no constructors, EH funclets, or initialization sections
 in this object. The retained test compiles and proves these complete canonical
 helpers strict, then executes source-derived copies in the native fixture:

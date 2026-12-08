@@ -9,6 +9,6 @@
   "?SetRacer@KrustyVCR@@QAEXHDHPAD0000HHH@Z": "0x0049c070",
   "?GetRacer@KrustyVCR@@QAEXPAHPADH11111000@Z": "0x0049c1e0",
   "?CloseFile@VCRInterface@@QAEXHHH@Z": "0x004e86d0",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "_strncpy": "0x00534b10"
 }

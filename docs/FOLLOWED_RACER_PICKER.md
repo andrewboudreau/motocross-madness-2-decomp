@@ -42,7 +42,7 @@ checks, including KrustyBike's separate secondary and virtual bases.
 
 The focused test compiles the actual canonical TUs and requires full strict
 matches for the 162-byte iterator, 145-byte `Send`, and 240-byte `QueueRecord`.
-The new object imports these three methods, the existing `g_TrackGame`, and
+The new object imports these three methods, the existing `LpGame`, and
 normal CRT `rand`, `_ftol` and `_fltused` symbols. It also emits the existing
 42-byte compiler vector-constructor helper from the included declarations;
 there is no new game implementation hidden in that helper, no initializer or

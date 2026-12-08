@@ -9,7 +9,7 @@
 #include "../../src/krusty2/TrackGame.h"
 #include <stddef.h>
 #define CHECK(n,x) typedef char n[(x)?1:-1]
-CHECK(game_network,offsetof(TrackGame,network)==8);
+CHECK(game_network,offsetof(TrackGame,LpNetworkInterface)==8);
 CHECK(game_session,offsetof(TrackGame,eventManager)==0x570);
 CHECK(recorder_pointer,offsetof(KrustyBike,netRecorder)==0x13fc);
 CHECK(owner_racer,offsetof(TrackGameViewOwner,followedRacer)==0xa8);

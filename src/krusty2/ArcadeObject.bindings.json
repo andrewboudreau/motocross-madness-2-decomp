@@ -44,7 +44,7 @@
   "?Render3D@GameObject@@UAEHXZ": "0x00469360",
   "?SetRenderContext@GameObject@@UAEPAV1@PAX@Z": "0x004692f0",
   "?g_MemTagStack@@3PAVMemTagStack@@A": "0x0056df04",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "?g_ResourceManager@@3PAVResourceManager@@A": "0x00572b44",
   "__FILE__:arcadeobject.cpp": "0x00566644",
   "__real@4@00000000000000000000": "0x00550484",

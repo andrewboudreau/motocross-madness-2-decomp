@@ -35,7 +35,7 @@ BOOL CALLBACK RestoreRunningInstanceProc(HWND window, LPARAM found)
 {
     char title[0x80];
     GetWindowText(window, title, 0x80);
-    if (strcmp(title, g_TrackGame->applicationName) == 0) {
+    if (strcmp(title, LpGame->applicationName) == 0) {
         ShowWindow(window, SW_RESTORE);
         *(int*)found = 1;
         return FALSE;
@@ -60,12 +60,12 @@ int WINAPI WinMainBody(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine
     GetSystemInfo(&systemInfo);
     GlobalMemoryStatus(&memoryStatus);
 
-    COPY_NAME(g_TrackGame->companyName, "Rainbow");
-    COPY_NAME(g_TrackGame->applicationName, "Demo");
-    if (LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0xbbc, text, 0x80))
-        COPY_NAME(g_TrackGame->companyName, text);
-    if (LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0xbbd, text, 0x80))
-        COPY_NAME(g_TrackGame->applicationName, text);
+    COPY_NAME(LpGame->companyName, "Rainbow");
+    COPY_NAME(LpGame->applicationName, "Demo");
+    if (LoadString((HINSTANCE)LpGame->resourceInstance, 0xbbc, text, 0x80))
+        COPY_NAME(LpGame->companyName, text);
+    if (LoadString((HINSTANCE)LpGame->resourceInstance, 0xbbd, text, 0x80))
+        COPY_NAME(LpGame->applicationName, text);
 
     // A window with the game's title belongs to another instance.
     EnumWindows(RestoreRunningInstanceProc, (LPARAM)&found);
@@ -73,8 +73,8 @@ int WINAPI WinMainBody(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine
         exit(0);
 
     setlocale(LC_ALL, "");
-    GetCurrentDirectory(MAX_PATH, g_TrackGame->workingDirectory);
-    if (!g_TrackGame->Startup())
+    GetCurrentDirectory(MAX_PATH, LpGame->workingDirectory);
+    if (!LpGame->Startup())
         exit(0);
 
     if (!CreateMainWindow(instance, showCommand))
@@ -82,35 +82,35 @@ int WINAPI WinMainBody(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine
 
     ShowWindow(g_MainWindow, SW_SHOWNORMAL);
     UpdateWindow(g_MainWindow);
-    g_TrackGame->windowHandle = g_MainWindow;
-    g_TrackGame->instanceHandle = instance;
-    if (!g_TrackGame->Initialize())
+    LpGame->windowHandle = g_MainWindow;
+    LpGame->instanceHandle = instance;
+    if (!LpGame->Initialize())
         exit(0);
 
-    GetDXVersion(&dxVersion, &platform, (unsigned long*)&g_TrackGame->bladeLoaded);
+    GetDXVersion(&dxVersion, &platform, (unsigned long*)&LpGame->bladeLoaded);
     if (platform != VER_PLATFORM_WIN32_WINDOWS && platform != VER_PLATFORM_WIN32_NT) {
-        if (LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0xbb8, text, 0x80))
-            MessageBox(NULL, text, g_TrackGame->applicationName, MB_ICONHAND);
+        if (LoadString((HINSTANCE)LpGame->resourceInstance, 0xbb8, text, 0x80))
+            MessageBox(NULL, text, LpGame->applicationName, MB_ICONHAND);
         exit(0);
     }
     if (dxVersion < g_RequiredDXVersion) {
-        if (LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0xbb9, text, 0x80))
-            MessageBox(NULL, text, g_TrackGame->applicationName, MB_ICONHAND);
+        if (LoadString((HINSTANCE)LpGame->resourceInstance, 0xbb9, text, 0x80))
+            MessageBox(NULL, text, LpGame->applicationName, MB_ICONHAND);
         exit(0);
     }
     if (platform == VER_PLATFORM_WIN32_NT) {
         // Writing under HKEY_LOCAL_MACHINE needs administrator rights.
-        if (!g_TrackGame->SetRegistryFlag("IsAdmin", 1)) {
-            if (LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0x14dc, text, 0x80))
-                MessageBox(NULL, text, g_TrackGame->applicationName, MB_ICONHAND);
+        if (!LpGame->SetRegistryFlag("IsAdmin", 1)) {
+            if (LoadString((HINSTANCE)LpGame->resourceInstance, 0x14dc, text, 0x80))
+                MessageBox(NULL, text, LpGame->applicationName, MB_ICONHAND);
             exit(0);
         }
         // The current directory must be writable.
         GetTempFileName(".", "tst", 0, tempName);
         FILE* file = fopen(tempName, "w");
         if (!file) {
-            if (LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0x14dc, text, 0x80))
-                MessageBox(NULL, text, g_TrackGame->applicationName, MB_ICONHAND);
+            if (LoadString((HINSTANCE)LpGame->resourceInstance, 0x14dc, text, 0x80))
+                MessageBox(NULL, text, LpGame->applicationName, MB_ICONHAND);
             exit(0);
         }
         fclose(file);
@@ -118,12 +118,12 @@ int WINAPI WinMainBody(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine
     }
 
     message[0] = 0;
-    if (!g_TrackGame->StartUp(message)) {
+    if (!LpGame->StartUp(message)) {
         DestroyWindow(g_MainWindow);
-        if (g_TrackGame->fullScreen)
+        if (LpGame->fullScreen)
             ShowCursor(TRUE);
         if (message[0])
-            MessageBox(NULL, message, g_TrackGame->applicationName, MB_ICONHAND);
+            MessageBox(NULL, message, LpGame->applicationName, MB_ICONHAND);
         PostQuitMessage(0);
     }
 
@@ -138,8 +138,8 @@ int WINAPI WinMainBody(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine
             TranslateMessage(&msg);
             DispatchMessage(&msg);
         }
-        if (g_AppActive && !g_TrackGame->Tick()) {
-            g_TrackGame->Shutdown();
+        if (g_AppActive && !LpGame->Tick()) {
+            LpGame->Shutdown();
             DestroyWindow(g_MainWindow);
             PostQuitMessage(0);
             return TRUE;
@@ -171,12 +171,12 @@ int CreateMainWindow(HINSTANCE instance, int showCommand)
     windowClass.hInstance = instance;
     windowClass.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
     windowClass.lpszMenuName = NULL;
-    windowClass.lpszClassName = g_TrackGame->companyName;
+    windowClass.lpszClassName = LpGame->companyName;
     if (!RegisterClass(&windowClass))
         return 0;
 
-    g_MainWindow = CreateWindowEx(WS_EX_APPWINDOW, g_TrackGame->companyName,
-                                  g_TrackGame->applicationName, WS_POPUP | WS_VISIBLE, 0, 0,
+    g_MainWindow = CreateWindowEx(WS_EX_APPWINDOW, LpGame->companyName,
+                                  LpGame->applicationName, WS_POPUP | WS_VISIBLE, 0, 0,
                                   GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN),
                                   NULL, NULL, instance, NULL);
     if (!g_MainWindow) {
@@ -193,46 +193,46 @@ LRESULT CALLBACK MainWindowProc(HWND window, UINT message, WPARAM wParam,
     RECT rect;
     switch (message) {
     case WM_KILLFOCUS:
-        if (g_TrackGame->controlInterface)
-            ((PCControlInterface*)g_TrackGame->controlInterface)->SetDevicesAcquired(0);
+        if (LpGame->controlInterface)
+            ((PCControlInterface*)LpGame->controlInterface)->SetDevicesAcquired(0);
         break;
     case WM_SETFOCUS:
-        if (g_TrackGame->controlInterface)
-            ((PCControlInterface*)g_TrackGame->controlInterface)->SetDevicesAcquired(1);
+        if (LpGame->controlInterface)
+            ((PCControlInterface*)LpGame->controlInterface)->SetDevicesAcquired(1);
         break;
     case WM_MOVE:
     case WM_SIZE:
         if (g_MainWindowShown && IsIconic(g_MainWindow)) {
-            g_TrackGame->OnDeactivate();
+            LpGame->OnDeactivate();
         } else {
             GetClientRect(window, &rect);
             ClientToScreen(window, (POINT*)&rect.left);
             ClientToScreen(window, (POINT*)&rect.right);
-            g_TrackGame->SetWindowRect((Win32Rect*)&rect);
+            LpGame->SetWindowRect((Win32Rect*)&rect);
         }
         break;
     case WM_CLOSE:
-        g_TrackGame->Shutdown();
+        LpGame->Shutdown();
         DestroyWindow(g_MainWindow);
         PostQuitMessage(0);
         return 0;
     case WM_ACTIVATEAPP:
         g_AppActive = wParam;
         if (wParam) {
-            g_TrackGame->OnActivate();
-            if (g_TrackGame->controlInterface)
-                ((PCControlInterface*)g_TrackGame->controlInterface)->SetDevicesAcquired(1);
-            if (g_TrackGame->imeLibrary)
+            LpGame->OnActivate();
+            if (LpGame->controlInterface)
+                ((PCControlInterface*)LpGame->controlInterface)->SetDevicesAcquired(1);
+            if (LpGame->imeLibrary)
                 RestoreImeStatus();
         } else {
-            g_TrackGame->OnDeactivate();
+            LpGame->OnDeactivate();
         }
         break;
     case WM_CHAR:
-        g_TrackGame->OnChar(wParam);
+        LpGame->OnChar(wParam);
         break;
     case WM_KEYDOWN:
-        g_TrackGame->OnKeyDown(wParam);
+        LpGame->OnKeyDown(wParam);
         break;
     case WM_SYSCOMMAND:
         // No menu, screen saver or power saving while the game is active.

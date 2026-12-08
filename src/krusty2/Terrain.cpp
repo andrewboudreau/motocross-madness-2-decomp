@@ -138,7 +138,7 @@ Terrain* Terrain::Load(int host, TerrainStream* stream, int loadChildren, Terrai
     GameObject::SetRenderContext((void*)host);
     int surfaceFlags = halfFormat ? 8 : 0;
     surfaceDesc = *desc;
-    g_pTerrainQualityTable = g_TrackGame->bladeRenderer ? g_terrainQualityHardware : g_terrainQualitySoftware;
+    g_pTerrainQualityTable = LpGame->bladeRenderer ? g_terrainQualityHardware : g_terrainQualitySoftware;
     SelectQuality(quality);
     if (field0xc40)
         hasLightManager = 1;
@@ -362,19 +362,19 @@ int Terrain::Render3D()
     unsigned int start = ReadClock();
 
     if (!g_terrainDualTextureProbed) {
-        if (g_TrackGame->bladeRenderer) {
+        if (LpGame->bladeRenderer) {
             canSinglePassDual = 0;
             lowestQualityOverride = 0;
         } else {
             char key[256];
             sprintf(key, "DriverInfo\\%s\\CanRenderDualTextureInSinglePass",
-                    g_TrackGame->display->driverGuidText);
-            int canDual = g_TrackGame->GetRegistryInt(key, -1);
+                    LpGame->display->driverGuidText);
+            int canDual = LpGame->GetRegistryInt(key, -1);
             if (canDual == 0 || canDual == 1) {
                 canSinglePassDual = canDual;
                 sprintf(key, "DriverInfo\\%s\\TerrainDetailTextureMethod",
-                        g_TrackGame->display->driverGuidText);
-                int method = g_TrackGame->GetRegistryInt(key, 1);
+                        LpGame->display->driverGuidText);
+                int method = LpGame->GetRegistryInt(key, 1);
                 if (method < 0 || method > 2)
                     method = 1;
                 if (method == 2) {
@@ -410,13 +410,13 @@ int Terrain::Render3D()
                     ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 1, 1);
                     ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 4, 1);
                     ((TerrainRenderTarget*)renderContext)->device->SetTexture(1, NULL);
-                    g_TrackGame->SetRegistryInt(key, passes == 1);
+                    LpGame->SetRegistryInt(key, passes == 1);
                     if (passes == 1) {
                         canSinglePassDual = 1;
                         lowestQualityOverride = 0;
                         sprintf(key, "DriverInfo\\%s\\TerrainDetailTextureMethod",
-                                g_TrackGame->display->driverGuidText);
-                        g_TrackGame->SetRegistryInt(key, 1);
+                                LpGame->display->driverGuidText);
+                        LpGame->SetRegistryInt(key, 1);
                     }
                     g_terrainQualityValue = g_pTerrainQualityTable[qualityIndex].hasDetailPass;
                 }
@@ -448,7 +448,7 @@ int Terrain::Render3D()
         ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 1, 4);
         ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 2, 2);
         ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 3, 0);
-        if (g_TrackGame->bladeRenderer)
+        if (LpGame->bladeRenderer)
             ((TerrainRenderTarget*)renderContext)->SetRenderState(9, 1, 0);
         else
             ((TerrainRenderTarget*)renderContext)->SetRenderState(9, 2, 0);
@@ -456,12 +456,12 @@ int Terrain::Render3D()
     ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 4, 1);
 
     if (lowestQualityOverride && detailTexture) {
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x10, g_TrackGame->magFilter);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x11, g_TrackGame->minFilter);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x12, g_TrackGame->mipFilter);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 0x10, g_TrackGame->magFilter);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 0x11, g_TrackGame->minFilter);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 0x12, g_TrackGame->mipFilter);
+        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x10, LpGame->magFilter);
+        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x11, LpGame->minFilter);
+        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x12, LpGame->mipFilter);
+        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 0x10, LpGame->magFilter);
+        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 0x11, LpGame->minFilter);
+        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 0x12, LpGame->mipFilter);
         closeUpStateSet = 0;
         ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0xb, 1);
         ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 0xb, 0);
@@ -479,7 +479,7 @@ int Terrain::Render3D()
             return 0;
         ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0xb, 0);
     } else {
-        if (!g_TrackGame->bladeRenderer && detailTexture && g_terrainQualityValue) {
+        if (!LpGame->bladeRenderer && detailTexture && g_terrainQualityValue) {
             ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 1, 4);
             ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 2, 2);
             ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 3, 0);
@@ -494,7 +494,7 @@ int Terrain::Render3D()
             ((TerrainRenderTarget*)renderContext)->SetRenderState(0x1d, 0, 0);
             ((DrawableGridNode*)heightField)->DrawVisible(renderContext);
         }
-        if (!g_TrackGame->bladeRenderer && detailTexture && g_terrainQualityValue) {
+        if (!LpGame->bladeRenderer && detailTexture && g_terrainQualityValue) {
             detailTexture->SetAsTexture();
             ((TerrainRenderTarget*)renderContext)->SetRenderState(0x1b, 1, 0);
             ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 1, 4);
@@ -502,14 +502,14 @@ int Terrain::Render3D()
             ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 3, 0);
             ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 4, 2);
             ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 5, 2);
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x10, g_TrackGame->magFilter);
+            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x10, LpGame->magFilter);
             ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x11, 2);
             ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x12, 1);
             if (!((DrawableGridNode*)heightField)->DrawVisibleWithDetail(renderContext, reinterpret_cast<int>(detailTexture)))
                 return 0;
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x10, g_TrackGame->magFilter);
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x11, g_TrackGame->minFilter);
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x12, g_TrackGame->mipFilter);
+            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x10, LpGame->magFilter);
+            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x11, LpGame->minFilter);
+            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x12, LpGame->mipFilter);
         }
     }
     ((TerrainRenderTarget*)renderContext)->SetRenderState(4, savedPerspective, 0);
@@ -518,9 +518,9 @@ int Terrain::Render3D()
     GameObject::Render3D();
     g_terrainRender3DTicks = ReadClock() - start;
 
-    if (g_TrackGame->testKey && g_TrackGame->debugOverlay) {
+    if (LpGame->testKey && LpGame->debugOverlay) {
         if (g_terrainDebugPage < 0) {
-            int page = g_TrackGame->debugOverlay->nextPage++;
+            int page = LpGame->debugOverlay->nextPage++;
             g_terrainDebugPage = page;
         }
         g_terrainAgeTime0Peak.Record(g_terrainAgeTime0);
@@ -533,46 +533,46 @@ int Terrain::Render3D()
         g_terrainRender3DPeak.Record(g_terrainRender3DTicks);
         g_terrainTotalTicks = g_terrainPrepareGeometryTicks + g_terrainRender3DTicks;
         g_terrainTotalPeak.Record(g_terrainTotalTicks);
-        g_TrackGame->debugOverlay->Title(g_terrainDebugPage, "Terrain Tolerance:%d",
+        LpGame->debugOverlay->Title(g_terrainDebugPage, "Terrain Tolerance:%d",
                                                       drawDistance);
-        g_TrackGame->debugOverlay->Print(g_terrainDebugPage, "Memory %d",
+        LpGame->debugOverlay->Print(g_terrainDebugPage, "Memory %d",
                                                       g_MemTagStack->GetBytes("Terrain"));
-        g_TrackGame->debugOverlay->Print(g_terrainDebugPage, "AgeTime %d(%d) %d(%d)",
+        LpGame->debugOverlay->Print(g_terrainDebugPage, "AgeTime %d(%d) %d(%d)",
                                                       g_terrainAgeTime0, g_terrainAgeTime1,
                                                       g_terrainAgeTime0Peak.Peak(),
                                                       g_terrainAgeTime1Peak.Peak());
-        g_TrackGame->debugOverlay->Print(g_terrainDebugPage, "Setup   %d %d",
+        LpGame->debugOverlay->Print(g_terrainDebugPage, "Setup   %d %d",
                                                       profileSetup, g_terrainSetupPeak.Peak());
-        g_TrackGame->debugOverlay->Print(g_terrainDebugPage, "Eval    %d[%d] %d",
+        LpGame->debugOverlay->Print(g_terrainDebugPage, "Eval    %d[%d] %d",
                                                       profileEval, vertexErrorTests,
                                                       g_terrainEvalPeak.Peak());
-        g_TrackGame->debugOverlay->Print(g_terrainDebugPage, "Mesh    %d[%d] %d",
+        LpGame->debugOverlay->Print(g_terrainDebugPage, "Mesh    %d[%d] %d",
                                                       profileMesh, bufferRebuilds,
                                                       g_terrainMeshPeak.Peak());
-        g_TrackGame->debugOverlay->Print(g_terrainDebugPage, "Cache   %d[%f] %d[%f]",
+        LpGame->debugOverlay->Print(g_terrainDebugPage, "Cache   %d[%f] %d[%f]",
                                                       g_terrainCacheCount,
                                                       g_terrainCacheBytes * (1.0f / 1048576.0f),
                                                       g_terrainCacheCountPeak.Peak(),
                                                       g_terrainCacheBytesPeak.Peak() * (1.0f / 1048576.0f));
-        g_TrackGame->debugOverlay->Print(g_terrainDebugPage, "  [%f]",
+        LpGame->debugOverlay->Print(g_terrainDebugPage, "  [%f]",
                                                       (ownedObjectArrayCount << 17) * (1.0f / 786432.0f));
-        g_TrackGame->debugOverlay->Print(g_terrainDebugPage, "Total   %d %d",
+        LpGame->debugOverlay->Print(g_terrainDebugPage, "Total   %d %d",
                                                       g_terrainTotalTicks, g_terrainTotalPeak.Peak());
-        g_TrackGame->debugOverlay->Print(g_terrainDebugPage, "Vertex Buffers %d (%d)",
+        LpGame->debugOverlay->Print(g_terrainDebugPage, "Vertex Buffers %d (%d)",
                                                       g_gridDrawMemory, g_gridDrawMemoryPeak);
-        g_TrackGame->debugOverlay->Print(g_terrainDebugPage, "PrepareGeometry% 3d (%d)",
+        LpGame->debugOverlay->Print(g_terrainDebugPage, "PrepareGeometry% 3d (%d)",
                                                       g_terrainPrepareGeometryTicks, g_terrainPrepareGeometryPeak.Peak());
-        g_TrackGame->debugOverlay->Print(g_terrainDebugPage, "Render3D%        3d (%d)",
+        LpGame->debugOverlay->Print(g_terrainDebugPage, "Render3D%        3d (%d)",
                                                       g_terrainRender3DTicks, g_terrainRender3DPeak.Peak());
-        g_TrackGame->debugOverlay->Print(g_terrainDebugPage, "Total%           3d (%d)",
+        LpGame->debugOverlay->Print(g_terrainDebugPage, "Total%           3d (%d)",
                                                       g_terrainTotalTicks, g_terrainTotalPeak.Peak());
-        g_TrackGame->debugOverlay->Print(g_terrainDebugPage, "Total Transforms %d",
+        LpGame->debugOverlay->Print(g_terrainDebugPage, "Total Transforms %d",
                                                       ((TerrainRenderTarget*)renderContext)->transformCount - transforms);
-        g_TrackGame->debugOverlay->Print(g_terrainDebugPage, "Total Triangles  %d",
+        LpGame->debugOverlay->Print(g_terrainDebugPage, "Total Triangles  %d",
                                                       ((TerrainRenderTarget*)renderContext)->triangleCount - triangles);
-        g_TrackGame->debugOverlay->Print(g_terrainDebugPage, "CanSinglePassDual %s",
+        LpGame->debugOverlay->Print(g_terrainDebugPage, "CanSinglePassDual %s",
                                                       canSinglePassDual ? "TRUE" : "FALSE");
-        g_TrackGame->debugOverlay->Print(g_terrainDebugPage, "SinglePassDual    %s",
+        LpGame->debugOverlay->Print(g_terrainDebugPage, "SinglePassDual    %s",
                                                       lowestQualityOverride ? "TRUE" : "FALSE");
     }
     g_MemTagStack->Pop(previousTag);

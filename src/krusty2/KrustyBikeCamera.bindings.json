@@ -18,7 +18,7 @@
   "?OnControlPress@FollowCamera@@UAEHPAUControlEvent@@PAUInputButtonState@@@Z": "0x00466ad0",
   "?RestoreCameraState@KrustyBikeCamera@@UAEXXZ": "0x00498280",
   "?SetCameraState@FollowCamera@@UAEXH@Z": "0x00466e50",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "_$E1": "0x004986c0",
   "_$E10": "0x004987b0",
   "_$E11": "0x004987a0",

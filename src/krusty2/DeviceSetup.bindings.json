@@ -48,7 +48,7 @@
   "?g_IsWindowsNT@@3HA": "0x0059ada8",
   "?g_KeyboardSubtype@@3HA": "0x005691f8",
   "?g_Pc98ScanCodes@@3PAHA": "0x00568df8",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "__imp__GetKeyNameTextA@12": "0x0055033c",
   "__imp__GetKeyboardType@4": "0x005502d0",
   "__imp__GetVersionExA@4": "0x00550268",

@@ -81,7 +81,7 @@
   "?Update@NetworkInterface@@QAEHM@Z": "0x004acde0",
   "?g_MemTagStack@@3PAVMemTagStack@@A": "0x0056df04",
   "?g_HiResMeter@@3PAVGameHiResMeterView@@A": "0x0056c470",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "?g_NetTime@@3HA": "0x0065b540",
   "?g_PrepFrameTime@@3HA": "0x0065b538",
   "?s_loadedFonts@FontTexture@@2VLoadedFontTextureManager@@A": "0x0065b478",

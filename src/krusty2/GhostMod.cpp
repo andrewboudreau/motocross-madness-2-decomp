@@ -43,7 +43,7 @@ void GhostMod1::StartFade(float duration)
 int GhostMod1::Tick(float frameTime)
 {
     if (timeRemaining != GHOST_MOD_NONE) {
-        float remaining = timeRemaining - g_TrackGame->frameTime;
+        float remaining = timeRemaining - LpGame->frameTime;
         timeRemaining = remaining > 0.0f ? remaining : 0.0f;
     }
     return GameObject::Tick(frameTime);

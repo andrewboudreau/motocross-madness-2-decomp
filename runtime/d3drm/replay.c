@@ -89,7 +89,7 @@ typedef struct RetailSymbol {
 } RetailSymbol;
 
 static const RetailSymbol kRetailSymbols[] = {
-    {"?g_TrackGame@@3PAVTrackGame@@A", 0x0056e26c},
+    {"?LpGame@@3PAVTrackGame@@A", 0x0056e26c},
     {"?g_LoadingEventLoaded@@3HA", 0x0059ae84},
     {"?SelectSeries@TrackGameMode@@QAEXH@Z", 0x005240e0},
     {"?LoadControllerChoice@TrackGameMode@@QAEXXZ", 0x00523000},
@@ -209,7 +209,7 @@ void PortedAutoRaceTick(void)
 
     if (!s_resolved) {
         s_resolved = 1;
-        s_trackGame = (BYTE**)GameSymbol("?g_TrackGame@@3PAVTrackGame@@A");
+        s_trackGame = (BYTE**)GameSymbol("?LpGame@@3PAVTrackGame@@A");
         s_loadingEventLoaded = (int*)GameSymbol("?g_LoadingEventLoaded@@3HA");
         s_selectSeries = (ThisInt)GameSymbol("?SelectSeries@TrackGameMode@@QAEXH@Z");
         s_loadControllerChoice = (ThisVoid)GameSymbol("?LoadControllerChoice@TrackGameMode@@QAEXXZ");
@@ -221,7 +221,7 @@ void PortedAutoRaceTick(void)
             LogLine("autorace: a game symbol is missing; the ported tick stays off");
             s_trackGame = NULL;
         } else {
-            LogLine("autorace: ported tick on (g_TrackGame cell at 0x%08lx)", (DWORD)s_trackGame);
+            LogLine("autorace: ported tick on (LpGame cell at 0x%08lx)", (DWORD)s_trackGame);
         }
     }
     if (!s_trackGame)
@@ -344,17 +344,17 @@ void LogFrameState(void)
         s_state = 2;
         if (!GetEnvironmentVariableA("MCM2_STATE_LOG", NULL, 0))
             return;
-        s_trackGame = (BYTE**)GameSymbol("?g_TrackGame@@3PAVTrackGame@@A");
+        s_trackGame = (BYTE**)GameSymbol("?LpGame@@3PAVTrackGame@@A");
         GetModuleFileNameA(NULL, path, sizeof(path));
         slash = strrchr(path, 0x5c);
         lstrcpyA(slash ? slash + 1 : path, "statelog.txt");
         s_stateLog = s_trackGame ? fopen(path, "w") : NULL;
         if (!s_stateLog) {
             LogLine("state log: off (%s)",
-                    s_trackGame ? "cannot write statelog.txt" : "g_TrackGame not found");
+                    s_trackGame ? "cannot write statelog.txt" : "LpGame not found");
             return;
         }
-        LogLine("state log: writing %s (g_TrackGame cell at 0x%08lx)", path, (DWORD)s_trackGame);
+        LogLine("state log: writing %s (LpGame cell at 0x%08lx)", path, (DWORD)s_trackGame);
         s_state = 1;
     }
     if (s_state != 1)

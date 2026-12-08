@@ -56,10 +56,10 @@ void KeyboardDevice::RepeatKeys(int list, int value)
 {
     for (int i = 0; i < axisBindings[list].m_count; i++) {
         ControlBinding* binding = axisBindings[list].Get(i);
-        binding->secondKeyTimer += g_TrackGame->frameTime;
-        binding->firstKeyTimer += g_TrackGame->frameTime;
+        binding->secondKeyTimer += LpGame->frameTime;
+        binding->firstKeyTimer += LpGame->frameTime;
         if (IsButtonDown(binding->firstKey, kModifierAny, NULL)) {
-            if (binding->firstKeyTimer - g_TrackGame->frameTime > binding->repeatInterval) {
+            if (binding->firstKeyTimer - LpGame->frameTime > binding->repeatInterval) {
                 binding->Recenter();
                 binding->firstKeyTimer = 0;
             }
@@ -69,7 +69,7 @@ void KeyboardDevice::RepeatKeys(int list, int value)
             }
         }
         if (IsButtonDown(binding->secondKey, kModifierAny, NULL)) {
-            if (binding->secondKeyTimer - g_TrackGame->frameTime > binding->repeatInterval) {
+            if (binding->secondKeyTimer - LpGame->frameTime > binding->repeatInterval) {
                 binding->Recenter();
                 binding->secondKeyTimer = 0;
             }
@@ -90,11 +90,11 @@ void KeyboardDevice::RepeatKeys(int list, int value)
 // kModifierExact asks for exactly the given keys.
 int KeyboardDevice::ModifierHolds(int modifier)
 {
-    if (!g_TrackGame->testKey && (modifier & kModifierDebug))
+    if (!LpGame->testKey && (modifier & kModifierDebug))
         return 0;
     if (modifier == kModifierAny)
         return 1;
-    if (g_TrackGame->testKey && modifier == kModifierDebug && keyStates[DIK_GRAVE].state == 1)
+    if (LpGame->testKey && modifier == kModifierDebug && keyStates[DIK_GRAVE].state == 1)
         return 1;
     if (modifier == kModifierNone)
         return modifierState == 0;

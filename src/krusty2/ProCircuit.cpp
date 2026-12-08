@@ -167,14 +167,14 @@ void ProCircuit::StartCareer(const char* name, int level, int classRule, int cou
     careerName[min(63, strlen(name))] = 0;
 
     char text[256];
-    g_TrackGame->LoadResourceString(0x14bc, messageText, 128);
-    g_TrackGame->LoadResourceString(0x14bd, text, 128);
+    LpGame->LoadResourceString(0x14bc, messageText, 128);
+    LpGame->LoadResourceString(0x14bd, text, 128);
     strcat(messageText, "\n");
     strcat(messageText, text);
-    g_TrackGame->LoadResourceString(0x14be, text, 128);
+    LpGame->LoadResourceString(0x14be, text, 128);
     strcat(messageText, "\n");
     strcat(messageText, text);
-    g_TrackGame->LoadResourceString(0x14bf, text, 128);
+    LpGame->LoadResourceString(0x14bf, text, 128);
     strcat(messageText, "\n");
     strcat(messageText, text);
     careerFlags = 0;
@@ -200,13 +200,13 @@ void ProCircuit::StartCareer(const char* name, int level, int classRule, int cou
             UNKNOWN_COPY_TEXT(racers[i].racerName, racerNames[n])
             used[n] = 1;
         } else {
-            UNKNOWN_COPY_TEXT(racers[i].racerName, g_TrackGame->mode.profileName)
+            UNKNOWN_COPY_TEXT(racers[i].racerName, LpGame->mode.profileName)
         }
         racers[i].raceStats = zero;
         racers[i].totalStats = zero;
     }
 
-    KrustyUI* ui = g_TrackGame->ui;
+    KrustyUI* ui = LpGame->ui;
     int rider;
     for (rider = 0; rider < ui->riderCount; rider++) {
         if (ui->riders[rider].availability == 1)
@@ -214,7 +214,7 @@ void ProCircuit::StartCareer(const char* name, int level, int classRule, int cou
     }
     UNKNOWN_COPY_TEXT(racers[0].riderModel, ui->riders[rider].modelFile)
 
-    ui = g_TrackGame->ui;
+    ui = LpGame->ui;
     int bike;
     for (bike = 0; bike < ui->bikeCount; bike++) {
         if (ui->manufacturers[ui->bikes[bike].manufacturer].availability == 1) {
@@ -237,11 +237,11 @@ found:
     UNKNOWN_COPY_TEXT(racers[0].bikeModel,
                       ui->manufacturers[ui->bikes[bike].manufacturer].modelFile)
     UNKNOWN_COPY_TEXT(racers[0].bikeName,
-                    g_TrackGame->ui->bikes[bike].texture)
+                    LpGame->ui->bikes[bike].texture)
     UNKNOWN_COPY_TEXT(racers[0].bikeDisplayName,
-                    g_TrackGame->ui->bikes[bike].displayName)
-    racers[0].engineSize = g_TrackGame->ui->bikes[bike].engineSize;
-    racers[0].fourStroke = g_TrackGame->ui->bikes[bike].fourStroke;
+                    LpGame->ui->bikes[bike].displayName)
+    racers[0].engineSize = LpGame->ui->bikes[bike].engineSize;
+    racers[0].fourStroke = LpGame->ui->bikes[bike].fourStroke;
     DebugFree(used, __FILE__, 273);
 }
 
@@ -287,7 +287,7 @@ int ProCircuit::AdvanceAfterRace()
             raceIndex = 1;
             maxAvailability = 3;
             PickComputerRacers();
-            g_TrackGame->LoadResourceString(0x145c, title, 128);
+            LpGame->LoadResourceString(0x145c, title, 128);
         }
         break;
     case 2:
@@ -295,16 +295,16 @@ int ProCircuit::AdvanceAfterRace()
             series = 3;
             raceIndex = 1;
             PickComputerRacers();
-            g_TrackGame->LoadResourceString(0x145c, title, 128);
+            LpGame->LoadResourceString(0x145c, title, 128);
         }
         break;
     case 3:
         if (done || (bonus && !placed)) {
             careerFlags |= 8;
             racers[0].money += (int)(racers[0].debts * -1.1f);
-            g_TrackGame->LoadResourceString(0x145c, title, 128);
+            LpGame->LoadResourceString(0x145c, title, 128);
             if (racers[0].totalStats.rank <= 3)
-                *(unsigned char*)&g_TrackGame->mode.bikeUnlockFlags |= 1;
+                *(unsigned char*)&LpGame->mode.bikeUnlockFlags |= 1;
         }
         break;
     default:
@@ -313,7 +313,7 @@ int ProCircuit::AdvanceAfterRace()
             series = 1;
             raceIndex = 1;
             PickComputerRacers();
-            g_TrackGame->LoadResourceString(0x145c, title, 128);
+            LpGame->LoadResourceString(0x145c, title, 128);
         }
         break;
     }
@@ -332,7 +332,7 @@ int ProCircuit::AdvanceAfterRace()
         id = raceIndex + 0x1517;
         break;
     }
-    g_TrackGame->LoadResourceString(id, text, 1024);
+    LpGame->LoadResourceString(id, text, 1024);
     if (title[0]) {
         sprintf(messageText, "%s\n\n%s", title, text);
         return 1;
@@ -358,10 +358,10 @@ int ProCircuit::ReadSchedule(ParameterBlock* block,
             block->GetString(key, "", value, -1);
             schedule->tracks[i].trackKey = (char*)DebugMalloc(strlen(value) + 1, __FILE__, 438);
             sprintf(schedule->tracks[i].trackKey, "%s", value);
-            g_TrackGame->mode.FindFileDirectory((int)directory, schedule->tracks[i].trackKey,
+            LpGame->mode.FindFileDirectory((int)directory, schedule->tracks[i].trackKey,
                                                              "env", path);
-            g_TrackGame->sceneObject->SetSceneDirectory(path);
-            g_TrackGame->sceneObject->ReadSceneName(key, schedule->tracks[i].trackKey, 0,
+            LpGame->sceneObject->SetSceneDirectory(path);
+            LpGame->sceneObject->ReadSceneName(key, schedule->tracks[i].trackKey, 0,
                                                                       "scn", NULL, NULL);
             schedule->tracks[i].displayName = (char*)DebugMalloc(strlen(key) + 1, __FILE__, 453);
             strcpy(schedule->tracks[i].displayName, key);
@@ -378,7 +378,7 @@ int ProCircuit::ReadSchedule(ParameterBlock* block,
 
 void ProCircuit::PickComputerRacers()
 {
-    KrustyUI* ui = g_TrackGame->ui;
+    KrustyUI* ui = LpGame->ui;
     int bikeKind = 0;
     int riderKind = 0;
     int i;
@@ -396,14 +396,14 @@ void ProCircuit::PickComputerRacers()
     for (int racer = 1; racer < racerCount; racer++) {
         KrustyUIModelRecord* rider;
         do {
-            ui = g_TrackGame->ui;
+            ui = LpGame->ui;
             rider = &ui->riders[(int)(UNKNOWN_RANDOM_UNIT() * (ui->riderCount - 1))];
         } while (rider->uiModel || rider->availability != riderKind);
         UNKNOWN_COPY_TEXT(racers[racer].riderModel, rider->modelFile)
 
         KrustyUIBikeRecord* bike;
         for (;;) {
-            ui = g_TrackGame->ui;
+            ui = LpGame->ui;
             bike = &ui->bikes[(int)(UNKNOWN_RANDOM_UNIT() * (ui->bikeCount - 1))];
             if (bike->engineSizeSelectable)
                 continue;
@@ -433,7 +433,7 @@ void ProCircuit::PickComputerRacers()
         }
     found:
         UNKNOWN_COPY_TEXT(racers[racer].bikeModel,
-                        g_TrackGame->ui->manufacturers[bike->manufacturer].modelFile)
+                        LpGame->ui->manufacturers[bike->manufacturer].modelFile)
         UNKNOWN_COPY_TEXT(racers[racer].bikeName, bike->texture)
         UNKNOWN_COPY_TEXT(racers[racer].bikeDisplayName, bike->displayName)
         racers[racer].engineSize = bike->engineSize;

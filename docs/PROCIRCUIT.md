@@ -159,7 +159,7 @@ TrackGame/module temporaries. Local order, scopes and a `kind` copy do not
 move it, nor do per-case circuit locals, a `TrackGame* game` local, a
 const/register circuit, an inline circuit getter or a circuit macro (exact
 PCNewEventDlg slot 29 has the same source shape and retail's order).
-g_TrackGame->proCircuit read in every case, a leading `kind` local and
+LpGame->proCircuit read in every case, a leading `kind` local and
 `self = this` are worse or the same, and no typedef count (0..63) ahead of
 the TU makes 0x004d8fc0 or 0x004d9860 exact, so it is not a symbol-arena
 tie-break.
@@ -180,10 +180,10 @@ game/kind/circuit declaration orders with an int, unsigned or const kind
 
 2026-11, second pass. Retail scan: of the dialogs' HandleEvent methods only
 0x004d8fc0, 0x004d9860 and exact PCCompleteDlg 0x004da1b0 load the kind
-into ecx, and in 0x004da1b0 that is because the g_TrackGame temporary (eax)
+into ecx, and in 0x004da1b0 that is because the LpGame temporary (eax)
 is still live when the kind is loaded (its init case calls
-g_TrackGame->proCircuit->Save first); exact PCNewEventDlg 0x004d9fd0 has the
-kind in eax as the candidates here do. So retail keeps a g_TrackGame-derived
+LpGame->proCircuit->Save first); exact PCNewEventDlg 0x004d9fd0 has the
+kind in eax as the candidates here do. So retail keeps a LpGame-derived
 value live across the kind load in these two as well, and the fee/cash
 rotation (series eax, fee ecx stored first, cash eax, shortfall in edx)
 follows from it. No source form found that does it, all 836 unless noted:
@@ -193,7 +193,7 @@ the circuit through `CircuitOf(game)`, a `TrackGame*&` or a parameterless
 inline getter, the kind through an inline accessor, each against six
 init-store forms (72 combinations: 836, 750 for the member-first stores
 `entryFee = ...; playerCash = ...; cashShortfall = entryFee - playerCash;`,
-99-101 for the others); g_TrackGame->proCircuit written out at any one of
+99-101 for the others); LpGame->proCircuit written out at any one of
 the three init reads (836; 750 or 86 with member-first stores); a `game`
 local kept live into the init case (89: TrackGame in ecx, kind in eax); the
 kind read before the circuit (91/883). A throwaway extra store or test in
@@ -210,7 +210,7 @@ through a `TrackGame* game` local) crossed with five init-store forms
 locals then the stores, chained `int fee = entryFee = ...`): best 836,
 kind-first 91/883. Read first, the kind takes eax and TrackGame ecx;
 retail's register picks need the TrackGame temporary in eax across the kind
-load with the circuit read from it afterwards (`mov eax, [g_TrackGame]; ...
+load with the circuit read from it afterwards (`mov eax, [LpGame]; ...
 mov ecx, [ebx + 8]; mov edi, [eax + 0x3444]`), and the command case never
 reads that eax again.
 

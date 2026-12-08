@@ -4,7 +4,7 @@ The linked body is src/krusty2/EcoSystem.cpp. Offsets from the retail body: the
 definition's +0x204 collision count, +0x208 the 0x24-byte collision definitions (+0x00 type,
 +0x04 start, +0x10 end, +0x1c radius, +0x20 height), +0x20c the object table it allocates,
 and model LOD 0's +0x1e8 indices (unsigned shorts), +0x1ec vertices (0x20-byte, position
-first), +0x1f0 vertex count and +0x1f4 index count. g_TrackGame 0x0056e26c +0x10 display;
+first), +0x1f0 vertex count and +0x1f4 index count. LpGame 0x0056e26c +0x10 display;
 g_MemTagStack 0x0056df04. Types run over 0 (model hull), 1 (16-sided cylinder hull built
 with fcos/fsin), 2 (sphere), 3 (capsule) and unknown values; counts include zero (early
 return, table cleared).

@@ -9,7 +9,7 @@
 #include "../../src/krusty2/ControlInterface.h"
 #include "../../src/krusty2/KeyboardDevice.h"
 static BYTE referenceSpace[0x800000]={1};
-TrackGame* g_TrackGame;
+TrackGame* LpGame;
 static DWORD gameWords[(sizeof(TrackGame)+3)/4];
 static DWORD controlWords[(sizeof(ControlInterface)+3)/4];
 static DWORD keyboardWords[(sizeof(KeyboardDevice)+3)/4];
@@ -42,12 +42,12 @@ static int Map(const char* path){
 static unsigned checks;
 static void Check(int control,int kind,int modifier,int eventControl,int eventKind,int keyboard,int state,int testKey,int key) {
  memset(gameWords,0,sizeof(gameWords));memset(controlWords,0,sizeof(controlWords));memset(keyboardWords,0,sizeof(keyboardWords));
- g_TrackGame=(TrackGame*)gameWords;
- g_TrackGame->controlInterface=(ControlInterface*)controlWords;
- g_TrackGame->testKey=testKey;
- g_TrackGame->controlInterface->keyboard=keyboard?(KeyboardDevice*)keyboardWords:0;
+ LpGame=(TrackGame*)gameWords;
+ LpGame->controlInterface=(ControlInterface*)controlWords;
+ LpGame->testKey=testKey;
+ LpGame->controlInterface->keyboard=keyboard?(KeyboardDevice*)keyboardWords:0;
  KeyboardProbe::Seed((KeyboardDevice*)keyboardWords,state,key);
- *(TrackGame**)0x56e26c=g_TrackGame;
+ *(TrackGame**)0x56e26c=LpGame;
  ControlEvent event={eventControl,eventKind,0x12345678,-1,0x87654321};
  DWORD gameBefore[sizeof(gameWords)/4],controlBefore[sizeof(controlWords)/4],keyBefore[sizeof(keyboardWords)/4];
  memcpy(gameBefore,gameWords,sizeof(gameWords));memcpy(controlBefore,controlWords,sizeof(controlWords));memcpy(keyBefore,keyboardWords,sizeof(keyboardWords));
@@ -65,14 +65,14 @@ int main(int argc,char** argv) {
  for(int debug=0;debug<2;++debug)for(int key=0;key<3;++key)for(int match=0;match<4;++match)
   Check(0x57,0,masks[m],(match&1)?0x57:0x43,(match&2)?0:1,keyboard,states[s],debug,key);
  // Independent ordinary outcomes, including short circuit before global use.
- ControlEvent event={0x57,0,0,0,0};g_TrackGame=0;
+ ControlEvent event={0x57,0,0,0,0};LpGame=0;
  if(TestInputEvent(0x43,0,&event,0x80) || TestInputEvent(0x57,1,&event,0x80))return 5;
- g_TrackGame=(TrackGame*)gameWords;g_TrackGame->controlInterface=(ControlInterface*)controlWords;
- g_TrackGame->controlInterface->keyboard=0;
+ LpGame=(TrackGame*)gameWords;LpGame->controlInterface=(ControlInterface*)controlWords;
+ LpGame->controlInterface->keyboard=0;
  if(TestInputEvent(0x57,0,&event,0x80)!=1)return 6;
- g_TrackGame->controlInterface->keyboard=(KeyboardDevice*)keyboardWords;g_TrackGame->testKey=0;
+ LpGame->controlInterface->keyboard=(KeyboardDevice*)keyboardWords;LpGame->testKey=0;
  if(TestInputEvent(0x57,0,&event,0x80))return 7;
- g_TrackGame->testKey=1;KeyboardProbe::Seed((KeyboardDevice*)keyboardWords,0,1);
+ LpGame->testKey=1;KeyboardProbe::Seed((KeyboardDevice*)keyboardWords,0,1);
  if(TestInputEvent(0x57,0,&event,0x80)!=1 || TestInputEvent(0x57,0,&event,0x80000000)!=1)return 8;
  printf("Input predicate: %u complete event and modifier cases match\n",checks);return 0;
 }

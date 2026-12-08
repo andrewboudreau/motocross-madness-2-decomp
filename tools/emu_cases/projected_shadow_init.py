@@ -5,7 +5,7 @@ The linked body is src/krusty2/ProjectedShadow.cpp (reached from the
 quarry loader's direct ProjectedShadow::Init call). The render target (this+0x18, set before
 the call; GameObject::SetRenderContext is logged) carries the capability words +0x1b0/+0x1b4/
 +0x1bc, a display whose driver name (+0x4bc, up to 0xe0 characters, the query buffer being 0x100) feeds the
-"DriverInfo\\%s\\DestColorShadow" query (g_TrackGame slot 22, answering the case's flag), the
+"DriverInfo\\%s\\DestColorShadow" query (LpGame slot 22, answering the case's flag), the
 saved width/height/surface (+0xc/+0x10/+0x48), the owner (+0x8) and the device (+0x50, slot 13
 logged). IsFormatSupported (slot 13) answers per format. operator new returns null or a
 fresh object with a fake vtable; the texture's Create (slot 4) and PageLock (surface slot 37)

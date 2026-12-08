@@ -13,7 +13,7 @@ int ActualPixelFormatBytesPerPixel(int);
 static BYTE referenceSpace[0x800000]={1};
 struct Surface {DWORD table;int locks,unlocks;BYTE rest[20];};
 struct World {BYTE source[0xd0],copy[0xd0],games[2][0x80],managers[2][32],groups[2][32],palettes[2][0x710],surfacePalettes[2][32],pixels[2][64];Surface surfaces[2];};
-static World world;TrackGame* g_TrackGame;
+static World world;TrackGame* LpGame;
 struct Scenario {int seed,cached,format,keyEnabled,key,caps,pitch,width,height,minimum,surface,lockResult,unlockResult,created,keyResult,failNew,allocationAlias,throwAt,mutateAt,mutation,invalid;};
 static Scenario scenario;
 struct State {World world;int game,live,registered,deleted;};
@@ -26,13 +26,13 @@ static void Fail(int code){printf("Invariant%d check%d ref%d last%d\n",code,chec
 template<class T>static DWORD Address(T p){if(sizeof(p)!=4)Fail(80);union{T p;DWORD a;}u;u.p=p;return u.a;}
 static int Identity(const void* p){if(!p)return 0;if(p==world.source)return 1;if(p==world.copy)return 2;for(int i=0;i<2;++i){if(p==world.games[i])return 10+i;if(p==world.managers[i])return 20+i;if(p==world.groups[i])return 30+i;if(p==world.palettes[i])return 40+i;if(p==world.surfacePalettes[i])return 50+i;if(p==world.pixels[i])return 60+i;if(p==&world.surfaces[i])return 70+i;}return(int)p;}
 static void* Allocated(){return scenario.allocationAlias?(void*)world.source:(void*)world.copy;}
-static void FromReference(){if(retailActive)g_TrackGame=*(TrackGame**)0x56e26c;}
-static void ToReference(){if(retailActive)*(TrackGame**)0x56e26c=g_TrackGame;}
-static void Snapshot(State& s){FromReference();s.world=world;s.game=Identity(g_TrackGame);s.live=live;s.registered=registered;s.deleted=deleted;}
+static void FromReference(){if(retailActive)LpGame=*(TrackGame**)0x56e26c;}
+static void ToReference(){if(retailActive)*(TrackGame**)0x56e26c=LpGame;}
+static void Snapshot(State& s){FromReference();s.world=world;s.game=Identity(LpGame);s.live=live;s.registered=registered;s.deleted=deleted;}
 static Event& Begin(int kind,const void* p=0,int a=0,int b=0,int c=0,int d=0){FromReference();if(observed.count>=16)Fail(81);Event& e=observed.events[observed.count++];e.kind=kind;e.who=Identity(p);e.args[0]=a;e.args[1]=b;e.args[2]=c;e.args[3]=d;return e;}
 static void Finish(){Snapshot(observed.events[observed.count-1].state);
  if(scenario.mutateAt==observed.count){switch(scenario.mutation){
- case 0:g_TrackGame=(TrackGame*)world.games[1];At(world.source,0x10)=(DWORD)world.managers[1];At(world.source,0x90)=(DWORD)world.groups[1];break;
+ case 0:LpGame=(TrackGame*)world.games[1];At(world.source,0x10)=(DWORD)world.managers[1];At(world.source,0x90)=(DWORD)world.groups[1];break;
  case 1:At(world.source,0x70)=(DWORD)&world.surfaces[1];At(world.source,0x78)=(DWORD)world.surfacePalettes[1];break;
  case 2:At(world.source,0x20)=565;At(world.source,0x14)=17;At(world.source,0x18)=19;At(world.source,0x1c)=3;break;
  case 3:At(world.source,0x30)=1;At(world.source,0x34)=123;At(world.source,0x2c)=(DWORD)world.palettes[1];break;
@@ -79,7 +79,7 @@ static void Invoke(){union{TextureMap*(Hooks::*method)();DWORD address;}call;cal
 static void Run(int retail){retailActive=retail;memset(&observed,0,sizeof(observed));observed.result=-999;live=registered=deleted=0;memset(&world,0x65+scenario.seed%15,sizeof(world));
  for(int n=0;n<2;++n){At(world.games[n],0x3c)=(DWORD)world.managers[1-n];At(world.groups[n],0)=10+n;world.surfaces[n].table=(DWORD)surfaceTable;world.surfaces[n].locks=world.surfaces[n].unlocks=0;for(int j=0;j<0x710;++j)world.palettes[n][j]=(BYTE)(j*37+n*31+scenario.seed);for(j=0;j<64;++j)world.pixels[n][j]=(BYTE)(j*17+n*23+scenario.seed);}
  At(world.source,0)=(DWORD)textureTables[0];At(world.source,0x10)=(DWORD)world.managers[0];At(world.source,0x14)=scenario.width;At(world.source,0x18)=scenario.height;At(world.source,0x1c)=scenario.minimum;At(world.source,0x20)=scenario.format;At(world.source,0x2c)=(DWORD)world.palettes[0];At(world.source,0x30)=scenario.keyEnabled;At(world.source,0x34)=scenario.key;At(world.source,0x68)=scenario.cached?0x101:0x100;At(world.source,0x70)=scenario.surface?(DWORD)&world.surfaces[0]:0;At(world.source,0x78)=(DWORD)world.surfacePalettes[0];At(world.source,0x90)=(DWORD)world.groups[0];
- g_TrackGame=(TrackGame*)world.games[0];if(scenario.invalid==1)g_TrackGame=0;if(scenario.invalid==2)At(world.source,0x90)=0;if(scenario.invalid==3)At(world.source,0x2c)=0;ToReference();try{Invoke();}catch(int code){observed.exception=code;}Snapshot(observed.state);
+ LpGame=(TrackGame*)world.games[0];if(scenario.invalid==1)LpGame=0;if(scenario.invalid==2)At(world.source,0x90)=0;if(scenario.invalid==3)At(world.source,0x2c)=0;ToReference();try{Invoke();}catch(int code){observed.exception=code;}Snapshot(observed.state);
 }
 static void Compare(){Run(1);expected=observed;Run(0);++checks;if(memcmp(&expected,&observed,sizeof(observed))){BYTE* a=(BYTE*)&expected,*b=(BYTE*)&observed;int i=0;while(a[i]==b[i])++i;printf("Mismatch%d offset%d %02x/%02x cached%d format%d key%d/%x caps%x pitch%d statuses%d,%d,%d fail%d alias%d invalid%d throw%d mutate%d/%d events%d/%d\n",checks,i,a[i],b[i],scenario.cached,scenario.format,scenario.keyEnabled,scenario.key,scenario.caps,scenario.pitch,scenario.lockResult,scenario.unlockResult,scenario.created,scenario.failNew,scenario.allocationAlias,scenario.invalid,scenario.throwAt,scenario.mutateAt,scenario.mutation,expected.count,observed.count);fflush(stdout);ExitProcess(2);}}
 static void Base(){memset(&scenario,0,sizeof(scenario));scenario.seed=19;scenario.format=555;scenario.width=8;scenario.height=4;scenario.minimum=1;scenario.surface=1;scenario.pitch=34;scenario.created=1;scenario.keyResult=-7;scenario.key=0x5321;}

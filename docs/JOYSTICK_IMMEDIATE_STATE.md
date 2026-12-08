@@ -28,7 +28,7 @@ retail pushes the zero register (`push ebp`), the candidate pushes eax. The
 candidate assigns and copies the new state in one statement
 (`int pressed = buttonStates[i].state = state.buttons[i] >> 7;`) and passes
 that copy in the release block. The copy stays in eax while the arguments are
-loaded, so the release block loads `joystickIndex` and `g_TrackGame` into
+loaded, so the release block loads `joystickIndex` and `LpGame` into
 ecx/edx as retail does, and the press block and the POV copy follow in
 retail's eax, ecx, edx cycle. With `pressed` stored by its own statement VC6
 replaces it by 0 after the `== 0` test, whether the argument is written
@@ -145,7 +145,7 @@ are copied without interpretation. The argument is unused.
 
 The native test independently proves these canonical bodies with relocations
 resolved. The separately compiled candidate imports only FeedAxis, QueueEvent,
-the existing `g_TrackGame` pointer and CRT `__fltused`; it has no static
+the existing `LpGame` pointer and CRT `__fltused`; it has no static
 initializer or EH data. SetFromAxis is a transitive dependency of FeedAxis.
 The test also proves the exact retail Update-to-reader call site. No new
 provider or alias is needed for these dependencies.

@@ -68,7 +68,7 @@
   "?QuerySegmentObstacles@@YAHPAUVec3@@MHHPAPAVCollisionObject@@M00PAMH@Z$ehhandler": "0x0054992a",
   "?IntersectLines@@YAHMMMMMMMMPAM0@Z": "0x0047b800",
   "?Vec3SubtractCall@@YAPAUVec3@@PAU1@PBU1@1@Z": "0x00421d00",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "?g_TypeRegistry@@3PAVTypeRegistry@@A": "0x00575744",
   "?g_ObstacleDebugLeftLine@@3PAUVec3@@A": "0x005779d8",
   "?g_ObstacleDebugUpperHit@@3HA": "0x00577a00",

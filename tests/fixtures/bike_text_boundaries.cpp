@@ -20,7 +20,7 @@ extern "C" int BikeTextLayouts();
 
 static unsigned checks;
 static DWORD gameWords[(sizeof(TrackGame)+3)/4],gameBefore[(sizeof(TrackGame)+3)/4];
-TrackGame* g_TrackGame=(TrackGame*)gameWords;
+TrackGame* LpGame=(TrackGame*)gameWords;
 static DWORD pool[43],expectedPool[43];
 static int allocationFails,allocations,releases,lastLine,unwinds;
 static void* released;
@@ -103,7 +103,7 @@ static void TestFinder() {
     DWORD manager[sizeof(EventManager)/4];memset(manager,0x91,sizeof(manager));
     for(int mask=0;mask<32;mask++) for(int seed=0;seed<3;seed++) {
         memset(gameWords,0x61,sizeof(gameWords));memset(owners,0x72,sizeof(owners));
-        TrackGameViewOwner** fields[]={&g_TrackGame->supercrossEvent,&g_TrackGame->quarryEvent,&g_TrackGame->bajaEnduroEvent,&g_TrackGame->nationalEvent,&g_TrackGame->tagEvent};
+        TrackGameViewOwner** fields[]={&LpGame->supercrossEvent,&LpGame->quarryEvent,&LpGame->bajaEnduroEvent,&LpGame->nationalEvent,&LpGame->tagEvent};
         TextQueueOverlay* expected=0;int selected=0;
         for(int i=0;i<5;i++) {
             *fields[i]=(mask&(1<<i))?(TrackGameViewOwner*)owners[i]:0;
@@ -144,14 +144,14 @@ static void TestStrings() {
     const int sizes[]={0,1,8,128},ids[]={0,0x14d7,-1};char storage[256],expected[256];
     for(int seed=0;seed<32;seed++) for(int id=0;id<3;id++) for(int instance=0;instance<2;instance++)
     for(int capacity=0;capacity<4;capacity++) for(int mode=0;mode<2;mode++) {
-        memset(gameWords,0x63,sizeof(gameWords));g_TrackGame->resourceInstance=instance?(void*)0x12340000:0;
+        memset(gameWords,0x63,sizeof(gameWords));LpGame->resourceInstance=instance?(void*)0x12340000:0;
         memcpy(gameBefore,gameWords,sizeof(gameWords));memset(storage,0x54,sizeof(storage));memcpy(expected,storage,sizeof(storage));
         MakeText(resourceText,1+seed*3,seed);loadCalls=0;loadMode=mode;
         int n=strlen(resourceText);if(n>=sizes[capacity])n=sizes[capacity]-1;
         int success=instance && mode && n>0;
         if(success){memcpy(expected+16,resourceText,n);expected[16+n]=0;}
         else strcpy(expected+16,"Resource String Unavailable");
-        int answer=g_TrackGame->LoadResourceString(ids[id],storage+16,sizes[capacity]);
+        int answer=LpGame->LoadResourceString(ids[id],storage+16,sizes[capacity]);
         if(answer!=success || loadCalls!=instance || memcmp(storage,expected,sizeof(storage)) ||
            memcmp(gameBefore,gameWords,sizeof(gameWords)))ExitProcess(6);
         if(instance && (loadInstance!=(HINSTANCE)0x12340000 || loadId!=(UINT)ids[id] || loadBuffer!=storage+16 || loadSize!=sizes[capacity]))ExitProcess(7);

@@ -17,7 +17,7 @@ JoystickDevice::JoystickDevice(int index) : PCInputDevice(2)
     }
     for (int j = 0; j < 32; j++)
         buttonStates[j].state = 0;
-    directionFlipped = g_TrackGame->GetRegistryFlag("JoyDirectionFlipped", 0);
+    directionFlipped = LpGame->GetRegistryFlag("JoyDirectionFlipped", 0);
 }
 
 JoystickDevice::~JoystickDevice() {}
@@ -26,7 +26,7 @@ JoystickDevice::~JoystickDevice() {}
 // only "none" (0, 0x80000000 or 0x3f) is accepted.
 int JoystickDevice::IsButtonDown(int button, int modifier, InputButtonState* entry)
 {
-    KeyboardDevice* keyboard = g_TrackGame->controlInterface->keyboard;
+    KeyboardDevice* keyboard = LpGame->controlInterface->keyboard;
     if (((keyboard && keyboard->ModifierHolds(modifier)) ||
          (!keyboard && (modifier == 0 || modifier == (int)0x80000000 || modifier == 0x3f))) &&
         buttonStates[button].state == 1) {
@@ -150,7 +150,7 @@ int JoystickDevice::GetControlState(int control, int modifier, InputButtonState*
         }
         return 0;
     }
-    ControlMapping* mapping = g_TrackGame->controlInterface->mapping;
+    ControlMapping* mapping = LpGame->controlInterface->mapping;
     if (!mapping)
         return 0;
     mapping->GetJoystickButton(control, &control, joystickIndex);

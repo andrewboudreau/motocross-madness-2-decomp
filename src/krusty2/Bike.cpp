@@ -1514,7 +1514,7 @@ int Bike::ApplyPendingRespawn(float dt)
         return result;
     if (crashState) {
         if (crashTimer != 0.0f && wrecker->hadContact) {
-            crashTimer -= g_TrackGame->frameTime;
+            crashTimer -= LpGame->frameTime;
             if (crashTimer > crashGraceTime) {
                 wrecker->hadContact = 0;
             } else if (crashTimer <= 0.0f) {

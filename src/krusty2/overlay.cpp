@@ -81,7 +81,7 @@ Overlay* Overlay::Attach(RenderTarget* target, TextureMap* texture,
 
     if (withText)
         textService = TextService::Create(
-            textArchive, fontNames, fontCount, textFormat, g_TrackGame->textureManager, quadVertices[0].sx, quadVertices[0].sy,
+            textArchive, fontNames, fontCount, textFormat, LpGame->textureManager, quadVertices[0].sx, quadVertices[0].sy,
             quadVertices[2].sx - quadVertices[0].sx, quadVertices[2].sy - quadVertices[0].sy, textures);
     else
         textService = NULL;
@@ -90,7 +90,7 @@ Overlay* Overlay::Attach(RenderTarget* target, TextureMap* texture,
 
     if (!g_UnknownOverlayTexture689110) {
         g_UnknownOverlayTexture689110 =
-            new(__FILE__, 107) PCTextureMap(g_TrackGame->textureManager, 1);
+            new(__FILE__, 107) PCTextureMap(LpGame->textureManager, 1);
         g_UnknownOverlayTexture689110->CreateSurface(NULL, 0x100, 0x100, 0x100, 0x100,
                                                      Target()->surfacePixelFormat, Target()->surfacePixelFormat,
                                                      NULL, 8, NULL, 1, 0, 5, 6, NULL, 0x80, 0xff00ff);

@@ -83,7 +83,7 @@ PCControlInterface::PCControlInterface()
 // anyway. The first joystick becomes the active one.
 int PCControlInterface::CreateDevices()
 {
-    if (DirectInputCreateEx(g_TrackGame->instanceHandle, DIRECTINPUT_VERSION, IID_IDirectInput7A,
+    if (DirectInputCreateEx(LpGame->instanceHandle, DIRECTINPUT_VERSION, IID_IDirectInput7A,
                             (void**)&directInput, NULL) < 0)
         return 0;
     keyboard = new(__FILE__, 107) PCKeyboardDevice;

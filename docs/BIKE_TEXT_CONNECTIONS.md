@@ -23,7 +23,7 @@ or alternate storage was added.
 
 ## Receiver and lifetime evidence
 
-The shared `g_TrackGame` is already a TrackGame pointer. Its resource loader
+The shared `LpGame` is already a TrackGame pointer. Its resource loader
 reads the existing resource-instance member and calls LoadStringA. The former
 view declared a void return; the canonical method returns int. These callers
 ignore the result, retain the three argument values and order, and preserve

@@ -198,7 +198,7 @@ class ChatNameTagTests(unittest.TestCase):
             flags=canonical.section(flag.section_number)
             self.assertEqual((flags.name,flags.raw_size,flags.raw_ptr,flags.characteristics),('.bss',72,0,0xc0400080))
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},
-                             {'?g_TrackGame@@3PAVTrackGame@@A','_sprintf','__fltused',
+                             {'?LpGame@@3PAVTrackGame@@A','_sprintf','__fltused',
                               '__imp__SelectObject@8','__imp__DrawTextA@20','__imp__GetTextExtentPoint32A@16'})
             self.assertFalse(any(s.name.startswith('.CRT') for s in candidate.sections))
             sections=[(s.name,s.raw_size,s.characteristics) for s in candidate.sections if not s.name.startswith('.debug')]

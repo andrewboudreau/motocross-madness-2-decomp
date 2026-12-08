@@ -1,7 +1,7 @@
 """MultiPlayerDlg::SendStartMessage 0x004f2340, the lobby start message (tools/emu_diff.py case).
 
 The linked body is src/krusty2/SelectGamePicProcs.cpp. Offsets from the retail body:
-g_TrackGame (0x0056e26c) +8 the network (local player +0xc), +0x18 playerCount, +0x56c the
+LpGame (0x0056e26c) +8 the network (local player +0xc), +0x18 playerCount, +0x56c the
 KrustyUI (manufacturers +0x48, 200-byte records, model name +0x40; bikes +0x50, 0x94-byte
 records: model +0, texture +0x48, engine size +0x8c, four-stroke +0x90; riders +0x58, 200-byte
 records, model name +0x40), +0x570 the event manager (racesRun byte +0x48, results +0x50 stride

@@ -6062,3 +6062,18 @@ in TrackGame.h: in its option page struct and in `TrackGame::mode`.
 | `showNameTags` | `showOverview` | 1 | Bound to `"OverviewCheckBox"` (game page). F6 flips it and enables or disables the `RadarOverlay` class with it (`ShowOnOffMessage(0x1441, ...)`, QuarryStuntEvent.cpp); `RadarOverlay::Render3D` draws only while it is set. |
 | `positionSounds` | `waypointChime` | 1 | Bound to `"ChkWaypointChime"` (sound page). racesnd.cpp plays `waypointSound` when the listener passes a new gate or lap, only while it is set. |
 | `joystickOn` | `forceFeedback` | 1 | Bound to `"ForceFeedCheck"` (control page). BikeRace's `SetAutoCenter`, `InitForceFeedback`, `PauseForceFeedback` and `UpdateForceFeedback` calls run only while it is set. |
+
+## Names from retail strings (2026-12-07)
+
+ROADMAP W5 S6. ReceiveMessages (`0x004af8e0`, NetThread.cpp) checks the game's
+network interface and its DirectPlay object before it reads messages, and its
+two error messages name what they check. The planning pass found no other
+retail string that spells an identifier of the game's own code. The `Lp`
+prefix is the Windows long-pointer convention; nothing in retail shows how far
+the developers used it, so every other name stays ours.
+
+| Old name | Name | Tier | Evidence |
+| --- | --- | --- | --- |
+| `g_TrackGame` (`0x0056e26c`) | `LpGame` | 1 | `"LpGame->LpNetworkInterface invalid = 0x%x \n"` (`0x0056ecb4`, pushed at `0x004af909`), formatted over the global's network interface pointer. |
+| `Game::network` (+8) | `LpNetworkInterface` | 1 | The same message. |
+| `NetworkInterface::directPlay` | `LpDirectPlayX` | 1 | `"LpDirectPlayX invalid = 0x%x\n"` (`0x0056ec94`, pushed at `0x004af916`), printed when the interface's DirectPlay pointer is null. A local of the same name in EnumConnectionsCallback and `MSZoneInterfaceBase::directPlay` are other objects and keep their names. |

@@ -1,7 +1,7 @@
 """BikeRace::NextCameraTarget 0x0041f1d0, the spectator camera's next/previous target.
 
 The linked body is in src/krusty2/bikerace.cpp. Offsets from the
-retail body: g_TrackGame (0x0056e26c) +0x3430 uiInteractionBlocked, +0x18 playerCount, +0x3424
+retail body: LpGame (0x0056e26c) +0x3430 uiInteractionBlocked, +0x18 playerCount, +0x3424
 network AI count, +0x2d70 raceMode (4 = one other), +0x2d94 aiRacerCount; the race's camera
 view +0x50 (overrideActive +0x268, cameraState +0x244 (7 tested), targetCharacter +0x384,
 targetCar +0x388, shadowCaster +0x38c, followingRacer byte +0x390); targetRacer +0x14c,

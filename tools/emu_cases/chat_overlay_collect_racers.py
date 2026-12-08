@@ -4,7 +4,7 @@ call-record/replay mode).
 The linked body is src/krusty2/TrackOverlay.cpp. Offsets from the retail body: the
 overlay's target +0x18, overlay texture +0x2c, chat view +0x12c, cue rectangle +0x150 (left,
 top), name line right +0x160, racers +0x16c (eleven), racer count +0x198, name tags +0x2d8 and
-their rectangles +0x30c (16 bytes; right at +8); g_TrackGame (0x0056e26c) +0x2d74 the event
+their rectangles +0x30c (16 bytes; right at +8); LpGame (0x0056e26c) +0x2d74 the event
 type (0 adds the fixed extra tag). NextBike 0x004204e0 answers 0..10 racers and then null;
 `new` 0x004a3010 answers a fresh object with a fake vtable or (5%) null; the NameOverlay
 constructor 0x00518d80 answers `this`, Create 0x00518e30 `this` or (10%) null; AppendChild,

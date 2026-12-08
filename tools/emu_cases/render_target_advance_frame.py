@@ -1,7 +1,7 @@
 """RenderTarget::AdvanceFrame 0x004e8cc0, the frame counter UIDialog's close waits on
 (tools/emu_diff.py case).
 
-The linked body is src/krusty2/RenderTarget.cpp. Unless g_TrackGame 0x0056e26c's
+The linked body is src/krusty2/RenderTarget.cpp. Unless LpGame 0x0056e26c's
 display (+0xc) freezes the frame index (+0x6c), frameIndex (+0x18) steps and wraps to 0 at
 frameModulus (+0x14); frameCount (+0x1c) always steps. Game::Tick calls it once per frame
 right after the root's ReleaseDetached (retail 0x00468844), so a dialog whose EndDialog

@@ -32,7 +32,7 @@ unit's includes, the vector operators, the input helpers and the handler)
 with the canonical unit's, including named relocation sites, types and
 addends, and checks every emitted floating-point constant against retail.
 The validation unit defines only the handler, has no CRT initializer, and
-imports only `g_TrackGame` and the normal CRT floating-point marker.
+imports only `LpGame` and the normal CRT floating-point marker.
 
 ## Functional build review
 

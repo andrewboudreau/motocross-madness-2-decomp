@@ -80,7 +80,7 @@ Both bodies are in uiinfo.cpp (retail `uiinfo.cpp`) in retail order, each
 tagged `//! nonmatching`; the behaviour test links a validation
 unit holding only them. Their game-owned dependencies are the existing
 defaults helpers, display-mode chooser, CD search/prompt helpers and
-`g_TrackGame`; the remaining imports are CRT string and file functions.
+`LpGame`; the remaining imports are CRT string and file functions.
 
 The full decoded reset spans `0x00522440..0x005225ea` inclusive (427 bytes),
 ending in its return before five padding bytes. The full file lookup spans
@@ -91,7 +91,7 @@ follows every branch and fallthrough and requires that the reached instruction
 bytes cover both complete extents.
 
 `ResetDefaults` calls ten helper boundaries, including three garage resets.
-The display chooser uses `g_TrackGame->mode` as its receiver while writing the
+The display chooser uses `LpGame->mode` as its receiver while writing the
 display index belonging to the mode being reset; those need not be the same
 object. It then sets race defaults, copies the complete 0x1ec-byte settings
 block to both saved variants, clears only bit zero of the bike-unlock byte,

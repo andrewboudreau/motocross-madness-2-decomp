@@ -1,6 +1,6 @@
 """DropTextOverlay::Tick 0x0051b070 (tools/emu_diff.py case).
 
-GameObject::Tick (0x004693d0) is stubbed. g_TrackGame (0x0056e26c) points at a block whose
+GameObject::Tick (0x004693d0) is stubbed. LpGame (0x0056e26c) points at a block whose
 frame time (+0x2f0) is the case's. Retail stores the new elapsed time with `fst` and keeps
 the unrounded sum for the drop, so drops that land on or next to whole screen lines (the
 `- 0.5` then sits on a tie) and tiny dropSeconds (out of int range, infinity at zero) are

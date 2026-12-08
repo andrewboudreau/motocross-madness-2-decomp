@@ -7,9 +7,9 @@
 #include "../../src/krusty2/TrackGame.h"
 static unsigned char referenceSpace[0x800000];
 static unsigned char gameStorage[2][sizeof(TrackGame)],modeStorage[sizeof(TrackGameMode)];
-TrackGame* g_TrackGame;
+TrackGame* LpGame;
 static TrackGame* Game(int i){return (TrackGame*)gameStorage[i];}
-static void SetGlobal(int i){g_TrackGame=Game(i);*(TrackGame**)0x56e26c=g_TrackGame;}
+static void SetGlobal(int i){LpGame=Game(i);*(TrackGame**)0x56e26c=LpGame;}
 static TrackGameMode* mode;
 static char nameStorage[520],pathStorage[520],install[260],cd[260],newCd[260],input[520];
 static char* name;static char* path;
@@ -27,7 +27,7 @@ struct Observation {
 };
 static Observation observed,expected;
 static void Fail(int code){printf("Fixture invariant %d\n",code);ExitProcess(code);}
-static int Global(){return g_TrackGame==Game(0)?0:g_TrackGame==Game(1)?1:-1;}
+static int Global(){return LpGame==Game(0)?0:LpGame==Game(1)?1:-1;}
 static int Receiver(TrackGameMode* p){
     if(p==&Game(0)->mode)return 0;if(p==&Game(1)->mode)return 1;
     if(p==(TrackGameMode*)modeStorage)return 2;Fail(81);return -1;

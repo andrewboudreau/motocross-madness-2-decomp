@@ -6,6 +6,6 @@
 #define TRACK_GAME_GLOBAL_H
 
 class TrackGame;
-extern TrackGame* g_TrackGame;
+extern TrackGame* LpGame;
 
 #endif

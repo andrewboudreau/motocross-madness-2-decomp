@@ -10,7 +10,7 @@ The bike (primary vtable 0x00554548) is random floats with the four received sta
 (states[] at +0x11c8, newest first, ascending times, mostly nonzero positions), the interval
 bookkeeping, the pose latches and the race fields set from the case. The network tuning
 globals (g_kbInterpolate, g_kbLatencyHiding, g_kbRateLimiting, g_kbAllowWarping, ...) are
-written into the retail image, so both bodies read the same switches; g_TrackGame points at
+written into the retail image, so both bodies read the same switches; LpGame points at
 a game block with the frame time, replay flag, race mode, event type and an optional Baja
 enduro track.
 """

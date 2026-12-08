@@ -1,6 +1,6 @@
 """HandleReceivedMessage 0x004afa90, the network message dispatcher (tools/emu_diff.py case).
 
-Linked from src/krusty2/NetThread.cpp. The network interface (g_TrackGame
+Linked from src/krusty2/NetThread.cpp. The network interface (LpGame
 0x0056e26c +8) is a fresh block with the offsets retail reads: localPlayer +0x0c, isHost
 +0x10, connectionMode +0x18 (3 = routed through the host in some runs), the message ring
 +0x34 (0x8f4-byte records: type +0, from +4, size +0x10, data +0x14), ringFull +0x38,

@@ -99,7 +99,7 @@
   "?SizeLevel@ManagedTexture@@QAEHXZ": "0x00510990",
   "?Unhappiness@ManagedTexture@@QAEMXZ": "0x005109b0",
   "?PixelFormatBytesPerPixel@@YAHH@Z": "0x00511970",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "__FILE__": "0x00574b84",
   "__FILE__:containerlist.h": "0x005666e4",
   "__ftol": "0x00534a88",

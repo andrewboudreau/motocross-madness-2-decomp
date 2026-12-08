@@ -1357,7 +1357,7 @@ GameObject* SoultreePhysicsObject::LoadPhysicsModel(int renderContext, const cha
     strcpy(strrchr(name, '.'), ".col");
 
     FileStream* file = new(SP_FILE, 2126) FileStream(g_ResourceManager);
-    if (!g_TrackGame->sceneObject->OpenArchiveFile(file, name, "rb", (int)colPath)) {
+    if (!LpGame->sceneObject->OpenArchiveFile(file, name, "rb", (int)colPath)) {
         colPath[0] = 0;
     }
     delete file;
@@ -1425,7 +1425,7 @@ GameObject* SoultreePhysicsCharacter::LoadPhysicsModel(int renderContext, int cr
     strcpy(strrchr(name, '.'), ".col");
 
     FileStream* file = new(SP_FILE, 2253) FileStream(g_ResourceManager);
-    if (!g_TrackGame->sceneObject->OpenArchiveFile(file, name, "rb", (int)colPath)) {
+    if (!LpGame->sceneObject->OpenArchiveFile(file, name, "rb", (int)colPath)) {
         colPath[0] = 0;
     }
     delete file;

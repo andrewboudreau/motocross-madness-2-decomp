@@ -162,7 +162,7 @@ int TextureMapManager::PrepareGeometry()
 // Nothing to do with AGP textures.
 int TextureMapManager::RenderPre3D()
 {
-    if (g_TrackGame->display->isAGP)
+    if (LpGame->display->isAGP)
         return 1;
     for (int i = 0; i < groups.m_count; i++) {
         ManagedTextureGroup* cache = groups.Get(i);
@@ -174,7 +174,7 @@ int TextureMapManager::RenderPre3D()
 
 int TextureMapManager::RenderPost3D()
 {
-    if (g_TrackGame->testKey) {
+    if (LpGame->testKey) {
         for (int i = 0; i < groups.m_count; i++) {
             ManagedTextureGroup* cache = groups.Get(i);
             if (cache)
@@ -194,7 +194,7 @@ int TextureMapManager::OnControlPress(ControlEvent* event, InputButtonState* ent
     int handled = 0;
     if (GameObject::OnControlPress(event, entry))
         return 1;
-    if (g_TrackGame->testKey && debugGroup) {
+    if (LpGame->testKey && debugGroup) {
         handled = 1;
         if (TestInputEvent(DIK_T, 0, event, kModifierDebug)) {
             if (++debugKeyMode > 2)
@@ -317,7 +317,7 @@ int TextureMapManager::ShareCacheLimit()
         if (!sizes[i])
             sizes[i] = 1;
     }
-    if (g_TrackGame->display->isAGP) {
+    if (LpGame->display->isAGP) {
         for (i = 0; i < count; i++) {
             TextureMapList* textures = &groups.Get(i)->managedTextures;
             for (TextureMap* texture = textures->First(); texture; texture = textures->Next())
@@ -338,7 +338,7 @@ int TextureMapManager::ShareCacheLimit()
             if (best == -1)
                 break;
             total += 0x2aaaa;
-            if (total > g_TrackGame->display->textureCacheLimit)
+            if (total > LpGame->display->textureCacheLimit)
                 break;
             if (!groups.Get(best)->SetPageCount(steps[best] + 1))
                 break;
@@ -367,7 +367,7 @@ void TextureMapManager::CountTextureMemory()
     int count128 = 0;
     int count256 = 0;
     int cost = 0;
-    g_TrackGame->display->directDraw->GetAvailableVidMem(&caps, &totalMemory, &freeMemory);
+    LpGame->display->directDraw->GetAvailableVidMem(&caps, &totalMemory, &freeMemory);
     int bytes = 0;
     for (; texture; texture = allTextures.Next()) {
         int kind = 0;
@@ -393,7 +393,7 @@ void TextureMapManager::CountTextureMemory()
                  width /= 2, height /= 2)
                 pixels += height * width;
             bytes += PixelFormatBytesPerPixel(texture->mapFormat) * pixels;
-            cost += g_TrackGame->display->textureKindCost[kind];
+            cost += LpGame->display->textureKindCost[kind];
         }
     }
     sprintf(text, "\nTexture Memory 32x32 = %d, 64x64 = %d, 128x128 = %d, 256x256 = %d, total = %d \n", count32,

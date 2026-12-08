@@ -37,7 +37,7 @@ PCJoystickDevice::PCJoystickDevice(int index) : JoystickDevice(index)
     bufferedInput = 1;
     axisRepeatEnabled = 1;
     joystickFilter = 0;
-    directionFlipped = g_TrackGame->GetRegistryFlag("JoyDirectionFlipped", 0);
+    directionFlipped = LpGame->GetRegistryFlag("JoyDirectionFlipped", 0);
 }
 
 // Releases the effects and resets the device (in a destructor the two
@@ -57,18 +57,18 @@ int PCJoystickDevice::OpenDevice(const DIDeviceInstance* instance)
     DIDevCaps caps;
     int half;
     const Guid& guid = instance->instanceGuid;
-    if (g_TrackGame->controlInterface->directInput->CreateDeviceEx(
+    if (LpGame->controlInterface->directInput->CreateDeviceEx(
             guid, IID_IDirectInputDevice7A, &device, NULL) < 0)
         goto failed;
     deviceInfo = *instance;
     deviceInfo.size = sizeof(deviceInfo);
     device->GetDeviceInfo(&deviceInfo);
     DetectSubtype();
-    if (g_TrackGame->controlInterface->directInput->GetDeviceStatus(guid) < 0)
+    if (LpGame->controlInterface->directInput->GetDeviceStatus(guid) < 0)
         goto failed;
     if (device->SetDataFormat(&c_dfDIJoystick) < 0)
         goto failed;
-    if (device->SetCooperativeLevel(g_TrackGame->windowHandle, DISCL_EXCLUSIVE | DISCL_FOREGROUND) < 0)
+    if (device->SetCooperativeLevel(LpGame->windowHandle, DISCL_EXCLUSIVE | DISCL_FOREGROUND) < 0)
         goto failed;
     caps.size = sizeof(caps);
     if (device->GetCapabilities(&caps) < 0)
@@ -132,7 +132,7 @@ int PCJoystickDevice::OpenDevice(const DIDeviceInstance* instance)
     }
     if (deviceKind == 3)
         SetAutoCenter(0);
-    SetBufferedInput(g_TrackGame->GetRegistryFlag("BufferedJoystick", 1));
+    SetBufferedInput(LpGame->GetRegistryFlag("BufferedJoystick", 1));
     return 1;
 failed:
     if (device) {
@@ -171,10 +171,10 @@ void PCJoystickDevice::UpdateAxisRepeat(int axis, int value)
 {
     for (int i = 0; i < axisBindings[axis].m_count; i++) {
         ControlBinding* binding = axisBindings[axis].Get(i);
-        binding->secondKeyTimer += g_TrackGame->frameTime;
-        binding->firstKeyTimer += g_TrackGame->frameTime;
+        binding->secondKeyTimer += LpGame->frameTime;
+        binding->firstKeyTimer += LpGame->frameTime;
         if (axisValues[axis] < 16384.0f) {
-            if (binding->firstKeyTimer - g_TrackGame->frameTime > binding->repeatInterval) {
+            if (binding->firstKeyTimer - LpGame->frameTime > binding->repeatInterval) {
                 binding->Recenter();
                 binding->firstKeyTimer = 0;
             }
@@ -183,7 +183,7 @@ void PCJoystickDevice::UpdateAxisRepeat(int axis, int value)
                 binding->firstKeyTimer -= binding->repeatInterval;
             }
         } else if (axisValues[axis] > 49152.0f) {
-            if (binding->secondKeyTimer - g_TrackGame->frameTime > binding->repeatInterval) {
+            if (binding->secondKeyTimer - LpGame->frameTime > binding->repeatInterval) {
                 binding->Recenter();
                 binding->secondKeyTimer = 0;
             }
@@ -333,12 +333,12 @@ int PCJoystickDevice::ReadBufferedState(int)
                 buttonStates[button].state = 1;
                 buttonStates[button].previousPressTime = buttonStates[button].pressTime;
                 buttonStates[button].pressTime = events[i].timeStamp;
-                g_TrackGame->controlInterface->QueueEvent(button, 2, 1, joystickIndex);
+                LpGame->controlInterface->QueueEvent(button, 2, 1, joystickIndex);
             } else {
                 buttonStates[button].state = 0;
                 buttonStates[button].previousReleaseTime = buttonStates[button].releaseTime;
                 buttonStates[button].releaseTime = events[i].timeStamp;
-                g_TrackGame->controlInterface->QueueEvent(button, 2, 0, joystickIndex);
+                LpGame->controlInterface->QueueEvent(button, 2, 0, joystickIndex);
             }
             continue;
         }
@@ -463,11 +463,11 @@ int PCJoystickDevice::ReadImmediateState(int value)
             if (pressed == 0) {
                 buttonStates[i].previousReleaseTime = 0;
                 buttonStates[i].releaseTime = 0;
-                g_TrackGame->controlInterface->QueueEvent(i, 2, pressed, joystickIndex);
+                LpGame->controlInterface->QueueEvent(i, 2, pressed, joystickIndex);
             } else {
                 buttonStates[i].previousPressTime = 0;
                 buttonStates[i].pressTime = 0;
-                g_TrackGame->controlInterface->QueueEvent(i, 2, 1, joystickIndex);
+                LpGame->controlInterface->QueueEvent(i, 2, 1, joystickIndex);
             }
         }
     }
@@ -866,12 +866,12 @@ PCKeyboardDevice::PCKeyboardDevice() {}
 // any failure the device is released.
 int PCKeyboardDevice::CreateDevice()
 {
-    if (g_TrackGame->controlInterface->directInput->CreateDeviceEx(
+    if (LpGame->controlInterface->directInput->CreateDeviceEx(
             GUID_SysKeyboard, IID_IDirectInputDevice7A, &device, NULL) < 0)
         goto failed;
     if (device->SetDataFormat(&c_dfDIKeyboard) < 0)
         goto failed;
-    if (device->SetCooperativeLevel(g_TrackGame->windowHandle, DISCL_NONEXCLUSIVE | DISCL_FOREGROUND) < 0)
+    if (device->SetCooperativeLevel(LpGame->windowHandle, DISCL_NONEXCLUSIVE | DISCL_FOREGROUND) < 0)
         goto failed;
     deviceInfo.size = sizeof(deviceInfo);
     device->GetDeviceInfo(&deviceInfo);
@@ -892,7 +892,7 @@ failed:
 // Maps `control` to a key through the mapping table and asks IsButtonDown.
 int PCKeyboardDevice::IsControlDown(int control, int modifier, InputButtonState* entry)
 {
-    ControlMapping* mapping = g_TrackGame->controlInterface->mapping;
+    ControlMapping* mapping = LpGame->controlInterface->mapping;
     if (!mapping)
         return 0;
     mapping->GetKey(control, &control);
@@ -964,12 +964,12 @@ int PCKeyboardDevice::Update(int value)
             keyStates[key].state = 1;
             keyStates[key].previousPressTime = keyStates[key].pressTime;
             keyStates[key].pressTime = events[i].timeStamp;
-            g_TrackGame->controlInterface->QueueEvent(key, deviceKind, 1, 0);
+            LpGame->controlInterface->QueueEvent(key, deviceKind, 1, 0);
         } else if (key != DIK_NUMLOCK) {
             keyStates[key].state = 0;
             keyStates[key].previousReleaseTime = keyStates[key].releaseTime;
             keyStates[key].releaseTime = events[i].timeStamp;
-            g_TrackGame->controlInterface->QueueEvent(key, deviceKind, 0, 0);
+            LpGame->controlInterface->QueueEvent(key, deviceKind, 0, 0);
         }
     }
     for (int list = 0; list < 6; list++)
@@ -1010,7 +1010,7 @@ PCMouseDevice::PCMouseDevice()
 int PCMouseDevice::CreateDevice()
 {
     DIDevCaps caps;
-    if (g_TrackGame->controlInterface->directInput->CreateDeviceEx(
+    if (LpGame->controlInterface->directInput->CreateDeviceEx(
             GUID_SysMouse, IID_IDirectInputDevice7A, &device, NULL) < 0)
         goto failed;
     caps.size = sizeof(caps);
@@ -1020,7 +1020,7 @@ int PCMouseDevice::CreateDevice()
     axisCount = caps.axes;
     if (device->SetDataFormat(&c_dfDIMouse) < 0)
         goto failed;
-    if (device->SetCooperativeLevel(g_TrackGame->windowHandle, DISCL_EXCLUSIVE | DISCL_FOREGROUND) < 0)
+    if (device->SetCooperativeLevel(LpGame->windowHandle, DISCL_EXCLUSIVE | DISCL_FOREGROUND) < 0)
         goto failed;
     deviceInfo.size = sizeof(deviceInfo);
     device->GetDeviceInfo(&deviceInfo);
@@ -1051,7 +1051,7 @@ void PCMouseDevice::DetectSubtype()
 // a keyboard); copies its entry.
 int PCMouseDevice::IsButtonDown(int button, int modifier, InputButtonState* entry)
 {
-    KeyboardDevice* keyboard = g_TrackGame->controlInterface->keyboard;
+    KeyboardDevice* keyboard = LpGame->controlInterface->keyboard;
     if ((!keyboard || keyboard->ModifierHolds(modifier)) &&
         buttonStates[button].state == 1) {
         if (entry) {
@@ -1121,7 +1121,7 @@ int PCMouseDevice::IsControlDown(int control, int modifier, InputButtonState* en
         }
         return 0;
     }
-    ControlMapping* mapping = g_TrackGame->controlInterface->mapping;
+    ControlMapping* mapping = LpGame->controlInterface->mapping;
     if (!mapping)
         return 0;
     mapping->GetMouseButton(control, &control);
@@ -1176,12 +1176,12 @@ int PCMouseDevice::Update(int value)
             buttonStates[button].state = 1;
             buttonStates[button].previousPressTime = buttonStates[button].pressTime;
             buttonStates[button].pressTime = events[i].timeStamp;
-            g_TrackGame->controlInterface->QueueEvent(button, deviceKind, 1, 0);
+            LpGame->controlInterface->QueueEvent(button, deviceKind, 1, 0);
         } else {
             buttonStates[button].state = 0;
             buttonStates[button].previousReleaseTime = buttonStates[button].releaseTime;
             buttonStates[button].releaseTime = events[i].timeStamp;
-            g_TrackGame->controlInterface->QueueEvent(button, deviceKind, 0, 0);
+            LpGame->controlInterface->QueueEvent(button, deviceKind, 0, 0);
         }
     }
     if (device->GetDeviceState(sizeof(movement), movement) < 0)

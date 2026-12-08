@@ -173,7 +173,7 @@ class EditBoxOnCharBehaviorTests(unittest.TestCase):
             self.assertEqual(routes[20*4],SYMBOL)
             ui=(ROOT/'src/krusty2/gameui.cpp').read_text();audio=(ROOT/'src/krusty2/PCAudio.cpp').read_text();game=(ROOT/'src/krusty2/gameobj.cpp').read_text()
             # SdkCompat.h gives the dsound.h values PCAudio.cpp uses (it declares DirectSound itself).
-            helpers='#include <string.h>\n#include "GameUi.h"\n#include "DialogProc.h"\n#include "PCAudio.h"\n#include "SoundInterface.h"\n#include "TrackGame.h"\n#include "DebugAlloc.h"\n#include "SdkCompat.h"\n#define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)\n'
+            helpers='#include <string.h>\n#include "GameUi.h"\n#include "DialogProc.h"\n#include "PCAudio.h"\n#include "SoundInterface.h"\n#include "TrackGame.h"\n#include "DebugAlloc.h"\n#include "SdkCompat.h"\n#define SoundSystem() ((PCSoundInterface*)LpGame->soundInterface)\n'
             for sig in ['int UIControl::OnChar(','char UIEditBox::FilterCharacter(','char* UIControl::GetName(','void UIControl::RequestRedraw(']:helpers+=extract(ui,sig)+'\n'
             helpers+=extract(game,'int GameObject::OnChar(')+'\n'+extract(audio,'SoundRefillNotifier::SoundRefillNotifier(')+'\n'
             for sig in ['int Sound::SetVolume(','int Sound::PlayWithOptions(','int Sound::IsPlaying(']:helpers+=extract(audio,sig)+'\n'

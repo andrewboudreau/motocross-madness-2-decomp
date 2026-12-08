@@ -219,4 +219,4 @@ failed:
 // The game, and the pointer through which every unit reaches it.
 //! codegen: these two after the functions, where retail initialises them -> LIGHTEMITTER.md#the-trackgame-instance
 TrackGame g_TrackGameInstance;
-TrackGame* g_TrackGame = &g_TrackGameInstance;
+TrackGame* LpGame = &g_TrackGameInstance;

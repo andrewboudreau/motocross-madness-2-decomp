@@ -415,7 +415,7 @@ Register choice:
   no-op; use it only where the bytes require it.
 - A pointer retail tests and then reloads, where VC6 keeps the test's value
   in a register for the next use: read the guard through a local of the
-  global (`TrackGame* game = g_TrackGame; if (game->testKey &&
+  global (`TrackGame* game = LpGame; if (game->testKey &&
   game->debugOverlay)`) and keep the global path everywhere else. That made
   BaseQuarryEvent::PrepareGeometry `0x004e14a0` exact (166 -> 1760/1760,
   [QUARRYSTUNTEVENT](QUARRYSTUNTEVENT.md)).
@@ -428,7 +428,7 @@ Register choice:
   (RadarOverlay::DrawTrackOutline `0x0051c720`, 927 -> 1016/1016,
   [TRACKOVERLAY](TRACKOVERLAY.md)).
 - A field retail reloads at the top of a loop body through the address it
-  keeps from the loop test (`lea eax, [g_TrackGame + 0x570]` in the test,
+  keeps from the loop test (`lea eax, [LpGame + 0x570]` in the test,
   `mov edx, [eax]` in the body), where VC6 reuses the test's load: declare a
   local array the body uses inside the body, or inside the block whose first
   read retail reloads. An array declared in a block makes VC6 reload the

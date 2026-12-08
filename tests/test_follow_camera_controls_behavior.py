@@ -78,7 +78,7 @@ class FollowCameraControlsBehaviorTests(unittest.TestCase):
             self.assertEqual({s.name for s in candidate.symbols if s.section_number>0 and s.storage_class==2
                               and s.type==0x20},{SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.section_number==0 and s.storage_class==2},
-                             {'?g_TrackGame@@3PAVTrackGame@@A','__fltused'})
+                             {'?LpGame@@3PAVTrackGame@@A','__fltused'})
             self.assertFalse(any(s.name.startswith('.CRT') for s in candidate.sections))
             report=compare(image,candidate,SYMBOL,0x463a30,4058,binding_path)
             self.assertTrue(report['strict_exact'])

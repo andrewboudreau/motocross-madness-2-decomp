@@ -35,7 +35,7 @@ struct State {
     KrustyBike* net[2]; DWORD arrayGuard2[4];
 };
 static State state, expected;
-TrackGame* g_TrackGame;
+TrackGame* LpGame;
 static BYTE* pages;
 static BYTE pageExpected[4096];
 static int cases, faults;
@@ -74,11 +74,11 @@ static void Run(int level,int blade,int mode,int aiCount,int netCount,int alias,
  // A write AV can retain an x87 temporary; each isolated scenario starts clean.
  _fpreset(); _controlfp(_MCW_EM|_RC_NEAR|_PC_64,_MCW_EM|_MCW_RC|_MCW_PC);
  Fill(&state,sizeof(state),seed);
- g_TrackGame=state.game.ptr();
- g_TrackGame->bladeRenderer=blade? -7:0;
- g_TrackGame->mode.raceSettings.raceMode=mode;
- g_TrackGame->mode.raceSettings.aiRacerCount=aiCount;
- g_TrackGame->mode.raceSettings.networkPlayerCount=(unsigned char)netCount;
+ LpGame=state.game.ptr();
+ LpGame->bladeRenderer=blade? -7:0;
+ LpGame->mode.raceSettings.raceMode=mode;
+ LpGame->mode.raceSettings.aiRacerCount=aiCount;
+ LpGame->mode.raceSettings.networkPlayerCount=(unsigned char)netCount;
  state.race.ptr()->localRacer=state.racers[0].ptr();
  state.race.ptr()->aiRacers=state.ai;state.race.ptr()->racerSlots=state.net;
  for(int i=0;i<2;i++){state.ai[i]=state.racers[i+1].ptr();state.net[i]=state.racers[i+3].ptr();}
@@ -106,7 +106,7 @@ static void Run(int level,int blade,int mode,int aiCount,int netCount,int alias,
  g_ActiveLodSettings=(SoultreeLodSetting*)0x12345678;
  unsigned int control=_controlfp(0,0);Invoke(level);
  REQUIRE(_controlfp(0,0)==control);
- REQUIRE(g_TrackGame==state.game.ptr());
+ REQUIRE(LpGame==state.game.ptr());
  REQUIRE(g_ActiveLodSettings==(blade?g_BladeLodSettings:g_NonBladeLodSettings));
  REQUIRE(memcmp(&state,&expected,sizeof(state))==0);
  REQUIRE(memcmp(pages,pageExpected,4096)==0);

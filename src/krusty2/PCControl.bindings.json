@@ -30,7 +30,7 @@
   "?OpenDevice@PCJoystickDevice@@QAEHPBUDIDeviceInstance@@@Z": "0x004c2930",
   "?SetAcquired@PCInputDevice@@QAEHH@Z": "0x004c26d0",
   "?CreateDevices@PCControlInterface@@UAEHXZ$ehhandler": "0x0054cb6c",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "_DirectInputCreateEx@20": "0x005330e8",
   "_GUID_ConstantForce": "0x00556b90",
   "_GUID_CustomForce": "0x00556c40",

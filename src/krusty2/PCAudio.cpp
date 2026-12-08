@@ -26,7 +26,7 @@ int g_EnumeratedSoundDeviceCount;
 
 // The game's sound interface.
 //! codegen: a macro; as an inline function the two loads take other registers -> PCAUDIO.md#soundsystem
-#define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)
+#define SoundSystem() ((PCSoundInterface*)LpGame->soundInterface)
 
 // Copies at most 0x103 characters of `name` to `to` and terminates them.
 #define CopySoundName(to, name)                          \
@@ -1352,8 +1352,8 @@ failed:
 // Reads the sound options.
 PCSoundInterface::PCSoundInterface()
 {
-    allowSoundHardware = g_TrackGame->GetRegistryFlag("AllowSoundHardware", 1);
-    allowSoundEnumeration = g_TrackGame->GetRegistryFlag("AllowSoundEnumeration", 1);
+    allowSoundHardware = LpGame->GetRegistryFlag("AllowSoundHardware", 1);
+    allowSoundEnumeration = LpGame->GetRegistryFlag("AllowSoundEnumeration", 1);
     soundDeviceCount = 0;
     selectedSoundDevice = NULL;
     directSound = NULL;
@@ -1363,7 +1363,7 @@ PCSoundInterface::PCSoundInterface()
     startupPrimaryVolume = 0;
     memset(&soundCaps, 0, sizeof(soundCaps));
     eaxAvailable = 0;
-    allowEAXExtension = g_TrackGame->GetRegistryFlag("AllowEAXExtension", 0);
+    allowEAXExtension = LpGame->GetRegistryFlag("AllowEAXExtension", 0);
     eaxProbeSound = NULL;
     eaxProbeGroup = NULL;
 }
@@ -1430,7 +1430,7 @@ long PCSoundInterface::InitializeSound(int rate, int stereo, int bits, int budge
     } else if ((result = DirectSoundCreate(NULL, &directSound, NULL)) != 0) {
         goto done;
     }
-    if ((result = directSound->SetCooperativeLevel(g_TrackGame->windowHandle, DSSCL_PRIORITY)) != 0)
+    if ((result = directSound->SetCooperativeLevel(LpGame->windowHandle, DSSCL_PRIORITY)) != 0)
         goto done;
     primaryBuffer = CreatePrimaryBuffer();
     if (!primaryBuffer)

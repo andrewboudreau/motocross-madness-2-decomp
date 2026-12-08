@@ -76,7 +76,7 @@ void TrackRecord::Clear()
 int TrackRecord::ReadRecord(short directory, const char* name)
 {
     char path[260];
-    sprintf(path, "%s\\%s", g_TrackGame->mode.seriesDirectories[directory], name);
+    sprintf(path, "%s\\%s", LpGame->mode.seriesDirectories[directory], name);
     return Read(path);
 }
 
@@ -116,7 +116,7 @@ int TrackRecord::Write(const char* path, int value)
 int TrackRecord::WriteRecord(short directory, const char* name, int value)
 {
     char path[260];
-    sprintf(path, "%s\\%s", g_TrackGame->mode.seriesDirectories[directory], name);
+    sprintf(path, "%s\\%s", LpGame->mode.seriesDirectories[directory], name);
     return Write(path, value);
 }
 
@@ -128,11 +128,11 @@ void TrackRecord::ReadListedRecord(int unused, const char* name)
     char file[260];
     for (int i = 0; i < 10; i++)
         records[i] = TrackRecordEntry();
-    directoryList->SetDirectory((const char*)g_TrackGame->mode.currentSeriesDirectory);
+    directoryList->SetDirectory((const char*)LpGame->mode.currentSeriesDirectory);
     sprintf(path, "*%s", extensions[extensionIndex]);
     directoryList->SetPattern(path, 1);
     directoryList->Scan();
-    sprintf(path, "%s\\%s", (const char*)g_TrackGame->mode.currentSeriesDirectory, name);
+    sprintf(path, "%s\\%s", (const char*)LpGame->mode.currentSeriesDirectory, name);
     sprintf(file, "%s%s", name, extensions[extensionIndex]);
     if (directoryList->Contains(file))
         Read(path);
@@ -144,9 +144,9 @@ void TrackRecord::ReadListedRecord(int unused, const char* name)
 int TrackRecord::AddRacer(short kind, int racer)
 {
     char name[16];
-    int sourceLength = strlen(g_TrackGame->eventManager->results[racer].name);
+    int sourceLength = strlen(LpGame->eventManager->results[racer].name);
     int length = min(15, sourceLength);
-    strncpy(name, g_TrackGame->eventManager->results[racer].name, length);
+    strncpy(name, LpGame->eventManager->results[racer].name, length);
     name[length] = 0;
     float value = 0.0f;
     switch (kind) {
@@ -155,25 +155,25 @@ int TrackRecord::AddRacer(short kind, int racer)
     case 3:
     case 5:
         if (extensionIndex > 0 && extensionIndex <= 2)
-            value = g_TrackGame->eventManager->results[racer].totalRunningTime;
+            value = LpGame->eventManager->results[racer].totalRunningTime;
         else
-            value = g_TrackGame->eventManager->results[racer].fastestLap;
+            value = LpGame->eventManager->results[racer].fastestLap;
         if (recordCount != 0 && value > records[recordCount - 1].score)
             return 0;
         break;
     case 4:
         if (extensionIndex > 0 && extensionIndex <= 2)
-            value = g_TrackGame->eventManager->results[racer].totalTagRun;
+            value = LpGame->eventManager->results[racer].totalTagRun;
         else
-            value = g_TrackGame->eventManager->results[racer].bestTagRun;
+            value = LpGame->eventManager->results[racer].bestTagRun;
         if (recordCount != 0 && value < records[recordCount - 1].score)
             return 0;
         break;
     case 0:
         if (extensionIndex > 0 && extensionIndex <= 2)
-            value = g_TrackGame->eventManager->results[racer].score;
+            value = LpGame->eventManager->results[racer].score;
         else
-            value = (float)g_TrackGame->eventManager->results[racer].largestStuntPoints;
+            value = (float)LpGame->eventManager->results[racer].largestStuntPoints;
         if (recordCount != 0 && value < records[recordCount - 1].score)
             return 0;
         break;
@@ -213,36 +213,36 @@ void TrackRecordDlg::HandleEvent(DialogEvent* event)
         rowCount = 0;
         control = static_cast<UIMultiState*>(FindControl("TxtTitle", kControlAny));
         control->SetTextAlign(kTextAlignCenter | kTextAlignTop);
-        control->SetTextFromResource(g_TrackGame->resourceInstance, 0x958);
+        control->SetTextFromResource(LpGame->resourceInstance, 0x958);
         selectedSeries = 0;
-        g_TrackGame->mode.SelectSeries(0);
+        LpGame->mode.SelectSeries(0);
         ShowTab(event, selectedSeries);
         FillLists(event, selectedSeries);
         selectedSubTab = 0;
-        g_TrackGame->highScores->extensionIndex = 0;
+        LpGame->highScores->extensionIndex = 0;
         control = static_cast<UIMultiState*>(FindControl("TabQuarry", kControlRadioButton));
-        control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x1423);
-        control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1423);
+        control->SetStateTextFromResource(0, LpGame->resourceInstance, 0x1423);
+        control->SetStateTextFromResource(1, LpGame->resourceInstance, 0x1423);
         control = static_cast<UIMultiState*>(FindControl("TabTag", kControlRadioButton));
-        control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x1426);
-        control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1426);
+        control->SetStateTextFromResource(0, LpGame->resourceInstance, 0x1426);
+        control->SetStateTextFromResource(1, LpGame->resourceInstance, 0x1426);
         control = static_cast<UIMultiState*>(FindControl("TabSupercross", kControlRadioButton));
-        control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x1424);
-        control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1424);
+        control->SetStateTextFromResource(0, LpGame->resourceInstance, 0x1424);
+        control->SetStateTextFromResource(1, LpGame->resourceInstance, 0x1424);
         control = static_cast<UIMultiState*>(FindControl("TabNationals", kControlRadioButton));
-        control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x1425);
-        control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1425);
+        control->SetStateTextFromResource(0, LpGame->resourceInstance, 0x1425);
+        control->SetStateTextFromResource(1, LpGame->resourceInstance, 0x1425);
         control = static_cast<UIMultiState*>(FindControl("TabBaja", kControlRadioButton));
-        control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x1421);
-        control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1421);
+        control->SetStateTextFromResource(0, LpGame->resourceInstance, 0x1421);
+        control->SetStateTextFromResource(1, LpGame->resourceInstance, 0x1421);
         control = static_cast<UIMultiState*>(FindControl("TabEnduro", kControlRadioButton));
-        control->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x1422);
-        control->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1422);
+        control->SetStateTextFromResource(0, LpGame->resourceInstance, 0x1422);
+        control->SetStateTextFromResource(1, LpGame->resourceInstance, 0x1422);
         LabelTabs(selectedSeries);
         break;
     case 1:
         if (!_stricmp("Back", event->controlName)) {
-            g_TrackGame->ui->OpenMenu(kMenuMain);
+            LpGame->ui->OpenMenu(kMenuMain);
             event->dialog->EndDialog(0);
             event->handled = 1;
         } else if (!_stricmp("TabQuarry", event->controlName)) {
@@ -265,23 +265,23 @@ void TrackRecordDlg::HandleEvent(DialogEvent* event)
             FillLists(event, 4);
         } else if (!_stricmp("TabLeft", event->controlName)) {
             selectedSubTab = 0;
-            g_TrackGame->highScores->extensionIndex = 0;
+            LpGame->highScores->extensionIndex = 0;
             FillLists(event, selectedSeries);
         } else if (!_stricmp("TabMiddle", event->controlName)) {
             selectedSubTab = 1;
-            g_TrackGame->highScores->extensionIndex = 1;
+            LpGame->highScores->extensionIndex = 1;
             FillLists(event, selectedSeries);
         } else if (!_stricmp("TabRight", event->controlName)) {
             selectedSubTab = 2;
-            g_TrackGame->highScores->extensionIndex = 2;
+            LpGame->highScores->extensionIndex = 2;
             FillLists(event, selectedSeries);
         } else if (!_stricmp("Help", event->controlName)) {
-            g_TrackGame->mode.OpenHelp("MCM2HELP", NULL);
+            LpGame->mode.OpenHelp("MCM2HELP", NULL);
         }
         break;
     case 2:
         if (!_stricmp("LstTrack", event->controlName)) {
-            g_TrackGame->highScores->Clear();
+            LpGame->highScores->Clear();
             if (static_cast<UIListBox*>(event->control)->GetSelectedRow() != -1 && rows) {
                 int sourceLength = strlen(static_cast<UIListBox*>(event->control)->GetRowText(-1));
                 int length = min(0x7f, sourceLength);
@@ -289,7 +289,7 @@ void TrackRecordDlg::HandleEvent(DialogEvent* event)
                 name[length] = '\0';
                 static_cast<UIListBox*>(FindControl("LstStats1", kControlListBox))->RemoveAllRows();
                 static_cast<UIListBox*>(FindControl("LstStats2", kControlListBox))->RemoveAllRows();
-                g_TrackGame->mode.CopySeriesDirectory((short)selectedSeries, 0, path);
+                LpGame->mode.CopySeriesDirectory((short)selectedSeries, 0, path);
                 ShowTrackScores(event, selectedSeries,
                                       rows[static_cast<UIListBox*>(event->control)->GetRowData(-1)]->fileName);
             }
@@ -308,10 +308,10 @@ void TrackRecordDlg::LabelTabs(int series)
     UIMultiState* tab;
     if (series != 0 && series != 4) {
         tab = static_cast<UIMultiState*>(FindControl("TabLeft", kControlRadioButton));
-        tab->SetStateTextFromResource(0, g_TrackGame->resourceInstance, 0x1427);
-        tab->SetStateTextFromResource(1, g_TrackGame->resourceInstance, 0x1427);
+        tab->SetStateTextFromResource(0, LpGame->resourceInstance, 0x1427);
+        tab->SetStateTextFromResource(1, LpGame->resourceInstance, 0x1427);
         tab = static_cast<UIMultiState*>(FindControl("TabMiddle", kControlRadioButton));
-        g_TrackGame->LoadResourceString(0x142f, format, 128);
+        LpGame->LoadResourceString(0x142f, format, 128);
         sprintf(text, format, 5);
         tab->SetStateText(0, text);
         tab->SetStateText(1, text);
@@ -322,10 +322,10 @@ void TrackRecordDlg::LabelTabs(int series)
     } else {
         tab = static_cast<UIMultiState*>(FindControl("TabLeft", kControlRadioButton));
         int id = (series == 4) + 0x142a;
-        tab->SetStateTextFromResource(0, g_TrackGame->resourceInstance, id);
-        tab->SetStateTextFromResource(1, g_TrackGame->resourceInstance, id);
+        tab->SetStateTextFromResource(0, LpGame->resourceInstance, id);
+        tab->SetStateTextFromResource(1, LpGame->resourceInstance, id);
         tab = static_cast<UIMultiState*>(FindControl("TabMiddle", kControlRadioButton));
-        g_TrackGame->LoadResourceString(0x1430, format, 128);
+        LpGame->LoadResourceString(0x1430, format, 128);
         sprintf(text, format, 5);
         tab->SetStateText(0, text);
         tab->SetStateText(1, text);
@@ -403,8 +403,8 @@ void TrackRecordDlg::ListHighScoreTracks(UIControl* list, DirectoryList* directo
     else
         prefixed = 0;
     FreeRows();
-    directory->SetDirectory((const char*)g_TrackGame->mode.currentSeriesDirectory);
-    sprintf(pattern, "*%s", g_TrackGame->highScores->extensions[g_TrackGame->highScores->extensionIndex]);
+    directory->SetDirectory((const char*)LpGame->mode.currentSeriesDirectory);
+    sprintf(pattern, "*%s", LpGame->highScores->extensions[LpGame->highScores->extensionIndex]);
     directory->SetPattern(pattern, 1);
     directory->Scan();
     int more = directory->CurrentName(found);
@@ -422,18 +422,18 @@ void TrackRecordDlg::ListHighScoreTracks(UIControl* list, DirectoryList* directo
         track[nameLength] = 0;
     }
     while (more) {
-        int directoryIndex = g_TrackGame->mode.GetSelectedSeries();
-        sprintf(path, "%s\\%s%s", (const char*)g_TrackGame->mode.currentSeriesDirectory, found,
-                g_TrackGame->highScores->extensions[g_TrackGame->highScores->extensionIndex]);
+        int directoryIndex = LpGame->mode.GetSelectedSeries();
+        sprintf(path, "%s\\%s%s", (const char*)LpGame->mode.currentSeriesDirectory, found,
+                LpGame->highScores->extensions[LpGame->highScores->extensionIndex]);
         FILE* file = fopen(path, "r");
         if (file) {
             fread(&directoryIndex, 4, 1, file);
             fclose(file);
         }
-        g_TrackGame->mode.FindFileDirectory((int)g_TrackGame->mode.seriesDirectories[directoryIndex],
+        LpGame->mode.FindFileDirectory((int)LpGame->mode.seriesDirectories[directoryIndex],
                                             track, "env", pattern);
-        g_TrackGame->sceneObject->SetSceneDirectory(pattern);
-        g_TrackGame->sceneObject->ReadSceneName(display, track, digit, "scn", NULL, NULL);
+        LpGame->sceneObject->SetSceneDirectory(pattern);
+        LpGame->sceneObject->ReadSceneName(display, track, digit, "scn", NULL, NULL);
         static_cast<UIListBox*>(list)->AddRow(display, rowCount, 0);
         count++;
         rows = (TrackRecordRow**)DebugRealloc(rows, (rowCount + 1) * 4, __FILE__, 534);
@@ -456,7 +456,7 @@ void TrackRecordDlg::ListHighScoreTracks(UIControl* list, DirectoryList* directo
     }
     static_cast<UIListBox*>(list)->Sort(1);
     if (count == 0) {
-        g_TrackGame->LoadResourceString(0x142e, path, 128);
+        LpGame->LoadResourceString(0x142e, path, 128);
         static_cast<UIListBox*>(list)->AddRow(path, 0, 0);
         static_cast<UIListBox*>(list)->SetSelectable(0);
     } else {
@@ -469,10 +469,10 @@ void TrackRecordDlg::ListHighScoreTracks(UIControl* list, DirectoryList* directo
 void TrackRecordDlg::FillLists(DialogEvent* event, int series)
 {
     char text[128];
-    g_TrackGame->mode.SelectSeries(selectedSeries);
+    LpGame->mode.SelectSeries(selectedSeries);
     LabelTabs(selectedSeries);
     UIListBox* control = static_cast<UIListBox*>(FindControl("TxtTrack", kControlStaticText));
-    g_TrackGame->LoadResourceString(0xbc6, text, 128);
+    LpGame->LoadResourceString(0xbc6, text, 128);
     control->SetText(text);
     control = static_cast<UIListBox*>(FindControl("LstStats1", kControlListBox));
     control->RemoveAllRows();
@@ -482,7 +482,7 @@ void TrackRecordDlg::FillLists(DialogEvent* event, int series)
     control->SetSelectable(0);
     control = static_cast<UIListBox*>(FindControl("LstTrack", kControlListBox));
     control->RemoveAllRows();
-    ListHighScoreTracks(control, g_TrackGame->mode.highScoreDirectoryList, series);
+    ListHighScoreTracks(control, LpGame->mode.highScoreDirectoryList, series);
     control->ReportClick(NULL);
 }
 
@@ -504,15 +504,15 @@ void TrackRecordDlg::ShowTrackScores(DialogEvent* event, int times, const char* 
 {
     char text[128];
     UIListBox* control = static_cast<UIListBox*>(FindControl("TxtStats1", kControlStaticText));
-    g_TrackGame->LoadResourceString(0xbc4, text, 128);
+    LpGame->LoadResourceString(0xbc4, text, 128);
     control->SetText(text);
     control = static_cast<UIListBox*>(FindControl("TxtStats2", kControlStaticText));
     if (!times)
-        g_TrackGame->LoadResourceString(0x938, text, 128);
+        LpGame->LoadResourceString(0x938, text, 128);
     else
-        g_TrackGame->LoadResourceString(0xbc5, text, 128);
+        LpGame->LoadResourceString(0xbc5, text, 128);
     control->SetText(text);
-    g_TrackGame->highScores->ReadListedRecord(times, name);
+    LpGame->highScores->ReadListedRecord(times, name);
     control = static_cast<UIListBox*>(event->dialog->FindControl("LstStats1", kControlAny));
     control->RemoveAllRows();
     control->SetSelectable(0);
@@ -520,13 +520,13 @@ void TrackRecordDlg::ShowTrackScores(DialogEvent* event, int times, const char* 
     control->RemoveAllRows();
     control->SetSelectable(0);
     for (int i = 0; i < 10; i++) {
-        TrackRecord* table = g_TrackGame->highScores;
+        TrackRecord* table = LpGame->highScores;
         if (strcmp(table->records[i].racerName, "") != 0) {
             if (!times)
                 sprintf(text, "%.0f", table->records[i].score);
             else
                 FormatLapTime(text, table->records[i].score);
-            AddStatsRow(event, g_TrackGame->highScores->records[i].racerName, 0.0f, text);
+            AddStatsRow(event, LpGame->highScores->records[i].racerName, 0.0f, text);
         }
     }
 }

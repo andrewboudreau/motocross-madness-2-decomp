@@ -1,6 +1,6 @@
 """ReceiveMessages 0x004af8e0, the DirectPlay receive loop (tools/emu_diff.py case).
 
-Linked from src/krusty2/NetThread.cpp. g_TrackGame (0x0056e26c) +8 is the network
+Linked from src/krusty2/NetThread.cpp. LpGame (0x0056e26c) +8 is the network
 interface (null in some runs), its +4 the IDirectPlay4A (null in some runs) and +0x48 the
 critical section. The receive buffer and its size are retail's statics 0x006886d8 and
 0x006886dc (bound), seeded with a buffer or null and a random size.

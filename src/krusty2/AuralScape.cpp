@@ -19,7 +19,7 @@
 #include "TrackGame.h"
 #include "VehicleCamera.h"
 
-#define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)
+#define SoundSystem() ((PCSoundInterface*)LpGame->soundInterface)
 
 // The zero vector and the three unit axes, the set Math3D.h gives every unit
 // that includes it.
@@ -201,7 +201,7 @@ SoundEmitter* SoundEmitter::Create(void* target, const char* name, DS3DBuffer pa
         strncpy(fileName, name, sizeof(fileName) - 1);
         fileName[sizeof(fileName) - 1] = 0;
         sprintf(path, "%s\\%s", "Res", fileName);
-        found = g_TrackGame->sceneObject->OpenArchiveFile(stream, path, "rb", (int)fileName);
+        found = LpGame->sceneObject->OpenArchiveFile(stream, path, "rb", (int)fileName);
     }
     if (!found) {
         if (stream)
@@ -721,22 +721,22 @@ int AuralScape::Tick(float frameTime)
     for (int i = 0; i < listenerCount; i++)
         listeners[i]->CommitDeferredSettings();
 
-    DebugOverlay* overlay = g_TrackGame->debugOverlay;
+    DebugOverlay* overlay = LpGame->debugOverlay;
     if (overlay) {
         if (debugPage < 0)
             debugPage = overlay->NewPage();
-        g_TrackGame->debugOverlay->Title(debugPage, "Audio");
-        g_TrackGame->debugOverlay->Print(debugPage, "Hardware");
-        g_TrackGame->debugOverlay->Print(
+        LpGame->debugOverlay->Title(debugPage, "Audio");
+        LpGame->debugOverlay->Print(debugPage, "Hardware");
+        LpGame->debugOverlay->Print(
             debugPage, "3D HW Buffers %d Free %d", SoundSystem()->soundCaps.maxHw3DAllBuffers,
             SoundSystem()->soundCaps.freeHw3DAllBuffers);
-        g_TrackGame->debugOverlay->Print(
+        LpGame->debugOverlay->Print(
             debugPage, "2D HW Buffers %d Free %d", SoundSystem()->soundCaps.maxHwMixingAllBuffers,
             SoundSystem()->soundCaps.freeHwMixingAllBuffers);
-        g_TrackGame->debugOverlay->Print(
+        LpGame->debugOverlay->Print(
             debugPage, "Bytes %d Free %d", SoundSystem()->soundCaps.totalHwMemBytes,
             SoundSystem()->soundCaps.freeHwMemBytes);
-        g_TrackGame->debugOverlay->Print(debugPage, "");
+        LpGame->debugOverlay->Print(debugPage, "");
 
         int sounds = 0;
         int j = 0;
@@ -751,26 +751,26 @@ int AuralScape::Tick(float frameTime)
                 bytes += sound->bufferBytes;
             }
         }
-        g_TrackGame->debugOverlay->Print(debugPage, "Sounds %d Playing %d", sounds,
+        LpGame->debugOverlay->Print(debugPage, "Sounds %d Playing %d", sounds,
                                                                  playing);
-        g_TrackGame->debugOverlay->Print(debugPage, "");
-        g_TrackGame->debugOverlay->Print(debugPage, "AuralScape");
-        g_TrackGame->debugOverlay->Print(debugPage, "NumEmitters %d", allEmitters.m_count);
-        g_TrackGame->debugOverlay->Print(debugPage, "Audible %d", audibleEmitters.m_count);
+        LpGame->debugOverlay->Print(debugPage, "");
+        LpGame->debugOverlay->Print(debugPage, "AuralScape");
+        LpGame->debugOverlay->Print(debugPage, "NumEmitters %d", allEmitters.m_count);
+        LpGame->debugOverlay->Print(debugPage, "Audible %d", audibleEmitters.m_count);
         int loaded = 0;
         for (int k = 0; k < allEmitters.m_count; k++) {
             if (allEmitters.Get(k)->loadedSound)
                 loaded++;
         }
-        g_TrackGame->debugOverlay->Print(debugPage, "Loaded %d", loaded);
-        g_TrackGame->debugOverlay->Print(debugPage, "Playing %d", playingEmitters.m_count);
-        g_TrackGame->debugOverlay->Print(debugPage, "");
-        g_TrackGame->debugOverlay->Print(debugPage, "ReverbZone %d", zone);
-        g_TrackGame->debugOverlay->Print(debugPage, "ReverbEnviro %d", environment);
-        g_TrackGame->debugOverlay->Print(debugPage, "");
-        g_TrackGame->debugOverlay->Print(debugPage, "Total Wave Memory %d", bytes);
+        LpGame->debugOverlay->Print(debugPage, "Loaded %d", loaded);
+        LpGame->debugOverlay->Print(debugPage, "Playing %d", playingEmitters.m_count);
+        LpGame->debugOverlay->Print(debugPage, "");
+        LpGame->debugOverlay->Print(debugPage, "ReverbZone %d", zone);
+        LpGame->debugOverlay->Print(debugPage, "ReverbEnviro %d", environment);
+        LpGame->debugOverlay->Print(debugPage, "");
+        LpGame->debugOverlay->Print(debugPage, "Total Wave Memory %d", bytes);
         if (SoundSystem()->soundMemoryManager)
-            g_TrackGame->debugOverlay->Print(debugPage, "SoundCacheBytes %d",
+            LpGame->debugOverlay->Print(debugPage, "SoundCacheBytes %d",
                                                                      SoundSystem()->soundMemoryManager->loadedBytes);
     }
     return GameObject::Tick(frameTime);

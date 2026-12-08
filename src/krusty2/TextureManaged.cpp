@@ -123,7 +123,7 @@ void ManagedTexture::Bind()
 {
     if (page) {
         for (int i = 0; i < statePairCount; i++)
-            g_TrackGame->renderTarget->SetRenderState(statePairs[i].state, statePairs[i].value, 0);
+            LpGame->renderTarget->SetRenderState(statePairs[i].state, statePairs[i].value, 0);
         if (usesColorKey && page->textureSurface && page->textureSurface->SetColorKey(DDCKEY_SRCBLT, &colorKeyValue))
             return;
         page->SetAsTexture();

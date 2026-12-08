@@ -3,7 +3,7 @@
 Points inside and outside the control's screen rectangle (PtInRect stubbed through its
 import slot 0x005502d4, evaluated in Python), dialog scales that are and are not whole
 numbers (the two __ftol divisions), 8-bit (format 8) and 16-bit (0x22b, 0x235) render
-targets (g_TrackGame 0x0056e26c -> +0x10 -> format +0x28), pixels equal and unequal to the colour key, and the surface
+targets (LpGame 0x0056e26c -> +0x10 -> format +0x28), pixels equal and unequal to the colour key, and the surface
 Lock (slot 25) or Unlock (slot 32) failing. Offsets from retail: screen area +0x2c, owner
 dialog +0xb8 (scales +0x9c4/+0x9c8), GetStateTexture slot 48, texture system surface
 +0x70; the surface description's pitch +0x10, bits +0x24 and key +0x40.

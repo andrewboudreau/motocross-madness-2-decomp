@@ -1,7 +1,7 @@
 """MPBikeRiderDlg::FillBikeRiderLists 0x004f8220, the multiplayer bike and rider list filler
 (tools/emu_diff.py case, call-record/replay mode).
 
-The linked body is src/krusty2/SelectGamePicProcs.cpp. g_TrackGame (0x0056e26c) carries the
+The linked body is src/krusty2/SelectGamePicProcs.cpp. LpGame (0x0056e26c) carries the
 KrustyUI at +0x56c (manufacturers +0x48, 200-byte records with the kind at +0xc4; bikes +0x50,
 0x94-byte records: model +0, name +4, engine-size-selectable +0x88, engine size +0x8c; bike count
 +0x54; riders +0x58, 200-byte records: name +0, model name +0x40, UI model +0xc0, kind +0xc4;

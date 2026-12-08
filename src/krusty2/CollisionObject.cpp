@@ -2217,7 +2217,7 @@ int CollisionObject::QueryCollisions()
         g_collisionQuadTree->EndQuery();
     } else {
         queryTouched = 1;
-        GameObjectIterator* it = new(__FILE__, 2010) GameObjectIterator(g_TrackGame->childRoot, 1, "");
+        GameObjectIterator* it = new(__FILE__, 2010) GameObjectIterator(LpGame->childRoot, 1, "");
         GameObject* object;
         while ((object = (CollisionObject*)it->Next()) != NULL) {
             hitObject = dynamic_cast<CollisionObject*>(object);

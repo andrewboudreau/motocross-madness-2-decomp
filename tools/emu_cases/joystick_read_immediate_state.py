@@ -8,7 +8,7 @@ the device subtype byte +0x3d (4 = gamepad: no axes fed), axisValues +0x4e4, axi
 DIJOYSTATE (axes at +0, POVs at +0x20, buttons at +0x30) is filled by the stubbed vtable slot 9
 GetDeviceState (stdcall: this, 0x50, &state; pop 12), which answers the case's HRESULT (S_OK,
 S_FALSE or a failure). Logged stubs: JoystickDevice::FeedAxis 0x00489c00 (axis, value,
-maximum) and the ControlInterface's QueueEvent 0x0043cea0 (g_TrackGame 0x0056e26c +0x14;
+maximum) and the ControlInterface's QueueEvent 0x0043cea0 (LpGame 0x0056e26c +0x14;
 button, 2, pressed, joystickIndex). Random: the axes (signed, small to huge), the button bytes
 (press bit 0x80 plus noise), the previous button states (0/1, now and then other values), the
 subtype, the flip flags and the button times.

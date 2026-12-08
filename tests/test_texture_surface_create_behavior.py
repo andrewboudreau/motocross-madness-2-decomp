@@ -14,7 +14,7 @@ from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root,sha256
 from tools.match import compare
 from tools.unit_source import function_definition,standalone_source
 # CreateSurface's imports (the candidate's undefined externals).
-IMPORTS = frozenset(['?AverageColor@@YAHPAXHHHHPAVColorMapper@@@Z', '?ConvertPixels@@YAHPAX0HHHHHHHPAVColorMapper@@HI@Z', '?CreateSystemSurface@PCTextureMap@@QAEHPAUDDSurfaceDesc2@@HPAH@Z', '?DumpLevel@PCTextureMap@@QAEHPAUDirectDrawSurface@@PBD@Z', '?FillPixelFormat@@YAXHPAX@Z', '?GrowSecondScratchBuffer@TextureMapManager@@QAEPAXI@Z', '?IsFormat4444Or8888@@YAHH@Z', '?PixelFormatBytesPerPixel@@YAHH@Z', '?g_DebugDumpTextureLevels@@3HA', '?g_SharedMipTextureSurfaces@@3PAPAUDirectDrawSurface@@A', '?g_SharedTextureSurfaces@@3PAPAUDirectDrawSurface@@A', '?g_TrackGame@@3PAVTrackGame@@A'])
+IMPORTS = frozenset(['?AverageColor@@YAHPAXHHHHPAVColorMapper@@@Z', '?ConvertPixels@@YAHPAX0HHHHHHHPAVColorMapper@@HI@Z', '?CreateSystemSurface@PCTextureMap@@QAEHPAUDDSurfaceDesc2@@HPAH@Z', '?DumpLevel@PCTextureMap@@QAEHPAUDirectDrawSurface@@PBD@Z', '?FillPixelFormat@@YAXHPAX@Z', '?GrowSecondScratchBuffer@TextureMapManager@@QAEPAXI@Z', '?IsFormat4444Or8888@@YAHH@Z', '?PixelFormatBytesPerPixel@@YAHH@Z', '?g_DebugDumpTextureLevels@@3HA', '?g_SharedMipTextureSurfaces@@3PAPAUDirectDrawSurface@@A', '?g_SharedTextureSurfaces@@3PAPAUDirectDrawSurface@@A', '?LpGame@@3PAVTrackGame@@A'])
 ROOT=Path(__file__).resolve().parents[1]
 SYMBOL='?CreateSurface@PCTextureMap@@UAEHPAXHHHHHHPAVColorMapper@@H0HHHHPAUTextureContext@@HI@Z'
 HELPERS={'PixelFormatBytesPerPixel':('int',0x511970,78),'FillPixelFormat':('void',0x5119c0,266),'IsFormat4444Or8888':('int',0x511ad0,30)}

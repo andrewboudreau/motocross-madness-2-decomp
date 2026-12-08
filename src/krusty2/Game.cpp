@@ -84,7 +84,7 @@ Game::Game()
     testKey = 0;
     fullScreen = 1;
     soundInterface = NULL;
-    network = NULL;
+    LpNetworkInterface = NULL;
     display = NULL;
     renderTarget = NULL;
     controlInterface = NULL;
@@ -327,9 +327,9 @@ int Game::RenderFrame()
                 debugOverlay->Print(memoryPage, "VideoMemoryMB   %d",
                                                   GetRegistryInt("VideoMemoryMB", -1));
                 debugOverlay->Print(memoryPage, "PartialTexBlt   %s",
-                                                  g_TrackGame->display->partialTextureUploadResult ? "Yes" : "No");
+                                                  LpGame->display->partialTextureUploadResult ? "Yes" : "No");
                 debugOverlay->Print(memoryPage, "TexturesCached  %s",
-                                                  g_TrackGame->texturesCached ? "Yes" : "No");
+                                                  LpGame->texturesCached ? "Yes" : "No");
             }
         }
         s_LastFrameTime = now;
@@ -431,8 +431,8 @@ int Game::Tick()
         controlInterface->DispatchInput(*(int*)&delta);
     if (!inputSuspended) {
         unsigned int start = ReadClock();
-        if (network)
-            network->Update(delta);
+        if (LpNetworkInterface)
+            LpNetworkInterface->Update(delta);
         unsigned int now = ReadClock();
         g_NetTime = now - start;
         start = now;
@@ -466,7 +466,7 @@ void Game::ResetClock()
 
 int Game::SetInputSuspended(int value)
 {
-    if (network)
+    if (LpNetworkInterface)
         return 0;
     inputSuspended = value;
     rootObject->SetPaused(value);
@@ -531,9 +531,9 @@ int Game::Shutdown()
         rootObject->Release();
         rootObject = NULL;
     }
-    if (network) {
-        delete network;
-        network = NULL;
+    if (LpNetworkInterface) {
+        delete LpNetworkInterface;
+        LpNetworkInterface = NULL;
     }
     if (soundInterface) {
         delete soundInterface;
@@ -554,13 +554,13 @@ int Game::Shutdown()
 
 int Game::CreateNetworkInterface(int value)
 {
-    network = new(__FILE__, 979) NetworkInterface;
-    if (network && network->Initialize(value) < 0) {
-        delete network;
-        network = NULL;
+    LpNetworkInterface = new(__FILE__, 979) NetworkInterface;
+    if (LpNetworkInterface && LpNetworkInterface->Initialize(value) < 0) {
+        delete LpNetworkInterface;
+        LpNetworkInterface = NULL;
         return 0;
     }
-    return network != NULL;
+    return LpNetworkInterface != NULL;
 }
 
 // Hands a network message down the object tree.

@@ -9,7 +9,7 @@ arcade view, +0x44 view distance, +0x48/+0x4c screen x/y, +0xa8 cue view, +0xac 
 +0xcc racers[], +0xf8 racer count; arcade view +0xac.. camera matrix (rows 0x10 apart), +0x16c
 field of view, +0x170 camera position, +0x198 focal length, +0x1b8 aspect; cue view +0x38 own
 racer (+0x10c track point, +0x744 status node with progress +0x44, +0x78c onTrack, +0x7a4
-finished), +0x48 race track, +0x50 race camera (+0x3b0 followed bike); g_TrackGame +0x2d74
+finished), +0x48 race track, +0x50 race camera (+0x3b0 followed bike); LpGame +0x2d74
 camera mode (0..5 and out of range), +0x560 baja event (+0x34 view, +0x50 camera, +0x3b4
 followed ref with gate +0x7b8; gates at event+0xd8 stride 0x18), +0x2eb4 tag ball, +0x568 tag
 event (+0x3c camera with flags byte +0x25 and followed +0x3b4, +0xa8 followed racer with

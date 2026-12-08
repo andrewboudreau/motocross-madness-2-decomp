@@ -6,7 +6,7 @@ progress area, builds its progress bar and starts the load), a kind 6 (ends the 
 progress), the dialog timer (kind 7) or another kind. On the timer, g_LoadingTimerTicks
 0x0059adfc counts up; from 10 on, EndDialog 0x0046ff30 runs on the event's dialog (+0xc),
 the event is marked handled (+0x20) and the race starts, with the network branch chosen by
-g_TrackGame 0x0056e26c +8. The tick count sits below, at or past 10.
+LpGame 0x0056e26c +8. The tick count sits below, at or past 10.
 
 Every call is replayed. operator new 0x004a3010 is left out of the log (its __FILE__ pointer
 differs by build) and noted by size and line. It always succeeds: on a null result retail still

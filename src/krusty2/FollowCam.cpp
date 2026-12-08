@@ -324,7 +324,7 @@ void FollowCamera::SteerToKeepTargetOnScreen(float dt)
 
 // ProcessCameraInput asks the game's ControlInterface afresh for each key.
 //! codegen: macros, not inline functions -> FOLLOW_CAMERA.md#followcameraprocesscamerainput
-#define FOLLOWCAMERA_CONTROLS() (g_TrackGame->controlInterface)
+#define FOLLOWCAMERA_CONTROLS() (LpGame->controlInterface)
 static inline FollowCameraJoystickDeviceView* FollowCameraJoystick(ControlInterface* controls)
 {
     return (FollowCameraJoystickDeviceView*)controls->activeJoystick;
@@ -681,12 +681,12 @@ void FollowCamera::RestoreCameraState() {}
 // The held views: left Alt looks back, left Shift looks at the target.
 unsigned char FollowCamera::IsLookBackHeld()
 {
-    return g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_LMENU, kModifierAny, NULL);
+    return LpGame->controlInterface->keyboard->IsButtonDown(DIK_LMENU, kModifierAny, NULL);
 }
 
 unsigned char FollowCamera::IsTargetViewHeld()
 {
-    return g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_LSHIFT, kModifierAny, NULL);
+    return LpGame->controlInterface->keyboard->IsButtonDown(DIK_LSHIFT, kModifierAny, NULL);
 }
 
 // Feed a vector into the target or the position eases, at rate 0.25 when the
@@ -1143,13 +1143,13 @@ int FollowCamera::Tick(float dt)
 
             }
         }
-        if (g_TrackGame->paused || (cameraState != kCameraBirdsEye && cameraState != kCameraLookAtTarget)) {
-            if (g_TrackGame->controlInterface->IsDeviceButtonDown(DIK_HOME, 0, kModifierNone, 0)) {
+        if (LpGame->paused || (cameraState != kCameraBirdsEye && cameraState != kCameraLookAtTarget)) {
+            if (LpGame->controlInterface->IsDeviceButtonDown(DIK_HOME, 0, kModifierNone, 0)) {
                 targetFieldOfView -= 3.0f;
                 if (targetFieldOfView < minFieldOfView)
                     targetFieldOfView = minFieldOfView;
             }
-            if (g_TrackGame->controlInterface->IsDeviceButtonDown(DIK_END, 0, kModifierNone, 0)) {
+            if (LpGame->controlInterface->IsDeviceButtonDown(DIK_END, 0, kModifierNone, 0)) {
                 targetFieldOfView += 3.0f;
                 if (targetFieldOfView > maxFieldOfView)
                     targetFieldOfView = maxFieldOfView;
@@ -1183,9 +1183,9 @@ int FollowCamera::OnControlPress(ControlEvent* event, InputButtonState* entry)
 {
     if (Camera::OnControlPress(event, entry) || event->kind)
         return 0;
-    if (g_TrackGame->allowFreezeCamera) {
+    if (LpGame->allowFreezeCamera) {
         if (TestInputEvent(DIK_F, 0, event, kModifierCtrl) && cameraState != kCameraLookBack) {
-            SetOverrideActive(g_TrackGame->paused);
+            SetOverrideActive(LpGame->paused);
             return 1;
         }
         if (overrideActive) {

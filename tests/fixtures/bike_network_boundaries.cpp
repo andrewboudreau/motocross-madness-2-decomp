@@ -15,7 +15,7 @@
 #include "../../src/krusty2/VCR.h"
 
 #define CHECK(n,x) typedef char n[(x)?1:-1]
-CHECK(game_network,offsetof(TrackGame,network)==8);
+CHECK(game_network,offsetof(TrackGame,LpNetworkInterface)==8);
 CHECK(game_session,offsetof(TrackGame,eventManager)==0x570);
 CHECK(owner_racer,offsetof(TrackGameViewOwner,followedRacer)==0xa8);
 CHECK(owner_ghost,offsetof(TrackGameViewOwner,ball)==0xdc);
@@ -123,15 +123,15 @@ static void TestQueue() {
 }
 
 static DWORD gameWords[(sizeof(TrackGame)+3)/4],gameBefore[(sizeof(TrackGame)+3)/4];
-TrackGame* g_TrackGame=(TrackGame*)gameWords;
+TrackGame* LpGame=(TrackGame*)gameWords;
 static DWORD ownerWords[5][0xe0/4],ownersBefore[5][0xe0/4];
 static void TestRaceMode() {
     DWORD managerWords[(sizeof(EventManager)+3)/4];memset(managerWords,0x39,sizeof(managerWords));
     EventManager* manager=(EventManager*)managerWords;
     for(int mask=0;mask<32;mask++) for(int seed=0;seed<3;seed++) {
         memset(gameWords,0x51,sizeof(gameWords));memset(ownerWords,0x37,sizeof(ownerWords));
-        TrackGameViewOwner** fields[5]={&g_TrackGame->supercrossEvent,&g_TrackGame->quarryEvent,
-            &g_TrackGame->bajaEnduroEvent,&g_TrackGame->nationalEvent,&g_TrackGame->tagEvent};
+        TrackGameViewOwner** fields[5]={&LpGame->supercrossEvent,&LpGame->quarryEvent,
+            &LpGame->bajaEnduroEvent,&LpGame->nationalEvent,&LpGame->tagEvent};
         TrackGameViewOwner* expected=0;
         for(int i=0;i<5;i++) {
             *fields[i]=(mask&(1<<i))?(TrackGameViewOwner*)ownerWords[i]:0;

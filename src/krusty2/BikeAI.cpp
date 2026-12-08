@@ -388,7 +388,7 @@ int PathSteeringDirection(Vec3* outDir, Vec3 pos, BikeAIRacingLine* path, float 
         }
         int index = best;
         float ahead = path->lookAhead;
-        int kind = g_TrackGame->mode.raceSettings.eventType;
+        int kind = LpGame->mode.raceSettings.eventType;
         if (kind == 2 || kind == 3)
             ahead += (offset < 0.0f ? -offset : offset);
         seg = path->points[index + 1] - path->points[index];
@@ -895,7 +895,7 @@ int SimulateLookAhead(Vec3* steer, Vec3* frontVel, Vec3* rearVel, Vec3* outVel, 
                 Vec3 push;
                 Vec3 avoidPoint;
                 float avoidDist;
-                if (QuerySegmentObstacles(seg, 2.0f, g_TrackGame->mode.raceSettings.treeCollision == 0, probe->ignoreCount,
+                if (QuerySegmentObstacles(seg, 2.0f, LpGame->mode.raceSettings.treeCollision == 0, probe->ignoreCount,
                                           (CollisionObject**)probe->ignoreList, speedF, &push, &avoidPoint,
                                           &avoidDist, nearOnly)
                     && !(push.x == 0.0f && push.z == 0.0f)) {
@@ -920,7 +920,7 @@ int SimulateLookAhead(Vec3* steer, Vec3* frontVel, Vec3* rearVel, Vec3* outVel, 
                     aim.y = 0.0f;
                     aim = SafeNormalize(aim);
                 }
-                int kind = g_TrackGame->mode.raceSettings.eventType;
+                int kind = LpGame->mode.raceSettings.eventType;
                 if (kind == 5 || kind == 1) {
                     flatFwd = vF;
                     flatFwd.y = 0.0f;
@@ -931,7 +931,7 @@ int SimulateLookAhead(Vec3* steer, Vec3* frontVel, Vec3* rearVel, Vec3* outVel, 
                 Vec3 dv = avoidPoint + aim * flatSpeed - vF;
                 dv.y = 0.0f;
                 float dvLen = BikeAILengthCall(dv);
-                kind = g_TrackGame->mode.raceSettings.eventType;
+                kind = LpGame->mode.raceSettings.eventType;
                 if (kind == 5 || kind == 1) {
                     float limit = speedF * 0.2f;
                     if (dvLen > limit)
@@ -1630,8 +1630,8 @@ int KrustyBike::UpdateAIRacingLine(float dt)
     memset(&aiPath, 0, sizeof(aiPath));
     list = NULL;
     dummy = 0;
-    difficulty = g_TrackGame->mode.difficulty;
-    int kind = g_TrackGame->mode.raceSettings.eventType;
+    difficulty = LpGame->mode.difficulty;
+    int kind = LpGame->mode.raceSettings.eventType;
     if (kind != 3 && kind != 2) {
         if (kind != 1 && kind != 5) {
             aiPath.count = 1;
@@ -1794,11 +1794,11 @@ int KrustyBike::UpdateAIRacingLine(float dt)
                 aiPath.count = 1;
                 aiPath.points[0] = linearSpeed * bodyForward + position;
             }
-            if (!g_TrackGame->mode.raceSettings.raceMode)
+            if (!LpGame->mode.raceSettings.raceMode)
                 aiOffTrackTime = 0.0f;
         } else {
             count = 1;
-            if (!g_TrackGame->mode.raceSettings.raceMode) {
+            if (!LpGame->mode.raceSettings.raceMode) {
                 aiOffTrackTime += dt;
                 if (aiOffTrackTime >= 5.0f) {
                     FindPlacement(count, &a, &b, &c, &dummy);
@@ -2119,7 +2119,7 @@ int QuerySegmentObstacles(Vec3* seg, float radius, int skipVegetation, int ignor
         }
         g_collisionQuadTree->EndQuery();
     } else {
-        GameObjectIterator* it = new(__FILE__, 2852) GameObjectIterator(g_TrackGame->childRoot, 1, "CollisionObject");
+        GameObjectIterator* it = new(__FILE__, 2852) GameObjectIterator(LpGame->childRoot, 1, "CollisionObject");
         CollisionObject* obj;
         while ((obj = (CollisionObject*)it->Next()) != NULL) {
             if (!obj->shape)

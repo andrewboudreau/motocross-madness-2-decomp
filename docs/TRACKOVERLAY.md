@@ -154,7 +154,7 @@ All of them agree with retail under `tools/emu_diff.py` (`radar_draw_racers`,
   shape gives 0x005198a0's shared `xor eax, eax`.
 - The row comparisons of the StatsOverlay panels are `for (...) if
   (strcmp(...) != 0) goto draw; return 1; draw: ...`.
-- Read TrackGame fields through `g_TrackGame` each time. A cached
+- Read TrackGame fields through `LpGame` each time. A cached
   game or mode local changes branch threading (0x0051a560) and register
   choice (0x0051aa40).
 - Block scope changes the frame: 0x0051aa40 needs `iterator` and `own`
@@ -276,7 +276,7 @@ are redundant in C but stop VC6 from reassociating the product as
 size * x * scale, which rounds differently under 24-bit precision
 (`tools/emu_cases/drop_text_setup.py`).
 
-Shape: reading g_TrackGame->ui->gui at each use follows retail, which
+Shape: reading LpGame->ui->gui at each use follows retail, which
 reloads it for the italic flag, and so does reading renderContext at each
 conversion (retail reloads it after the first asm block). Inferred from the
 bytes, both as in StatsOverlay::LoadPanel and the chat overlay fonts: the

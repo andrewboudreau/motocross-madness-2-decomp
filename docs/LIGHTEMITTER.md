@@ -28,7 +28,7 @@ Names are provisional.
   `0x004aa010..0x004aa7e9`): the MSN Gaming Zone queries and score report
   of TrackGame+0x3410, the per-file vectors and the construction/atexit of
   the global TrackGame at `0x006851a0`. The definition of
-  `g_TrackGame` is placed here because `0x0056e26c` follows this
+  `LpGame` is placed here because `0x0056e26c` follows this
   file's strings in .data (strong inference). `SendDebugMessage` is
   declared variadic (retail calls `_vsnprintf`). 16 cases, including
   the lobby queries `0x004aa360` and `0x004aa4e0`
@@ -252,7 +252,7 @@ both `//! codegen`. The lobby names they send and test (`DPLMSG_STANDARD`,
 
 ### The TrackGame instance
 
-`g_TrackGameInstance` (`0x006851a0`) and `g_TrackGame`, the pointer to it at
+`g_TrackGameInstance` (`0x006851a0`) and `LpGame`, the pointer to it at
 `0x0056e26c` ([TRACKGAME_GLOBAL.md](TRACKGAME_GLOBAL.md); why the pointer is
 defined here is in the MSZoneInterface.cpp bullet above). The dynamic
 initializer `0x004aa7b0..0x004aa7e9` follows the file's functions, so both

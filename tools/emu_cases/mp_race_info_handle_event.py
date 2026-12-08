@@ -5,8 +5,8 @@ The linked body is src/krusty2/dlgprocs.cpp (595/2004: retail reloads TrackGame 
 event manager inside the per-racer loops). Only the init event (kind 5) does anything: it sets
 the championship title ("%s (%d/%d)", and the final-race text once races run passes the race
 count, clearing +0x1664 and setting the UI's current menu +0x3c), then fills the stats lists by
-event type (g_TrackGame +0x2d74: 0..5 and out of range; 0 is the stunt event; the tag event, 4, splits on the stunt
-mode +0x2eb8). g_TrackGame 0x0056e26c is a block of seeded bytes with the fields the body
+event type (LpGame +0x2d74: 0..5 and out of range; 0 is the stunt event; the tag event, 4, splits on the stunt
+mode +0x2eb8). LpGame 0x0056e26c is a block of seeded bytes with the fields the body
 branches on set: +0x2d70 race mode (2 is a championship), +0x2d7c races, +0x56c the UI,
 +0x570 the event manager (src/krusty2/EventManager.h: +0x48 races run, a byte; +0x4c
 result count; 0x50-byte RacerResults from +0x50 with position +0x04, lap and tag times

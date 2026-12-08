@@ -82,7 +82,7 @@ class JoystickImmediateBehaviorTests(unittest.TestCase):
             fixture_path, _ = compile_source(ROOT / 'tests/fixtures/joystick_immediate_compare.cpp', 'fixture', True)
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number > 0 and s.type == 0x20}, {SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number == 0},
-                {'?FeedAxis@JoystickDevice@@QAEXHMM@Z', '?QueueEvent@ControlInterface@@QAEXHHHH@Z', '?g_TrackGame@@3PAVTrackGame@@A', '__fltused'})
+                {'?FeedAxis@JoystickDevice@@QAEXHMM@Z', '?QueueEvent@ControlInterface@@QAEXHHHH@Z', '?LpGame@@3PAVTrackGame@@A', '__fltused'})
             self.assertFalse(any(s.name.startswith(('.CRT', '.text$x', '.xdata')) for s in candidate.sections))
             report = compare(image, candidate, SYMBOL, 0x4c3790, 454, ROOT / 'src/krusty2/PCInputDeviceType.bindings.json')
             self.assertFalse(report['strict_exact'])

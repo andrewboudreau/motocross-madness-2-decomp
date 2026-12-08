@@ -177,8 +177,8 @@ int BuildStatusList(RaceStatusNode** list, BikeRace* view)
     *list = status;
     tail = &status->next;
     index = 1;
-    if (g_TrackGame->playerCount == 1 && g_TrackGame->mode.raceSettings.raceMode != kRaceModeGhostRace) {
-        for (i = 0; i < g_TrackGame->mode.raceSettings.aiRacerCount; i++) {
+    if (LpGame->playerCount == 1 && LpGame->mode.raceSettings.raceMode != kRaceModeGhostRace) {
+        for (i = 0; i < LpGame->mode.raceSettings.aiRacerCount; i++) {
             if (!HasStatusNode(*list, view->aiRacers[i])) {
                 status = (RaceStatusNode*)DebugCalloc(1, sizeof(RaceStatusNode), __FILE__, 235);
                 if (!status)
@@ -340,9 +340,9 @@ int RankByScore(int keepRacing)
     int count;
     int i;
 
-    if (g_TrackGame->mode.raceSettings.eventType == kEventStunt) {
+    if (LpGame->mode.raceSettings.eventType == kEventStunt) {
         count = 0;
-        BikeRace* view = g_TrackGame->quarryEvent->raceView;
+        BikeRace* view = LpGame->quarryEvent->raceView;
         KrustyBike* racer;
         iterator = 0;
         for (racer = view->NextBike(&iterator); racer; racer = view->NextBike(&iterator)) {
@@ -356,9 +356,9 @@ int RankByScore(int keepRacing)
         for (i = 0; i < count; i++)
             scores[i].racer->finishPosition = i + 1;
         if (!keepRacing) {
-            TrackGameViewOwner* owner = g_TrackGame->quarryEvent;
+            TrackGameViewOwner* owner = LpGame->quarryEvent;
             if (owner->elapsedMinutes * 60.0f + owner->elapsedSeconds >=
-                g_TrackGame->mode.raceSettings.timeLimitMinutes * 60.0f - 1.0f) {
+                LpGame->mode.raceSettings.timeLimitMinutes * 60.0f - 1.0f) {
                 for (i = 0; i < count; i++)
                     scores[i].racer->hasFinished = 1;
             }
@@ -423,7 +423,7 @@ int UpdateLapRace(RaceStatusNode** list, Track* track, float frameTime, RaceGate
             status->currentPosition.x = status->previousPosition.x;
             status->currentPosition.y = status->previousPosition.y;
             status->currentPosition.z = status->previousPosition.z;
-            if (g_TrackGame->playerCount == 1 && g_ViewRacerFinished) {
+            if (LpGame->playerCount == 1 && g_ViewRacerFinished) {
                 if (racer->hasFinished)
                     goto next;
                 if (racer->aiKind) {
@@ -503,10 +503,10 @@ int UpdateGateRace(RaceStatusNode** list, RaceGate* firstGate, float frameTime, 
                                        &racer->lapStartTime, &racer->hasFinished, lapLimit, unlimited,
                                        racer->isRemote, racer->forceGatePass))
                 return 0;
-            if (g_TrackGame->bajaEnduroEvent && gate != racer->lapGate) {
-                racer->nextLapGate = (racer->lapGate + 1) % g_TrackGame->bajaEnduroEvent->gateCount;
+            if (LpGame->bajaEnduroEvent && gate != racer->lapGate) {
+                racer->nextLapGate = (racer->lapGate + 1) % LpGame->bajaEnduroEvent->gateCount;
                 if (racer == racer->race->raceCamera->krustyBike)
-                    g_TrackGame->bajaEnduroEvent->SelectLapGates(racer->lapGate, racer->nextLapGate,
+                    LpGame->bajaEnduroEvent->SelectLapGates(racer->lapGate, racer->nextLapGate,
                                                                               racer);
             }
         }
@@ -519,7 +519,7 @@ int UpdateGateRace(RaceStatusNode** list, RaceGate* firstGate, float frameTime, 
         status->currentPosition.z = status->previousPosition.z;
         status->progressTotal += before - after;
         status->goalDistance = after;
-        if (g_TrackGame->playerCount == 1 && g_ViewRacerFinished) {
+        if (LpGame->playerCount == 1 && g_ViewRacerFinished) {
             if (racer->hasFinished)
                 goto next;
             if (racer->aiKind) {

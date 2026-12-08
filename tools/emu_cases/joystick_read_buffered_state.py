@@ -13,7 +13,7 @@ the case's events (16-byte records: offset, data, timeStamp, sequence) and count
 case's HRESULTs in turn (S_OK, DI_BUFFEROVERFLOW, the 'input lost' 0x8007001e / 0x8007000c that
 trigger slot 7 Acquire (pop 4, case result) and a re-read, or E_FAIL); the error reporter
 0x004bf6a0 is logged without its __FILE__ argument (the sample's own path); the
-ControlInterface's QueueEvent 0x0043cea0 (g_TrackGame 0x0056e26c +0x14; button, 2, pressed,
+ControlInterface's QueueEvent 0x0043cea0 (LpGame 0x0056e26c +0x14; button, 2, pressed,
 joystickIndex) and JoystickDevice::FeedAxis 0x00489c00 (axis, value, maximum) are logged.
 ButtonIndexFromOffset 0x004c2ef0, ApplyAxisDeadZone and __ftol run as retail code. Random:
 the event offsets (buttons 0x30..0x4f, the six axes, the four POVs, misaligned and unknown

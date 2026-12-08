@@ -100,7 +100,7 @@ class ControlHitTestBehaviorTests(unittest.TestCase):
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number>0 and s.type==0x20},
                 {f'?ContainsPoint@{n}@@UAEHUtagPOINT@@H@Z' for n,*_ in CASES})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class==2 and s.section_number==0},
-                {'?PixelFormatBytesPerPixel@@YAHH@Z','?g_TrackGame@@3PAVTrackGame@@A','__imp__PtInRect@12','__ftol','__fltused'})
+                {'?PixelFormatBytesPerPixel@@YAHH@Z','?LpGame@@3PAVTrackGame@@A','__imp__PtInRect@12','__ftol','__fltused'})
             self.assertFalse(any(s.name.startswith(('.CRT','.text$x','.xdata')) for s in candidate.sections))
             def extract(text,signature):
                 start=text.index(signature);end=text.index('{',start)+1;depth=1

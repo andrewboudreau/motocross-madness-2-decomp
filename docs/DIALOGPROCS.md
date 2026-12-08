@@ -362,7 +362,7 @@ x, y, z in order, whatever the struct type. VC6 gives retail's order when the
 callee is one load (EventManager slot 10 0x0045f200,
 `podiumCamera->LookAt(podiumFocus)`, is exact) or when the camera comes from a
 separate tested block, a volatile local or a register source pointer, all of
-which add code; with the two-load chain g_TrackGame->ui->garageCamera it takes
+which add code; with the two-load chain LpGame->ui->garageCamera it takes
 edi = esp first. Also 1181: compiler flags (-G3/-G5/-Ox), float[3]/union
 arguments, `(camera = ...)->` and a function-scope camera, the target declared
 at any scope; `eye[1]` gives retail's `add edi, 0xc` but moves earlier
@@ -436,7 +436,7 @@ entry reference or pointer, a TrackGame local, `(int)` casts, `(results +
 i)->`, `(&results[0])[i]`, `(*&eventManager)->`, a reversed or unsigned
 comparison and an inline `Events(TrackGame*)` accessor. A TrackGame local
 assigned in the loop test is far worse (142 of 1672). Reading the position
-through `(EventManager* volatile&)g_TrackGame->eventManager` gave 1659/1668
+through `(EventManager* volatile&)LpGame->eventManager` gave 1659/1668
 for SP (2026-10-12): retail's load is an ordinary one, scheduled after `lea
 ecx`, which a volatile load does not allow.
 

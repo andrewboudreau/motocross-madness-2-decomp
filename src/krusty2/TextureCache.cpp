@@ -199,12 +199,12 @@ void ManagedTextureGroup::WriteDebugReport()
 // pages (with partial blits when the display supports them).
 void ManagedTextureGroup::RepackPages()
 {
-    if (reinterpret_cast<Game*>(g_TrackGame)->testKey && noRepacking)
+    if (reinterpret_cast<Game*>(LpGame)->testKey && noRepacking)
         return;
     usedTextures.Clear();
     for (int i = 0; i < 9; i++)
         unusedByLevel[i].Clear();
-    if (reinterpret_cast<Game*>(g_TrackGame)->display->partialTextureUploadResult <= 0)
+    if (reinterpret_cast<Game*>(LpGame)->display->partialTextureUploadResult <= 0)
         RepackWholePages();
     else
         RepackWithPartialBlits();
@@ -378,7 +378,7 @@ void ManagedTextureGroup::RepackWholePages()
     }
     cachePages.AppendList(&emptied);
 
-    if (reinterpret_cast<Game*>(g_TrackGame)->debugOverlay) {
+    if (reinterpret_cast<Game*>(LpGame)->debugOverlay) {
         int now = ReadClock();
         texelsBlittedHistory.Record(texelsBlitted);
         blitTimeHistory.Record(now - blitStartTime);
@@ -396,38 +396,38 @@ void ManagedTextureGroup::RepackWholePages()
             } while ((texture = managedTextures.Next()) != NULL);
         }
         if (debugPage < 0)
-            debugPage = reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->NewPage();
+            debugPage = reinterpret_cast<Game*>(LpGame)->debugOverlay->NewPage();
         texturesBlittedHistory.Record(filled);
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Title(debugPage, "TextureManager no partial");
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, "PixelFormat:%s", format);
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Title(debugPage, "TextureManager no partial");
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, "PixelFormat:%s", format);
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(
             debugPage, "CacheTextures:%d %.2fM", cachePages.m_count,
             PageMegabytes(this, cachePages.m_count));
         int managedCount = managedTextures.m_count;
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, "ManagedTextures:%d", managedCount);
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, "ManagedTextures:%d", managedCount);
         float peak = (float)texelsBlittedHistory.Peak();
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(
             debugPage, "TexMem Blted: %.2fM, Peak: %.2fM",
             (float)PixelFormatBytesPerPixel(groupFormat) * texelsBlitted * 9.536743e-07f,
             PixelFormatBytesPerPixel(groupFormat) * peak * 9.536743e-07f);
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, "BltTime %d (%d)", now - blitStartTime,
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, "BltTime %d (%d)", now - blitStartTime,
                                                                 blitTimeHistory.Peak());
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, "Size Requested Granted");
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, "256:    %02d        %02d",
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, "Size Requested Granted");
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, "256:    %02d        %02d",
                                                                 requestedBySize[8], grantedBySize[8]);
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, "128:    %02d        %02d",
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, "128:    %02d        %02d",
                                                                 requestedBySize[7], grantedBySize[7]);
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, " 64:    %02d        %02d",
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, " 64:    %02d        %02d",
                                                                 requestedBySize[6], grantedBySize[6]);
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, " 32:    %02d        %02d",
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, " 32:    %02d        %02d",
                                                                 requestedBySize[5], grantedBySize[5]);
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(
             debugPage, "TexMemRequested:%.2fM", TexelMegabytes(this, texelsRequested));
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(
             debugPage, "TexMemGranted:%.2fM", TexelMegabytes(this, texelsGranted));
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(
             debugPage, "TexMemManaged:%.2fM", TexelMegabytes(this, texelsManaged));
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, "Textures Blted %d (%d)", filled,
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, "Textures Blted %d (%d)", filled,
                                                                 texturesBlittedHistory.Peak());
     }
     unplacedTextures.Clear();
@@ -760,7 +760,7 @@ void ManagedTextureGroup::RepackWithPartialBlits()
         }
     }
 
-    if (reinterpret_cast<Game*>(g_TrackGame)->debugOverlay) {
+    if (reinterpret_cast<Game*>(LpGame)->debugOverlay) {
         int now = ReadClock();
         texelsBlittedHistory.Record(texelsBlitted);
         blitTimeHistory.Record(now - blitStartTime);
@@ -784,41 +784,41 @@ void ManagedTextureGroup::RepackWithPartialBlits()
             } while ((texture = managedTextures.Next()) != NULL);
         }
         if (debugPage < 0)
-            debugPage = reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->NewPage();
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Title(debugPage, "TextureManager partial blts");
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, "PixelFormat:%s", format);
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(
+            debugPage = reinterpret_cast<Game*>(LpGame)->debugOverlay->NewPage();
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Title(debugPage, "TextureManager partial blts");
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, "PixelFormat:%s", format);
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(
             debugPage, "CacheTextures:%d %.2fM", cachePages.m_count,
             (PixelFormatBytesPerPixel(groupFormat) * cachePages.m_count << 18) * 3.1789145e-07f);
         int managedCount = managedTextures.m_count;
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, "ManagedTextures:%d", managedCount);
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, "Managed %0.2fM",
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, "ManagedTextures:%d", managedCount);
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, "Managed %0.2fM",
                                                                 (managedF = (float)managedTexels) * 9.536743e-07f);
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, "Ideal   %0.2fM",
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, "Ideal   %0.2fM",
                                                                 (wantedF = (float)wantedTexels) * 9.536743e-07f);
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, "  ratio %0.2fM", wantedF / managedF);
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, "  ratio %0.2fM", wantedF / managedF);
         float peak = (float)texelsBlittedHistory.Peak();
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(
             debugPage, "TexMem Blted: %.2fM, (%.2fM)",
             (float)PixelFormatBytesPerPixel(groupFormat) * texelsBlitted * 9.536743e-07f,
             PixelFormatBytesPerPixel(groupFormat) * peak * 9.536743e-07f);
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, "BltTime %d (%d)", now - blitStartTime,
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, "BltTime %d (%d)", now - blitStartTime,
                                                                 blitTimeHistory.Peak());
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, "256:    %02d        %02d",
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, "256:    %02d        %02d",
                                                                 requestedBySize[8], grantedBySize[8]);
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, "128:    %02d        %02d",
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, "128:    %02d        %02d",
                                                                 requestedBySize[7], grantedBySize[7]);
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, " 64:    %02d        %02d",
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, " 64:    %02d        %02d",
                                                                 requestedBySize[6], grantedBySize[6]);
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, " 32:    %02d        %02d",
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, " 32:    %02d        %02d",
                                                                 requestedBySize[5], grantedBySize[5]);
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(
             debugPage, "TexMemRequested:%.2fM", (float)PixelFormatBytesPerPixel(groupFormat) * texelsRequested * 1.2715658e-06f);
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(
             debugPage, "TexMemGranted:%.2fM", (float)PixelFormatBytesPerPixel(groupFormat) * texelsGranted * 1.2715658e-06f);
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(
             debugPage, "TexMemManaged:%.2fM", (float)PixelFormatBytesPerPixel(groupFormat) * texelsManaged * 1.2715658e-06f);
-        reinterpret_cast<Game*>(g_TrackGame)->debugOverlay->Print(debugPage, "Textures Blted %d", blitTextures.m_count);
+        reinterpret_cast<Game*>(LpGame)->debugOverlay->Print(debugPage, "Textures Blted %d", blitTextures.m_count);
     }
 }
 
@@ -890,7 +890,7 @@ int ManagedTextureGroup::DrawSelection(PCRenderTarget* target)
     DirectDrawSurface* surface = target->renderSurface;
     if (groupManager->debugGroup != this)
         return 0;
-    if (reinterpret_cast<Game*>(g_TrackGame)->testKey) {
+    if (reinterpret_cast<Game*>(LpGame)->testKey) {
         char text[0x50];
         ManagedTexture* selected = NULL;
         TextureMap* page = NULL;

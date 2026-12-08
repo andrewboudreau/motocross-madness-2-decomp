@@ -205,7 +205,7 @@ int ParticleManager::AddParticle(float age, const ParticleVec3* position, int fr
 
 int ParticleManager::Tick(float dt)
 {
-    if (g_TrackGame->paused)
+    if (LpGame->paused)
         return 1;
     float ms = dt * 1000.0f;
     for (int i = 0; i < activeCount; i++) {
@@ -265,7 +265,7 @@ int ParticleManager::Render3D()
 {
     int i;
     unsigned int color = 0;
-    if (activeCount <= 0 || g_TrackGame->bladeRenderer)
+    if (activeCount <= 0 || LpGame->bladeRenderer)
         return 1;
 
     static Matrix4 s_particleWorld = IdentityMatrix();
@@ -325,7 +325,7 @@ int ParticleManager::Render3D()
         vertexFog = 0;
 
     // 5. Light the corners in a frame 100 units in front of the scene camera.
-    Camera* scene = g_TrackGame->renderTarget->currentCamera;
+    Camera* scene = LpGame->renderTarget->currentCamera;
     Vector3 scaled;
     scaled.x = scene->viewDirection.x * 100.0f;
     scaled.y = scene->viewDirection.y * 100.0f;

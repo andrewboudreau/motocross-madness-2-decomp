@@ -18,7 +18,7 @@ struct World {
  BYTE owner[0x140],races[2][0x400],games[2][0x3500],networks[2][0x80];
  BYTE racers[8][0x1200],recorders[2][0x80];DWORD slots[2][12],ai[2][12];
 };
-static World world;TrackGame* g_TrackGame;
+static World world;TrackGame* LpGame;
 struct Scenario {int seed,players,aiCount,mode,blocked,host,network,save,playing,recorder,flags[8],random,count,holes,aliases,nullAi,throwAt,mutateAt,mutation,invalid,sendResult,queueResult,writePacket,round;};
 static Scenario scenario;
 struct State {World world;int game,fp;};
@@ -29,14 +29,14 @@ static DWORD& At(void* p,int offset){return *(DWORD*)((BYTE*)p+offset);}
 static void Fail(int code){printf("Invariant %d case %d reference %d events %d\n",code,checks,retailActive,observed.count);fflush(stdout);ExitProcess(code);}
 template<class T>static DWORD Address(T p){if(sizeof(p)!=4)Fail(80);union{T p;DWORD a;}u;u.p=p;return u.a;}
 static int Identity(const void* p){if(!p)return 0;if(p==world.owner)return 1;for(int i=0;i<2;++i){if(p==world.races[i])return 10+i;if(p==world.games[i])return 20+i;if(p==world.networks[i])return 30+i;if(p==world.recorders[i])return 40+i;if(p==world.slots[i])return 50+i;if(p==world.ai[i])return 60+i;}for(int j=0;j<8;++j)if(p==world.racers[j])return 100+j;return(int)p;}
-static void FromReference(){if(retailActive)g_TrackGame=*(TrackGame**)0x56e26c;}
-static void ToReference(){if(retailActive)*(TrackGame**)0x56e26c=g_TrackGame;}
-static void Snapshot(State& state){FromReference();state.world=world;state.game=Identity(g_TrackGame);state.fp=_statusfp();}
+static void FromReference(){if(retailActive)LpGame=*(TrackGame**)0x56e26c;}
+static void ToReference(){if(retailActive)*(TrackGame**)0x56e26c=LpGame;}
+static void Snapshot(State& state){FromReference();state.world=world;state.game=Identity(LpGame);state.fp=_statusfp();}
 static Event& Begin(int kind,const void* who=0,int a=0,int b=0,int c=0,int d=0,int e=0){FromReference();if(observed.count>=32)Fail(81);Event& event=observed.events[observed.count++];event.kind=kind;event.who=Identity(who);event.args[0]=a;event.args[1]=b;event.args[2]=c;event.args[3]=d;event.args[4]=e;Snapshot(event.state);return event;}
 static void Boundary(){
  if(scenario.mutateAt==observed.count){switch(scenario.mutation){
  case 0:At(world.owner,0x34)=(DWORD)world.races[1];break;
- case 1:g_TrackGame=(TrackGame*)world.games[1];break;
+ case 1:LpGame=(TrackGame*)world.games[1];break;
  case 2:At(world.owner,0xa8)=(DWORD)world.racers[6];At(world.racers[6],0x11bc)=0x76543210;break;
  case 3:At(world.races[0],0x3c)=(DWORD)world.slots[1];At(world.races[0],0x158)=1;break;
  case 4:At(world.games[0],0x3334)=0;At(world.games[0],0x3428)=1;break;
@@ -75,8 +75,8 @@ static void Run(int retail){retailActive=retail;memset(&observed,0,sizeof(observ
   At(world.races[n],0x38)=(DWORD)world.racers[n?7:0];At(world.races[n],0x3c)=(DWORD)world.slots[n];At(world.races[n],0x40)=scenario.nullAi?0:(DWORD)world.ai[n];At(world.races[n],0x158)=scenario.count;At(world.races[n],0x1a0)=scenario.recorder?(DWORD)world.recorders[n]:0;
   for(int k=0;k<12;++k){int index=(k+n*3)%8;if(scenario.aliases)index%=2;world.slots[n][k]=scenario.holes&&k==scenario.holes-1?0:(DWORD)world.racers[index];world.ai[n][k]=scenario.holes&&k==scenario.holes-1?0:(DWORD)world.racers[(index+1)%8];}}
  for(int r=0;r<8;++r){At(world.racers[r],0x4a0)=scenario.flags[r];At(world.racers[r],0x11bc)=1000+r*137;}
- At(world.owner,0x34)=(DWORD)world.races[0];At(world.owner,0xa8)=(DWORD)world.racers[7];g_TrackGame=(TrackGame*)world.games[0];
- switch(scenario.invalid){case 1:g_TrackGame=0;break;case 2:At(world.owner,0x34)=0;break;case 3:At(world.races[0],0x38)=0;break;case 4:At(world.races[0],0x3c)=0;break;case 5:At(world.games[0],8)=1;break;}
+ At(world.owner,0x34)=(DWORD)world.races[0];At(world.owner,0xa8)=(DWORD)world.racers[7];LpGame=(TrackGame*)world.games[0];
+ switch(scenario.invalid){case 1:LpGame=0;break;case 2:At(world.owner,0x34)=0;break;case 3:At(world.races[0],0x38)=0;break;case 4:At(world.races[0],0x3c)=0;break;case 5:At(world.games[0],8)=1;break;}
  ToReference();_fpreset();_controlfp(scenario.round,_MCW_RC);try{Invoke();}catch(int code){observed.exception=code;}observed.fp=_statusfp();Snapshot(observed.state);_fpreset();
 }
 static void Compare(){Run(1);expected=observed;Run(0);++checks;if(memcmp(&expected,&observed,sizeof(observed))){BYTE* a=(BYTE*)&expected,*b=(BYTE*)&observed;int offset=0;while(a[offset]==b[offset])++offset;printf("Mismatch %d offset %d %02x/%02x players%d ai%d blocked%d count%d flags%d,%d,%d random%d mutation%d/%d throw%d invalid%d events%d/%d fp%x/%x\n",checks,offset,a[offset],b[offset],scenario.players,scenario.aiCount,scenario.blocked,scenario.count,scenario.flags[0],scenario.flags[1],scenario.flags[2],scenario.random,scenario.mutateAt,scenario.mutation,scenario.throwAt,scenario.invalid,expected.count,observed.count,expected.fp,observed.fp);fflush(stdout);ExitProcess(2);}}

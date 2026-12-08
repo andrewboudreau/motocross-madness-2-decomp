@@ -30,7 +30,7 @@
   "?CreateOverlays@NationalRace@@UAEXXZ$ehhandler": "0x0054c527",
   "?AttachOverlays@BaseQuarryEvent@@UAEXXZ": "0x004e0be0",
   "?AttachOverlays@NationalRace@@UAEXXZ": "0x004aaa50",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "__FILE__:nationalrace.cpp": "0x0056e338",
   "_sprintf": "0x00534aaf"
 }

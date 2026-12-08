@@ -1,7 +1,7 @@
 """StatsOverlay::DrawStandings 0x00519a20, the in-race standings rows (tools/emu_diff.py case).
 
 Linked from src/krusty2/TrackOverlay.cpp. Offsets are retail's (0x00519a20
-disassembly): g_TrackGame (0x0056e26c) +0x55c the event (raceView +0x34, elapsed minutes
+disassembly): LpGame (0x0056e26c) +0x55c the event (raceView +0x34, elapsed minutes
 and seconds +0x70/+0x74), +0x2d70 the race mode (0 and 4 have no time row), +0x2eb0 the
 time limit in minutes; the view's local racer +0x38; a racer's score +0x768, name +0x5e0
 and enabled bit at +0x29 of the virtual base its vbtable (+4) names. The overlay holds the

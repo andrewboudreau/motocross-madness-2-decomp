@@ -109,7 +109,7 @@
   "?LoaderThreadProc@SoundMemoryManager@@SGIPAX@Z": "0x004bdc00",
   "?RefillThreadProc@SoundRefillNotifier@@SGIPAX@Z": "0x004bb630",
   "?g_MemTagStack@@3PAVMemTagStack@@A": "0x0056df04",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "?g_EnumeratedSoundDeviceCount@@3HA": "0x00689938",
   "?g_ResourceManager@@3PAVResourceManager@@A": "0x00572b44",
   "_DSPROPSETID_EAX_ListenerProperties": "0x00556d20",

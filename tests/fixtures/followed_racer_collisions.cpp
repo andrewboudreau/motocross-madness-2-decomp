@@ -10,7 +10,7 @@
 #include "CollisionObject.h"
 #include "Wrecker.h"
 #include "MemTag.h"
-TrackGame* g_TrackGame;
+TrackGame* LpGame;
 MemTagStack* g_MemTagStack=0;
 int g_UnclaimedBytes=0;
 typedef char BikeSize[(sizeof(KrustyBike)==0x1638)?1:-1];
@@ -40,7 +40,7 @@ static void Prepare(int seed,int aliases,int filled){
   memset(world.lists[n],0,sizeof(world.lists[n]));
   for(int j=0;j<filled;++j)world.lists[n][j*2]=(void*)Collider((seed+j+n)%20);
  }
- g_TrackGame=(TrackGame*)world.game;
+ LpGame=(TrackGame*)world.game;
  actualException=actualKind=actualAddress=expectedException=expectedKind=expectedAddress=0;events=0;
 }
 static void ExpectedFault(DWORD address,DWORD kind=0){expectedException=EXCEPTION_ACCESS_VIOLATION;expectedKind=kind;expectedAddress=address;}
@@ -97,8 +97,8 @@ static void AnnounceCases(){
   for(int i=0;i<8;++i)world.racers[i]=(KrustyBike*)Bike(i%4);
   if(hole)world.racers[2]=0;
   r->localRacer=(KrustyBike*)Bike(0);r->aiRacers=world.racers+1;r->racerSlots=world.racers;
-  v->raceView=(BikeRace*)r;g_TrackGame->playerCount=mode==2?2:1;g_TrackGame->uiInteractionBlocked=blocked;
-  g_TrackGame->mode.raceSettings.raceMode=mode==1?4:0;g_TrackGame->mode.raceSettings.aiRacerCount=3;g_TrackGame->mode.raceSettings.multiplayerAiRacerCount=2;
+  v->raceView=(BikeRace*)r;LpGame->playerCount=mode==2?2:1;LpGame->uiInteractionBlocked=blocked;
+  LpGame->mode.raceSettings.raceMode=mode==1?4:0;LpGame->mode.raceSettings.aiRacerCount=3;LpGame->mode.raceSettings.multiplayerAiRacerCount=2;
   KrustyBike*a=newIndex<0?0:Bike(newIndex),*old=oldIndex<0?0:Bike(oldIndex);expected=world;
   int limit=mode==1?2:4;
   if(!blocked)for(i=0;i<limit;++i){KrustyBike*other=(KrustyBike*)world.racers[i];if(!other)break;if(other==a)continue;

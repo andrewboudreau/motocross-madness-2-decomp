@@ -83,7 +83,7 @@ complete canonical and validation-helper bodies independently:
 | ControlInterface::QueueEvent | 0x0043cea0 | 82 |
 | PCJoystickDevice::Update caller | 0x004c3960 | 172 |
 
-The remaining imports are existing `g_TrackGame` and CRT `__ftol`/`__fltused`.
+The remaining imports are existing `LpGame` and CRT `__ftol`/`__fltused`.
 The fixture compares all **39 bytes** of its linked VC6 `__ftol` with the pinned
 retail body at `0x00534a88..0x00534aae` before executing scenarios. Both sides
 then execute that actual CRT implementation, including its rounding-control

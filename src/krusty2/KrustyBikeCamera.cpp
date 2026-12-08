@@ -64,7 +64,7 @@ KrustyBikeCamera* KrustyBikeCamera::SetupFlyby(void* context, float fieldOfViewE
 // Ignores the controls while the game blocks the interface.
 int KrustyBikeCamera::OnControlPress(ControlEvent* event, InputButtonState* entry)
 {
-    if (g_TrackGame->uiInteractionBlocked)
+    if (LpGame->uiInteractionBlocked)
         return 0;
     return BikeCamera::OnControlPress(event, entry);
 }
@@ -80,22 +80,22 @@ static bool s_networkStartViewActive;
 int KrustyBikeCamera::Tick(float frameTime)
 {
     if (!raceView) {
-        switch (g_TrackGame->mode.raceSettings.eventType) {
+        switch (LpGame->mode.raceSettings.eventType) {
             case kEventNationals:
-                raceView = g_TrackGame->nationalEvent->raceView;
+                raceView = LpGame->nationalEvent->raceView;
                 break;
             case kEventSupercross:
-                raceView = g_TrackGame->supercrossEvent->raceView;
+                raceView = LpGame->supercrossEvent->raceView;
                 break;
             case kEventStunt:
-                raceView = g_TrackGame->quarryEvent->raceView;
+                raceView = LpGame->quarryEvent->raceView;
                 break;
             case kEventBaja:
             case kEventEnduro:
-                raceView = g_TrackGame->bajaEnduroEvent->raceView;
+                raceView = LpGame->bajaEnduroEvent->raceView;
                 break;
             case kEventTag:
-                raceView = g_TrackGame->tagEvent->raceView;
+                raceView = LpGame->tagEvent->raceView;
                 break;
         }
     }
@@ -104,10 +104,10 @@ int KrustyBikeCamera::Tick(float frameTime)
         Vector3 second;
         if (!s_networkStartViewActive) {
             s_networkStartViewActive = true;
-            raceView->WriteRelativePositions(&second, &first, g_TrackGame->bajaEnduroEvent, 0);
+            raceView->WriteRelativePositions(&second, &first, LpGame->bajaEnduroEvent, 0);
             FollowCamera::BuildOrientationBasis(&first, &kVec3YAxis);
         }
-        raceView->WriteRelativePositions(&first, &second, g_TrackGame->bajaEnduroEvent, 0);
+        raceView->WriteRelativePositions(&first, &second, LpGame->bajaEnduroEvent, 0);
         first.y = raceView->localRacer->position.y + 2.0f;
         FollowCamera::PlayRecordedFrame(frameTime, &first);
         return 1;
@@ -125,8 +125,8 @@ int KrustyBikeCamera::Tick(float frameTime)
 // pitch by the lift, and in series 3 and 4 no higher than 400.
 void KrustyBikeCamera::ClampPositionAboveGround(Vector3* point)
 {
-    bool capped = g_TrackGame->mode.GetSelectedSeries() == 3 ||
-                  g_TrackGame->mode.GetSelectedSeries() == 4;
+    bool capped = LpGame->mode.GetSelectedSeries() == 3 ||
+                  LpGame->mode.GetSelectedSeries() == 4;
     Vector3 ground = *point;
     subject->QueryGround(reinterpret_cast<Vec3*>(&ground), NULL, 0, NULL);
     float minimum = ground.y + 3.5f;
@@ -141,7 +141,7 @@ void KrustyBikeCamera::ClampPositionAboveGround(Vector3* point)
 
 unsigned char KrustyBikeCamera::IsLookBackHeld()
 {
-    return g_TrackGame->controlInterface->IsControlDown(0x0B, kModifierAny);
+    return LpGame->controlInterface->IsControlDown(0x0B, kModifierAny);
 }
 
 // The target-view control, unless a shadow caster is the target; when the
@@ -151,7 +151,7 @@ unsigned char KrustyBikeCamera::IsLookBackHeld()
 unsigned char KrustyBikeCamera::IsTargetViewHeld()
 {
     bool pressed;
-    if (!targetCaster && g_TrackGame->controlInterface->IsControlDown(0x0A, kModifierAny)) {
+    if (!targetCaster && LpGame->controlInterface->IsControlDown(0x0A, kModifierAny)) {
         pressed = true;
     } else {
         pressed = false;
@@ -175,7 +175,7 @@ void KrustyBikeCamera::UpdateTurnYaw(bool flag)
     float ratio = fieldOfView / maxFieldOfView;
     if (cameraState != kCameraRider) {
         if (vehicleMode && !flag &&
-            (!krustyBike->hasFinished || g_TrackGame->playerCount > 1))
+            (!krustyBike->hasFinished || LpGame->playerCount > 1))
             turnYaw = ratio * krustyBike->turnRate * 0.42f;
         else
             turnYaw = 0.0f;
@@ -188,41 +188,41 @@ void KrustyBikeCamera::UpdateTurnYaw(bool flag)
 void KrustyBikeCamera::SaveCameraPreset()
 {
     if (vehicleMode && !bike->crashState) {
-        g_TrackGame->mode.savedCameraPitch = followPitch;
-        g_TrackGame->mode.savedCameraYaw = followYaw;
-        g_TrackGame->mode.savedCameraDistance = followDistance;
-        g_TrackGame->mode.savedCameraFieldOfView = targetFieldOfView;
+        LpGame->mode.savedCameraPitch = followPitch;
+        LpGame->mode.savedCameraYaw = followYaw;
+        LpGame->mode.savedCameraDistance = followDistance;
+        LpGame->mode.savedCameraFieldOfView = targetFieldOfView;
     }
 }
 
 // Restores the saved presets.
 void KrustyBikeCamera::RestoreCameraPreset()
 {
-    followPitch = g_TrackGame->mode.savedCameraPitch;
-    followYaw = g_TrackGame->mode.savedCameraYaw;
-    followDistance = g_TrackGame->mode.savedCameraDistance;
-    targetFieldOfView = g_TrackGame->mode.savedCameraFieldOfView;
+    followPitch = LpGame->mode.savedCameraPitch;
+    followYaw = LpGame->mode.savedCameraYaw;
+    followDistance = LpGame->mode.savedCameraDistance;
+    targetFieldOfView = LpGame->mode.savedCameraFieldOfView;
 }
 
 // Restores the saved state.
 void KrustyBikeCamera::RestoreCameraState()
 {
-    cameraState = g_TrackGame->mode.savedCameraState;
+    cameraState = LpGame->mode.savedCameraState;
 }
 
 // Saves the state.
 void KrustyBikeCamera::SaveCameraState()
 {
-    g_TrackGame->mode.savedCameraState = cameraState;
+    LpGame->mode.savedCameraState = cameraState;
 }
 
 // Shows the view's name for 1.5 s; the look-back view has none.
 void KrustyBikeCamera::ShowCameraStateName()
 {
-    TextQueueOverlay* target = g_TrackGame->eventManager->FindTextQueue();
+    TextQueueOverlay* target = LpGame->eventManager->FindTextQueue();
     if (target && cameraState != kCameraLookBack) {
         char text[260];
-        g_TrackGame->LoadResourceString(cameraState + 0x13B9, text, 0x80);
+        LpGame->LoadResourceString(cameraState + 0x13B9, text, 0x80);
         TextQueueMessage message(text, 1.5f);
         target->ReplaceHeadMessage(&message);
     }

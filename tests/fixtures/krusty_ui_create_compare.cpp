@@ -22,7 +22,7 @@ struct World {
     BYTE displays[2][0x70],controls[2][0x20],networks[2][sizeof(NetworkInterface)],joysticks[2][sizeof(PCJoystickDevice)],managers[2][sizeof(ResourceManager)];
 };
 static World world;
-TrackGame* g_TrackGame;
+TrackGame* LpGame;
 ResourceManager* g_ResourceManager;
 char g_ResourceNames[36][16];
 static DWORD uiTable[27],gameTable[30],sourceIntroTable;
@@ -39,7 +39,7 @@ static TrackGame* GameAt(int n){return (TrackGame*)world.games[n];}
 static GUIManager* Gui(int n){return (GUIManager*)world.guis[n];}
 static GUIUser* User(int n){return (GUIUser*)world.users[n];}
 static int Which(const void* p,const void* a,const void* b){if(p==a)return 0;if(p==b)return 1;printf("Which %p vs %p/%p\n",p,a,b);Fail(81);return -1;}
-static int GameIndex(){return Which(g_TrackGame,GameAt(0),GameAt(1));}
+static int GameIndex(){return Which(LpGame,GameAt(0),GameAt(1));}
 static void Snapshot(State& s){s.world=world;memcpy(s.names,retailActive?(void*)0x68a498:g_ResourceNames,sizeof(s.names));s.game=GameIndex();s.manager=Which(g_ResourceManager,world.managers[0],world.managers[1]);
     DWORD vptr=*(DWORD*)s.world.intro;if(vptr==sourceIntroTable || vptr==0x5548fc)*(DWORD*)s.world.intro=0x5548fc;
 }
@@ -47,10 +47,10 @@ static void EventAt(int kind,int who=0,int a=0,int b=0,int c=0,int d=0,const cha
     if(observed.count>=100)Fail(82);Event& event=observed.events[observed.count++];event.kind=kind;event.who=who;event.a=a;event.b=b;event.c=c;event.d=d;memcpy(event.live,observed.live,sizeof(event.live));
     if(text){if(strlen(text)>127)Fail(83);strcpy(event.text,text);}Snapshot(event.state);
     if(scenario.mutateAt==observed.count){switch(scenario.mutation){
-    case 0:g_TrackGame=GameAt(1-GameIndex());*(TrackGame**)0x56e26c=g_TrackGame;break;
-    case 1:g_TrackGame->mode.uiSounds=!g_TrackGame->mode.uiSounds;g_TrackGame->mode.uiVolume^=123;g_TrackGame->mode.toolTips=!g_TrackGame->mode.toolTips;g_TrackGame->mode.uiAnimations^=15;break;
+    case 0:LpGame=GameAt(1-GameIndex());*(TrackGame**)0x56e26c=LpGame;break;
+    case 1:LpGame->mode.uiSounds=!LpGame->mode.uiSounds;LpGame->mode.uiVolume^=123;LpGame->mode.toolTips=!LpGame->mode.toolTips;LpGame->mode.uiAnimations^=15;break;
     case 2:UI()->gui=Gui(1);break;
-    case 3:g_ResourceManager=(ResourceManager*)world.managers[1];*(ResourceManager**)0x572b44=g_ResourceManager;g_TrackGame->network=0;g_TrackGame->controlInterface->activeJoystick=0;break;
+    case 3:g_ResourceManager=(ResourceManager*)world.managers[1];*(ResourceManager**)0x572b44=g_ResourceManager;LpGame->LpNetworkInterface=0;LpGame->controlInterface->activeJoystick=0;break;
     }}
     if(scenario.throwAt==observed.count)throw 0x721;
 }
@@ -186,8 +186,8 @@ static void Invoke(){union{GameObject*(KrustyUI::*method)(RenderTarget*,int);DWO
 }
 static void Run(int retail){
     retailActive=retail;memset(&observed,0,sizeof(observed));observed.result=-501;memset(&world,0x53+(scenario.seed%17),sizeof(world));memset(g_ResourceNames,0x72,sizeof(g_ResourceNames));memcpy((void*)0x68a498,g_ResourceNames,sizeof(g_ResourceNames));
-    *(DWORD*)UI()=(DWORD)uiTable;UI()->gui=Gui(0);g_TrackGame=GameAt(0);g_ResourceManager=(ResourceManager*)world.managers[0];*(TrackGame**)0x56e26c=g_TrackGame;*(ResourceManager**)0x572b44=g_ResourceManager;
-    for(int n=0;n<2;++n){TrackGame* g=GameAt(n);*(DWORD*)g=(DWORD)gameTable;g->display=(PCVideoCard*)world.displays[n];g->controlInterface=(ControlInterface*)world.controls[n];g->controlInterface->activeJoystick=scenario.mask&16?(JoystickDevice*)world.joysticks[n]:0;g->textureManager=(TextureMapManager*)(0x34560000+n*16);g->network=scenario.network?(NetworkInterface*)world.networks[n]:0;if(g->network)g->network->lobbyConnected=scenario.network==2;*(DWORD*)(world.displays[n]+0x64)=0x45670000+n*16;
+    *(DWORD*)UI()=(DWORD)uiTable;UI()->gui=Gui(0);LpGame=GameAt(0);g_ResourceManager=(ResourceManager*)world.managers[0];*(TrackGame**)0x56e26c=LpGame;*(ResourceManager**)0x572b44=g_ResourceManager;
+    for(int n=0;n<2;++n){TrackGame* g=GameAt(n);*(DWORD*)g=(DWORD)gameTable;g->display=(PCVideoCard*)world.displays[n];g->controlInterface=(ControlInterface*)world.controls[n];g->controlInterface->activeJoystick=scenario.mask&16?(JoystickDevice*)world.joysticks[n]:0;g->textureManager=(TextureMapManager*)(0x34560000+n*16);g->LpNetworkInterface=scenario.network?(NetworkInterface*)world.networks[n]:0;if(g->LpNetworkInterface)g->LpNetworkInterface->lobbyConnected=scenario.network==2;*(DWORD*)(world.displays[n]+0x64)=0x45670000+n*16;
         g->mode.uiAnimations=(scenario.mask&32)?-7:0;g->mode.toolTips=scenario.mask&64;g->mode.uiSounds=scenario.mask&128;g->mode.uiVolume=scenario.volume;
         Gui(n)->keyboardDevice=(GUIInputDevice*)(0x56780000+n*16);Gui(n)->toolTipBold=123;Gui(n)->fontSizeOffset=0x3e800000;User(n)->userToolTip=(ToolTip*)world.tips[n];
     }

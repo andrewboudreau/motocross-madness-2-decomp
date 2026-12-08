@@ -13,7 +13,7 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 
 
 ROOT = Path(__file__).resolve().parents[1]
-GLOBAL = '?g_TrackGame@@3PAVTrackGame@@A'
+GLOBAL = '?LpGame@@3PAVTrackGame@@A'
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT'),

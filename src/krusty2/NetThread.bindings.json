@@ -40,7 +40,7 @@
   "?SendRaw@NetworkInterface@@QAEHHPAXHFHH0H@Z": "0x004ad280",
   "?HandleReceivedMessage@@YAXPAEIHHI@Z": "0x004afa90",
   "?HandleReceivedMessage@@YAXPAEIHHI@Z$ehhandler": "0x0054c64e",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "__FILE__:containerlist.h": "0x005666e4",
   "__except_list": "0x00000000",
   "_g_UnknownGlobal6886e4": "0x006886e4",

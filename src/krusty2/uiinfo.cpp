@@ -140,7 +140,7 @@ void TrackGameMode::ResetDefaults()
     ResetInterfaceOptions((TrackGameInterfaceOptions*)&instrumentOverlayOn);
     ResetSoundOptions((TrackGameSoundOptions*)&cdAudioOn);
     ResetGraphicsOptions((TrackGameGraphicsOptions*)&displayModeIndex);
-    g_TrackGame->mode.ChooseDisplayMode(NULL, &displayModeIndex);
+    LpGame->mode.ChooseDisplayMode(NULL, &displayModeIndex);
     ResetControlOptions((TrackGameControlOptions*)responseSliders);
     ReloadResourceStrings(resourceStrings);
     ResetGarageOptions((TrackGameGarageOptions*)garageOptions);
@@ -281,11 +281,11 @@ void TrackGameMode::ResetControlOptions(TrackGameControlOptions* options)
 
 // Loads one resource string, cut at 127 characters.
 #define UNKNOWN_LOAD_NAME(index, id)                                              \
-    g_TrackGame->LoadResourceString(id, text, 0x80);                 \
+    LpGame->LoadResourceString(id, text, 0x80);                 \
     length = strlen(text);                                                        \
     count = length > 0x7f ? 0x7f : length;                                        \
-    strncpy(g_TrackGame->mode.resourceStrings[index], text, count);             \
-    g_TrackGame->mode.resourceStrings[index][count] = 0;
+    strncpy(LpGame->mode.resourceStrings[index], text, count);             \
+    LpGame->mode.resourceStrings[index][count] = 0;
 
 // Reloads the ten resource strings.
 //! retail-quirk: fills the global game's resourceStrings and ignores `names`
@@ -317,12 +317,12 @@ void TrackGameMode::CopyGarageTables(TrackGameGarageOptions* options)
     int k;
 
     for (i = 0; i < 11; i++)
-        options->eqBands[i] = g_TrackGame->ui ? g_TrackGame->ui->standardCurves[1][0][i] : 10;
+        options->eqBands[i] = LpGame->ui ? LpGame->ui->standardCurves[1][0][i] : 10;
     for (k = 0; k < 5; k++) {
         for (j = 0; j < 3; j++) {
             for (i = 0; i < 11; i++)
                 customGarageCurves[k][j][i] =
-                    g_TrackGame->ui ? g_TrackGame->ui->minRange[k] : 0;
+                    LpGame->ui ? LpGame->ui->minRange[k] : 0;
         }
     }
 }
@@ -377,7 +377,7 @@ int TrackGameMode::CreateDirectoryLists()
 
 void TrackGameMode::ChooseDisplayMode(const void* guid, int* mode)
 {
-    TrackGame* game = g_TrackGame;
+    TrackGame* game = LpGame;
     int i;
 
     if (!game->display)
@@ -386,9 +386,9 @@ void TrackGameMode::ChooseDisplayMode(const void* guid, int* mode)
         memcmp(guid, &game->display->driverGuid, sizeof(Guid)) ||
         !game->display->displayModes[*mode].hardwareUsable) {
         *mode = 0;
-        if (g_TrackGame->bladeRenderer) {
-            for (i = 0; i < g_TrackGame->display->displayModeCount; i++) {
-                DisplayMode* entry = &g_TrackGame->display->displayModes[i];
+        if (LpGame->bladeRenderer) {
+            for (i = 0; i < LpGame->display->displayModeCount; i++) {
+                DisplayMode* entry = &LpGame->display->displayModes[i];
                 if (entry->width == 640 && entry->height == 480 && entry->bitDepth == 16 &&
                     entry->bladeUsable) {
                     *mode = i;
@@ -396,18 +396,18 @@ void TrackGameMode::ChooseDisplayMode(const void* guid, int* mode)
                 }
             }
             if (!*mode) {
-                for (i = 0; i < g_TrackGame->display->displayModeCount; i++) {
+                for (i = 0; i < LpGame->display->displayModeCount; i++) {
                     if (!*mode ||
-                        (g_TrackGame->display->displayModes[i].bladeUsable &&
-                         g_TrackGame->display->displayModes[i].bitDepth == 16 &&
-                         g_TrackGame->display->displayModes[i].height >
-                             g_TrackGame->display->displayModes[*mode].height))
+                        (LpGame->display->displayModes[i].bladeUsable &&
+                         LpGame->display->displayModes[i].bitDepth == 16 &&
+                         LpGame->display->displayModes[i].height >
+                             LpGame->display->displayModes[*mode].height))
                         *mode = i;
                 }
             }
         } else {
-            for (i = 0; i < g_TrackGame->display->displayModeCount; i++) {
-                DisplayMode* entry = &g_TrackGame->display->displayModes[i];
+            for (i = 0; i < LpGame->display->displayModeCount; i++) {
+                DisplayMode* entry = &LpGame->display->displayModes[i];
                 if (entry->width == 640 && entry->height == 480 && entry->bitDepth == 16 &&
                     entry->hardwareUsable) {
                     *mode = i;
@@ -415,18 +415,18 @@ void TrackGameMode::ChooseDisplayMode(const void* guid, int* mode)
                 }
             }
             if (!*mode) {
-                for (i = 0; i < g_TrackGame->display->displayModeCount; i++) {
+                for (i = 0; i < LpGame->display->displayModeCount; i++) {
                     if (!*mode ||
-                        (g_TrackGame->display->displayModes[i].hardwareUsable &&
-                         g_TrackGame->display->displayModes[i].bitDepth == 16 &&
-                         g_TrackGame->display->displayModes[i].height >
-                             g_TrackGame->display->displayModes[*mode].height))
+                        (LpGame->display->displayModes[i].hardwareUsable &&
+                         LpGame->display->displayModes[i].bitDepth == 16 &&
+                         LpGame->display->displayModes[i].height >
+                             LpGame->display->displayModes[*mode].height))
                         *mode = i;
                 }
             }
         }
     }
-    displayAdapterGuid = g_TrackGame->display->driverGuid;
+    displayAdapterGuid = LpGame->display->driverGuid;
 }
 
 // Loads the profile's control file.
@@ -437,16 +437,16 @@ void TrackGameMode::LoadControllerChoice()
     char last[0x80];
     char path[0x104];
 
-    if (!g_TrackGame->controlSetup)
+    if (!LpGame->controlSetup)
         return;
     sprintf(path, "%s\\%s\\%s", "ui\\profile", profileName, "control.ctl");
-    g_TrackGame->controlSetup->LoadControlFile(path);
+    LpGame->controlSetup->LoadControlFile(path);
     size = 0x80;
-    g_TrackGame->GetRegistryString("UseControllerId", "", controller, &size);
-    g_TrackGame->GetRegistryString("LastControllerId", "", last, &size);
-    if (!g_TrackGame->GetRegistryFlag("PresetSelected", 0) || strcmp(last, controller))
-        g_TrackGame->controlSetup->ChooseDefaultDevice();
-    g_TrackGame->controlSetup->ApplyDevice(path, -1);
+    LpGame->GetRegistryString("UseControllerId", "", controller, &size);
+    LpGame->GetRegistryString("LastControllerId", "", last, &size);
+    if (!LpGame->GetRegistryFlag("PresetSelected", 0) || strcmp(last, controller))
+        LpGame->controlSetup->ChooseDefaultDevice();
+    LpGame->controlSetup->ApplyDevice(path, -1);
 }
 
 // Saves the profile's control file.
@@ -456,15 +456,15 @@ void TrackGameMode::SaveControllerChoice()
     char controller[0x80];
     char path[0x104];
 
-    if (!g_TrackGame->controlSetup)
+    if (!LpGame->controlSetup)
         return;
-    if (g_TrackGame->GetRegistryFlag("UseLastController", 0))
-        g_TrackGame->SetRegistryFlag("PresetSelected", 1);
+    if (LpGame->GetRegistryFlag("UseLastController", 0))
+        LpGame->SetRegistryFlag("PresetSelected", 1);
     size = 0x80;
-    g_TrackGame->GetRegistryString("UseControllerId", "", controller, &size);
-    g_TrackGame->SetRegistryString("LastControllerId", controller);
+    LpGame->GetRegistryString("UseControllerId", "", controller, &size);
+    LpGame->SetRegistryString("LastControllerId", controller);
     sprintf(path, "%s\\%s\\%s", "ui\\profile", profileName, "control.ctl");
-    g_TrackGame->controlSetup->SaveControlFile(path);
+    LpGame->controlSetup->SaveControlFile(path);
 }
 
 // Loads the profile; 1 when it has a name.
@@ -512,11 +512,11 @@ int TrackGameMode::LoadProfile()
     fclose(file);
     raceSettings.networkPlayerCount = 0;
     ChooseDisplayMode(&displayAdapterGuid, &displayModeIndex);
-    g_TrackGame->ui->profileLoaded = 1;
+    LpGame->ui->profileLoaded = 1;
     LoadControllerChoice();
-    if (g_TrackGame->soundInterface) {
-        ((PCSoundInterface*)g_TrackGame->soundInterface)->allowEAXExtension = eaxEnabled;
-        ((PCSoundInterface*)g_TrackGame->soundInterface)->SetPrimaryFormat(22050, 1, use16BitSound ? 16 : 8);
+    if (LpGame->soundInterface) {
+        ((PCSoundInterface*)LpGame->soundInterface)->allowEAXExtension = eaxEnabled;
+        ((PCSoundInterface*)LpGame->soundInterface)->SetPrimaryFormat(22050, 1, use16BitSound ? 16 : 8);
     }
     raceSettings = savedSettings;
     difficulty = savedDifficulty;
@@ -565,9 +565,9 @@ void TrackGameMode::SaveProfile()
     fwrite(customGarageCurves, 0x294, 1, file);
     fwrite(&plateNumber, 4, 1, file);
     fclose(file);
-    g_TrackGame->SetRegistryString("MRUProfile", profileName);
-    if (g_TrackGame->ui)
-        g_TrackGame->ui->profileLoaded = 1;
+    LpGame->SetRegistryString("MRUProfile", profileName);
+    if (LpGame->ui)
+        LpGame->ui->profileLoaded = 1;
     SaveControllerChoice();
 }
 
@@ -575,17 +575,17 @@ int TrackGameMode::WaitForCd()
 {
     char text[0x80];
 
-    SendMessageA(g_TrackGame->windowHandle, WM_SYSCOMMAND, SC_MINIMIZE, 0);
+    SendMessageA(LpGame->windowHandle, WM_SYSCOMMAND, SC_MINIMIZE, 0);
     while (!FindCdDirectory()) {
-        if (LoadStringA(g_TrackGame->resourceInstance, 0x13b5, text, 0x80)) {
+        if (LoadStringA(LpGame->resourceInstance, 0x13b5, text, 0x80)) {
             ShowCursor(1);
-            if (MessageBoxA(g_TrackGame->windowHandle, text, g_TrackGame->applicationName, MB_RETRYCANCEL | MB_ICONHAND) == IDCANCEL) {
-                SendMessageA(g_TrackGame->windowHandle, WM_CLOSE, 0, 0);
+            if (MessageBoxA(LpGame->windowHandle, text, LpGame->applicationName, MB_RETRYCANCEL | MB_ICONHAND) == IDCANCEL) {
+                SendMessageA(LpGame->windowHandle, WM_CLOSE, 0, 0);
                 return 0;
             }
         }
     }
-    SendMessageA(g_TrackGame->windowHandle, WM_SYSCOMMAND, SC_RESTORE, 0);
+    SendMessageA(LpGame->windowHandle, WM_SYSCOMMAND, SC_RESTORE, 0);
     return 1;
 }
 
@@ -687,14 +687,14 @@ int TrackGameMode::FindDataDirectory()
     char text[0x104];
 
     size = 0x104;
-    if (!g_TrackGame->GetRegistryString("InstallType", "", text, &size))
+    if (!LpGame->GetRegistryString("InstallType", "", text, &size))
         return 0;
     if (!_stricmp(text, "Full"))
         installType = 2;
     else
         installType = 1;
     size = 0x104;
-    return g_TrackGame->GetRegistryString("HardDriveRootPath", "", installDirectory, &size) != 0;
+    return LpGame->GetRegistryString("HardDriveRootPath", "", installDirectory, &size) != 0;
 }
 
 int TrackGameMode::OpenHelp(const char* topic, const char* parameters)
@@ -709,8 +709,8 @@ int TrackGameMode::OpenHelp(const char* topic, const char* parameters)
         else
             sprintf(name, "%s\\%s.hlp", UNKNOWN_HELP_DIRECTORY, topic);
         if (FindDataFile(name, path)) {
-            SendMessageA(g_TrackGame->windowHandle, WM_SYSCOMMAND, SC_MINIMIZE, 0);
-            ShellExecuteA(g_TrackGame->windowHandle, NULL, path, parameters, directory, SW_SHOWNORMAL);
+            SendMessageA(LpGame->windowHandle, WM_SYSCOMMAND, SC_MINIMIZE, 0);
+            ShellExecuteA(LpGame->windowHandle, NULL, path, parameters, directory, SW_SHOWNORMAL);
             return 1;
         }
     }

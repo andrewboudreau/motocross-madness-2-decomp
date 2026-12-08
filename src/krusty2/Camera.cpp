@@ -137,13 +137,13 @@ int Camera::Tick(float frameTime)
         if (viewportClearFrames)
             viewportClearFrames--;
         if (fovKeysEnabled) {
-            if (g_TrackGame->controlInterface->IsDeviceButtonDown(DIK_HOME, 0, kModifierAny, 0)) {
+            if (LpGame->controlInterface->IsDeviceButtonDown(DIK_HOME, 0, kModifierAny, 0)) {
                 fieldOfView -= 1.0f;
                 if (fieldOfView < minFieldOfView)
                     fieldOfView = minFieldOfView;
                 SetFieldOfView(fieldOfView);
             }
-            if (g_TrackGame->controlInterface->IsDeviceButtonDown(DIK_END, 0, kModifierAny, 0)) {
+            if (LpGame->controlInterface->IsDeviceButtonDown(DIK_END, 0, kModifierAny, 0)) {
                 fieldOfView += 1.0f;
                 if (fieldOfView > maxFieldOfView)
                     fieldOfView = maxFieldOfView;
@@ -151,10 +151,10 @@ int Camera::Tick(float frameTime)
             }
         }
         if (widthKeysEnabled) {
-            if (g_TrackGame->controlInterface->IsDeviceButtonDown(DIK_INSERT, 0, kModifierAny, 0) &&
+            if (LpGame->controlInterface->IsDeviceButtonDown(DIK_INSERT, 0, kModifierAny, 0) &&
                 viewport[2] < (unsigned int)targetWidth)
                 SetViewportWidth(-1, 2, 0);
-            if (g_TrackGame->controlInterface->IsDeviceButtonDown(DIK_DELETE, 0, kModifierAny, 0) &&
+            if (LpGame->controlInterface->IsDeviceButtonDown(DIK_DELETE, 0, kModifierAny, 0) &&
                 viewport[2] > 0x20)
                 SetViewportWidth(1, -2, 0);
         }

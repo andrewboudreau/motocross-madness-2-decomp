@@ -12,7 +12,7 @@ class ActualJoystick{public:int Query(int,int,InputButtonState*);};
 class Probe{public:int Slot2(int,int,InputButtonState*);int Slot5(int,int,InputButtonState*);};
 static BYTE referenceSpace[0x800000]={1};
 struct World{BYTE control[0xcd0],keyboard[0x16dc],mouse[0x2e8],joysticks[8][0x600],game[0x3500];};
-static World world;TrackGame* g_TrackGame;
+static World world;TrackGame* LpGame;
 struct Scenario{int seed,kind,control,modifier,device,mask,result,mutation,throwCallback,invalid,alias,real,state,modifiers,testKey,grave;};
 static Scenario scenario;
 struct Event{int slot,who,control,modifier,entry;World before,after;};
@@ -26,7 +26,7 @@ static int Callback(void* who,int slot,int control,int modifier,InputButtonState
  switch(scenario.mutation){case 1:{At(world.control,0x34)=0;At(world.control,0x30)=0;for(int j=0;j<8;++j)At(world.control,0x10+j*4)=0;break;}
  case 2:At(world.control,0x34)=(DWORD)world.mouse;At(world.control,0x30)=(DWORD)world.keyboard;break;
  case 3:memset((BYTE*)who+4,0x95,32);break;
- case 4:g_TrackGame=0;break;
+ case 4:LpGame=0;break;
  case 5:world.game[0x2d4]^=4;At(world.keyboard,0x16d8)^=0xff;break;
  case 6:At(world.keyboard,0x260+41*20)=1;break;
  }
@@ -48,10 +48,10 @@ static int MapReference(const char* path){
 static int Filter(EXCEPTION_POINTERS* e){if(e->ExceptionRecord->ExceptionCode!=EXCEPTION_ACCESS_VIOLATION)return EXCEPTION_CONTINUE_SEARCH;observed.exception=e->ExceptionRecord->ExceptionCode;observed.faultKind=e->ExceptionRecord->ExceptionInformation[0];observed.faultAddress=e->ExceptionRecord->ExceptionInformation[1];return EXCEPTION_EXECUTE_HANDLER;}
 static void Invoke(){union{int(PCControlInterface::*method)(int,int,int,int);DWORD address;}call;call.address=0x4bf4f0;PCControlInterface* receiver=(PCControlInterface*)(scenario.invalid==3?1:scenario.invalid==4?0:(DWORD)world.control);__try{observed.result=retailActive?(receiver->*call.method)(scenario.control,scenario.kind,scenario.modifier,scenario.device):receiver->PCControlInterface::IsDeviceButtonDown(scenario.control,scenario.kind,scenario.modifier,scenario.device);observed.completed=1;}__except(Filter(GetExceptionInformation())){}}
 static void Run(int retail){retailActive=retail;memset(&observed,0,sizeof(observed));observed.result=-999;memset(&world,scenario.seed&255,sizeof(world));At(world.keyboard,0)=(DWORD)keyboardTable;At(world.mouse,0)=(DWORD)mouseTable;for(int j=0;j<8;++j){At(world.joysticks[j],0)=(DWORD)joystickTable;At(world.control,0x10+j*4)=(scenario.mask&(4<<j))?(DWORD)world.joysticks[j]:0;for(int b=0;b<32;++b)At(world.joysticks[j],0x264+b*20)=scenario.state;}
- At(world.control,0x34)=(scenario.mask&1)?(DWORD)world.keyboard:0;At(world.control,0x30)=(scenario.mask&2)?(DWORD)world.mouse:0;for(int k=0;k<256;++k)At(world.keyboard,0x260+k*20)=scenario.state;for(int m=0;m<4;++m)At(world.mouse,0x260+m*20)=scenario.state;At(world.keyboard,0x260+41*20)=scenario.grave;At(world.keyboard,0x16d8)=scenario.modifiers;world.game[0x2d4]=(BYTE)((world.game[0x2d4]&~4)|(scenario.testKey?4:0));At(world.game,0x14)=(DWORD)world.control;g_TrackGame=(TrackGame*)world.game;
+ At(world.control,0x34)=(scenario.mask&1)?(DWORD)world.keyboard:0;At(world.control,0x30)=(scenario.mask&2)?(DWORD)world.mouse:0;for(int k=0;k<256;++k)At(world.keyboard,0x260+k*20)=scenario.state;for(int m=0;m<4;++m)At(world.mouse,0x260+m*20)=scenario.state;At(world.keyboard,0x260+41*20)=scenario.grave;At(world.keyboard,0x16d8)=scenario.modifiers;world.game[0x2d4]=(BYTE)((world.game[0x2d4]&~4)|(scenario.testKey?4:0));At(world.game,0x14)=(DWORD)world.control;LpGame=(TrackGame*)world.game;
  if(scenario.alias==1)At(world.control,0x30)=(DWORD)world.keyboard;if(scenario.alias==2)for(int a=0;a<8;++a)At(world.control,0x10+a*4)=(DWORD)world.joysticks[0];
  if(scenario.invalid==1){At(world.control,0x34)=1;At(world.control,0x30)=1;for(int d=0;d<8;++d)At(world.control,0x10+d*4)=1;}if(scenario.invalid==2){At(world.keyboard,0)=1;At(world.mouse,0)=1;for(int z=0;z<8;++z)At(world.joysticks[z],0)=1;}
- observed.initial=world;try{Invoke();}catch(int code){observed.exception=code;}observed.state=world;observed.game=g_TrackGame==(TrackGame*)world.game?1:(int)g_TrackGame;}
+ observed.initial=world;try{Invoke();}catch(int code){observed.exception=code;}observed.state=world;observed.game=LpGame==(TrackGame*)world.game?1:(int)LpGame;}
 static void Compare(){Run(1);expected=observed;Run(0);++checks;if(memcmp(&expected,&observed,sizeof(observed))){BYTE* a=(BYTE*)&expected,*b=(BYTE*)&observed;int offset=0;while(a[offset]==b[offset])++offset;printf("Mismatch%d offset%d %02x/%02x kind%d device%d mask%x control%x modifier%x result%x mutation%d invalid%d real%d\n",checks,offset,a[offset],b[offset],scenario.kind,scenario.device,scenario.mask,scenario.control,scenario.modifier,scenario.result,scenario.mutation,scenario.invalid,scenario.real);fflush(stdout);ExitProcess(2);}}
 static void Base(){memset(&scenario,0,sizeof(scenario));scenario.seed=53;scenario.mask=0x3ff;scenario.result=0x87654321;scenario.modifier=0x3f;scenario.state=1;}
 static int ExpectedModifier(){if(!scenario.testKey&&(scenario.modifier&0x80))return 0;if(scenario.modifier==0x3f)return 1;if(scenario.testKey&&scenario.modifier==0x80&&scenario.grave==1)return 1;if(scenario.modifier==(int)0x80000000)return scenario.modifiers==0;if(scenario.modifier&0x40)return(scenario.modifiers|0x40)==scenario.modifier;return(scenario.modifiers&scenario.modifier)!=0;}

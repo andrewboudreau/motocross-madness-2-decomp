@@ -4,7 +4,7 @@ The "PartialTexBlt" test (+0x5bc): loads partblt.tga, uploads it whole and then 
 64 x 64 tiles through TestPartialTextureUpload (0x004caf70), and stores and returns 1 (works),
 0 (a tile was wrong), -1 (the full upload failed), -2 (no image or texture), -3 (no
 640 x 480 x 16 target) or -4 (no texture surface). With no target it switches to the
-640 x 480 x 16 mode, builds a temporary PCRenderTarget, publishes it in g_TrackGame
+640 x 480 x 16 mode, builds a temporary PCRenderTarget, publishes it in LpGame
 (+0x10 the target, +0x0c the display) and deletes it again at the end. The linked body is in src/krusty2/PCVideoCard.cpp.
 
 Modelled from the case: LoadFile (0x005125c0, a TgaFile or 0), SetFullscreenDisplayMode

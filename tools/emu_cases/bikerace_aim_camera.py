@@ -7,7 +7,7 @@ targetRacer +0x14c, targetEntry +0x150, targetCaster +0x154, localRacer +0x38, r
 aiRacers +0x40 (arrays of pointers), raceScene +0x58 (animation table +0xb4: count, 0x44-byte
 entries, flags bit 3 keyFramed, character +4 with its enabled bit at +0x29 past the vbtable's
 virtual-base offset, object +8 with its enabled bit at +0x25; static casters +0xb8: count and
-0x28-byte records with the model at +4), raceShadow +0x5c, g_TrackGame (0x0056e26c) playerCount
+0x28-byte records with the model at +4), raceShadow +0x5c, LpGame (0x0056e26c) playerCount
 +0x18 and bajaEnduroEvent +0x560. A racer has modelNode +0x3bc, riderCharacter +0x5c4 (its
 modelNode +0x1a0), a flag record +0x740 (byte +0x18c) and lap gates +0x7b8/+0x7bc; a model node's
 +0x27c gates the second show call.

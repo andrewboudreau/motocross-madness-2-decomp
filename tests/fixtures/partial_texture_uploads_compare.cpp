@@ -16,7 +16,7 @@ extern "C" const Guid IID_IDirect3DHALDevice =
 static unsigned char referenceSpace[0x800000];
 static unsigned char gameStorage[sizeof(TrackGame)], displayStorage[sizeof(PCVideoCard)];
 static unsigned char providedStorage[sizeof(PCRenderTarget)];
-TrackGame* g_TrackGame=(TrackGame*)gameStorage;
+TrackGame* LpGame=(TrackGame*)gameStorage;
 static PCVideoCard* Display(){return (PCVideoCard*)displayStorage;}
 static PCRenderTarget* Provided(){return (PCRenderTarget*)providedStorage;}
 struct Block { int size,alive; unsigned char bytes[sizeof(PCRenderTarget)]; };
@@ -45,7 +45,7 @@ static int blocks,allocations,constructors,modeIndex,textureCalls,passes;
 static void Fail(int code){printf("Fixture invariant %d\n",code);ExitProcess(code);}
 static int Identity(const void* p) {
     if (!p)return 0;if(p==Display())return -1;if(p==Provided())return -2;
-    if(p==&file)return -3;if(p==pixels)return -4;if(p==g_TrackGame)return -5;
+    if(p==&file)return -3;if(p==pixels)return -4;if(p==LpGame)return -5;
     for(int i=0;i<blocks;++i)if(p==heap[i].bytes)return i+1;
     return (int)p;
 }
@@ -53,7 +53,7 @@ static EventRecord& Event(int op,int a=0,int b=0,int c=0,int d=0,int e=0) {
     if(observed.events>=80)Fail(80);
     EventRecord& r=observed.trace[observed.events++];r.op=op;
     r.args[0]=a;r.args[1]=b;r.args[2]=c;r.args[3]=d;r.args[4]=e;
-    r.gameDisplay=g_TrackGame->display;r.gameTarget=g_TrackGame->renderTarget;
+    r.gameDisplay=LpGame->display;r.gameTarget=LpGame->renderTarget;
     return r;
 }
 template<class T>static DWORD Address(T p) {
@@ -206,8 +206,8 @@ static void Run(int retail){
     memset(displayStorage,0x64,sizeof(displayStorage));memset(providedStorage,0x75,sizeof(providedStorage));
     memset(&file,0x36,sizeof(file));memset(modes,0,sizeof(modes));memset(pixels,0xa7,sizeof(pixels));
     blocks=allocations=constructors=modeIndex=textureCalls=passes=0;
-    g_TrackGame=(TrackGame*)gameStorage;*(TrackGame**)0x56e26c=g_TrackGame;
-    g_TrackGame->display=(PCVideoCard*)0x12345678;g_TrackGame->renderTarget=(RenderTarget*)0x23456789;
+    LpGame=(TrackGame*)gameStorage;*(TrackGame**)0x56e26c=LpGame;
+    LpGame->display=(PCVideoCard*)0x12345678;LpGame->renderTarget=(RenderTarget*)0x23456789;
     Display()->displayModeCount=scenario.modeCount;Display()->displayModes=modes;Display()->surfacePalette=(void*)0x89abcdef;
     Display()->backBuffer=(DirectDrawSurface*)0x13572468;Display()->frameBufferCount=3;
     for(int i=0;i<4;++i){modes[i].width=(scenario.matchMask&(1<<i))?640:800;modes[i].height=480;modes[i].bitDepth=16;}

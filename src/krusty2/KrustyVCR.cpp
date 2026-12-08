@@ -34,7 +34,7 @@ int KrustyVCR::OpenRecording(RecorderCallbackProc callback, int mode, char* name
         COPY_TRUNCATED(header.magic, "MCMVCR")
         COPY_TRUNCATED(header.version, "2.0\x1a")
         header.lengthSeconds = 0;
-        memcpy(&header.raceSettings, &g_TrackGame->mode.raceSettings, sizeof(RaceSettings));
+        memcpy(&header.raceSettings, &LpGame->mode.raceSettings, sizeof(RaceSettings));
     }
     return Start((int)callback, (int)&header, sizeof(header), mode, (int)name, 0x58,
                  file);

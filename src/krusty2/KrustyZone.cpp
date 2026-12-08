@@ -56,33 +56,33 @@ int MSZoneInterface::ReadLobbyPreset(int* flags)
         if (bikeIndex == -1) {
             *flags &= ~0xc;
         } else {
-            g_TrackGame->mode.racerChoice.modelIndex = bikeManufacturer;
-            g_TrackGame->mode.racerChoice.bikeIndex = bikeIndex;
+            LpGame->mode.racerChoice.modelIndex = bikeManufacturer;
+            LpGame->mode.racerChoice.bikeIndex = bikeIndex;
         }
         if (eventTypeIndex == -1)
             *flags &= ~3;
         else
-            g_TrackGame->mode.raceSettings.eventType = eventTypeIndex;
-        g_TrackGame->mode.raceSettings.trackNumber = trackVariant;
+            LpGame->mode.raceSettings.eventType = eventTypeIndex;
+        LpGame->mode.raceSettings.trackNumber = trackVariant;
         if (eventTypeLocation != -1)
-            strcpy(g_TrackGame->mode.raceSettings.trackName, trackName);
-        if (g_TrackGame->network->isHost)
-            g_TrackGame->sceneObject->ReadSceneName(name, g_TrackGame->mode.raceSettings.trackName, 0, "scn",
-                                                             &g_TrackGame->mode.raceSettings.trackFileTime,
-                                                             &g_TrackGame->mode.raceSettings.trackFileSize);
-        g_TrackGame->mode.raceSettings.treeCollision = 1;
-        g_TrackGame->mode.raceSettings.riderCollision = 1;
-        g_TrackGame->mode.raceSettings.aiRacerCount = 0;
-        g_TrackGame->mode.raceSettings.raceMode = kRaceModeSingleEvent;
-        g_TrackGame->mode.raceSettings.races = 0;
-        g_TrackGame->mode.raceSettings.shortTimeLimit = 0;
-        g_TrackGame->mode.raceSettings.lapCount = 5;
-        g_TrackGame->mode.raceSettings.timeLimitMinutes = 5.0f;
-        g_TrackGame->mode.raceSettings.stuntMode = 0;
-        g_TrackGame->mode.raceSettings.gateCount = 0;
-        g_TrackGame->mode.raceSettings.tagBall = 0;
-        g_TrackGame->mode.savedDifficulty = 3;
-        g_TrackGame->mode.difficulty = 3;
+            strcpy(LpGame->mode.raceSettings.trackName, trackName);
+        if (LpGame->LpNetworkInterface->isHost)
+            LpGame->sceneObject->ReadSceneName(name, LpGame->mode.raceSettings.trackName, 0, "scn",
+                                                             &LpGame->mode.raceSettings.trackFileTime,
+                                                             &LpGame->mode.raceSettings.trackFileSize);
+        LpGame->mode.raceSettings.treeCollision = 1;
+        LpGame->mode.raceSettings.riderCollision = 1;
+        LpGame->mode.raceSettings.aiRacerCount = 0;
+        LpGame->mode.raceSettings.raceMode = kRaceModeSingleEvent;
+        LpGame->mode.raceSettings.races = 0;
+        LpGame->mode.raceSettings.shortTimeLimit = 0;
+        LpGame->mode.raceSettings.lapCount = 5;
+        LpGame->mode.raceSettings.timeLimitMinutes = 5.0f;
+        LpGame->mode.raceSettings.stuntMode = 0;
+        LpGame->mode.raceSettings.gateCount = 0;
+        LpGame->mode.raceSettings.tagBall = 0;
+        LpGame->mode.savedDifficulty = 3;
+        LpGame->mode.difficulty = 3;
         return 1;
     }
     return 0;
@@ -106,12 +106,12 @@ int MSZoneInterface::WaitForLobbyRank()
         if (GetLobbyRank(response, 0x800)) {
             Parser parser;
             parser.Parse(response, lstrlen(response));
-            parser.GetText(g_TrackGame->mode.profileName, text, 0x800);
+            parser.GetText(LpGame->mode.profileName, text, 0x800);
             sscanf(text, "%d,%d,%d,%d", &value, &b, &c, &d);
             if (value == -1) {
                 Sleep(1000);
             } else {
-                g_TrackGame->mode.lobbyRank = value;
+                LpGame->mode.lobbyRank = value;
                 break;
             }
         } else {
@@ -132,32 +132,32 @@ int MSZoneInterface::ReportRaceToZone()
     int longest;
     int i;
     int j;
-    if (g_TrackGame->network->lobbyConnected) {
-        raceStatus.eventType = g_TrackGame->mode.raceSettings.eventType + 1;
+    if (LpGame->LpNetworkInterface->lobbyConnected) {
+        raceStatus.eventType = LpGame->mode.raceSettings.eventType + 1;
         longest = 0;
         i = 0;
-        eventTypeIndex = g_TrackGame->mode.raceSettings.eventType;
-        strcpy(trackName, g_TrackGame->mode.raceSettings.trackName);
-        trackVariant = g_TrackGame->mode.raceSettings.trackNumber;
-        raceStatus.laps = g_TrackGame->mode.raceSettings.lapCount;
-        for (; i < g_TrackGame->playerCount; i++) {
-            raceStatus.records[i].position = g_TrackGame->eventManager->results[i].position;
-            raceStatus.records[i].fastestLap = (int)(g_TrackGame->eventManager->results[i].fastestLap * 100.0f);
-            raceStatus.records[i].totalRunningTime = (int)(g_TrackGame->eventManager->results[i].totalRunningTime * 100.0f);
+        eventTypeIndex = LpGame->mode.raceSettings.eventType;
+        strcpy(trackName, LpGame->mode.raceSettings.trackName);
+        trackVariant = LpGame->mode.raceSettings.trackNumber;
+        raceStatus.laps = LpGame->mode.raceSettings.lapCount;
+        for (; i < LpGame->playerCount; i++) {
+            raceStatus.records[i].position = LpGame->eventManager->results[i].position;
+            raceStatus.records[i].fastestLap = (int)(LpGame->eventManager->results[i].fastestLap * 100.0f);
+            raceStatus.records[i].totalRunningTime = (int)(LpGame->eventManager->results[i].totalRunningTime * 100.0f);
             if (longest < raceStatus.records[i].totalRunningTime)
                 longest = raceStatus.records[i].totalRunningTime;
-            raceStatus.records[i].largestStuntPoints = g_TrackGame->eventManager->results[i].largestStuntPoints;
+            raceStatus.records[i].largestStuntPoints = LpGame->eventManager->results[i].largestStuntPoints;
             players[i].position = raceStatus.records[i].position;
-            strcpy(players[i].name, g_TrackGame->eventManager->results[i].name);
-            if (g_TrackGame->eventManager->results[i].finished) {
-                if (g_TrackGame->mode.raceSettings.eventType != kEventStunt && g_TrackGame->mode.raceSettings.eventType != kEventTag)
-                    players[i].score = (int)(g_TrackGame->eventManager->results[i].fastestLap * 100.0f);
+            strcpy(players[i].name, LpGame->eventManager->results[i].name);
+            if (LpGame->eventManager->results[i].finished) {
+                if (LpGame->mode.raceSettings.eventType != kEventStunt && LpGame->mode.raceSettings.eventType != kEventTag)
+                    players[i].score = (int)(LpGame->eventManager->results[i].fastestLap * 100.0f);
                 else
-                    players[i].score = (int)g_TrackGame->eventManager->results[i].score;
+                    players[i].score = (int)LpGame->eventManager->results[i].score;
             }
-            for (j = 0; j < g_TrackGame->mode.racerCount; j++) {
-                if (g_TrackGame->eventManager->results[i].playerId == g_TrackGame->mode.racers[j].networkPlayerId) {
-                    bikeIndex = g_TrackGame->mode.racers[j].bikeIndex;
+            for (j = 0; j < LpGame->mode.racerCount; j++) {
+                if (LpGame->eventManager->results[i].playerId == LpGame->mode.racers[j].networkPlayerId) {
+                    bikeIndex = LpGame->mode.racers[j].bikeIndex;
                     break;
                 }
             }
@@ -172,7 +172,7 @@ int MSZoneInterface::ReportRaceToZone()
             SendDebugMessage("LargestSingleStuntPoints %d\n", raceStatus.records[i].largestStuntPoints);
         }
         raceStatus.longestRunningTime = longest;
-        return SubmitScores(g_TrackGame->playerCount, &raceStatus, (void*)sizeof(raceStatus));
+        return SubmitScores(LpGame->playerCount, &raceStatus, (void*)sizeof(raceStatus));
     }
     return 1;
 }

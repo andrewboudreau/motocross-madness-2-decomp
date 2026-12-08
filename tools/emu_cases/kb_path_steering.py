@@ -4,7 +4,7 @@ The linked body is the unit (src/krusty2/BikeAI.cpp), cdecl
 (outDir, Vec3 pos, path, speed, side). The path (BikeAIRacingLine, KrustyBikeRecords.h: count
 +0x0, index +0x4, t +0x8, points +0xc, lookAhead +0x974) holds 0..12 points: random, lattice
 (exact ties between the nearest-point candidates), repeated (zero segments) or along a line
-(perpendicular feet on the segment ends). The event type at g_TrackGame+0x2d74 selects the
+(perpendicular feet on the segment ends). The event type at LpGame+0x2d74 selects the
 |offset| look-ahead extension (kinds 2 and 3). Null path / outDir and the single-point path
 (which tests the incoming *outDir against zero, as retail does) are included. IntersectLines
 0x0047b800, SafeNormalize 0x0040d120 and FastInvSqrt run as retail code.

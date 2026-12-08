@@ -85,7 +85,7 @@ Palette8::Palette8(FileStream* stream)
             paletteEntries[i].flags = 0x40;
         }
     }
-    if (g_TrackGame->display->directDraw->CreatePalette(0x44, paletteEntries, &ddPalette, NULL) == 0
+    if (LpGame->display->directDraw->CreatePalette(0x44, paletteEntries, &ddPalette, NULL) == 0
         && *name)
         colorMapper = ColorMapper::LoadShared(name);
     DebugFree(name, __FILE__, 170);

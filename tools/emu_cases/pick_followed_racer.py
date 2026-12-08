@@ -3,7 +3,7 @@
 The candidate is src/krusty2/MPFollow.cpp. Offsets from the retail body: owner
 +0x34 race view (+0x38 local racer, +0x3c racer slots, +0x158 racer count, +0x1a0 replay VCR),
 +0xa8 followed racer; racer +0x4a0 outOfRace (0, 1 and 2: only 1 is skipped by the slot walk,
-anything nonzero by the count), +0x11bc network player id; g_TrackGame +0x08 network (+0x0c
+anything nonzero by the count), +0x11bc network player id; LpGame +0x08 network (+0x0c
 local player, +0x10 isHost), +0x3334 saveReplay, +0x3428 playingReplay. BikeRace::NextBike
 0x004204e0 is a stub walking a per-run list of racers drawn from a small pool (so the bikes
 and the slots can disagree); rand 0x00534c1b is a stub (0, 32767 and random values); __ftol

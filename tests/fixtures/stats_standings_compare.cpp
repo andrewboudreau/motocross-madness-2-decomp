@@ -11,7 +11,7 @@
 #include "BikeRaceCore.h"
 #include "PCTextureMap.h"
 #include "PCVideoCard.h"
-TrackGame* g_TrackGame;
+TrackGame* LpGame;
 extern "C" int __cdecl _output();
 extern "C" long __cdecl _ftol();
 static BYTE referenceSpace[0x800000]={1};
@@ -34,13 +34,13 @@ class TextureCalls{public:int Upload(Win32Rect*r,int n){return ((PCTextureMap*)t
 static void Number(char*&p,int v){if(v<0){*p++='-';v=-v;}char b[16];int n=0;do{b[n++]=(char)('0'+v%10);v/=10;}while(v);while(n)*p++=b[--n];}
 static int Score(int id){return sc.tie?17:(sc.reverse?id*13-50:50-id*13);}
 static void Line(char*text,int rank,int id){char*p=text;Number(p,rank);*p++=')';*p++=' ';*p++='R';Number(p,id);*p++=' ';*p++=':';*p++=' ';Number(p,Score(id));*p=0;}
-static void Capture(){for(int i=0;i<2;i++)memcpy(w.guards[i],guard[i],4096);w.gamePointer=(DWORD)g_TrackGame;}
-static void Sync(){*(DWORD*)0x56e26c=(DWORD)g_TrackGame;}
+static void Capture(){for(int i=0;i<2;i++)memcpy(w.guards[i],guard[i],4096);w.gamePointer=(DWORD)LpGame;}
+static void Sync(){*(DWORD*)0x56e26c=(DWORD)LpGame;}
 static Event& Begin(int kind,int who){if(got.count>=40)ExitProcess(81);Capture();Event&e=got.events[got.count++];e.kind=kind;e.who=who;e.before=w;return e;}
 static void Finish(Event&e){Capture();e.after=w;}
 static void Boundary(RECT*rect){
  if(sc.mutateAt==got.count){switch(sc.mutation){
- case 0:g_TrackGame=(TrackGame*)w.game[1];break;
+ case 0:LpGame=(TrackGame*)w.game[1];break;
  case 1:OverlayObject()->largeFont=(void*)0x7777;break;
  case 2:OverlayObject()->sharedTexture=Texture(0);break;
  case 3:OverlayObject()->overlayTexture=Texture(0);break;
@@ -86,10 +86,10 @@ static int WINAPI Draw(HDC dc,LPCSTR text,int n,LPRECT rect,UINT flags){if(flags
 static int WINAPI Load(HINSTANCE h,UINT id,LPSTR out,int size){Event&e=Begin(1,-1);e.a=(DWORD)h;e.b=id;e.c=size;strcpy(out,"Time left");e.status=sc.status?9:0;Boundary(0);Finish(e);return e.status;}
 static void Defaults(){memset(&sc,0,sizeof(sc));sc.count=5;sc.own=4;sc.disabled=-1;sc.width=4;sc.format=4444;sc.pitch=16;sc.rows=4;sc.whole=1;sc.resource=1;sc.status=1;sc.partial=1;sc.control=_MCW_EM|_PC_64|_RC_NEAR;}
 static void Setup(){
- memset(&w,0,sizeof(w));memset(&got,0,sizeof(got));receiver=OverlayObject();g_TrackGame=(TrackGame*)w.game[0];g_TrackGame->quarryEvent=(TrackGameViewOwner*)w.owner;g_TrackGame->quarryEvent->raceView=(BikeRace*)w.race;
- g_TrackGame->playerCount=sc.count;g_TrackGame->mode.raceSettings.raceMode=sc.mode;g_TrackGame->mode.raceSettings.aiRacerCount=sc.count-1;g_TrackGame->mode.raceSettings.multiplayerAiRacerCount=0;g_TrackGame->mode.raceSettings.timeLimitMinutes=3.5f;g_TrackGame->quarryEvent->elapsedMinutes=1;g_TrackGame->quarryEvent->elapsedSeconds=15;
- if(sc.timeCase){float times[]={-75.0f,-0.5f,0.0f,59.75f,60.0f,60.25f,119.75f,120.0f,3599.0f};g_TrackGame->mode.raceSettings.timeLimitMinutes=0;g_TrackGame->quarryEvent->elapsedMinutes=0;g_TrackGame->quarryEvent->elapsedSeconds=-times[sc.timeCase-1];}
- g_TrackGame->resourceInstance=sc.resource?(void*)0x1111:0;g_TrackGame->display=(PCVideoCard*)w.display;((PCVideoCard*)w.display)->partialTextureUploadResult=sc.partial;
+ memset(&w,0,sizeof(w));memset(&got,0,sizeof(got));receiver=OverlayObject();LpGame=(TrackGame*)w.game[0];LpGame->quarryEvent=(TrackGameViewOwner*)w.owner;LpGame->quarryEvent->raceView=(BikeRace*)w.race;
+ LpGame->playerCount=sc.count;LpGame->mode.raceSettings.raceMode=sc.mode;LpGame->mode.raceSettings.aiRacerCount=sc.count-1;LpGame->mode.raceSettings.multiplayerAiRacerCount=0;LpGame->mode.raceSettings.timeLimitMinutes=3.5f;LpGame->quarryEvent->elapsedMinutes=1;LpGame->quarryEvent->elapsedSeconds=15;
+ if(sc.timeCase){float times[]={-75.0f,-0.5f,0.0f,59.75f,60.0f,60.25f,119.75f,120.0f,3599.0f};LpGame->mode.raceSettings.timeLimitMinutes=0;LpGame->quarryEvent->elapsedMinutes=0;LpGame->quarryEvent->elapsedSeconds=-times[sc.timeCase-1];}
+ LpGame->resourceInstance=sc.resource?(void*)0x1111:0;LpGame->display=(PCVideoCard*)w.display;((PCVideoCard*)w.display)->partialTextureUploadResult=sc.partial;
  BikeRace*r=(BikeRace*)w.race;r->localRacer=(KrustyBike*)w.racers[sc.own];r->racerSlots=(KrustyBike**)w.slots;
  int order[12],used=0;for(int i=0;i<sc.count;i++){w.slots[i]=(DWORD)w.racers[i];At(w.racers[i],4)=(DWORD)vb;w.racers[i][0x1631]=(BYTE)(i!=sc.disabled);char*p=(char*)w.racers[i]+0x5e0;*p++='R';Number(p,i);*p=0;float value=(float)Score(i);if(sc.scoreVariant)value+=(sc.scoreVariant-3)*0.25f;*(float*)(w.racers[i]+0x768)=value;if(i!=sc.disabled)order[used++]=i;}
  if(sc.reverse&&!sc.tie)for(int j=0;j<used/2;j++){int t=order[j];order[j]=order[used-1-j];order[used-1-j]=t;}
@@ -103,7 +103,7 @@ static void Setup(){
  for(int t=0;t<3;t++){PCTextureMap*map=Texture(t);At(map,0)=(DWORD)textureTable;map->textureWidth=sc.width;map->textureHeight=128;map->mapFormat=sc.format;map->systemSurface=(DirectDrawSurface*)&w.surfaces[t];map->textureSurface=(DirectDrawSurface*)&w.surfaces[3];map->usesColorKey=sc.key;map->colorKeyValue=0x1234;}
  for(int n=0;n<6;n++){w.surfaces[n].table=(DWORD)surfaceTable;for(int k=0;k<4096;k++)w.pixels[n][k]=(BYTE)(17*k+29*n);}
  for(int g=0;g<2;g++)for(int k=0;k<4096;k++)guard[g][k]=(BYTE)(k*11+g*17);w.font=0x4444;memcpy(w.game[1],w.game[0],sizeof(TrackGame));((TrackGame*)w.game[1])->mode.raceSettings.raceMode=0;((TrackGame*)w.game[1])->mode.raceSettings.timeLimitMinutes=4.5f;
- switch(sc.fault){case 1:receiver=(StatsOverlay*)1;break;case 2:g_TrackGame=(TrackGame*)1;break;case 3:g_TrackGame->quarryEvent=(TrackGameViewOwner*)1;break;case 4:At(w.racers[0],4)=1;break;case 5:o->sharedTexture=(TextureMap*)1;break;case 6:o->overlayTexture=(TextureMap*)1;break;case 9:receiver=(StatsOverlay*)(guard[1]+4096-(0x5b0+sc.available));break;}
+ switch(sc.fault){case 1:receiver=(StatsOverlay*)1;break;case 2:LpGame=(TrackGame*)1;break;case 3:LpGame->quarryEvent=(TrackGameViewOwner*)1;break;case 4:At(w.racers[0],4)=1;break;case 5:o->sharedTexture=(TextureMap*)1;break;case 6:o->overlayTexture=(TextureMap*)1;break;case 9:receiver=(StatsOverlay*)(guard[1]+4096-(0x5b0+sc.available));break;}
  Sync();Capture();initial=w;_clearfp();_controlfp(sc.control,_MCW_EM|_MCW_PC|_MCW_RC);
 }
 static int Filter(EXCEPTION_POINTERS*p){got.exception=p->ExceptionRecord->ExceptionCode;if(got.exception==EXCEPTION_ACCESS_VIOLATION){got.access=p->ExceptionRecord->ExceptionInformation[0];got.address=p->ExceptionRecord->ExceptionInformation[1];}return EXCEPTION_EXECUTE_HANDLER;}

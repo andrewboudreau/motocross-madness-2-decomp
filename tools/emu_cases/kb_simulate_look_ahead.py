@@ -19,7 +19,7 @@ dot product, the Vec3 constructor and __ftol to retail's addresses) except these
     arguments, answers from the run's random stream and always writes outPush (zero x/z in
     some runs), outPoint and outDist, as the real one does.
 The path (count +0, index +4, t +8, points +0xc, targetSpeed +0x96c, accelLimitScale +0x970,
-lookAhead +0x974) runs ahead of the bike with jitter; g_TrackGame +0x2d74 event type (1 and 5
+lookAhead +0x974) runs ahead of the bike with jitter; LpGame +0x2d74 event type (1 and 5
 take the velocity-blended aim) and +0x2d80 tree collision. Steering input (no path) covers
 z > 0 (rear drive with the speed table), z < 0 (braking) and z = 0. Optional pointers are
 null in some runs; the probe is not (the body reads its ignore list unconditionally). maxTime

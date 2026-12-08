@@ -15,7 +15,7 @@ struct World {
     float values[8][5]; BYTE heap[6][32];
 };
 static World world;
-TrackGame* g_TrackGame;
+TrackGame* LpGame;
 static DWORD cameraTable[76],controlTable[4];
 static FollowCamera* CameraObject(){return (FollowCamera*)world.camera;}
 static float& F(int offset){return *(float*)(world.camera+offset);}
@@ -30,7 +30,7 @@ struct Scenario {unsigned seed;int state,current,flags,returns,keys,allocate,fai
     float dt,yaw,blend,rate,fov,distance;};
 static Scenario scenario;
 static int checks;
-static int GameIndex(){return g_TrackGame==(TrackGame*)world.games[1];}
+static int GameIndex(){return LpGame==(TrackGame*)world.games[1];}
 static void VerifyThis(const void* self){if(self!=CameraObject())ExitProcess(81);}
 static Event& Begin(int kind,int a=0,int b=0,int c=0){
     if(observed.count>=80)ExitProcess(82);
@@ -45,7 +45,7 @@ static void Finish(){
         I(0x244)=(I(0x244)+3)&7;
         world.values[0][0]+=7.0f;world.values[6][0]-=3.0f;
         *(DWORD*)(world.target+8)=scenario.current?0:(DWORD)CameraObject();
-        g_TrackGame=(TrackGame*)world.games[1-GameIndex()];*(TrackGame**)0x56e26c=g_TrackGame;
+        LpGame=(TrackGame*)world.games[1-GameIndex()];*(TrackGame**)0x56e26c=LpGame;
     }
     if(observed.count==scenario.throwAt)throw 0x457;
 }
@@ -164,7 +164,7 @@ static void Run(int retail){
     memset(&world,0x53,sizeof(world));*(DWORD*)world.camera=(DWORD)cameraTable;
     *(DWORD*)(world.camera+0x18)=(DWORD)world.target;*(DWORD*)(world.target+8)=scenario.current?(DWORD)CameraObject():0;
     for(int g=0;g<2;++g){*(DWORD*)world.controls[g]=(DWORD)controlTable;*(DWORD*)(world.games[g]+0x14)=(DWORD)world.controls[g];*(int*)(world.games[g]+0x1c4)=((scenario.flags>>7)&1)^g;}
-    g_TrackGame=(TrackGame*)world.games[0];*(TrackGame**)0x56e26c=g_TrackGame;
+    LpGame=(TrackGame*)world.games[0];*(TrackGame**)0x56e26c=LpGame;
     // Finite initialized storage; unused bytes remain canaries in every snapshot.
     for(int offset=0x16c;offset<0x220;offset+=4)F(offset)=.25f;
     for(offset=0x220;offset<0x384;offset+=4)F(offset)=.25f;
@@ -184,7 +184,7 @@ static void Run(int retail){
     if(scenario.invalid==1)I(0x18)=0;
     if(scenario.invalid==2)I(0x294)=0;
     if(scenario.invalid==3)I(0x27c)=0;
-    if(scenario.invalid==4){g_TrackGame=0;*(TrackGame**)0x56e26c=0;}
+    if(scenario.invalid==4){LpGame=0;*(TrackGame**)0x56e26c=0;}
     _fpreset();_controlfp(scenario.round,_MCW_RC);
     try{Invoke(retail);}catch(int e){observed.exception=e;}
     observed.fpStatus=_statusfp();observed.state=world;observed.game=GameIndex();

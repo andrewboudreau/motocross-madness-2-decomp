@@ -16,7 +16,7 @@
   "?AcceptControllerChoice@@YAXXZ": "0x004cd430",
   "?CancelControllerChoice@@YAXXZ": "0x004cd480",
   "?ControllerWindowProc@@YGJPAUHWND__@@IIJ@Z": "0x004cd4b0",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "??_C@_0BC@BJMF@UseLastController?$AA@": "0x0056f0ec",
   "__imp__SendMessageA@16": "0x005502fc",
   "__imp__DestroyWindow@4": "0x00550318",

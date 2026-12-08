@@ -1,7 +1,7 @@
 """PCTextureMap::Clone 0x004c71c0 (tools/emu_diff.py case, call-record/replay mode).
 
 A copy of the texture: a ManagedTexture registered with this texture's group when the
-map is cached (+0x68 bit 0), else a PCTextureMap of g_TrackGame's texture manager. The
+map is cached (+0x68 bit 0), else a PCTextureMap of LpGame's texture manager. The
 system surface (+0x70) is locked read-only, the copy's CreateSurface (slot 4, 17
 arguments) gets its pixels, pitch / bytes per pixel and flags from the surface caps
 (8 without 0x30000000, 4 without 0x1000); after Unlock the colour key is applied (slot
@@ -17,7 +17,7 @@ or the map is cached, so allocation fails only without either.
 Layout (src/krusty2/PCTextureMap.h): +0x10 owner manager, +0x14/+0x18 size, +0x1c
 minimum mip size, +0x20 format, +0x2c colour mapper (3-byte entries from +0x10), +0x30
 uses colour key, +0x34 key, +0x68 flags, +0x70 system surface, +0x78 palette, +0x90 the
-group; g_TrackGame +0x3c the texture manager.
+group; LpGame +0x3c the texture manager.
 """
 import struct
 

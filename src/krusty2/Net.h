@@ -233,7 +233,7 @@ public:
     ~NetPendingList();
     void Append(int type, short sequence, void* data, unsigned int size, int from,
                                int to);
-    long ResendExpired(NetworkInterface* net, float elapsed);  // elapsed unused (the timers advance by g_TrackGame->frameTime)
+    long ResendExpired(NetworkInterface* net, float elapsed);  // elapsed unused (the timers advance by LpGame->frameTime)
     void Acknowledge(short sequence);
 
     NetPendingMessage* head;
@@ -399,7 +399,7 @@ public:
     long EnumSessions(SessionInfoType* sessions, int* count, unsigned long flags);
     long EnumPlayers(_GUID* session, PlayerInfoType* entries, int* count);
 
-    DirectPlay4A* directPlay;
+    DirectPlay4A* LpDirectPlayX;
     DirectPlayLobby3A* lobby;
     int localPlayer;                                     // local player id
     int isHost;                                         // 1 after CreateSession or a DPSYS_HOST message (KrustyUI::OnNetworkMessage); 0 after JoinSession

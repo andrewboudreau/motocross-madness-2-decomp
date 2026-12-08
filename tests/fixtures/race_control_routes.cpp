@@ -10,7 +10,7 @@ typedef char CanonicalLocal[offsetof(BikeRace, localRacer) == 0x38 ? 1 : -1];
 typedef char CanonicalPause[offsetof(BikeRace, replayPaused) == 0x3f8 ? 1 : -1];
 typedef char EventRace[offsetof(TrackGameViewOwner, raceView) == 0x34 ? 1 : -1];
 
-TrackGame* g_TrackGame;
+TrackGame* LpGame;
 
 // Only the two separately compiled, full-byte-verified methods execute.
 // Their accessed fields are initialized; no constructors, virtual calls or
@@ -29,7 +29,7 @@ int main() {
         offsetof(TrackGame, tagEvent)
     };
     const int pauses[] = {0, 1, -1, 0x7fffffff, (int)0x80000000};
-    g_TrackGame = reinterpret_cast<TrackGame*>(gameStorage);
+    LpGame = reinterpret_cast<TrackGame*>(gameStorage);
     BikeRace* race = reinterpret_cast<BikeRace*>(raceStorage);
     EventManager* manager = reinterpret_cast<EventManager*>(managerStorage);
     unsigned checks = 0;
@@ -60,7 +60,7 @@ int main() {
         memset(gameStorage, seed * 7, sizeof(gameStorage));
         memset(raceStorage, seed * 11, sizeof(raceStorage));
         race->replayPaused = paused != 0;
-        g_TrackGame->paused = globalPause == 2 ? -7 : globalPause;
+        LpGame->paused = globalPause == 2 ? -7 : globalPause;
         memcpy(savedRace, raceStorage, sizeof(raceStorage));
         memcpy(savedGame, gameStorage, sizeof(gameStorage));
         if (!pauses[value] || !paused) {

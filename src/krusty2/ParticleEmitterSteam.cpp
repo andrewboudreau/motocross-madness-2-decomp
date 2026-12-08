@@ -54,7 +54,7 @@ int SteamParticleEmitter::Create(void* context, ParticleManager* m)
 // Emits a trail of puffs between the previous and the current position each tick.
 int SteamParticleEmitter::Tick(float dt)
 {
-    if (g_TrackGame->paused == 0 && emitting != 0 && pulseActive != 0) {
+    if (LpGame->paused == 0 && emitting != 0 && pulseActive != 0) {
         if (pulseTimeLeft <= 0.0f) {
             pulseTimeLeft = 0;
             pulseActive = 0;

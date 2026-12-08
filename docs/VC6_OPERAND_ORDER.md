@@ -858,8 +858,8 @@ without effect, as noted.
   registers for the `fclose` argument the first stays inline (FileStream `0x00460db0`,
   27 to exact).
   An inline function's parameter is such a variable too: storing a member through an
-  inline setter (`EnableToolTips(tip, g_TrackGame->mode.toolTips)` for
-  `tip->enabled = g_TrackGame->mode.toolTips`) keeps the read in the base
+  inline setter (`EnableToolTips(tip, LpGame->mode.toolTips)` for
+  `tip->enabled = LpGame->mode.toolTips`) keeps the read in the base
   register (`mov ecx, [ecx + N]`) instead of a fresh edx, and the calls after it
   get retail's registers (EventManager `0x0045e710`, 454 to exact). A value local
   for the same read (`int tips = ...; tip->enabled = tips;`) is propagated away

@@ -47,13 +47,13 @@ ObjectPicker* ObjectPicker::Create(void* target, TextureMapManager* textures,
     } else {
         cursorBindingX = new(__FILE__, 59)
             ControlBinding(0.0f, (float)((RenderTarget*)renderContext)->currentCamera->targetWidth,
-                                  0.0f, g_TrackGame->controlInterface->NextBindingId(), 0, 0.1f);
+                                  0.0f, LpGame->controlInterface->NextBindingId(), 0, 0.1f);
         cursorBindingY = new(__FILE__, 60)
             ControlBinding(0.0f, (float)((RenderTarget*)renderContext)->currentCamera->targetHeight,
-                                  0.0f, g_TrackGame->controlInterface->NextBindingId(), 1, 0.1f);
-        if (g_TrackGame->controlInterface->mouse) {
-            g_TrackGame->controlInterface->mouse->AttachBinding(cursorBindingX);
-            g_TrackGame->controlInterface->mouse->AttachBinding(cursorBindingY);
+                                  0.0f, LpGame->controlInterface->NextBindingId(), 1, 0.1f);
+        if (LpGame->controlInterface->mouse) {
+            LpGame->controlInterface->mouse->AttachBinding(cursorBindingX);
+            LpGame->controlInterface->mouse->AttachBinding(cursorBindingY);
         }
         pickCursor = (GameCursor*)(new(__FILE__, 66) GameCursor(1))
                          ->CreateBound(renderContext, cursorBindingX, cursorBindingY, "cursor.tga", textures, NULL, NULL, NULL);

@@ -116,7 +116,7 @@
   "?GetPosition@SoultreeObject@@QAEPAUVec3@@PAU2@@Z": "0x004fc970",
   "?SetRotation@SoultreeObject@@QAEXMMMM@Z": "0x004fd090",
   "?Scale@SoultreeObject@@QAEXMMM@Z": "0x004fd340",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "__real@4@40008000000000000000": "0x0055074c",
   "__real@4@4001a000000000000000": "0x00550794",
   "?Tick@ArcadeObject@@UAEHM@Z": "0x00401800",

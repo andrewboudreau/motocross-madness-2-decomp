@@ -14,7 +14,7 @@ class RenderTarget {public:void AdvanceFrame();};
 class PCTextureMap {public:PCTextureMap(TextureMapManager*,int);};
 static BYTE referenceSpace[0x800000]={1};
 struct World {BYTE games[2][0x80],targets[2][0x80],displays[2][0x200],children[2][0x40],gui[0x3e0],background[0x40],texture[0x80],managers[2][0x40];BYTE source[2][32768],capture[8192];CameraRect rect;};
-static World world;TrackGame* g_TrackGame;
+static World world;TrackGame* LpGame;
 struct Scenario {int seed,bpp,format,width,height,left,top,pad,negativePitch,dim,rect,background,primary,lockResult,callbackReturn,failMalloc,failNew,throwAt,mutateAt,mutation,invalid;};
 static Scenario scenario;
 struct State {World world;int game,rawLive,textureLive;};
@@ -26,11 +26,11 @@ static DWORD& At(void* p,int offset){return *(DWORD*)((BYTE*)p+offset);}
 static void Fail(int code){printf("Invariant%d check%d ref%d last%d\n",code,checks,retailActive,observed.count?observed.events[observed.count-1].kind:0);fflush(stdout);ExitProcess(code);}
 template<class T>static DWORD Address(T p){if(sizeof(p)!=4)Fail(80);union{T p;DWORD a;}u;u.p=p;return u.a;}
 static int Identity(const void* p){if(!p)return 0;if(p==world.gui)return 1;if(p==world.background)return 2;if(p==world.texture)return 3;if(p==world.capture)return 4;for(int i=0;i<2;++i){if(p==world.games[i])return 10+i;if(p==world.targets[i])return 20+i;if(p==world.children[i])return 30+i;if(p==world.displays[i])return 40+i;if(p==world.managers[i])return 50+i;if(p==world.source[i])return 60+i;}return (int)p;}
-static void Snapshot(State& s){s.world=world;s.game=Identity(g_TrackGame);s.rawLive=rawLive;s.textureLive=textureLive;}
+static void Snapshot(State& s){s.world=world;s.game=Identity(LpGame);s.rawLive=rawLive;s.textureLive=textureLive;}
 static Event& Begin(int kind,const void* p=0,int a=0,int b=0,int c=0,int d=0){if(observed.count>=24)Fail(81);Event& e=observed.events[observed.count++];e.kind=kind;e.who=Identity(p);e.args[0]=a;e.args[1]=b;e.args[2]=c;e.args[3]=d;return e;}
 static void Finish(){Event& e=observed.events[observed.count-1];Snapshot(e.state);
  if(scenario.mutateAt==observed.count){switch(scenario.mutation){
- case 0:g_TrackGame=(TrackGame*)world.games[1];*(TrackGame**)0x56e26c=g_TrackGame;break;
+ case 0:LpGame=(TrackGame*)world.games[1];*(TrackGame**)0x56e26c=LpGame;break;
  case 1:At(world.games[0],0x10)=(DWORD)world.targets[1];At(world.games[0],0xc)=(DWORD)world.displays[1];At(world.games[0],0x34)=(DWORD)world.children[1];break;
  case 2:At(world.targets[0],0x28)=scenario.format^0x55;At(world.gui,0xd8)=(DWORD)world.managers[1];world.rect.left=-1;world.rect.top=2;world.rect.right=5;world.rect.bottom=5;break;
  case 3:At(world.displays[0],0x1a8)=(DWORD)world.source[1];At(world.displays[0],0x19c)=(DWORD)world.source[1];for(int j=0;j<8192;++j)world.capture[j]^=0x95;for(j=0;j<32768;++j)world.source[0][j]^=0x63;At(world.source[0],0)=(DWORD)surfaceTable;break;
@@ -96,7 +96,7 @@ static void Invoke(){union{PCTextureMap*(GUIManager::*method)(int,CameraRect*);D
 static void Run(int retail){retailActive=retail;memset(&observed,0,sizeof(observed));observed.result=-999;rawLive=textureLive=0;memset(&world,0x65+scenario.seed%15,sizeof(world));
  for(int n=0;n<2;++n){At(world.games[n],0)=(DWORD)gameTable;At(world.games[n],0xc)=(DWORD)world.displays[n];At(world.games[n],0x10)=(DWORD)world.targets[n];At(world.games[n],0x34)=(DWORD)world.children[n];At(world.targets[n],0x28)=scenario.format+n;At(world.displays[n],0x1a8)=scenario.primary?0:(DWORD)world.source[n];At(world.displays[n],0x19c)=(DWORD)world.source[n];for(int j=0;j<32768;++j)world.source[n][j]=(BYTE)(j*37+(j>>8)*17+n*23+scenario.seed);At(world.source[n],0)=(DWORD)surfaceTable;}
  At(world.gui,0x3c)=scenario.background?(DWORD)world.background:0;At(world.gui,0xd8)=(DWORD)world.managers[0];world.rect.left=scenario.left;world.rect.top=scenario.top;world.rect.right=scenario.left+scenario.width;world.rect.bottom=scenario.top+scenario.height;
- g_TrackGame=(TrackGame*)world.games[0];if(scenario.invalid==1)g_TrackGame=0;if(scenario.invalid==2)At(world.games[0],0x10)=0;if(scenario.invalid==3){At(world.displays[0],0x1a8)=0;At(world.displays[0],0x19c)=0;}*(TrackGame**)0x56e26c=g_TrackGame;
+ LpGame=(TrackGame*)world.games[0];if(scenario.invalid==1)LpGame=0;if(scenario.invalid==2)At(world.games[0],0x10)=0;if(scenario.invalid==3){At(world.displays[0],0x1a8)=0;At(world.displays[0],0x19c)=0;}*(TrackGame**)0x56e26c=LpGame;
  try{Invoke();}catch(int code){observed.exception=code;}Snapshot(observed.state);
 }
 static void Compare(){Run(1);expected=observed;Run(0);++checks;if(memcmp(&expected,&observed,sizeof(observed))){BYTE* a=(BYTE*)&expected,*b=(BYTE*)&observed;int i=0;while(a[i]==b[i])++i;printf("Mismatch%d offset%d %02x/%02x bpp%d dims%d,%d dim%d rect%d fail%d/%d invalid%d throw%d mutate%d/%d events%d/%d\n",checks,i,a[i],b[i],scenario.bpp,scenario.width,scenario.height,scenario.dim,scenario.rect,scenario.failMalloc,scenario.failNew,scenario.invalid,scenario.throwAt,scenario.mutateAt,scenario.mutation,expected.count,observed.count);fflush(stdout);ExitProcess(2);}}

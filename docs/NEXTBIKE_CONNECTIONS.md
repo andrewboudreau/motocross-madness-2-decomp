@@ -82,7 +82,7 @@ The regression checks:
 - Actual COFF direct-call imports of the canonical provider and absence of the
   four retired imports; the provider's full 162-byte COFF function extent and
   strict relocation-resolved bytes. Its only referenced external is the
-  existing `g_TrackGame` pointer.
+  existing `LpGame` pointer.
 - Native layouts for the receiver/result boundaries and raw retail RTTI
   displacement evidence.
 - **14,400** iterator cases using the unchanged function extracted from

@@ -86,7 +86,7 @@ class CacheTextureMipsBehaviorTests(unittest.TestCase):
             fixture_path, _ = compile_source(ROOT / 'tests/fixtures/cache_texture_mips_compare.cpp', 'fixture', True)
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number > 0 and s.type == 0x20}, {SYMBOL})
             self.assertEqual({s.name for s in candidate.symbols if s.storage_class == 2 and s.section_number == 0},
-                {'?UpdatePageCoords@ManagedTexture@@QAEXH@Z', '?g_TrackGame@@3PAVTrackGame@@A', '__ftol', '__fltused'})
+                {'?UpdatePageCoords@ManagedTexture@@QAEXH@Z', '?LpGame@@3PAVTrackGame@@A', '__ftol', '__fltused'})
             self.assertFalse(any(s.name.startswith(('.CRT', '.text$x', '.xdata')) for s in candidate.sections))
             report = compare(image, candidate, SYMBOL, 0x5102d0, 558, ROOT / 'src/krusty2/TextureCachePage.bindings.json')
             self.assertFalse(report['strict_exact'])

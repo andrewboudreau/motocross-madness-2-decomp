@@ -19,7 +19,7 @@
   "?SetCameraState@FollowCamera@@UAEXH@Z": "0x00466e50",
   "?SetRenderContext@Camera@@UAEPAVGameObject@@PAX@Z": "0x0042e500",
   "?g_visibilityClipper@@3PAVVisibilityClipper@@A": "0x00575a98",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "_$E1": "0x00466f20",
   "_$E10": "0x004670c0",
   "_$E11": "0x004670b0",

@@ -351,8 +351,8 @@ would plausibly write, singled out by the bytes).
 
 3. **0x004e14a0 BaseQuarryEvent::PrepareGeometry**: done, strict exact
    (1760/1760; was 166/1756). The proposed game-pointer local was the fix:
-   `TrackGame* game = g_TrackGame;` read only by the `testKey &&
-   debugOverlay` guard, with `g_TrackGame->` everywhere else. That one
+   `TrackGame* game = LpGame;` read only by the `testKey &&
+   debugOverlay` guard, with `LpGame->` everywhere else. That one
    change also gives retail's `mov edi, eax` placement after the first
    ControlInterface call. A local used for the page block too is inert
    (166). Its 1760 bytes include the last jump-table entry, which the

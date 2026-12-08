@@ -96,7 +96,7 @@ public:
     void ResetClock();             // restarts the frame clock
 
     SoundInterface* soundInterface;           // a PCSoundInterface (CreateObjects)
-    NetworkInterface* network;                // created by CreateNetworkInterface, deleted by NetProcs.cpp's EndNetworkGame
+    NetworkInterface* LpNetworkInterface;                // created by CreateNetworkInterface, deleted by NetProcs.cpp's EndNetworkGame
     PCVideoCard* display;                  // video card and modes (RenderFrame's profile page)
     RenderTarget* renderTarget;               // a PCRenderTarget (PCGame's CreateRenderTarget)
     ControlInterface* controlInterface;       // a PCControlInterface (Initialize)

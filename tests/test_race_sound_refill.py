@@ -185,7 +185,7 @@ class RaceSoundRefillTests(unittest.TestCase):
             helper_source = output/'helpers.cpp'
             helper_source.write_text('#include "'+(ROOT/'src/krusty2/PCAudio.h').as_posix()+'"\n'
                 '#include "'+(ROOT/'src/krusty2/TrackGame.h').as_posix()+'"\n'
-                '#define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)\n'+
+                '#define SoundSystem() ((PCSoundInterface*)LpGame->soundInterface)\n'+
                 '\n'.join(definition(audio_source, h[0]) for h in HELPERS)+'\n')
             helper_path, helpers = compile_source(helper_source, 'helpers')
             _, audio = compile_source(ROOT/'src/krusty2/PCAudio.cpp', 'audio')

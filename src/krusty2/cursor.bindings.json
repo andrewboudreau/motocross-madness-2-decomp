@@ -47,7 +47,7 @@
   "?OnEnable@GameObject@@UAEXXZ": "0x00469070",
   "?SetRenderContext@GameObject@@UAEPAV1@PAX@Z": "0x004692f0",
   "?PreTick@GameObject@@UAEHH@Z": "0x00469430",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "?g_ResourceManager@@3PAVResourceManager@@A": "0x00572b44",
   "__FILE__:cursor.cpp": "0x0056890c",
   "__except_list": "0x00000000",

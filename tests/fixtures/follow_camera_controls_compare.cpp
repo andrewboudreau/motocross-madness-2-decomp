@@ -10,7 +10,7 @@
 static BYTE referenceSpace[0x800000];
 struct World {BYTE camera[0x384],games[2][0x20],controls[2][0x20],joysticks[2][0x20];};
 static World world;
-TrackGame* g_TrackGame;
+TrackGame* LpGame;
 static DWORD controlsTable[4],joystickTable[5];
 static float& F(int offset){return *(float*)(world.camera+offset);}
 static int& I(int offset){return *(int*)(world.camera+offset);}
@@ -21,7 +21,7 @@ struct Scenario {unsigned seed;int state,mode,mask,joystick,active,mutateAt,muta
     float dt,distance,targetDistance,pitch,yaw,x,y;};
 static Scenario scenario;
 static int checks;
-static int GameIndex(){return g_TrackGame==(TrackGame*)world.games[1];}
+static int GameIndex(){return LpGame==(TrackGame*)world.games[1];}
 static int KeyIndex(int key){const int keys[]={0x48,0x50,0x4b,0x4d,0x4a,0x0c,0x4e,0x0d,2,3};for(int i=0;i<10;++i)if(keys[i]==key)return i;ExitProcess(81);return -1;}
 static void EventAt(int kind,int receiver,int code,int argument,int result,float x=0,float y=0){
     if(observed.count>=32)ExitProcess(82);
@@ -32,9 +32,9 @@ static void EventAt(int kind,int receiver,int code,int argument,int result,float
             F(0x220)=scenario.distance<50?55.0f:17.0f;F(0x2c0)=-F(0x2c0);
             F(0x22c)=-F(0x22c);F(0x234)=-F(0x234);F(0xac)=-F(0xac);F(0x17c)=-F(0x17c);
             I(0x244)=(I(0x244)+3)&7;I(0x268)=!I(0x268);I(0x26c)=!I(0x26c);break;
-        case 1:g_TrackGame=(TrackGame*)world.games[1-GameIndex()];*(TrackGame**)0x56e26c=g_TrackGame;break;
+        case 1:LpGame=(TrackGame*)world.games[1-GameIndex()];*(TrackGame**)0x56e26c=LpGame;break;
         case 2:*(DWORD*)(world.controls[0]+0xc)=(DWORD)world.joysticks[1];*(DWORD*)(world.controls[1]+0xc)=0;break;
-        case 3:g_TrackGame=0;*(TrackGame**)0x56e26c=0;break;
+        case 3:LpGame=0;*(TrackGame**)0x56e26c=0;break;
         }
     }
     if(scenario.throwAt==observed.count)throw 0x48a;
@@ -92,12 +92,12 @@ static void Run(int retail){
         *(DWORD*)world.controls[n]=(DWORD)controlsTable;*(DWORD*)(world.controls[n]+0xc)=scenario.joystick?(DWORD)world.joysticks[n]:0;
         *(DWORD*)world.joysticks[n]=(DWORD)joystickTable;*(DWORD*)(world.games[n]+0x14)=(DWORD)world.controls[n];
     }
-    g_TrackGame=(TrackGame*)world.games[0];
-    if(scenario.invalid==1)g_TrackGame=0;
+    LpGame=(TrackGame*)world.games[0];
+    if(scenario.invalid==1)LpGame=0;
     if(scenario.invalid==2)*(DWORD*)(world.games[0]+0x14)=0;
     if(scenario.invalid==3)*(DWORD*)world.controls[0]=0;
     if(scenario.invalid==4)*(DWORD*)world.joysticks[0]=0;
-    *(TrackGame**)0x56e26c=g_TrackGame;
+    *(TrackGame**)0x56e26c=LpGame;
     _fpreset();_controlfp(scenario.round,_MCW_RC);
     try{Invoke(retail);}catch(int e){observed.exception=e;}
     observed.fpStatus=_statusfp();observed.game=GameIndex();observed.state=world;_fpreset();

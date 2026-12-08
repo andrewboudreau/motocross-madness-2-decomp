@@ -78,8 +78,8 @@ int BackgroundImage::RenderPre3D()
     if (!fullRestoreFrames) {
         Camera* camera = Target()->currentCamera;
         if (!camera || !camera->isEnabled || !camera->projectionChangeFrames ||
-            camera->viewport[3] != ModeHeight(g_TrackGame->display) ||
-            camera->viewport[2] != ModeWidth(g_TrackGame->display)) {
+            camera->viewport[3] != ModeHeight(LpGame->display) ||
+            camera->viewport[2] != ModeWidth(LpGame->display)) {
             if (!copyValid) {
                 DrawBackground(offscreenCopy);
                 copyValid = 1;

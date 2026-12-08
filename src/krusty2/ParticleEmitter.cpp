@@ -51,7 +51,7 @@ int DustParticleEmitter::Create(void* context, ParticleManager* m)
 //! codegen: dt, dead by then, holds the particle count -> PARTICLES.md#dustparticleemittertick
 int DustParticleEmitter::Tick(float dt)
 {
-    if (g_TrackGame->paused == 0) {
+    if (LpGame->paused == 0) {
         if (activeThisFrame == 0) {
             field_0x68 = 0;
             spacingRemainder = 0;
@@ -167,7 +167,7 @@ int DirtChunkParticleEmitter::Create(void* context, ParticleManager* m)
 //! codegen: the scalar-first gravStep and its copy for each particle -> PARTICLES.md#dirtchunkparticleemittertick
 int DirtChunkParticleEmitter::Tick(float dt)
 {
-    if (g_TrackGame->paused == 0) {
+    if (LpGame->paused == 0) {
         if (firstUpdate) {
             firstUpdate = 0;
             previousPosition = position;
@@ -267,7 +267,7 @@ int DirtSprayParticleEmitter::Create(void* context, ParticleManager* m)
 //! codegen: DirtChunk's gravStep shapes -> PARTICLES.md#dirtsprayparticleemittertick
 int DirtSprayParticleEmitter::Tick(float dt)
 {
-    if (g_TrackGame->paused == 0) {
+    if (LpGame->paused == 0) {
         if (firstUpdate) {
             firstUpdate = 0;
             previousPosition = position;
@@ -369,7 +369,7 @@ int SparkParticleEmitter::Create(void* context, ParticleManager* m)
 //! codegen: DirtChunk's gravStep shapes -> PARTICLES.md#sparkparticleemittertick
 int SparkParticleEmitter::Tick(float dt)
 {
-    if (g_TrackGame->paused == 0) {
+    if (LpGame->paused == 0) {
         if (firstUpdate) {
             firstUpdate = 0;
             previousPosition = position;

@@ -34,7 +34,7 @@ The direct game helper, `ManagedTexture::UpdatePageCoords` at
 `PCTextureMap::Upload` at `0x004c7640/385`, already have complete strict
 canonical providers. CacheTexture's primary vtable `0x005583d8`, object
 offset zero, points to the latter in slot 9. The only other undefined
-symbols emitted by the candidate are existing `g_TrackGame` and the normal
+symbols emitted by the candidate are existing `LpGame` and the normal
 CRT `__ftol`/`__fltused` symbols. It has one function, one float constant,
 no dynamic initializer and no generated EH code/data.
 

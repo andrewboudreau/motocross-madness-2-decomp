@@ -4,7 +4,7 @@ The linked body is in src/krusty2/uiinfo.cpp. The mode object is 0x3000 random b
 so every store, the two 0x1ec-byte raceSettings copies (+0x27f8 -> +0x2bd0 and +0x29e4), the
 bikeUnlockFlags bit clear and the detail-level fan-out are compared byte for byte. The eight
 callees (ResetInterfaceOptions 0x00522720, ResetSoundOptions 0x00522780, ResetGraphicsOptions
-0x005227d0, ChooseDisplayMode 0x00522e20 on g_TrackGame+0x578, ResetControlOptions 0x00522800,
+0x005227d0, ChooseDisplayMode 0x00522e20 on LpGame+0x578, ResetControlOptions 0x00522800,
 ReloadResourceStrings 0x00522840, ResetGarageOptions 0x00522cb0 x3, ResetSettingsEntries
 0x00522cd0; pops from their ret instructions) are stubs that log their this/argument and
 write a few random bytes at their argument, so the later copies pick up what they changed.

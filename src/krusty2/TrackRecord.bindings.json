@@ -88,7 +88,7 @@
   "?SelectSeries@TrackGameMode@@QAEXH@Z": "0x005240e0",
   "?GetSelectedSeries@TrackGameMode@@QAEHXZ": "0x00524100",
   "?HandleEvent@TrackRecordDlg@@UAEXPAUDialogEvent@@@Z": "0x0051f600",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "__FILE__:trackrecord.cpp": "0x0057536c",
   "__except_list": "0x00000000",
   "__ftol": "0x00534a88",

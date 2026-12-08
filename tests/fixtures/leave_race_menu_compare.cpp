@@ -21,7 +21,7 @@ struct World {
     DisplayMode modes[2][3];
 };
 static World world;
-TrackGame* g_TrackGame;
+TrackGame* LpGame;
 static DWORD gameTables[2][20],sourceTable;
 struct State {World world;int game;};
 struct Event {int kind,who,a,b,c,d,live;char text[32];State state;};
@@ -36,17 +36,17 @@ static KrustyUI* UI(int n){return (KrustyUI*)world.uis[n];}
 static GUIManager* Gui(int n){return (GUIManager*)world.guis[n];}
 static GUIUser* User(int n){return (GUIUser*)world.users[n];}
 static int Which(const void* p,const void* a,const void* b){if(p==a)return 0;if(p==b)return 1;if(!p)return -1;Fail(81);return -1;}
-static int GameIndex(){return Which(g_TrackGame,GameAt(0),GameAt(1));}
+static int GameIndex(){return Which(LpGame,GameAt(0),GameAt(1));}
 static int GuiIndex(const void* p){return Which(p,Gui(0),Gui(1));}
 static void Snapshot(State& s){s.world=world;s.game=GameIndex();DWORD vptr=*(DWORD*)s.world.transition;if(vptr==sourceTable || vptr==0x552624)*(DWORD*)s.world.transition=0x552624;}
 static void EventAt(int kind,int who=0,int a=0,int b=0,int c=0,int d=0,const char* text=0){
     if(observed.count>=48)Fail(82);Event& e=observed.events[observed.count++];e.kind=kind;e.who=who;e.a=a;e.b=b;e.c=c;e.d=d;e.live=observed.live;
     if(text){if(strlen(text)>31)Fail(83);strcpy(e.text,text);}Snapshot(e.state);
     if(scenario.mutateAt==observed.count){switch(scenario.mutation){
-    case 0:g_TrackGame=GameAt(1-GameIndex());*(TrackGame**)0x56e26c=g_TrackGame;break;
-    case 1:g_TrackGame->mode.toolTips^=0x1234;g_TrackGame->mode.cdAudioOn=!g_TrackGame->mode.cdAudioOn;g_TrackGame->playingReplay=!g_TrackGame->playingReplay;g_TrackGame->ui->playingDemo=!g_TrackGame->ui->playingDemo;g_TrackGame->mode.raceSettings.raceMode=(g_TrackGame->mode.raceSettings.raceMode+1)%6;g_TrackGame->ui->allowIme=!g_TrackGame->ui->allowIme;break;
-    case 2:g_TrackGame->ui=UI(1);g_TrackGame->display=(PCVideoCard*)world.displays[1];g_TrackGame->soundInterface=(SoundInterface*)world.sounds[1];break;
-    case 3:g_TrackGame->ui->gui=Gui(1);User(0)->userToolTip=(ToolTip*)world.tips[1];g_TrackGame->ui->savedInputContext=(void*)0x23456789;g_TrackGame->windowHandle=(void*)0x34567891;break;
+    case 0:LpGame=GameAt(1-GameIndex());*(TrackGame**)0x56e26c=LpGame;break;
+    case 1:LpGame->mode.toolTips^=0x1234;LpGame->mode.cdAudioOn=!LpGame->mode.cdAudioOn;LpGame->playingReplay=!LpGame->playingReplay;LpGame->ui->playingDemo=!LpGame->ui->playingDemo;LpGame->mode.raceSettings.raceMode=(LpGame->mode.raceSettings.raceMode+1)%6;LpGame->ui->allowIme=!LpGame->ui->allowIme;break;
+    case 2:LpGame->ui=UI(1);LpGame->display=(PCVideoCard*)world.displays[1];LpGame->soundInterface=(SoundInterface*)world.sounds[1];break;
+    case 3:LpGame->ui->gui=Gui(1);User(0)->userToolTip=(ToolTip*)world.tips[1];LpGame->ui->savedInputContext=(void*)0x23456789;LpGame->windowHandle=(void*)0x34567891;break;
     }}
     if(scenario.throwAt==observed.count)throw 0x751;
 }
@@ -154,13 +154,13 @@ static void Invoke(){union{void(EventManager::*method)(int);DWORD address;}call;
     // ECX is unused by both complete bodies; a real EventManager is not needed.
     __try{(((EventManager*)0x12345678)->*call.method)(scenario.menu);observed.completed=1;}__except(Filter(GetExceptionInformation())){}
 }
-static void Run(int retail){retailActive=retail;memset(&observed,0,sizeof(observed));memset(&world,0x53+scenario.seed%19,sizeof(world));g_TrackGame=GameAt(0);*(TrackGame**)0x56e26c=g_TrackGame;
+static void Run(int retail){retailActive=retail;memset(&observed,0,sizeof(observed));memset(&world,0x53+scenario.seed%19,sizeof(world));LpGame=GameAt(0);*(TrackGame**)0x56e26c=LpGame;
     for(int n=0;n<2;++n){TrackGame* g=GameAt(n);*(DWORD*)g=(DWORD)gameTables[n];g->ui=scenario.mask&1?UI(n):0;g->display=(PCVideoCard*)world.displays[n];g->soundInterface=(SoundInterface*)world.sounds[n];g->windowHandle=(void*)(0x12345670+n*4);
         g->display->displayModes=world.modes[n];g->mode.displayModeIndex=scenario.index;g->mode.cdAudioOn=scenario.mask&16;g->mode.toolTips=(scenario.seed&1)?-7:0;g->mode.raceSettings.raceMode=scenario.mode;g->playingReplay=scenario.mask&32;
         UI(n)->gui=Gui(n);UI(n)->savedInputContext=scenario.mask&4?(void*)(0x23456780+n*4):0;UI(n)->allowIme=scenario.mask&8;UI(n)->playingDemo=scenario.mask&64;User(n)->userToolTip=scenario.invalid==2?0:(ToolTip*)world.tips[n];
         for(int k=0;k<3;++k){world.modes[n][k].width=scenario.mask&128?800:640;world.modes[n][k].height=scenario.mask&256?600:480;world.modes[n][k].bitDepth=scenario.mask&512?32:16;}
     }
-    if(scenario.invalid==3){g_TrackGame=0;*(TrackGame**)0x56e26c=0;}if(scenario.invalid==4)GameAt(0)->display=0;
+    if(scenario.invalid==3){LpGame=0;*(TrackGame**)0x56e26c=0;}if(scenario.invalid==4)GameAt(0)->display=0;
     try{Invoke();}catch(int code){observed.exception=code;}Snapshot(observed.state);
 }
 static void Compare(){Run(1);expected=observed;Run(0);++checks;if(memcmp(&expected,&observed,sizeof(observed))){BYTE* a=(BYTE*)&expected;BYTE* b=(BYTE*)&observed;int off=0;while(a[off]==b[off])++off;printf("Mismatch%d offset%d %02x/%02x mask%x mode%d index%d menu%d return%d find%d fail%d invalid%d throw%d mutation%d/%d events%d/%d\n",checks,off,a[off],b[off],scenario.mask,scenario.mode,scenario.index,scenario.menu,scenario.callbackReturn,scenario.findMode,scenario.failAlloc,scenario.invalid,scenario.throwAt,scenario.mutateAt,scenario.mutation,expected.count,observed.count);fflush(stdout);ExitProcess(2);}}

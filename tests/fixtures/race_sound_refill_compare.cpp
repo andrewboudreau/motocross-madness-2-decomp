@@ -9,7 +9,7 @@
 #include "../../src/krusty2/RaceSound.h"
 #include "../../src/krusty2/TrackGameGlobal.h"
 static unsigned char referenceSpace[0x800000];
-TrackGame* g_TrackGame;
+TrackGame* LpGame;
 enum { BUFFER=49152, GUARD=4096, EVENTS=8 };
 struct World {
     DWORD before[4]; BYTE race[sizeof(RaceSound)]; DWORD middle[4];
@@ -132,7 +132,7 @@ static void Invoke(int retail){union{void(RaceSound::*method)();DWORD address;}u
 static void Prepare(){
     unsigned state=scenario.seed+1;for(unsigned i=0;i<sizeof(world);++i){state=state*1664525u+1013904223u;((BYTE*)&world)[i]=(BYTE)(state>>24);}
     for(i=0;i<GUARD;++i)guard[i]=(BYTE)(i*7+scenario.seed);
-    g_TrackGame=(TrackGame*)world.game;*(SoundInterface**)(world.game+4)=(PCSoundInterface*)world.audio;
+    LpGame=(TrackGame*)world.game;*(SoundInterface**)(world.game+4)=(PCSoundInterface*)world.audio;
     ((PCSoundInterface*)world.audio)->audioStarted=1;
     for(int n=0;n<2;++n){world.com[n][0]=(DWORD)vtable;SoundAt(n)->dsBuffer=(DirectSoundBuffer*)world.com[n];}
     Race()->bytesPerSample=scenario.width;Race()->streamChannel=Channel(0);

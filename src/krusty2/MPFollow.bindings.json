@@ -12,7 +12,7 @@
   "?PickFollowedRacer@TrackGameViewOwner@@QAEXXZ": "0x004a9d20",
   "?Send@NetworkInterface@@QAEHHPAXHHH@Z": "0x004ac830",
   "?QueueRecord@VCRInterface@@QAEHHHPBXI@Z": "0x004e8720",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "_rand": "0x00534c1b",
   "__ftol": "0x00534a88",
   "__real@4@3ff08000000000000000": "0x005505f0"

@@ -31,7 +31,7 @@
 #include "DIKeyCodes.h"
 #include "EAXProperties.h"
 
-#define SoundSystem() ((PCSoundInterface*)g_TrackGame->soundInterface)
+#define SoundSystem() ((PCSoundInterface*)LpGame->soundInterface)
 
 //! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
 int RaceSound::OnActivate()
@@ -220,7 +220,7 @@ RaceSound* RaceSound::Create(void* owner, BikeRace* view,
     sampleDivisor[0] = 1;
     sampleDivisor[1] = 1;
     sampleDivisor[2] = 1;
-    if (!g_TrackGame->mode.use16BitSound) {
+    if (!LpGame->mode.use16BitSound) {
         if (racers <= 2) {
             if (engineCount == 2) {
                 sampleDivisor[0] = 2;
@@ -268,7 +268,7 @@ RaceSound* RaceSound::Create(void* owner, BikeRace* view,
 
     for (i = 0; i < 4; i++) {
         engineVoices[i] = new (__FILE__, 310) Sound(engineGroup, 1);
-        if (g_TrackGame->mode.use16BitSound)
+        if (LpGame->mode.use16BitSound)
             LoadSound(engineVoices[i], "silence_16.wav", 41, 3);
         else
             LoadSound(engineVoices[i], "silence_08.wav", 41, 3);
@@ -276,12 +276,12 @@ RaceSound* RaceSound::Create(void* owner, BikeRace* view,
     }
     landHardSound = new (__FILE__, 321) Sound(engineGroup, 1);
     LoadSound(landHardSound, "LandHard01.wav", 41, 3);
-    if (g_TrackGame->mode.raceSettings.eventType != kEventSupercross) {
+    if (LpGame->mode.raceSettings.eventType != kEventSupercross) {
         launchSound = new (__FILE__, 326) Sound(effectsGroup, 1);
         LoadSound(launchSound, "launch.wav", 1, 3);
     }
 
-    if (g_TrackGame->mode.use16BitSound) {
+    if (LpGame->mode.use16BitSound) {
         bytesPerSample = 2;
         strcpy(file, "audio_16.ini");
     } else {
@@ -434,7 +434,7 @@ RaceSound* RaceSound::Create(void* owner, BikeRace* view,
     if (stream)
         delete stream;
 
-    if (g_TrackGame->mode.networkGame) {
+    if (LpGame->mode.networkGame) {
         crowdLoop = new (__FILE__, 545) Sound(crowdSounds, 1);
         LoadSound(crowdLoop, "CrowdLoop.wav", 1, 3);
         applause1 = new (__FILE__, 548) Sound(crowdSounds, 1);
@@ -525,7 +525,7 @@ void RaceSound::AssignChannels()
     SoundSystem()->SetListenerRolloffFactor(1.0f);
     landHardSound->Set3DDistanceRange(10.0f, 500.0f, 0);
 
-    volume = (g_TrackGame->mode.soundVolume * 0.01f) * 2500.0f - 2500.0f;
+    volume = (LpGame->mode.soundVolume * 0.01f) * 2500.0f - 2500.0f;
     if (volume > 0.0f)
         volume = 0.0f;
     else if (volume == -2500.0f)
@@ -543,11 +543,11 @@ void RaceSound::AssignChannels()
         wreckSounds[i]->Set3DDistanceRange(50.0f, 500.0f, 0);
     for (i = 0; i < 6; i++)
         fallSounds[i]->Set3DDistanceRange(50.0f, 500.0f, 0);
-    if (g_TrackGame->mode.networkGame)
+    if (LpGame->mode.networkGame)
         PlayIfEnabled(crowdLoop, 1, 1, 1, 0);
 
-    if (g_TrackGame->mode.GetSelectedSeries() == 3 ||
-        g_TrackGame->mode.GetSelectedSeries() == 4) {
+    if (LpGame->mode.GetSelectedSeries() == 3 ||
+        LpGame->mode.GetSelectedSeries() == 4) {
         environment.environment = EAX_ENVIRONMENT_ARENA;
         environment.volume = 0.361f;
         environment.decayTime = 7.0f;
@@ -562,8 +562,8 @@ void RaceSound::AssignChannels()
     }
     SoundSystem()->SetEAXListenerParameters(&environment);
     SoundSystem()->CommitListenerSettings();
-    if (!g_TrackGame->mode.soundOn)
-        g_TrackGame->childRoot->DisableByClassName("SoundGroup");
+    if (!LpGame->mode.soundOn)
+        LpGame->childRoot->DisableByClassName("SoundGroup");
 }
 
 // Moves the listener and every racer's engine sound to their
@@ -578,7 +578,7 @@ int RaceSound::Tick(float frameTime)
         AssignChannels();
         assignChannelsPending = 0;
     }
-    if (SoundSystem()->audioStarted && g_TrackGame->mode.soundOn && !raceView->replayPaused) {
+    if (SoundSystem()->audioStarted && LpGame->mode.soundOn && !raceView->replayPaused) {
         ohClock += frameTime;
         applauseClock += frameTime;
         stuntApplauseClock += frameTime;
@@ -766,7 +766,7 @@ int RaceSound::UpdateRacerSounds(float frameTime)
         RefillStream();
     }
 
-    if (g_TrackGame->mode.waypointChime &&
+    if (LpGame->mode.waypointChime &&
         (listenerRacer->lapGate > lastListenerGate || listenerRacer->lapCount > lastListenerLap))
         PlayIfEnabled(waypointSound, 0, 0, 0, 0);
 
@@ -782,7 +782,7 @@ int RaceSound::UpdateRacerSounds(float frameTime)
                     launchSound->Stop(1);
                     PlayIfEnabled(launchSound, 0, 0, 0, 0);
                 }
-                if (g_TrackGame->mode.raceSettings.eventType == kEventSupercross) {
+                if (LpGame->mode.raceSettings.eventType == kEventSupercross) {
                     if (currentRacer == listenerRacer && currentRacer->finishPosition == 1)
                         PlayIfEnabled(booSound, 0, 0, 0, 0);
                     if (currentRacer == listenerRacer && currentRacer->finishPosition > 1 && ohClock > 30.0f) {
@@ -890,11 +890,11 @@ int RaceSound::OnControlPress(ControlEvent* event, InputButtonState* entry)
 
     if (GameObject::OnControlPress(event, entry))
         return 1;
-    owner = g_TrackGame->eventManager->FindRaceMode();
+    owner = LpGame->eventManager->FindRaceMode();
     if (!event->kind) {
         switch (event->control) {
         case DIK_V:
-            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_V, kModifierCtrl, NULL))
+            if (!LpGame->controlInterface->keyboard->IsButtonDown(DIK_V, kModifierCtrl, NULL))
                 break;
             if (!eaxEnabled) {
                 environment.environment = EAX_ENVIRONMENT_ARENA;
@@ -914,22 +914,22 @@ int RaceSound::OnControlPress(ControlEvent* event, InputButtonState* entry)
             SoundSystem()->SetEAXListenerParameters(&environment);
             break;
         case DIK_C:
-            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_C, kModifierCtrl, NULL))
+            if (!LpGame->controlInterface->keyboard->IsButtonDown(DIK_C, kModifierCtrl, NULL))
                 break;
-            if (g_TrackGame->mode.raceSettings.eventType != kEventSupercross)
+            if (LpGame->mode.raceSettings.eventType != kEventSupercross)
                 break;
             switch (musicVolume) {
             case 0:
                 musicVolume = -500;
-                g_TrackGame->LoadResourceString(0x14c0, text, sizeof(text));
+                LpGame->LoadResourceString(0x14c0, text, sizeof(text));
                 break;
             case -500:
                 musicVolume = -10000;
-                g_TrackGame->LoadResourceString(0x14c2, text, sizeof(text));
+                LpGame->LoadResourceString(0x14c2, text, sizeof(text));
                 break;
             case -10000:
                 musicVolume = 0;
-                g_TrackGame->LoadResourceString(0x14c1, text, sizeof(text));
+                LpGame->LoadResourceString(0x14c1, text, sizeof(text));
                 break;
             }
             {
@@ -937,46 +937,46 @@ int RaceSound::OnControlPress(ControlEvent* event, InputButtonState* entry)
                 if (owner)
                     owner->textQueue->ReplaceHeadMessage(&message);
             }
-            if (g_TrackGame->mode.networkGame)
+            if (LpGame->mode.networkGame)
                 crowdSounds->SetMemberVolume(musicVolume);
             return 1;
         case DIK_S:
-            if (!g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_S, kModifierCtrl, NULL))
+            if (!LpGame->controlInterface->keyboard->IsButtonDown(DIK_S, kModifierCtrl, NULL))
                 break;
-            g_TrackGame->mode.soundOn = !g_TrackGame->mode.soundOn;
-            if (g_TrackGame->mode.soundOn) {
-                g_TrackGame->childRoot->EnableByClassName("SoundGroup");
+            LpGame->mode.soundOn = !LpGame->mode.soundOn;
+            if (LpGame->mode.soundOn) {
+                LpGame->childRoot->EnableByClassName("SoundGroup");
                 if (engineGroup)
                     engineGroup->SetPaused(0);
                 if (field_0x40)
                     field_0x40->SetPaused(0);
                 if (effectsGroup)
                     effectsGroup->SetPaused(0);
-                if (g_TrackGame->eventManager->FindRaceMode()->eventScene->soundGroup)
-                    g_TrackGame->eventManager->FindRaceMode()->eventScene->soundGroup->SetPaused(0);
-                if (g_TrackGame->mode.networkGame)
+                if (LpGame->eventManager->FindRaceMode()->eventScene->soundGroup)
+                    LpGame->eventManager->FindRaceMode()->eventScene->soundGroup->SetPaused(0);
+                if (LpGame->mode.networkGame)
                     PlayIfEnabled(crowdLoop, 1, 1, 1, 0);
                 if (listenerRacer) {
                     lastListenerGate = listenerRacer->lapGate;
                     lastListenerLap = listenerRacer->lapCount;
                 }
-                if (g_TrackGame->eventManager->FindRaceMode()->auralScape)
-                    g_TrackGame->eventManager->FindRaceMode()->auralScape->Enable();
+                if (LpGame->eventManager->FindRaceMode()->auralScape)
+                    LpGame->eventManager->FindRaceMode()->auralScape->Enable();
             } else {
-                g_TrackGame->childRoot->DisableByClassName("SoundGroup");
+                LpGame->childRoot->DisableByClassName("SoundGroup");
                 if (engineGroup)
                     engineGroup->SetPaused(1);
                 if (field_0x40)
                     field_0x40->SetPaused(1);
                 if (effectsGroup)
                     effectsGroup->SetPaused(1);
-                if (g_TrackGame->eventManager->FindRaceMode()->eventScene->soundGroup)
-                    g_TrackGame->eventManager->FindRaceMode()->eventScene->soundGroup->SetPaused(1);
-                if (g_TrackGame->eventManager->FindRaceMode()->auralScape)
-                    g_TrackGame->eventManager->FindRaceMode()->auralScape->Disable();
+                if (LpGame->eventManager->FindRaceMode()->eventScene->soundGroup)
+                    LpGame->eventManager->FindRaceMode()->eventScene->soundGroup->SetPaused(1);
+                if (LpGame->eventManager->FindRaceMode()->auralScape)
+                    LpGame->eventManager->FindRaceMode()->auralScape->Disable();
             }
             if (owner)
-                reinterpret_cast<BaseQuarryEvent*>(owner)->ShowOnOffMessage(0x1429, g_TrackGame->mode.soundOn);
+                reinterpret_cast<BaseQuarryEvent*>(owner)->ShowOnOffMessage(0x1429, LpGame->mode.soundOn);
             return 1;
         }
     }
@@ -1191,7 +1191,7 @@ void RaceSound::ReadSample(const char* name, void** data, int* size)
     int bytes;
     void* buffer;
 
-    if (!g_TrackGame->sceneObject->OpenArchiveFile(stream, name, "rb", 0)) {
+    if (!LpGame->sceneObject->OpenArchiveFile(stream, name, "rb", 0)) {
         sprintf(message, "%s not found in Audio.res.\n", name);
     } else {
         stream->Seek(stream->sliceOffset, 0, 1);
@@ -1222,7 +1222,7 @@ int RaceSound::LoadSound(Sound* sound, const char* name, int flags, int controls
     if (!sound)
         return 0;
     stream = new (__FILE__, 1678) FileStream(g_ResourceManager);
-    if (!g_TrackGame->sceneObject->OpenArchiveFile(stream, name, "rb", 0)) {
+    if (!LpGame->sceneObject->OpenArchiveFile(stream, name, "rb", 0)) {
         sprintf(message, "%s not found in Audio.res.\n", name);
         if (stream)
             delete stream;
@@ -1240,7 +1240,7 @@ int RaceSound::LoadSound(Sound* sound, const char* name, int flags, int controls
 
 void RaceSound::PlayIfEnabled(Sound* sound, int network, int stop, int loop, int unused)
 {
-    if (g_TrackGame->mode.soundOn && (g_TrackGame->mode.networkGame || !network) && sound) {
+    if (LpGame->mode.soundOn && (LpGame->mode.networkGame || !network) && sound) {
         if (stop)
             sound->Stop(1);
         sound->PlayWithOptions(0, loop, 1);
@@ -1252,9 +1252,9 @@ void RaceSound::PlayIfEnabled(Sound* sound, int network, int stop, int loop, int
 void RaceSound::PlayScoreSounds(KrustyBike* racer, float score)
 {
     if (listenerRacer == racer && score >= 10000.0f &&
-        (!g_TrackGame->mode.raceSettings.eventType || g_TrackGame->mode.raceSettings.eventType == kEventTag))
+        (!LpGame->mode.raceSettings.eventType || LpGame->mode.raceSettings.eventType == kEventTag))
         PlayIfEnabled(bonusSound, 0, 0, 0, 0);
-    if (g_TrackGame->mode.raceSettings.eventType == kEventSupercross && stuntApplauseClock > 15.0f) {
+    if (LpGame->mode.raceSettings.eventType == kEventSupercross && stuntApplauseClock > 15.0f) {
         PlayIfEnabled(applause1, 0, 0, 0, 0);
         stuntApplauseClock = 0;
     }

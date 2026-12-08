@@ -12,7 +12,7 @@ class ControlInterface{public:void QueueEvent(int,int,int,int);};
 class ActualControlInterface{public:void QueueEvent(int,int,int,int);};
 static BYTE referenceSpace[0x800000]={1};
 struct World{BYTE joystick[0x5ec],games[2][0x3500],controls[2][0xcd0],bindings[6][3][0x3c];DWORD lists[6][3],device[4];BYTE input[80];};
-static World world;TrackGame* g_TrackGame;
+static World world;TrackGame* LpGame;
 struct Scenario{int seed,device,status,subtype,flip,axes[6],ranges[6],buttonPattern,previous,bindCount,aliases,queueCount,throwAt,mutateAt,mutation,invalid,round,argument;};
 static Scenario scenario;
 struct State{World world;int game,fp;};
@@ -23,12 +23,12 @@ static DWORD& At(void* p,int offset){return *(DWORD*)((BYTE*)p+offset);}
 static void Fail(int code){printf("Invariant%d case%d retail%d count%d\n",code,checks,retailActive,observed.count);fflush(stdout);ExitProcess(code);}
 template<class T>static DWORD Address(T p){if(sizeof(p)!=4)Fail(80);union{T p;DWORD a;}u;u.p=p;return u.a;}
 static int Identity(const void* p){if(!p)return 0;if(p==world.joystick)return 1;if(p==world.device)return 2;for(int n=0;n<2;++n){if(p==world.games[n])return 10+n;if(p==world.controls[n])return 20+n;}return(int)p;}
-static void FromReference(){if(retailActive)g_TrackGame=*(TrackGame**)0x56e26c;}
-static void ToReference(){if(retailActive)*(TrackGame**)0x56e26c=g_TrackGame;}
-static void Snapshot(State& s){FromReference();s.world=world;s.game=Identity(g_TrackGame);s.fp=_statusfp();}
+static void FromReference(){if(retailActive)LpGame=*(TrackGame**)0x56e26c;}
+static void ToReference(){if(retailActive)*(TrackGame**)0x56e26c=LpGame;}
+static void Snapshot(State& s){FromReference();s.world=world;s.game=Identity(LpGame);s.fp=_statusfp();}
 static Event& Begin(int kind,const void* who,int a=0,int b=0,int c=0,int d=0){FromReference();if(observed.count>=48)Fail(81);Event& e=observed.events[observed.count++];e.kind=kind;e.who=Identity(who);e.args[0]=a;e.args[1]=b;e.args[2]=c;e.args[3]=d;Snapshot(e.before);return e;}
 static void Boundary(){if(scenario.mutateAt==observed.count){switch(scenario.mutation){
- case 0:g_TrackGame=(TrackGame*)world.games[1];break;
+ case 0:LpGame=(TrackGame*)world.games[1];break;
  case 1:At(world.games[0],0x14)=(DWORD)world.controls[1];break;
  case 2:At(world.joystick,0x260)=0x76543210;break;
  case 3:world.joystick[0x3d]=4;break;
@@ -61,7 +61,7 @@ static void Run(int retail){retailActive=retail;memset(&observed,0,sizeof(observ
  At(world.input,24)=0x12345678;At(world.input,28)=0xabcdef01;for(int p=0;p<4;++p)At(world.input,32+p*4)=scenario.seed==19?(p?9000*p:0xffffffff):(0x9e3779b9U*(scenario.seed+p));
  for(int k=0;k<32;++k){BYTE value;switch(scenario.buttonPattern){case 0:value=0;break;case 1:value=0xff;break;case 2:value=(BYTE)(k&1?0x80:0x7f);break;default:value=(BYTE)(scenario.seed+k*37);break;}world.input[48+k]=value;At(world.joystick,0x264+k*20)=scenario.previous==3?((value>>7)^1):scenario.previous;}
  for(int n=0;n<2;++n){At(world.games[n],0x14)=(DWORD)world.controls[n];At(world.controls[n],0x38)=scenario.queueCount;}
- g_TrackGame=(TrackGame*)world.games[0];switch(scenario.invalid){case 1:g_TrackGame=0;break;case 2:At(world.games[0],0x14)=0;break;case 3:At(world.joystick,0x25c)=1;break;case 4:At(world.joystick,0x500)=0;break;case 5:world.lists[0][0]=0;break;}
+ LpGame=(TrackGame*)world.games[0];switch(scenario.invalid){case 1:LpGame=0;break;case 2:At(world.games[0],0x14)=0;break;case 3:At(world.joystick,0x25c)=1;break;case 4:At(world.joystick,0x500)=0;break;case 5:world.lists[0][0]=0;break;}
  ToReference();_fpreset();_controlfp(scenario.round,_MCW_RC);try{Invoke();}catch(int code){observed.exception=code;}observed.fp=_statusfp();Snapshot(observed.state);_fpreset();}
 static void Compare(){Run(1);expected=observed;Run(0);++checks;if(memcmp(&expected,&observed,sizeof(observed))){BYTE* a=(BYTE*)&expected,*b=(BYTE*)&observed;int offset=0;while(a[offset]==b[offset])++offset;printf("Mismatch%d offset%d %02x/%02x subtype%d flip%d pattern%d previous%d bindings%d alias%d status%d round%x mutation%d/%d throw%d invalid%d events%d/%d fp%x/%x\n",checks,offset,a[offset],b[offset],scenario.subtype,scenario.flip,scenario.buttonPattern,scenario.previous,scenario.bindCount,scenario.aliases,scenario.status,scenario.round,scenario.mutateAt,scenario.mutation,scenario.throwAt,scenario.invalid,expected.count,observed.count,expected.fp,observed.fp);fflush(stdout);ExitProcess(2);}}
 static void Base(){memset(&scenario,0,sizeof(scenario));scenario.seed=19;scenario.device=1;scenario.bindCount=2;scenario.buttonPattern=2;scenario.previous=3;scenario.argument=12345;for(int a=0;a<6;++a){scenario.axes[a]=a*8192;scenario.ranges[a]=0x47800000;}}

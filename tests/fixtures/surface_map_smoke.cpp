@@ -8,7 +8,7 @@
 
 // Private ABI fixtures for external texture/render/device virtual calls.
 // SurfaceMap and BaseObject themselves are compiled from production source.
-TrackGame* g_TrackGame;
+TrackGame* LpGame;
 static int events[32], count, destroyed;
 static int materialResult;
 static SurfaceMaterial observed;
@@ -59,7 +59,7 @@ public:
     virtual long SetTextureStageState(int stage, int type, int value) {
         if (stage != 0 || value != 1) Record(-100);
         Record(id * 100 + type);
-        if (switchGame) { g_TrackGame = switchGame; switchGame = 0; }
+        if (switchGame) { LpGame = switchGame; switchGame = 0; }
         return 0;
     }
     unsigned char field_0x04[0x50 - 4];
@@ -86,7 +86,7 @@ int main() {
     memset(&game1, 0, sizeof(game1)); memset(&game2, 0, sizeof(game2));
     reinterpret_cast<Game*>(game1.bytes)->renderTarget = reinterpret_cast<RenderTarget*>(&first);
     reinterpret_cast<Game*>(game2.bytes)->renderTarget = reinterpret_cast<RenderTarget*>(&second);
-    g_TrackGame = reinterpret_cast<TrackGame*>(game1.bytes);
+    LpGame = reinterpret_cast<TrackGame*>(game1.bytes);
     TestTexture* tex1 = new TestTexture(1);
     TestTexture* tex2 = new TestTexture(2);
     union { double alignment; unsigned char bytes[sizeof(SurfaceMap)]; } storage;

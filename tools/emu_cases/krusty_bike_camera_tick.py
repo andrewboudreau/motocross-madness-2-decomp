@@ -1,7 +1,7 @@
 """KrustyBikeCamera::Tick 0x00497e20, slot 10 of the bike camera (tools/emu_diff.py case).
 
 The linked body is src/krusty2/KrustyBikeCamera.cpp's. Offsets from
-the retail body: raceView +0x3b8 (set on first use from g_TrackGame (0x0056e26c) +0x2d74 event
+the retail body: raceView +0x3b8 (set on first use from LpGame (0x0056e26c) +0x2d74 event
 type through the jump table to +0x55c/+0x560/+0x564/+0x558/+0x568/+0x560, each event's view at
 +0x34; event type 7 leaves it unset only when one is already present), the view's
 networkStartPending byte +0x18e, its localRacer +0x38 (position y +0x10), cameraState +0x244.

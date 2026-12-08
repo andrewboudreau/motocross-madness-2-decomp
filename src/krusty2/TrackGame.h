@@ -565,6 +565,6 @@ public:
     int screenSaverWasActive;
 };
 
-extern TrackGame* g_TrackGame;   // the one TrackGame
+extern TrackGame* LpGame;   // the one TrackGame
 
 #endif

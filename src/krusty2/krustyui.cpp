@@ -100,7 +100,7 @@ static inline float RandomUnit()
 //! order: before Create, which needs the declaration -> ORIGINAL_UNITS.md#definition-order
 void GuiProgressCallback()
 {
-    g_TrackGame->mode.SaveProfile();
+    LpGame->mode.SaveProfile();
 }
 
 KrustyUI::KrustyUI(int flags) : GameObject(flags)
@@ -159,16 +159,16 @@ GameObject* KrustyUI::Create(RenderTarget* target, int showIntro)
     GameObject::SetRenderContext(target);
     size = 16;
     for (int i = 0; i < 36; i++) {
-        g_TrackGame->LoadResourceString(5000 + i, text, 128);
+        LpGame->LoadResourceString(5000 + i, text, 128);
         length = strlen(text);
         count = min(15, length);
         strncpy(g_ResourceNames[i], text, count);
         g_ResourceNames[i][count] = 0;
     }
     scale = 0;
-    if (g_TrackGame->LoadResourceString(0xfed, text, 128))
+    if (LpGame->LoadResourceString(0xfed, text, 128))
         scale = (float)atof(text);
-    if (g_TrackGame->LoadResourceString(0xff2, text, 128)) {
+    if (LpGame->LoadResourceString(0xff2, text, 128)) {
         length = strlen(text);
         count = min(127, length);
         strncpy(font, text, count);
@@ -180,14 +180,14 @@ GameObject* KrustyUI::Create(RenderTarget* target, int showIntro)
     font[count] = 0;
     gui = new(__FILE__, 121) KrustyUIGuiManager(1);
     if (!AppendSibling(gui->SetUp(
-            renderContext, (Palette8*)g_TrackGame->display->palette, g_TrackGame->textureManager, NULL,
+            renderContext, (Palette8*)LpGame->display->palette, LpGame->textureManager, NULL,
             0, NULL, "Arial", 15, "ui\\cursor.tga", (int)GuiProgressCallback), -1)) {
         Release();
         return NULL;
     }
     if (font[0] && _strnicmp(font, "NONE", 4)) {
         gui->SetToolTipFont(font);
-        if (g_TrackGame->LoadResourceString(0x1469, text, 128))
+        if (LpGame->LoadResourceString(0x1469, text, 128))
             SetToolTipBold(gui, atoi(text));
     }
     if (scale != 0.0f)
@@ -199,26 +199,26 @@ GameObject* KrustyUI::Create(RenderTarget* target, int showIntro)
     gui->GetUser(0)->AcceptDevice(gui->keyboardDevice);
     gui->ShowCursors(0);
     g_ResourceManager->AddArchive("ui\\uires.res", 0);
-    g_TrackGame->mode.LoadBonusTrackNames();
-    g_TrackGame->GetRegistryString("MRUProfile", "",
-                                                 g_TrackGame->mode.profileName, &size);
-    g_TrackGame->mode.LoadProfile();
-    gui->uiAnimations = g_TrackGame->mode.uiAnimations;
-    if (!g_TrackGame->mode.toolTips) {
+    LpGame->mode.LoadBonusTrackNames();
+    LpGame->GetRegistryString("MRUProfile", "",
+                                                 LpGame->mode.profileName, &size);
+    LpGame->mode.LoadProfile();
+    gui->uiAnimations = LpGame->mode.uiAnimations;
+    if (!LpGame->mode.toolTips) {
         ToolTip* toolTip = gui->GetUser(0)->userToolTip;
         toolTip->enabled = 0;
     }
-    if (g_TrackGame->controlInterface->activeJoystick)
-        ((PCJoystickDevice*)g_TrackGame->controlInterface->activeJoystick)
-            ->SetJoystickFilter(g_TrackGame->GetRegistryFlag("JoystickFilter", 0));
+    if (LpGame->controlInterface->activeJoystick)
+        ((PCJoystickDevice*)LpGame->controlInterface->activeJoystick)
+            ->SetJoystickFilter(LpGame->GetRegistryFlag("JoystickFilter", 0));
     bikes = NULL;
     riders = NULL;
     manufacturers = NULL;
     LoadBikesAndRiders();
     LoadGarageTables();
     SetSoundVolume(gui,
-        (g_TrackGame->mode.uiSounds ? (g_TrackGame->mode.uiVolume - 100) * 25 : -10000) - 200);
-    if ((!g_TrackGame->network || !g_TrackGame->network->lobbyConnected) && showIntro)
+        (LpGame->mode.uiSounds ? (LpGame->mode.uiVolume - 100) * 25 : -10000) - 200);
+    if ((!LpGame->LpNetworkInterface || !LpGame->LpNetworkInterface->lobbyConnected) && showIntro)
         gui->ShowDialog(new(__FILE__, 201) Intro1Dlg, 0, kShowModal, NULL, NULL, 0, NULL, 1);
     return this;
 }
@@ -251,13 +251,13 @@ void KrustyUI::BuildGarageScene(int value)
     field_0x4ac = 0;
     playingDemo = 0;
     ((RenderTarget*)renderContext)->clearTarget = 0;
-    g_TrackGame->texturesCached = 1;
+    LpGame->texturesCached = 1;
     if (!garageScene && (value == 1 || value == -1)) {
         SetTaskSwitchAllowed(1);
         allowIme = 0;
-        if (g_TrackGame->LoadResourceString(0x1438, text, 0x80))
+        if (LpGame->LoadResourceString(0x1438, text, 0x80))
             allowIme = atoi(text) != 0;
-        allowIme = g_TrackGame->GetRegistryFlag("AllowIME", allowIme);
+        allowIme = LpGame->GetRegistryFlag("AllowIME", allowIme);
         if (allowIme)
             gui->EnableWindowClipper(1);
         gui->OpenDialogResource("global.dtm");
@@ -297,19 +297,19 @@ void KrustyUI::BuildGarageScene(int value)
         KrustyUIAddLight(lights, light);
         // The game's texture context for the garage model; halvings is set to
         // 1 below when little video memory is free.
-        TextureContext context = *(TextureContext*)&g_TrackGame->textureContext;
+        TextureContext context = *(TextureContext*)&LpGame->textureContext;
         context.halvings = 0;
-        if (!g_TrackGame->bladeRenderer) {
+        if (!LpGame->bladeRenderer) {
             // Free video memory: total less the frame buffers, or a fixed 4 MB
             // (2 MB below 800x600) off the total outside NT without the 0x400 cap.
             int memory = KRUSTYUI_TARGET->targetDisplay->totalVideoMemory;
             int free = memory - PixelFormatBytesPerPixel(KRUSTYUI_TARGET->surfacePixelFormat) *
                                     (KRUSTYUI_TARGET->frameModulus + 1) * KRUSTYUI_TARGET->targetHeight *
                                     KRUSTYUI_TARGET->targetWidth;
-            if (g_TrackGame->osVersion.platformId != VER_PLATFORM_WIN32_NT &&
+            if (LpGame->osVersion.platformId != VER_PLATFORM_WIN32_NT &&
                 !(KRUSTYUI_TARGET->targetDisplay->driverCaps & 0x400))
                 free = (KRUSTYUI_TARGET->deviceCaps & 0x4000) ? memory - 0x400000 : memory - 0x200000;
-            if (!g_TrackGame->display->isAGP && free < 0x500000)
+            if (!LpGame->display->isAGP && free < 0x500000)
                 context.halvings = 1;
         }
         garageCharacter = new(__FILE__, 372) D3DIMSoultreeCharacter(1);
@@ -321,7 +321,7 @@ void KrustyUI::BuildGarageScene(int value)
         garageCharacter->SetMotionByName("Spin");
         garageCharacter->AdvanceMotion(0.03f, 0, NULL);
         ProjectedShadow* projected = new(__FILE__, 386) ProjectedShadow(1);
-        shadow = projected->Init(KRUSTYUI_TARGET, g_TrackGame->textureManager);
+        shadow = projected->Init(KRUSTYUI_TARGET, LpGame->textureManager);
         D3DIMSoultreeShadow* link = new(__FILE__, 390) D3DIMSoultreeShadow(1);
         shadowLink = link->Attach(reinterpret_cast<int>(renderContext), (D3DIMSoultreeObject*)garageCharacter->modelNode, shadow);
         garageScene->AppendChild(shadowLink, -1);
@@ -330,7 +330,7 @@ void KrustyUI::BuildGarageScene(int value)
         riderPreview = new(__FILE__, 404) D3DIMSoultreeCharacter(1);
         garageScene->AppendChild(
             riderPreview->LoadCharacter((int)renderContext, "UIRider.mcf", lights,
-                                                   reinterpret_cast<const TextureContext*>(&g_TrackGame->textureContext), 1, 1), -1);
+                                                   reinterpret_cast<const TextureContext*>(&LpGame->textureContext), 1, 1), -1);
         reinterpret_cast<D3DIMSoultreeObject*>(riderPreview->modelNode)->SetUseLighting(1);
         riderPreview->modelNode->SetPosition(*reinterpret_cast<const Vec3*>(&KRUSTYUI_RIDER_POSITION));
         riderPreview->modelNode->SetAxes(0.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0, 1);
@@ -341,20 +341,20 @@ void KrustyUI::BuildGarageScene(int value)
         done = 0;
     }
     if (pending && !done && (value == 2 || value == -1)) {
-        BikeNumberPainter painter(g_TrackGame->textureContext);
+        BikeNumberPainter painter(LpGame->textureContext);
         for (int i = 0; i < manufacturerCount; i++) {
             sprintf(text, "Animations\\UIbike\\%s", manufacturers[i].uiModelFile);
             manufacturers[i].uiModel = new(__FILE__, 436) D3DIMSoultreeCharacter(0);
             garageScene->AppendChild(
                 manufacturers[i].uiModel->LoadCharacter((int)renderContext, text, lights,
-                                                                      reinterpret_cast<const TextureContext*>(&g_TrackGame->textureContext), 1, 1), -1);
+                                                                      reinterpret_cast<const TextureContext*>(&LpGame->textureContext), 1, 1), -1);
             D3DIMSoultreeCharacter* bike = manufacturers[i].uiModel;
             reinterpret_cast<D3DIMSoultreeObject*>(bike->modelNode)->SetUseLighting(1);
             bike->modelNode->SetPosition(*reinterpret_cast<const Vec3*>(&garageFocus));
             bike->modelNode->SetAxes(0.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0, 1);
             bike->SetMotionByName("WaitB");
             bike->AdvanceMotion(0.03f, 0, NULL);
-            painter.PaintNumber(reinterpret_cast<D3DIMSoultreeObject*>(bike->modelNode), g_TrackGame->mode.plateNumber);
+            painter.PaintNumber(reinterpret_cast<D3DIMSoultreeObject*>(bike->modelNode), LpGame->mode.plateNumber);
         }
         if (shadow) {
             shadow->AddCaster((D3DIMSoultreeObject*)manufacturers[0].uiModel->modelNode);
@@ -385,7 +385,7 @@ int KrustyUI::AttachRenderContext(void* context)
 void KrustyUI::Shutdown()
 {
     SetTaskSwitchAllowed(0);
-    if (!g_TrackGame->shuttingDown)
+    if (!LpGame->shuttingDown)
         gui->CloseDialogResource();
     if (garageScene) {
         garageScene->Release();
@@ -422,7 +422,7 @@ int KrustyUI::OnNetworkMessage(int type, void* data, int from, int to, int flags
     if (GameObject::OnNetworkMessage(type, data, from, to, flags))
         return 1;
     if (type == DPSYS_HOST)
-        g_TrackGame->network->isHost = 1;
+        LpGame->LpNetworkInterface->isHost = 1;
     return 0;
 }
 
@@ -470,7 +470,7 @@ void KrustyUI::OpenMenu(int menu)
     case kMenuMain:
         dialog = new(__FILE__, 674) MainDlg;
         gui->ShowDialog(dialog, menu, kShowModal, NULL, NULL, 0, NULL, 1);
-        g_TrackGame->ResetClock();
+        LpGame->ResetClock();
         break;
     case kMenuSinglePlayer:
         dialog = new(__FILE__, 681) SinglePlayerDlg;
@@ -481,8 +481,8 @@ void KrustyUI::OpenMenu(int menu)
         gui->ShowDialog(dialog, menu, kShowModal, NULL, NULL, 0, NULL, 1);
         break;
     case kMenuLoading:
-        if (g_TrackGame->mode.displayModeIndex != g_TrackGame->display->currentDisplayMode)
-            g_TrackGame->SwitchDisplayMode(g_TrackGame->mode.displayModeIndex);
+        if (LpGame->mode.displayModeIndex != LpGame->display->currentDisplayMode)
+            LpGame->SwitchDisplayMode(LpGame->mode.displayModeIndex);
         dialog = new(__FILE__, 695) LoadingDlg(1);
         gui->ShowDialog(dialog, menu, kShowModal, NULL, NULL, 0, NULL, 1);
         break;
@@ -506,27 +506,27 @@ void KrustyUI::OpenMenu(int menu)
         gui->ShowDialog(dialog, menu, kShowModalGrab, NULL, gui->FindInputDialog(), 0, NULL, 1);
         break;
     case kMenuPCCentral:
-        if (g_TrackGame->proCircuit) {
+        if (LpGame->proCircuit) {
             dialog = new(__FILE__, 747) PCCentralDlg;
             gui->ShowDialog(dialog, 0, kShowModal, NULL, NULL, 0, NULL, 1);
         }
         break;
     case kMenu88e: {
-        ProCircuit* circuit = g_TrackGame->proCircuit;
+        ProCircuit* circuit = LpGame->proCircuit;
         if (circuit) {
             if (circuit->schedules[circuit->series].bonusTrack == circuit->raceIndex) {
                 circuit->AdvanceAfterRace();
                 OpenCareerDialog();
                 return;
             }
-            if (g_TrackGame->mode.raceSettings.raceMode == kRaceModeSingleEvent) {
+            if (LpGame->mode.raceSettings.raceMode == kRaceModeSingleEvent) {
                 dialog = new(__FILE__, 760) PCLastRaceDlg;
                 gui->ShowDialog(dialog, kMenu88e, kShowModal, NULL, NULL, 0, NULL, 1);
             } else {
                 dialog = new(__FILE__, 763) PCCentralDlg;
                 gui->ShowDialog(dialog, 0, kShowModal, NULL, NULL, 0, NULL, 1);
             }
-        } else if (g_TrackGame->playerCount == 1) {
+        } else if (LpGame->playerCount == 1) {
             dialog = new(__FILE__, 767) SinglePlayerDlg;
             gui->ShowDialog(dialog, kMenu88e, kShowModal, NULL, NULL, 0, NULL, 1);
         } else {
@@ -784,7 +784,7 @@ void KrustyUI::PickRandomRacers(int* bikeChoices, int count, int* riderChoices)
     int* usedBikes = (int*)DebugCalloc(bikeCount, sizeof(int), __FILE__, 1164);
     int* usedRiders = (int*)DebugCalloc(riderCount, sizeof(int), __FILE__, 1165);
     int playerClass = BikeClassOf(
-        ((TrackGameGarageOptions*)g_TrackGame->mode.garageOptions)->engineSize);
+        ((TrackGameGarageOptions*)LpGame->mode.garageOptions)->engineSize);
     srand(ReadClock());
     int i;
     for (i = 0; i < riderCount; i++) {
@@ -965,20 +965,20 @@ void KrustyUI::ClearEntries()
 
 void KrustyUI::RecordRaceResults()
 {
-    RaceSettings* settings = &g_TrackGame->mode.raceSettings;
+    RaceSettings* settings = &LpGame->mode.raceSettings;
     if (settings->eventType == kEventBaja && settings->randomGates)
         return;
     RecordHighScoreTable(0);
-    int mode = g_TrackGame->mode.raceSettings.eventType;
+    int mode = LpGame->mode.raceSettings.eventType;
     if (mode != 0 && mode != 4) {
-        if (g_TrackGame->mode.raceSettings.lapCount == 5)
+        if (LpGame->mode.raceSettings.lapCount == 5)
             RecordHighScoreTable(1);
-        if (g_TrackGame->mode.raceSettings.lapCount == 10)
+        if (LpGame->mode.raceSettings.lapCount == 10)
             RecordHighScoreTable(2);
     } else {
-        if (g_TrackGame->mode.raceSettings.timeLimitMinutes == 5.0f)
+        if (LpGame->mode.raceSettings.timeLimitMinutes == 5.0f)
             RecordHighScoreTable(1);
-        if (g_TrackGame->mode.raceSettings.timeLimitMinutes == 10.0f)
+        if (LpGame->mode.raceSettings.timeLimitMinutes == 10.0f)
             RecordHighScoreTable(2);
     }
 }
@@ -988,40 +988,40 @@ void KrustyUI::RecordRaceResults()
 void KrustyUI::RecordHighScoreTable(int table)
 {
     char name[128];
-    if (!g_TrackGame->mode.raceSettings.treeCollision)
+    if (!LpGame->mode.raceSettings.treeCollision)
         return;
-    g_TrackGame->highScores->extensionIndex = table;
-    switch (g_TrackGame->mode.raceSettings.eventType) {
+    LpGame->highScores->extensionIndex = table;
+    switch (LpGame->mode.raceSettings.eventType) {
     case kEventBaja:
     case kEventEnduro:
-        sprintf(name, "%s%d", g_TrackGame->mode.raceSettings.trackName,
-                g_TrackGame->mode.raceSettings.trackNumber);
+        sprintf(name, "%s%d", LpGame->mode.raceSettings.trackName,
+                LpGame->mode.raceSettings.trackNumber);
         break;
     default: {
-        int length = strlen(g_TrackGame->mode.raceSettings.trackName);
+        int length = strlen(LpGame->mode.raceSettings.trackName);
         int count = min(127, length);
-        strncpy(name, g_TrackGame->mode.raceSettings.trackName, count);
+        strncpy(name, LpGame->mode.raceSettings.trackName, count);
         name[count] = 0;
         break;
     }
     }
-    g_TrackGame->highScores->ReadRecord(
-        (short)g_TrackGame->mode.raceSettings.eventType, name);
+    LpGame->highScores->ReadRecord(
+        (short)LpGame->mode.raceSettings.eventType, name);
     int added = 0;
-    if (g_TrackGame->playerCount == 1) {
-        if (!g_TrackGame->highScores->AddRacer(
-                (short)g_TrackGame->mode.raceSettings.eventType, 0))
+    if (LpGame->playerCount == 1) {
+        if (!LpGame->highScores->AddRacer(
+                (short)LpGame->mode.raceSettings.eventType, 0))
             return;
     } else {
-        for (int i = 0; i < g_TrackGame->playerCount; i++) {
-            if (g_TrackGame->highScores->AddRacer(
-                    (short)g_TrackGame->mode.raceSettings.eventType, i))
+        for (int i = 0; i < LpGame->playerCount; i++) {
+            if (LpGame->highScores->AddRacer(
+                    (short)LpGame->mode.raceSettings.eventType, i))
                 added = 1;
         }
         if (!added)
             return;
     }
-    g_TrackGame->highScores->WriteRecord(
-        (short)g_TrackGame->mode.raceSettings.eventType, name,
-        g_TrackGame->mode.GetSelectedSeries());
+    LpGame->highScores->WriteRecord(
+        (short)LpGame->mode.raceSettings.eventType, name,
+        LpGame->mode.GetSelectedSeries());
 }

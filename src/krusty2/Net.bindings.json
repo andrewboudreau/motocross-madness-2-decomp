@@ -175,7 +175,7 @@
   "?g_EnumPlayerCount@@3HA": "0x006886b4",
   "?g_EnumSessionCount@@3HA": "0x006886b0",
   "?g_NetApplicationGuid@@3U_GUID@@B": "0x00556dc0",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "_$E1": "0x004aab10",
   "_$E10": "0x004aac00",
   "_$E4": "0x004aab60",

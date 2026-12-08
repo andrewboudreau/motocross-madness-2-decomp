@@ -73,12 +73,12 @@ LRESULT CALLBACK DisplayWindowProc(HWND window, UINT message, WPARAM wParam, LPA
         break;
     case WM_CLOSE:
         if (window == g_DisplayWindow) {
-            PostMessage((HWND)g_TrackGame->windowHandle, WM_CLOSE, 0, 0);
+            PostMessage((HWND)LpGame->windowHandle, WM_CLOSE, 0, 0);
             g_DisplayDone = 1;
             g_DisplayCancelled = 1;
             return 0;
         }
-        if (window == (HWND)g_TrackGame->windowHandle)
+        if (window == (HWND)LpGame->windowHandle)
             DestroyWindow(g_DisplayWindow);
         g_DisplayDone = 1;
         g_DisplayCancelled = 1;
@@ -111,16 +111,16 @@ PCVideoCard* ChooseDisplay(int flag, int useLast, int* blade)
 {
     char key[0x100];
     int usable = 0;
-    int lastIndex = g_TrackGame->GetRegistryInt("UseVideoCardIdx", -1);
+    int lastIndex = LpGame->GetRegistryInt("UseVideoCardIdx", -1);
     int usableIndex;
     int i;
     for (i = 0; i < g_DisplayCount; i++) {
         PCVideoCard* display = g_Displays[i];
         if (display->driverCaps & DDCAPS_3D) {
             sprintf(key, "DriverInfo\\%s\\DisabledFullScreen", display->driverGuidText);
-            int fullScreenDisabled = g_TrackGame->GetRegistryFlag(key, 0);
+            int fullScreenDisabled = LpGame->GetRegistryFlag(key, 0);
             sprintf(key, "DriverInfo\\%s\\DisabledHardware", g_Displays[i]->driverGuidText);
-            int hardwareDisabled = g_TrackGame->GetRegistryFlag(key, 0);
+            int hardwareDisabled = LpGame->GetRegistryFlag(key, 0);
             if (!fullScreenDisabled && !hardwareDisabled) {
                 usable++;
                 usableIndex = i;
@@ -129,7 +129,7 @@ PCVideoCard* ChooseDisplay(int flag, int useLast, int* blade)
         if (useLast && lastIndex == i)
             return g_Displays[i];
     }
-    if (usable == 1 && !g_TrackGame->bladeLoaded)
+    if (usable == 1 && !LpGame->bladeLoaded)
         return g_Displays[usableIndex];
 
     WNDCLASS windowClass;
@@ -137,8 +137,8 @@ PCVideoCard* ChooseDisplay(int flag, int useLast, int* blade)
     windowClass.lpfnWndProc = DisplayWindowProc;
     windowClass.cbClsExtra = 0;
     windowClass.cbWndExtra = 0;
-    windowClass.hInstance = (HINSTANCE)g_TrackGame->instanceHandle;
-    windowClass.hIcon = LoadIcon((HINSTANCE)g_TrackGame->instanceHandle, IDI_APPLICATION);
+    windowClass.hInstance = (HINSTANCE)LpGame->instanceHandle;
+    windowClass.hIcon = LoadIcon((HINSTANCE)LpGame->instanceHandle, IDI_APPLICATION);
     windowClass.hCursor = LoadCursor(NULL, IDC_ARROW);
     windowClass.hbrBackground = (HBRUSH)GetStockObject(LTGRAY_BRUSH);
     windowClass.lpszMenuName = NULL;
@@ -150,51 +150,51 @@ PCVideoCard* ChooseDisplay(int flag, int useLast, int* blade)
     char okText[0x20];
     char cancelText[0x20];
     char caption[0x80];
-    LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0xfeb, title, sizeof(title));
-    LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0x13e9, okText, sizeof(okText));
-    LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0x140e, cancelText, sizeof(cancelText));
-    LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0xbbd, caption, sizeof(caption));
+    LoadString((HINSTANCE)LpGame->resourceInstance, 0xfeb, title, sizeof(title));
+    LoadString((HINSTANCE)LpGame->resourceInstance, 0x13e9, okText, sizeof(okText));
+    LoadString((HINSTANCE)LpGame->resourceInstance, 0x140e, cancelText, sizeof(cancelText));
+    LoadString((HINSTANCE)LpGame->resourceInstance, 0xbbd, caption, sizeof(caption));
     int x = GetSystemMetrics(SM_CXSCREEN) / 2 - 0xf0;
     int y = GetSystemMetrics(SM_CYSCREEN) / 2 - 0x78;
     g_DisplayWindow = CreateWindowEx(WS_EX_TOPMOST, "VideoCardClass", caption,
                                      WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU, x, y, 0x1e0,
-                                     0xf0, (HWND)g_TrackGame->windowHandle, NULL,
-                                     (HINSTANCE)g_TrackGame->instanceHandle, NULL);
-    EnableWindow((HWND)g_TrackGame->windowHandle, 0);
+                                     0xf0, (HWND)LpGame->windowHandle, NULL,
+                                     (HINSTANCE)LpGame->instanceHandle, NULL);
+    EnableWindow((HWND)LpGame->windowHandle, 0);
     g_DisplayLabel = CreateWindowEx(0, "STATIC", title, WS_CHILD | WS_VISIBLE | WS_TABSTOP | SS_SIMPLE,
                                     0xa, 2, 0x118, 0x18, g_DisplayWindow, NULL,
-                                    (HINSTANCE)g_TrackGame->instanceHandle, NULL);
+                                    (HINSTANCE)LpGame->instanceHandle, NULL);
     g_DisplayOkButton = CreateWindowEx(0, "BUTTON", okText,
                                        WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_GROUP | BS_DEFPUSHBUTTON,
                                        0x188, 0x14, 0x4b, 0x28, g_DisplayWindow, (HMENU)0x3e8,
-                                       (HINSTANCE)g_TrackGame->instanceHandle, NULL);
+                                       (HINSTANCE)LpGame->instanceHandle, NULL);
     g_DisplayCancelButton = CreateWindowEx(0, "BUTTON", cancelText,
                                            WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
                                            0x188, 0x46, 0x4b, 0x28, g_DisplayWindow, (HMENU)0x3e9,
-                                           (HINSTANCE)g_TrackGame->instanceHandle, NULL);
+                                           (HINSTANCE)LpGame->instanceHandle, NULL);
     g_DisplayList = CreateWindowEx(0, "LISTBOX", "",
                                    WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_BORDER | LBS_NOTIFY,
                                    0xa, 0x14, 0x177, 0xb8, g_DisplayWindow, (HMENU)0x3ea,
-                                   (HINSTANCE)g_TrackGame->instanceHandle, NULL);
+                                   (HINSTANCE)LpGame->instanceHandle, NULL);
     SetFocus(g_DisplayOkButton);
 
     int entries = 0;
     sprintf(key, "DriverInfo\\%s\\DisabledFullScreen", g_Displays[0]->driverGuidText);
-    int fullScreenDisabled = g_TrackGame->GetRegistryFlag(key, 0);
+    int fullScreenDisabled = LpGame->GetRegistryFlag(key, 0);
     sprintf(key, "DriverInfo\\%s\\DisabledSoftware", g_Displays[0]->driverGuidText);
-    int softwareDisabled = g_TrackGame->GetRegistryFlag(key, 0);
-    if (g_TrackGame->bladeLoaded && !fullScreenDisabled && !softwareDisabled) {
+    int softwareDisabled = LpGame->GetRegistryFlag(key, 0);
+    if (LpGame->bladeLoaded && !fullScreenDisabled && !softwareDisabled) {
         char text[0x80];
-        g_TrackGame->LoadResourceString(0x1463, text, sizeof(text));
+        LpGame->LoadResourceString(0x1463, text, sizeof(text));
         SendMessage(g_DisplayList, LB_ADDSTRING, 0, (LPARAM)text);
         SendMessage(g_DisplayList, LB_SETITEMDATA, 0, -1);
         entries = 1;
     }
     for (i = 0; i < g_DisplayCount; i++) {
         sprintf(key, "DriverInfo\\%s\\DisabledFullScreen", g_Displays[i]->driverGuidText);
-        int fullScreenDisabled = g_TrackGame->GetRegistryFlag(key, 0);
+        int fullScreenDisabled = LpGame->GetRegistryFlag(key, 0);
         sprintf(key, "DriverInfo\\%s\\DisabledHardware", g_Displays[i]->driverGuidText);
-        int hardwareDisabled = g_TrackGame->GetRegistryFlag(key, 0);
+        int hardwareDisabled = LpGame->GetRegistryFlag(key, 0);
         if (!fullScreenDisabled && !hardwareDisabled && (g_Displays[i]->driverCaps & DDCAPS_3D)) {
             SendMessage(g_DisplayList, LB_ADDSTRING, 0,
                         (LPARAM)g_Displays[i]->deviceIdentifier.description);
@@ -226,9 +226,9 @@ PCVideoCard* ChooseDisplay(int flag, int useLast, int* blade)
         }
     }
     ShowCursor(0);
-    EnableWindow((HWND)g_TrackGame->windowHandle, 1);
-    SetForegroundWindow((HWND)g_TrackGame->windowHandle);
-    UpdateWindow((HWND)g_TrackGame->windowHandle);
+    EnableWindow((HWND)LpGame->windowHandle, 1);
+    SetForegroundWindow((HWND)LpGame->windowHandle);
+    UpdateWindow((HWND)LpGame->windowHandle);
     if (g_DisplayCancelled)
         return NULL;
     if (g_DisplayChoice == -1) {
@@ -238,7 +238,7 @@ PCVideoCard* ChooseDisplay(int flag, int useLast, int* blade)
         *blade = 0;
     }
     if (g_DisplayChoice >= 0 && g_DisplayChoice < g_DisplayCount) {
-        g_TrackGame->SetRegistryInt("UseVideoCardIdx", g_DisplayChoice);
+        LpGame->SetRegistryInt("UseVideoCardIdx", g_DisplayChoice);
         return g_Displays[g_DisplayChoice];
     }
     return NULL;
@@ -270,8 +270,8 @@ LRESULT CALLBACK ControllerWindowProc(HWND window, UINT message, WPARAM wParam, 
         break;
     case WM_CLOSE:
         if (window == g_ControllerWindow)
-            PostMessage((HWND)g_TrackGame->windowHandle, WM_CLOSE, 0, 0);
-        else if (window == (HWND)g_TrackGame->windowHandle)
+            PostMessage((HWND)LpGame->windowHandle, WM_CLOSE, 0, 0);
+        else if (window == (HWND)LpGame->windowHandle)
             DestroyWindow(g_ControllerWindow);
         g_ControllerDone = 1;
         g_ControllerCancelled = 1;
@@ -295,7 +295,7 @@ LRESULT CALLBACK ControllerWindowProc(HWND window, UINT message, WPARAM wParam, 
             if (LOWORD(wParam) == 1003) {
                 g_UseLastController = !g_UseLastController;
                 SendMessage((HWND)lParam, BM_SETCHECK, g_UseLastController != 0, 0);
-                g_TrackGame->SetRegistryFlag("UseLastController", g_UseLastController);
+                LpGame->SetRegistryFlag("UseLastController", g_UseLastController);
             }
         }
         break;
@@ -314,11 +314,11 @@ int ChooseJoystick(int useLast)
     MSG message;
     unsigned long size = sizeof(lastId);
     int i;
-    g_TrackGame->GetRegistryString("UseControllerId", "", lastId, &size);
+    LpGame->GetRegistryString("UseControllerId", "", lastId, &size);
     g_UseLastController = useLast;
     if (useLast) {
-        for (i = 0; i < __min(g_TrackGame->controlInterface->joystickCount, 8); i++) {
-            FormatGuid(text, g_TrackGame->controlInterface->joysticks[i]->deviceInfo.instanceGuid);
+        for (i = 0; i < __min(LpGame->controlInterface->joystickCount, 8); i++) {
+            FormatGuid(text, LpGame->controlInterface->joysticks[i]->deviceInfo.instanceGuid);
             if (strcmp(text, lastId) == 0)
                 return i;
         }
@@ -329,8 +329,8 @@ int ChooseJoystick(int useLast)
     windowClass.lpfnWndProc = ControllerWindowProc;
     windowClass.cbClsExtra = 0;
     windowClass.cbWndExtra = 0;
-    windowClass.hInstance = (HINSTANCE)g_TrackGame->instanceHandle;
-    windowClass.hIcon = LoadIcon((HINSTANCE)g_TrackGame->instanceHandle, IDI_APPLICATION);
+    windowClass.hInstance = (HINSTANCE)LpGame->instanceHandle;
+    windowClass.hIcon = LoadIcon((HINSTANCE)LpGame->instanceHandle, IDI_APPLICATION);
     windowClass.hCursor = LoadCursor(NULL, IDC_ARROW);
     windowClass.hbrBackground = (HBRUSH)GetStockObject(LTGRAY_BRUSH);
     windowClass.lpszMenuName = NULL;
@@ -344,61 +344,61 @@ int ChooseJoystick(int useLast)
     char caption[0x80];
     char checkBoxText[0x80];
     char note[0x80];
-    LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0x14c5, title, sizeof(title));
-    LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0x13e9, okText, sizeof(okText));
-    LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0x140e, cancelText, sizeof(cancelText));
-    LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0xbbd, caption, sizeof(caption));
-    LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0x14c6, checkBoxText, sizeof(checkBoxText));
-    LoadString((HINSTANCE)g_TrackGame->resourceInstance, 0x14d0, note, sizeof(note));
+    LoadString((HINSTANCE)LpGame->resourceInstance, 0x14c5, title, sizeof(title));
+    LoadString((HINSTANCE)LpGame->resourceInstance, 0x13e9, okText, sizeof(okText));
+    LoadString((HINSTANCE)LpGame->resourceInstance, 0x140e, cancelText, sizeof(cancelText));
+    LoadString((HINSTANCE)LpGame->resourceInstance, 0xbbd, caption, sizeof(caption));
+    LoadString((HINSTANCE)LpGame->resourceInstance, 0x14c6, checkBoxText, sizeof(checkBoxText));
+    LoadString((HINSTANCE)LpGame->resourceInstance, 0x14d0, note, sizeof(note));
     int x = GetSystemMetrics(SM_CXSCREEN) / 2 - 0xf0;
     int y = GetSystemMetrics(SM_CYSCREEN) / 2 - 0x78;
     g_ControllerWindow = CreateWindowEx(WS_EX_TOPMOST, "InputDeviceClass", caption,
                                         WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU, x, y, 0x1e0,
-                                        0xf0, (HWND)g_TrackGame->windowHandle, NULL,
-                                        (HINSTANCE)g_TrackGame->instanceHandle, NULL);
-    EnableWindow((HWND)g_TrackGame->windowHandle, 0);
+                                        0xf0, (HWND)LpGame->windowHandle, NULL,
+                                        (HINSTANCE)LpGame->instanceHandle, NULL);
+    EnableWindow((HWND)LpGame->windowHandle, 0);
     g_ControllerLabel = CreateWindowEx(0, "STATIC", title, WS_CHILD | WS_VISIBLE | WS_TABSTOP | SS_SIMPLE,
                                        0xa, 2, 0x118, 0x18, g_ControllerWindow, NULL,
-                                       (HINSTANCE)g_TrackGame->instanceHandle, NULL);
+                                       (HINSTANCE)LpGame->instanceHandle, NULL);
     g_ControllerOkButton = CreateWindowEx(0, "BUTTON", okText,
                                           WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_GROUP | BS_DEFPUSHBUTTON,
                                           0x188, 0x14, 0x4b, 0x28, g_ControllerWindow, (HMENU)0x3e8,
-                                          (HINSTANCE)g_TrackGame->instanceHandle, NULL);
+                                          (HINSTANCE)LpGame->instanceHandle, NULL);
     g_ControllerCancelButton = CreateWindowEx(0, "BUTTON", cancelText,
                                               WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
                                               0x188, 0x46, 0x4b, 0x28, g_ControllerWindow, (HMENU)0x3e9,
-                                              (HINSTANCE)g_TrackGame->instanceHandle, NULL);
+                                              (HINSTANCE)LpGame->instanceHandle, NULL);
     g_ControllerList = CreateWindowEx(0, "LISTBOX", "",
                                       WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_BORDER | LBS_NOTIFY,
                                       0xa, 0x14, 0x177, 0xa0, g_ControllerWindow, (HMENU)0x3ea,
-                                      (HINSTANCE)g_TrackGame->instanceHandle, NULL);
+                                      (HINSTANCE)LpGame->instanceHandle, NULL);
     g_ControllerCheckBox = CreateWindowEx(0, "BUTTON", checkBoxText,
                                           WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_CHECKBOX,
                                           0xa, 0xa8, 0x177, 0x18, g_ControllerWindow, (HMENU)0x3eb,
-                                          (HINSTANCE)g_TrackGame->instanceHandle, NULL);
+                                          (HINSTANCE)LpGame->instanceHandle, NULL);
     g_ControllerLabel = CreateWindowEx(0, "STATIC", note, WS_CHILD | WS_VISIBLE | WS_TABSTOP | SS_SIMPLE,
                                        0xa, 0xc0, 0x1c2, 0x18, g_ControllerWindow, NULL,
-                                       (HINSTANCE)g_TrackGame->instanceHandle, NULL);
+                                       (HINSTANCE)LpGame->instanceHandle, NULL);
     SendMessage(g_ControllerCheckBox, BM_SETCHECK, g_UseLastController ? BST_CHECKED : BST_UNCHECKED, 0);
     SetFocus(g_ControllerOkButton);
 
     int selected = 0;
-    for (i = 0; i < __min(g_TrackGame->controlInterface->joystickCount, 8); i++) {
+    for (i = 0; i < __min(LpGame->controlInterface->joystickCount, 8); i++) {
         SendMessage(g_ControllerList, LB_ADDSTRING, 0,
-                    (LPARAM)g_TrackGame->controlInterface->joysticks[i]->deviceInfo.productName);
+                    (LPARAM)LpGame->controlInterface->joysticks[i]->deviceInfo.productName);
         SendMessage(g_ControllerList, LB_SETITEMDATA, i, i);
-        FormatGuid(text, g_TrackGame->controlInterface->joysticks[i]->deviceInfo.instanceGuid);
+        FormatGuid(text, LpGame->controlInterface->joysticks[i]->deviceInfo.instanceGuid);
         if (strcmp(text, lastId) == 0)
             selected = i;
     }
-    if (g_TrackGame->controlInterface->joystickCount == 0) {
+    if (LpGame->controlInterface->joystickCount == 0) {
         SendMessage(g_ControllerList, LB_ADDSTRING, 0, (LPARAM) "None");
         SendMessage(g_ControllerList, LB_SETITEMDATA, 0, -1);
         selected = 0;
-        g_TrackGame->SetRegistryString("UseControllerId", "");
+        LpGame->SetRegistryString("UseControllerId", "");
     }
     SendMessage(g_ControllerList, LB_SETCURSEL, selected, 0);
-    if (g_TrackGame->controlInterface->joystickCount < 2) {
+    if (LpGame->controlInterface->joystickCount < 2) {
         AcceptControllerChoice();
     } else {
         ShowWindow(g_ControllerWindow, SW_SHOW);
@@ -412,12 +412,12 @@ int ChooseJoystick(int useLast)
         }
     }
     ShowCursor(0);
-    EnableWindow((HWND)g_TrackGame->windowHandle, 1);
-    SetForegroundWindow((HWND)g_TrackGame->windowHandle);
-    UpdateWindow((HWND)g_TrackGame->windowHandle);
+    EnableWindow((HWND)LpGame->windowHandle, 1);
+    SetForegroundWindow((HWND)LpGame->windowHandle);
+    UpdateWindow((HWND)LpGame->windowHandle);
     if (g_ControllerCancelled)
         return -2;
-    FormatGuid(text, g_TrackGame->controlInterface->joysticks[g_ControllerChoice]->deviceInfo.instanceGuid);
-    g_TrackGame->SetRegistryString("UseControllerId", text);
+    FormatGuid(text, LpGame->controlInterface->joysticks[g_ControllerChoice]->deviceInfo.instanceGuid);
+    LpGame->SetRegistryString("UseControllerId", text);
     return g_ControllerChoice;
 }

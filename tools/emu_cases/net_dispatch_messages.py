@@ -11,7 +11,7 @@ player) and others, and player messages from known or unknown senders.
 Stubbed: ResendPending 0x004acc50, FindPlayer 0x004ac800 (known or not), GetPlayerName
 0x004ac720 (writes a name, succeeds or not), AddPlayer 0x004ac980 (the name it is handed
 is noted), AcknowledgeMessage 0x004acca0 (only the short's 16 bits are noted: retail pushes
-edx after loading dx), RemovePlayer 0x004aca80 and g_TrackGame's (0x0056e26c) vtable slot
+edx after loading dx), RemovePlayer 0x004aca80 and LpGame's (0x0056e26c) vtable slot
 +0x44 OnNetworkMessage(type, data, from, to, flags), all thiscall with ECX logged.
 """
 import random

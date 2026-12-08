@@ -16,7 +16,7 @@ natively.
 
 Layout (src/krusty2/CacheTexture.h, PCVideoCard.h, TextureMapManager.h): region
 +0x14 occupant, +0x1c..+0x28 left/top/right/bottom floats; texture +0x14/+0x18 size,
-+0x70 system surface, +0x80 owner group (+0x1d0 texels blitted), +0x188; g_TrackGame
++0x70 system surface, +0x80 owner group (+0x1d0 texels blitted), +0x188; LpGame
 +0x0c display (+0x5bc partial texture upload result).
 """
 import struct

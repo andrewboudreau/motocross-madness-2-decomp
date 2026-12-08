@@ -191,7 +191,7 @@
   "?SetRenderContext@GameObject@@UAEPAV1@PAX@Z": "0x004692f0",
   "?g_MemTagStack@@3PAVMemTagStack@@A": "0x0056df04",
   "?g_TypeRegistry@@3PAVTypeRegistry@@A": "0x00575744",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "?g_EcoSystem@@3PAVEcoSystem@@A": "0x0059aebc",
   "?g_UnknownGlobal59af10@@3HA": "0x0059af10",
   "?g_ResourceManager@@3PAVResourceManager@@A": "0x00572b44",

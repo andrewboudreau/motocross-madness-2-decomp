@@ -6,7 +6,7 @@ terrain, +0x48 texture manager, +0x58 definition table (256), +0x4dc probability
 +0x55c placed count; a definition's +0x100 TGA name, +0x198/+0x19c slope mean/deviation,
 +0x1b0/+0x1b4 altitude mean/deviation, +0x200 PercentBias; a TGA's +0x0e width, +0x10 height
 (shorts), +0x12 bits per pixel, +0x14 pixels. Globals at their retail addresses:
-g_collisionQuadTree 0x0068aba4 (+0x50/+0x54 extents), g_TrackGame 0x0056e26c (vtable +0x50
+g_collisionQuadTree 0x0068aba4 (+0x50/+0x54 extents), LpGame 0x0056e26c (vtable +0x50
 GetRegistryInt, the EcoGen mode: 0, 3, 4, 5 or 6), g_SharedNormalDistribution 0x0056ece0,
 g_ResourceManager 0x00572b44, g_MemTagStack 0x0056df04.
 

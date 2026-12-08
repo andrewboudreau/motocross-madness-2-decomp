@@ -16,7 +16,7 @@ class ActualControlInterface{public:void QueueEvent(int,int,int,int);};
 static BYTE referenceSpace[0x800000]={1};
 struct Record{DWORD offset,data,timeStamp,sequence;};
 struct World{BYTE joystick[0x5ec],games[2][0x3500],controls[2][0xcd0],bindings[6][3][0x3c];DWORD lists[6][3],device[2][4];Record records[2][16];};
-static World world;TrackGame* g_TrackGame;
+static World world;TrackGame* LpGame;
 struct Scenario{int seed,device,status[2],counts[2],acquire,subtype,flip,filter,current[6],previous[6],ranges[6],scales[6],bindCount,aliases,queueCount,throwAt,mutateAt,mutation,invalid,round,argument;Record records[2][16];};
 static Scenario scenario;static const char* candidateFile;
 struct State{World world;int game,fp,count,valid;Record records[16];};
@@ -27,12 +27,12 @@ static DWORD& At(void* p,int offset){return *(DWORD*)((BYTE*)p+offset);}
 static void Fail(int code){printf("Invariant%d case%d retail%d count%d\n",code,checks,retailActive,observed.count);fflush(stdout);ExitProcess(code);}
 template<class T>static DWORD Address(T p){if(sizeof(p)!=4)Fail(80);union{T p;DWORD a;}u;u.p=p;return u.a;}
 static int Identity(const void* p){if(!p)return 0;if(p==world.joystick)return 1;if(p==world.device[0])return 2;if(p==world.device[1])return 3;for(int n=0;n<2;++n){if(p==world.games[n])return 10+n;if(p==world.controls[n])return 20+n;}return(int)p;}
-static void FromReference(){if(retailActive)g_TrackGame=*(TrackGame**)0x56e26c;}
-static void ToReference(){if(retailActive)*(TrackGame**)0x56e26c=g_TrackGame;}
-static void Snapshot(State& s){FromReference();s.world=world;s.game=Identity(g_TrackGame);s.fp=_statusfp();s.count=countPointer?*countPointer:0;s.valid=validRecords;if(validRecords)memcpy(s.records,outputPointer,validRecords*sizeof(Record));}
+static void FromReference(){if(retailActive)LpGame=*(TrackGame**)0x56e26c;}
+static void ToReference(){if(retailActive)*(TrackGame**)0x56e26c=LpGame;}
+static void Snapshot(State& s){FromReference();s.world=world;s.game=Identity(LpGame);s.fp=_statusfp();s.count=countPointer?*countPointer:0;s.valid=validRecords;if(validRecords)memcpy(s.records,outputPointer,validRecords*sizeof(Record));}
 static Event& Begin(int kind,const void* who,int a=0,int b=0,int c=0,int d=0){FromReference();if(observed.count>=80)Fail(81);Event& e=observed.events[observed.count++];e.kind=kind;e.who=Identity(who);e.args[0]=a;e.args[1]=b;e.args[2]=c;e.args[3]=d;Snapshot(e.before);return e;}
 static void Boundary(){if(scenario.mutateAt==observed.count){switch(scenario.mutation){
- case 0:g_TrackGame=(TrackGame*)world.games[1];break;
+ case 0:LpGame=(TrackGame*)world.games[1];break;
  case 1:At(world.games[0],0x14)=(DWORD)world.controls[1];break;
  case 2:At(world.joystick,0x260)=0x76543210;break;
  case 3:world.joystick[0x3d]=4;break;
@@ -73,7 +73,7 @@ static void Run(int retail){retailActive=retail;memset(&observed,0,sizeof(observ
  for(int a=0;a<6;++a){At(world.joystick,0x4e4+a*4)=scenario.current[a];At(world.joystick,0x5a4+a*4)=scenario.previous[a];At(world.joystick,0x58c+a*4)=scenario.ranges[a];At(world.joystick,0x5bc+a*4)=scenario.scales[a];At(world.joystick,0x4fc+a*20)=scenario.bindCount;At(world.joystick,0x500+a*20)=(DWORD)world.lists[a];
   for(int b=0;b<3;++b){world.lists[a][b]=(DWORD)world.bindings[scenario.aliases?0:a][scenario.aliases?0:b];At(world.bindings[a][b],0x28)=0x3f000000;At(world.bindings[a][b],0x2c)=0;At(world.bindings[a][b],0x30)=0x3f800000;At(world.bindings[a][b],0x34)=0x3f0ccccd;At(world.bindings[a][b],0x38)=0x3ee66666;}}
  memcpy(world.records,scenario.records,sizeof(world.records));for(int n=0;n<2;++n){At(world.games[n],0x14)=(DWORD)world.controls[n];At(world.controls[n],0x38)=scenario.queueCount;}
- g_TrackGame=(TrackGame*)world.games[0];switch(scenario.invalid){case 1:g_TrackGame=0;break;case 2:At(world.games[0],0x14)=0;break;case 3:At(world.joystick,0x25c)=1;break;case 4:At(world.joystick,0x500)=0;break;case 5:world.lists[0][0]=0;break;}
+ LpGame=(TrackGame*)world.games[0];switch(scenario.invalid){case 1:LpGame=0;break;case 2:At(world.games[0],0x14)=0;break;case 3:At(world.joystick,0x25c)=1;break;case 4:At(world.joystick,0x500)=0;break;case 5:world.lists[0][0]=0;break;}
  ToReference();_fpreset();_controlfp(scenario.round,_MCW_RC);try{Invoke();}catch(int code){observed.exception=code;}observed.fp=_statusfp();countPointer=0;outputPointer=0;validRecords=0;Snapshot(observed.state);_fpreset();}
 static void Compare(){Run(1);expected=observed;Run(0);++checks;if(memcmp(&expected,&observed,sizeof(observed))){BYTE* a=(BYTE*)&expected,*b=(BYTE*)&observed;int offset=0;while(a[offset]==b[offset])++offset;printf("Mismatch%d offset%d %02x/%02x subtype%d flip%d filter%d status%x/%x count%d/%d rounding%x mutation%d/%d throw%d invalid%d events%d/%d fp%x/%x\n",checks,offset,a[offset],b[offset],scenario.subtype,scenario.flip,scenario.filter,scenario.status[0],scenario.status[1],scenario.counts[0],scenario.counts[1],scenario.round,scenario.mutateAt,scenario.mutation,scenario.throwAt,scenario.invalid,expected.count,observed.count,expected.fp,observed.fp);fflush(stdout);ExitProcess(2);}}
 static void Base(){memset(&scenario,0,sizeof(scenario));scenario.seed=19;scenario.device=1;scenario.bindCount=2;scenario.counts[0]=scenario.counts[1]=16;scenario.argument=12345;for(int a=0;a<6;++a){scenario.current[a]=scenario.previous[a]=0x47000000;scenario.ranges[a]=0x47800000;scenario.scales[a]=0x3f800000;}for(int n=0;n<2;++n)for(int i=0;i<16;++i){Record& r=scenario.records[n][i];r.offset=i<6?i*4:(i<10?0x20+(i-6)*4:0x30+(i-10)/2);r.data=i<6?i*8192:(i<10?9000*(i-6):(i&1?0x80:0));r.timeStamp=0xfffffff0+i;r.sequence=0x12345678+i;}}

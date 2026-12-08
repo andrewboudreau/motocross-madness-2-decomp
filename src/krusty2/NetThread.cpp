@@ -113,17 +113,17 @@ done:
 long ReceiveMessages(unsigned int time)
 {
     char text[256];
-    EnterCriticalSection(NET_LOCK(g_TrackGame->network->lock));
-    if (!g_TrackGame->network) {
+    EnterCriticalSection(NET_LOCK(LpGame->LpNetworkInterface->lock));
+    if (!LpGame->LpNetworkInterface) {
         sprintf(text, "LpGame->LpNetworkInterface invalid = 0x%x \n",
-                g_TrackGame->network);
-        LeaveCriticalSection(NET_LOCK(g_TrackGame->network->lock));
+                LpGame->LpNetworkInterface);
+        LeaveCriticalSection(NET_LOCK(LpGame->LpNetworkInterface->lock));
         return DPERR_INVALIDPARAM;
     }
-    if (!g_TrackGame->network->directPlay) {
+    if (!LpGame->LpNetworkInterface->LpDirectPlayX) {
         sprintf(text, "LpDirectPlayX invalid = 0x%x\n",
-                g_TrackGame->network->directPlay);
-        LeaveCriticalSection(NET_LOCK(g_TrackGame->network->lock));
+                LpGame->LpNetworkInterface->LpDirectPlayX);
+        LeaveCriticalSection(NET_LOCK(LpGame->LpNetworkInterface->lock));
         return DPERR_INVALIDPARAM;
     }
     unsigned long from, to;
@@ -133,7 +133,7 @@ long ReceiveMessages(unsigned int time)
         do {
             from = 0;
             to = 0;
-            hr = g_TrackGame->network->directPlay->Receive(
+            hr = LpGame->LpNetworkInterface->LpDirectPlayX->Receive(
                 &from, &to, DPRECEIVE_ALL, s_ReceiveBuffer, &size);
             if (hr == DPERR_BUFFERTOOSMALL) {
                 if (s_ReceiveBuffer)
@@ -149,7 +149,7 @@ long ReceiveMessages(unsigned int time)
         if (SUCCEEDED(hr) && size >= 4)
             HandleReceivedMessage(s_ReceiveBuffer, size, from, to, time);
     } while (SUCCEEDED(hr));
-    LeaveCriticalSection(NET_LOCK(g_TrackGame->network->lock));
+    LeaveCriticalSection(NET_LOCK(LpGame->LpNetworkInterface->lock));
     return 0;
 }
 
@@ -174,7 +174,7 @@ void HandleReceivedMessage(unsigned char* data, unsigned int size, int from, int
                            unsigned int time)
 {
     int last = -1;
-    NetworkInterface* net = g_TrackGame->network;
+    NetworkInterface* net = LpGame->LpNetworkInterface;
     if (net->nextMessage == 0) {
         if (net->ringFull != 0)
             last = 0xff;
@@ -188,7 +188,7 @@ void HandleReceivedMessage(unsigned char* data, unsigned int size, int from, int
     else
         type = data[0];
     if (last >= 0) {
-        NetMessage* message = &g_TrackGame->network->messages[last];
+        NetMessage* message = &LpGame->LpNetworkInterface->messages[last];
         if (IsSameMessage(data, size, from, type, message->data,
                                   message->size, message->from, message->type)
             && g_UnknownGlobal6886e4) {
@@ -201,10 +201,10 @@ void HandleReceivedMessage(unsigned char* data, unsigned int size, int from, int
     int sequence = 0;
     int target = 0;
     int deliver = 1;
-    if (g_TrackGame->network->connectionMode == 3
-        && g_TrackGame->network->isHost && from != 0 && (type & 0x20)) {
+    if (LpGame->LpNetworkInterface->connectionMode == 3
+        && LpGame->LpNetworkInterface->isHost && from != 0 && (type & 0x20)) {
         int guaranteed;
-        g_TrackGame->network->StripMessageTrailer(&data, (unsigned long*)&size,
+        LpGame->LpNetworkInterface->StripMessageTrailer(&data, (unsigned long*)&size,
                                                                  &guaranteed, &sequence, &target);
         unsigned char* routed = data;
         if (guaranteed) {
@@ -213,61 +213,61 @@ void HandleReceivedMessage(unsigned char* data, unsigned int size, int from, int
         } else {
             to = target;
         }
-        if (to == 0 || to == g_TrackGame->network->localPlayer)
+        if (to == 0 || to == LpGame->LpNetworkInterface->localPlayer)
             deliver = 1;
         else
             deliver = 0;
-        if (to != g_TrackGame->network->localPlayer) {
+        if (to != LpGame->LpNetworkInterface->localPlayer) {
             NetIncomingMessage* incoming = new(__FILE__, 414) NetIncomingMessage;
             incoming->SetReceived(routed, size, from, to);
-            g_TrackGame->network->heldMessages.Add(incoming);
+            LpGame->LpNetworkInterface->heldMessages.Add(incoming);
         }
     }
 
     if (from == 0) {
         if (*(int*)data == DPSYS_HOST)
-            g_TrackGame->network->isHost = 1;
+            LpGame->LpNetworkInterface->isHost = 1;
     } else {
         if (type & kNetGuaranteed) {
             short ack[2];
             ack[1] = *(short*)(data + 2);
-            int sender = g_TrackGame->network->localPlayer;
-            g_TrackGame->network->SendRaw(
+            int sender = LpGame->LpNetworkInterface->localPlayer;
+            LpGame->LpNetworkInterface->SendRaw(
                 kNetAcknowledge, ack, 4, *(short*)(data + 2), sender, from, NULL, 0);
         }
         if (type == kNetKeepAlive) {
             unsigned char* message = data;
-            EnterCriticalSection(NET_LOCK(g_TrackGame->network->keepAliveLock));
-            NetPlayer* player = g_TrackGame->network->FindPlayer(*(int*)(message + 4));
+            EnterCriticalSection(NET_LOCK(LpGame->LpNetworkInterface->keepAliveLock));
+            NetPlayer* player = LpGame->LpNetworkInterface->FindPlayer(*(int*)(message + 4));
             if (player)
                 player->lastKeepAliveTime = ReadClock();
-            LeaveCriticalSection(NET_LOCK(g_TrackGame->network->keepAliveLock));
+            LeaveCriticalSection(NET_LOCK(LpGame->LpNetworkInterface->keepAliveLock));
             return;
         } else if (type == kNetPlayerTimedOut) {
-            if (*(int*)(data + 4) == g_TrackGame->network->localPlayer)
-                g_TrackGame->network->StopKeepAlive();
+            if (*(int*)(data + 4) == LpGame->LpNetworkInterface->localPlayer)
+                LpGame->LpNetworkInterface->StopKeepAlive();
         } else if (type == kNetFileHeader) {
             NetFileHeader* header = (NetFileHeader*)data;
             NetFile* file = new(__FILE__, 484) NetFile;
             file->BeginReceive(from, header);
         } else if (type == kNetFileChunk) {
             NetFileChunk* chunk = (NetFileChunk*)data;
-            for (int i = 0; i < g_TrackGame->network->files.m_count; i++) {
-                NetFile* file = g_TrackGame->network->files.Get(i);
+            for (int i = 0; i < LpGame->LpNetworkInterface->files.m_count; i++) {
+                NetFile* file = LpGame->LpNetworkInterface->files.Get(i);
                 if (file->sourceId == from)
                     file->ReceiveChunk(from, chunk);
             }
             return;
         } else if (type == kNetFileRemove) {
-            for (int i = 0; i < g_TrackGame->network->files.m_count; i++) {
-                NetFile* file = g_TrackGame->network->files.Get(i);
+            for (int i = 0; i < LpGame->LpNetworkInterface->files.m_count; i++) {
+                NetFile* file = LpGame->LpNetworkInterface->files.Get(i);
                 if (file->sourceId == from) {
-                    g_TrackGame->network->files.Remove(file);
+                    LpGame->LpNetworkInterface->files.Remove(file);
                     delete file;
                 }
             }
         }
     }
     if (deliver)
-        g_TrackGame->network->QueueMessage(data, size, from, to, time);
+        LpGame->LpNetworkInterface->QueueMessage(data, size, from, to, time);
 }

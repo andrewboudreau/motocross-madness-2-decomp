@@ -115,7 +115,7 @@ int ArcadeObject::BuildCollision(const char* name, int value, CollisionCallback 
     strcpy(path, name);
     strcpy(strrchr(path, '.'), ".col");
     FileStream* stream = new (__FILE__, 160) FileStream(g_ResourceManager);
-    if (!g_TrackGame->sceneObject->OpenArchiveFile(stream, path, "rb", (int)found))
+    if (!LpGame->sceneObject->OpenArchiveFile(stream, path, "rb", (int)found))
         found[0] = 0;
     if (stream)
         delete stream;
@@ -150,10 +150,10 @@ int ArcadeObject::Tick(float frameTime)
         if (elapsedLifetime > lifetime)
             isVisible = 0;
         else
-            elapsedLifetime += g_TrackGame->frameTime;
+            elapsedLifetime += LpGame->frameTime;
     }
     if (delayEnabled && !active) {
-        elapsedDelay += g_TrackGame->frameTime;
+        elapsedDelay += LpGame->frameTime;
         if (elapsedDelay > delay) {
             if (repeatCount < repeatLimit || repeatLimit == 999) {
                 repeatCount++;
@@ -163,7 +163,7 @@ int ArcadeObject::Tick(float frameTime)
         }
     }
     if (active && spinning) {
-        spinAngle = g_TrackGame->frameTime * spinSpeed;
+        spinAngle = LpGame->frameTime * spinSpeed;
         while (spinAngle > 6.2831855f)
             spinAngle -= 6.2831855f;
         arcadeModel->Rotate(*reinterpret_cast<const Vec3*>(&spinAxis), spinAngle);

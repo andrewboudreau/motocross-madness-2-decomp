@@ -272,7 +272,7 @@
   "?SetRenderContext@GameObject@@UAEPAV1@PAX@Z": "0x004692f0",
   "?PreTick@GameObject@@UAEHH@Z": "0x00469430",
   "?g_BikeClassEngineSizes@@3PAHA": "0x0056cb6c",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "?g_EditedSoundSettings@@3UTrackGameSoundOptions@@A": "0x00688798",
   "?g_EditedGraphicsSettings@@3UTrackGameGraphicsOptions@@A": "0x006887d8",
   "?g_EditedGarageSettings@@3UTrackGameGarageOptions@@A": "0x00688808",

@@ -53,7 +53,7 @@
   "?SetRenderContext@BackgroundImage@@UAEPAVGameObject@@PAX@Z": "0x00403f30",
   "?SetRenderContext@GameObject@@UAEPAV1@PAX@Z": "0x004692f0",
   "?PreTick@GameObject@@UAEHH@Z": "0x00469430",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "?g_DrawImageClipRect@@3UCameraRect@@A": "0x00577790",
   "?g_BackgroundImageRect@@3UCameraRect@@A": "0x005777b8",
   "?g_DrawImageRectSourceRect@@3UWin32Rect@@A": "0x005777c8",

@@ -713,7 +713,7 @@ expression, VC6 folds 1/32768 * 0.8 into a single constant, so the old body's
 hold time could differ from retail's in its last bit; that was the only
 behaviour difference found. Setup's offsets, scale constants, LOGFONT bytes,
 face and weight choice and failure path agree; reading
-`g_TrackGame->ui->gui` at each use follows retail's reload. The differential
+`LpGame->ui->gui` at each use follows retail's reload. The differential
 run then found Setup's text position one pixel off under 24-bit precision
 (VC6 reassociated `targetWidth * (1/640) * x`); explicit parentheses fixed it
 ([below](#bring-up-fistp-units)).

@@ -7,7 +7,7 @@ engine setup from the garage and the bike-class tables, KrustyBike::Load, textur
 
 Memory is bike_race_create's "universal" arena (every pointer chain stays readable and every
 virtual call lands on a logged fake slot); sprintf, new, the constructors and the vector
-rotation reuse that case's models. g_TrackGame (0x0056e26c) carries what steers the body,
+rotation reuse that case's models. LpGame (0x0056e26c) carries what steers the body,
 at the offsets the retail body reads: +0x18 player count, +0x2158 mode racer count (0..8; the
 mode racer slots are 0xf8 bytes from +0x215c), +0x2d70 race mode, +0x2d74 event type,
 +0x2d94/+0x2d98 AI and multiplayer AI counts, +0x2da5 network player count, +0x3428/+0x342c

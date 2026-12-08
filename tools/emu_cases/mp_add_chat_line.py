@@ -4,7 +4,7 @@ call-record/replay mode).
 The linked body is src/krusty2/SelectGamePicProcs.cpp. FindControl 0x0046ebf0 answers the
 "ListChat" list box (its row count at +0x1ec straddles the 100-row limit, also in the high half
 that the short compare ignores) or null; Network::GetPlayerName 0x004ac720 writes a name or fails;
-LoadResourceString 0x00521970 writes the system label. g_TrackGame (0x0056e26c) carries the
+LoadResourceString 0x00521970 writes the system label. LpGame (0x0056e26c) carries the
 network (+8, local player +0xc) and the IME flag (+0x538); the seven lobby records
 (g_LobbyRemotePlayers 0x00689d08, 0x18 bytes, id +4) hold ids that may match the player once,
 twice or not at all. sprintf is modelled and compared through its text; RemoveRow, AddRow (its

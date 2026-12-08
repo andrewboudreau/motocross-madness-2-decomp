@@ -7,7 +7,7 @@ cleared on a win), +0x740 race (+0x38 local racer, +0x50 race camera with +0x244
 +0x754 totalRunningTime, +0x7a0/+0x7a2 lap count and previous, +0x7a4 hasFinished,
 +0x784 finish position (jump table 1..11), +0x444 crash state, +0x734 aiKind, +0x6a8 rider
 pose handle 15, +0x431 motionCompleted, +0x1540 last frame position, +0x153c/+0x153e trick
-pose held and previous, +0x154c drawnAtLastPosition. g_TrackGame 0x0056e26c: +0x18 player
+pose held and previous, +0x154c drawnAtLastPosition. LpGame 0x0056e26c: +0x18 player
 count, +0x570 event manager, +0x2d70 race mode, +0x2d74 event type.
 
 The function sets up an SEH frame (fs:[0]); the case points FS at a heap block whose head is

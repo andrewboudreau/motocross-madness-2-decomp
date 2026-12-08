@@ -56,7 +56,7 @@ has the separately [reviewed nonexact provider](TEXTURE_SURFACE_CREATE.md).
 The native Clone fixture scripts these virtual boundaries and deletion; it
 does not execute the real constructor, container registration, allocator or
 destructor chains. Provider byte proof and scripted behavior proof are
-separate evidence. The existing `g_TrackGame` storage and standard CRT EH
+separate evidence. The existing `LpGame` storage and standard CRT EH
 support complete the candidate's imports.
 
 ## Functional build review

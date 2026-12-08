@@ -225,7 +225,7 @@ component-local, Square-helper, dot-product and three-float-helper forms
 load all three components first, and a lone `zz` local is 6 bytes longer),
 the nested InProCircuitCareer test (three Winner sprintf copies) with the
 career in a `ProCircuit* circuit` local inside it (a named value takes no
-scratch-register turn: read as g_TrackGame->proCircuit->careerFlags the
+scratch-register turn: read as LpGame->proCircuit->careerFlags the
 branch and the OpenArchiveFile arguments ran one register behind, 4139;
 an inline accessor returning the career scores the same 4167; the racer
 compare with its operands reversed loses a byte; the two tests as nested

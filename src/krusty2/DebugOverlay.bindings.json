@@ -34,7 +34,7 @@
   "??_C@_07LMLG@Courier?$AA@": "0x00568cfc",
   "??_C@_0BF@GMNB@DebugOverlayText?4tga?$AA@": "0x00568d2c",
   "?PixelFormatBytesPerPixel@@YAHH@Z": "0x00511970",
-  "?g_TrackGame@@3PAVTrackGame@@A": "0x0056e26c",
+  "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "__FILE__:debugoverlay.cpp": "0x00568d04",
   "__imp__CreateFontIndirectA@4": "0x0055006c",
   "__imp__DeleteObject@4": "0x00550054",

@@ -5,7 +5,7 @@ random floats; from the retail body: gridReady +0x188 (byte), the cached grid (f
 +0x164, step +0x170, direction +0x17c), raceTrack +0x48, raceTerrain +0x4c (gridCellSize
 +0x40), raceScene +0x58 (default start position +0x70, direction +0x7c), hasStartProbe +0x144
 with the probe centre +0xcc and direction +0xd8, racerCount +0x158, the event type at
-g_TrackGame (0x0056e26c) +0x2d74 (0..5 and an out-of-table 7). The gate owner (fourth
+LpGame (0x0056e26c) +0x2d74 (0..5 and an out-of-table 7). The gate owner (fourth
 argument, events 1 and 5) has gateCount +0xac, 0x18-byte gate records from +0xd8 and entry
 pointers from +0x420 (width +0x50). Track::SegmentDirection 0x00518130 is a stub that writes a
 random direction; the track's start node, first segment and its next links are present or
