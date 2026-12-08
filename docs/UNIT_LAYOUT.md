@@ -195,14 +195,15 @@ covered.
 from samples once it matched with its FS:[4] load as inline assembly
 ([EXCEPTIONHANDLER.md](EXCEPTIONHANDLER.md)).
 
-Two fragment files have no retail counterpart for their unbound
-functions. They are `SoultreePositionValue.cpp` (inside retail `soultree.cpp`)
-and `VehicleWheelAttachment.cpp` (in the `Track.cpp` range). Each one includes
+One fragment file has no retail counterpart for its unbound function:
+`VehicleWheelAttachment.cpp` (in the `Track.cpp` range). It includes
 `Math3D.h`, so it emits its own eight file-static vector initializers
 (`_$E1`..`_$E11`). Retail has other functions at the laid-out positions.
-Those initializers belong to the full retail objects that the fragments were
-split from. The fragments stay `differs`. (`VehicleDefaults.cpp`, the third,
-merged into Vehicle.cpp in W4 U5, and its initializers left the build.)
+Those initializers belong to the full retail object that the fragment was
+split from. The fragment stays `differs`. (The other two,
+`VehicleDefaults.cpp` and `SoultreePositionValue.cpp`, merged into
+Vehicle.cpp and soultree.cpp in W4 U5, and their initializers left the
+build.)
 
 Eight units became identical through source order alone, without changing
 any function bytes. `BackgroundImage`, `CacheTexture`, `ControlInterface`,
@@ -225,9 +226,9 @@ counted:
 | `static_deferred` | 2 | 0 |
 | `icf_duplicate` | 2 | 0 |
 
-The two units with only `unregistered` are the fragments
-`SoultreePositionValue` and `VehicleWheelAttachment`. Four units have only
-`order`:
+The two units with only `unregistered` were the fragments
+`SoultreePositionValue` (merged into soultree.cpp in W4 U5) and
+`VehicleWheelAttachment`. Four units have only `order`:
 
 - `CollisionPoint`: its `??_G`, see below.
 - `BlockAllocator`: retail has `??1BlockAllocator` at `0x00423fb0`, before

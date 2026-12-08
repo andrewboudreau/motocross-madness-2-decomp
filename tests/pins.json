@@ -381,7 +381,7 @@
     "case_count:tests/test_vector_constructors.py#strict": {
       "covers": ["samples/physics/helpers/targets.json", "src/krusty2/Bike.cpp", "src/krusty2/BoundingBoxTree.cpp", "src/krusty2/Camera.cpp", "src/krusty2/CollisionObject.cpp", "src/krusty2/CollisionPoint.cpp", "src/krusty2/CollisionVectorConstructor.cpp", "src/krusty2/Vehicle.cpp", "src/krusty2/soultree.cpp", "src/krusty2/targets.json", "tests/test_vector_constructors.py", "tools/run_calibration.py"],
       "tests": ["tests/test_vector_constructors.py"],
-      "value": 378
+      "value": 379
     },
     "case_count:tests/test_vegetation_collision_object.py": {
       "covers": ["src/krusty2/BoundingBoxTree.cpp", "src/krusty2/CollisionObject.cpp", "src/krusty2/EcoSystem.cpp", "src/krusty2/FastMath.cpp", "src/krusty2/VectorCalls.cpp", "tests/test_vegetation_collision_object.py"],

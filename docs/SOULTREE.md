@@ -93,8 +93,9 @@ VC6, so the declaration has the explicit out pointer (tier 2).
 `0x004fc630`, the float SetPosition, spelled with the position as one Vec3.
 The pose callers in D3DIMSoultreeMotnctrl (slots 4 and 6) copy a Vec3 into
 the argument area word by word (tier 2); the declaration exists so that they
-keep that call shape. Its two spellings are defined in
-`SoultreePositionValue.cpp` (Vec3) and `D3DIMPositionValue.cpp` (Vector3).
+keep that call shape. Its two spellings are defined in soultree.cpp (Vec3,
+after SetPosition; `SoultreePositionValue.cpp` until W4 U5) and
+`D3DIMPositionValue.cpp` (Vector3).
 
 ## Functions
 

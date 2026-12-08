@@ -78,9 +78,9 @@ CASES = [
      'reason': 'existing primary rendering call view; complete setter and real cache invalidation, '
                'original method ownership and TU provisional'},
     {'name': 'Soultree primary by-value position',
-     'source': 'src/krusty2/SoultreePositionValue.cpp',
+     'source': 'src/krusty2/soultree.cpp',
      'includes': ['src/krusty2'],
-     'bindings': 'src/krusty2/SoultreePositionValue.bindings.json',
+     'bindings': 'src/krusty2/soultree.bindings.json',
      'symbol': '?SetPositionVec3@SoultreeObject@@QAEXUVec3@@@Z',
      'target_va': '0x004fc630',
      'target_size': 38,

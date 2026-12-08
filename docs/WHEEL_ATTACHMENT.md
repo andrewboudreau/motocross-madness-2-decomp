@@ -67,10 +67,10 @@ The four direct retail calls are:
 Rotate also runs the 684-byte MatrixMultiply and the cache methods
 InvalidateWorldMatrix (45 bytes), InvalidateSiblingChain (50) and
 MarkSubtreeDirty (38), all strict. The native fixture compiles the scene
-definitions, the inline AxisAngleMatrix and MatrixMultiply into units of its
-own, checks each against the full-source object and against retail's bytes and
-relocations before running, and links SoultreePositionValue.cpp's object
-directly.
+definitions, the inline AxisAngleMatrix, MatrixMultiply and the by-value
+position setter (soultree.cpp's; `SoultreePositionValue.cpp` until W4 U5)
+into units of its own, checks each against the full-source object and against
+retail's bytes and relocations before running, and links them.
 
 The reference runs retail's own helpers; the source side runs the source math
 and the linked CRT, whose `_finite` the test checks against retail's 20 bytes.

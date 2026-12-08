@@ -447,6 +447,18 @@ void SoultreeObject::SetPosition(float x, float y, float z)
     InvalidateWorldMatrix();
 }
 
+// The same with the position passed by value, as the character pose does:
+// copies the position into the local matrix, then marks the node's world
+// matrix and the hierarchy's caches out of date.
+//! order: an identical-code fold with SetPosition, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+void SoultreeObject::SetPositionVec3(Vec3 position)
+{
+    localMatrix._41 = position.x;
+    localMatrix._42 = position.y;
+    localMatrix._43 = position.z;
+    InvalidateWorldMatrix();
+}
+
 // Same, from a vector.
 void SoultreeObject::SetPosition(const Vec3& p)
 {

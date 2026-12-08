@@ -23,7 +23,7 @@ SAMPLE = 'src/krusty2/Tire.cpp'
 CANONICAL = 'src/krusty2/Bike.cpp'
 TREE = 'src/krusty2/soultree.cpp'
 MATRIX = 'src/krusty2/BoundingBoxTree.cpp'
-POSITION = 'src/krusty2/SoultreePositionValue.cpp'
+SETTER = '?SetPositionVec3@SoultreeObject@@QAEXUVec3@@@Z'
 SYMBOL = '?UpdateAttachment@VehicleWheel@@QAEXXZ'
 HELPERS = (('InvalidateWorldMatrix',0x4fb850,45),('InvalidateSiblingChain',0x4fb880,50),
            ('MarkSubtreeDirty',0x4fdab0,38),('SetLocalMatrix',0x4fca30,33),('Rotate',0x4fceb0,465))
@@ -136,13 +136,15 @@ class WheelAttachmentTests(unittest.TestCase):
             starts=['static inline void AxisAngleMatrix(']+['void SoultreeObject::'+name+'(' for name,_,_ in HELPERS]
             helper.write_text('#include "Math3D.h"\n#include <math.h>\n'+'\n'.join(definition(text,s)for s in starts)+'\n')
             matrix=output/'matrix.cpp';matrix.write_text('#include "Math3D.h"\n'+definition((ROOT/MATRIX).read_text(),'void MatrixMultiply(')+'\n')
+            # soultree.cpp defines the by-value position setter; link a copy of it too.
+            position=output/'position.cpp';position.write_text('#include "Math3D.h"\n#include "SoultreeObject.h"\n'+definition(text,'void SoultreeObject::SetPositionVec3(')+'\n')
             layout=output/'layout.cpp';layout.write_text('#include <stddef.h>\n#include "Suspension.h"\n#include "Vehicle.h"\n'
                 'typedef char Layout[(sizeof(VehicleWheel)==0x2c0 && offsetof(VehicleWheel,inlineShock)==0x2b0 && offsetof(VehicleWheel,rotatingShock)==0x2ac && '
                 'sizeof(ShockVec3)==sizeof(Vec3) && offsetof(InlineShock,node)==0x44 && '
                 'offsetof(InlineShock,length)==0x98 && offsetof(InlineShock,axis)==0xc0 && offsetof(RotatingShock,matrix)==4 && '
                 'offsetof(RotatingShock,node)==0x44 && offsetof(RotatingShock,length)==0x98 && offsetof(RotatingShock,armLength)==0xc8 && offsetof(RotatingShock,rotationAxis)==0xd4)?1:-1];\n')
-            jobs=[(s,ROOT/s)for s in (SOURCE,SAMPLE,CANONICAL,TREE,MATRIX,POSITION,'src/krusty2/Vehicle.cpp','tests/fixtures/wheel_attachment_compare.cpp')]
-            jobs += [('helpers',helper),('matrix',matrix),('layout',layout)]
+            jobs=[(s,ROOT/s)for s in (SOURCE,SAMPLE,CANONICAL,TREE,MATRIX,'src/krusty2/Vehicle.cpp','tests/fixtures/wheel_attachment_compare.cpp')]
+            jobs += [('helpers',helper),('matrix',matrix),('layout',layout),('position',position)]
             paths={};objects={}
             for number,(key,source) in enumerate(jobs):
                 path=output/('unit%d.obj'%number)
@@ -157,14 +159,15 @@ class WheelAttachmentTests(unittest.TestCase):
             provider=objects[SOURCE];entry=provider.find_symbol(SYMBOL)
             self.assertEqual((entry.function_size,entry.extent_source),(195,'coff_function_aux'))
             self.assertEqual({s.name for s in provider.symbols if s.storage_class==2 and s.section_number==0},
-                {'__fltused','__finite','?SetPositionVec3@SoultreeObject@@QAEXUVec3@@@Z',
+                {'__fltused','__finite',SETTER,
                  '?SetLocalMatrix@SoultreeObject@@QAEXPBUMatrix4@@@Z','?Rotate@SoultreeObject@@QAEXUVec3@@M@Z'})
             strict=0
             for source,symbol,va,size,bindings in ((SOURCE,SYMBOL,0x515660,195,(ROOT/SOURCE).with_suffix('.bindings.json')),
                 (CANONICAL,'?EndMotion@Bike@@',0x40cbd0,486,(ROOT/CANONICAL).with_suffix('.bindings.json')),
                 ('src/krusty2/Vehicle.cpp','?AddWheel@Vehicle@@',0x525d30,160,ROOT/'src/krusty2/Vehicle.bindings.json'),
-                (POSITION,'?SetPositionVec3@SoultreeObject@@',0x4fc630,38,(ROOT/POSITION).with_suffix('.bindings.json'))):
+                (TREE,SETTER,0x4fc630,38,(ROOT/TREE).with_suffix('.bindings.json'))):
                 result=compare(pe,objects[source],symbol,va,size,bindings);self.assertTrue(result['strict_exact'],result);strict+=1
+            self.assertEqual(signature(objects['position'],SETTER),signature(objects[TREE],SETTER))
             manifest=ROOT/'src/krusty2/targets.json'
             for t in json.loads(manifest.read_text()):
                 if (manifest.parent/t['source']).resolve()==ROOT/SAMPLE and t['expect']=='exact':
@@ -206,7 +209,7 @@ class WheelAttachmentTests(unittest.TestCase):
             linker=find_child_ci(find_vc6_bin(compiler),'link.exe');libraries=find_child_ci(infer_vc98_root(compiler),'lib')
             exe=output/'attachment.exe';mapping=output/'attachment.map'
             r=subprocess.run([str(linker),'/nologo','/subsystem:console','/base:0x100000','/fixed','/opt:ref',f'/out:{exe}',f'/map:{mapping}',
-                f'/libpath:{libraries}',*[str(paths[s])for s in (SOURCE,POSITION,'helpers','matrix','tests/fixtures/wheel_attachment_compare.cpp')],'kernel32.lib'],
+                f'/libpath:{libraries}',*[str(paths[s])for s in (SOURCE,'position','helpers','matrix','tests/fixtures/wheel_attachment_compare.cpp')],'kernel32.lib'],
                 capture_output=True,text=True,encoding='latin1');self.assertEqual(r.returncode,0,r.stdout+r.stderr)
             finite=re.search(r'\s__finite\s+([0-9a-fA-F]{8})\s',mapping.read_text());self.assertIsNotNone(finite)
             self.assertEqual(PEImage(exe).bytes_at_va(int(finite.group(1),16),20),pe.bytes_at_va(0x534d07,20))

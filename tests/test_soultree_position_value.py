@@ -18,7 +18,6 @@ from test_bike_text_connections import extract
 from test_character_motion_start import complete
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/krusty2/SoultreePositionValue.cpp'
 RENDER_SOURCE = 'src/krusty2/D3DIMPositionValue.cpp'
 LIGHT = 'src/krusty2/LightEmitter.cpp'
 SCENE = 'src/krusty2/SceneManager.cpp'
@@ -137,8 +136,13 @@ class SoultreePositionValueTests(unittest.TestCase):
                 'offsetof(Vector3,x)==0 && offsetof(Vector3,y)==4 && offsetof(Vector3,z)==8)?1:-1];\n'
                 'extern "C" void RenderingPositionBoundary(void* node,const void* position) {\n'
                 ' reinterpret_cast<D3DIMSoultreeObject*>(node)->SetPositionVec3(*reinterpret_cast<const Vector3*>(position));\n}\n')
-            jobs = [(s,ROOT/s) for s in (SOURCE,RENDER_SOURCE,LIGHT,SCENE,MOTION,TREE,RENDER,FIXTURE)]
-            jobs += [('helpers',helper),('layout',layout)]
+            # soultree.cpp defines the Vec3 setter. The native run links a copy
+            # of it compiled from that text, since soultree.obj does not link alone.
+            position = output/'position.cpp'
+            position.write_text('#include "Math3D.h"\n#include "SoultreeObject.h"\n' +
+                extract(ROOT/TREE,'void SoultreeObject::SetPositionVec3('))
+            jobs = [(s,ROOT/s) for s in (RENDER_SOURCE,LIGHT,SCENE,MOTION,TREE,RENDER,FIXTURE)]
+            jobs += [('helpers',helper),('layout',layout),('position',position)]
             paths,objects = {},{}
             for index,(key,source) in enumerate(jobs):
                 obj = output/('unit%d.obj'%index)
@@ -150,7 +154,7 @@ class SoultreePositionValueTests(unittest.TestCase):
                 paths[key],objects[key] = obj,CoffObject(obj)
             for source in (LIGHT,MOTION,SCENE):
                 check_pin(self,'soultree_position:'+source,fingerprint(objects[source],ROOT))
-            for source,symbol in ((SOURCE,VIEW),(RENDER_SOURCE,OLD)):
+            for source,symbol in (('position',VIEW),(RENDER_SOURCE,OLD)):
                 self.assertEqual({s.name for s in objects[source].symbols if s.storage_class==2 and s.section_number==0},
                                  {'__fltused','?InvalidateWorldMatrix@SoultreeObject@@QAEXXZ'})
                 self.assertEqual({s.name for s in objects[source].symbols if s.storage_class==2 and
@@ -158,39 +162,21 @@ class SoultreePositionValueTests(unittest.TestCase):
             self.assertEqual({s.name for s in objects['layout'].symbols if s.storage_class==2 and s.section_number==0},
                              {OLD})
             strict = 0
-            # Math3D.h contributes private per-TU vectors and their ordinary CRT
-            # initializers. They are additional storage, not recovered retail-TU
-            # ownership. Pin the full bodies, actual local destinations and CRT
-            # chain instead of counting only the public setter symbol.
-            provider = objects[SOURCE]
+            # soultree.cpp includes Math3D.h, so it builds the header's four
+            # private vectors with their ordinary CRT initializers. Their eight
+            # bodies are strict retail targets of the unit; pin each body's
+            # local destinations as well.
+            provider = objects[TREE]
             initializers = (
                 ('_$E2', '_$E1', '_kVec3Zero', 0),
                 ('_$E5', '_$E4', '_kVec3XAxis', 32),
                 ('_$E8', '_$E7', '_kVec3YAxis', 48),
                 ('_$E11', '_$E10', '_kVec3ZAxis', 16),
             )
-            names = {name for thunk,body,_,_ in initializers for name in (thunk,body)}
-            self.assertEqual({s.name for s in provider.symbols if s.type==32 and s.section_number>0},
-                             names|{VIEW})
-            sections = [s for s in provider.sections if not s.name.startswith('.debug')]
-            self.assertEqual(len(sections),12)
-            self.assertEqual({s.name for s in sections},{'.drectve','.text','.bss','.CRT$XCU'})
-            bss = next(s for s in sections if s.name=='.bss')
-            self.assertEqual((bss.raw_size,bss.raw_ptr,bss.characteristics),(60,0,0xc0400080))
-            self.assertEqual({(s.name,s.value,s.storage_class) for s in provider.symbols
-                              if s.section_number==bss.index and s.name!='.bss'},
-                             {(name,offset,3) for _,_,name,offset in initializers})
-            crt = next(s for s in sections if s.name=='.CRT$XCU')
-            self.assertEqual((crt.raw_size,crt.characteristics),(16,0xc0300040))
-            self.assertEqual(provider.data[crt.raw_ptr:crt.raw_ptr+16],bytes(16))
-            self.assertEqual([(r.virtual_address,r.type,provider.symbol_by_index[r.symbol_index].name)
-                              for r in provider.relocations if r.section_number==crt.index],
-                             [(4*i,6,row[0]) for i,row in enumerate(initializers)])
             manifest = ROOT/'src/krusty2/targets.json'
             tree_targets = json.loads(manifest.read_text())
             for thunk,body,vector,_ in initializers:
                 for name,size in ((thunk,5),(body,60)):
-                    self.assertEqual(complete(provider,name),complete(objects[TREE],name))
                     self.assertEqual(complete(provider,name)[1],size)
                     target = next(t for t in tree_targets if (manifest.parent/t['source']).resolve()==ROOT/TREE and
                                   t.get('candidate_symbol_contains')==name)
@@ -217,12 +203,13 @@ class SoultreePositionValueTests(unittest.TestCase):
                 proof = compare(retail,objects[MOTION],target['candidate_symbol_contains'],int(target['target_va'],0),
                                 target['target_size'],manifest.parent/target['bindings'])
                 self.assertTrue(proof['strict_exact'],proof);strict += 1
-            for source,symbol,va,size in ((SOURCE,VIEW,0x4fc630,38),
+            for source,symbol,va,size in ((TREE,VIEW,0x4fc630,38),
                 (RENDER_SOURCE,OLD,0x4fc630,38),
                 (TREE,'?SetPosition@SoultreeObject@@QAEXMMM@Z',0x4fc630,38),
                 (RENDER,'??0D3DIMSoultreeObject@@',0x43f160,275)):
                 proof = compare(retail,objects[source],symbol,va,size,(ROOT/source).with_suffix('.bindings.json'))
                 self.assertTrue(proof['strict_exact'],proof);self.assertEqual(proof['candidate_size'],size);strict += 1
+            self.assertEqual(complete(objects['position'],VIEW),complete(objects[TREE],VIEW))
             for name,va,size in HELPERS:
                 symbol='?'+name+'@SoultreeObject@@'
                 for source in (TREE,'helpers'):
@@ -239,7 +226,7 @@ class SoultreePositionValueTests(unittest.TestCase):
             result=subprocess.run([str(find_child_ci(find_vc6_bin(compiler),'link.exe')),'/nologo','/subsystem:console',
                 '/base:0x100000','/fixed','/out:'+str(executable),
                 '/libpath:'+str(find_child_ci(infer_vc98_root(compiler),'lib')),
-                str(paths[SOURCE]),str(paths[RENDER_SOURCE]),str(paths['helpers']),str(paths['layout']),str(paths[FIXTURE]),'kernel32.lib'],
+                str(paths['position']),str(paths[RENDER_SOURCE]),str(paths['helpers']),str(paths['layout']),str(paths[FIXTURE]),'kernel32.lib'],
                 cwd=ROOT,capture_output=True,text=True,encoding='latin1')
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
             result=subprocess.run([str(executable),str(image)],capture_output=True,text=True,timeout=60)

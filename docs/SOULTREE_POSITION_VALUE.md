@@ -1,9 +1,11 @@
 # By-value Soultree position providers
 
 Two existing by-value call views now have complete readable implementations:
-`SoultreeObject::SetPositionVec3(Vec3)` in SoultreePositionValue.cpp and its
-`SetPositionVec3(Vector3)` overload in D3DIMPositionValue.cpp (formerly declared
-on D3DIMSoultreeObject, which inherits it).
+`SoultreeObject::SetPositionVec3(Vec3)` in soultree.cpp, after the scalar
+SetPosition it spells (`SoultreePositionValue.cpp` until W4 U5; provisional,
+the class's unit), and its `SetPositionVec3(Vector3)` overload in
+D3DIMPositionValue.cpp (formerly declared on D3DIMSoultreeObject, which
+inherits it).
 Both match the same complete **38-byte** retail body at `0x004fc630` under
 authentic VC6 SP3 `vc6_o2_mt`, with resolved relocations. These are two source
 call views of one retail implementation, not two recovered retail functions.
@@ -11,11 +13,9 @@ Original overload spelling and translation-unit ownership remain unproven.
 
 Each actual body copies its three argument words to the node's translation at
 `+0xe8/+0xec/+0xf0`, then calls the existing InvalidateWorldMatrix provider.
-Neither forwards through the other setter. Their only external dependencies
-are that real cache helper and the compiler's `__fltused` marker. The
-physics-view translation unit also emits Math3D's ordinary private vector
-storage and initializers, accounted below; the rendering-view translation unit
-emits neither. The existing scalar SetPosition(float,float,float) body at the
+Neither forwards through the other setter. Compiled alone, each body's only
+external dependencies are that real cache helper and the compiler's
+`__fltused` marker. The existing scalar SetPosition(float,float,float) body at the
 same retail address remains unchanged.
 
 All existing callers and bindings remain unchanged. The rendering
@@ -93,33 +93,21 @@ objects on canonical paths to cover the remaining header consumers.
 
 ## Header storage and startup
 
-SoultreePositionValue includes Math3D.h for the existing physics types. Under
-VC6 it therefore emits four additional **private** per-TU vector objects:
-zero, X axis, Y axis and Z axis. They occupy 60 bytes of writable, zero-filled
-BSS, including alignment gaps: zero at offset 0, Z at 16, X at 32 and Y at 48.
-They are not exports or aliases for any existing game-global vectors.
-
-The object has 12 nondebug sections: compiler directives, the setter, four
-5-byte initializer jump thunks, four 60-byte initializer bodies, BSS, and a
-16-byte `.CRT$XCU` table. Its four startup entries target the corresponding
-local thunks, whose bodies initialize the three components at offsets 0, 4
-and 8 within each private vector. The retained test checks all eight complete
-initializer bodies and relocations against the same header emissions in the
-canonical soultree object, whose eight retail targets are independently strict.
-It also pins BSS size and writable flags, local symbol ownership/offsets, all
-CRT entries, and each initializer's exact local destination and addends.
-
-This is additional reconstructed-TU storage and startup work. Matching the
-shared header emissions does not establish an original retail TU or assign
-these new private objects retail addresses. The setter and cache helpers do
-not read these vectors; native setter comparisons do not claim such use.
-D3DIMPositionValue has only two nondebug sections, compiler directives and its
-setter body, with no storage or startup entries. Production sources remain
-unchanged by these accounting checks.
+Until W4 U5 the Vec3 setter had a file of its own, SoultreePositionValue.cpp.
+It included Math3D.h for the physics types, so under VC6 it built four more
+**private** per-TU vectors (zero, X, Y and Z axis, in 60 bytes of BSS) with
+their initializers and `.CRT$XCU` entries: storage that no retail object
+holds. The setter now sits in soultree.cpp, which builds that header storage
+once, as retail's soultree.cpp does, and the extra set left the build. The
+test checks soultree.cpp's eight initializer bodies (four 5-byte jump thunks,
+four 60-byte bodies) against their strict retail targets and pins each body's
+local destinations and addends. The setter and cache helpers do not read
+these vectors. D3DIMPositionValue has only two nondebug sections, compiler
+directives and its setter body, with no storage or startup entries.
 
 ## Native validation
 
-`test_soultree_position_value` passes **121 strict comparisons**, all five
+`test_soultree_position_value` passes **124 strict comparisons**, all five
 complete-object pins, and **158,212 native scenarios for each setter**. It
 checks all registered LightEmitter, SceneManager and D3DIMSoultreeMotnctrl
 strict bodies, both new setters, the unchanged scalar setter, the model
@@ -131,10 +119,12 @@ constructor, and these actual cache helpers:
 | InvalidateSiblingChain | `0x004fb880` | 50 bytes |
 | MarkSubtreeDirty | `0x004fdab0` | 38 bytes |
 
-Native execution links both actual new source objects with unchanged helper
-definitions extracted from canonical soultree source. All three helpers have
-identical complete bytes and relocation records to their production-TU
-counterparts and independently match retail. A separate validation-only caller
+Native execution links the rendering setter's object with a copy of the Vec3
+setter and the unchanged helper definitions, all extracted from canonical
+soultree source. The copy has the complete bytes and relocation records of
+soultree.cpp's setter, which matches retail; all three helpers have identical
+complete bytes and relocation records to their production-TU counterparts and
+independently match retail. A separate validation-only caller
 compiled with the actual rendering declaration invokes the rendering setter;
 its sole external dependency is that setter. The reference executes the four
 unmodified retail bodies. There are no patched dependency calls, scripted
