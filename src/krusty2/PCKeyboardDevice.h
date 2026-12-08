@@ -14,8 +14,7 @@ public:
     PCKeyboardDevice();
 
     virtual int CreateDevice();
-    // The keyboard records no subtype.
-    virtual void DetectSubtype() {}
+    virtual void DetectSubtype();
     virtual int IsControlDown(int control, int modifier, InputButtonState* entry);
     virtual int IsButtonDown(int key, int modifier, InputButtonState* entry);
     virtual int Update(int value);

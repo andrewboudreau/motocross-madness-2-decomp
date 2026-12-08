@@ -19,6 +19,7 @@
   "?CreateChildNode@DrawableGridNodeSharedTextures@@UAEPAVGridNode@@PAVFileStream@@HPAVDrawableGridNode@@HHHHHPAX2@Z": "0x0047c960",
   "?CreateChildNode@DrawableGridNodeSharedTextures@@UAEPAVGridNode@@PAVFileStream@@HPAVDrawableGridNode@@HHHHHPAX2@Z$ehhandler": "0x0054b6c4",
   "?RequestTextureSize@DrawableGridNodeSharedTextures@@UAEXH@Z": "0x0047d160",
+  "?ReadExtraData@DrawableGridNodeSharedTextures@@UAEXPAVFileStream@@@Z": "0x00464e80",
   "?BindNodeTexture@DrawableGridNodeSharedTextures@@UAEXXZ": "0x0047d310",
   "?BindBlockTexture@DrawableGridNodeSharedTextures@@UAEXH@Z": "0x0047d370",
   "?GetBlockTextureSize@DrawableGridNodeSharedTextures@@UAEHH@Z": "0x0047d420",

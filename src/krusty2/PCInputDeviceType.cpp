@@ -889,6 +889,10 @@ failed:
     return 0;
 }
 
+// The keyboard records no subtype.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+void PCKeyboardDevice::DetectSubtype() {}
+
 // Maps `control` to a key through the mapping table and asks IsButtonDown.
 int PCKeyboardDevice::IsControlDown(int control, int modifier, InputButtonState* entry)
 {

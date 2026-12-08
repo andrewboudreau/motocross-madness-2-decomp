@@ -85,6 +85,7 @@ public:
                                       void* boundsMin, void* boundsMax);
     virtual void SelectTexture(float distance);
     virtual void RequestTextureSize(int block);
+    virtual void ReadExtraData(FileStream* stream);
     virtual void BindNodeTexture();
     virtual void BindBlockTexture(int block);
     virtual int GetBlockTextureSize(int block);

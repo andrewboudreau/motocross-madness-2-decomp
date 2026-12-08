@@ -11,10 +11,12 @@ class ShadowCamera : public PCCamera {
 public:
     explicit ShadowCamera(int flags);
 
-    virtual int Tick(float frameTime);
+    // Skips Camera's per-frame update.
+    virtual int Tick(float frameTime) { return 1; }
 
-    virtual int OnInputEvent(int value);
-    virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry);
+    // The shadow camera takes no input and passes none on to its children.
+    virtual int OnInputEvent(int value) { return 0; }
+    virtual int OnControlRelease(ControlEvent* event, InputButtonState* entry) { return 0; }
 };
 
 #endif

@@ -1,4 +1,7 @@
 {
   "??0PCCamera@@QAE@H@Z": "0x004bed80",
-  "??_7ShadowCamera@@6B@": "0x00557540"
+  "??_7ShadowCamera@@6B@": "0x00557540",
+  "?Tick@ShadowCamera@@UAEHM@Z": "0x004da540",
+  "?OnInputEvent@ShadowCamera@@UAEHH@Z": "0x004da550",
+  "?OnControlRelease@ShadowCamera@@UAEHPAUControlEvent@@PAUInputButtonState@@@Z": "0x004da560"
 }
