@@ -1,4 +1,4 @@
-"""Missing visibility scalars: PE initialization, complete users and COFF storage."""
+"""VisibilityQuadTree.cpp's query time and debug toggles: retail storage, complete users and COFF storage."""
 import json
 import os
 from pathlib import Path
@@ -78,38 +78,30 @@ class VisibilityControlStateTests(unittest.TestCase):
             (0x52f02c, 'mov', 'eax, dword ptr [0x68ab88]'),
         ]:
             self.assertEqual(instructions[va], (mnemonic, operands))
-        bindings = ROOT / 'src/krusty2/VisibilityControlState.bindings.json'
-        self.assertEqual({k: int(v, 0) for k, v in json.loads(bindings.read_text()).items()},
-                         {k: v[0] for k, v in CELLS.items()})
+        bindings = json.loads((ROOT / 'src/krusty2/VisibilityQuadTree.bindings.json').read_text())
+        self.assertEqual({k: int(bindings[k], 0) for k in CELLS}, {k: v[0] for k, v in CELLS.items()})
         with tempfile.TemporaryDirectory(prefix='mcm2-visibility-state-') as directory:
-            objects = []
-            for stem, source in [
-                ('state', 'src/krusty2/VisibilityControlState.cpp'),
-                ('consumer', 'src/krusty2/VisibilityQuadTree.cpp'),
-            ]:
-                path = Path(directory) / (stem + '.obj')
-                run = subprocess.run([
-                    sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
-                    '-o', str(path), '--vc6-root', os.environ['VC6_ROOT'],
-                    '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'),
-                ], cwd=ROOT, capture_output=True, text=True, encoding='latin1',
-                    env={**os.environ, 'PYTHONPATH': str(ROOT)})
-                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-                objects.append(CoffObject(path))
-            provider, consumer = objects
-            self.assertEqual(provider.machine, 0x14c)
-            definitions = [s for s in provider.symbols if s.storage_class == 2]
-            self.assertEqual({s.name for s in definitions}, set(CELLS))
-            self.assertEqual({s.value for s in definitions}, {0, 4, 8})
-            self.assertEqual(len({s.section_number for s in definitions}), 1)
-            storage = provider.section(definitions[0].section_number)
-            self.assertEqual((storage.name, storage.raw_size, storage.raw_ptr), ('.bss', 12, 0))
-            self.assertTrue(storage.characteristics & 0x80000000)
-            self.assertTrue(storage.characteristics & 0x80)
-            self.assertEqual([(s.name, s.raw_size) for s in provider.sections
-                              if not s.name.startswith('.debug')], [('.drectve', 40), ('.bss', 12)])
-            self.assertFalse([r for r in provider.relocations
-                              if not provider.section(r.section_number).name.startswith('.debug')])
+            path = Path(directory) / 'VisibilityQuadTree.obj'
+            run = subprocess.run([
+                sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / 'src/krusty2/VisibilityQuadTree.cpp'),
+                '-o', str(path), '--vc6-root', os.environ['VC6_ROOT'],
+                '--profile', 'vc6_o2_mt', '--include', str(ROOT / 'src/krusty2'),
+            ], cwd=ROOT, capture_output=True, text=True, encoding='latin1',
+                env={**os.environ, 'PYTHONPATH': str(ROOT)})
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            consumer = CoffObject(path)
+            self.assertEqual(consumer.machine, 0x14c)
+            # The unit defines the three cells in its own zero-filled storage.
+            definitions = {s.name: s for s in consumer.symbols
+                           if s.storage_class == 2 and s.section_number > 0 and s.name in CELLS}
+            self.assertEqual(set(definitions), set(CELLS))
+            self.assertEqual(len({s.value for s in definitions.values()}), 3)
+            for s in definitions.values():
+                storage = consumer.section(s.section_number)
+                self.assertEqual((storage.name, storage.raw_ptr), ('.bss', 0))
+                self.assertTrue(storage.characteristics & 0x80000000)
+                self.assertTrue(storage.characteristics & 0x80)
+                self.assertLessEqual(s.value + 4, storage.raw_size)
             actual = {name: [] for name in CELLS}
             for query, va, size in USERS:
                 function = consumer.find_symbol(query)

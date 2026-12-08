@@ -456,7 +456,7 @@
     "clipper_global:src/krusty2/VisibilityQuadTree.cpp": {
       "covers": ["src/krusty2/VisibilityQuadTree.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 91, "relocations": 421, "sha256": "6cb6c3303a7379243c5231305c346fc8e343d6e0da397ea8a250729b05fa1dc6"}
+      "value": {"sections": 91, "relocations": 421, "sha256": "5c40b7e06c877246ccb8d1224a5337fa66fe115201af97c624c2a26a0fad80fa"}
     },
     "clipper_global:src/krusty2/cubedraw.cpp": {
       "covers": ["src/krusty2/cubedraw.cpp"],
@@ -551,7 +551,7 @@
     "eco_quadtree:src/krusty2/VisibilityQuadTree.cpp": {
       "covers": ["src/krusty2/VisibilityQuadTree.cpp"],
       "tests": ["tests/test_eco_quadtree_connections.py"],
-      "value": {"sections": 91, "relocations": 421, "sha256": "2c07258091e2b95bf56984e4072d0467f6e93a74a3bfcb59ed78b09d0b7e3159"}
+      "value": {"sections": 91, "relocations": 421, "sha256": "613d0acc0e0e9cc6ecfd2fb04704bf44b8109504236b2ff532e1e1de4a0091e2"}
     },
     "edit_box_draw:src/krusty2/gameui.cpp": {
       "covers": ["src/krusty2/gameui.cpp"],
@@ -616,12 +616,12 @@
     "frozen_camera:src/krusty2/VisibilityQuadTree.cpp": {
       "covers": ["src/krusty2/VisibilityQuadTree.cpp"],
       "tests": ["tests/test_frozen_camera_connections.py"],
-      "value": {"sections": 91, "relocations": 421, "sha256": "6cb6c3303a7379243c5231305c346fc8e343d6e0da397ea8a250729b05fa1dc6"}
+      "value": {"sections": 91, "relocations": 421, "sha256": "5c40b7e06c877246ccb8d1224a5337fa66fe115201af97c624c2a26a0fad80fa"}
     },
     "frozen_camera:src/krusty2/VisibilityQuadTree.cpp#before_joined": {
       "covers": ["src/krusty2/VisibilityQuadTree.cpp"],
       "tests": ["tests/test_frozen_camera_connections.py"],
-      "value": {"sections": 90, "relocations": 420, "sha256": "2ef5c421fb7f946a81bffadcbbaf4e00fb95bb36fc810d99dffb38f1a5566e69"}
+      "value": {"sections": 90, "relocations": 420, "sha256": "25e264ac42fac082c16df9cb28ec89540a99d3ee1a3d86e175b14164ea1ef7b8"}
     },
     "gameplay_defaults:src/krusty2/Bike.cpp": {
       "covers": ["src/krusty2/Bike.cpp"],
@@ -1752,7 +1752,7 @@
     "visibility:src/krusty2/VisibilityQuadTree.cpp": {
       "covers": ["src/krusty2/VisibilityQuadTree.cpp"],
       "tests": ["tests/test_visibility_connections.py"],
-      "value": {"sections": 91, "relocations": 421, "sha256": "6cb6c3303a7379243c5231305c346fc8e343d6e0da397ea8a250729b05fa1dc6"}
+      "value": {"sections": 91, "relocations": 421, "sha256": "5c40b7e06c877246ccb8d1224a5337fa66fe115201af97c624c2a26a0fad80fa"}
     },
     "visibility:src/krusty2/cubedraw.cpp": {
       "covers": ["src/krusty2/cubedraw.cpp"],

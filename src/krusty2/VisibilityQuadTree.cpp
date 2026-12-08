@@ -43,10 +43,10 @@ QuadTree* g_collisionQuadTree;
 // resets each vertex's colour to 0x2000ffff.
 VisibilityBoxVertex g_visibilityBoxVertices[16];
 
-// The debug toggles and the query time.
-extern int g_visibilityDebugDraw;          // F10: Render3D draws the visible nodes' boxes
-extern int g_visibilityFreeze;             // F11: PrepareGeometry queries through g_frozenCamera
-extern int g_visibilityQueryTicks;         // the clock ticks the last query took
+// The query time and the debug toggles.
+int g_visibilityQueryTicks;         // the clock ticks the last query took
+int g_visibilityDebugDraw;          // F10: Render3D draws the visible nodes' boxes
+int g_visibilityFreeze;             // F11: PrepareGeometry queries through g_frozenCamera
 
 unsigned int ReadClock();
 

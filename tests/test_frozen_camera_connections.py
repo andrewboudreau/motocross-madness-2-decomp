@@ -108,8 +108,9 @@ class FrozenCameraConnectionsTests(unittest.TestCase):
             bss = consumer.section(glob.section_number)
             # The unit also defines the clipper's empty target object and the 16-vertex
             # debug box strip (0x208 bytes) that the Group1_Globals bring-up held.
-            # TestBox's s_boxCorners (8 x 0x20 bytes) joined the unit's .bss ahead of the camera.
-            self.assertEqual((glob.value, bss.name, bss.raw_size, bss.raw_ptr), (848, '.bss', 1404, 0))
+            # TestBox's s_boxCorners (8 x 0x20 bytes) joined the unit's .bss ahead of the camera,
+            # and so did the query time and the two debug toggles (VisibilityControlState.cpp's).
+            self.assertEqual((glob.value, bss.name, bss.raw_size, bss.raw_ptr), (856, '.bss', 1420, 0))
             self.assertTrue(bss.characteristics & 0x80000000)
             self.assertLessEqual(glob.value+0x220, bss.raw_size)
             crt = next(s for s in consumer.sections if s.name == '.CRT$XCU')

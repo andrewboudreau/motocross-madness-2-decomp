@@ -1,9 +1,9 @@
 # Visibility control storage
 
-`src/krusty2/VisibilityControlState.cpp` supplies three missing mutable
-four-byte cells used by the existing visibility implementation. Their retail
-addresses lie entirely in the writable `.data` section's zero-filled virtual
-tail; none has file-backed initial bytes.
+`src/krusty2/VisibilityQuadTree.cpp` defines three mutable four-byte cells
+that its debug drawing, key handler and query use. Their retail addresses lie
+in the writable `.data` section's zero-filled virtual tail (`.bss`); none has
+file-backed initial bytes.
 
 | Cell | Retail address | Decoded use |
 | --- | --- | --- |
@@ -11,11 +11,15 @@ tail; none has file-backed initial bytes.
 | `g_visibilityDebugDraw` | `0x0068ab9c` | Updated to `1 - value` for input code `0x44`; gates debug drawing |
 | `g_visibilityFreeze` | `0x0068aba0` | Updated to `1 - value` for input code `0x57`; selects the saved camera |
 
-The names and original translation-unit ownership remain provisional. These
-are separate globals, not a recovered contiguous structure. In particular,
-the query cell precedes the existing timing object at `0x0068ab90`; the two
-toggle cells follow it. This definition does not replace the frozen camera,
-timing object, collision-tree pointer or overlapping vertex/entry views.
+The names are provisional. The unit is strong inference: all three cells lie
+inside VisibilityQuadTree.cpp's own `.bss` block, between statics the unit
+defines and binds. The query cell follows the frozen camera
+(`0x0068a968`..`0x0068ab87`) and precedes the query timer at `0x0068ab90`;
+the two toggle cells follow the timer and precede `g_collisionQuadTree`
+(`0x0068aba4`) and the unit's Math3D.h vectors (`0x0068aba8`..). They are
+separate globals, not a recovered contiguous structure. Until W4 U5 they were
+defined in a file of their own, `VisibilityControlState.cpp`; the unit now
+defines them where it declared them `extern`, before their first user.
 
 The exhaustive encoded-address scan finds nine references:
 
@@ -34,23 +38,16 @@ checks the camera copy's 0x88 DWORD count and the per-frame query's explicit
 `-0x874` receiver adjustment; it does not collapse the secondary GameObject
 base into the primary QuadTree pointer.
 
-The provider's authentic VC6 object contains only `.drectve` (40 bytes) and
-`.bss` (12 bytes), with three distinct four-byte public definitions, no code,
-imports, dynamic initializer or nondebug relocations. No original adjacency
-is inferred from the new object's ordinary local storage order.
+In the unit's authentic VC6 object the three are public definitions in its
+`.bss` section, at offsets VC6 chooses; no code section changed when they
+moved in.
 
 `tests/test_visibility_control_state.py` checks PE section flags and zero-fill
 extent, complete explicit address coverage, all three full strict consumers,
-and the new COFF storage. This is storage and instruction evidence; it does
-not execute keyboard events, camera freezing, scene queries or rendering.
-The explicit address scan does not exclude possible indirect uses.
-
-Before the game linked, the isolated real build `work/game-build/build-q0ppplkb`
-compiled **257/257** translation units and reduced unresolved names **239 to
-236**, removing only these three cells and adding none. All 256 prior objects
-preserved their 10,675 nondebug sections and 45,728 relocations with no name
-mappings or filename exclusions. Independent recompilation reproduced the new
-object's complete contents using its actual game command.
+and the three definitions in the unit's `.bss`. This is storage and
+instruction evidence; it does not execute keyboard events, camera freezing,
+scene queries or rendering. The explicit address scan does not exclude
+possible indirect uses.
 
 ```powershell
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path

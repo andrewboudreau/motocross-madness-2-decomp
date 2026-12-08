@@ -9921,7 +9921,7 @@
   {
     "class": "VisibilityQuadTree",
     "source": "VisibilityQuadTree.cpp",
-    "candidate_symbol_contains": "Query",
+    "candidate_symbol_contains": "?Query@VisibilityQuadTree@@",
     "target_va": "0x0052d560",
     "target_size": 170,
     "expect": "exact",
