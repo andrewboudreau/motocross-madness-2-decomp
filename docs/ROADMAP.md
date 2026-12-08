@@ -26,9 +26,18 @@ A nonexact body is accepted when it sits in its canonical unit in retail order
 and has all of these:
 
 1. A registry row with the current strict score, size and first divergence.
-2. A diagnosis. **R**: registers, frame slots or scheduling only, with the same
-   instructions and calls. **S**: a named structural reason, such as retail dead
-   code that VC6 removes, or an inline boundary.
+2. A diagnosis. **R**: the strict census measures the body R-shaped
+   (identical, frame-only, reg-only, frame+reg, scheduling or spill): it
+   makes retail's calls in retail's order, each jump enters the same block,
+   and once registers and frame offsets are masked each basic block holds
+   retail's instructions, its x87 instructions in retail's order, differing
+   only in the order of the others or in the dword moves, callee-saved
+   pushes and pops and reload jumps of another register allocation, every
+   paired operand reading the value retail's reads (no misread);
+   `function_registry.py --check` holds each R row to it
+   ([TOOLCHAIN.md](TOOLCHAIN.md#diagnoses-and-the-measured-shape)).
+   **S**: a named structural reason cited from the aligned listing, such as
+   retail dead code that VC6 removes, or an inline boundary.
 3. A search record: the levers and sweeps tried, and why each surviving form
    fails the no-compiler-gaming test (both questions in AGENTS.md and the
    vc6-match skill). The stopping rule is a bounded plausible-form search plus
@@ -209,8 +218,8 @@ tag per definition:
 | S2 | Done 2026-12-07: offset, slot and size annotations the compiler's layout confirms (4,003 comments in 185 files) | token_equiv 185 files; objproof 198 units IDENTICAL; kept-text check |
 | S3 | Prose to unit docs, file headers rewritten, tags added, worst files first. Pilot done 2026-12-07: TrackGame.h and CollisionObject (736 flagged lines to 170; 52 `//!` tags; the evidence in TRACKGAME.md, UIINFO.md, NAMING.md and the new COLLISIONOBJECT.md); the rules are [SOURCE_STYLE.md](SOURCE_STYLE.md). Done 2026-12-07, ten batches, 70 files, 5,151 flagged lines to 2, 482 tags: Vehicle, Bike, Motnctrl, the D3DIM character pair, Terrain, FollowCam, BikeRace.h, gameui; the physics bodies, Tire, BikeAI; the shadows, D3DIMSoulTree, SceneManager.h, Camera.h, SceneCallbacks.cpp; SoulTreePhysics, soultree and the SoultreePhysics headers; the UI and dialog units; the engine core; KrustyBike; Griddraw, SoultreeObject.h, CollisionPoint, the input devices and RenderTarget. The long tail done 2026-12-07: nine themed batches, 337 files, 3,673 address, offset and status comments to 44, 412 tags; SOURCE_STYLE.md now states the rules the batches settled. The sweep of what the batches reported done 2026-12-07: twenty findings, order tags on 32 folds, doc lint 113 to 39 | token_equiv per commit; objproof IDENTICAL |
 | S4 | Done 2026-12-07: function braces on their own line (2,043 in 118 files) and `#ifndef NAME_H` guards (174 added, 31 respelt), by `tools/brace_own_line.py` and `tools/include_guards.py`; U3 round 2's 11 sources follow when it lands. DebugAlloc.h, MemTag.h and GameObject.h keep `#pragma once` while their `core/` twins exist (U6) | token_equiv on every brace; objproof 204 IDENTICAL, 6 COMDAT-ORDER (RTTI record order only); `cl /E` of 14 units differs only in guard lines |
-| S5 | Done 2026-12-07: decimal line numbers (430 literals in 34 files, `tools/decimal_line_numbers.py`), `NULL` (2,954 in 129 files, found by clang-tidy, `tools/null_pointer_constants.py`), `min`/`max` (72 ternaries in 15 files, `tools/min_max_macros.py`; a unit without windows.h keeps its ternaries, a swapped form stays only where objproof finds the unit IDENTICAL) and the SDK names in one stand-in, `src/sdk/SdkCompat.h` (178 names from 8 units; [SOURCE_STYLE.md](SOURCE_STYLE.md#spellings)). U3 round 2's 12 files follow when it lands, and a second SDK pass takes the files the first one left to the S3 batches (bikerace, trkgame, uiinfo, TrackOverlay and others) | token_equiv `--values`, then objproof IDENTICAL |
-| S6 | Identifier casing and names from retail strings (`LpGame`, `LpNetworkInterface`, DDERR names) | objproof NAME-ONLY, sentinels |
+| S5 | Done 2026-12-07: decimal line numbers (430 literals in 34 files, `tools/decimal_line_numbers.py`), `NULL` (2,954 in 129 files, found by clang-tidy, `tools/null_pointer_constants.py`), `min`/`max` (72 ternaries in 15 files, `tools/min_max_macros.py`; a unit without windows.h keeps its ternaries, a swapped form stays only where objproof finds the unit IDENTICAL) and the SDK names in one stand-in, `src/sdk/SdkCompat.h` (178 names from 8 units; [SOURCE_STYLE.md](SOURCE_STYLE.md#spellings)). The second SDK pass, done 2026-12-07, took the files the first left to the S3 batches, PCTexMap.cpp's 110 `DDERR_*` names among them; bikerace.cpp's 13 `DIK_*` defines stay, because including DIKeyCodes.h changes CreateRacers. U3 round 2's files follow when it lands; Terrain.cpp's RGBA macros, GraphicsTest.cpp's RGBA_MAKE and DeviceSetup.cpp's key-code enum are left ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#sdk-names)) | token_equiv `--values`, then objproof IDENTICAL |
+| S6 | Names and casing from retail strings. Only NetThread.cpp's two error messages spell identifiers: `LpGame` (today `g_TrackGame`, 4,452 uses in 286 files), its member `LpNetworkInterface` (`Game::network`) and `LpDirectPlayX` (`NetworkInterface::directPlay`). The DDERR names came with S5's second SDK pass | objproof NAME-ONLY, sentinels |
 | S7 | Layout asserts to a test-only file; scaffolding (`*Call` views, per-unit vector helpers, `volatile`) onto real declarations | `accuracy_diff` 0 regressions, emu cases; keep with `//! codegen` where a sentinel flips |
 
 S1 (done 2026-12-07). First, the 11 tests that found code by comment text
@@ -316,17 +325,17 @@ re-read of the bytes, 5 unmeasured. The order:
 9. Diagnosis, 2026-12-07: `tools/linked_accuracy.py --strict` records each
    nonexact body's shape (masked differences, calls, blocks and the operands
    that read other values than retail's; [TOOLCHAIN.md](TOOLCHAIN.md#diagnoses-and-the-measured-shape)),
-   and the registry diagnoses 142 of the 161 rows from it. 50 are R: 5
-   registers only, 3 frame slots only, 3 both, and 39 scheduling inside
-   retail's blocks with the x87 order kept; `function_registry.py --fill-r`
-   writes them and `--check` holds each to its shape. 92 are S, each with a
-   structural reason cited from the aligned listing (block layout 16,
-   operand order 15, code placement 9, expression shape 7, the rest x87
-   operand form, frame, instruction selection, inline boundary, constant
-   registers and dead code). 19 are not diagnosed yet: register allocation
-   that adds a spill, a home store or a move. FAR_MISS_TRIAGE's classes
-   disagree with the measurement on 47 rows, 45 of them triage R rows that
-   are structural.
+   and the registry diagnoses all 161 rows from it (round 2, 2026-12-07,
+   added the spill kind and the ebp-frame rule). 57 are R: 40 scheduling
+   inside retail's blocks with the x87 order kept, 6 spills, 5 registers
+   only, 3 frame slots only and 3 both; `function_registry.py --fill-r`
+   writes them and `--check` holds each to its shape. 104 are S, each with
+   a structural reason cited from the aligned listing (block layout,
+   operand order, code placement, expression shape, x87 operand form,
+   frame, instruction selection, inline boundary, constant registers and
+   dead code). FAR_MISS_TRIAGE's class column disagrees with the
+   measurement on 44 of its 92 rows and 16 of its rows are exact today:
+   the registry cut-over retires the column.
 
 Tools: a frame-slot inverse search on `frame_layout.py`; a register-web
 diagnosis from /Z7 debug records; a whitelisted plausible-mutation search on
