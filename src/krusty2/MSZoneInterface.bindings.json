@@ -41,5 +41,6 @@
   "_kVec3XAxis": "0x00685180",
   "_kVec3YAxis": "0x00685190",
   "_kVec3ZAxis": "0x00685160",
-  "_kVec3Zero": "0x00685170"
+  "_kVec3Zero": "0x00685170",
+  "??0MSZoneInterfaceBase@@QAE@XZ": "0x004676a0"
 }

@@ -27515,8 +27515,8 @@ CASES = [
     },
     {
         'name': 'Zone interface folded base constructor',
-        'bindings': 'src/krusty2/ZoneInterfaceLifetime.bindings.json',
-        'source': 'src/krusty2/ZoneInterfaceLifetime.cpp',
+        'bindings': 'src/krusty2/MSZoneInterface.bindings.json',
+        'source': 'src/krusty2/MSZoneInterface.cpp',
         'symbol': '??0MSZoneInterfaceBase@@QAE@XZ',
         'target_va': '0x004676a0',
         'target_size': 16,

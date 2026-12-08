@@ -1,12 +1,12 @@
 # Startup and background default methods
 
 Two missing definitions now reproduce their complete retail bodies under
-authentic VC6 SP3. The constructor has a reconstructed source file of its own,
-which does not claim original translation-unit ownership. BackgroundImage.cpp
-defines the hook with the class's other methods, before RenderPre3D
-(`BackgroundImageHooks.cpp` until W4 U5; provisional, the class's unit). Their
-shared retail addresses do not identify them with unrelated classes using the
-same code.
+authentic VC6 SP3. MSZoneInterface.cpp defines the constructor ahead of
+MSZoneInterface's methods (`ZoneInterfaceLifetime.cpp` until W4 U5), and
+BackgroundImage.cpp defines the hook with the class's other methods, before
+RenderPre3D (`BackgroundImageHooks.cpp` until W4 U5); both units are
+provisional, the class's unit. Their shared retail addresses do not identify
+them with unrelated classes using the same code.
 
 | Definition | Retail body | Independent identity evidence |
 |---|---|---|

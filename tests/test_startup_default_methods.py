@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # of its definition, its symbol, address and extent. The native run links
 # copies compiled from the units' text, since a whole unit does not link alone.
 PROVIDERS = (
-    ('ZoneInterfaceLifetime', 'TrackGame.h', 'MSZoneInterfaceBase::MSZoneInterfaceBase(',
+    ('MSZoneInterface', 'TrackGame.h', 'MSZoneInterfaceBase::MSZoneInterfaceBase(',
      '??0MSZoneInterfaceBase@@QAE@XZ', 0x4676a0, 16),
     ('BackgroundImage', 'BackgroundImage.h', 'int BackgroundImage::DrawBackground(',
      '?DrawBackground@BackgroundImage@@UAEHPAUDirectDrawSurface@@@Z', 0x4627f0, 8),

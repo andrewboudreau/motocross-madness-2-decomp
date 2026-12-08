@@ -85,8 +85,8 @@ class SyntheticRepositoryTests(unittest.TestCase):
         self.assertEqual(list(self.select('src/x/MyFoo.cpp')), ['tests/test_unrelated.py'])
 
     def test_quoted_stem_joined_to_a_suffix_names_the_file(self):
-        # tests/test_startup_default_methods.py builds 'src/krusty2/' + p[0] + '.cpp'
-        # from a table of unit stems such as 'ZoneInterfaceLifetime'.
+        # tests/test_startup_default_methods.py builds 'src/krusty2/' + stem + '.cpp'
+        # from a table of unit stems such as 'MSZoneInterface'.
         self.assertEqual(self.select('src/x/Stem.cpp'), {'tests/test_n.py': ['names src/x/Stem.cpp']})
         self.assertEqual(self.select('src/x/Other.cpp'), {'tests/test_o.py': ['names src/x/Other.cpp']})
 

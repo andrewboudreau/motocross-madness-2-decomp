@@ -170,6 +170,7 @@ so they can move without it.
 | `cursor.cpp` | `src/krusty2/cursor.cpp` | Renamed from `GameCursor.cpp`; 8 calibration cases exact. |
 | `dirlist.cpp` | `src/krusty2/dirlist.cpp` | Renamed from `DirectoryList.cpp`. `GetCount` (folded into `0x004673b0`, place unknown) moved in from the `Group5_DirectoryList.cpp` bring-up; exact. 28 cases exact. DriveList's constructor moved in from `StartupListConstructors.cpp` (U5, 2026-12-07; provisional, the class's unit): an identical-code fold at `0x004676a0`, outside any unit's span ([STARTUP_LIST_CONSTRUCTORS.md](STARTUP_LIST_CONSTRUCTORS.md)). |
 | `Parser.cpp` | `src/krusty2/Parser.cpp` | `D:\aardvark\VC\krusty2\Parser.cpp` (`0x0056f864`). ParserList's constructor moved in from `StartupListConstructors.cpp` (U5, 2026-12-07; provisional, the class's unit, which holds every other ParserList method): an identical-code fold at `0x004aae20`, outside any unit's span, shared with the GroundFogableObject and NetPendingList constructors ([STARTUP_LIST_CONSTRUCTORS.md](STARTUP_LIST_CONSTRUCTORS.md)). |
+| `MSZoneInterface.cpp` | `src/krusty2/MSZoneInterface.cpp` | `__FILE__` `0x0056e1b4`. MSZoneInterfaceBase's constructor moved in from `ZoneInterfaceLifetime.cpp` (U5, 2026-12-07; provisional, the class's unit): an identical-code fold at `0x004676a0`, outside any unit's span, shared with the DriveList, AuralScapeListener, FontTextureManager and TypeRegistry constructors. The base has no other method; the unit defines MSZoneInterface's, among them SetDirectPlay, which sets the two pointers the constructor clears. The caller is TrackGame::CreateGameObjects in trkgame.cpp ([STARTUP_DEFAULT_METHODS.md](STARTUP_DEFAULT_METHODS.md)). |
 | `gameobj.cpp` | `src/krusty2/gameobj.cpp` | Renamed from `GameObject.cpp` (the class header stays `GameObject.h`); 43 cases exact. |
 | `Texmap.cpp` | `src/krusty2/Texmap.cpp` | Renamed from `TextureMap.cpp`; 13 cases exact. |
 | `Track.cpp` | `src/krusty2/Track.cpp` | `D:\aardvark\VC\krusty2\Track.cpp` (`0x0057508c`). PlaceNear `0x00517340` moved in from its sample, in retail order; not exact. |
@@ -470,7 +471,9 @@ DriveList constructors in Parser.cpp and dirlist.cpp
 (`StartupListConstructors.cpp`) and GroundFogableObject's constructor in
 GUIManager.cpp (`GroundFogableObject.cpp`) and its palette hook
 (`GUIManagerHooks.cpp`) and BackgroundImage::DrawBackground in
-BackgroundImage.cpp (`BackgroundImageHooks.cpp`) and Vehicle's two defaults in
+BackgroundImage.cpp (`BackgroundImageHooks.cpp`) and MSZoneInterfaceBase's
+constructor in MSZoneInterface.cpp (`ZoneInterfaceLifetime.cpp`) and
+Vehicle's two defaults in
 Vehicle.cpp (`VehicleDefaults.cpp`) and SoultreeObject::SetPositionVec3 in
 soultree.cpp (`SoultreePositionValue.cpp`, after the SetPosition it shares
 `0x004fc630` with) have no order either; UIStaticText's

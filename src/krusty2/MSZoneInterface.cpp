@@ -71,6 +71,15 @@ struct ZoneScoreInterface {
     virtual long __stdcall SendThroughLobby(DirectPlayLobby3A* lobby);
 };
 
+// MSZoneInterfaceBase's constructor, which TrackGame::CreateGameObjects runs
+// on the networkGameObject it allocates.
+//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+MSZoneInterfaceBase::MSZoneInterfaceBase()
+{
+    directPlay = NULL;
+    lobby = NULL;
+}
+
 void MSZoneInterface::SetDirectPlay(DirectPlay4A* a, DirectPlayLobby3A* b)
 {
     directPlay = a;
