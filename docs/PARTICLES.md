@@ -99,3 +99,31 @@ A near miss: masked 191 of 2347 bytes, aligned 455 of 773 instructions
 helper ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)). Retail has
 the same normalize inlined twice, keeping unit vectors as they are;
 Particles.cpp writes it out as ParticleFrameNormalize.
+
+What differs (778 instructions against retail's 773, frame 0xfc against
+0xf8; the 22 calls are retail's, in its order):
+
+- Control flow: the candidate masks `corners[i].color` with a four-pass
+  loop (ours +0x4fa..+0x514, one more `jne`), where retail has four
+  straight-line masks with 0xffffff in eax (+0x4f2..+0x52c).
+- Loads: retail re-reads `renderContext` (+0x18), `indexBufferObject`
+  (+0x1f88), `vertexBuffer` (+0x1f84) and the target's `currentCamera` at
+  every use (+0x6a..+0x597), where the candidate keeps them in its `target`,
+  `source`, `transformed` and `camera` locals (edi, esi and the homes
+  `[ebp - 0x34]`, `[ebp - 0x74]`, `[ebp - 0x68]`). Those locals also give
+  the candidate a `jmp` into the quad loop (ours +0x568).
+- Placement: the candidate stores `color = 0` before the two early-return
+  tests (ours +0x11), retail after them (+0x31).
+- Operand order in the crosses: four of the six products of `side`
+  (`ParticleFrameCross(upward, backward)`) take their two operands the
+  other way round (ours +0x2d9..+0x2fe, retail +0x2d1..+0x2ff). `perp`,
+  of `backward` in memory and `side` held on the x87 stack, takes the dup
+  form in the candidate (`fld st(N); fmul [frame]`, ours +0x306..+0x329)
+  and the load form in retail (`fld [frame]; fmul st(N)`, +0x304..+0x32a).
+- The two ParticleFrameNormalize expansions: for a unit vector the
+  candidate copies the components twice, into the return temporary and on
+  into `up` or `back` (ours +0x357..+0x36f, +0x3d2..+0x3ea), where retail
+  copies them once (+0x357..+0x366, +0x3c5..+0x3d4). The scale products'
+  x87 forms are exchanged between the two expansions: retail's `up` takes
+  dup, dup, plain (+0x374..+0x390) and its `back` dup, load, load
+  (+0x3e2..+0x401); the candidate the other way round.

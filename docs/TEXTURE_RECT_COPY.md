@@ -105,7 +105,11 @@ source listing. Together they give 746 bytes and 402 of 750 positions (199 of
 What is left: retail keeps `top` in ebx and `bottom` in edi, VC6 the reverse.
 In the 8-bit inner loop retail keeps `left - to` in edi and spills the row
 pointer (entering the loop past its reload); VC6 keeps the row pointer in edi,
-spills `left - to` and adds the two in the other order.
+spills `left - to` and adds the two in the other order. VC6 also forms the row
+pointer (`line = from - left`, ours +0x18c) above the inner loop's guard
+(`cmp ebp, edx; jg`, ours +0x190). Retail forms both after the guard
+(+0x192..+0x198) and enters the loop with a `jmp` past the row pointer's
+reload (+0x19e).
 
 Forms tried on 2026-12-07 (strict positions of 750 / aligned instructions of
 232). Volatile `int` locals or `& 0xffff`: 364/139 (775 bytes). A volatile

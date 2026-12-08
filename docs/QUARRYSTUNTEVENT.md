@@ -108,12 +108,14 @@ Source forms the bytes single out (2026-12-04):
   top 6093. The car arm's own iterator is inert (in the arm or at its top).
   That the reload is retail's is inferred from the bytes.
 
-What is left is register allocation:
+What is left is one expression shape and register allocation:
 - one register in the `needed` sum (`add edx, eax` where retail has `add
   ecx, eax`); the order of its terms is inert;
-- the car arm's inner `j` loop reads through a `SceneAnimation* entry`
-  (`add eax, ebx; test byte [eax], 8`, 4 bytes short of retail's `lea eax,
-  [ecx + ebx]; mov cl, [ecx + ebx]; test cl, 8`). Full paths, as in
+- an expression shape, not a register choice: the car arm's inner `j` loop
+  reads through a `SceneAnimation* entry` formed once (`add eax, ebx; test
+  byte [eax], 8`, 4 bytes short of retail), where retail forms the entry
+  address from the full path each time (`lea eax, [ecx + ebx]` +0x17ed,
+  `mov cl, [ecx + ebx]; test cl, 8` +0x17f0). Full paths, as in
   Scene::SetDetailLevel `0x004eff30`, give retail's shape with its
   registers one step rotated, and disturb the car arm's racer loop (one
   store moves past a push) and the registers after the animation loop:

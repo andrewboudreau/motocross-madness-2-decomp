@@ -158,7 +158,9 @@ body.
 ### RenderShadow
 
 `0x004db8c0` (1074 bytes of code and a jump table, 1136 in all). Not exact:
-159/1136, 197 of 375 instructions aligned. Behaviour:
+159/1136; the strict census compares 360 instructions against retail's 359
+(the code before the table; an earlier count of 375 read the table as code).
+Behaviour:
 `tools/emu_cases/projected_shadow_render.py`. FAR_MISS_TRIAGE.md row 89 has
 the triage.
 
@@ -166,16 +168,24 @@ Retail rounds with the inline-asm helper of FloatToIntFistp.h (the bare
 `fistp dword ptr [eax]` at `0x004dbb5c` and `0x004dbb8b`), which also gives the
 function its ebp frame ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)).
 The 16-bit clear goes through FillShortsUnrolled, whose Duff's device is
-retail's 15-entry jump table, and the size matches. Left: the vertex helpers
-are inlined differently. The s15 reference diff's missing immediates
+retail's 15-entry jump table, and the size matches. Left: where the vertex
+address is formed. Retail re-evaluates it for the `.y` FloatToIntFistp after
+the asm block (+0x29e..+0x2b8), and forms the j loop's vertex after the four
+clipRect updates (+0x35e..+0x378, then `fld minDepth; fld z; fcompp`). The
+candidate names the vertex pointer once at the top of each loop (ours +0x2a3;
++0x323..+0x33c, spilled, then `fld z; fcomp minDepth`). The rest is register
+roles and the loop-entry jmps they give the candidate (ours +0xa8, +0x1ef).
+The s15 reference diff's missing immediates
 (0xb980004d ...) are the jump table after the `ret` at `0x004dbcf1` read as
 code, a false positive.
 
 ### Present
 
 `0x004dbd30` (1218 bytes of code and three 15-entry jump tables, 1400 in all).
-Not exact: 282/1432 (the build is 1432 bytes), 203 of 456 instructions
-aligned. Behaviour: `tools/emu_cases/projected_shadow_present.py`.
+Not exact: 282/1432 (the build is 1432 bytes); the strict census compares 405
+instructions against retail's 397 (the code before the tables; an earlier
+count of 456 read the tables as code). Behaviour:
+`tools/emu_cases/projected_shadow_present.py`.
 FAR_MISS_TRIAGE.md row 49 has the triage.
 
 The block structure, the three expansions of the Duff's-device fill (the
@@ -184,6 +194,10 @@ format case. Left: the register assignment of the clip fields and of the
 format-9 constants (retail computes the nibble masks with byte operations on
 shadowPixel's low byte; the forms tried for those constants are in
 [PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#collisionpoint-and-projectedshadow)).
+Retail also computes key*4 once before the loops (`lea eax, [edx*4]`, +0xb5),
+where the candidate shifts key inside the format-9 pixel loop (ours +0x17e,
++0x182), and widens key and alpha with `and 0xffff` (+0xaf, +0xc2), where
+the candidate zero-extends them as it loads them.
 The s15 reference diff matches when masked; its missing immediates lie in the
 three jump tables after the `ret` at `0x004dc1f1`, read as code, a false
 positive.

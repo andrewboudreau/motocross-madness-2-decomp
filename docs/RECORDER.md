@@ -30,9 +30,17 @@ differs and the forms tried.
 
 `0x004e6f80`, an 11-way `WaitForMultipleObjects` switch over the VCR file.
 Near miss: strict 2100 of 2148 bytes (code and its 11-entry jump table),
-612 of 639 instructions aligned (re-measured 2026-12-07). Case 2's tail
-cross-jumps into case 4, and `name` and `headerSize` trade a register and a
-slot. Its
+612 of 639 instructions aligned (re-measured 2026-12-07; the 639 read the
+jump table as code). The strict census measures it R (`spill`): it has
+retail's blocks, and with registers and frame offsets masked 4 of its 618
+instructions differ, the two reloads and the `lea` below. `name` and
+`headerSize` trade edi and their frame slots. Retail loads `name` into edi
+for each Open (+0x195, +0x1ea), keeps it there for the strcpy at `opened`
+and reloads headerSize for case 2's Seek (+0x21b). The candidate keeps
+headerSize in edi from case 2's Read to its Seek (ours +0x1ff..+0x21d) and
+reloads `name` at `opened` (ours +0x226). It also forms the strcpy's
+destination (`lea edx, [esp + 0x74]`) before the `repne scasb` (ours
++0x22f), where retail forms it after `sub edi, ecx` (+0x235). Its
 [functional build review](RECORDER_WORKER.md#functional-build-review)
 records the full code/table extent, the nonexact code shape and finite native
 boundary evidence.

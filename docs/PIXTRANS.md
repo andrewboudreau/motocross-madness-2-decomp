@@ -228,7 +228,11 @@ through a local; an `alpha0` local cost 0.23 masked. Still differs: VC6
 strength-reduces the lower row to `top + sourceStride` (lea edx, [ecx+ebp*4])
 where retail biases it to the alpha byte (+3) and spills it; the order of the
 green/blue reads moves the upper pointer's bias (+1 green first, +2 blue
-first) but not the lower one. Ruled out: accumulator declaration orders,
+first) but not the lower one. After the last block retail increments the
+count in eax (`mov eax, [esp + 0x34]; inc eax`, +0x154) and jumps past the
+switch's reload to its `cmp eax, 4` (`jmp` +0x159), where VC6 increments it
+in memory (`inc dword ptr [esp + 0x34]`, ours +0x14e) and falls into the
+reload. Ruled out: accumulator declaration orders,
 dropping the alpha1/alpha2 locals (same code), fully indexed `sourceRow[x * 2
 + k]` and `sourceRow[i + k]` forms, `bottom` declared in the loop, a
 count-down x loop.

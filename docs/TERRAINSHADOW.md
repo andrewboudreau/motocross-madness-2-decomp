@@ -88,9 +88,17 @@ The shape:
   mode 2 sum and difference results sit at 0 and 0xc4, and 8 bytes of select
   temporaries at 0x8c. The build has all of them.
 
-Left: the scheduling of the mode 1 right/up component copies and corner
-loads, the push order around ProjectVertices, and two `add eax, 0x170/0x17c`
-row pointers. Retail's `add eax, 0x17c` before the mode 2 step is a reference
+Left (the mode 1 right/up copies, the corner loads and the push order around
+ProjectVertices are retail's, and the `add eax, 0x170` row pointer is gone):
+
+- Five cross products multiply in the other operand order (+0xd7, +0xe3,
+  +0xfd, +0x565, +0x573), and the mode 2 sums add in the other order
+  (+0x207, +0x217).
+- Retail forms the look vector's address once (`add eax, 0x17c` +0xacd, then
+  `[eax + 8]`, `[eax + 4]`, `[eax]`), where the candidate reads each
+  component through the full offset (+0x184, +0x180, +0x17c).
+
+Retail's `add eax, 0x17c` before the mode 2 step is a reference
 to look: a scale helper taking `const TerrainShadowVec&` gives it (3094 bytes,
 51 differing instructions) but scored 1557 before the cross grouping.
 
@@ -124,8 +132,11 @@ matrix build is ProjectedShadow::ComputeBounds'.
 
 ### BuildShadowVertices
 
-Slot 30 `0x00509aa0` (1788 bytes). Not exact: 1781/1788, every instruction
-but three (515 of 518 aligned; 2026-12-02, was 296). Behaviour:
+Slot 30 `0x00509aa0` (1788 bytes). Not exact: 1781/1788; 7 of its 518
+instructions differ in the strict census, all in the two places under Left
+below (515 of 518 aligned on 2026-12-02, was 296). Masked they look like
+retail's, but their operands read other values (7 misreads), so the census
+measures it structural. Behaviour:
 `tools/emu_cases/terrain_shadow_slot30.py`, 0/800 differ; FAR_MISS_TRIAGE.md
 row 88 has the triage.
 
@@ -160,6 +171,9 @@ forms:
   `(tri[2].y - tri[0].y)` as the first cross-product factor.
 
 Left: the trivially-rejected test pairs outcodes[c1] & outcodes[c2] and tests
-c0 in retail; the build pairs c0 & c1 and tests c2. Writing the operands in
-any order or grouping, `vertexBase + c`, unsigned corner or outcode types,
-`!= 0`, or named i0..i2 locals (830 to 837 strict) does not move it.
+c0 in retail; the build pairs c0 & c1 and tests c2 (+0x31e..+0x32c). Writing
+the operands in any order or grouping, `vertexBase + c`, unsigned corner or
+outcode types, `!= 0`, or named i0..i2 locals (830 to 837 strict) does not
+move it. One product also computes its two differences in the other order
+(+0x3a6..+0x3b2). Those are the 7 differing instructions: 3 in the test and
+4 in the product.
