@@ -422,8 +422,8 @@ UIControl constructor.
 ### UIDialog::ReadDialogResource
 
 Near miss, 1615 of 16130 bytes strict with the Set_Default FontName fix; the
-calls (417 in each) and the constants follow retail, and so does the control
-flow but for the shapes listed below. The resource parser
+callees (417 calls in each) and the constants follow retail, and so does the
+control flow but for the shapes listed below. The resource parser
 `0x0046a920` (16 KB) lists the resource's sections between "Set_Anim",
 "Set_Sound" and "Set_Control" markers into the dialog's named entries, then
 reads them in four passes ("Set_Info", images, sounds, then "Set_Default" and
@@ -454,7 +454,11 @@ The four shapes:
   candidate keeps the call and store at the first site (+0x13cc) and the
   count tail after the third (+0x1490). Retail's first site jumps forward
   into the second, which holds the call, store and tail (+0x1419..+0x144c),
-  and the third jumps back (+0x14cd).
+  and the third jumps back (+0x14cd). In address order this puts two calls
+  the other way round: retail calls FindItem (+0x13f7) before LoadEntrySound
+  (+0x1419), the candidate LoadEntrySound (+0x13cc) before FindItem
+  (+0x13f6). It is why the strict census does not count the calls as
+  retail's.
 - The 10-entry loop counts up in the candidate (`cmp esi, 0xa`, +0xbd4);
   retail counts a hidden copy down (+0xb99..+0xbe9).
 - Two x87 forms. Where retail adds `fiadd [ebp + 0xdc]` (+0xf14), the
