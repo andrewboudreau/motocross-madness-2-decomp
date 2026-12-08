@@ -71,8 +71,8 @@ class GraphicsStateTests(unittest.TestCase):
                 ('Camera', {'?g_DefaultNearPlane@@3MB': 4, '?g_DefaultFarPlane@@3MB': 4}),
                 ('PCVideoCard', {'?g_GammaRamp@@3PAY0BAA@GA': 3 * 256 * 2}),
                 ('PCTexMap', {'?g_DebugCountTextureMemory@@3HA': 4}),
-                ('TextureMapManager', {'?g_SharedMipTextureSurfaces@@3PAPAUDirectDrawSurface@@A': 10 * 4,
-                                       '?g_SharedTextureSurfaces@@3PAPAUDirectDrawSurface@@A': 10 * 4}),
+                ('TextureMapManager', {'?g_SharedMipTextureSurfaces@@3PAPAUIDirectDrawSurface7@@A': 10 * 4,
+                                       '?g_SharedTextureSurfaces@@3PAPAUIDirectDrawSurface7@@A': 10 * 4}),
                 ('VideoCard', {'?g_Displays@@3PAPAVPCVideoCard@@A': 4 * 4, '?g_DisplayCount@@3HA': 4})):
             with self.subTest(unit=stem):
                 self.assert_data_provider(stem, {name[1:name.index('@@')]: size for name, size in sizes.items()},
