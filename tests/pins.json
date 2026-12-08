@@ -436,7 +436,7 @@
     "clipper_global:src/krusty2/FollowCam.cpp": {
       "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 120, "relocations": 469, "sha256": "35ff1ce50ae9abd21b3bf766df7699375c9bed240d229bdedf71a3257f8387e2"}
+      "value": {"sections": 120, "relocations": 469, "sha256": "613b6690b3219a18b473dc09f800794c95ad254d39abbb228f73ce0a476ce620"}
     },
     "clipper_global:src/krusty2/Griddraw.cpp": {
       "covers": ["src/krusty2/Griddraw.cpp"],
@@ -581,7 +581,7 @@
     "follow_camera_constructor:src/krusty2/FollowCam.cpp": {
       "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_constructor.py"],
-      "value": {"sections": 120, "relocations": 469, "sha256": "f47a529b6e7931bf79d19d33aa926e591ac8863c419cd326ea1ce66c2c4f3948"}
+      "value": {"sections": 120, "relocations": 469, "sha256": "10126e49d4302f385e8e3ff41a66a6c464907ec2a21745e86cda536e9806ce4a"}
     },
     "follow_camera_constructor:src/krusty2/FollowCam.cpp#candidate": {
       "covers": ["src/krusty2/FollowCam.cpp"],
@@ -591,7 +591,7 @@
     "follow_camera_load_file:src/krusty2/FollowCam.cpp": {
       "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_load_file.py"],
-      "value": {"sections": 120, "relocations": 469, "sha256": "ac13f88ab6bb9e3f0ec4ede4253cf144dab799f12b3eb8d5ce0c853958716444"}
+      "value": {"sections": 120, "relocations": 469, "sha256": "7c516c6ba41e7f83b21718bd93084c3d30cb50a8dca1a59f14fb7f658f09ce0f"}
     },
     "follow_camera_load_file:src/krusty2/FollowCam.cpp#candidate": {
       "covers": ["src/krusty2/FollowCam.cpp"],
@@ -1752,7 +1752,7 @@
     "visibility:src/krusty2/FollowCam.cpp": {
       "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_visibility_connections.py"],
-      "value": {"sections": 120, "relocations": 469, "sha256": "35ff1ce50ae9abd21b3bf766df7699375c9bed240d229bdedf71a3257f8387e2"}
+      "value": {"sections": 120, "relocations": 469, "sha256": "613b6690b3219a18b473dc09f800794c95ad254d39abbb228f73ce0a476ce620"}
     },
     "visibility:src/krusty2/TrackOverlay.cpp": {
       "covers": ["src/krusty2/TrackOverlay.cpp"],
