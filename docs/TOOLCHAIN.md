@@ -380,3 +380,61 @@ offsets where they help; the census cannot check its words, only that the
 body still differs structurally. [NONEXACT.md](NONEXACT.md) gives a row's note
 in the reason column until it has a reason, and the totals of R, S and not
 yet.
+
+## Mutation search
+
+`tools/mutation_search.py` turns one nonexact function into a
+`tools/sweep_variants.py` template whose choice points are edits a developer
+plausibly writes either way, and sweeps it with authentic VC6 within a variant
+budget. It takes the function's unit from its `config/functions.json` row (else
+the bindings that name it), parses the body with a small C++ statement and
+expression parser (types from the unit, the parameters and the base object's
+CodeView locals and class layouts), and finds these sites, each kind tested in
+`tests/test_mutation_search.py`:
+
+- `commute`: the operands of a commutative `+ * == != & | ^`, never a call's
+  arguments, an operand with a side effect, a call against a memory read or a
+  pointer sum;
+- `swap`: two adjacent statements of a block with no dependency (reads,
+  writes, calls); a jump, a label, an `__asm` block or an unparsed statement
+  is a barrier;
+- `fold` and `introduce`: a named temporary folded into its one use, or one
+  introduced for a subexpression evaluated once (not out of a conditional
+  operand, not as a copy into a local, not past a label);
+- `loop`: a `for` as a `while` or a guarded do-while (`i = 0; if (i < n) do
+  ... while (i < n)`), a `while` as a guarded do-while, `while (1)` and
+  `for (;;)`; no loop with `continue`;
+- `invert`: `if (a) {X} else {Y}` as `if (!a) {Y} else {X}` (a float compare
+  negated as `!(a < b)`);
+- `compound`, `incdec`, `nullcmp`: `x = x op y` and `x op= y`, `++i` and
+  `i++` as a statement, `!p` and `p == NULL` (`== 0` for an integer);
+- `declplace`: a local declared at the function top or in the block of its
+  first use, there merged with its first assignment.
+
+Nothing else is generated: no dummy statement, `volatile`, cast that does
+nothing, `#pragma` or dead code (AGENTS.md: a form is kept when a person
+plausibly wrote it and the bytes single it out). Sites are ranked by the kinds
+the row's S reason, measured shape and first divergence steer to, then by
+their distance in lines from the first divergence (the base object's /Z7 line
+table). The search compiles every site alone, then a greedy accumulation and
+the pairs of the edits that raise the score, then random combinations of the
+edits that moved the body, until the budget is spent; equal texts compile
+once. Each variant is scored like the strict census: strict bytes in place,
+the census score (the strict instruction similarity of
+`tools/linked_accuracy.py`), aligned instructions and the shape kind, with
+every other function of the object whose code changed or whose score fell.
+A result is a lead: a form taken into the source still needs objproof, the
+build, the strict census and its unit doc entry. When many unrelated edits
+give the same small gain, the bytes do not single any of them out.
+
+```bash
+PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --budget 48 -j 2
+PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --dry-run      # base, ranked sites, template
+PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --sites-only   # sites, without VC6
+PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --kinds loop,invert
+```
+
+Output goes to `work/mutation-search/<VA>/`: the template, `results.jsonl`
+(every variant's edits and scores), `report.json` (with the
+`tools/sweep_variants.py` command that sweeps the same template) and the best
+five as `best_<n>.cpp` and `best_<n>.diff`.
