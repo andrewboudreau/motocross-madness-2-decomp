@@ -466,8 +466,8 @@ extern "C" long __stdcall DirectPlayLobbyCreateA(GUID* provider,
 //! codegen: the size query's own failure test; the interfaces in retail's zero-store order -> NET.md#networkinterfaceconnectusinglobby
 long NetworkInterface::ConnectUsingLobby()
 {
-    DirectPlay4A* baseDirectPlay = NULL;
-    DirectPlay4A* directPlay4 = NULL;
+    IDirectPlay4A* baseDirectPlay = NULL;
+    IDirectPlay4A* directPlay4 = NULL;
     DirectPlayLobby3A* baseLobby = NULL;
     NetConnection* connection = NULL;
     unsigned long size;
@@ -1651,7 +1651,7 @@ int __stdcall EnumConnectionsCallback(const GUID* provider, void* connection, un
                                     const NetName* name, unsigned long, void* context)
 {
     ConnectionInfoType* connections = (ConnectionInfoType*)context;
-    DirectPlay4A* directPlay = NULL;
+    IDirectPlay4A* directPlay = NULL;
     long result = 0;
 
     if ((*provider == DPSPGUID_IPX || *provider == DPSPGUID_MODEM ||

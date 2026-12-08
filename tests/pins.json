@@ -1572,7 +1572,7 @@
     "startup_list:src/krusty2/trkgame.cpp": {
       "covers": ["src/krusty2/trkgame.cpp"],
       "tests": ["tests/test_startup_list_constructors.py"],
-      "value": {"sections": 76, "relocations": 395, "sha256": "c083e21197f76a5d83acbb6647e924454fcc83a8cc39e4c041bd2d29a645f3dd"}
+      "value": {"sections": 76, "relocations": 395, "sha256": "0997e18a537c70136dcaabcbcca55490d5fcf1758f4025aa2ba651da99ab86e7"}
     },
     "startup_list:src/krusty2/uiinfo.cpp": {
       "covers": ["src/krusty2/uiinfo.cpp"],

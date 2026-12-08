@@ -7780,7 +7780,7 @@ CASES = [
         'name': 'MSZoneInterface.cpp zone helper 0x4aa350',
         'bindings': 'src/krusty2/MSZoneInterface.bindings.json',
         'source': 'src/krusty2/MSZoneInterface.cpp',
-        'symbol': '?SetDirectPlay@MSZoneInterface@@QAEXPAUDirectPlay4A@@PAUDirectPlayLobby3A@@@Z',
+        'symbol': '?SetDirectPlay@MSZoneInterface@@QAEXPAUIDirectPlay4A@@PAUDirectPlayLobby3A@@@Z',
         'target_va': '0x004aa350',
         'target_size': 16,
         'reason': 'between this file xrefs',

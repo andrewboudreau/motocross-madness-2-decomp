@@ -80,7 +80,7 @@ MSZoneInterfaceBase::MSZoneInterfaceBase()
     lobby = NULL;
 }
 
-void MSZoneInterface::SetDirectPlay(DirectPlay4A* a, DirectPlayLobby3A* b)
+void MSZoneInterface::SetDirectPlay(IDirectPlay4A* a, DirectPlayLobby3A* b)
 {
     directPlay = a;
     lobby = b;

@@ -13,7 +13,7 @@ struct _GUID;
 
 // DirectPlay's IDirectPlay4A and IDirectPlayLobby3A, declared here because
 // VC6's DPLAY.H predates IDirectPlay4.
-struct DirectPlay4A {
+struct IDirectPlay4A {
     virtual long __stdcall QueryInterface(const _GUID& iid, void** result);
     virtual unsigned long __stdcall AddRef();
     virtual unsigned long __stdcall Release();
@@ -96,7 +96,7 @@ struct DirectPlayLobby3A {
     virtual long __stdcall QueryInterface(const _GUID& iid, void** result);
     virtual unsigned long __stdcall AddRef();
     virtual unsigned long __stdcall Release();
-    virtual long __stdcall Connect(unsigned long flags, DirectPlay4A** result, void* outer);
+    virtual long __stdcall Connect(unsigned long flags, IDirectPlay4A** result, void* outer);
     virtual long __stdcall CreateAddress(const _GUID& provider, const _GUID& dataType,
                                          const void* data, unsigned long dataSize, void* address,
                                          unsigned long* addressSize);
@@ -399,7 +399,7 @@ public:
     long EnumSessions(SessionInfoType* sessions, int* count, unsigned long flags);
     long EnumPlayers(_GUID* session, PlayerInfoType* entries, int* count);
 
-    DirectPlay4A* LpDirectPlayX;
+    IDirectPlay4A* LpDirectPlayX;
     DirectPlayLobby3A* lobby;
     int localPlayer;                                     // local player id
     int isHost;                                         // 1 after CreateSession or a DPSYS_HOST message (KrustyUI::OnNetworkMessage); 0 after JoinSession
