@@ -1,13 +1,13 @@
 [
   {
     "class": "BoundingBoxTreeBuild",
-    "source": "../../../src/krusty2/CollisionTransforms.cpp",
+    "source": "../../../src/krusty2/BoxTransform.cpp",
     "candidate_symbol_contains": "?InvertRigidTransform@@",
     "target_va": "0x0042e2b0",
     "target_size": 144,
     "expect": "exact",
     "notes": "Complete strict body; no __FILE__ ownership claim. Direct CollisionObject callers at 0x4399be/0x439a47 now use the shared Matrix4 declaration. Same in-place transpose/translation algorithm as the builder inline.",
-    "bindings": "../../../src/krusty2/CollisionTransforms.bindings.json"
+    "bindings": "../../../src/krusty2/BoxTransform.bindings.json"
   },
   {
     "class": "BoundingBoxTreeQuery",

@@ -55,7 +55,7 @@ inline void TransformPoint(TreeVec3* out, TreeVec3 v, const TreeMatrix4* m)
 }
 
 // Inverts a rigid transform in place: transposes the rotation, then rotates the
-// translation back and negates it. CollisionTransforms.cpp's InvertRigidTransform
+// translation back and negates it. BoxTransform.cpp's InvertRigidTransform
 // is the out-of-line copy.
 //! codegen: through the pointer, not on the caller's matrix -> BOUNDINGBOXTREE.md#helpers
 inline void InvertRigid(TreeMatrix4* m)

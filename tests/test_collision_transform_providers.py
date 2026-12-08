@@ -49,7 +49,7 @@ class CollisionTransformProviders(unittest.TestCase):
                 self.assertEqual(call[0],0xe8)
                 self.assertEqual(site+5+struct.unpack('<i',call[1:])[0],target)
         sources = {
-            'CollisionTransforms':'src/krusty2/CollisionTransforms.cpp',
+            'BoxTransform':'src/krusty2/BoxTransform.cpp',
             'CollisionObject':'src/krusty2/CollisionObject.cpp',
             'BoundingBoxTreeQuery':'src/krusty2/BoundingBoxTreeQuery.cpp',
         }
@@ -68,7 +68,7 @@ class CollisionTransformProviders(unittest.TestCase):
                 objects[name]=CoffObject(compile_source(source,name))
             def definitions(obj):
                 return {s.name for s in obj.symbols if s.storage_class==2 and s.section_number>0}
-            provider=objects['CollisionTransforms']
+            provider=objects['BoxTransform']
             self.assertIn(INVERSE,definitions(provider))
             # MoveBox lies among BoundingBoxTreeQuery.cpp's functions in retail; U4 moved it there.
             self.assertNotIn(MOVE,definitions(provider))
@@ -92,7 +92,7 @@ class CollisionTransformProviders(unittest.TestCase):
                     self.assertTrue(report['strict_exact'],report)
                     self.assertEqual(report['candidate_size'],target['target_size'])
                     matched.add((name,int(target['target_va'],0)))
-            self.assertTrue({('BoundingBoxTreeQuery',0x428db0),('CollisionTransforms',0x42e2b0)}<=matched)
+            self.assertTrue({('BoundingBoxTreeQuery',0x428db0),('BoxTransform',0x42e2b0)}<=matched)
             def imports(obj):
                 return {obj.symbol_by_index[r.symbol_index].name for r in obj.relocations
                         if obj.symbol_by_index[r.symbol_index].section_number==0}
@@ -117,7 +117,7 @@ class CollisionTransformProviders(unittest.TestCase):
                 executable=Path(tmp)/'transforms.exe'
                 result=subprocess.run([str(linker),'/nologo','/subsystem:console',
                     '/out:'+str(executable),'/libpath:'+str(libraries),
-                    str(Path(tmp)/'CollisionTransforms.obj'),str(movebox_object),str(fixture)],
+                    str(Path(tmp)/'BoxTransform.obj'),str(movebox_object),str(fixture)],
                     capture_output=True,text=True,encoding='latin-1')
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 result=subprocess.run([str(executable)],capture_output=True,text=True,timeout=30)

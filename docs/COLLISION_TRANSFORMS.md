@@ -1,8 +1,10 @@
 # Collision transform providers
 
 Two complete readable C++ bodies: `InvertRigidTransform` in
-`src/krusty2/CollisionTransforms.cpp`, whose filename does not claim
-original translation-unit identity, and `MoveBox`, which U4 moved into
+`src/krusty2/BoxTransform.cpp`, whose filename does not claim
+original translation-unit identity (U4 renamed `CollisionTransforms.cpp` to
+sort between BoundingBoxTreeBuild.cpp and Camera.cpp, whose code brackets
+the inverse), and `MoveBox`, which U4 moved into
 `src/krusty2/BoundingBoxTreeQuery.cpp`: retail places it between that
 unit's TreeBoxOverlap `0x00428c20` and GrowBoxByTransformedBox `0x004290d0`,
 inside the object whose two initializer sets (`0x00424690..` and
@@ -22,7 +24,7 @@ it from LeafNodeQuery. CollisionObject's
 former `CollisionInvertRigidCall` now imports `InvertRigidTransform(Matrix4*)`.
 The calling convention, pointer layout and caller instructions are preserved.
 These supply two previously missing linker names, with no new game dependency:
-CollisionTransforms.cpp's object's only undefined symbol is the CRT
+BoxTransform.cpp's object's only undefined symbol is the CRT
 `__fltused` marker.
 
 MoveBox expands a center/half-extents box to contain both its original and
@@ -46,7 +48,7 @@ query-unit attribution rests on the code and initializer order above. Neither
 promotion relies on a shared tiny-address alias.
 
 The Math3D header naturally emits four private vector constants and four
-initializer entries in CollisionTransforms.cpp's object. Their storage remains
+initializer entries in BoxTransform.cpp's object. Their storage remains
 local to the object; retail has no initializer set between BoundingBoxTreeBuild's
 (`.CRT$XCU` 45 to 48) and Camera's (49 to 52), so this set is ours, and no
 original TU identity is claimed.
@@ -67,7 +69,7 @@ non-rigid diagnostic input. No retail code is loaded by that executable.
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_collision_transform_providers.py -v
-python tools/run_physics_samples.py --compiler vc6 --vc6-root work/vc6sp3-disc --profile vc6_o2_mt --source src/krusty2/CollisionTransforms.cpp --source src/krusty2/CollisionObject.cpp --source src/krusty2/BoundingBoxTreeQuery.cpp --strict
+python tools/run_physics_samples.py --compiler vc6 --vc6-root work/vc6sp3-disc --profile vc6_o2_mt --source src/krusty2/BoxTransform.cpp --source src/krusty2/CollisionObject.cpp --source src/krusty2/BoundingBoxTreeQuery.cpp --strict
 ```
 
 These proofs supply collision helpers; they do not establish a linked game or

@@ -111,7 +111,7 @@ matches only through these pointer-taking inline helpers (`InvertRigid(&m)`,
 matrix make VC6 order the x87 operands differently. TransformPoint is
 Vec3TransformPoint `0x0042a510` written out inline, with the same signature.
 BuildModelBoxTree `0x0042dc90` inlines exactly InvertRigid's body; the
-out-of-line copy `0x0042e2b0` is CollisionTransforms.cpp's
+out-of-line copy `0x0042e2b0` is BoxTransform.cpp's
 InvertRigidTransform. The header tags both `//! codegen`.
 
 ### ChooseTriangleSplit
