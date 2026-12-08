@@ -88,10 +88,6 @@ ConstraintMethodCollisionModel::ConstraintMethodCollisionModel(int flags) : Coll
     maxSpeed = 0;
 }
 
-void ConstraintMethodCollisionModel::UnknownVirtualSlot2()
-{
-}
-
 ConstraintMethodCollisionModel::~ConstraintMethodCollisionModel()
 {
 }

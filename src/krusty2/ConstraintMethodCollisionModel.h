@@ -25,7 +25,7 @@ struct ConstraintProbe {
 class ConstraintMethodCollisionModel : public CollisionObject {
 public:
     ConstraintMethodCollisionModel(int flags);
-    virtual void UnknownVirtualSlot2();                      // empty
+    virtual void UnknownVirtualSlot2() {}
 
     // GameObject's virtuals.
     virtual ~ConstraintMethodCollisionModel();
