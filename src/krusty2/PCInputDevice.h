@@ -53,7 +53,7 @@ struct IDirectInputDevice7A {
     virtual long __stdcall Initialize(void* instance, unsigned long version, const struct Guid& guid);
     virtual long __stdcall CreateEffect(const struct Guid& type,
                                            const struct DIEffect* params,
-                                           struct DirectInputEffect** effect,
+                                           struct IDirectInputEffect** effect,
                                            void* outer);
     virtual long __stdcall EnumEffects(int (__stdcall* callback)(const struct DIEffectInfo*, void*),
                                            void* context, unsigned long type);

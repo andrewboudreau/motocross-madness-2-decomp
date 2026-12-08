@@ -53,7 +53,7 @@ struct DIJoyState {
 
 // A force-feedback effect (PCJoystickDevice::effects), with
 // IDirectInputEffect's methods in their order.
-struct DirectInputEffect {
+struct IDirectInputEffect {
     virtual long __stdcall QueryInterface(const struct Guid& iid, void** object);
     virtual long __stdcall AddRef();
     virtual long __stdcall Release();
@@ -120,7 +120,7 @@ public:
     void SetJoystickFilter(unsigned char value);    // KrustyUI / OptionProcs pass the "JoystickFilter" registry flag
 
 protected:
-    DirectInputEffect* effects[5];        // released by ReleaseEffects
+    IDirectInputEffect* effects[5];       // released by ReleaseEffects
     float axisMaximums[6];                     // axis ranges (flip base for axes 1, 2)
     float previousRawAxes[6];                  // previous raw axis values
     float deadZoneScales[6];                   // dead-zone scale per axis
