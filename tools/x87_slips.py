@@ -145,7 +145,9 @@ def hint(slip: dict, kinds: list[str], stores: list[list]) -> str:
 
 
 def line_table(obj_path: Path) -> dict:
-    """Section -> [(offset, line)] from /Z7 COFF line numbers."""
+    """Section -> [(offset, line)] from /Z7 COFF line numbers. A function's entries count from the
+    line of its `.bf` record, the opening brace: the line after the brace is number 1, so the
+    source line is the brace's line plus the entry's number."""
     d = obj_path.read_bytes()
     _, ns, _, sp, nsym, _, _ = struct.unpack_from('<HHIIIHH', d, 0)
     syms = {}
@@ -177,7 +179,7 @@ def line_table(obj_path: Path) -> dict:
             if ln == 0:
                 fn = a
                 continue
-            ent.append((a, base.get(fn, 1) + ln - 1))
+            ent.append((a, base.get(fn, 0) + ln))
         secs[s + 1] = ent
     return secs
 
