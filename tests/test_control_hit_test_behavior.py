@@ -108,7 +108,8 @@ class ControlHitTestBehaviorTests(unittest.TestCase):
                 return text[start:end]
             ui=(ROOT/'src/krusty2/gameui.cpp').read_text();tg=(ROOT/'src/krusty2/Tgafile.cpp').read_text()
             helper_file=output/'helpers.cpp'
-            helper_file.write_text('#include "GameUi.h"\n#include "Tgafile.h"\n'
+            # NULL as VC98's headers define it in C++ (the unit has it from <stdio.h>).
+            helper_file.write_text('#ifndef NULL\n#define NULL 0\n#endif\n#include "GameUi.h"\n#include "Tgafile.h"\n'
                 'class ActualControl:public UIControl {public:TextureMap* Query(int);};\n'
                 'class ActualMulti:public UIMultiState {public:TextureMap* Query(int);};\n'+
                 extract(ui,'TextureMap* UIControl::GetStateTexture(').replace('UIControl::GetStateTexture','ActualControl::Query')+'\n'+

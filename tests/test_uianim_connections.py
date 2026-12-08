@@ -198,7 +198,8 @@ class UIAnimConnectionsTests(unittest.TestCase):
                     ROOT/'src/krusty2/gameui.bindings.json')['strict_exact'])
                 strict += 1
             source = output/'getter.cpp'
-            source.write_text('#include "GameUi.h"\n' + extract(
+            # NULL as VC98's headers define it in C++ (the unit has it from <stdio.h>).
+            source.write_text('#ifndef NULL\n#define NULL 0\n#endif\n#include "GameUi.h"\n' + extract(
                 (ROOT/'src/krusty2/gameui.cpp').read_text(),
                 'TextureMap* UIAnim::GetCurrentTexture(') + '\n')
             getter_path, getter = compile_source(source, 'getter', True)
