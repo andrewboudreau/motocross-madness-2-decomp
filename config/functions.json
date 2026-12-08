@@ -1,6 +1,6 @@
 {
   "about": "The function registry: a row per retail VA, hand fields a person decides (unit, diagnosis, reason, doc, note, extent) and the census measures (measured). tools/function_registry.py checks, updates and imports it and writes docs/NONEXACT.md; docs/TOOLCHAIN.md, \"Function registry\", has the rules.",
-  "census": {"label": "build-90ch8101 at e36eb9b5", "min_size": 32},
+  "census": {"label": "build-vnf1c17z at 6640f39c", "min_size": 32},
   "lanes": {
     "src/krusty2/BackgroundImage.cpp": "render",
     "src/krusty2/Bike.cpp": "rider",
@@ -544,7 +544,7 @@
       "reason": "frame: retail's frame is 0x9c74 against our 0x9bf4 for its unreferenced 0x80-byte local (GAMEUI.md); VC6 also cross-jumps the three sound load sites the other way (retail's first site jumps forward into the second, +0x1419..+0x144c, and the third back, +0x14cd), counts the 10-entry loop up (+0xbd4) where retail counts a hidden copy down (+0xb99..+0xbe9), and caches 1 in ebx (+0x1e47, +0x2a0a) where retail pushes and stores immediates",
       "doc": "GAMEUI.md#uidialogreaddialogresource",
       "note": "17 code diffs: `mov eax, 0x64` vs `mov ecx, 0x64 ; mov eax, 1 ; mov [esp +~`; `mov eax, 1` vs `mov [esp + N], eax`; frame 0x9bf4 vs 0x9c74, slot order differs",
-      "measured": {"symbol": "?ReadDialogResource@UIDialog@@QAEHPAXH@Z", "object": "gameui.obj", "score": 0.837, "size": 16120, "first_divergence": {"offset": 14, "retail": "mov eax, 0x9c74", "built": "mov eax, 0x9bf4"}, "shape": {"kind": "structural", "insns": [4418, 4418], "diffs": [832, 374, 787, 245], "calls": false, "misreads": null}}
+      "measured": {"symbol": "?ReadDialogResource@UIDialog@@QAEHPAXH@Z", "object": "gameui.obj", "score": 0.837, "size": 16120, "first_divergence": {"offset": 14, "retail": "mov eax, 0x9c74", "built": "mov eax, 0x9bf4"}, "shape": {"kind": "structural", "insns": [4418, 4418], "diffs": [830, 372, 785, 243], "calls": false, "misreads": null}}
     },
     "0x004734c0": {
       "unit": "src/krusty2/gameui.cpp",
