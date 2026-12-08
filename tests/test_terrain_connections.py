@@ -93,6 +93,9 @@ PARTIAL = (
     # QueryGround's if/else flat branches and TerrainLengthSq renumber the EH
     # label once more ($L9373 -> $L9376); the body bytes and the other 64
     # relocation records are identical.
+    # Grid1.h's ReadExtraData declaration ($L9376 -> $L9378) and Terrain.h's
+    # TerrainPeakHold typedef going (W6 T2, $L9378 -> $L9377) renumber it
+    # again; the body bytes and the other 64 relocation records are identical.
     ('?Load@Terrain@@', 0x5059d0),
     # Intentional cell-conversion repair, verified at the actual first-cell
     # boundary in test_terrain_cell_conversion; full interpolation remains partial.

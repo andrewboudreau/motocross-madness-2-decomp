@@ -20,8 +20,8 @@ chronology. Replace this file when the state changes; don't append to it.
 | Game build `python tools/build_game.py` | Every unit compiles and links ([progress page](DECOMPILATION_PROGRESS.md#current-indicators)); no sample or bring-up code is linked. Last live run 2026-11-05; see ROADMAP W2. |
 | `tools/audit_bindings.py` | 206 files, 14339 bindings, 0 findings; `tools/stale_bindings.py` finds no key that no built object names |
 | Data comparer `python tools/linked_data_accuracy.py` | Every bound data symbol equals retail: game 724, string literals 2,146, `__real` 340, GUIDs 89, RTTI records 1,266, EH tables 791, all bound (104 bytes unknown: funclet pointers in 5 nonexact functions), vtables and COL words 545 (36 bytes in 9 slots differ; none unknown). Unbound: 33 `.bss` header-static copies, 110 `__FILE__` paths, 20 GUIDs. 148 retail data runs no bound symbol covers, each with a class ([REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)) |
-| Full pytest suite (with private inputs) | 1205 passed, 11 skipped (2026-12-08, after W7 round 9; three shards, `test_emu_diff` about 22 min); `test_emu_diff` needs a game build in the checkout, or `vehicle_simulate_frame` faults on the retail side |
-| `make test` (no private inputs) | 1216 tests OK, 228 skipped |
+| Full pytest suite (with private inputs) | 1206 passed, 11 skipped (2026-12-08, after W6 T2; three shards, `test_emu_diff` about 22 min); `test_emu_diff` needs a game build in the checkout, or `vehicle_simulate_frame` faults on the retail side |
+| `make test` (no private inputs) | 1217 tests OK, 229 skipped |
 | Pin registry `python tools/pins.py --check` | 340 pins in 60 groups in `tests/pins.json`, all current. Candidate sizes, strict scores, case counts and relocation inventories of our build live there too: `tools/pins.py --update --for UNIT` repins them after a matching change ([TOOLCHAIN.md](TOOLCHAIN.md)) |
 | Nonexact behaviour proof `python tools/nonexact_proof.py` | All 161 nonexact rows proven, 316,889 of 316,889 bytes: no difference from retail at fpcw 0x27f and 0x7f, every probe reached, every planted mutation caught. 151 rows on d02ab4cb (build-vpacsd87, 71 min at `-j 4`); the six rows W7 round 7 changed again on its build (build-34ybsfi6, 212 s at `-j 4`), and the four round 8 changed on its build (build-796nbtaw, 241 s at `-j 4`). ReadAnimations runs without retail's own sltPath overflow ([NONEXACT_PROOF.md](NONEXACT_PROOF.md#writelisting-and-readanimations)). |
 | Doc lint `python tools/doc_lint.py --summary` | No dead path or anchor in the 301 tracked docs; static_check fails on any rise above `config/doc_lint_baseline.json` ([TOOLCHAIN.md](TOOLCHAIN.md#doc-lint)) |
@@ -44,6 +44,7 @@ reason cited from the aligned listing (ROADMAP W7).
 
 | Commit | Change |
 |---|---|
+| 63a3a7596..896a6a022 | W6 T2: each of the game's 22 DirectX 7 and DirectShow interfaces has one declaration under its SDK name, with the SDK's slot order and method names, in the headers of the units that call them, and five typedef aliases give way to the classes they named ([NAMING](NAMING.md#directx-interfaces-under-their-sdk-names-2026-12-08)). Seven unit copies and three aliases stay, each tagged `codegen` with the declaration-count shift that blocks it ([ORIGINAL_UNITS](ORIGINAL_UNITS.md#directx-interfaces)). Every object IDENTICAL, NAME-ONLY or COMDAT-ORDER; 14 functions bind under their new mangled names; census 0 regressions, sentinels unchanged; Terrain::Load's pin follows an EH label renumbering. ReadDialogResource writes the font flags bold first, which VC6 stores in retail's order ([GAMEUI](GAMEUI.md#uidialogreaddialogresource)). Left: the DirectX GUID block. |
 | 80492c193..a6078ad1a | W4 U5 part B: six files fold into their units and two give up part of their data, 202 units to 196, every code byte unchanged (objproof per move; census 0 regressions; the data comparer finds the moved rows equal). Strong: KrustyBikeState's words lie inside KrustyBike.obj's `.data`/`.bss`, BikeRaceDebugState's hit flags among BikeAI.obj's statics and its LOD row before bikerace.obj's GraphicsTest descriptor, the near and far planes right before Camera's vtable. Provisional, by class or only reader: QuatState, SceneCallbacks, SceneArchiveFinderLifetime, GameplayDefaults' three bodies (folds that name no owner), CollisionCallbacks and the rest of GraphicsState's. VC6 puts an object's plain `.data`/`.rdata` ahead of its COMDATs ([GRAPHICS_STATE](GRAPHICS_STATE.md#owners)). Findings left for U4/U6: ReportDirectDrawError 0x4c86e0 and the DDERR strings head PCVideoCard.obj's code (the repo keeps them at PCTexMap.cpp's end), PickDevice.cpp and DeviceSetup.cpp are each likely two objects, and bikerace.obj's `.data` opens with grid row-table copies bikerace.cpp does not define. The files that stay: [ORIGINAL_UNITS](ORIGINAL_UNITS.md#files-without-an-owning-unit). |
 | 04da1118..fa9c718f | W7 round 9: `tools/variant_checks.py` checks a variant at retail's bytes, the order of its stores, loads and calls (each owned by the statement whose source expects it, else by its /Z7 line) and its loops' guard, back edge and counter and its branches' arm order; `mutation_search` ranks a contradicted variant below the sound ones (`--try`, `--no-checks`), and `x87_slips` counts /Z7 lines from the opening brace. Track::PlaceNear 0x517340 links a candidate after filling it (0.626 to 0.630, strict kept; the order check supports it). The first sweep's other leads and the 200-variant sweeps of SimulateLookAhead and ReadDialogResource are recorded as not taken in BIKEAI, CARPROCEDURAL, TERRAINSHADOW and PCVIDEOCARD. `accuracy_diff` 1 better, 0 regressions; sentinels unchanged. |
 | f300633e, 4c860770 | W3: the census and the data comparer bind every registered function: both calibration blocks (`CASES +=` was skipped), case symbols that are part of a name (found in the case's unit, as calibration finds them), the `<Unit>.targets.json` manifests and fragments unique only in their unit. The census scores 17 more bodies of 32 bytes or more (2,164 B), all strict exact; the 161 nonexact rows are unchanged. With `__purecall` bound by content, no vtable slot is unknown (630 before) and 9 differ ([REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)). W8: the progress page and the README's status are generated from `config/decompilation_progress.json` (`tools/decompilation_progress.py --census` copies a strict census in) and the tree; static_check and CI fail when either is stale, and VC6_MATCHING, GAME_BUILD, BUILD_TO_RACE, ROADMAP and this file point at the page instead of repeating numbers that had drifted. `accuracy_diff` 0 regressions (17 gained), registry equal, sentinels unchanged. |
@@ -227,6 +228,21 @@ code 0x407440 and 0x47caa0, frame 0x44b200 and 0x46a920.
   combination of those headers' bodies moves DrawSelection and also
   CreateRacers or AddCircuitRow
   ([REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)).
+  After W6 T2 (2026-12-08), counted from before it: bikerace.cpp is at
+  k = 20, so its includes may move by 0, +3..+8 or -3 but not +1 or +2;
+  ProCircuitProcs.cpp and SelectGamePicProcs.cpp are at k = 23;
+  TextureCache.cpp is at k = 0, and DrawSelection holds at 0, 28..36,
+  40..50 and 55..63; the `edit_box_draw_compare` fixture's Setup holds at
+  0..7 and 13 ([ORIGINAL_UNITS](ORIGINAL_UNITS.md#directx-interfaces)).
+- **DDRAW.H.** VC98's DDRAW.H declares IDirectDrawClipper and
+  IDirectDrawPalette as `RenderInterfaces.h` does, so DetectDirectX.cpp and
+  the `device_setup_compare` fixture, which include DDRAW.H, must never
+  include `RenderInterfaces.h`.
+- **Pins that hash label names.** objproof IDENTICAL compares bytes and
+  relocation targets, but a pin that hashes `$L` label names (Terrain::Load's
+  in `test_terrain_connections`) moves when a header changes the declaration
+  count. After a header change, run `tools/pins.py --check --for` with the
+  changed paths.
 - **Member renames.** `tools/rename_members.py` rewrites a member access per
   line, so a line that also reads another struct's member of the same name
   gets that one renamed too; VC6 then names the other struct, and the line

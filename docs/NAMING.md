@@ -232,9 +232,11 @@ Each type is a slot-ordered view of a COM interface (`this` on the stack,
 `__stdcall`). Every decoded slot index and argument count matches the
 DirectX 7 / DirectShow SDK interface named, and the IID the game passes (in
 `.rdata`; DirectXGuids.cpp holds the ones the bundled DXGUID.LIB lacks) or
-the creating call identifies the interface. The names drop the SDK's `I`
-prefix, as `DirectDrawSurface` did, so no SDK type is used and the mangled
-names stay ours. Uncalled slots keep `UnknownMethodN`.
+the creating call identifies the interface. Wave 4 dropped the SDK's `I`
+prefix, as `DirectDrawSurface` did, to keep SDK types out of the mangled
+names and left uncalled slots as `UnknownMethodN`. Since 2026-12-08 each
+interface has the SDK's name and method names
+([below](#directx-interfaces-under-their-sdk-names-2026-12-08)).
 
 | Old name | New name | Interface | Tier | Evidence |
 | --- | --- | --- | --- | --- |
@@ -6077,3 +6079,46 @@ the developers used it, so every other name stays ours.
 | `g_TrackGame` (`0x0056e26c`) | `LpGame` | 1 | `"LpGame->LpNetworkInterface invalid = 0x%x \n"` (`0x0056ecb4`, pushed at `0x004af909`), formatted over the global's network interface pointer. |
 | `Game::network` (+8) | `LpNetworkInterface` | 1 | The same message. |
 | `NetworkInterface::directPlay` | `LpDirectPlayX` | 1 | `"LpDirectPlayX invalid = 0x%x\n"` (`0x0056ec94`, pushed at `0x004af916`), printed when the interface's DirectPlay pointer is null. A local of the same name in EnumConnectionsCallback and `MSZoneInterfaceBase::directPlay` are other objects and keep their names. |
+
+## DirectX interfaces under their SDK names (2026-12-08)
+
+ROADMAP W6 T2. The game calls DirectX 7 and DirectShow interfaces that only
+the DirectX 7 SDK's headers declare, so its developers built against them.
+Each interface now has one declaration under the SDK's name, in the header
+of the units that call it, with the SDK's slot order and method names up to
+the last slot a unit calls ([ORIGINAL_UNITS](ORIGINAL_UNITS.md#directx-interfaces)).
+Five typedef aliases give way to the class they named. Only mangled names
+change: every object is IDENTICAL, NAME-ONLY or COMDAT-ORDER, and bindings,
+calibration cases, fixtures and pins were rekeyed. The copies and aliases
+that stay, and why, are in ORIGINAL_UNITS.
+
+| Old name | Name | Tier | Evidence |
+| --- | --- | --- | --- |
+| `DirectDraw` | `IDirectDraw7` | 1 | IID_IDirectDraw7 (`0x005560b0`) with the `DirectDrawCreateEx` import. |
+| `DirectDrawSurface`, `GuiDirectDrawSurface` (GUIManager.h's 29-slot copy, deleted) | `IDirectDrawSurface7` | 2 | Created by IDirectDraw7::CreateSurface; the slot indices and argument counts of its earlier row. |
+| `DirectDrawClipper` | `IDirectDrawClipper` | 2 | Created by IDirectDraw7::CreateClipper (slot 4). |
+| `DirectDrawPalette` | `IDirectDrawPalette` | 2 | Created by IDirectDraw7::CreatePalette (slot 5). |
+| `DirectDrawGammaControl` | `IDirectDrawGammaControl` | 1 | IID_IDirectDrawGammaControl (`0x00556140`). |
+| `Direct3D` | `IDirect3D7` | 1 | IID_IDirect3D7 (`0x00556180`), queried from IDirectDraw7. |
+| `Direct3DDevice` | `IDirect3DDevice7` | 2 | Created by IDirect3D7::CreateDevice (slot 4). |
+| `TerrainDevice::SlotN` (Terrain.cpp's copy) | IDirect3DDevice7's method names, `QueryInterface` (0) to `ValidateDevice` (38) | 2 | The copy's slots are IDirect3DDevice7's in SDK order; Render3D calls SetTexture and ValidateDevice with their arguments. |
+| `ParticleVertexBuffer` | `IDirect3DVertexBuffer7` | 2 | Created by IDirect3D7::CreateVertexBuffer (slot 5); Render3D calls ProcessVertices (slot 5). |
+| `DirectSound` | `IDirectSound` | 2 | The result of the `DirectSoundCreate` import. |
+| `DirectSoundBuffer` | `IDirectSoundBuffer` | 2 | Created by IDirectSound::CreateSoundBuffer (slot 3). |
+| `DirectSound3DListener` | `IDirectSound3DListener` | 1 | IID_IDirectSound3DListener (`0x00556c90`). |
+| `DirectSound3DBuffer` | `IDirectSound3DBuffer` | 1 | IID_IDirectSound3DBuffer (`0x00556ca0`). |
+| `DirectSoundNotify` | `IDirectSoundNotify` | 1 | IID_IDirectSoundNotify (`0x00556cd0`). |
+| `KsPropertySet` | `IKsPropertySet` | 1 | IID_IKsPropertySet (`0x00556ce0`). |
+| `AMMultiMediaStream` | `IAMMultiMediaStream` | 1 | IID_IAMMultiMediaStream (`0x00558ed0`) with CLSID_AMMultiMediaStream. |
+| `DirectDrawMediaStream` | `IDirectDrawMediaStream` | 1 | IID_IDirectDrawMediaStream (`0x00558e90`). |
+| `DirectDrawStreamSample` | `IDirectDrawStreamSample` | 2 | Created by IDirectDrawMediaStream::CreateSample (slot 13). |
+| `DirectInput7` | `IDirectInput7A` | 1 | IID_IDirectInput7A (`0x005569e0`), passed to `DirectInputCreateEx`. |
+| `DirectInputDevice` | `IDirectInputDevice7A` | 1 | IID_IDirectInputDevice7A (`0x00556a50`). |
+| `DirectInputEffect` | `IDirectInputEffect` | 2 | Created by IDirectInputDevice7A::CreateEffect (slot 18). |
+| `DirectPlay4A` | `IDirectPlay4A` | 1 | IID_IDirectPlay4A (`0x005567b0`). |
+| `DirectPlayLobby3A` | `IDirectPlayLobby3A` | 1 | IID_IDirectPlayLobby3A (`0x00556870`). |
+| `SceneItem` (D3DIMSoultreeMotnctrl.cpp) | `SoultreeMaterial` | 1 | The class's RTTI name; the typedef only renamed it. |
+| `MorphBastardNode` (MorphBastardModifier.h) | `SoultreeObject` | 1 | The class's RTTI name. |
+| `CollisionFileStream` | `FileStream` | 2 | The class it aliased. |
+| `TerrainPeakHold` | `PeakHold` | 2 | The class it aliased. |
+| `VehicleSteerState` | `SteeringControl` | 2 | The class it aliased. |
