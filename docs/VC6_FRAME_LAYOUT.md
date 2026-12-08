@@ -330,9 +330,9 @@ branch targets (as instruction indices) in both streams:
   differ too: slot differences plus others (register choice, scheduling,
   operand order, block layout, missing or extra code).
 - **c**: otherwise: no slot differences, the code itself differs. Operand
-  swaps between two frame slots inside one instruction pair (`fld [a]; fadd
-  [b]` against `fld [b]; fadd [a]`) are operand order, not slots, and stay
-  in **c**.
+  swaps between two frame slots inside one instruction pair
+  (`fld [a]; fadd [b]` against `fld [b]; fadd [a]`) are operand order, not
+  slots, and stay in **c**.
 
 The classes were kept in a near-miss index; the function registry's page
 [NONEXACT.md](NONEXACT.md) now lists the nonexact functions with the linked
