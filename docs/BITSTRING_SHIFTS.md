@@ -3,7 +3,7 @@
 ## Functional build review
 
 The two sub-word shifts used by `GR_BitString`'s whole-word wrappers sit in
-[GR_BitString.cpp](../src/krusty2/GR_BitString.cpp) between those wrappers
+[BitString.cpp](../src/krusty2/BitString.cpp) between those wrappers
 and the constructor, in retail order. They are not exact. Names are
 provisional; the unit's file name is not recovered (no `__FILE__`).
 
@@ -19,7 +19,7 @@ pins the two complete nonexact scores.
 
 ## Forms tried
 
-GR_BitString.cpp tags both `//! nonmatching`.
+BitString.cpp tags both `//! nonmatching`.
 
 ### ShiftBitsTowardFront
 
@@ -85,7 +85,7 @@ first return would omit a fill branch. Neither body has calls or an EH handler.
 
 The only undefined symbol in the standalone candidate is
 `?g_WordHighBitMasks@@3PAIA`, already supplied by canonical
-`src/krusty2/GR_BitString.cpp`. Its complete 33-DWORD table at
+`src/krusty2/BitString.cpp`. Its complete 33-DWORD table at
 `0x00568098` matches retail and a separate big-endian mask oracle. Its emitted
 section is writable initialized data; no new storage or CRT initializer is
 introduced by the standalone source.
@@ -101,7 +101,7 @@ The constructor normally supplies zero or -1.
 ## Native validation
 
 `tests/test_bitstring_shifts.py` compiles the actual standalone source and actual
-canonical `GR_BitString.cpp` separately with authentic VC6 `/O2`. Only the
+canonical `BitString.cpp` separately with authentic VC6 `/O2`. Only the
 validation harness uses `/Od`. Its private, hash-pinned retail mapping executes
 the complete retail methods and wrappers. It redirects no retail calls, patches
 no candidate objects, and mocks no math, masks, allocation or external API.

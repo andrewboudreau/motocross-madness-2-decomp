@@ -1,4 +1,4 @@
-// GR_BitString.cpp
+// BitString.cpp
 //
 // Bit strings stored big-endian in 32-bit words: shifting by any number of
 // bits, reversing the bit and byte order, inverting, and the sequential

@@ -17,8 +17,8 @@ from tools.run_calibration import CASES
 from tools.build_game import compile_source as game_compile
 
 ROOT = Path(__file__).resolve().parents[1]
-# ReadBits lives in GR_BitString.cpp, last in retail order.
-CANONICAL = 'src/krusty2/GR_BitString.cpp'
+# ReadBits lives in BitString.cpp, last in retail order.
+CANONICAL = 'src/krusty2/BitString.cpp'
 SOURCE = CANONICAL
 SYMBOL = '?ReadBits@GR_BitString@@QAEIH@Z'
 GLOBALS = {'?g_LowBitMaskTable@@3PAIA','?g_BitReaderWord@@3IA',
@@ -107,7 +107,7 @@ class BitStringReadTests(unittest.TestCase):
             body,size,relocs=candidate.symbol_extent(entry)
             self.assertEqual(size,125)
             self.assertEqual({candidate.symbol_by_index[r.symbol_index].name for r in relocs},GLOBALS)
-            report=compare(retail,candidate,SYMBOL,0x423ef0,125,ROOT/'src/krusty2/GR_BitString.bindings.json')
+            report=compare(retail,candidate,SYMBOL,0x423ef0,125,ROOT/'src/krusty2/BitString.bindings.json')
             self.assertTrue(report['strict_exact'],report)
             self.assertEqual(report['strict_match']['matching_positions'],125)
             self.assertFalse(any(s.name.startswith('.CRT') for s in candidate.sections))

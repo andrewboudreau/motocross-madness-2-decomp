@@ -21,7 +21,7 @@ pairs at `0x00424690`. The `.CRT$XCU` order is bikerace.cpp, `0x00429400`,
 `src/krusty2/BoundingBoxTreeQuery.cpp` (its name is ours); see
 [PHYSICS_VALIDATION](PHYSICS_VALIDATION.md).
 
-**GR_BitString** (`0x004238c0..0x00423f6d`, `src/krusty2/GR_BitString.cpp`;
+**GR_BitString** (`0x004238c0..0x00423f6d`, `src/krusty2/BitString.cpp`;
 file name not recovered). This is a separate unit (strong inference):
 - It has no `__FILE__` and no `$E`.
 - Its `.data` block (`0x00567f90..0x00568227`) holds byte masks, the

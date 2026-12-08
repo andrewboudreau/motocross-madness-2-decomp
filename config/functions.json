@@ -20,7 +20,7 @@
     "src/krusty2/FollowCam.cpp": "render",
     "src/krusty2/FollowRacer.cpp": "shell",
     "src/krusty2/gameui.cpp": "shell",
-    "src/krusty2/GR_BitString.cpp": "render",
+    "src/krusty2/BitString.cpp": "render",
     "src/krusty2/GraphicsTest.cpp": "body",
     "src/krusty2/Grid1.cpp": "render",
     "src/krusty2/Griddraw.cpp": "render",
@@ -198,20 +198,20 @@
       "measured": {"symbol": "?WriteRelativePositions@BikeRace@@QAEXPAUVector3@@0PAXH@Z", "object": "bikerace.obj", "score": 0.972, "size": 2981, "first_divergence": {"offset": 346, "retail": "fstp dword ptr [esp + 0x84]", "built": "fstp dword ptr [esp]"}, "shape": {"kind": "structural", "insns": [875, 885], "diffs": [31, 26, 24, 19], "calls": true, "misreads": null}}
     },
     "0x004239c0": {
-      "unit": "src/krusty2/GR_BitString.cpp",
+      "unit": "src/krusty2/BitString.cpp",
       "diagnosis": "R",
       "reason": "scheduling only: 8 of 150 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order",
       "doc": "BITSTRING_SHIFTS.md#shiftbitstowardfront",
-      "note": "`this` and `count` swap ebx/ebp (retail: this in ebp, count in ebx) and VC6 computes `32 - count` later; re-reading `data` for `src` fixes the allocation but adds a load (148/423, 7 differing instructions) (src/krusty2/GR_BitString.cpp)",
-      "measured": {"symbol": "?ShiftBitsTowardFront@GR_BitString@@QAEXH@Z", "object": "GR_BitString.obj", "score": 0.893, "size": 420, "first_divergence": {"offset": 4, "retail": null, "built": "mov ebx, ecx"}, "shape": {"kind": "scheduling", "insns": [150, 150], "diffs": [22, 30, 8, 8], "calls": true, "misreads": 0}}
+      "note": "`this` and `count` swap ebx/ebp (retail: this in ebp, count in ebx) and VC6 computes `32 - count` later; re-reading `data` for `src` fixes the allocation but adds a load (148/423, 7 differing instructions) (src/krusty2/BitString.cpp)",
+      "measured": {"symbol": "?ShiftBitsTowardFront@GR_BitString@@QAEXH@Z", "object": "BitString.obj", "score": 0.893, "size": 420, "first_divergence": {"offset": 4, "retail": null, "built": "mov ebx, ecx"}, "shape": {"kind": "scheduling", "insns": [150, 150], "diffs": [22, 30, 8, 8], "calls": true, "misreads": 0}}
     },
     "0x00423b70": {
-      "unit": "src/krusty2/GR_BitString.cpp",
+      "unit": "src/krusty2/BitString.cpp",
       "diagnosis": "R",
       "reason": "scheduling only: 8 of 158 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order",
       "doc": "BITSTRING_SHIFTS.md#shiftbitstowardback",
-      "note": "same size and block layout; `dst` and `src` swap esi/edx (retail keeps `src` in esi) and two swap-macro ORs end in the other register (src/krusty2/GR_BitString.cpp)",
-      "measured": {"symbol": "?ShiftBitsTowardBack@GR_BitString@@QAEXH@Z", "object": "GR_BitString.obj", "score": 0.741, "size": 442, "first_divergence": {"offset": 33, "retail": "lea edx, [eax + edi*4 - 4]", "built": "lea esi, [eax + edi*4 - 4]"}, "shape": {"kind": "scheduling", "insns": [158, 158], "diffs": [49, 49, 8, 8], "calls": true, "misreads": 0}}
+      "note": "same size and block layout; `dst` and `src` swap esi/edx (retail keeps `src` in esi) and two swap-macro ORs end in the other register (src/krusty2/BitString.cpp)",
+      "measured": {"symbol": "?ShiftBitsTowardBack@GR_BitString@@QAEXH@Z", "object": "BitString.obj", "score": 0.741, "size": 442, "first_divergence": {"offset": 33, "retail": "lea edx, [eax + edi*4 - 4]", "built": "lea esi, [eax + edi*4 - 4]"}, "shape": {"kind": "scheduling", "insns": [158, 158], "diffs": [49, 49, 8, 8], "calls": true, "misreads": 0}}
     },
     "0x00424690": {
       "extent": {"end": "0x0042ad30", "docs": ["BOUNDINGBOXTREEQUERY.md#boundingboxtreequerycpp"]}

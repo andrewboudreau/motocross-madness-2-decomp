@@ -63,8 +63,8 @@
     "wrecker_constraint": {"how": "tests/test_wrecker_constraint_connections.py pin(obj): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON.", "note": "Every original nondebug byte and relocation destination retained under exactly three verified constructor/method names; only explicitly listed filenames normalize checkout roots."}
   },
   "pins": {
-    "bitstring_read:src/krusty2/GR_BitString.cpp": {
-      "covers": ["src/krusty2/GR_BitString.cpp"],
+    "bitstring_read:src/krusty2/BitString.cpp": {
+      "covers": ["src/krusty2/BitString.cpp"],
       "tests": ["tests/test_bitstring_read.py"],
       "value": {"sections": 23, "relocations": 46, "sha256": "98168be3f555f25047b713aa6e83f9d3560f5a86716e43d150480db298f3c929"}
     },
@@ -114,12 +114,12 @@
       "value": 52
     },
     "case_count:tests/test_bitstring_read.py": {
-      "covers": ["src/krusty2/GR_BitString.cpp", "src/krusty2/Lzw.cpp", "src/krusty2/MemTag.cpp", "tests/test_bitstring_read.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/BitString.cpp", "src/krusty2/Lzw.cpp", "src/krusty2/MemTag.cpp", "tests/test_bitstring_read.py", "tools/run_calibration.py"],
       "tests": ["tests/test_bitstring_read.py"],
       "value": 43
     },
     "case_count:tests/test_bitstring_shifts.py": {
-      "covers": ["src/krusty2/GR_BitString.cpp", "tests/test_bitstring_shifts.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/BitString.cpp", "tests/test_bitstring_shifts.py", "tools/run_calibration.py"],
       "tests": ["tests/test_bitstring_shifts.py"],
       "value": 10
     },
@@ -1269,6 +1269,16 @@
       "tests": ["tests/test_background_dc_behavior.py"],
       "value": {"size": 678, "strict": 115}
     },
+    "score:src/krusty2/BitString.cpp:0x4239c0": {
+      "covers": ["src/krusty2/BitString.cpp"],
+      "tests": ["tests/test_bitstring_shifts.py"],
+      "value": {"size": 420, "strict": 343}
+    },
+    "score:src/krusty2/BitString.cpp:0x423b70": {
+      "covers": ["src/krusty2/BitString.cpp"],
+      "tests": ["tests/test_bitstring_shifts.py"],
+      "value": {"size": 442, "strict": 387}
+    },
     "score:src/krusty2/BoundingBoxTreeBuild.cpp:0x42c260": {
       "covers": ["src/krusty2/BoundingBoxTreeBuild.cpp"],
       "tests": ["tests/test_collision_builder_connections.py"],
@@ -1333,16 +1343,6 @@
       "covers": ["src/krusty2/FollowCam.cpp"],
       "tests": ["tests/test_follow_camera_tick_behavior.py"],
       "value": {"size": 3672, "strict": 3659, "mismatches": [331, 332, 333, 334, 907, 908, 909, 910, 911, 912, 913, 914, 915]}
-    },
-    "score:src/krusty2/GR_BitString.cpp:0x4239c0": {
-      "covers": ["src/krusty2/GR_BitString.cpp"],
-      "tests": ["tests/test_bitstring_shifts.py"],
-      "value": {"size": 420, "strict": 343}
-    },
-    "score:src/krusty2/GR_BitString.cpp:0x423b70": {
-      "covers": ["src/krusty2/GR_BitString.cpp"],
-      "tests": ["tests/test_bitstring_shifts.py"],
-      "value": {"size": 442, "strict": 387}
     },
     "score:src/krusty2/GUIManager.cpp:0x486170": {
       "covers": ["src/krusty2/GUIManager.cpp"],

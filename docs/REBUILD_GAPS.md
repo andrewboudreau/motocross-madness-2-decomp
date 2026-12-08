@@ -67,7 +67,7 @@ registration. The last five ranges (129 bytes) were:
 
 | Range | Content | Registration |
 |---|---|---|
-| `0x00423ef0..0x00423f6d` | `GR_BitString::ReadBits`, called from the LZW decoder at `0x004a041a`, `0x004a043b`, `0x004a0461`, `0x004a05a3` ([BITSTRING_READ](BITSTRING_READ.md)) | in `src/krusty2/GR_BitString.cpp`, strict exact (inline assembly) |
+| `0x00423ef0..0x00423f6d` | `GR_BitString::ReadBits`, called from the LZW decoder at `0x004a041a`, `0x004a043b`, `0x004a0461`, `0x004a05a3` ([BITSTRING_READ](BITSTRING_READ.md)) | in `src/krusty2/BitString.cpp`, strict exact (inline assembly) |
 | `0x00442f40`, `0x00442f50`, `0x00442f60` | a bare `ret` each: the atexit destructors of `DrawCurrentLod`'s function-local statics `viewPosition`, `viewDirection` and `eye`, whose type has an empty destructor. `DrawCurrentLod` pushes them to `atexit` (`0x00535430`) at `0x00441f2b`, `0x00441f0a` and `0x00441642` under guard `0x0057ef24` bits 4, 2 and 1 | calibration `_$E4`, `_$E3`, `_$E2` of `src/krusty2/D3DIMSoulTree.cpp`, strict exact. The unit's object pushes the same symbols under the same guard bits |
 | `0x004bb620` | a bare `ret`: the atexit destructor of `ParticleManager::Render3D`'s `static Matrix4 s_particleWorld` (`0x006898f8`, guard `0x00689154` bit 1), pushed at `0x004bacbb` | calibration `_$E2` of `src/krusty2/Particles.cpp` (the linked `Render3D`, inline asm), strict exact; bindings in `src/krusty2/Particles.bindings.json` |
 
@@ -304,7 +304,7 @@ PCTexMap.cpp; RaceSound.cpp in racesnd.cpp, since renamed to its unit) and 19 ca
 under alphabetical linking (e.g. `trkgame.cpp` after trkgame.cpp,
 `Texmap.cpp` before Texmap.cpp, `ManagedTexture`/`ManagedTextureGroup`/
 `CacheTexture.cpp` in the TextureCache.cpp bracket, `GR_BitString.cpp`
-between bikerace.cpp and BlockAllocator.cpp). For a rebuild these must be
+between bikerace.cpp and BlockAllocator.cpp, since renamed to BitString.cpp). For a rebuild these must be
 merged into, or renamed to, the retail unit that owns their address range.
 
 ## Classes

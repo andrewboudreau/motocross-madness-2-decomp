@@ -33,7 +33,7 @@ instruction markers.
 | VA | Function | Source | State | Evidence |
 |---|---|---|---|---|
 | `0x004a1b00` | `TransformPoints` | src/krusty2/MatrixUtil.cpp | strict 196/196 | `cmp edx, 0` loop test; negative byte offsets counting up to zero; hand-paired `fxch` |
-| `0x00423ef0` | `GR_BitString::ReadBits` | src/krusty2/GR_BitString.cpp | strict 125/125 | `bswap`; `cmp eax, 0`; result stored to a local that the compiled return reloads; `this` never read |
+| `0x00423ef0` | `GR_BitString::ReadBits` | src/krusty2/BitString.cpp | strict 125/125 | `bswap`; `cmp eax, 0`; result stored to a local that the compiled return reloads; `this` never read |
 | `0x004685d0` | `Game::Tick` | src/krusty2/Game.cpp | strict 683/683 | two `rdtsc`; their stamps go through `[ebp-0xc]`/`[ebp-8]` |
 | `0x00488440` | `HiResMeter::SetRenderContext` | src/krusty2/GUIManager.cpp | strict 196/196 | two `rdtsc` around the QPC calibration wait |
 | `0x0045ff80` | `RecordExceptionInfo` | src/krusty2/ExceptionHandler.cpp | strict 1290/1290 | `mov eax, fs:[4]` stored to a local (0x004602ef); VC6 has no FS intrinsic |
@@ -259,7 +259,7 @@ Ranked for the remaining work:
 
 ```bash
 PYTHONPATH=. python tools/match_one.py src/krusty2/MatrixUtil.cpp 0x4a1b00 196 TransformPoints -q
-PYTHONPATH=. python tools/match_one.py src/krusty2/GR_BitString.cpp 0x423ef0 125 ReadBits -q
+PYTHONPATH=. python tools/match_one.py src/krusty2/BitString.cpp 0x423ef0 125 ReadBits -q
 PYTHONPATH=. python tools/match_one.py src/krusty2/Game.cpp 0x4685d0 683 Tick@Game -q
 PYTHONPATH=. python tools/match_one.py src/krusty2/GUIManager.cpp 0x488440 196 SetRenderContext@HiResMeter -q
 PYTHONPATH=. python tools/match_one.py src/krusty2/ExceptionHandler.cpp 0x45ff80 1290 '?RecordExceptionInfo@@YAHPAU_EXCEPTION_POINTERS@@PBD@Z' -q

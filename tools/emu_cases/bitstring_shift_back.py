@@ -6,5 +6,5 @@ from tools.emu_cases.bitstring_shift_front import cases, setup  # noqa: F401
 
 RETAIL_VA = 0x00423b70
 SYMBOL = '?ShiftBitsTowardBack@GR_BitString@@QAEXH@Z'
-SOURCE = 'src/krusty2/GR_BitString.cpp'
+SOURCE = 'src/krusty2/BitString.cpp'
 FPCWS = (0x027f,)   # integer only

@@ -8,7 +8,7 @@ from tools.unit_flag_matrix import ROOT, known_targets, summary
 class UnitFlagMatrixTest(unittest.TestCase):
     def test_targets_cover_calibration_and_physics_entries(self):
         targets = known_targets()
-        bitstring = [t for t in targets if t['source'] == (ROOT / 'src/krusty2/GR_BitString.cpp').resolve()]
+        bitstring = [t for t in targets if t['source'] == (ROOT / 'src/krusty2/BitString.cpp').resolve()]
         self.assertIn(0x00423e90, {t['va'] for t in bitstring})
         # a calibration case compiles with its own include list; the physics manifests'
         # targets compile with src/krusty2 on the include path, as run_physics_samples does

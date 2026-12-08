@@ -52,6 +52,13 @@ Diagnosed: R 57, S 104, not yet 0.
 | `0x0041f1d0` | BikeRace::NextCameraTarget | 0.633 | 881 | S | block layout: retail gives the racers loop's exit its own `AimCamera(caster); return` copy (+0x165..+0x175) where ours jumps into the shared tail call (+0x15b), and lays out the objects scan's flag tests with inverted branches (+0x223..+0x2b1); zero register: retail keeps 0 in edx from the entry (`xor edx, edx` +0xa) where ours tests with `test reg, reg` | [BIKERACE.md#nextcameratarget](BIKERACE.md#nextcameratarget) |
 | `0x004210f0` | BikeRace::WriteRelativePositions | 0.972 | 2981 | S | calling convention: at the four Scale sites (retail +0x15a, +0x43a, +0x6ce, +0x9c3) ours passes the 0x460c00 result in that call's spent argument slot (`fstp [esp]`) where retail spills, reloads and pushes it, two instructions more per site; retail also keeps the quotient on the x87 stack for `fcomp st(1)` (+0x7d3) and stores it in the arm: together the 875/885 gap | [BIKERACE.md#writerelativepositions](BIKERACE.md#writerelativepositions) |
 
+## BitString.cpp
+
+| VA | function | score | size | diagnosis | reason | search record |
+|---|---|---:|---:|---|---|---|
+| `0x004239c0` | GR_BitString::ShiftBitsTowardFront | 0.893 | 420 | R | scheduling only: 8 of 150 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BITSTRING_SHIFTS.md#shiftbitstowardfront](BITSTRING_SHIFTS.md#shiftbitstowardfront) |
+| `0x00423b70` | GR_BitString::ShiftBitsTowardBack | 0.741 | 442 | R | scheduling only: 8 of 158 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BITSTRING_SHIFTS.md#shiftbitstowardback](BITSTRING_SHIFTS.md#shiftbitstowardback) |
+
 ## BoundingBoxTreeBuild.cpp
 
 | VA | function | score | size | diagnosis | reason | search record |
@@ -168,13 +175,6 @@ Diagnosed: R 57, S 104, not yet 0.
 | `0x00478e10` | UIMultiState::ContainsPoint | 0.939 | 329 | S | temporary and block layout: as at 0x004734c0, retail keeps a separate result copy of the exposed `opaque` in edi (+0xe8, +0x106, a dead `test eax, eax; mov eax, edi` at +0x118) and its own Lock-failure epilogue (+0x138..+0x146), where ours returns [esp + 0x10] once (+0x10f): 94 instructions against 104 | [CONTROL_HIT_TEST.md#forms-tried](CONTROL_HIT_TEST.md#forms-tried) |
 | `0x0047a400` | UIDropDownList::LayoutParts | 0.898 | 962 | S | expression shape: retail forms `list.bottom - 2` once (`mov eax, ebx` +0x98, `sub eax, 2` +0xa0) and adds it into the area top (+0xb1), where ours forms it twice with lea (+0xac, +0xb0); the rest is the ebx/edi swap | [GAMEUI.md#uidropdownlistlayoutparts](GAMEUI.md#uidropdownlistlayoutparts) |
 | `0x0047b490` | TextureHasColor | 0.881 | 220 | S | block layout: retail ORs red with green (+0x70), then blue (+0x75), and tests with `test esi, esi` (+0x77), where VC6 ORs green with blue first (+0x73) and branches on the last or; retail also branches on Unlock's result (+0xcb) to its own `return found` block (+0xd5..+0xdb) beside a shared `return 0` (+0xd0), where ours selects with neg/sbb/and (+0xce..+0xd3) | [TEXTURE_HAS_COLOR.md#forms-tried](TEXTURE_HAS_COLOR.md#forms-tried) |
-
-## GR_BitString.cpp
-
-| VA | function | score | size | diagnosis | reason | search record |
-|---|---|---:|---:|---|---|---|
-| `0x004239c0` | GR_BitString::ShiftBitsTowardFront | 0.893 | 420 | R | scheduling only: 8 of 150 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BITSTRING_SHIFTS.md#shiftbitstowardfront](BITSTRING_SHIFTS.md#shiftbitstowardfront) |
-| `0x00423b70` | GR_BitString::ShiftBitsTowardBack | 0.741 | 442 | R | scheduling only: 8 of 158 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BITSTRING_SHIFTS.md#shiftbitstowardback](BITSTRING_SHIFTS.md#shiftbitstowardback) |
 
 ## GraphicsTest.cpp
 

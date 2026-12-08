@@ -9,7 +9,7 @@ import struct
 
 RETAIL_VA = 0x00423ef0
 SYMBOL = '?ReadBits@GR_BitString@@QAEIH@Z'
-SOURCE = 'src/krusty2/GR_BitString.cpp'
+SOURCE = 'src/krusty2/BitString.cpp'
 FPCWS = (0x027f,)   # integer only
 
 

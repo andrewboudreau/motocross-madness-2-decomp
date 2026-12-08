@@ -1,7 +1,7 @@
 # Global bit reader and source LZW integration
 
 `GR_BitString::ReadBits(int)` is last in
-[GR_BitString.cpp](../src/krusty2/GR_BitString.cpp), as in retail.
+[BitString.cpp](../src/krusty2/BitString.cpp), as in retail.
 The complete retail body is **125 bytes**, `0x00423ef0..0x00423f6c`, including
 `RET 4`; the following three NOP bytes precede the next function. Its ebp
 frame, `bswap`, `cmp eax, 0` and store-then-reload of the result mark it as
@@ -22,7 +22,7 @@ current dictionary code width. The retained test decodes the complete reader
 CFG and proves every reachable byte, branch and final return independently of
 the candidate's extent.
 
-The reader uses shared state already defined by canonical `GR_BitString.cpp`:
+The reader uses shared state already defined by canonical `BitString.cpp`:
 
 | Storage | Retail VA | Evidence |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ Admission is individually reviewed nonexact source; linkage and full game
 startup/menu/racing completion remain separate checks.
 
 [`tests/test_bitstring_read.py`](../tests/test_bitstring_read.py) checks **42
-complete strict bodies/initializers** across canonical `GR_BitString.cpp`,
+complete strict bodies/initializers** across canonical `BitString.cpp`,
 `Lzw.cpp` and `MemTag.cpp`. This includes the actual 113-byte constructor,
 28-byte destructor, 71-byte dictionary reset, 106-byte bank allocator and
 522-byte decoder. The source-only decoder links complete actual units, including

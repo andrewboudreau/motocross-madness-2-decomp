@@ -125,6 +125,7 @@
     {"path": "src/krusty2/BikeNumberPainter.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00417500", "0x00417af5"], "functions": 4, "in_span": 4, "retail_order": 11, "planned": "src/krusty2/BikeNumberPainter.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/bikerace.cpp", "retail_name": "bikerace.cpp", "evidence": "confirmed", "counts": {"anchor": 7, "between": 18, "class": 5, "file_key": 1, "run": 1}, "span": ["0x00417bc0", "0x004238bc"], "functions": 33, "in_span": 31, "retail_order": 12, "planned": "src/krusty2/bikerace.cpp", "plan": "keep"},
     {"path": "src/krusty2/BikeRaceDebugState.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": null, "functions": 0, "in_span": 0, "retail_order": null, "planned": "src/krusty2/BikeRaceDebugState.cpp", "plan": "unnamed"},
+    {"path": "src/krusty2/BitString.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004238c0", "0x00423f6d"], "functions": 9, "in_span": 9, "retail_order": 13, "planned": "src/krusty2/BitString.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/BlockAllocator.cpp", "retail_name": "BlockAllocator.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "class": 5, "doc": 1, "file_key": 1}, "span": ["0x00423f70", "0x0042413c"], "functions": 7, "in_span": 7, "retail_order": 14, "planned": "src/krusty2/BlockAllocator.cpp", "plan": "keep"},
     {"path": "src/krusty2/bmpfile.cpp", "retail_name": "bmpfile.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "between": 1, "run": 1}, "span": ["0x00424140", "0x0042468a"], "functions": 4, "in_span": 4, "retail_order": 15, "planned": "src/krusty2/bmpfile.cpp", "plan": "keep"},
     {"path": "src/krusty2/BoundingBoxTreeBuild.cpp", "retail_name": "BoundingBoxTreeBuild.cpp", "evidence": "confirmed", "counts": {"anchor": 12, "between": 2, "doc": 1, "file_key": 1, "run": 6}, "span": ["0x0042ad30", "0x0042e2a3"], "functions": 20, "in_span": 20, "retail_order": 18, "planned": "src/krusty2/BoundingBoxTreeBuild.cpp", "plan": "keep"},
@@ -178,7 +179,6 @@
     {"path": "src/krusty2/GameUiHelpers.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x0047b670", "0x0047bb1e"], "functions": 6, "in_span": 6, "retail_order": 55, "planned": "src/krusty2/GameUiHelpers.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/GearRatios.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004d2940", "0x004d3334"], "functions": 4, "in_span": 4, "retail_order": 124, "planned": "src/krusty2/GearRatios.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/GhostMod.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x0047bb20", "0x0047bc6b"], "functions": 5, "in_span": 5, "retail_order": 56, "planned": "src/krusty2/GhostMod.cpp", "plan": "unnamed"},
-    {"path": "src/krusty2/GR_BitString.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004238c0", "0x00423f6d"], "functions": 9, "in_span": 9, "retail_order": 13, "planned": "src/krusty2/GR_BitString.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/GraphicsState.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": null, "functions": 0, "in_span": 0, "retail_order": null, "planned": "src/krusty2/GraphicsState.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/GraphicsTest.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x0047bc70", "0x0047c737"], "functions": 9, "in_span": 9, "retail_order": 57, "planned": "src/krusty2/GraphicsTest.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/Grid1.cpp", "retail_name": "Grid1.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "between": 6, "class": 2, "doc": 1}, "span": ["0x0047c880", "0x0047d77f"], "functions": 10, "in_span": 10, "retail_order": 58, "planned": "src/krusty2/Grid1.cpp", "plan": "keep"},
@@ -332,8 +332,8 @@
   "baseline": {
     "retail_alphabetical": 0,
     "link_order": {
-      "current": 27,
-      "planned": 26
+      "current": 26,
+      "planned": 25
     },
     "line_order_total": 5,
     "line_order": {
