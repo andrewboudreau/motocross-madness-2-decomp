@@ -81,7 +81,7 @@ Unregistered `.CRT$XCU` entries are not listed.
 | 204-207 | 4b07b0-4b08eb | 6886f8 | ObjectPicker | ObjectPicker.cpp | consistent |
 | 212-215 | 4b1ec0-4b1ffb | 688778 | none | OptionProcs.cpp | consistent: `.bss` is interleaved with OptionProcs statics |
 | 216-219 | 4b9e00-4b9f3b | 689118 | none | ParticleEmitter.cpp (was samples EmitterVec3Constants.cpp) | between the emitter classes, as retail; unit name provisional |
-| 232-235 | 4d3340-4d347b | 689a78 | GearRatios | GearRatios.cpp | consistent (PROCIRCUIT.md) |
+| 232-235 | 4d3340-4d347b | 689a78 | Powertrain | Powertrain.cpp | consistent (PROCIRCUIT.md) |
 | 236-239 | 4d49e0-4d4b1b | 689ab8 | none | ProCircuit.cpp | consistent (PROCIRCUIT.md) |
 | 240-243 | 4da3e0-4da51b | 689af8 | ProCircuitProcs | ProCircuitProcs.cpp | consistent |
 | 244-247 | 4dc4d0-4dc60b | 689b38 | ProjectedShadow | ProjectedShadow.cpp | **fixed** (was Quadtree.cpp) |

@@ -17,7 +17,7 @@ Before it:
 - `0x004d28b0..0x004d2936`: Point2D's out-of-line methods
   (`src/krusty2/Point2D.cpp`, TU name unattested).
 - `0x004d2940..0x004d347f`: the engine gearbox/RPM unit
-  (`src/krusty2/GearRatios.cpp`, TU name unattested): strings "Gear
+  (`src/krusty2/Powertrain.cpp`, TU name unattested): strings "Gear
   Ratios invalid in %s", "Rpm Limits (%d,%d) invalid in %s" and "Unable to
   find optimum shift range for GEAR=%d", constructed by Vehicle.cpp
   (`0x005260df`). Its code `0x004d321a` reads `0x00689a88`, the zero vector

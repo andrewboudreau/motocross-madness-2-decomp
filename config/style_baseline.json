@@ -67,7 +67,7 @@
     "src/krusty2/Game.h": {"placeholder-name": 6},
     "src/krusty2/GameObject.h": {"placeholder-name": 1, "pragma-once": 1, "include-guard": 1},
     "src/krusty2/GameUi.h": {"placeholder-name": 15},
-    "src/krusty2/GearRatios.cpp": {"placeholder-name": 10},
+    "src/krusty2/Powertrain.cpp": {"placeholder-name": 10},
     "src/krusty2/GearRatios.h": {"placeholder-name": 6},
     "src/krusty2/GraphicsTest.cpp": {"placeholder-name": 4},
     "src/krusty2/Grid1.cpp": {"reinterpret-cast": 2},

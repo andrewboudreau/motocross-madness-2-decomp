@@ -20,7 +20,7 @@ from tools.run_calibration import CASES
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ('src/krusty2/Vehicle.cpp', 'src/krusty2/KrustyBike.cpp',
            'src/krusty2/Bike.cpp',
-           'src/krusty2/BikeAI.cpp', 'src/krusty2/GearRatios.cpp')
+           'src/krusty2/BikeAI.cpp', 'src/krusty2/Powertrain.cpp')
 PROVIDERS = (('??0EngineGearbox@@', 0x4d2940, 1542, 36),
              ('?UpdateThrottle@EngineGearbox@@', 0x4d2f50, 215, 12),
              ('?AutoShift@EngineGearbox@@', 0x4d3030, 373, 8),
@@ -200,7 +200,7 @@ class VehicleGearboxConnectionsTests(unittest.TestCase):
                 entry = objects[SOURCES[4]].find_symbol(symbol)
                 self.assertEqual((entry.function_size, entry.extent_source), (size, 'coff_function_aux'))
                 self.assertTrue(compare(retail, objects[SOURCES[4]], symbol, va, size,
-                    ROOT / 'src/krusty2/GearRatios.bindings.json')['strict_exact'])
+                    ROOT / 'src/krusty2/Powertrain.bindings.json')['strict_exact'])
                 instructions = list(decoder.disasm(retail.bytes_at_va(va, size), va))
                 self.assertEqual(sum(i.size for i in instructions), size)
                 returns = [i for i in instructions if i.mnemonic == 'ret']

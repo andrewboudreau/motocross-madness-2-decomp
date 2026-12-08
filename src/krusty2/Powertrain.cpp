@@ -1,4 +1,4 @@
-// GearRatios.cpp
+// Powertrain.cpp
 //
 // A vehicle engine's gearbox (GearRatios.h): it builds the rpm, torque and
 // power curves and the shift windows, follows the throttle, shifts

@@ -176,7 +176,6 @@
     {"path": "src/krusty2/GameplayDefaults.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": null, "functions": 0, "in_span": 0, "retail_order": null, "planned": "src/krusty2/GameplayDefaults.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/gameui.cpp", "retail_name": "gameui.cpp", "evidence": "confirmed", "counts": {"anchor": 33, "between": 260, "class": 3, "doc": 1, "file_key": 1, "run": 7}, "span": ["0x00469db0", "0x0047b668"], "functions": 303, "in_span": 303, "retail_order": 54, "planned": "src/krusty2/gameui.cpp", "plan": "keep"},
     {"path": "src/krusty2/GameUiHelpers.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x0047b670", "0x0047bb1e"], "functions": 6, "in_span": 6, "retail_order": 55, "planned": "src/krusty2/GameUiHelpers.cpp", "plan": "unnamed"},
-    {"path": "src/krusty2/GearRatios.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004d2940", "0x004d3334"], "functions": 4, "in_span": 4, "retail_order": 124, "planned": "src/krusty2/GearRatios.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/GhostMod.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x0047bb20", "0x0047bc6b"], "functions": 5, "in_span": 5, "retail_order": 56, "planned": "src/krusty2/GhostMod.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/GraphicsState.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": null, "functions": 0, "in_span": 0, "retail_order": null, "planned": "src/krusty2/GraphicsState.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/GraphicsTest.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x0047bc70", "0x0047c737"], "functions": 9, "in_span": 9, "retail_order": 57, "planned": "src/krusty2/GraphicsTest.cpp", "plan": "unnamed"},
@@ -252,6 +251,7 @@
     {"path": "src/krusty2/Pixtrans.cpp", "retail_name": "Pixtrans.cpp", "evidence": "confirmed", "counts": {"anchor": 8, "between": 1, "doc": 1, "file_key": 1, "run": 39}, "span": ["0x004cde20", "0x004d28ab"], "functions": 48, "in_span": 48, "retail_order": 122, "planned": "src/krusty2/Pixtrans.cpp", "plan": "keep"},
     {"path": "src/krusty2/PlacementQueries.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004b08f0", "0x004b0deb"], "functions": 3, "in_span": 3, "retail_order": 96, "planned": "src/krusty2/PlacementQueries.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/Point2D.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004d28b0", "0x004d2939"], "functions": 4, "in_span": 4, "retail_order": 123, "planned": "src/krusty2/Point2D.cpp", "plan": "unnamed"},
+    {"path": "src/krusty2/Powertrain.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004d2940", "0x004d3334"], "functions": 4, "in_span": 4, "retail_order": 124, "planned": "src/krusty2/Powertrain.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/ProCircuit.cpp", "retail_name": "ProCircuit.cpp", "evidence": "confirmed", "counts": {"anchor": 5, "between": 3, "class": 1, "file_key": 1}, "span": ["0x004d3480", "0x004d49de"], "functions": 9, "in_span": 9, "retail_order": 125, "planned": "src/krusty2/ProCircuit.cpp", "plan": "keep"},
     {"path": "src/krusty2/ProCircuitProcs.cpp", "retail_name": "ProCircuitProcs.cpp", "evidence": "confirmed", "counts": {"anchor": 13, "between": 14, "doc": 1, "file_key": 1, "run": 2}, "span": ["0x004d4b20", "0x004da3de"], "functions": 29, "in_span": 29, "retail_order": 126, "planned": "src/krusty2/ProCircuitProcs.cpp", "plan": "keep"},
     {"path": "src/krusty2/ProjectedShadow.cpp", "retail_name": "ProjectedShadow.cpp", "evidence": "confirmed", "counts": {"anchor": 5, "between": 1, "class": 1, "doc": 1, "file_key": 1, "run": 10}, "span": ["0x004da570", "0x004dc4b5"], "functions": 17, "in_span": 17, "retail_order": 128, "planned": "src/krusty2/ProjectedShadow.cpp", "plan": "keep"},
@@ -332,8 +332,8 @@
   "baseline": {
     "retail_alphabetical": 0,
     "link_order": {
-      "current": 17,
-      "planned": 16
+      "current": 16,
+      "planned": 15
     },
     "line_order_total": 5,
     "line_order": {

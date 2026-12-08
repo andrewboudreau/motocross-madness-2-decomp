@@ -26,7 +26,7 @@ and object flow identify the engine state as the canonical gearbox. Bike's
 loader passes that same pointer to AddWheel for driven wheels; the wheel stores
 it at `+0x2a8`. No secondary-base adjustment or virtual dispatch is introduced.
 The gearbox has no vptr or reconstructed base classes. Its descriptive class,
-field and method names remain provisional, and `GearRatios.cpp` is not an
+field and method names remain provisional, and `Powertrain.cpp` is not an
 attested original translation-unit name.
 
 `Vehicle::engineState` (+0x480) and `Tire::engine` (+0x2a8) are typed
@@ -69,7 +69,7 @@ matches. Portable fingerprints normalize only recognized physical source-path
 string suffixes. The independent whole-production-object comparison uses the
 same physical checkout paths and has no such exception.
 
-The native executable links the actual complete GearRatios object. It checks
+The native executable links the actual complete Powertrain object. It checks
 six raw constructor DWORDs, including signed zero and nonfinite float encodings,
 plus **48 throttle/force boundary cases**. Those cover all eight drive-cut bits,
 cut-drive zero/reverse output, shared receiver addresses and canaries around the
