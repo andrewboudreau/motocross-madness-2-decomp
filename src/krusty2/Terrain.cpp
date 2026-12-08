@@ -54,7 +54,7 @@ Terrain::Terrain(int flags)
     : GameObject(flags)
 {
     gridCellSize = 1.0f;
-    stream = 0;
+    stream = NULL;
     runMeshChecks = 0;
     indicesDrawn = 0;
     vertexErrorTests = 0;
@@ -66,14 +66,14 @@ Terrain::Terrain(int flags)
     verticesPinned = 0;
     verticesReleased = 0;
     vertexTests = 0;
-    directDrawPalette = 0;
+    directDrawPalette = NULL;
     frameCount = 0;
     ownedObjectCount = 0;
     retestStamp = 0;
-    heightField = 0;
+    heightField = NULL;
     drawDistance = 1000;
     drawDistanceDirty = 0;
-    colorMapper = 0;
+    colorMapper = NULL;
     field_0xbf8 = 0;
     verticesDrawn = 0;
     profileEval = 0;
@@ -88,13 +88,13 @@ Terrain::Terrain(int flags)
     invDistanceRatioSq = 0;
     invDistanceRatio = 0;
     blockCount = 0;
-    blocks = 0;
+    blocks = NULL;
     invGridCellSize = 1.0f;
     hasLightManager = 0;
     fileStartOffset = 0;
-    detailTexture = 0;
+    detailTexture = NULL;
     *reinterpret_cast<Matrix4*>(&transform) = IdentityMatrix();
-    ownedObjectArray = 0;
+    ownedObjectArray = NULL;
     ownedObjectArrayCount = 0;
     createdSurfaceCount = 0;
     canSinglePassDual = 0;
@@ -144,7 +144,7 @@ Terrain* Terrain::Load(int host, TerrainStream* stream, int loadChildren, Terrai
         hasLightManager = 1;
     if (!stream) {
         Release();
-        return 0;
+        return NULL;
     }
     this->stream = stream;
     if (stream->inner)
@@ -166,7 +166,7 @@ Terrain* Terrain::Load(int host, TerrainStream* stream, int loadChildren, Terrai
     field_0xc98 = 6;
     if (!textureName)
         textureName = "testnoise.tga";
-    detailTexture = reinterpret_cast<TerrainSurfaceBase*>(TerrainLoadTexture(surfaceDesc.manager, textureName, 0x115c, 0, 2, 5, 6, 0,
+    detailTexture = reinterpret_cast<TerrainSurfaceBase*>(TerrainLoadTexture(surfaceDesc.manager, textureName, 0x115c, NULL, 2, 5, 6, NULL,
                                      0x80, 0xff00ff, 1, 1));
     if (detailTexture) {
         detailTexture->CreateTextureSurface(1, 0, 1);
@@ -201,10 +201,10 @@ Terrain* Terrain::Load(int host, TerrainStream* stream, int loadChildren, Terrai
             entries[i].flags = 0;
         }
         TerrainDirectDraw* directDraw = ((TerrainHost*)renderContext)->display->directDraw;
-        if (directDraw->CreatePalette(0x44, entries, &directDrawPalette, 0) != 0)
+        if (directDraw->CreatePalette(0x44, entries, &directDrawPalette, NULL) != 0)
             goto fail;
     } else {
-        directDrawPalette = 0;
+        directDrawPalette = NULL;
     }
 
     int gridSize;
@@ -262,7 +262,7 @@ Terrain* Terrain::Load(int host, TerrainStream* stream, int loadChildren, Terrai
     boundsMax = Vec3(-FLT_MAX, -FLT_MAX, -FLT_MAX);
     heightField = new(__FILE__, 486)
         DrawableGridNodeSharedTextures(reinterpret_cast<FileStream*>(this->stream), loadChildren,
-                                      0, reinterpret_cast<GridTerrain*>(this), gridSize,
+                                      NULL, reinterpret_cast<GridTerrain*>(this), gridSize,
                                       gridSize * 4, 0, 0, 0, &boundsMin.x, &boundsMax.x);
     boundsMax.x += 16.0f;
     boundsMax.z += 16.0f;
@@ -278,9 +278,9 @@ Terrain* Terrain::Load(int host, TerrainStream* stream, int loadChildren, Terrai
     return this;
 
 fail:
-    heightField = 0;
+    heightField = NULL;
     Release();
-    return 0;
+    return NULL;
 }
 
 // The Direct3D device as Render3D uses it.
@@ -409,7 +409,7 @@ int Terrain::Render3D()
                     ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 0xb, 1);
                     ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 1, 1);
                     ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 4, 1);
-                    ((TerrainRenderTarget*)renderContext)->device->SetTexture(1, 0);
+                    ((TerrainRenderTarget*)renderContext)->device->SetTexture(1, NULL);
                     g_TrackGame->SetRegistryInt(key, passes == 1);
                     if (passes == 1) {
                         canSinglePassDual = 1;
@@ -577,7 +577,7 @@ int Terrain::Render3D()
     }
     g_MemTagStack->Pop(previousTag);
     if (lowestQualityOverride) {
-        ((TerrainRenderTarget*)renderContext)->device->SetTexture(1, 0);
+        ((TerrainRenderTarget*)renderContext)->device->SetTexture(1, NULL);
         ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 1, 1);
         ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 4, 1);
     }
@@ -894,7 +894,7 @@ Terrain::~Terrain()
     }
     if (directDrawPalette) {
         directDrawPalette->Release();
-        directDrawPalette = 0;
+        directDrawPalette = NULL;
     }
     if (blocks) {
         for (int i = 0; i < blockCount; i++) {
@@ -993,7 +993,7 @@ void Terrain::QueryGround(Vec3* pos, Vec3* normal, int flatShaded,
     if (normal)
         heightField->GetCellCorners(ix, iz, heights, n, kinds);
     else
-        heightField->GetCellCorners(ix, iz, heights, 0, kinds);
+        heightField->GetCellCorners(ix, iz, heights, NULL, kinds);
 
     Vec3 v[4];
     float y0 = heights[0] * gridCellSize;
@@ -1042,7 +1042,7 @@ void Terrain::QueryGround(Vec3* pos, Vec3* normal, int flatShaded,
                 return;
             if (flatShaded) {
                 TriangleNormal(reinterpret_cast<const Vector3*>(&v[0]), reinterpret_cast<const Vector3*>(&v[1]),
-                               reinterpret_cast<const Vector3*>(&v[2]), reinterpret_cast<Vector3*>(&face), 0);
+                               reinterpret_cast<const Vector3*>(&v[2]), reinterpret_cast<Vector3*>(&face), NULL);
                 if (TerrainDotInline(face, kVec3YAxis) < 0.0f)
                     face = -face;
                 *normal = face;
@@ -1057,7 +1057,7 @@ void Terrain::QueryGround(Vec3* pos, Vec3* normal, int flatShaded,
                 return;
             if (flatShaded) {
                 TriangleNormal(reinterpret_cast<const Vector3*>(&v[1]), reinterpret_cast<const Vector3*>(&v[3]),
-                               reinterpret_cast<const Vector3*>(&v[2]), reinterpret_cast<Vector3*>(&face), 0);
+                               reinterpret_cast<const Vector3*>(&v[2]), reinterpret_cast<Vector3*>(&face), NULL);
                 if (TerrainDotInline(face, kVec3YAxis) < 0.0f)
                     face = -face;
                 *normal = face;
@@ -1074,7 +1074,7 @@ void Terrain::QueryGround(Vec3* pos, Vec3* normal, int flatShaded,
                 return;
             if (flatShaded) {
                 TriangleNormal(reinterpret_cast<const Vector3*>(&v[0]), reinterpret_cast<const Vector3*>(&v[1]),
-                               reinterpret_cast<const Vector3*>(&v[3]), reinterpret_cast<Vector3*>(&face), 0);
+                               reinterpret_cast<const Vector3*>(&v[3]), reinterpret_cast<Vector3*>(&face), NULL);
                 // a dead store: the face normal replaces it below
                 *normal = TerrainNormalize(n[0] / w[0] + n[1] / w[1] + n[3] / w[3]);
                 if (TerrainDotInline(face, kVec3YAxis) < 0.0f)
@@ -1092,7 +1092,7 @@ void Terrain::QueryGround(Vec3* pos, Vec3* normal, int flatShaded,
                 return;
             if (flatShaded) {
                 TriangleNormal(reinterpret_cast<const Vector3*>(&v[0]), reinterpret_cast<const Vector3*>(&v[3]),
-                               reinterpret_cast<const Vector3*>(&v[2]), reinterpret_cast<Vector3*>(&face), 0);
+                               reinterpret_cast<const Vector3*>(&v[2]), reinterpret_cast<Vector3*>(&face), NULL);
                 if (TerrainDotInline(face, kVec3YAxis) < 0.0f)
                     face = -face;
                 *normal = face;

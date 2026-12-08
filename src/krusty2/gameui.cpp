@@ -71,10 +71,10 @@ UIDialog::UIDialog(int flags, const char* resource) : GameObject(flags)
         strcpy(resourceName, resource);
     else
         strcpy(resourceName, "");
-    parentDialog = 0;
-    guiManager = 0;
+    parentDialog = NULL;
+    guiManager = NULL;
     dialogResult = 0;
-    dialogFont = 0;
+    dialogFont = NULL;
     dialogFontBold = 0;
     dialogFontItalic = 0;
     dialogFontFace[0] = 0;
@@ -82,17 +82,17 @@ UIDialog::UIDialog(int flags, const char* resource) : GameObject(flags)
     screenHeight = 480;
     isShown = 1;
     openingMenu = 0;
-    eventProc = 0;
-    syncProc = 0;
-    field_0xd4 = 0;
-    cursorAnimation = 0;
+    eventProc = NULL;
+    syncProc = NULL;
+    field_0xd4 = NULL;
+    cursorAnimation = NULL;
     field_0x184 = 0;
     field_0x188 = 0;
     imageCount = 0;
     soundCount = 0;
-    dialogTextures = 0;
-    dialogBackground = 0;
-    soundGroup = 0;
+    dialogTextures = NULL;
+    dialogBackground = NULL;
+    soundGroup = NULL;
     field_0x7f14 = 0;
     field_0xc0 = 0;
     isModal = 0;
@@ -100,9 +100,9 @@ UIDialog::UIDialog(int flags, const char* resource) : GameObject(flags)
         textColors[i] = 0xffffff;
     scaleY = 1.0f;
     scaleX = 1.0f;
-    dialogPalette = 0;
+    dialogPalette = NULL;
     ownsPalette = 0;
-    parentBackground = 0;
+    parentBackground = NULL;
     ownsBackground = 0;
     scaleToScreen = 1;
     isPopup = 0;
@@ -116,11 +116,11 @@ UIDialog::UIDialog(int flags, const char* resource) : GameObject(flags)
     controlsPost3D = 1;
     timerList.Init(2, 1);
     joystickCentred = 1;
-    guiUser = 0;
-    resourceArchive = 0;
-    controlContainer = 0;
+    guiUser = NULL;
+    resourceArchive = NULL;
+    controlContainer = NULL;
     previousModalDialog = 0;
-    screenGrab = 0;
+    screenGrab = NULL;
     showFlags = 0;
     isClosing = 0;
     grabRegion = -1;
@@ -135,9 +135,9 @@ int UIDialog::Release()
     event.gui = guiManager;
     event.kind = kDialogClose;
     event.code = 0;
-    event.controlName = 0;
+    event.controlName = NULL;
     event.dialog = this;
-    event.control = 0;
+    event.control = NULL;
     HandleEvent(&event);
     return GameObject::Release();
 }
@@ -154,7 +154,7 @@ UIDialog::~UIDialog()
                 guiManager->OnPaletteChanged();
         }
         if (isModal && parentDialog)
-            parentDialog->SetModalPause(0, 0, 0);
+            parentDialog->SetModalPause(0, 0, NULL);
         if ((showFlags & 4) && (showFlags & 0x10))
             guiManager->ReleaseBackgroundGrab();
     }
@@ -188,7 +188,7 @@ UIDialog::~UIDialog()
         parentDialog->dialogBackground->MarkAllDirty();
     int i = 0;
     UITimer* timer;
-    while ((timer = timerList.Get(i++)) != 0)
+    while ((timer = timerList.Get(i++)) != NULL)
         timer->Release();
 }
 
@@ -234,9 +234,9 @@ UIDialog* UIDialog::Create(void* target, CameraRect* area, int menu, int flags,
     event.handled = 0;
     event.kind = kDialogCreate;
     event.code = 0;
-    event.controlName = 0;
+    event.controlName = NULL;
     event.dialog = this;
-    event.control = 0;
+    event.control = NULL;
     event.gui = guiManager;
     HandleEvent(&event);
     if (resourceName[0]) {
@@ -262,14 +262,14 @@ UIDialog* UIDialog::Create(void* target, CameraRect* area, int menu, int flags,
             if (!ReadDialogResource(stream, 0)) {
                 delete stream;
                 AbortWithoutNotify();
-                return 0;
+                return NULL;
             }
             delete stream;
         } else {
             delete stream;
             if (!LoadDialogResource(resourceName)) {
                 AbortWithoutNotify();
-                return 0;
+                return NULL;
             }
         }
     }
@@ -326,7 +326,7 @@ UIControl* UIDialog::SetupControl(UIControl* control, int group, int region)
             control->backgroundRegion = dialogBackground->AllocRegion(region);
         return control;
     }
-    return 0;
+    return NULL;
 }
 
 GameObject* UIDialog::AddControl(GameObject* control, int group, int region)
@@ -336,7 +336,7 @@ GameObject* UIDialog::AddControl(GameObject* control, int group, int region)
         controlContainer->AppendChild(control, -1);
         return control;
     }
-    return 0;
+    return NULL;
 }
 
 int UIDialog::LoadDialogResource(const char* name)
@@ -375,7 +375,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
             setType = 4;
         } else {
             strcpy(sectionTable[sectionCount].sectionName, name);
-            sectionTable[sectionCount].sectionObject = 0;
+            sectionTable[sectionCount].sectionObject = NULL;
             if (!_strnicmp(name, "Set_Info", strlen("Set_Info")))
                 sectionTable[sectionCount].sectionKind = 0;
             else if (!_strnicmp(name, "Set_Default", strlen("Set_Default")))
@@ -521,7 +521,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
     int isDefault;
     for (int pass = 0; pass < 4; pass++) {
         for (int i = 0; i < sectionCount; i++) {
-            control = 0;
+            control = NULL;
             isDefault = 0;
             parameters.SelectSection(sectionTable[i].sectionName);
             switch (sectionTable[i].sectionKind) {
@@ -569,7 +569,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
                         cursorAnimation = (UIAnim*)FindSectionObject(buffer);
                     parameters.GetString("BackgroundFile", "", buffer, -1);
                     if (buffer[0] && dialogBackground) {
-                        TgaFile* file = LoadFile(buffer, 0, (int)g_ResourceManager);
+                        TgaFile* file = LoadFile(buffer, NULL, (int)g_ResourceManager);
                         if (file) {
                             ownsBackground = 1;
                             if (parentDialog)
@@ -578,8 +578,8 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
                                 new(__FILE__, 871) PCTextureMap((TextureMapManager*)dialogTextures, 1);
                             dialogBackground->currentImage->CreateSurface(
                                 file->bits, file->width, file->height, file->width, file->width, 0x22b, depth,
-                                dialogPalette ? ((Palette8*)dialogPalette)->colorMapper : 0,
-                                4, dialogPalette ? ((Palette8*)dialogPalette)->ddPalette : 0, 0, 0, 2, 1, 0,
+                                dialogPalette ? ((Palette8*)dialogPalette)->colorMapper : NULL,
+                                4, dialogPalette ? ((Palette8*)dialogPalette)->ddPalette : NULL, 0, 0, 2, 1, NULL,
                                 0x80, 0xff00ff);
                             dialogBackground->MarkAllDirty();
                             FreeFile(file);
@@ -697,7 +697,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
                             LoadEntrySound(soundGroup, buffer, flags, 3, copies, -1);
                     } else {
                         soundTable[soundCount] = new(__FILE__, 1054) Sound(soundGroup, 1);
-                        soundTable[soundCount]->Load(buffer, 0, flags, 3, copies, -1);
+                        soundTable[soundCount]->Load(buffer, NULL, flags, 3, copies, -1);
                     }
                     sectionTable[i].sectionObject = soundTable[soundCount];
                     soundCount++;
@@ -794,7 +794,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
                                                                    isDefault ? defaultStateTexts[0] : textBuffer, -1);
                     while (gotState | gotText) {
                         if (!isDefault) {
-                            g_LastMultiStateText = textBuffer[0] ? textBuffer : 0;
+                            g_LastMultiStateText = textBuffer[0] ? textBuffer : NULL;
                             multiState->SetStateEntry(state, (UIAnim*)FindSectionObject(stateBuffer),
                                                               g_LastMultiStateText);
                         }
@@ -881,10 +881,10 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
                         static_cast<UIMultiState*>(radioButton)->SetCurrentState(value);
                     parameters.GetString("AnimOff", defaultAnimOff, isDefault ? defaultAnimOff : buffer, -1);
                     if (!isDefault)
-                        radioButton->SetStateEntry(0, (UIAnim*)FindSectionObject(buffer), 0);
+                        radioButton->SetStateEntry(0, (UIAnim*)FindSectionObject(buffer), NULL);
                     parameters.GetString("AnimOn", defaultAnimOn, isDefault ? defaultAnimOn : buffer, -1);
                     if (!isDefault)
-                        radioButton->SetStateEntry(1, (UIAnim*)FindSectionObject(buffer), 0);
+                        radioButton->SetStateEntry(1, (UIAnim*)FindSectionObject(buffer), NULL);
                 }
 
                 if (!_stricmp(type, "STATIC") || isDefault) {
@@ -961,7 +961,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
 
                 if (!_stricmp(type, "STATICTEXT") || isDefault) {
                     if (!isDefault) {
-                        control = new(__FILE__, 1349) UIStaticText(0, &area, this, 0, 0xffff);
+                        control = new(__FILE__, 1349) UIStaticText(0, &area, this, NULL, 0xffff);
                         staticText = (UIStaticText*)AddControl(control, groupId, 0);
                     }
                     parameters.GetString("AnimNorm", defaultAnimNorm, isDefault ? defaultAnimNorm : buffer, -1);
@@ -971,7 +971,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
 
                 if (!_strnicmp(type, "DROPDOWNLIST", 12) || isDefault) {
                     if (!isDefault) {
-                        control = new(__FILE__, 1359) UIDropDownList(0, &area, this, 0, 0xffff);
+                        control = new(__FILE__, 1359) UIDropDownList(0, &area, this, NULL, 0xffff);
                         dropDownList = (UIDropDownList*)AddControl(control, groupId, 0);
                     }
                     parameters.GetString("AnimNorm", defaultAnimNorm, isDefault ? defaultAnimNorm : buffer, -1);
@@ -1215,7 +1215,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
                             sprintf(tip, "Resource string '%d' load fail\n", toolTipId);
                             if (control->toolTipText)
                                 DebugFree(control->toolTipText, __FILE__, 1613);
-                            control->toolTipText = 0;
+                            control->toolTipText = NULL;
                         }
                     }
                 } else {
@@ -1358,8 +1358,8 @@ void UIDialog::SendInitEvent(int initParam)
     event.handled = 0;
     event.kind = kDialogInit;
     event.code = 0;
-    event.controlName = 0;
-    event.control = 0;
+    event.controlName = NULL;
+    event.control = NULL;
     event.param = initParam;
     event.gui = guiManager;
     event.dialog = this;
@@ -1369,14 +1369,14 @@ void UIDialog::SendInitEvent(int initParam)
 Sound* UIDialog::FindSectionObject(const char* name)
 {
     if (!name)
-        return 0;
+        return NULL;
     for (int i = 0; i < sectionCount; i++) {
         if (!_stricmp(name, sectionTable[i].sectionName))
             return sectionTable[i].sectionObject;
     }
     if (guiManager)
         return guiManager->FindSectionObject(name);
-    return 0;
+    return NULL;
 }
 
 void UIDialog::SetShown(int shown)
@@ -1392,7 +1392,7 @@ void UIDialog::EnableGroup(int id, int enable)
 {
     GameObjectIterator iterator(controlContainer, 1, "UIControl");
     UIControl* control;
-    while ((control = (UIControl*)iterator.Next()) != 0) {
+    while ((control = (UIControl*)iterator.Next()) != NULL) {
         int group = control->groupId;
         if (group == id)
             control->SetEnabled(enable);
@@ -1403,7 +1403,7 @@ void UIDialog::ShowGroup(int id, int show)
 {
     GameObjectIterator iterator(controlContainer, 1, "UIControl");
     UIControl* control;
-    while ((control = (UIControl*)iterator.Next()) != 0) {
+    while ((control = (UIControl*)iterator.Next()) != NULL) {
         if (control->groupId == id)
             control->Show(show, 1);
     }
@@ -1413,7 +1413,7 @@ void UIDialog::ShowGroup(int id, int show)
 
 UIControl* UIDialog::FindControl(const char* name, int flags)
 {
-    UIControl* found = 0;
+    UIControl* found = NULL;
     GameObjectIterator iterator(controlContainer, 1, "UIControl");
     UIControl* control = (UIControl*)iterator.Next();
     while (control) {
@@ -1431,7 +1431,7 @@ void UIDialog::UpdateBoundValues(int value)
 {
     GameObjectIterator iterator(controlContainer, 1, "UIControl");
     UIControl* control;
-    while ((control = (UIControl*)iterator.Next()) != 0) {
+    while ((control = (UIControl*)iterator.Next()) != NULL) {
         if (control->boundValue)
             control->SyncBoundValue(value);
     }
@@ -1446,7 +1446,7 @@ int UIDialog::BeginControlDraw(void** dc, CameraRect* rect, int* more, UIControl
 {
     g_ControlDrawClipRect = rect;
     *more = 0;
-    previousFont = 0;
+    previousFont = NULL;
     if (dialogBackground) {
         g_ControlDrawClipRect = &g_ControlDrawRect;
         g_ControlDrawRect = *rect;
@@ -1470,7 +1470,7 @@ int UIDialog::BeginControlDraw(void** dc, CameraRect* rect, int* more, UIControl
                                              g_ControlDrawClipRect->right, g_ControlDrawClipRect->bottom);
         SelectClipRgn((HDC)*dc, (HRGN)drawClipRegion);
     } else {
-        drawClipRegion = 0;
+        drawClipRegion = NULL;
     }
     return g_ControlDrawResult;
 }
@@ -1511,18 +1511,18 @@ int UIDialog::Tick(float frameTime)
         event.gui = guiManager;
         event.handled = 0;
         event.kind = kDialogFrame;
-        event.controlName = 0;
+        event.controlName = NULL;
         event.dialog = this;
-        event.control = 0;
+        event.control = NULL;
         HandleEvent(&event);
         sendFrameEvent = 0;
     }
     if (!isPaused && !isClosing) {
         UITimer* timer;
-        for (int i = 0; (timer = timerList.Get(i)) != 0; i++) {
+        for (int i = 0; (timer = timerList.Get(i)) != NULL; i++) {
             if (AdvanceTimer(timer, (int)(frameTime * 1000.0f))) {
                 UIControl* control;
-                if ((control = timer->targetControl) != 0) {
+                if ((control = timer->targetControl) != NULL) {
                     control->HandleTimer((int)timer);
                 } else {
                     DialogEvent event;
@@ -1530,9 +1530,9 @@ int UIDialog::Tick(float frameTime)
                     event.gui = guiManager;
                     event.handled = 0;
                     event.kind = kDialogTimer;
-                    event.controlName = 0;
+                    event.controlName = NULL;
                     event.dialog = this;
-                    event.control = 0;
+                    event.control = NULL;
                     HandleEvent(&event);
                     if (event.handled)
                         return 1;
@@ -1544,12 +1544,12 @@ int UIDialog::Tick(float frameTime)
         user->SetCursorAnimation(focus && focus->mouseAnim ? focus->mouseAnim : cursorAnimation);
         GUIInputDevice* device;
         int j = 0;
-        while ((device = guiUser->GetAcceptedDevice(j++)) != 0) {
+        while ((device = guiUser->GetAcceptedDevice(j++)) != NULL) {
             if (device->inputDevice->deviceKind == 2) {
                 int x = device->pointerPosition.x;
                 int y = device->pointerPosition.y;
                 if (focus) {
-                    UIControl* next = 0;
+                    UIControl* next = NULL;
                     if (x <= -1) {
                         if (joystickCentred) {
                             next = focus->PreviousFocusableControl();
@@ -1588,13 +1588,13 @@ void UIDialog::UpdatePointerHover()
         GUIUser* user = guiUser;
         UIControl* focus = user->hoverControl;
         if (focus && ((UIControl*)focus)->ownerDialog != (UIDialog*)this)
-            focus = 0;
+            focus = NULL;
         POINT position = user->pointerDevice->pointerPosition;
         if (controlContainer->firstChild) {
             user->field_0x1dc = 0;
             int result = ((UIControl*)controlContainer->firstChild)->UpdateHoverAt((int*)&position);
             if (focus && !guiUser->pendingHoverControl && !result)
-                guiUser->RequestHover(0, 0, 1);
+                guiUser->RequestHover(NULL, NULL, 1);
         }
     }
 }
@@ -1605,7 +1605,7 @@ int UIDialog::RenderPre3D()
         GameObjectIterator iterator(controlContainer, 1, "UIControl");
         if (dialogBackground) {
             UIControl* control;
-            while ((control = (UIControl*)iterator.Next()) != 0) {
+            while ((control = (UIControl*)iterator.Next()) != NULL) {
                 if (control->backgroundRegion >= 0 && (!control->needsRedraw || control->redrawFrames))
                     dialogBackground->SetRegionRect(control->backgroundRegion,
                                                                (CameraRect*)&control->screenArea);
@@ -1614,11 +1614,11 @@ int UIDialog::RenderPre3D()
         GameObject::RenderPre3D();
     } else if (screenGrab && !controlsPost3D) {
         if (dialogBackground)
-            dialogBackground->DrawImage(screenGrab, &screenArea, 0, 0x1000000,
+            dialogBackground->DrawImage(screenGrab, &screenArea, NULL, 0x1000000,
                                                        grabRegion, 1, &grabCopyFrames, 0);
         else
             ((RenderTarget*)GetRenderContext())->Blit(&screenArea,
-                                                                                 screenGrab, 0, 0x1000000);
+                                                                                 screenGrab, NULL, 0x1000000);
     }
     return 1;
 }
@@ -1636,11 +1636,11 @@ int UIDialog::RenderPost3D()
         GameObject::RenderPost3D();
     } else if (screenGrab && controlsPost3D) {
         if (dialogBackground)
-            dialogBackground->DrawImage(screenGrab, &screenArea, 0, 0x1000000,
+            dialogBackground->DrawImage(screenGrab, &screenArea, NULL, 0x1000000,
                                                        grabRegion, 1, &grabCopyFrames, 0);
         else
             ((RenderTarget*)GetRenderContext())->Blit(&screenArea,
-                                                                                 screenGrab, 0, 0x1000000);
+                                                                                 screenGrab, NULL, 0x1000000);
     }
     if (isClosing && closeFrame != ((RenderTarget*)GetRenderContext())->frameCount)
         MarkPendingRelease();
@@ -1793,9 +1793,9 @@ void UIDialog::DrawControlText(void* dc, UIControl* control, int transparent)
 char* UIDialog::SplitTextLines(char* text, unsigned int color, void* font, void* table, int* size)
 {
     if (g_TrackGame->imeLibrary)
-        return 0;
+        return NULL;
     if (!strchr(text, '~') && (!strchr(text, '|') || !table))
-        return 0;
+        return NULL;
     void* dc;
     SIZE extent;
     UITextRun runs[100];
@@ -1809,7 +1809,7 @@ char* UIDialog::SplitTextLines(char* text, unsigned int color, void* font, void*
         count = 1;
     }
     char* start = text;
-    char* mark = 0;
+    char* mark = NULL;
     while (text[i]) {
         char c = text[i];
         if (c != '~' && c != '|') {
@@ -1868,7 +1868,7 @@ char* UIDialog::SplitTextLines(char* text, unsigned int color, void* font, void*
             last->width = extent.cx;
         }
         start = (char*)run->text;
-        mark = 0;
+        mark = NULL;
         count++;
     }
     if (count) {
@@ -1892,7 +1892,7 @@ char* UIDialog::SplitTextLines(char* text, unsigned int color, void* font, void*
         for (int j = 0; j < count; j++)
             size[1] += runs[j].width;
     }
-    runs[count].text = 0;
+    runs[count].text = NULL;
     runs[count].length = 0;
     runs[count].kind = 0;
     UITextRun* result =
@@ -1930,7 +1930,7 @@ UITimer::~UITimer()
 void UIDialog::RemoveTimers(int id)
 {
     UITimer* timer;
-    for (int i = 0; (timer = timerList.Get(i)) != 0; i++) {
+    for (int i = 0; (timer = timerList.Get(i)) != NULL; i++) {
         if (timer->timerId == id)
             timerList.Remove(timer);
     }
@@ -1939,7 +1939,7 @@ void UIDialog::RemoveTimers(int id)
 void UIDialog::RemoveTimer(void* timer)
 {
     UITimer* entry;
-    for (int i = 0; (entry = timerList.Get(i)) != 0; i++) {
+    for (int i = 0; (entry = timerList.Get(i)) != NULL; i++) {
         if (entry == timer)
             timerList.Remove((UITimer*)timer);
     }
@@ -1969,7 +1969,7 @@ void UIDialog::NotifyParent(int code, int kind)
         event.kind = kind;
         event.handled = 0;
         event.code = code;
-        event.controlName = 0;
+        event.controlName = NULL;
         event.dialog = parentDialog;
         event.control = (UIControl*)this;
         event.gui = parentDialog->guiManager;
@@ -2045,7 +2045,7 @@ void UIDialog::ReleaseBackgroundGrab()
         dialogBackground->ReleaseRegion(grabRegion);
         dialogBackground->imageVisible = 1;
     }
-    screenGrab = 0;
+    screenGrab = NULL;
     grabRegion = -1;
     grabCopyFrames = 0;
 }
@@ -2075,41 +2075,41 @@ UIControl::UIControl(int type, int id, CameraRect* area, UIDialog* owner)
     groupId = 0;
     attachId = 0;
     ownerDialog = owner;
-    ownerGui = owner ? owner->guiManager : 0;
-    anchorControl = 0;
+    ownerGui = owner ? owner->guiManager : NULL;
+    anchorControl = NULL;
     relAnchor = 0;
     shapeBounds = 0;
     sourceBlit = 0;
-    boundValue = 0;
+    boundValue = NULL;
     backgroundRegion = -1;
     redrawFrames = 0;
-    controlText = 0;
-    toolTipText = 0;
+    controlText = NULL;
+    toolTipText = NULL;
     textColor = 0xffff;
     currentTextColor = 0xffff;
     textDrop = 1;
     dropColor = 0;
     textAlign = 1;
     controlTextLength = 0;
-    textLines = 0;
+    textLines = NULL;
     needsRedraw = 1;
     moveable = 0;
     keyBind = 0;
     field_0x1c8 = 0;
-    tabStops = 0;
-    mouseAnim = 0;
+    tabStops = NULL;
+    mouseAnim = NULL;
     for (int i = 0; i < 5; i++) {
-        stateImages[i] = 0;
-        sounds[i] = 0;
+        stateImages[i] = NULL;
+        sounds[i] = NULL;
     }
     transitionFrame = 0;
     transitionDelay = 0;
     transitionTime = 0;
-    slideSound = 0;
-    fxAnimOut = 0;
-    fxAnimIn = 0;
-    fxSoundOut = 0;
-    fxSoundIn = 0;
+    slideSound = NULL;
+    fxAnimOut = NULL;
+    fxAnimIn = NULL;
+    fxSoundOut = NULL;
+    fxSoundIn = NULL;
     controlName[0] = 0;
     ownsFont = 0;
     fontHandle = 0;
@@ -2119,8 +2119,8 @@ UIControl::UIControl(int type, int id, CameraRect* area, UIDialog* owner)
     italic = 0;
     textTopMargin = 0;
     textLeftMargin = 0;
-    drawnTexture = 0;
-    transitionStep = 0;
+    drawnTexture = NULL;
+    transitionStep = NULL;
     transitionType = 0;
     heldButton = -1;
     if (owner)
@@ -2173,17 +2173,17 @@ UIControl::~UIControl()
 {
     if (ownerDialog && !g_TrackGame->shuttingDown) {
         pendingRelease = 1;
-        ToolTip* tip = 0;
+        ToolTip* tip = NULL;
         if (ownerDialog->guiUser && ownerDialog->guiUser->focusControl == this) {
-            ownerDialog->guiUser->ClearFocus(0);
+            ownerDialog->guiUser->ClearFocus(NULL);
             tip = ownerDialog->guiUser->userToolTip;
         }
         if (ownerDialog->guiUser && ownerDialog->guiUser->hoverControl == this) {
-            ownerDialog->RequestHover(0, 0, 1);
+            ownerDialog->RequestHover(NULL, 0, 1);
             tip = ownerDialog->guiUser->userToolTip;
         }
         if (tip)
-            tip->ShowText(0, 0, 1.0f);
+            tip->ShowText(NULL, NULL, 1.0f);
     }
     if (backgroundRegion != -1 && ownerDialog && ownerDialog->dialogBackground)
         ownerDialog->dialogBackground->ReleaseRegion(backgroundRegion);
@@ -2234,12 +2234,12 @@ void UIControl::Show(int show, int animate)
             transitionState = 1;
             if (transitionType == 0x6a)
                 transitionStep = &UIControl::AnimInStep;
-            drawnTexture = 0;
+            drawnTexture = NULL;
             shown = show;
             return;
         }
         if (transitionType == 0x6a && animate && ownerDialog->animatesControls) {
-            drawnTexture = 0;
+            drawnTexture = NULL;
             transitionState = 2;
             transitionStep = &UIControl::AnimOutStep;
             return;
@@ -2247,7 +2247,7 @@ void UIControl::Show(int show, int animate)
         transitionState = 2;
         shown = 0;
         RequestRedraw();
-        drawnTexture = 0;
+        drawnTexture = NULL;
         return;
     }
     transitionState = 0;
@@ -2271,7 +2271,7 @@ void UIControl::SetImage(int state, void* image)
 void UIControl::SetImageFile(int state, const char* image)
 {
     if (ownerDialog) {
-        UIAnim* anim = new(__FILE__, 3088) UIAnim(ownerDialog->dialogTextures, 0);
+        UIAnim* anim = new(__FILE__, 3088) UIAnim(ownerDialog->dialogTextures, NULL);
         anim->LoadFile(image, ownerDialog->dialogPalette);
         SetImage(state, anim);
     }
@@ -2330,7 +2330,7 @@ void UIControl::StartTransition(int type, int sound, int show, int delay, int fr
         transitionStep = &UIControl::AnimInStep;
         break;
     default:
-        transitionStep = 0;
+        transitionStep = NULL;
         break;
     }
     transitionTime = 0;
@@ -2433,8 +2433,8 @@ void UIControl::SetText(const char* text)
             DebugFree(controlText, __FILE__, 3294);
         if (textLines)
             DebugFree(textLines, __FILE__, 3295);
-        controlText = 0;
-        textLines = 0;
+        controlText = NULL;
+        textLines = NULL;
     }
 }
 
@@ -2478,7 +2478,7 @@ int UIControl::Tick(float frameTime)
     AdvanceImages();
     int draw = 1;
     if (shown) {
-        UIControl* last = FindLastAnchor(0);
+        UIControl* last = FindLastAnchor(NULL);
         if (!last || (last->shown && !last->transitionState))
             draw = !RunTransition();
     }
@@ -2553,7 +2553,7 @@ void UIControl::AdvanceImages()
 
 void UIControl::UpdateNeedsRedraw()
 {
-    UIControl* last = FindLastAnchor(0);
+    UIControl* last = FindLastAnchor(NULL);
     if (!shown || (last && (!last->shown || last->transitionState))) {
         if (--redrawFrames < 0) {
             redrawFrames = 0;
@@ -2575,7 +2575,7 @@ void UIControl::UpdateNeedsRedraw()
 int UIControl::RenderPre3D()
 {
     int result = GameObject::RenderPre3D();
-    UIControl* last = FindLastAnchor(0);
+    UIControl* last = FindLastAnchor(NULL);
     if ((!last || (last->shown && !last->transitionState)) && !post3D) {
         if (shown)
             return Draw();
@@ -2587,7 +2587,7 @@ int UIControl::RenderPre3D()
 int UIControl::RenderPost3D()
 {
     int result = GameObject::RenderPost3D();
-    UIControl* last = FindLastAnchor(0);
+    UIControl* last = FindLastAnchor(NULL);
     if ((!last || (last->shown && !last->transitionState)) && post3D) {
         if (shown)
             result = Draw();
@@ -2650,7 +2650,7 @@ int UIControl::Draw()
                 } else {
                     ownerDialog->DrawAlignedText(dc, &rect, controlText, controlTextLength, textColor, fontHeight,
                                                       (UITextRun*)textLines, textDrop, dropColor,
-                                                      textAlign, 1, 0);
+                                                      textAlign, 1, NULL);
                 }
                 ownerDialog->EndControlDraw(dc);
             } while (more && ownerDialog->BeginControlDraw(&dc, &rect, &more, this));
@@ -2666,7 +2666,7 @@ int UIControl::RunTransition()
     int done = 1;
     UIDialog* owner = ownerDialog;
     int (UIControl::*step)();
-    if (owner->animatesControls && (step = transitionStep) != 0 && transitionState && controlType != 3 && controlType != 0xc) {
+    if (owner->animatesControls && (step = transitionStep) != NULL && transitionState && controlType != 3 && controlType != 0xc) {
         transitionTime += (int)(owner->lastFrameTime * 1000.0f);
         done = 0;
         if (transitionTime < transitionDelay)
@@ -2731,7 +2731,7 @@ int UIControl::GrowStep()
             transitionFrame++;
             break;
         default:
-            drawnTexture = 0;
+            drawnTexture = NULL;
             return 1;
         }
     }
@@ -2771,7 +2771,7 @@ int UIControl::SlideLeftStep()
             drawnTexture = stateImages[currentState]->GetCurrentTexture();
             break;
         default:
-            drawnTexture = 0;
+            drawnTexture = NULL;
             return 1;
         }
     }
@@ -2812,7 +2812,7 @@ int UIControl::SlideTopStep()
             drawnTexture = stateImages[currentState]->GetCurrentTexture();
             break;
         default:
-            drawnTexture = 0;
+            drawnTexture = NULL;
             return 1;
         }
     }
@@ -2852,7 +2852,7 @@ int UIControl::SlideRightStep()
             drawnTexture = stateImages[currentState]->GetCurrentTexture();
             break;
         default:
-            drawnTexture = 0;
+            drawnTexture = NULL;
             return 1;
         }
     }
@@ -2892,7 +2892,7 @@ int UIControl::SlideBottomStep()
             drawnTexture = stateImages[currentState]->GetCurrentTexture();
             break;
         default:
-            drawnTexture = 0;
+            drawnTexture = NULL;
             return 1;
         }
     }
@@ -2956,7 +2956,7 @@ TextureMap* UIControl::GetStateTexture(int state)
         state = currentState;
     if (stateImages[state])
         return stateImages[state]->GetCurrentTexture();
-    return 0;
+    return NULL;
 }
 
 // A key or button press. A keyboard press of this control's "KeyBind"
@@ -2968,12 +2968,12 @@ int UIControl::OnControlPress(ControlEvent* event, InputButtonState* entry)
     if (ownerDialog->guiUser->UsesEventDevice(event)) {
         if (event->kind == 0) {
             if (keyBind && keyBind == event->control &&
-                !g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_LSHIFT, 0x3f, 0) &&
-                !g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_RSHIFT, 0x3f, 0) &&
+                !g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_LSHIFT, 0x3f, NULL) &&
+                !g_TrackGame->controlInterface->keyboard->IsButtonDown(DIK_RSHIFT, 0x3f, NULL) &&
                 IsEnabled() && shown) {
-                ownerDialog->guiUser->RequestHover(this, 0, 1);
+                ownerDialog->guiUser->RequestHover(this, NULL, 1);
                 ButtonDown(0, 0);
-                ButtonUp(0, 0);
+                ButtonUp(0, NULL);
                 return 1;
             }
             if (TestInputEvent(DIK_M, event->kind, event, 0x80) &&
@@ -3017,7 +3017,7 @@ int UIControl::ButtonDown(int button, int position)
         heldButton = button;
         if (button == 1 && ownerDialog->dialogBackground)
             ownerDialog->dialogBackground->MarkAllDirty();
-        ownerDialog->guiUser->RequestFocus(this, 0, 0);
+        ownerDialog->guiUser->RequestFocus(this, NULL, 0);
         ToolTip* tip = ownerDialog->guiUser->userToolTip;
         if (tip) {
             tip->shown = 0;
@@ -3115,7 +3115,7 @@ int UIControl::UpdateHoverAt(int* position)
             return result;
     }
     if (HitTest(*(POINT*)position) && IsInteractive()) {
-        UIControl* last = FindLastAnchor(0);
+        UIControl* last = FindLastAnchor(NULL);
         if (enabled && shown && (!last || (last->shown && !last->transitionState))) {
             GUIUser* user = ownerDialog->guiUser;
             UIControl* hover = user->hoverControl;
@@ -3123,7 +3123,7 @@ int UIControl::UpdateHoverAt(int* position)
                 result = ownerDialog->RequestHover(this, 0, 0);
             } else if (hover == this) {
                 if (user->pendingHoverControl && user->pendingHoverControl != this)
-                    user->RequestHover(this, 0, 0);
+                    user->RequestHover(this, NULL, 0);
                 result = 1;
             }
         }
@@ -3151,7 +3151,7 @@ void UIControl::LeaveHover(int next)
         SetState(0);
     ToolTip* tip = ownerDialog->guiUser->userToolTip;
     if (tip)
-        tip->ShowText(0, 0, 1.0f);
+        tip->ShowText(NULL, NULL, 1.0f);
 }
 
 void UIControl::PlayControlSound(int index, int unused)
@@ -3175,7 +3175,7 @@ void UIControl::DeleteControlIterator(GameObjectIterator* iterator)
 UIControl* UIControl::NextAttachedControl(GameObjectIterator* iterator)
 {
     if (!attachId)
-        return 0;
+        return NULL;
     UIControl* control;
     do {
         control = (UIControl*)iterator->Next();
@@ -3205,7 +3205,7 @@ UIControl* UIControl::PreviousFocusableControl()
                 control = (UIControl*)control->nextSibling;
         }
         if (control == this)
-            return 0;
+            return NULL;
     }
     return control;
 }
@@ -3221,7 +3221,7 @@ UIControl* UIControl::NextFocusableControl()
         if (!control)
             control = (UIControl*)ownerDialog->controlContainer->firstChild;
         if (control == this)
-            return 0;
+            return NULL;
     }
     return control;
 }
@@ -3259,14 +3259,14 @@ void UIControl::GetTextRect(CameraRect* in, CameraRect* out)
 //! retail-quirk: the missing-image warning is formatted, never shown -> GAMEUI.md#uiframe-file-constructor
 UIFrame::UIFrame(const char* file, void* textures, int soundGroup, int duplicates, void* palette)
 {
-    TgaFile* image = 0;
+    TgaFile* image = NULL;
     if (_stricmp(".wav", file + strlen(file) - 4)) {
         int format = g_TrackGame->renderTarget->surfacePixelFormat;
         ownsSound = 0;
         isSound = 0;
-        frameSound = 0;
+        frameSound = NULL;
         frameTextures = (int)textures;
-        image = LoadFile(file, 0, (int)g_ResourceManager);
+        image = LoadFile(file, NULL, (int)g_ResourceManager);
         if (image) {
             frameWidth = image->width;
             frameHeight = image->height;
@@ -3274,23 +3274,23 @@ UIFrame::UIFrame(const char* file, void* textures, int soundGroup, int duplicate
             Palette8* pal = (Palette8*)palette;
             frameTexture->CreateSurface(image->bits, image->width, image->height, image->width,
                                             image->width, 0x22b, format,
-                                            pal ? pal->colorMapper : 0, 4,
-                                            pal ? pal->ddPalette : 0, 0, 0, 2, 1, 0, 0x80, 0xff00ff);
+                                            pal ? pal->colorMapper : NULL, 4,
+                                            pal ? pal->ddPalette : NULL, 0, 0, 2, 1, NULL, 0x80, 0xff00ff);
             if (TextureHasColor(frameTexture, 0xff00ff))
                 frameTexture->ApplyColorKey(0xff00ff);
         } else {
             char message[100];
-            frameTexture = 0;
+            frameTexture = NULL;
             sprintf(message, "UIFrame(): Warning! Error loading frame: %s\n", file);
         }
     } else {
         frameSound = new(__FILE__, 5049) Sound((SoundGroup*)soundGroup, 1);
-        frameSound->Load(file, 0, 1, 3, duplicates, -1);
+        frameSound->Load(file, NULL, 1, 3, duplicates, -1);
         ownsSound = 1;
         isSound = 1;
         frameWidth = 0;
         frameHeight = 0;
-        frameTexture = 0;
+        frameTexture = NULL;
     }
     if (image)
         FreeFile(image);
@@ -3299,7 +3299,7 @@ UIFrame::UIFrame(const char* file, void* textures, int soundGroup, int duplicate
 int UIFrame::LoadFromStream(void* stream, int offset, void* palette)
 {
     if (stream) {
-        TgaFile* image = ReadWholeFile((FileStream*)stream, 0, offset);
+        TgaFile* image = ReadWholeFile((FileStream*)stream, NULL, offset);
         if (image) {
             int format = g_TrackGame->renderTarget->surfacePixelFormat;
             frameWidth = image->width;
@@ -3308,8 +3308,8 @@ int UIFrame::LoadFromStream(void* stream, int offset, void* palette)
             Palette8* pal = (Palette8*)palette;
             frameTexture->CreateSurface(image->bits, image->width, image->height, image->width,
                                             image->width, 0x22b, format,
-                                            pal ? pal->colorMapper : 0, 4,
-                                            pal ? pal->ddPalette : 0, 0, 0, 2, 1, 0, 0x80, 0xff00ff);
+                                            pal ? pal->colorMapper : NULL, 4,
+                                            pal ? pal->ddPalette : NULL, 0, 0, 2, 1, NULL, 0x80, 0xff00ff);
             if (TextureHasColor(frameTexture, 0xff00ff))
                 frameTexture->ApplyColorKey(0xff00ff);
             FreeFile(image);
@@ -3328,7 +3328,7 @@ UIFrame::UIFrame(void* module, int id, void* textures, int soundGroup, int skip,
     if (!skip) {
         ownsSound = 0;
         isSound = 0;
-        frameSound = 0;
+        frameSound = NULL;
         frameTextures = (int)textures;
         ResourceItem* entry =
             ((ResourceManager*)id)->FindItem((const char*)module, 1);
@@ -3338,7 +3338,7 @@ UIFrame::UIFrame(void* module, int id, void* textures, int soundGroup, int skip,
             isSound = 1;
             frameWidth = 0;
             frameHeight = 0;
-            frameTexture = 0;
+            frameTexture = NULL;
         }
     }
 }
@@ -3368,7 +3368,7 @@ UIAnim::UIAnim(void* textures, void* palette)
     playBackwards = 0;
     animPalette = palette;
     for (int i = 0; i < 50; i++)
-        frameList[i] = 0;
+        frameList[i] = NULL;
 }
 
 UIAnim::~UIAnim()
@@ -3413,7 +3413,7 @@ TextureMap* UIAnim::GetCurrentTexture()
 {
     UIFrame* frame = frameList[currentFrame];
     if (frame->isSound == 1)
-        return 0;
+        return NULL;
     return frame->frameTexture;
 }
 
@@ -3482,13 +3482,13 @@ void UIAnim::LoadFromModule(void* module, int id, int soundGroup, void* palette)
 UIButton::UIButton(int id, CameraRect* area, UIDialog* owner)
     : UIControl(1, id, area, owner)
 {
-    sortList = 0;
-    SetStateImages(0, 0, 0, 0);
-    SetSound(0, 0);
-    SetSound(1, 0);
-    SetSound(2, 0);
-    SetSound(3, 0);
-    SetSound(4, 0);
+    sortList = NULL;
+    SetStateImages(NULL, NULL, NULL, NULL);
+    SetSound(0, NULL);
+    SetSound(1, NULL);
+    SetSound(2, NULL);
+    SetSound(3, NULL);
+    SetSound(4, NULL);
 }
 
 UIButton::~UIButton()
@@ -3591,7 +3591,7 @@ int UIButton::ContainsPoint(POINT point, int state)
         DDSurfaceDesc2 desc;
         desc.size = sizeof(desc);
         PCTextureMap* texture = (PCTextureMap*)GetStateTexture(-1);
-        if (!texture->systemSurface->Lock(0, &desc, 1, 0)) {
+        if (!texture->systemSurface->Lock(NULL, &desc, 1, NULL)) {
             int offset = desc.pitch * y / PixelFormatBytesPerPixel(format) + x;
             if (format == 8) {
                 if (((unsigned char*)desc.surface)[offset] != *(unsigned char*)&desc.srcBltColorKey[0])
@@ -3600,7 +3600,7 @@ int UIButton::ContainsPoint(POINT point, int state)
                 if (((unsigned short*)desc.surface)[offset] != *(unsigned short*)&desc.srcBltColorKey[0])
                     opaque = 1;
             }
-            if (texture->systemSurface->Unlock(0))
+            if (texture->systemSurface->Unlock(NULL))
                 return opaque;
         }
         return opaque;
@@ -3633,8 +3633,8 @@ UIEditBox::UIEditBox(int id, CameraRect* area, UIDialog* owner, int size, int ke
     textLength = 0;
     controlTextLength = 0;
     textWidth = 0;
-    acceptedCharacters = 0;
-    backgroundBrush = 0;
+    acceptedCharacters = NULL;
+    backgroundBrush = NULL;
     leadBytePending = 0;
     dropTrailByte = 0;
     if (!text)
@@ -3648,7 +3648,7 @@ UIEditBox::~UIEditBox()
         SyncBoundValue(1);
     if (controlText) {
         DebugFree(controlText, __FILE__, 5586);
-        controlText = 0;
+        controlText = NULL;
     }
     if (acceptedCharacters)
         DebugFree(acceptedCharacters, __FILE__, 5590);
@@ -3731,8 +3731,8 @@ int UIEditBox::Draw()
         rect.bottom = screenArea[3] - textTopMargin;
         if (ownerDialog->BeginControlDraw(&dc, (CameraRect*)screenArea, &more, this)) {
             if (controlTextLength)
-                ownerDialog->DrawAlignedText(dc, &rect, controlText, controlTextLength, textColor, fontHeight, 0,
-                                                  textDrop, dropColor, 9, 1, 0);
+                ownerDialog->DrawAlignedText(dc, &rect, controlText, controlTextLength, textColor, fontHeight, NULL,
+                                                  textDrop, dropColor, 9, 1, NULL);
             if (!more && ownerDialog->guiUser->focusControl == this) {
                 int caret = rect.left + textWidth;
                 int limit = ownerDialog->screenArea.left + screenArea[0] + width - 1;
@@ -3875,7 +3875,7 @@ void UIEditBox::SetAcceptedCharacters(const char* characters)
     } else {
         if (acceptedCharacters)
             DebugFree(acceptedCharacters, __FILE__, 5883);
-        acceptedCharacters = 0;
+        acceptedCharacters = NULL;
     }
 }
 
@@ -3903,7 +3903,7 @@ void UIEditBox::SetBackgroundColor(unsigned long color)
     if (color)
         backgroundBrush = CreateSolidBrush(color);
     else
-        backgroundBrush = 0;
+        backgroundBrush = NULL;
     RequestRedraw();
 }
 
@@ -4278,7 +4278,7 @@ int UIScrollBar::Tick(float frameTime)
 {
     int range = GetWidth();
     GUIInputDevice* device;
-    for (int i = 0; (device = ownerDialog->guiUser->GetAcceptedDevice(i++)) != 0;) {
+    for (int i = 0; (device = ownerDialog->guiUser->GetAcceptedDevice(i++)) != NULL;) {
         if (device->inputDevice->deviceKind == 2 && device->inputDevice->IsDeviceSubtype(4)) {
             POINT position = device->pointerPosition;
             if (ownerDialog->guiUser->focusControl == this) {
@@ -4322,7 +4322,7 @@ int UIScrollBar::Tick(float frameTime)
         }
         DeleteControlIterator(iterator);
         if (full)
-            drawnTexture = 0;
+            drawnTexture = NULL;
     }
     return result;
 }
@@ -4344,10 +4344,10 @@ int UIScrollBar::Draw()
             rect.right = track->textureWidth + rect.left;
         }
         if (ownerDialog->dialogBackground)
-            ownerDialog->dialogBackground->DrawImage((PCTextureMap*)track, &rect, 0,
+            ownerDialog->dialogBackground->DrawImage((PCTextureMap*)track, &rect, NULL,
                                                            track->usesColorKey ? 0x1008000 : 0x1000000,
                                                            backgroundRegion, needsRedraw, &redrawFrames, 0);
-        else if (!((RenderTarget*)renderContext)->Blit(&rect, track, 0,
+        else if (!((RenderTarget*)renderContext)->Blit(&rect, track, NULL,
                                                                    track->usesColorKey ? 0x1008000 : 0x1000000))
             goto failed;
         redrawFrames = redraw;
@@ -4366,14 +4366,14 @@ int UIScrollBar::Draw()
             rect.right = thumbWidth + rect.left;
         }
         if (ownerDialog->dialogBackground) {
-            ownerDialog->dialogBackground->DrawImage((PCTextureMap*)thumb, &rect, 0,
+            ownerDialog->dialogBackground->DrawImage((PCTextureMap*)thumb, &rect, NULL,
                                                            thumb->usesColorKey ? 0x1008000 : 0x1000000,
                                                            backgroundRegion, needsRedraw, &redrawFrames, 0);
             if (stateImages[currentState]->frameCount == 1)
                 needsRedraw = 1;
             else
                 RequestRedraw();
-        } else if (!((RenderTarget*)renderContext)->Blit(&rect, thumb, 0,
+        } else if (!((RenderTarget*)renderContext)->Blit(&rect, thumb, NULL,
                                                                      thumb->usesColorKey ? 0x1008000 : 0x1000000)) {
             goto failed;
         }
@@ -4695,8 +4695,8 @@ void UIScrollBar::ButtonHeld(int button, int* position)
 UIListBox::UIListBox(int id, int rows, CameraRect* area, UIDialog* owner)
     : UIControl(3, id, area, owner)
 {
-    selectBrush = 0;
-    itemBrush = 0;
+    selectBrush = NULL;
+    itemBrush = NULL;
     rowCount = 0;
     selectedRow = 0;
     firstVisibleRow = 0;
@@ -4747,7 +4747,7 @@ UIListBox::~UIListBox()
             DeleteObject((HGDIOBJ)rowTable[i].brush);
             for (int j = 0; j < rowCount; j++) {
                 if (rowTable[j].brush == rowTable[i].brush)
-                    rowTable[j].brush = 0;
+                    rowTable[j].brush = NULL;
             }
         }
     }
@@ -4777,7 +4777,7 @@ void UIListBox::SyncBoundValue(int value)
 int UIListBox::Tick(float frameTime)
 {
     GUIInputDevice* device;
-    for (int i = 0; (device = ownerDialog->guiUser->GetAcceptedDevice(i++)) != 0;) {
+    for (int i = 0; (device = ownerDialog->guiUser->GetAcceptedDevice(i++)) != NULL;) {
         if (device->inputDevice->deviceKind == 2 && device->inputDevice->IsDeviceSubtype(4)) {
             POINT position = device->pointerPosition;
             if (ownerDialog->guiUser->focusControl == this) {
@@ -4869,14 +4869,14 @@ int UIListBox::Draw()
                             if (rowTable[row].image)
                                 rowTable[row].image->Release();
                             rowTable[row].image =
-                                new(__FILE__, 7266) UIAnim(ownerDialog->dialogTextures, 0);
+                                new(__FILE__, 7266) UIAnim(ownerDialog->dialogTextures, NULL);
                             rowTable[row].image->LoadFile(rowTable[row].imageFile,
                                                                                 ownerDialog->dialogPalette);
                             rowTable[row].width = rowTable[row].image->frameList[0]->frameWidth;
                             rowTable[row].height = rowTable[row].image->frameList[0]->frameHeight;
                             height = rowTable[row].height;
                         } else {
-                            rowTable[row].image = 0;
+                            rowTable[row].image = NULL;
                         }
                         rowTable[row].kind = 2;
                         RequestRedraw();
@@ -4903,14 +4903,14 @@ int UIListBox::Draw()
                         TextureMap* texture = rowTable[row].image->GetCurrentFrame()->frameTexture;
                         if (ownerDialog->dialogBackground) {
                             ownerDialog->dialogBackground->DrawImage(
-                                (PCTextureMap*)texture, &rect, 0, texture->usesColorKey ? 0x1008000 : 0x1000000,
+                                (PCTextureMap*)texture, &rect, NULL, texture->usesColorKey ? 0x1008000 : 0x1000000,
                                 backgroundRegion, needsRedraw, &redrawFrames, 0);
                             if (rowTable[row].image->frameCount > 1) {
                                 done = 0;
                                 frames = redrawFrames;
                             }
                         } else if (!((RenderTarget*)renderContext)->Blit(
-                                       &rect, texture, 0, texture->usesColorKey ? 0x1008000 : 0x1000000)) {
+                                       &rect, texture, NULL, texture->usesColorKey ? 0x1008000 : 0x1000000)) {
                             goto failed;
                         }
                         visible++;
@@ -4941,7 +4941,7 @@ int UIListBox::Draw()
                             ownerDialog->DrawAlignedText(dc, &rect, rowTable[row].text,
                                                               rowTable[row].width, color, fontHeight,
                                                               (UITextRun*)rowTable[row].textLines,
-                                                              textDrop, dropColor, textAlign, 1, 0);
+                                                              textDrop, dropColor, textAlign, 1, NULL);
                         }
                         if (!more)
                             visible++;
@@ -5024,7 +5024,7 @@ char* UIListBox::GetRowKind(int row)
 {
     if (rowCount && row >= 0 && row < rowCount)
         return (char*)rowTable[row].kind;
-    return 0;
+    return NULL;
 }
 
 int UIListBox::GetRowHeight(int row)
@@ -5060,7 +5060,7 @@ int UIListBox::SelectRow(int row)
     if (ownerDialog) {
         GameObjectIterator* iterator = (GameObjectIterator*)CreateControlIterator();
         UIListBox* control;
-        while ((control = static_cast<UIListBox*>(NextAttachedControlOfType(iterator))) != 0)
+        while ((control = static_cast<UIListBox*>(NextAttachedControlOfType(iterator))) != NULL)
             control->SetSelectedRow(row);
         DeleteControlIterator(iterator);
     }
@@ -5096,7 +5096,7 @@ void UIListBox::SetItemBoxColor(unsigned int color, int row)
     if (row == -1) {
         if (itemBrush)
             DeleteObject((HGDIOBJ)itemBrush);
-        itemBrush = color != 0xff000000 ? CreateSolidBrush(color) : 0;
+        itemBrush = color != 0xff000000 ? CreateSolidBrush(color) : NULL;
     } else if (row < rowCount) {
         void* brush = rowTable[row].brush;
         if (brush) {
@@ -5107,7 +5107,7 @@ void UIListBox::SetItemBoxColor(unsigned int color, int row)
             DeleteObject((HGDIOBJ)brush);
         }
     shared:
-        rowTable[row].brush = color != 0xff000000 ? CreateSolidBrush(color) : 0;
+        rowTable[row].brush = color != 0xff000000 ? CreateSolidBrush(color) : NULL;
     }
     RequestRedraw();
 }
@@ -5128,7 +5128,7 @@ void UIListBox::SetSelectBoxColor(unsigned int color)
 {
     if (selectBrush)
         DeleteObject((HGDIOBJ)selectBrush);
-    selectBrush = color != 0xff000000 ? CreateSolidBrush(color) : 0;
+    selectBrush = color != 0xff000000 ? CreateSolidBrush(color) : NULL;
     RequestRedraw();
 }
 
@@ -5138,7 +5138,7 @@ char* UIListBox::GetRowText(int row)
         return rowTable[selectedRow].text;
     if (rowCount && row >= 0 && row < rowCount)
         return rowTable[row].text;
-    return 0;
+    return NULL;
 }
 
 int UIListBox::AddRow(const char* text, int data, int rowFlags)
@@ -5149,17 +5149,17 @@ int UIListBox::AddRow(const char* text, int data, int rowFlags)
         int height = fontHeight;
         if (!height)
             height = ownerDialog->dialogFontHeight;
-        row->image = 0;
-        row->imageFile = 0;
+        row->image = NULL;
+        row->imageFile = NULL;
         row->textColor = 0;
-        row->brush = 0;
+        row->brush = NULL;
         row->height = height;
         row->kind = 1;
         row->flags = rowFlags;
         row->text = (char*)DebugMalloc(row->width + 1, __FILE__, 7623);
         strcpy(row->text, text);
         row->textLines = ownerDialog->SplitTextLines(row->text, textColor, (void*)fontHandle,
-                                                     tabStops, 0);
+                                                     tabStops, NULL);
         SetRowData(rowCount, data);
         row->field_0x30 = 0;
         rowCount++;
@@ -5220,7 +5220,7 @@ void UIListBox::SetRowText(int row, const char* text)
         rowTable[row].text = (char*)DebugMalloc(rowTable[row].width + 1, __FILE__, 7694);
         strcpy(rowTable[row].text, text);
         rowTable[row].textLines = ownerDialog->SplitTextLines(
-            rowTable[row].text, textColor, (void*)fontHandle, tabStops, 0);
+            rowTable[row].text, textColor, (void*)fontHandle, tabStops, NULL);
     }
     RequestRedraw();
 }
@@ -5238,12 +5238,12 @@ int UIListBox::AddImageFileRow(const char* file, int data, int loadImage, int ro
             new(__FILE__, 7712) FileStream(g_ResourceManager);
         if (stream->Open(file, "r", 0)) {
             row.kind = 2;
-            row.text = 0;
-            row.imageFile = 0;
-            row.textLines = 0;
-            UIAnim* image = new(__FILE__, 7719) UIAnim(ownerDialog->dialogTextures, 0);
+            row.text = NULL;
+            row.imageFile = NULL;
+            row.textLines = NULL;
+            UIAnim* image = new(__FILE__, 7719) UIAnim(ownerDialog->dialogTextures, NULL);
             row.image = image;
-            image->LoadFile(file, 0);
+            image->LoadFile(file, NULL);
             UIFrame* frame = image->frameList[0];
             row.width = frame->frameWidth;
             row.height = frame->frameHeight;
@@ -5256,15 +5256,15 @@ int UIListBox::AddImageFileRow(const char* file, int data, int loadImage, int ro
         }
     } else {
         row.kind = 3;
-        row.text = 0;
-        row.image = 0;
+        row.text = NULL;
+        row.image = NULL;
         char* name = (char*)DebugMalloc(strlen(file) + 1, __FILE__, 7735);
         row.flags = rowFlags;
         row.imageFile = name;
         strcpy(name, file);
-        row.textLines = 0;
+        row.textLines = NULL;
         row.field_0x30 = 0;
-        TgaFile* header = OpenAndReadHeader(file, 0, (int)g_ResourceManager);
+        TgaFile* header = OpenAndReadHeader(file, NULL, (int)g_ResourceManager);
         if (header) {
             row.width = header->width;
             row.height = header->height;
@@ -5289,15 +5289,15 @@ int UIListBox::AddImageRow(UIAnim* image, int data, int rowFlags)
         return 0;
     UIListBoxRow row;
     row.kind = 2;
-    row.text = 0;
+    row.text = NULL;
     row.image = image;
     image->AddRef();
     UIFrame* frame = image->frameList[0];
     row.width = frame->frameWidth;
     row.height = frame->frameHeight;
     row.flags = rowFlags;
-    row.imageFile = 0;
-    row.textLines = 0;
+    row.imageFile = NULL;
+    row.textLines = NULL;
     row.field_0x30 = 0;
     rowTable[rowCount] = row;
     SetRowData(rowCount, data);
@@ -5350,7 +5350,7 @@ void UIListBox::RemoveAllRows()
             DeleteObject((HGDIOBJ)rowTable[i].brush);
             for (int j = 0; j < rowCount; j++) {
                 if (rowTable[j].brush == rowTable[i].brush)
-                    rowTable[j].brush = 0;
+                    rowTable[j].brush = NULL;
             }
         }
         UIAnim* image = rowTable[i].image;
@@ -5449,7 +5449,7 @@ void UIListBox::Sort(int force)
     if (attachId > 0) {
         GameObjectIterator iterator(ownerDialog->controlContainer, 1, "UIControl");
         UIControl* control;
-        while ((control = (UIControl*)iterator.Next()) != 0) {
+        while ((control = (UIControl*)iterator.Next()) != NULL) {
             UIListBox* other = static_cast<UIListBox*>(control);
             if (control->attachId == attachId && control->controlType == 3 && control != this &&
                 other->rowCount == rowCount) {
@@ -5516,7 +5516,7 @@ void UIListBox::UpdateScrollBars()
     lastPageRowCount = lastPageRowCount < 0 ? 0 : lastPageRowCount;
     GameObjectIterator iterator(owner->controlContainer, 1, "UIControl");
     UIControl* control;
-    while ((control = (UIControl*)iterator.Next()) != 0) {
+    while ((control = (UIControl*)iterator.Next()) != NULL) {
         if (control->attachId == attachId && (control->controlType == 8 || control->controlType == 7))
             static_cast<UIScrollBar*>(control)->FollowList(this);
     }
@@ -5700,7 +5700,7 @@ UIMultiState::UIMultiState(int id, CameraRect* area, UIDialog* owner)
 {
     stateCount = 0;
     selectedState = 0;
-    stateTable = 0;
+    stateTable = NULL;
     SetStateCount(2);
 }
 
@@ -5746,7 +5746,7 @@ UIMultiState::~UIMultiState()
 
 void UIMultiState::UpdateNeedsRedraw()
 {
-    UIControl* last = FindLastAnchor(0);
+    UIControl* last = FindLastAnchor(NULL);
     if (!shown || (last && (!last->shown || last->transitionState))) {
         if (--redrawFrames < 0) {
             redrawFrames = 0;
@@ -5809,11 +5809,11 @@ int UIMultiState::Draw()
             rect.bottom = (int)(texture->textureHeight * ownerDialog->scaleY) + rect.top;
         }
         if (ownerDialog->dialogBackground) {
-            ownerDialog->dialogBackground->DrawImage((PCTextureMap*)texture, &rect, 0,
+            ownerDialog->dialogBackground->DrawImage((PCTextureMap*)texture, &rect, NULL,
                                                            texture->usesColorKey ? 0x1008000 : 0x1000000,
                                                            backgroundRegion, needsRedraw, &redrawFrames, 0);
             frames = redrawFrames;
-        } else if (!((RenderTarget*)renderContext)->Blit(&rect, texture, 0,
+        } else if (!((RenderTarget*)renderContext)->Blit(&rect, texture, NULL,
                                                                      texture->usesColorKey ? 0x1008000 : 0x1000000)) {
             return 0;
         }
@@ -5832,7 +5832,7 @@ int UIMultiState::Draw()
                     rect.bottom -= textTopMargin;
                     ownerDialog->DrawAlignedText(dc, &rect, controlText, controlTextLength, textColor, fontHeight,
                                                       (UITextRun*)textLines, textDrop, dropColor,
-                                                      0x11, 1, 0);
+                                                      0x11, 1, NULL);
                 } else {
                     ownerDialog->DrawControlText(dc, this, 1);
                 }
@@ -5854,7 +5854,7 @@ TextureMap* UIMultiState::GetStateTexture(int state)
         image = stateTable[selectedState].image;
     if (image)
         return image->GetCurrentTexture();
-    return 0;
+    return NULL;
 }
 
 int UIMultiState::SetStateCount(int count)
@@ -5878,10 +5878,10 @@ int UIMultiState::SetStateCount(int count)
         stateTable = (UIMultiStateEntry*)ResizeDebugBlock(stateTable,
                                                                          count * sizeof(UIMultiStateEntry));
         for (int i = stateCount; i < count; i++) {
-            stateTable[i].image = 0;
-            stateTable[i].focusImage = 0;
-            stateTable[i].text = 0;
-            stateTable[i].textLines = 0;
+            stateTable[i].image = NULL;
+            stateTable[i].focusImage = NULL;
+            stateTable[i].text = NULL;
+            stateTable[i].textLines = NULL;
             stateTable[i].selectable = 1;
         }
     }
@@ -5949,8 +5949,8 @@ void UIMultiState::SetStateText(int index, const char* text)
                 }
             }
         } else {
-            stateTable[index].text = 0;
-            stateTable[index].textLines = 0;
+            stateTable[index].text = NULL;
+            stateTable[index].textLines = NULL;
         }
         selectedState = current;
     }
@@ -6013,7 +6013,7 @@ int UIMultiState::ContainsPoint(POINT point, int state)
         DDSurfaceDesc2 desc;
         desc.size = sizeof(desc);
         PCTextureMap* texture = (PCTextureMap*)GetStateTexture(-1);
-        if (!texture->systemSurface->Lock(0, &desc, 1, 0)) {
+        if (!texture->systemSurface->Lock(NULL, &desc, 1, NULL)) {
             int offset = desc.pitch * y / PixelFormatBytesPerPixel(format) + x;
             if (format == 8) {
                 if (((unsigned char*)desc.surface)[offset] != *(unsigned char*)&desc.srcBltColorKey[0])
@@ -6022,7 +6022,7 @@ int UIMultiState::ContainsPoint(POINT point, int state)
                 if (((unsigned short*)desc.surface)[offset] != *(unsigned short*)&desc.srcBltColorKey[0])
                     opaque = 1;
             }
-            if (texture->systemSurface->Unlock(0))
+            if (texture->systemSurface->Unlock(NULL))
                 return opaque;
         }
         return opaque;
@@ -6046,7 +6046,7 @@ TextureMap* UIStatic::GetStateTexture(int state)
 {
     if (stateImages[0])
         return stateImages[0]->GetCurrentTexture();
-    return 0;
+    return NULL;
 }
 
 int UIStatic::IsInteractive()
@@ -6086,7 +6086,7 @@ UIStaticText::UIStaticText(int id, CameraRect* area, UIDialog* owner, const char
         strcpy(controlText, text);
         textDrop = 0;
     } else {
-        controlText = 0;
+        controlText = NULL;
         textDrop = 0;
     }
 }
@@ -6100,7 +6100,7 @@ void UIStaticText::UpdateNeedsRedraw()
     int empty = 0;
     if (!controlText || !controlTextLength)
         empty = 1;
-    UIControl* last = FindLastAnchor(0);
+    UIControl* last = FindLastAnchor(NULL);
     if (!shown || empty || (last && (!last->shown || last->transitionState))) {
         if (--redrawFrames < 0) {
             redrawFrames = 0;
@@ -6172,7 +6172,7 @@ int UIRadioButton::SelectInGroup(int index)
     if (!index)
         SetCurrentState(1);
     UIRadioButton* control;
-    while ((control = (UIRadioButton*)iterator.Next()) != 0) {
+    while ((control = (UIRadioButton*)iterator.Next()) != NULL) {
         if (control->attachId == attachId) {
             count++;
             if (index) {
@@ -6194,7 +6194,7 @@ int UIRadioButton::GetGroupSelection()
     int index = 0;
     GameObjectIterator iterator(ownerDialog->controlContainer, 1, "UIRadioButton");
     UIRadioButton* control;
-    while ((control = (UIRadioButton*)iterator.Next()) != 0) {
+    while ((control = (UIRadioButton*)iterator.Next()) != NULL) {
         if (control->attachId == attachId) {
             index++;
             if (control->GetSelectedState() == 1)
@@ -6213,7 +6213,7 @@ int UIRadioButton::ButtonDown(int button, int position)
             SetCurrentState(1);
             GameObjectIterator* iterator = (GameObjectIterator*)CreateControlIterator();
             UIRadioButton* control;
-            while ((control = static_cast<UIRadioButton*>(NextAttachedControlOfType(iterator))) != 0) {
+            while ((control = static_cast<UIRadioButton*>(NextAttachedControlOfType(iterator))) != NULL) {
                 if (control != this && control->GetSelectedState() == 1) {
                     control->SetState(0);
                     control->SetCurrentState(0);
@@ -6322,7 +6322,7 @@ void UIDDLScrollBar::ButtonHeld(int button, int* position)
             if (!event.handled) {
             scroll:
                 UIListBox* list = ownerList->listPart;
-                if (list != 0) {
+                if (list != NULL) {
                     int count = list->rowCount;
                     int page = list->lastPageRowCount;
                     list->ScrollToRow(ScaleThumbPosition(count - page), 0);
@@ -6693,7 +6693,7 @@ void UIDropDownList::SyncBoundValue(int value)
         *boundValue = listPart->GetSelectedRow();
     } else {
         listPart->SelectRow(*boundValue);
-        listPart->ReportClick(0);
+        listPart->ReportClick(NULL);
     }
 }
 
@@ -6701,7 +6701,7 @@ int UIDropDownList::ButtonDown(int button, int position)
 {
     if (ownerDialog->guiUser->hoverControl == this) {
         SetOpen(isOpen == 0);
-        ownerDialog->guiUser->RequestFocus(this, 0, 0);
+        ownerDialog->guiUser->RequestFocus(this, NULL, 0);
         return 1;
     }
     return UIControl::ButtonDown(button, position);
@@ -6713,7 +6713,7 @@ int UIDropDownList::ButtonDown(int button, int position)
 UIVideoStatic::UIVideoStatic(int flags, CameraRect* area, UIDialog* owner)
     : UIStatic(flags, area, owner)
 {
-    moviePlayer = 0;
+    moviePlayer = NULL;
 }
 
 int UIVideoStatic::PlayMovie(const char* file, int restart, void (*done)(UIDialog* dialog), UIDialog* owner)
@@ -6722,7 +6722,7 @@ int UIVideoStatic::PlayMovie(const char* file, int restart, void (*done)(UIDialo
         moviePlayer->Release();
     moviePlayer = new(__FILE__, 9805) MediaControl(1);
     if (!moviePlayer->Open(renderContext, file, done, owner)) {
-        moviePlayer = 0;
+        moviePlayer = NULL;
         return 0;
     }
     AppendChild(moviePlayer, -1);
@@ -6751,7 +6751,7 @@ int UIVideoStatic::Draw()
     }
     GetImageRect((CameraRect*)screenArea, &rect);
     return ((PCRenderTarget*)renderContext)->renderSurface->Blt(&rect, moviePlayer->frameSurface, frameRect,
-                                                                      0x1000000, 0) == 0;
+                                                                      0x1000000, NULL) == 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -6763,7 +6763,7 @@ UIProgressBar::UIProgressBar(int flags, CameraRect* area, UIDialog* owner)
     progressFraction = 0;
     stepCount = 0;
     stepsDone = 0;
-    barTexture = 0;
+    barTexture = NULL;
     showPercentage = 1;
 }
 
@@ -6807,8 +6807,8 @@ int UIProgressBar::Draw()
         sprintf(text, "%3.0f%%", progressFraction * 100.0f);
         if (ownerDialog->BeginControlDraw(&dc, &rect, &more, this)) {
             do {
-                ownerDialog->DrawAlignedText(dc, &rect, text, strlen(text), textColor, fontHeight, 0,
-                                                  textDrop, dropColor, 2, 1, 0);
+                ownerDialog->DrawAlignedText(dc, &rect, text, strlen(text), textColor, fontHeight, NULL,
+                                                  textDrop, dropColor, 2, 1, NULL);
                 ownerDialog->EndControlDraw(dc);
             } while (more && ownerDialog->BeginControlDraw(&dc, &rect, &more, this));
         }
@@ -6871,7 +6871,7 @@ int UICtlContainer::OnControlRelease(ControlEvent* event, InputButtonState* entr
 int TextureHasColor(TextureMap* texture, int key)
 {
     int found = 0;
-    unsigned short* bits = (unsigned short*)texture->LockSurface(0, 0, 0x11);
+    unsigned short* bits = (unsigned short*)texture->LockSurface(NULL, NULL, 0x11);
     if (bits) {
         int pixel;
         int green;
@@ -6897,7 +6897,7 @@ int TextureHasColor(TextureMap* texture, int key)
             }
         }
 unlock:
-        if (!texture->UnlockSurface(0))
+        if (!texture->UnlockSurface(NULL))
             return 0;
         return found;
     }
@@ -6908,7 +6908,7 @@ void* ResizeDebugBlock(void* block, unsigned int size)
 {
     if (block && size <= 0) {
         DebugFree(block, __FILE__, 10114);
-        return 0;
+        return NULL;
     }
     void* resized = DebugMalloc(size, __FILE__, 10119);
     if (resized && block) {

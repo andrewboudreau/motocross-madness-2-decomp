@@ -115,7 +115,7 @@ void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
     int hasBody = 0;
     int notifyOther = 0;
     float impulseScale = 1.0f;  // angle-based response scale (kind 100)
-    Vehicle* other = 0;
+    Vehicle* other = NULL;
     int otherNode;              // other party's scene node, passed as an int
     Vec3* otherVel;             // other party's velocity
     Vec3* otherAngVel;          // other party's body-frame angular velocity, or 0
@@ -194,7 +194,7 @@ void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
         angScale = Vec3(1.0f, 1.0f, 1.0f);
         otherInvMass = 0.0f;
         otherVel = (Vec3*)&car->pathVelocity;
-        otherAngVel = 0;
+        otherAngVel = NULL;
         hasBody = 1;
         break;
     }
@@ -237,7 +237,7 @@ void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
         angScale = Vec3(1.0f, 1.0f, 1.0f);
         otherInvMass = 0.0f;
         otherVel = &character->nodeVelocity;
-        otherAngVel = 0;
+        otherAngVel = NULL;
         hasBody = 1;
         break;
     }
@@ -583,8 +583,8 @@ int Bike::ResetToPlacement(const Vec3* newPosition, const Vec3* newForward, cons
                                                extraWeight);
     int mode = wrecker->wreckState;
     if (mode == 0 || mode == 1) {
-        modelNode->GetMatrixIn(0, &tmp);
-        riderCharacter->modelNode->SetMatrixIn(0, &tmp);
+        modelNode->GetMatrixIn(NULL, &tmp);
+        riderCharacter->modelNode->SetMatrixIn(NULL, &tmp);
     }
     wrecker->collisionModel->SnapPlacement();
     return result;
@@ -832,8 +832,8 @@ void Bike::UpdateRiderPose(float)
     int mode = wrecker->wreckState;
     if (mode == 0 || mode == 1) {
         Matrix4 tmp;
-        modelNode->GetMatrixIn(0, &tmp);
-        riderCharacter->modelNode->SetMatrixIn(0, &tmp);
+        modelNode->GetMatrixIn(NULL, &tmp);
+        riderCharacter->modelNode->SetMatrixIn(NULL, &tmp);
     }
 }
 
@@ -856,7 +856,7 @@ void Bike::ResetDynamicState(float extraWeight)
     backUpPhase = 0;
     backUpPhaseRate = 0;
     poseState = 5;
-    linkedVehicle = 0;
+    linkedVehicle = NULL;
     wobbleSign = 0;
     wobbleOffset = 0;
     wobbleStage = 0;
@@ -866,25 +866,25 @@ void Bike::ResetDynamicState(float extraWeight)
 // A bike with nothing loaded: LoadBike builds the wheels, the rider and the rest.
 Bike::Bike(int flags) : GameObject(1), Vehicle(flags)
 {
-    frontWheel = 0;
-    rearWheel = 0;
-    handlebars = 0;
-    steerAxis = 0;
-    poseSmoother = 0;
+    frontWheel = NULL;
+    rearWheel = NULL;
+    handlebars = NULL;
+    steerAxis = NULL;
+    poseSmoother = NULL;
     Bike::ResetDynamicState(165.0f);
     gasGyro = 0;
     brakeGyro = 1;
-    wrecker = 0;
-    riderCharacter = 0;
+    wrecker = NULL;
+    riderCharacter = NULL;
     strcpy(riderName, "");
     poseSmoothTime = 0.55f;
-    tailContact = 0;
-    leftBarContact = 0;
-    rightBarContact = 0;
+    tailContact = NULL;
+    leftBarContact = NULL;
+    rightBarContact = NULL;
     leanSpeedThreshold = 32.0f;
-    dustEmitter = 0;
-    dirtChunkEmitter = 0;
-    steamEmitter = 0;
+    dustEmitter = NULL;
+    dirtChunkEmitter = NULL;
+    steamEmitter = NULL;
     steerTorque = kVec3Zero;
     frontWheelLifted = 0;
 }
@@ -1010,7 +1010,7 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
     if (!GameObject::AppendChild(
             riderCharacter->LoadCharacter(
                 (int)GameObject::renderContext, riderModel, lights, textures, 1, 1), -1))
-        riderCharacter = 0;
+        riderCharacter = NULL;
     if (lights && lights->isEnabled)
         ((D3DIMSoultreeObject*)riderCharacter->modelNode)->SetUseLighting(1);
     if (textures)
@@ -1053,7 +1053,7 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
         InlineShock* lineShock;
         if (rotating[i]) {
             rotShock = new(__FILE__, 1667) RotatingShock(partName, modelNode, 32.0f * 0.01745329f, 1.5f, damper[i],
-                                                                 spring[i], ratio[i], limit[i], 0.25f, kind, 0);
+                                                                 spring[i], ratio[i], limit[i], 0.25f, kind, NULL);
             AddLateTicker((VehicleTicker*)rotShock);
         } else {
             lineShock = new(__FILE__, 1686) InlineShock(partName, modelNode, (ShockNode*)handlebars->node, 1.0f,
@@ -1067,14 +1067,14 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
         BIKE_COPY_TEXT(partName, tireNames[i], 64);
         if (strlen(partName) == 0) {
             Release();
-            return 0;
+            return NULL;
         }
         float sideFrictionScale[2] = { 0.1f, 1.0f };
         float driveTorqueScale[2] = { 0.5f, 1.0f };
         float levelRiseRate = controlResponse[4] * 10.0f;
         float levelFallRate = controlResponse[5] * 25.0f;
         VehicleWheel* wheel = new(__FILE__, 1720) VehicleWheel(partName, modelNode, 0.15f, 2.0f, kind5[i],
-                                                                steered[i] ? steerState : 0, 45.0f, 1.0f,
+                                                                steered[i] ? steerState : NULL, 45.0f, 1.0f,
                                                                 sideFrictionScale[i], 255.0f, driveTorqueScale[i], levelRiseRate, levelFallRate, 0.5f, trackObject);
         BikeTireObject* tire = (BikeTireObject*)wheel;
         tire->SetRenderContext(GameObject::renderContext);
@@ -1084,11 +1084,11 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
             if (driven[i])
                 AddWheel(wheel, 0, 0, (int)rotShock, (VehicleWheelAux*)engineState);
             else
-                AddWheel(wheel, 0, 0, (int)rotShock, 0);
-            wheel->sceneNode->GetPositionIn(0, &wheelPoint);
+                AddWheel(wheel, 0, 0, (int)rotShock, NULL);
+            wheel->sceneNode->GetPositionIn(NULL, &wheelPoint);
             wheelPos[i] = modelNode->WorldToLocalPoint(wheelPoint);
-            wheel->sceneNode->GetPositionIn(0, &wheelPoint);
-            rotShock->node->GetPositionIn(0, &shockPoint);
+            wheel->sceneNode->GetPositionIn(NULL, &wheelPoint);
+            rotShock->node->GetPositionIn(NULL, &shockPoint);
             float len = BikeDistance(wheelPoint, shockPoint);
             rotShock->armLength = len;
             rotShock->armLengthSq = len * len;
@@ -1097,8 +1097,8 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
             if (driven[i])
                 AddWheel(wheel, 0, (int)lineShock, 0, (VehicleWheelAux*)engineState);
             else
-                AddWheel(wheel, 0, (int)lineShock, 0, 0);
-            wheel->sceneNode->GetPositionIn(0, &wheelPoint);
+                AddWheel(wheel, 0, (int)lineShock, 0, NULL);
+            wheel->sceneNode->GetPositionIn(NULL, &wheelPoint);
             wheelPos[i] = modelNode->WorldToLocalPoint(wheelPoint);
             reinterpret_cast<InlineShock*>(lineShock)->UpdateAxis(
                 reinterpret_cast<ShockNode*>(wheel->sceneNode),
@@ -1146,28 +1146,28 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
         reinterpret_cast<CollisionPoint**>(collisionPoints), reinterpret_cast<const CollisionVec3*>(&tailPoint),
         reinterpret_cast<CollisionContactOwner*>(modelNode), -0.3f, &collisionPointCount, 0.6f,
         reinterpret_cast<int>(track));
-    AddAttachment(1, dustEmitter, (SoultreeAttachTarget*)(CollisionPoint*)rearWheel, 0);
-    AddAttachment(2, dirtChunkEmitter, (SoultreeAttachTarget*)(CollisionPoint*)rearWheel, 0);
+    AddAttachment(1, dustEmitter, (SoultreeAttachTarget*)(CollisionPoint*)rearWheel, NULL);
+    AddAttachment(2, dirtChunkEmitter, (SoultreeAttachTarget*)(CollisionPoint*)rearWheel, NULL);
     Vec3 steamOffset = Vec3(0.0f, 2.5f, -2.75f);
-    AddAttachment(4, steamEmitter, 0, &steamOffset);
-    if (centerNode == 0) {
+    AddAttachment(4, steamEmitter, NULL, &steamOffset);
+    if (centerNode == NULL) {
         Release();
-        return 0;
+        return NULL;
     }
 
-    modelNode->GetMatrixIn(0, &riderMatrix);
-    riderCharacter->modelNode->SetMatrixIn(0, &riderMatrix);
+    modelNode->GetMatrixIn(NULL, &riderMatrix);
+    riderCharacter->modelNode->SetMatrixIn(NULL, &riderMatrix);
     CreateWrecker();
     steerState->SetAxisFromPoints(frontWheel->node, handlebars->node, poseNode);
     steerState->SetAngle(0.0f, poseNode);
-    frontWheel->node->GetPositionIn(0, &frontPoint);
-    rearWheel->node->GetPositionIn(0, &rearPoint);
+    frontWheel->node->GetPositionIn(NULL, &frontPoint);
+    rearWheel->node->GetPositionIn(NULL, &rearPoint);
     scratchVector = frontPoint;
     scratchVector.y = 0.0f;
     scratchVector2 = rearPoint;
     scratchVector2.y = 0.0f;
     wheelBase = BikeDistanceAcc(scratchVector2, scratchVector);
-    centerNode->GetPositionIn(0, &centerOfMass);
+    centerNode->GetPositionIn(NULL, &centerOfMass);
     localCenterOfMass = poseNode->WorldToLocalPoint(centerOfMass);
     scratchVector = poseNode->WorldToLocalPoint((const Vec3&)frontWheel->wheelCenter);
     float share = scratchVector.z - localCenterOfMass.z;
@@ -1422,7 +1422,7 @@ int Bike::EvaluateCrash(float dt, float noseOverLimit, int impact, float impulse
     } else
         step = dt;
     if (IsSpawnProtected()) {
-        linkedVehicle = 0;
+        linkedVehicle = NULL;
         return 0;
     }
     if (IsSpeedGainBelowLimit(step)) {
@@ -1497,13 +1497,13 @@ void Bike::ClearCrashState()
     int i;
     for (i = 0; i < collisionPointCount; i++) {
         CollisionPoint* contact = ((CollisionPoint**)collisionPoints)[i];
-        if (contact->ownerNode != 0)
+        if (contact->ownerNode != NULL)
             contact->inContact = 0;
     }
     crashState = 0;
     crashTimer = 0.0f;
     prevCrashState = 0;
-    linkedVehicle = 0;
+    linkedVehicle = NULL;
     steerTorque = kVec3Zero;
 }
 
@@ -2004,15 +2004,15 @@ void Bike::SaveBodyOrientation(int)
         savedCosPitch = bodyCosPitch;
         savedSinPitch = bodySinPitch;
     } else {
-        poseNode->GetAxesIn(0, &savedForward, &savedUp);
+        poseNode->GetAxesIn(NULL, &savedForward, &savedUp);
         OrientationAnglesFromVectors(savedForward, savedUp, &savedYaw, &savedPitch, &savedRoll,
                             &savedSinRoll, &savedCosRoll, &savedCosPitch, &savedSinPitch);
     }
     int mode = wrecker->wreckState;
     if (mode == 0 || mode == 1) {
         Matrix4 tmp;
-        modelNode->GetMatrixIn(0, &tmp);
-        riderCharacter->modelNode->SetMatrixIn(0, &tmp);
+        modelNode->GetMatrixIn(NULL, &tmp);
+        riderCharacter->modelNode->SetMatrixIn(NULL, &tmp);
     }
 }
 
@@ -2131,7 +2131,7 @@ int Bike::ClassifyGroundContact(float slideAngle)
 //! codegen: the side vector goes through a named local -> BIKE.md#vehicleloadbodyaxes
 void Vehicle::LoadBodyAxes()
 {
-    modelNode->GetAxesIn(0, &bodyForward, &bodyUp);
+    modelNode->GetAxesIn(NULL, &bodyForward, &bodyUp);
     Vec3 side = ((VehV3&)bodyForward).CrossB(bodyUp);
     sideAxis = side;
 }
@@ -2139,7 +2139,7 @@ void Vehicle::LoadBodyAxes()
 // Writes the body's axes back to its model node and takes the side axis again.
 void Vehicle::StoreBodyAxes(int orthogonalize, int keepZ)
 {
-    modelNode->SetAxesIn(0, &bodyForward, &bodyUp, orthogonalize, keepZ);
+    modelNode->SetAxesIn(NULL, &bodyForward, &bodyUp, orthogonalize, keepZ);
     sideAxis = ((VehV3&)bodyForward).CrossB(bodyUp);
 }
 
@@ -2236,8 +2236,8 @@ void Bike::EndMotion()
 {
     if (crossoverPose == 0 && motionActive == 0)
         return;
-    poseNode->GetAxesIn(0, &savedForward, &savedUp);
-    modelNode->SetAxesIn(0, &savedForward, &savedUp, 1, 0);
+    poseNode->GetAxesIn(NULL, &savedForward, &savedUp);
+    modelNode->SetAxesIn(NULL, &savedForward, &savedUp, 1, 0);
     D3DIMSoultreeCharacter::ApplyRestPose();
     motionActive = 0;
     LoadBodyAxes();
