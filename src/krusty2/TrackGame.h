@@ -436,7 +436,7 @@ public:
 
     // The constructor clears these; SetDirectPlay sets them.
     IDirectPlay4A* directPlay;
-    DirectPlayLobby3A* lobby;
+    IDirectPlayLobby3A* lobby;
     ZonePlayerRecord players[8];       // reported by SubmitScores
     unsigned char field_0x248[0x24c - 0x248];
     // ReadLobbyPreset fills these from the lobby preset: a tag's value minus
@@ -454,7 +454,7 @@ public:
 // The MSN Gaming Zone link, created for network games.
 class MSZoneInterface : public MSZoneInterfaceBase {
 public:
-    void SetDirectPlay(IDirectPlay4A* a, DirectPlayLobby3A* b);
+    void SetDirectPlay(IDirectPlay4A* a, IDirectPlayLobby3A* b);
     // GetLobbyPreset / GetLobbyRank ask the lobby for the preset / rank
     // property and copy it into `buffer` (at most `size` bytes);
     // SubmitScores reports `count` players through a COM object.

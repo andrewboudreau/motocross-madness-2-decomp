@@ -92,7 +92,7 @@ struct IDirectPlay4A {
                                   unsigned long timeout, void* context, unsigned long* messageId);
 };
 
-struct DirectPlayLobby3A {
+struct IDirectPlayLobby3A {
     virtual long __stdcall QueryInterface(const _GUID& iid, void** result);
     virtual unsigned long __stdcall AddRef();
     virtual unsigned long __stdcall Release();
@@ -400,7 +400,7 @@ public:
     long EnumPlayers(_GUID* session, PlayerInfoType* entries, int* count);
 
     IDirectPlay4A* LpDirectPlayX;
-    DirectPlayLobby3A* lobby;
+    IDirectPlayLobby3A* lobby;
     int localPlayer;                                     // local player id
     int isHost;                                         // 1 after CreateSession or a DPSYS_HOST message (KrustyUI::OnNetworkMessage); 0 after JoinSession
     int lobbyConnected;                                     // 1 once ConnectUsingLobby connects; TrackGame::CreateGameObjects reads it

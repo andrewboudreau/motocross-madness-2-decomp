@@ -68,7 +68,7 @@ struct ZoneScoreInterface {
     virtual long __stdcall UnknownMethod12();
     virtual long __stdcall UnknownMethod13();
     virtual long __stdcall UnknownMethod14();
-    virtual long __stdcall SendThroughLobby(DirectPlayLobby3A* lobby);
+    virtual long __stdcall SendThroughLobby(IDirectPlayLobby3A* lobby);
 };
 
 // MSZoneInterfaceBase's constructor, which TrackGame::CreateGameObjects runs
@@ -80,7 +80,7 @@ MSZoneInterfaceBase::MSZoneInterfaceBase()
     lobby = NULL;
 }
 
-void MSZoneInterface::SetDirectPlay(IDirectPlay4A* a, DirectPlayLobby3A* b)
+void MSZoneInterface::SetDirectPlay(IDirectPlay4A* a, IDirectPlayLobby3A* b)
 {
     directPlay = a;
     lobby = b;

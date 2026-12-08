@@ -449,7 +449,7 @@ failed:
 
 // DirectPlay's lobby factory, imported from DPLAYX.DLL.
 extern "C" long __stdcall DirectPlayLobbyCreateA(GUID* provider,
-                                                 DirectPlayLobby3A** lobby,
+                                                 IDirectPlayLobby3A** lobby,
                                                  void* outer, void* data,
                                                  unsigned long dataSize);
 
@@ -468,7 +468,7 @@ long NetworkInterface::ConnectUsingLobby()
 {
     IDirectPlay4A* baseDirectPlay = NULL;
     IDirectPlay4A* directPlay4 = NULL;
-    DirectPlayLobby3A* baseLobby = NULL;
+    IDirectPlayLobby3A* baseLobby = NULL;
     NetConnection* connection = NULL;
     unsigned long size;
     unsigned long flags;
