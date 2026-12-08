@@ -16,7 +16,7 @@ from tools.match import compare
 
 ROOT = Path(__file__).resolve().parents[1]
 EXE = Path(os.environ.get('MCM2_EXE', ROOT / 'work/game/mcm2.exe'))
-PROVIDERS = ('CrossProduct', 'Math3D', 'OrientationAngles', 'Physics')
+PROVIDERS = ('CrossProduct', 'Mechanics', 'OrientationAngles', 'Physics')
 
 
 @unittest.skipUnless(os.environ.get('VC6_ROOT') and EXE.is_file(),
@@ -84,7 +84,7 @@ class PhysicsMathProviderTests(unittest.TestCase):
             supplied = {s.name for name in PROVIDERS for s in objects[name].symbols
                         if s.storage_class == 2 and s.section_number > 0}
             self.assertTrue(calls <= supplied)
-            self.assertIn('?FastInvSqrt@@YAMM@Z', imports(objects['Math3D']))
+            self.assertIn('?FastInvSqrt@@YAMM@Z', imports(objects['Mechanics']))
             self.assertIn('?FastInvSqrt@@YAMM@Z', {
                 s.name for s in objects['FastMath'].symbols
                 if s.storage_class == 2 and s.section_number > 0})
@@ -108,7 +108,8 @@ class PhysicsMathProviderTests(unittest.TestCase):
                             self.assertGreater(symbol.section_number, 0)
                             self.assertEqual(symbol.storage_class, 3)
                 self.assertTrue(imports(obj) <= {
-                    '__fltused', '__CIacos', '?FastInvSqrt@@YAMM@Z'})
+                    '__fltused', '__CIacos', '?FastInvSqrt@@YAMM@Z',
+                    '?g_QuatIdentity@@3UQuat@@A'})
 
 
 if __name__ == '__main__':

@@ -12,10 +12,10 @@ confirmed against the verified demo executable.
 | `src/krusty2/OrientationAngles.cpp` | `OrientationAnglesFromVectors` | `0x004b5a60` | 657 |
 | `src/krusty2/Physics.cpp` | `AddAccelerationWithoutReversal` | `0x004cb6e0` | 1058 |
 | `src/krusty2/CrossProduct.cpp` | `CrossProductCall` | `0x00515600` | 91 |
-| `src/krusty2/Math3D.cpp` | `MatrixZero` | `0x004a13e0` | 41 |
-| `src/krusty2/Math3D.cpp` | `IntegrateAdamsBashforth2` | `0x004a1d10` | 71 |
-| `src/krusty2/Math3D.cpp` | `QuatDerivative` | `0x004a1f90` | 169 |
-| `src/krusty2/Math3D.cpp` | `Vec3Normalize` | `0x005087b0` | 150 |
+| `src/krusty2/Mechanics.cpp` | `MatrixZero` | `0x004a13e0` | 41 |
+| `src/krusty2/Mechanics.cpp` | `IntegrateAdamsBashforth2` | `0x004a1d10` | 71 |
+| `src/krusty2/Mechanics.cpp` | `QuatDerivative` | `0x004a1f90` | 169 |
+| `src/krusty2/Mechanics.cpp` | `Vec3Normalize` | `0x005087b0` | 150 |
 
 Existing callers already use four of these exact C++ signatures. KrustyBike
 imports the by-value vector angle extractor and the pointer-based axis update;
@@ -25,7 +25,8 @@ When this slice landed, the three other functions had no compiled caller using
 these exact names, so it supplied four then-unresolved names rather than
 claiming seven new connections. `Vec3Normalize` calls the existing
 `FastInvSqrt` provider; the remaining external dependencies are VC6 runtime
-`__CIacos` and `__fltused`.
+`__CIacos` and `__fltused`, and `g_QuatIdentity` (QuatState.cpp), which
+Mechanics.cpp's QuatNormalize reads.
 
 The source preserves the angle extractor's three null-pointer checks, its
 degenerate-vector branches and near-vertical correction; the other four output
@@ -36,19 +37,23 @@ These are complete bodies, not replacements with simplified edge behavior.
 
 ## Initializer and ownership boundary
 
-All four units include the existing `Math3D.h`, which emits four local `Vec3`
-constants and four `.CRT$XCU` entries per unit. The constants and initializer
-functions have COFF static storage class, so different units do not define
-competing external symbols. The original header dependencies and declaration
-order are preserved.
+Three of the units include the existing `Math3D.h`, which emits four local
+`Vec3` constants and four `.CRT$XCU` entries per unit. Mechanics.cpp, which
+also holds the quaternion helpers, defines its own four `Vector3`s instead,
+as retail's object has one set ([QUATUTIL.md](QUATUTIL.md)). The constants and
+initializer functions have COFF static storage class, so different units do
+not define competing external symbols. The original header dependencies and
+declaration order are preserved.
 
 Physics.cpp's eight initializer thunks/bodies also match retail exactly at
 `0x004cbb10..0x004cbc10`, with bindings for vector storage at
 `0x00689970..0x006899a0`. Their grouping with the axis function is a strong
 inference from the adjacent initializer set and surrounding units; no literal
-source name or RTTI confirms original ownership. The other three units' local
-initializer copies have no assigned retail ownership. In particular, Math3D
-groups functions from separate retail ranges. Seven exact function bodies and
+source name or RTTI confirms original ownership. Mechanics.cpp's set is
+retail's `0x004a2210..0x004a234f`; CrossProduct.cpp's and
+OrientationAngles.cpp's local copies have no assigned retail ownership.
+Mechanics.cpp also holds MatrixZero and Vec3Normalize, identical-code folds
+whose retail copies lie in other ranges. Seven exact function bodies and
 the eight exact Physics.cpp initializer functions do not establish whole-unit
 retail identity or original initializer ordering in a linked executable.
 
@@ -82,7 +87,7 @@ limits and the 31,873-case native comparison.
 ## Math3D.h
 
 The header the physics and the scene share. Its name, the type names and its
-original ownership are ours (tier 3). Math3D.cpp, Mechanics.cpp
+original ownership are ours (tier 3). Mechanics.cpp
 ([QUATUTIL.md](QUATUTIL.md)), MatrixUtil.cpp ([MATRIX_UTIL.md](MATRIX_UTIL.md)),
 BoundingBoxTreeQuery.cpp (MatrixMultiply), VectorCalls.cpp, CrossProduct.cpp,
 OrientationAngles.cpp and Physics.cpp define what it declares.
@@ -163,7 +168,7 @@ The tagged functions of the units above, in retail order.
 `0x004a1d10`. The derivative array holds this step's values and, in its
 second half (`prev`), the last step's. Retail forms `deriv + n` before the
 `n > 0` test (`lea edx, [eax+esi*4]`), which the named `prev` pointer
-reproduces; indexing `deriv[n + i]` directly does not. Math3D.cpp tags it
+reproduces; indexing `deriv[n + i]` directly does not. Mechanics.cpp tags it
 `//! codegen`.
 
 ### OrientationAxesFromAngles
@@ -203,7 +208,7 @@ has the evidence for the names.
 `(x*x + y*y) + z*z`. Only the explicit grouping (or an equivalent running sum)
 keeps VC6 from reassociating it to `(z*z + x*x) + y*y`
 ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#11-written-order-and-reassociation)),
-and declaring the locals in the order y, x, z gives the load order. Math3D.cpp
+and declaring the locals in the order y, x, z gives the load order. Mechanics.cpp
 tags it `//! codegen`.
 
 ### CrossProductCall

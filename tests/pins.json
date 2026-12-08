@@ -124,7 +124,7 @@
       "value": 10
     },
     "case_count:tests/test_character_motion_blend.py": {
-      "covers": ["src/krusty2/CrossProduct.cpp", "src/krusty2/FastMath.cpp", "src/krusty2/Math3D.cpp", "src/krusty2/Motnctrl.cpp", "src/krusty2/VectorCalls.cpp", "tests/test_character_motion_blend.py"],
+      "covers": ["src/krusty2/CrossProduct.cpp", "src/krusty2/FastMath.cpp", "src/krusty2/Mechanics.cpp", "src/krusty2/Motnctrl.cpp", "src/krusty2/VectorCalls.cpp", "tests/test_character_motion_blend.py"],
       "tests": ["tests/test_character_motion_blend.py"],
       "value": 14
     },
@@ -189,7 +189,7 @@
       "value": 27
     },
     "case_count:tests/test_follow_camera_load_file.py": {
-      "covers": ["src/krusty2/CrossProduct.cpp", "src/krusty2/EcoSystem.cpp", "src/krusty2/FastMath.cpp", "src/krusty2/FileStream.cpp", "src/krusty2/KrustyBikeCamera.cpp", "src/krusty2/Math3D.cpp", "src/krusty2/ResourceManager.cpp", "tests/test_follow_camera_load_file.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/CrossProduct.cpp", "src/krusty2/EcoSystem.cpp", "src/krusty2/FastMath.cpp", "src/krusty2/FileStream.cpp", "src/krusty2/KrustyBikeCamera.cpp", "src/krusty2/Mechanics.cpp", "src/krusty2/ResourceManager.cpp", "tests/test_follow_camera_load_file.py", "tools/run_calibration.py"],
       "tests": ["tests/test_follow_camera_load_file.py"],
       "value": 43
     },
@@ -864,15 +864,10 @@
       "tests": ["tests/test_particle_emitter_connections.py"],
       "value": {"sections": 154, "relocations": 720, "sha256": "15554d0f09b5a8ed6cfedc14c5bb4d55d19a085c0995559f52c68c8cd42bdf79"}
     },
-    "quaternion_storage:src/krusty2/Math3D.cpp": {
-      "covers": ["src/krusty2/Math3D.cpp"],
-      "tests": ["tests/test_quaternion_storage.py"],
-      "value": {"sections": 19, "relocations": 28, "sha256": "2f3016e20001795e921bd8b86d0afd795bf990e4b1b837b4f3494dc1455cb840"}
-    },
     "quaternion_storage:src/krusty2/Mechanics.cpp": {
       "covers": ["src/krusty2/Mechanics.cpp"],
       "tests": ["tests/test_quaternion_storage.py"],
-      "value": {"sections": 19, "relocations": 43, "sha256": "0f11d3514d06dea8d0cd99d15747b5125cf7cf1c5878771546cd3fc7319b9e2c"}
+      "value": {"sections": 26, "relocations": 51, "sha256": "9f8fd2b790a6a2098229fb1681824b264b65cc038f0fc2e166dc9a0967ef4230"}
     },
     "quaternion_storage:src/krusty2/PhysicsRigidBody.cpp": {
       "covers": ["src/krusty2/PhysicsRigidBody.cpp"],

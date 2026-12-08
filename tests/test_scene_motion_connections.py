@@ -129,7 +129,7 @@ class SceneMotionConnectionsTests(unittest.TestCase):
                     'inline void BlendPose(', 'int Character::AdvanceMotion(', 'void Character::SetMotion(')),
             }
             math = ['src/krusty2/' + name + '.cpp' for name in
-                    ('VectorCalls', 'CrossProduct', 'Math3D', 'FastMath')]
+                    ('VectorCalls', 'CrossProduct', 'Mechanics', 'QuatState', 'FastMath')]
             jobs = [(source, ROOT/source) for source in (SCENE, MOTION, *math, FIXTURE)]
             for key, value in extracted.items():
                 path = output/(key+'.cpp')

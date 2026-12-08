@@ -33,7 +33,7 @@ Vec3 operator*(float s, const Vec3& v);
 Vec3 operator/(const Vec3& v, float s);             // v * (1/s)
 Vec3 CrossProduct(const Vec3& a, const Vec3& b);
 float Magnitude(const Vec3& v);                     // 1.0 if |v|^2 == 1, else FastSqrt
-Vec3 Vec3Normalize(const Vec3& v);                  // Math3D.cpp
+Vec3 Vec3Normalize(const Vec3& v);                  // Mechanics.cpp
 // Row vector times the upper 3x3 of m (x' = v.x*m00 + v.y*m10 + v.z*m20).
 Vec3 RotateVector(const Vec3& v, const Matrix4& m);
 

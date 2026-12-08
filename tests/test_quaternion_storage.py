@@ -27,7 +27,7 @@ RIGID='src/krusty2/PhysicsRigidBody.cpp'
 VALUE='?g_QuatIdentity@@3UQuat@@A'
 NORMALIZE='?QuatNormalize@@YA?AUQuat@@ABU1@@Z'
 RESET='?ResetState@PhysicsRigidBody@@UAEXXZ'
-FILENAMES=(QUAT,RIGID,'src/krusty2/Math3D.cpp')
+FILENAMES=(QUAT,RIGID)
 
 def whole(obj):
     with patch.object(views,'FILENAMES',FILENAMES):
@@ -137,9 +137,11 @@ class QuaternionStorageTests(unittest.TestCase):
                 self.assertTrue(compare(pe,reset,name,va,size,ROOT/'src/krusty2/PhysicsRigidBody.bindings.json')['strict_exact'])
                 self.assertEqual(function(reset,name),function(full,name));strict+=1
             fixture=compile_source(ROOT/'tests/fixtures/quaternion_storage_compare.cpp','fixture')
+            # Mechanics.cpp's Vec3Normalize calls FastInvSqrt; /opt:ref drops both from the program.
+            compile_source(ROOT/'src/krusty2/FastMath.cpp','fast')
             def execute(provider,label):
                 exe=out/(label+'.exe');mapping=out/(label+'.map')
-                command=[str(find_child_ci(find_vc6_bin(vc),'link.exe')),'/nologo','/subsystem:console','/base:0x100000','/fixed','/opt:ref','/include:'+NORMALIZE,'/include:'+RESET,'/map:'+str(mapping),'/out:'+str(exe),'/libpath:'+str(find_child_ci(infer_vc98_root(vc),'lib')),str(provider),str(paths['Mechanics']),str(paths['reset']),str(paths['fixture']),'kernel32.lib']
+                command=[str(find_child_ci(find_vc6_bin(vc),'link.exe')),'/nologo','/subsystem:console','/base:0x100000','/fixed','/opt:ref','/include:'+NORMALIZE,'/include:'+RESET,'/map:'+str(mapping),'/out:'+str(exe),'/libpath:'+str(find_child_ci(infer_vc98_root(vc),'lib')),str(provider),str(paths['Mechanics']),str(paths['fast']),str(paths['reset']),str(paths['fixture']),'kernel32.lib']
                 result=subprocess.run(command,capture_output=True,text=True);self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 symbols={m[1]:m[2]for m in re.finditer(r'^\s+\S+:\S+\s+(\S+)\s+([0-9a-fA-F]{8})\s',mapping.read_text(),re.M)}
                 return subprocess.run([str(exe),str(image),symbols[NORMALIZE],symbols[RESET]],capture_output=True,text=True,timeout=30)

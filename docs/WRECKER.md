@@ -81,7 +81,7 @@ The rotation basis in `Tick` is built with `Vec3` locals, its three-float
 constructor, `CrossProductCall` and `Vec3Normalize`: the 25-, 91- and
 150-byte retail bodies at `0x00404e60`, `0x00515600` and `0x005087b0`,
 defined in `Vec3.h`, `src/krusty2/CrossProduct.cpp` and
-`src/krusty2/Math3D.cpp`. The constructor is an inline COMDAT; the other two
+`src/krusty2/Mechanics.cpp`. The constructor is an inline COMDAT; the other two
 are external definitions. `tests/test_camera_wrecker_math_connections.py`
 checks those callers, their call relocations, the providers' bytes and the
 vector and matrix layouts. SprayContactParticles and PushProbesOutOfBox build

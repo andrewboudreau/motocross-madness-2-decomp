@@ -2,9 +2,12 @@
 
 Canonical reconstruction: `src/krusty2/Mechanics.cpp`. The range is
 `0x004a1d10..0x004a2350`. No `__FILE__` literal or RTTI reaches it, so the
-file name is ours (tier 3). `0x004a1d10` and `0x004a1f90` were already
-matched in `src/krusty2/Math3D.cpp`. Whether they
-belong to the same unit as the functions below is open.
+file name is ours (tier 3). IntegrateAdamsBashforth2 `0x004a1d10` and
+QuatDerivative `0x004a1f90`, first matched in Math3D.cpp, lie among the
+functions below and before the one vector set: one object (strong
+inference). U4 moved them here in retail order, with Math3D.cpp's MatrixZero
+and Vec3Normalize, identical-code folds whose retail copies lie in other
+ranges ([PHYSICS_MATH.md](PHYSICS_MATH.md)).
 
 ## Matched (11 of 11 unregistered, strict exact)
 

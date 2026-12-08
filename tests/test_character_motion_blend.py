@@ -167,7 +167,8 @@ class CharacterMotionBlendTests(unittest.TestCase):
             compile_file(CANONICAL, 'canonical')
             compile_file('src/krusty2/FastMath.cpp', 'fast')
             compile_file('src/krusty2/VectorCalls.cpp', 'vectors')
-            compile_file('src/krusty2/Math3D.cpp', 'math')
+            compile_file('src/krusty2/Mechanics.cpp', 'math')
+            compile_file('src/krusty2/QuatState.cpp', 'state')
             compile_file('src/krusty2/CrossProduct.cpp', 'cross')
             compile_file('tests/fixtures/character_motion_blend_compare.cpp', 'fixture', ('/Od', '/Op'))
             # BlendFirst is inlined into the method, as retail expands the first interpolation in place.
@@ -208,7 +209,7 @@ class CharacterMotionBlendTests(unittest.TestCase):
                 ('vectors', '?Vec3ScaleCall@@', 0x5015b0, 69, None),
                 ('vectors', '?Vec3DotCall@@', 0x40ae30, 29, None),
                 ('cross', '?CrossProductCall@@', 0x515600, 91, None),
-                ('math', '?Vec3Normalize@@', 0x5087b0, 150, 'src/krusty2/Math3D.bindings.json'),
+                ('math', '?Vec3Normalize@@', 0x5087b0, 150, 'src/krusty2/Mechanics.bindings.json'),
                 ('fast', '?FastInvSqrt@@', 0x460c00, 107, 'src/krusty2/FastMath.bindings.json'),
                 ('fast', '?InitFastInvSqrtTable@@', 0x460bb0, 74, 'src/krusty2/FastMath.bindings.json'),
             ):
@@ -230,7 +231,7 @@ class CharacterMotionBlendTests(unittest.TestCase):
             def execute(label, body='candidate', pose='pose'):
                 exe = output/(label+'.exe')
                 run = subprocess.run([str(linker), '/nologo', '/subsystem:console', '/base:0x100000', '/fixed', '/opt:ref',
-                    '/out:'+str(exe), '/libpath:'+str(library), *[str(paths[name]) for name in (body, pose, 'fixture', 'fast', 'vectors', 'math', 'cross')], 'kernel32.lib'],
+                    '/out:'+str(exe), '/libpath:'+str(library), *[str(paths[name]) for name in (body, pose, 'fixture', 'fast', 'vectors', 'math', 'state', 'cross')], 'kernel32.lib'],
                     capture_output=True, text=True, encoding='latin1')
                 self.assertEqual(run.returncode, 0, run.stdout+run.stderr)
                 return subprocess.run([str(exe), str(image)], capture_output=True, text=True, timeout=60)

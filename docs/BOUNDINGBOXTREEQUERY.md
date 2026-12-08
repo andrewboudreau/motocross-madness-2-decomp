@@ -72,7 +72,7 @@ The header's inline helpers and call views, which BoundingBoxTreeQuery.h tags
 - QueryDot and QuerySquareMagnitude: VC6 emits (y + x) + z for this grouping (tier 2:
   PointSegmentDistance `0x0042ac00` and SegmentBoxOverlap `0x004253b0` are exact only
   with it; the out-of-line DotProduct copy `0x0040ae30` sums in the same order, and so
-  does Vec3Normalize `0x005087b0`, see Math3D.cpp). The parentheses around `a.y * b.y`
+  does Vec3Normalize `0x005087b0`, see Mechanics.cpp). The parentheses around `a.y * b.y`
   are for PointInTriangle `0x004278d0` ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)
   section 3).
 - QueryAbs is retail's compare with 0.0f (`0x00550484`) and negation, not fabs.

@@ -31,7 +31,7 @@ class CameraWreckerMathConnections(unittest.TestCase):
         self.assertEqual(sha256_file(EXE), expected['mcm2_sha256'])
         retail = PEImage(EXE)
         sources = {name: 'src/krusty2/' + name + '.cpp'
-                   for name in ('FollowCam', 'wrecker', 'CrossProduct', 'Math3D')}
+                   for name in ('FollowCam', 'wrecker', 'CrossProduct', 'Mechanics')}
         sources['layout'] = 'tests/fixtures/camera_wrecker_math_layout.cpp'
         with tempfile.TemporaryDirectory(prefix='mcm2-camera-wrecker-math-') as directory:
             objects = {}
@@ -50,7 +50,7 @@ class CameraWreckerMathConnections(unittest.TestCase):
             empty_bindings.write_text('{}')
             for name, symbol, va, size in (
                 ('CrossProduct', CROSS, 0x515600, 91),
-                ('Math3D', NORMALIZE, 0x5087b0, 150),
+                ('Mechanics', NORMALIZE, 0x5087b0, 150),
                 ('wrecker', CTOR, 0x404e60, 25),
             ):
                 obj = objects[name]

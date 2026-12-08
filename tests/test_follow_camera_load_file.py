@@ -169,7 +169,7 @@ class FollowCameraLoadFileTests(unittest.TestCase):
             self.assertEqual({s.name for s in candidate.symbols if s.section_number>0 and s.storage_class==2 and s.type==32},{SYMBOL,'??_H@YGXPAXIHP6EX0@Z@Z'})
             self.assertEqual(signature(candidate,'??_H@YGXPAXIHP6EX0@Z@Z'),signature(aggregate,'??_H@YGXPAXIHP6EX0@Z@Z'))
             canonical={unit:compile_source(ROOT/f'src/krusty2/{unit}.cpp',unit)[1]
-                       for unit in ('FileStream','ResourceManager','EcoSystem','Math3D','CrossProduct','FastMath','KrustyBikeCamera')}
+                       for unit in ('FileStream','ResourceManager','EcoSystem','Mechanics','CrossProduct','FastMath','KrustyBikeCamera')}
             stream=(ROOT/'src/krusty2/FileStream.cpp').read_text()
             head=stream[stream.index('#include'):stream.index('static inline FileStream* InnermostStream(')]
             prefixes=['FileStream::FileStream(','FileStream::~FileStream(',
@@ -181,7 +181,7 @@ class FollowCameraLoadFileTests(unittest.TestCase):
                 # Validation extraction only; each full emitted body is dual-strict.
                 parts.append('#pragma inline_depth(0)\n'+extract(stream,prefix)+'\n#pragma inline_depth()')
             helper_sources={'stream':head+'\n'.join(parts),
-                'normalize':'#include "Vec3.h"\nfloat FastInvSqrt(float);\n'+extract((ROOT/'src/krusty2/Math3D.cpp').read_text(),'Vec3 Vec3Normalize('),
+                'normalize':'#include "Vec3.h"\nfloat FastInvSqrt(float);\n'+extract((ROOT/'src/krusty2/Mechanics.cpp').read_text(),'Vec3 Vec3Normalize('),
                 'cross':'#include "Vec3.h"\n'+extract((ROOT/'src/krusty2/CrossProduct.cpp').read_text(),'Vec3 CrossProductCall('),
                 'finditem':'#include <string.h>\n#include "TextureMap.h"\n#include "ResourceManager.h"\n'+extract((ROOT/'src/krusty2/ResourceManager.cpp').read_text(),'ResourceItem* ResourceManager::FindItem('),
                 'readxor':'#include <stdio.h>\n'+extract((ROOT/'src/krusty2/EcoSystem.cpp').read_text(),'int ReadXorDecoded(')}
@@ -205,7 +205,7 @@ class FollowCameraLoadFileTests(unittest.TestCase):
                 self.assertTrue(proof['strict_exact'],proof);strict+=1
                 if unit!='KrustyBikeCamera':self.assertEqual(signature(selected,case['symbol']),signature(canonical[unit],case['symbol']))
             for name,unit,symbol,va,size,bindings in [
-                ('normalize','Math3D','?Vec3Normalize@@',0x5087b0,150,ROOT/'src/krusty2/Math3D.bindings.json'),
+                ('normalize','Mechanics','?Vec3Normalize@@',0x5087b0,150,ROOT/'src/krusty2/Mechanics.bindings.json'),
                 ('cross','CrossProduct','?CrossProductCall@@',0x515600,91,empty),
                 ('fast','FastMath','?FastInvSqrt@@',0x460c00,107,ROOT/'src/krusty2/FastMath.bindings.json'),
                 ('fast','FastMath','?InitFastInvSqrtTable@@',0x460bb0,74,ROOT/'src/krusty2/FastMath.bindings.json')]:

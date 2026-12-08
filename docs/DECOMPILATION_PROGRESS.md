@@ -16,7 +16,7 @@ complete function inventory has not been established.
 | Indicator | Current value | What it means |
 |---|---:|---|
 | Strict VC6 exact targets | **3062 / 3063 (100.0%)** | Unique retail address/extent pairs in the reviewed calibration run |
-| Canonical reconstructed implementation files | **219** | `.cpp` files under `src/krusty2/`; may include incomplete candidates |
+| Canonical reconstructed implementation files | **218** | `.cpp` files under `src/krusty2/`; may include incomplete candidates |
 | Canonical reconstructed headers | **237** | Layout and interface declarations, including support-only headers |
 | Canonical C++ source lines | **131,700** | Physical lines in the canonical `.cpp` and `.h` files; not a completion percentage |
 | Retail source-path strings | **111** | Navigation evidence; reconstructed files are not one-to-one with original TUs |
