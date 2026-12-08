@@ -81,16 +81,16 @@ public:
                               void* sourceRect, int flags, int skip);
     // The mip level whose width is `width`, or 0.
     IDirectDrawSurface7* FindMipLevel(int width);
-    int DumpLevel(IDirectDrawSurface7* surface, const char* name);             // dumps a level
+    int DumpLevel(IDirectDrawSurface7* surface, const char* name);           // dumps a level
     void SetColorKey(unsigned int color);           // sets the colour key
-    int ColorKeyLevel(IDirectDrawSurface7* surface, unsigned int color);         // keys a level
+    int ColorKeyLevel(IDirectDrawSurface7* surface, unsigned int color);       // keys a level
     // Creates the system surface in the first of `formats` (0-terminated)
     // the device accepts.
     int CreateSystemSurface(DDSurfaceDesc2* desc, int flags, int* formats);
     void WriteLevel(DDSurfaceDesc2* desc, const char* name);            // writes a level
 
-    IDirectDrawSurface7* systemSurface;    // system-memory surface (counted in DirectX memory)
-    IDirectDrawSurface7* textureSurface;   // texture surface
+    IDirectDrawSurface7* systemSurface;  // system-memory surface (counted in DirectX memory)
+    IDirectDrawSurface7* textureSurface; // texture surface
     void* texturePalette;                      // palette for 8-bit textures
     VfwDecompressor* videoDecoder;
 };

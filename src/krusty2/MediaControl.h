@@ -114,15 +114,15 @@ public:
     // Blits the frame into `destination`.
     long BlitFrame(IDirectDrawSurface7* destination, void* destinationRect, void* sourceRect, int flags);
 
-    IDirectDrawSurface7* frameSurface;    // the frame's surface (the display's DirectDraw)
+    IDirectDrawSurface7* frameSurface;  // the frame's surface (the display's DirectDraw)
     int frameWidth;                           // the video format's width
     int frameHeight;                          // and height
-    IDirectDrawSurface7* sampleSurface;   // the sample's surface (IDirectDrawSurface4)
+    IDirectDrawSurface7* sampleSurface; // the sample's surface (IDirectDrawSurface4)
     int frameRect[4];
-    IDirectDrawSurface7* field_0x4c;      // released by the destructor only
+    IDirectDrawSurface7* field_0x4c;    // released by the destructor only
     AMMultiMediaStream* multiMediaStream;
-    DirectDraw* directDraw;   // IDirectDraw of the display's DirectDraw
-    DirectDraw* displayDirectDraw; // the display's DirectDraw (not released)
+    IDirectDraw7* directDraw; // IDirectDraw of the display's DirectDraw
+    IDirectDraw7* displayDirectDraw; // the display's DirectDraw (not released)
     DirectDrawMediaStream* videoStream; // the primary video stream
     DirectDrawMediaStream* videoDrawStream; // its IDirectDrawMediaStream
     DirectDrawStreamSample* videoSample;

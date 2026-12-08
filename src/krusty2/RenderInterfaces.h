@@ -182,8 +182,8 @@ struct IDirectDrawPalette {
     virtual long __stdcall Release();
 };
 
-// The display's DirectDraw object (IDirectDraw7-shaped).
-struct DirectDraw {
+// The display's DirectDraw object.
+struct IDirectDraw7 {
     virtual long __stdcall QueryInterface(const Guid* iid, void** object);
     virtual long __stdcall AddRef();
     virtual long __stdcall Release();
