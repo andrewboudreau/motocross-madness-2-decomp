@@ -218,6 +218,7 @@
     {"path": "src/krusty2/MSZoneInterface.cpp", "retail_name": "MSZoneInterface.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "class": 2}, "span": ["0x004aa350", "0x004aa7a2"], "functions": 4, "in_span": 4, "retail_order": 87, "planned": "src/krusty2/MSZoneInterface.cpp", "plan": "keep"},
     {"path": "src/krusty2/NationalRace.cpp", "retail_name": "NationalRace.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "class": 5, "file_key": 1}, "span": ["0x004aa7f0", "0x004aaaf3"], "functions": 7, "in_span": 7, "retail_order": 88, "planned": "src/krusty2/NationalRace.cpp", "plan": "keep"},
     {"path": "src/krusty2/Net.cpp", "retail_name": "Net.cpp", "evidence": "confirmed", "counts": {"anchor": 20, "between": 44, "class": 2, "doc": 1, "file_key": 1}, "span": ["0x004aae30", "0x004ae264"], "functions": 74, "in_span": 66, "retail_order": 89, "planned": "src/krusty2/Net.cpp", "plan": "keep"},
+    {"path": "src/krusty2/NetComPort.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004ae2f0", "0x004ae455"], "functions": 5, "in_span": 5, "retail_order": 90, "planned": "src/krusty2/NetComPort.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/NetProcs.cpp", "retail_name": "NetProcs.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "between": 5, "file_key": 1, "run": 3}, "span": ["0x004ae460", "0x004af675"], "functions": 10, "in_span": 10, "retail_order": 91, "planned": "src/krusty2/NetProcs.cpp", "plan": "keep"},
     {"path": "src/krusty2/NetThread.cpp", "retail_name": "NetThread.cpp", "evidence": "confirmed", "counts": {"anchor": 3, "between": 1, "doc": 1, "file_key": 1, "run": 1}, "span": ["0x004af680", "0x004aff74"], "functions": 5, "in_span": 5, "retail_order": 92, "planned": "src/krusty2/NetThread.cpp", "plan": "keep"},
     {"path": "src/krusty2/NetworkGuids.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": null, "functions": 0, "in_span": 0, "retail_order": null, "planned": "src/krusty2/NetworkGuids.cpp", "plan": "unnamed"},
@@ -270,7 +271,6 @@
     {"path": "src/krusty2/SceneManager.cpp", "retail_name": "SceneManager.cpp", "evidence": "confirmed", "counts": {"anchor": 15, "between": 26, "class": 2, "doc": 1, "file_key": 1}, "span": ["0x004e99d0", "0x004f1735"], "functions": 44, "in_span": 43, "retail_order": 138, "planned": "src/krusty2/SceneManager.cpp", "plan": "keep"},
     {"path": "src/krusty2/SelectGamePicProcs.cpp", "retail_name": "SelectGamePicProcs.cpp", "evidence": "confirmed", "counts": {"anchor": 6, "between": 26, "class": 8, "doc": 1, "file_key": 1}, "span": ["0x004f17a0", "0x004f93b6"], "functions": 44, "in_span": 40, "retail_order": 139, "planned": "src/krusty2/SelectGamePicProcs.cpp", "plan": "keep"},
     {"path": "src/krusty2/SelectiveGravityModel.cpp", "retail_name": "SelectiveGravityModel.cpp", "evidence": "confirmed", "counts": {"anchor": 2, "class": 4, "file_key": 1}, "span": ["0x004f9760", "0x004f9a5a"], "functions": 6, "in_span": 6, "retail_order": 140, "planned": "src/krusty2/SelectiveGravityModel.cpp", "plan": "keep"},
-    {"path": "src/krusty2/SerialAddress.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004ae2f0", "0x004ae455"], "functions": 5, "in_span": 5, "retail_order": 90, "planned": "src/krusty2/SerialAddress.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/ShadowCamera.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004da520", "0x004da565"], "functions": 2, "in_span": 2, "retail_order": 127, "planned": "src/krusty2/ShadowCamera.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/ShadowFill.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x00461d60", "0x00461e5b"], "functions": 1, "in_span": 1, "retail_order": 47, "planned": "src/krusty2/ShadowFill.cpp", "plan": "unnamed"},
     {"path": "src/krusty2/Shock.cpp", "retail_name": null, "evidence": null, "counts": {}, "span": ["0x004f9a60", "0x004fb1d8"], "functions": 19, "in_span": 19, "retail_order": 141, "planned": "src/krusty2/Shock.cpp", "plan": "unnamed"},
@@ -332,8 +332,8 @@
   "baseline": {
     "retail_alphabetical": 0,
     "link_order": {
-      "current": 20,
-      "planned": 19
+      "current": 19,
+      "planned": 18
     },
     "line_order_total": 5,
     "line_order": {

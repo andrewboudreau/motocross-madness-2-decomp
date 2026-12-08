@@ -19,7 +19,7 @@ from tools.run_calibration import CASES
 from test_steering_axis_from_points import complete_object, signature
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/krusty2/SerialAddress.cpp'
+SOURCE = 'src/krusty2/NetComPort.cpp'
 SYMBOL = '?BuildComPortAddress@@YAXPAUSerialSettings@@PAUNetComPortAddress@@@Z'
 
 

@@ -1,6 +1,6 @@
 # Serial address conversion
 
-`src/krusty2/SerialAddress.cpp` supplies the missing serial-popup address
+`src/krusty2/NetComPort.cpp` supplies the missing serial-popup address
 builder and its four lookup helpers. The five complete bodies match all 339
 retail bytes with relocations resolved under authentic VC6 SP3 `vc6_o2_mt`:
 

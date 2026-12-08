@@ -299,7 +299,7 @@
       "value": 53
     },
     "case_count:tests/test_serial_address.py": {
-      "covers": ["src/krusty2/SerialAddress.cpp", "tests/test_serial_address.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/NetComPort.cpp", "tests/test_serial_address.py", "tools/run_calibration.py"],
       "tests": ["tests/test_serial_address.py"],
       "value": 5
     },
@@ -1509,8 +1509,8 @@
       "tests": ["tests/test_camera_wrecker_math_connections.py"],
       "value": {"size": 1312, "strict": 1200}
     },
-    "serial_address:src/krusty2/SerialAddress.cpp": {
-      "covers": ["src/krusty2/SerialAddress.cpp"],
+    "serial_address:src/krusty2/NetComPort.cpp": {
+      "covers": ["src/krusty2/NetComPort.cpp"],
       "tests": ["tests/test_serial_address.py"],
       "value": {"sections": 6, "relocations": 26, "sha256": "353de6e6677ee80041feb42594ea22ef33cfce3fadd95bdf1b4a517831f2d88b"}
     },

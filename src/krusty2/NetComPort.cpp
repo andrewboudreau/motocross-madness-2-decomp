@@ -1,4 +1,4 @@
-// SerialAddress.cpp
+// NetComPort.cpp
 //
 // BuildComPortAddress converts SerialPopupDlg's selection indices
 // (SerialSettings, NetProcs.h) into the DirectPlay DPCOMPORTADDRESS

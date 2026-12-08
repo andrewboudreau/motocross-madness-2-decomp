@@ -41,7 +41,7 @@ has the session join `0x004ae460` and the network drop and ensure
 functions `0x004aef40`/`0x004aefa0`. The serial helpers at
 `0x004ae2f0..0x004ae454` map baud, parity and other settings. Their original TU
 ownership remains unproven. The complete strict group now
-lives in `src/krusty2/SerialAddress.cpp`; see [serial conversion](SERIAL_ADDRESS.md).
+lives in `src/krusty2/NetComPort.cpp`; see [serial conversion](SERIAL_ADDRESS.md).
 
 Exact: all 16 functions (6 and 10). Source forms needed:
 - `_stricmp` calls take the literal first.
