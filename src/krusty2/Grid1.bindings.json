@@ -27,6 +27,8 @@
   "?g_gridTextureSizes@@3PAHA": "0x0065b65c",
   "?g_gridTextures@@3PAPAVManagedTexture@@A": "0x0066047c",
   "__FILE__": "0x0056c0a0",
+  "_g_gridRow16": "0x0056bfa8",
+  "_g_gridRow17": "0x0056bfec",
   "__ftol": "0x00534a88",
   "__real@4@00000000000000000000": "0x00550484",
   "__real@4@40018000000000000000": "0x00550800",
