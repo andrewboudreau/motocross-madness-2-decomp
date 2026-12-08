@@ -14,7 +14,7 @@ PCCamera::PCCamera(int flags) : Camera(flags) {}
 int PCCamera::SetWorldMatrix(const Matrix4* world)
 {
     Camera::SetWorldMatrix(world);
-    Direct3DDevice* device = PCOwner()->device;
+    IDirect3DDevice7* device = PCOwner()->device;
     if (device && device->SetTransform(D3DTRANSFORMSTATE_WORLD, world))
         return 0;
     return 1;
@@ -24,7 +24,7 @@ int PCCamera::SetWorldMatrix(const Matrix4* world)
 int PCCamera::SetViewMatrix(const Matrix4* view)
 {
     Camera::SetViewMatrix(view);
-    Direct3DDevice* device = PCOwner()->device;
+    IDirect3DDevice7* device = PCOwner()->device;
     if (device && device->SetTransform(D3DTRANSFORMSTATE_VIEW, view))
         return 0;
     return 1;
@@ -34,7 +34,7 @@ int PCCamera::SetViewMatrix(const Matrix4* view)
 int PCCamera::SetProjectionMatrix(const Matrix4* projection)
 {
     Camera::SetProjectionMatrix(projection);
-    Direct3DDevice* device = PCOwner()->device;
+    IDirect3DDevice7* device = PCOwner()->device;
     if (device && device->SetTransform(D3DTRANSFORMSTATE_PROJECTION, projection))
         return 0;
     return 1;

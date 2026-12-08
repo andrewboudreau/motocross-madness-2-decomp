@@ -63,7 +63,7 @@ public:
     // The surface: Blt, Lock, GetSurfaceDesc and GetDC go to it.
     IDirectDrawSurface7* renderSurface;
     IDirectDrawSurface7* zbuffer;  // created with DDSCAPS_ZBUFFER and attached to the surface
-    Direct3DDevice* device;      // created by the Direct3D object's method 4 (CreateDevice)
+    IDirect3DDevice7* device;    // created by IDirect3D7's CreateDevice
     Guid deviceGuid;             // Direct3D device GUID (PCGame's); cleared by the constructor
     unsigned char field_0x64[0x164 - 0x64];
     // The device description GetCaps fills (the D3DDEVICEDESC7 layout:

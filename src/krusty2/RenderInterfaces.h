@@ -15,9 +15,8 @@ struct DDSurfaceDesc2;
 struct DDSCaps2;
 struct DDPixelFormat;
 
-// The render target's device (IDirect3DDevice7, from IDirect3D7's
-// CreateDevice).
-struct Direct3DDevice {
+// The render target's device, from IDirect3D7's CreateDevice.
+struct IDirect3DDevice7 {
     virtual long __stdcall QueryInterface();
     virtual long __stdcall AddRef();
     virtual long __stdcall Release();
@@ -228,7 +227,7 @@ struct IDirect3D7 {
     virtual long __stdcall Release();
     virtual long __stdcall EnumDevices();
     virtual long __stdcall CreateDevice(const Guid* device, IDirectDrawSurface7* surface,
-                                          Direct3DDevice** result);
+                                          IDirect3DDevice7** result);
     virtual long __stdcall CreateVertexBuffer();
     virtual long __stdcall EnumZBufferFormats(const Guid* device,
                                           long(__stdcall* callback)(DDPixelFormat*, void*),
