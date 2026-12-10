@@ -71,13 +71,13 @@
  },
  {
   "class": "SoultreePhysicsBaseObject",
-  "source": "../../../src/krusty2/SoultreePhysicsMethods.cpp",
+  "source": "../../../src/krusty2/SoulTreePhysics.cpp",
   "candidate_symbol_contains": "ShouldRestartSteamEffect@SoultreePhysicsBaseObject",
   "target_va": "0x004aa190",
   "target_size": 3,
   "expect": "exact",
-  "notes": "exact under vc6_o2_ml (no /G6)",
-  "bindings": "../../../src/krusty2/SoultreePhysicsMethods.bindings.json"
+  "notes": "inline in SoultreePhysicsBaseObjectCore.h; SoulTreePhysics.cpp emits it as a COMDAT with the vtable",
+  "bindings": "../../../src/krusty2/SoulTreePhysics.bindings.json"
  },
  {
   "class": "SoultreePhysicsBaseObject",

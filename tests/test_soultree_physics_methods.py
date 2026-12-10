@@ -101,7 +101,10 @@ class SoultreePhysicsMethodTests(unittest.TestCase):
                          (0, 0, 0, 0x566c48, 0x55f0c0))
         name = b'.?AVSoultreePhysicsBaseObject@@\0'
         self.assertEqual(retail.bytes_at_va(0x566c50, len(name)), name)
-        slots = {5, 10, 12, 19, 22, 23, 24, 26, 32, 34, 35, 36}
+        slots = {5, 10, 12, 19, 22, 23, 26, 32, 34, 35, 36}
+        # Slot 24 is inline in SoultreePhysicsBaseObjectCore.h, as retail selects
+        # it: the unit that emits the vtable emits it as a COMDAT.
+        inline_slots = {24}
         sources = {
             'methods': 'src/krusty2/SoultreePhysicsMethods.cpp',
             'owner': 'src/krusty2/SoulTreePhysics.cpp',
@@ -129,6 +132,8 @@ class SoultreePhysicsMethodTests(unittest.TestCase):
                           for r in owner.relocations if r.section_number == table.section_number}
             definitions = {s.name for s in objects['methods'].symbols
                            if s.storage_class == 2 and s.section_number > 0}
+            owner_definitions = {s.name for s in owner.symbols
+                                 if s.storage_class == 2 and s.section_number > 0}
             path = ROOT / 'samples/physics/soultree_base/targets.json'
             checked = set()
             renamed_slots = {'UpdateSlideEffect': 19, 'IsAtBaseWeight': 10, 'ShouldUpdateShadowLight': 22,
@@ -147,7 +152,8 @@ class SoultreePhysicsMethodTests(unittest.TestCase):
                 slot = (int(re.search(r'Slot(\d+)@', symbol)[1])
                         if 'Slot' in symbol else renamed_slots[symbol.split('@')[0]])
                 promoted = slot in slots
-                key = 'methods' if promoted else 'drag'
+                inline = slot in inline_slots
+                key = 'owner' if inline else 'methods' if promoted else 'drag'
                 source = (path.parent / target['source']).resolve()
                 self.assertEqual(source, ROOT / sources[key])
                 obj = objects[key]
@@ -165,7 +171,11 @@ class SoultreePhysicsMethodTests(unittest.TestCase):
                         self.assertEqual(table_refs[slot * 4], result['symbol'])
                         self.assertIn(table_refs[slot * 4], definitions)
                         checked.add(slot)
-            self.assertEqual(checked, slots)
+                    if inline:
+                        self.assertEqual(table_refs[slot * 4], result['symbol'])
+                        self.assertIn(table_refs[slot * 4], owner_definitions)
+                        checked.add(slot)
+            self.assertEqual(checked, slots | inline_slots)
             self.assertFalse(any(re.search(r'Slot(?:6|36)@|^\?ApplyDrag@', name) for name in definitions))
 
             methods = objects['methods']
