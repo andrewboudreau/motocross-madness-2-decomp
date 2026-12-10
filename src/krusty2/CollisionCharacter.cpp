@@ -75,7 +75,7 @@ int CollisionCharacter::Tick(float dt)
         const Vec3* rec = (const Vec3*)collisionObject->contactRecord;
         contactPoint = rec[2];
         contactNormal = rec[1];
-        if (collisionObject->shapeType == 1) {
+        if (collisionObject->shapeType == kShapeModel) {
             CollisionModelBody* model = (CollisionModelBody*)collisionObject->shape;
             for (int i = 0; i < model->elementCount; i++) {
                 CollisionHullBody* hull = &model->elements[i];

@@ -6122,3 +6122,19 @@ that stay, and why, are in ORIGINAL_UNITS.
 | `CollisionFileStream` | `FileStream` | 2 | The class it aliased. |
 | `TerrainPeakHold` | `PeakHold` | 2 | The class it aliased. |
 | `VehicleSteerState` | `SteeringControl` | 2 | The class it aliased. |
+
+## Collision shape types
+
+ROADMAP W6 T5. `CollisionObject::shapeType` selects the payload behind
+`shape`; its values are now the enumerators of `CollisionShapeType`
+(CollisionObject.h). The field stays an `int`, because ReadShape reads it from
+a `.col` file with a 4-byte `Read`. Only spellings change: every object the
+change reaches is IDENTICAL but bikerace.cpp, which is COMDAT-ORDER.
+
+| Old value | Name | Tier | Evidence |
+| --- | --- | --- | --- |
+| 0 | `kShapeHull` | 2 | Stored by SetHullShape (`0x00432720`) and SetTriangleMeshHullShape (`0x004328b0`) with a 0x198-byte hull payload; ReadShape (`0x00439e10`) reads a hull for it. |
+| 1 | `kShapeModel` | 2 | Stored by SetModelShape (`0x004324b0`) with a 0x120-byte array of hulls; ReadShape reads a model for it. |
+| 2 | `kShapeStaticMesh` | 2 | Stored by SetMeshShape (`0x00432ab0`) with a box tree over a point list; the hull and model tests have no case for it. |
+| 3 | `kShapeCapsule` | 2 | Stored by SetCapsuleShape (`0x00432a20`) with two end points and a radius. |
+| 4 | `kShapeSphere` | 2 | Stored by SetSphereShape (`0x004329a0`) with a centre and a radius. |

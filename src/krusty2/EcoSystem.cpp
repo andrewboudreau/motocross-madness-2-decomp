@@ -535,19 +535,19 @@ CollisionObject* Vegetation::GetCollisionObject(int index)
     float radius = definition->RadiusForParameter(radiusParam) / definition->meanRadius;
     float height = definition->HeightForParameter(heightParam)
                    / g_EcoSystem->definitionTable[definitionIndex]->meanHeight;
-    if (object->shapeType == 4) {
+    if (object->shapeType == kShapeSphere) {
         ECO_SPHERE->radiusScale = radius;
         ECO_SPHERE->centreScale = height;
         ECO_SPHERE->transform(3, 0) = x;
         ECO_SPHERE->transform(3, 1) = y;
         ECO_SPHERE->transform(3, 2) = z;
-    } else if (object->shapeType == 3) {
+    } else if (object->shapeType == kShapeCapsule) {
         ECO_CAPSULE->radiusScale = radius;
         ECO_CAPSULE->endpointScale = height;
         ECO_CAPSULE->transform(3, 0) = x;
         ECO_CAPSULE->transform(3, 1) = y;
         ECO_CAPSULE->transform(3, 2) = z;
-    } else if (object->shapeType == 0) {
+    } else if (object->shapeType == kShapeHull) {
         Matrix4 m = ECO_HULL->transform;
         m(3, 1) = y;
         m(3, 0) = x;

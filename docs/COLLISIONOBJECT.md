@@ -46,9 +46,11 @@ python tools/run_physics_samples.py --strict --source src/krusty2/CollisionObjec
 
 From the call graph and the decoded bodies.
 
-- Shape types (`shapeType`): 0 hull (an oriented box tree over triangles),
-  1 model (an array of hulls with shared bounds), 2 static mesh (a polyline
-  tree), 3 capsule, 4 sphere.
+- Shape types (`shapeType`, an `int` holding a `CollisionShapeType`):
+  kShapeHull 0 (an oriented box tree over triangles), kShapeModel 1 (an
+  array of hulls with shared bounds), kShapeStaticMesh 2 (a polyline tree),
+  kShapeCapsule 3 and kShapeSphere 4. The setters store them; the names'
+  evidence is in [NAMING.md](NAMING.md#collision-shape-types).
 - QueryCollisions `0x00438e70` collects candidates from the collision quadtree
   or from the game-object tree. TestAgainst `0x00436430` filters each one and
   calls TestHullAgainst `0x00438b90`, TestModelAgainst `0x00438c10` or

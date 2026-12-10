@@ -21,8 +21,17 @@ struct Matrix4;
 
 #include "QuadTreeObject.h"
 
+// CollisionObject::shapeType: which payload shape points to.
+enum CollisionShapeType {
+    kShapeHull = 0,          // an oriented box tree over triangles
+    kShapeModel = 1,         // an array of hulls with shared bounds
+    kShapeStaticMesh = 2,    // a polyline tree
+    kShapeCapsule = 3,
+    kShapeSphere = 4
+};
+
 // The shape payloads CollisionObject::shape points to; shapeType says which.
-struct CollisionHullShape {                // shape type 0, as the free function sees it
+struct CollisionHullShape {                // kShapeHull, as the free function sees it
     int swept;                             // set: the shape tests use their swept variants
     int sceneNode;                         // the scene node the hull follows
     char field_0x08[0x80];
@@ -33,7 +42,7 @@ struct CollisionHullShape {                // shape type 0, as the free function
     CollisionVec3* vertices;               // the hull's vertices, freed with it
 };
 
-struct CollisionCapsuleShape {             // shape type 3
+struct CollisionCapsuleShape {             // kShapeCapsule
     CollisionVec3 p0;                      // the end points
     CollisionVec3 p1;
     float radius;
@@ -43,7 +52,7 @@ struct CollisionCapsuleShape {             // shape type 3
     CollisionMatrix4 transform;            // the identity to start with
 };
 
-struct CollisionSphereShape {              // shape type 4
+struct CollisionSphereShape {              // kShapeSphere
     CollisionVec3 center;
     float radius;
     float radiusSquared;
@@ -69,16 +78,16 @@ public:
     void Configure(void* context, int useBroadphase, int collisionEnabled, int collidable);
     void SetUseBroadphase(int enable);                         // puts the object in the quadtree or takes it out
     // Shape setters: each frees the old shape and builds a new payload.
-    void SetSphereShape(CollisionVec3 center, float radius); // shape type 4
-    void SetCapsuleShape(CollisionVec3 p0, CollisionVec3 p1, float radius);  // shape type 3
-    void SetModelShape(void* node, int buildPointTrees, int swept, int filter, int d);  // shape type 1: a hull per accepted scene node
-    void SetHullShape(void* node, int buildPointTree, int swept, int c, int d);         // shape type 0, from a scene node
+    void SetSphereShape(CollisionVec3 center, float radius); // kShapeSphere
+    void SetCapsuleShape(CollisionVec3 p0, CollisionVec3 p1, float radius);  // kShapeCapsule
+    void SetModelShape(void* node, int buildPointTrees, int swept, int filter, int d);  // kShapeModel: a hull per accepted scene node
+    void SetHullShape(void* node, int buildPointTree, int swept, int c, int d);         // kShapeHull, from a scene node
     void LoadShape(void* node, const char* path);               // from a .col file
-    void SetTriangleMeshHullShape(const CollisionVec3* verts, const int* indices, int triCount, int vertCount);  // shape type 0, from vertex and index arrays
+    void SetTriangleMeshHullShape(const CollisionVec3* verts, const int* indices, int triCount, int vertCount);  // kShapeHull, from vertex and index arrays
     void ReadHullShape(FileStream* stream, CollisionHullBody* hull);                                   // reads a hull payload
     void ReadModelShape(void* node, FileStream* stream, CollisionModelBody* model);                     // reads a model payload
     void ReadShape(void* node, FileStream* stream);             // reads the shape type, then its payload
-    void SetMeshShape(int count, void* points);                 // shape type 2, a static mesh
+    void SetMeshShape(int count, void* points);                 // kShapeStaticMesh
     // The translation of the shape's body transform. A capsule or a sphere leaves
     // *out alone.
     void GetShapePosition(CollisionVec3* out);
@@ -145,7 +154,7 @@ public:
     // The world bounding sphere, set by SetTransform.
     CollisionVec3 boundCenter;
     float boundRadius;
-    int shapeType;                     // 0 hull, 1 model, 2 static mesh, 3 capsule, 4 sphere
+    int shapeType;                     // a CollisionShapeType
     void* shape;                       // the payload for shapeType
     int hasContact;                    // the last QueryCollisions found a hit
     void* contactRecord;               // what the shape tests fill in; ResetHitState allocates it

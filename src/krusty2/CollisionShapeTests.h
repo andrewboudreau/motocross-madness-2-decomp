@@ -1,10 +1,8 @@
 // CollisionShapeTests.h
 //
 // The shape payloads as the shape tests see them, and the vector and matrix
-// helpers the tests share. CollisionObject::shapeType selects the payload behind
-// CollisionObject::shape:
-//     0 = a hull, an oriented box tree    1 = a model, an array of hulls
-//     2 = a static mesh                   3 = a capsule      4 = a sphere
+// helpers the tests share. CollisionObject::shapeType, a CollisionShapeType,
+// selects the payload behind CollisionObject::shape.
 // A static mesh is only ever the querying side: the hull and model tests have
 // no case for one.
 #ifndef COLLISION_SHAPE_TESTS_H
@@ -24,7 +22,7 @@ struct CollisionBoxBounds {
     void* child[2];                // the two child nodes
 };
 
-// A hull (shape type 0) as the shape tests see it; CollisionHullShape names part
+// A hull (kShapeHull) as the shape tests see it; CollisionHullShape names part
 // of the same payload. The tests take worldTransform as the hull's frame, and
 // bodyTransform and prevBodyTransform as its motion. swept selects the swept
 // tests.
@@ -43,7 +41,7 @@ struct CollisionHullBody {
     int field_0x194;               // not used by the shape tests
 };
 
-// A model (shape type 1) as the shape tests see it: an array of hulls with its
+// A model (kShapeModel) as the shape tests see it: an array of hulls with its
 // own bounds.
 struct CollisionModelBody {
     int elementCount;
@@ -66,7 +64,7 @@ struct CollisionModelBody {
     CollisionVec3 sweptHalfExtents;  // second output of GrowBoxByTransformedBox; the box test's half extents
 };
 
-// A static mesh (shape type 2) as GetWorldBounds and TestMeshAgainst see it.
+// A static mesh (kShapeStaticMesh) as GetWorldBounds and TestMeshAgainst see it.
 struct CollisionMeshBody {
     void* sceneNode;
     CollisionBoxBounds* boxTree;      // the root of the box tree

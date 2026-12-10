@@ -24,7 +24,7 @@ struct CollisionHullElement : CollisionHullBody {
     //! codegen: an empty constructor, for array new -> COLLISIONOBJECT.md#collisionhullelement
     CollisionHullElement() {}
 };
-// The model payload (shape type 1), as the free function sees it.
+// The model payload (kShapeModel), as the free function sees it.
 struct CollisionModelShapeData {
     int hullCount;
     void* elementEnabled;
@@ -32,7 +32,7 @@ struct CollisionModelShapeData {
     char field_0x0c[8];
     CollisionHullElement* hulls;
 };
-// The static mesh payload (shape type 2), as the free function sees it.
+// The static mesh payload (kShapeStaticMesh), as the free function sees it.
 struct CollisionMeshShapeData {
     int sceneNode;
     void* boxTree;
@@ -90,7 +90,7 @@ CollisionObject::CollisionObject(int flags)
         g_VegetationTypeId = g_TypeRegistry->FindTypeId("Vegetation");
     AppendClassName(this);
     QuadTreeObject::objectTypeId = g_TypeRegistry->FindTypeId("CollisionObject");
-    shapeType = 0;
+    shapeType = kShapeHull;
     shape = NULL;
     contactRecord = NULL;
     hasContact = 0;
@@ -124,18 +124,18 @@ CollisionObject::~CollisionObject()
         DebugFree((void*)ignoreList, __FILE__, 108);
     if (shape) {
         switch (shapeType) {
-        case 0:
+        case kShapeHull:
             CollisionHullShape_Free((CollisionHullShape*)shape);
             delete shape;
             break;
-        case 1:
+        case kShapeModel:
             CollisionModelShape_Free(shape);
             break;
-        case 2:
+        case kShapeStaticMesh:
             CollisionMeshShape_Free(shape);
             break;
-        case 3:
-        case 4:
+        case kShapeCapsule:
+        case kShapeSphere:
             delete shape;
             break;
         }
@@ -215,18 +215,18 @@ void CollisionObject::FreeShape()
 {
     if (shape != NULL) {
         switch (shapeType) {
-        case 0:
+        case kShapeHull:
             CollisionHullShape_Free((CollisionHullShape*)shape);
             delete shape;
             break;
-        case 1:
+        case kShapeModel:
             CollisionModelShape_Free(shape);
             break;
-        case 2:
+        case kShapeStaticMesh:
             CollisionMeshShape_Free(shape);
             break;
-        case 3:
-        case 4:
+        case kShapeCapsule:
+        case kShapeSphere:
             delete shape;
             break;
         }
@@ -256,7 +256,7 @@ void CollisionObject::SetModelShape(void* nodeArg, int buildPointTrees, int swep
     CollisionSourceNode* node = (CollisionSourceNode*)nodeArg;
     FreeShape();
     CollisionModelBody* model = (CollisionModelBody*)operator new(0x120, __FILE__, 216);
-    shapeType = 1;
+    shapeType = kShapeModel;
     shape = model;
     model->swept = swept;
     int total = reinterpret_cast<SoultreeObject*>(node)->CountNodes();
@@ -307,7 +307,7 @@ void CollisionObject::SetHullShape(void* node, int buildPointTree, int swept, in
     CollisionHullBody* hull = (CollisionHullBody*)operator new(0x198, __FILE__, 278);
     hull->relativeFrame = IdentityMatrix();
     hull->swept = swept;
-    shapeType = 0;
+    shapeType = kShapeHull;
     shape = hull;
     hull->sceneNode = node;
     hull->vertices = NULL;
@@ -345,7 +345,7 @@ void CollisionObject::SetTriangleMeshHullShape(const CollisionVec3* verts, const
     CollisionHullBody* hull = (CollisionHullBody*)operator new(0x198, __FILE__, 316);
     hull->relativeFrame = IdentityMatrix();
     hull->swept = 0;
-    shapeType = 0;
+    shapeType = kShapeHull;
     shape = hull;
     hull->sceneNode = NULL;
     hull->vertices = DebugMalloc(vertCount * sizeof(CollisionVec3), __FILE__, 329);
@@ -371,7 +371,7 @@ void CollisionObject::SetSphereShape(CollisionVec3 center, float radius)
 {
     FreeShape();
     CollisionSphereShape* sphere = (CollisionSphereShape*)operator new(0x5c, __FILE__, 347);
-    shapeType = 4;
+    shapeType = kShapeSphere;
     shape = sphere;
     sphere->center = center;
     sphere->radius = radius;
@@ -385,7 +385,7 @@ void CollisionObject::SetCapsuleShape(CollisionVec3 p0, CollisionVec3 p1, float 
 {
     FreeShape();
     CollisionCapsuleShape* capsule = (CollisionCapsuleShape*)operator new(0x68, __FILE__, 366);
-    shapeType = 3;
+    shapeType = kShapeCapsule;
     shape = capsule;
     capsule->p0 = p0;
     capsule->radiusSquared = radius * radius;
@@ -396,7 +396,7 @@ void CollisionObject::SetCapsuleShape(CollisionVec3 p0, CollisionVec3 p1, float 
     SetIdentity(&capsule->transform);
 }
 
-// The static mesh payload (shape type 2), as SetMeshShape builds it.
+// The static mesh payload (kShapeStaticMesh), as SetMeshShape builds it.
 struct CollisionMeshShapeBlock {
     int sceneNode;
     void* boxTree;
@@ -407,7 +407,7 @@ void CollisionObject::SetMeshShape(int count, void* points)
 {
     FreeShape();
     CollisionMeshShapeBlock* mesh = (CollisionMeshShapeBlock*)operator new(0x48, __FILE__, 387);
-    shapeType = 2;
+    shapeType = kShapeStaticMesh;
     shape = mesh;
     mesh->sceneNode = 0;
     mesh->boxTree = operator new(0x24, __FILE__, 394);
@@ -858,19 +858,19 @@ int CollisionObject::Render3D()
             DrawSphere((const Vec3*)&this->boundCenter, boundRadius, 8);
         }
         switch (shapeType) {
-        case 0:
+        case kShapeHull:
             DrawHull((CollisionHullBody*)shape, debugTreeDepth, debugDrawMode);
             break;
-        case 1:
+        case kShapeModel:
             DrawModel((CollisionModelBody*)shape, debugTreeDepth, debugDrawMode);
             break;
-        case 2:
+        case kShapeStaticMesh:
             DrawSegmentTreeLevel((CollisionTreeNode*)((CollisionMeshBody*)shape)->boxTree,
                                  debugTreeDepth, &((CollisionMeshBody*)shape)->bodyTransform);
             DrawSegmentTree((CollisionTreeNode*)((CollisionMeshBody*)shape)->boxTree,
                             &((CollisionMeshBody*)shape)->bodyTransform);
             break;
-        case 4: {
+        case kShapeSphere: {
             SetDrawColor(0xff, 0xff, 0xff);
             CollisionSphereShape* sphere = (CollisionSphereShape*)shape;
             center = *(Vec3*)&sphere->center * sphere->centerScale;
@@ -878,7 +878,7 @@ int CollisionObject::Render3D()
             DrawSphere(&center, sphere->radius * sphere->radiusScale, 8);
             break;
         }
-        case 3: {
+        case kShapeCapsule: {
             SetDrawColor(0xff, 0xff, 0xff);
             CollisionCapsuleShape* capsule = (CollisionCapsuleShape*)shape;
             Vec3 ends[2];
@@ -932,7 +932,7 @@ void CollisionObject::ResetHitState()
     g_CollisionScratchCount = 0;
     g_CollisionScratchHits = 0;
     switch (shapeType) {
-    case 0: {
+    case kShapeHull: {
         if (contactRecord == NULL)
             contactRecord = operator new(0x2c, __FILE__, 843);
         SetCollisionBoxResult((CollisionBoxResult*)contactRecord);
@@ -943,7 +943,7 @@ void CollisionObject::ResetHitState()
         *(float*)&record->fraction = 1.0f;
         break;
     }
-    case 1: {
+    case kShapeModel: {
         if (contactRecord == NULL)
             contactRecord = operator new(0x2c, __FILE__, 858);
         SetCollisionBoxResult((CollisionBoxResult*)contactRecord);
@@ -954,7 +954,7 @@ void CollisionObject::ResetHitState()
         *(float*)&record->fraction = 1.0f;
         break;
     }
-    case 2: {
+    case kShapeStaticMesh: {
         if (contactRecord == NULL)
             contactRecord = operator new(0x14, __FILE__, 873);
         SetCollisionBoxResult((CollisionBoxResult*)contactRecord);
@@ -984,7 +984,7 @@ static inline Vec3 ContactNormalized(const Vec3& v)
 //! codegen: the sum through Vec3's += -> COLLISIONOBJECT.md#storehitresult
 void CollisionObject::StoreHitResult()
 {
-    if ((unsigned int)shapeType > 1)
+    if ((unsigned int)shapeType > kShapeModel)
         return;
     CollisionSweepQuery* record = (CollisionSweepQuery*)contactRecord;
     hitPoint = record->contact;
@@ -1004,7 +1004,7 @@ void CollisionObject::StoreHitResult()
 // direction by 0.075.
 void CollisionObject::StoreHitNormal()
 {
-    if ((unsigned int)shapeType > 1)
+    if ((unsigned int)shapeType > kShapeModel)
         return;
     CollisionSweepQuery* record = (CollisionSweepQuery*)contactRecord;
     Vec3* sum = (Vec3*)&record->contactNormal;
@@ -1175,7 +1175,7 @@ static inline float CollisionLengthInline(const Vec3& v)
 void CollisionObject::SetTransform(const Matrix4* m)
 {
     switch (shapeType) {
-    case 0: {
+    case kShapeHull: {
         CollisionHullBody* hull = (CollisionHullBody*)shape;
         CollisionVec3* boundCenter = &this->boundCenter;
         Matrix4* prev = &hull->prevBodyTransform;
@@ -1192,7 +1192,7 @@ void CollisionObject::SetTransform(const Matrix4* m)
         CollisionTransformPointInline((Vec3*)boundCenter, c, body);
         break;
     }
-    case 1: {
+    case kShapeModel: {
         CollisionModelBody* model = (CollisionModelBody*)shape;
         model->prevBodyTransform = model->bodyTransform;
         model->bodyTransform = *m;
@@ -1214,7 +1214,7 @@ void CollisionObject::SetTransform(const Matrix4* m)
             &model->bodyTransform);
         break;
     }
-    case 2: {
+    case kShapeStaticMesh: {
         CollisionMeshBody* mesh = (CollisionMeshBody*)shape;
         mesh->bodyTransform = *m;
         CollisionVec3* boundCenter = &this->boundCenter;
@@ -1225,9 +1225,9 @@ void CollisionObject::SetTransform(const Matrix4* m)
             &mesh->bodyTransform);
         break;
     }
-    case 3:
+    case kShapeCapsule:
         break;
-    case 4: {
+    case kShapeSphere: {
         CollisionSphereShape* sphere = (CollisionSphereShape*)shape;
         CollisionVec3* boundCenter = &this->boundCenter;
         *boundCenter = sphere->center;
@@ -1252,19 +1252,19 @@ void CollisionObject::SyncTransformFromNode()
 {
     Matrix4 m;
     switch (shapeType) {
-    case 0:
+    case kShapeHull:
         reinterpret_cast<SoultreeObject*>(((CollisionHullBody*)shape)->sceneNode)->GetMatrixIn(NULL, &m);
         SetTransform(&m);
         break;
-    case 1:
+    case kShapeModel:
         reinterpret_cast<SoultreeObject*>(((CollisionModelBody*)shape)->sceneNode)->GetMatrixIn(NULL, &m);
         SetTransform(&m);
         break;
-    case 2:
+    case kShapeStaticMesh:
         reinterpret_cast<SoultreeObject*>(((CollisionMeshBody*)shape)->sceneNode)->GetMatrixIn(NULL, &m);
         SetTransform(&m);
         break;
-    case 4:
+    case kShapeSphere:
         SetTransform(NULL);
         break;
     }
@@ -1290,7 +1290,7 @@ void CollisionObject::SnapPlacement()
 void CollisionObject::GetShapePosition(CollisionVec3* out)
 {
     switch (shapeType) {
-    case 0:
+    case kShapeHull:
         {
             CollisionHullBody* hull = (CollisionHullBody*)shape;
             out->x = hull->bodyTransform._41;
@@ -1298,7 +1298,7 @@ void CollisionObject::GetShapePosition(CollisionVec3* out)
             out->z = hull->bodyTransform._43;
         }
         break;
-    case 1:
+    case kShapeModel:
         {
             CollisionModelBody* model = (CollisionModelBody*)shape;
             out->x = model->bodyTransform._41;
@@ -1306,7 +1306,7 @@ void CollisionObject::GetShapePosition(CollisionVec3* out)
             out->z = model->bodyTransform._43;
         }
         break;
-    case 2:
+    case kShapeStaticMesh:
         {
             CollisionMeshBody* mesh = (CollisionMeshBody*)shape;
             out->x = mesh->bodyTransform._41;
@@ -1354,21 +1354,21 @@ void CollisionObject::GetWorldBounds(CollisionVec3* outMin, CollisionVec3* outMa
     const CollisionVec3* c;
     const CollisionVec3* h;
     switch (shapeType) {
-    case 0: {
+    case kShapeHull: {
         CollisionHullBody* hull = (CollisionHullBody*)shape;
         c = &hull->triangleTree->center;
         h = &hull->triangleTree->halfExtents;
         m = hull->worldTransform;
         break;
     }
-    case 1: {
+    case kShapeModel: {
         CollisionModelBody* model = (CollisionModelBody*)shape;
         c = &model->center;
         h = &model->halfExtents;
         m = model->bodyTransform;
         break;
     }
-    case 2: {
+    case kShapeStaticMesh: {
         CollisionMeshBody* mesh = (CollisionMeshBody*)shape;
         c = &mesh->boxTree->center;
         h = &mesh->boxTree->halfExtents;
@@ -1442,11 +1442,11 @@ int CollisionObject::TestAgainst(CollisionObject* other)
     }
 
     switch (shapeType) {
-    case 0:
+    case kShapeHull:
         return TestHullAgainst(other);
-    case 1:
+    case kShapeModel:
         return TestModelAgainst(other);
-    case 2:
+    case kShapeStaticMesh:
         return TestMeshAgainst(other);
     }
     return 0;
@@ -2057,13 +2057,13 @@ int CollisionObject::TestHullAgainst(CollisionObject* other)
 {
     CollisionHullBody* mine = (CollisionHullBody*)shape;
     switch (other->shapeType) {
-    case 0:
+    case kShapeHull:
         return HullVsHull(mine, (CollisionHullBody*)other->shape, (CollisionSweepQuery*)contactRecord);
-    case 1:
+    case kShapeModel:
         return HullVsModel(mine, (CollisionModelBody*)other->shape, (CollisionSweepQuery*)contactRecord);
-    case 4:
+    case kShapeSphere:
         return HullVsSphere(mine, (CollisionSphereShape*)other->shape);
-    case 3:
+    case kShapeCapsule:
         return HullVsCapsule(mine, (CollisionCapsuleShape*)other->shape);
     }
     return 0;
@@ -2074,13 +2074,13 @@ int CollisionObject::TestModelAgainst(CollisionObject* other)
 {
     CollisionModelBody* mine = (CollisionModelBody*)shape;
     switch (other->shapeType) {
-    case 0:
+    case kShapeHull:
         return ModelVsHull(mine, (CollisionHullBody*)other->shape, (CollisionSweepQuery*)contactRecord);
-    case 1:
+    case kShapeModel:
         return ModelVsModel(mine, (CollisionModelBody*)other->shape, (CollisionSweepQuery*)contactRecord);
-    case 4:
+    case kShapeSphere:
         return ModelVsSphere(mine, (CollisionSphereShape*)other->shape);
-    case 3:
+    case kShapeCapsule:
         return ModelVsCapsule(mine, (CollisionCapsuleShape*)other->shape);
     }
     return 0;
@@ -2103,7 +2103,7 @@ int CollisionObject::TestMeshAgainst(CollisionObject* other)
 {
     CollisionMeshBody* mesh = (CollisionMeshBody*)shape;
     switch (other->shapeType) {
-    case 0: {
+    case kShapeHull: {
         CollisionHullBody* hull = (CollisionHullBody*)other->shape;
         if (TreeTreeQuery(reinterpret_cast<QueryTreeNode*>(mesh->boxTree),
             reinterpret_cast<QueryTreeNode*>(hull->triangleTree), &mesh->bodyTransform, &hull->worldTransform, 1,
@@ -2114,7 +2114,7 @@ int CollisionObject::TestMeshAgainst(CollisionObject* other)
         }
         break;
     }
-    case 1: {
+    case kShapeModel: {
         CollisionModelBody* model = (CollisionModelBody*)other->shape;
         int hit = 0;
         if (TestMeshBounds(other)) {
@@ -2246,13 +2246,13 @@ int CollisionObject::TestMeshBounds(CollisionObject* other)
     const Matrix4* xfB;
 
     switch (shapeType) {
-    case 0: {
+    case kShapeHull: {
         CollisionHullBody* hull = (CollisionHullBody*)shape;
         boundsA = hull->triangleTree;
         xfA = &hull->bodyTransform;
         break;
     }
-    case 1: {
+    case kShapeModel: {
         CollisionModelBody* model = (CollisionModelBody*)shape;
         boundsA = &modelBoundsA;
         boundsA->center = model->center;
@@ -2260,7 +2260,7 @@ int CollisionObject::TestMeshBounds(CollisionObject* other)
         xfA = &model->bodyTransform;
         break;
     }
-    case 2: {
+    case kShapeStaticMesh: {
         CollisionMeshBody* mesh = (CollisionMeshBody*)shape;
         boundsA = mesh->boxTree;
         xfA = &mesh->bodyTransform;
@@ -2268,13 +2268,13 @@ int CollisionObject::TestMeshBounds(CollisionObject* other)
     }
     }
     switch (other->shapeType) {
-    case 0: {
+    case kShapeHull: {
         CollisionHullBody* hull = (CollisionHullBody*)other->shape;
         boundsB = hull->triangleTree;
         xfB = &hull->bodyTransform;
         break;
     }
-    case 1: {
+    case kShapeModel: {
         boundsB = &modelBoundsB;
         CollisionModelBody* model = (CollisionModelBody*)other->shape;
         boundsB->center = model->center;
@@ -2282,7 +2282,7 @@ int CollisionObject::TestMeshBounds(CollisionObject* other)
         xfB = &model->bodyTransform;
         break;
     }
-    case 2: {
+    case kShapeStaticMesh: {
         CollisionMeshBody* mesh = (CollisionMeshBody*)other->shape;
         boundsB = mesh->boxTree;
         xfB = &mesh->bodyTransform;
@@ -2354,13 +2354,13 @@ int SphereTouchesObject(const CollisionVec3* center, float radius, float radiusS
     if (!(object->isEnabled))
         return 0;
     switch (object->shapeType) {
-    case 0: {
+    case kShapeHull: {
         CollisionHullBody* hull = (CollisionHullBody*)object->shape;
         return SphereTreeQueryWithVertices(reinterpret_cast<const Vec3*>(center), radius, radiusSq,
             reinterpret_cast<QueryTreeNode*>(hull->triangleTree), &hull->worldTransform, 1,
             reinterpret_cast<Vec3*>(hull->vertices));
     }
-    case 1: {
+    case kShapeModel: {
         CollisionModelBody* model = (CollisionModelBody*)object->shape;
         if (BoxSphereOverlap(reinterpret_cast<const Vec3*>(&model->center),
             reinterpret_cast<const Vec3*>(&model->halfExtents), reinterpret_cast<const Vec3&>(*center), radius,
@@ -2375,7 +2375,7 @@ int SphereTouchesObject(const CollisionVec3* center, float radius, float radiusS
         }
         return 0;
     }
-    case 2:
+    case kShapeStaticMesh:
         return 0;
     }
     return 0;
@@ -2402,13 +2402,13 @@ int CapsuleTouchesObject(CollisionVec3* ends, float radius, float radiusSq, Coll
         float dist = distSq == 1.0f ? 1.0f : FastSqrt(distSq);
         if (dist < radius + object->boundRadius) {
             switch (object->shapeType) {
-            case 0: {
+            case kShapeHull: {
                 CollisionHullBody* hull = (CollisionHullBody*)object->shape;
                 return CapsuleTreeQueryWithVertices(reinterpret_cast<const Vec3*>(ends), radius, radiusSq,
                     reinterpret_cast<QueryTreeNode*>(hull->triangleTree), &hull->worldTransform, 1,
                     reinterpret_cast<Vec3*>(hull->vertices));
             }
-            case 1: {
+            case kShapeModel: {
                 CollisionModelBody* model = (CollisionModelBody*)object->shape;
                 if (BoxCapsuleOverlap(&model->center, &model->halfExtents, ends, radius, radiusSq, &model->bodyTransform)) {
                     for (int i = 0; i < model->elementCount; i++) {
@@ -2421,7 +2421,7 @@ int CapsuleTouchesObject(CollisionVec3* ends, float radius, float radiusSq, Coll
                 }
                 return 0;
             }
-            case 2:
+            case kShapeStaticMesh:
                 return 0;
             }
         }
@@ -2485,7 +2485,7 @@ int SegmentTouchesObject(const CollisionVec3* ends, CollisionObject* object, Col
         const Vec3* segment = (const Vec3*)ends;
         if (SegmentPointDistance(segment, *(const Vec3*)&object->boundCenter) < object->boundRadius) {
             switch (object->shapeType) {
-            case 0: {
+            case kShapeHull: {
                 CollisionHullBody* hull = (CollisionHullBody*)object->shape;
                 CollisionBoxResult hit;
                 hit.point = NULL;
@@ -2505,7 +2505,7 @@ int SegmentTouchesObject(const CollisionVec3* ends, CollisionObject* object, Col
                 }
                 return result;
             }
-            case 1: {
+            case kShapeModel: {
                 CollisionModelBody* model = (CollisionModelBody*)object->shape;
                 CollisionBoxResult hit;
                 hit.point = NULL;
@@ -2534,7 +2534,7 @@ int SegmentTouchesObject(const CollisionVec3* ends, CollisionObject* object, Col
                 }
                 return 0;
             }
-            case 2:   // a static mesh: no test
+            case kShapeStaticMesh:   // no test
                 return 0;
             }
         }
@@ -2554,7 +2554,7 @@ void CollisionObject::ReadShape(void* node, FileStream* stream)
     FreeShape();
     stream->Read(&shapeType, 4, 1);
     switch (shapeType) {
-    case 0: {
+    case kShapeHull: {
         CollisionHullBody* hull = (CollisionHullBody*)operator new(0x198, __FILE__, 2536);
         hull->sceneNode = node;
         hull->relativeFrame = IdentityMatrix();
@@ -2562,7 +2562,7 @@ void CollisionObject::ReadShape(void* node, FileStream* stream)
         ReadHullShape(stream, hull);
         break;
     }
-    case 1: {
+    case kShapeModel: {
         CollisionModelBody* model = (CollisionModelBody*)operator new(0x120, __FILE__, 2544);
         model->sceneNode = (int)node;
         shape = model;
