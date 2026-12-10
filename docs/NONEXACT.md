@@ -11,7 +11,7 @@ the score is the instruction similarity with registers and frame offsets kept, t
 the retail extent in bytes. An R reason quotes the census's masked comparison of the body,
 which `--check` holds it to. Until a row has a reason, the reason column gives its note,
 a line on what differs.
-Census: build-vnf1c17z at 6640f39c, bodies of 32 bytes or more.
+Census: build-c2crv6pj at 8b6273e4+dirty, bodies of 32 bytes or more.
 
 161 nonexact functions in 64 units, 316,889 retail bytes, 161 with a search record.
 
@@ -281,7 +281,7 @@ Diagnosed: R 57, S 104, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004bac60` | ParticleManager::Render3D | 0.435 | 2495 | S | control flow: ours masks corners[i].color with a four-pass loop (+0x4fa..+0x514, one more jne) where retail has four straight-line masks with 0xffffff in eax (+0x4f2..+0x52c); retail also re-reads renderContext's +0x18/+0x1f88/+0x1f84 and currentCamera at every use (+0x6a..+0x597) where ours caches them in locals, and stores `color = 0` after the early-return test (+0x31) where ours stores it before (+0x11) | [PARTICLES.md#particlemanagerrender3d](PARTICLES.md#particlemanagerrender3d) |
+| `0x004bac60` | ParticleManager::Render3D | 0.774 | 2495 | S | frame and x87 operand form: retail's locals are 4 bytes smaller (`sub esp, 0xf8` against our 0xfc, +0x3); in the light frame's normalise and cross product retail reads the components from memory where ours keeps them on the x87 stack (`fld [ebp - 0x20]; fmul st(1)` against `fld st(0); fmul [ebp - 0x20]` +0x304, +0x374..+0x39e, one more `fstp st(0)` in ours), and retail stores the frame's zero entries after pushing LightVertices' arguments (+0x462..+0x4dc) where ours stores them before (+0x454..+0x48d) | [PARTICLES.md#particlemanagerrender3d](PARTICLES.md#particlemanagerrender3d) |
 
 ## PCAudio.cpp
 

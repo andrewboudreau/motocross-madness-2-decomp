@@ -94,36 +94,33 @@ constructor call, which gives retail's stack temporary and copy.
 
 ### ParticleManager::Render3D
 
-A near miss: masked 191 of 2347 bytes, aligned 455 of 773 instructions
-(2026-12-07; 2370 bytes compiled). It rounds with the inline-asm fistp
-helper ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)). Retail has
-the same normalize inlined twice, keeping unit vectors as they are;
-Particles.cpp writes it out as ParticleFrameNormalize.
+A near miss: masked 803 of 2287 bytes, aligned 713 of 773 instructions
+(2026-12-09; 2460 bytes compiled, census score 0.774). It rounds with the
+inline-asm fistp helper ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)).
+Retail has the same normalize inlined twice, keeping unit vectors as they
+are; Particles.cpp writes it out as ParticleFrameNormalize, taking the vector
+by reference.
 
-What differs (778 instructions against retail's 773, frame 0xfc against
-0xf8; the 22 calls are retail's, in its order):
+The 2026-12-09 form follows retail's loads and control flow, which took the
+function from masked 191 of 2347 and aligned 455:
 
-- Control flow: the candidate masks `corners[i].color` with a four-pass
-  loop (ours +0x4fa..+0x514, one more `jne`), where retail has four
+- `renderContext`, `indexBufferObject`, `vertexBuffer` and the target's
+  `currentCamera` are read at every use, as retail re-reads them
+  (+0x6a..+0x597), not kept in locals.
+- The four corner colours are masked in four statements, as retail's
   straight-line masks with 0xffffff in eax (+0x4f2..+0x52c).
-- Loads: retail re-reads `renderContext` (+0x18), `indexBufferObject`
-  (+0x1f88), `vertexBuffer` (+0x1f84) and the target's `currentCamera` at
-  every use (+0x6a..+0x597), where the candidate keeps them in its `target`,
-  `source`, `transformed` and `camera` locals (edi, esi and the homes
-  `[ebp - 0x34]`, `[ebp - 0x74]`, `[ebp - 0x68]`). Those locals also give
-  the candidate a `jmp` into the quad loop (ours +0x568).
-- Placement: the candidate stores `color = 0` before the two early-return
-  tests (ours +0x11), retail after them (+0x31).
-- Operand order in the crosses: four of the six products of `side`
-  (`ParticleFrameCross(upward, backward)`) take their two operands the
-  other way round (ours +0x2d9..+0x2fe, retail +0x2d1..+0x2ff). `perp`,
-  of `backward` in memory and `side` held on the x87 stack, takes the dup
-  form in the candidate (`fld st(N); fmul [frame]`, ours +0x306..+0x329)
-  and the load form in retail (`fld [frame]; fmul st(N)`, +0x304..+0x32a).
-- The two ParticleFrameNormalize expansions: for a unit vector the
-  candidate copies the components twice, into the return temporary and on
-  into `up` or `back` (ours +0x357..+0x36f, +0x3d2..+0x3ea), where retail
-  copies them once (+0x357..+0x366, +0x3c5..+0x3d4). The scale products'
-  x87 forms are exchanged between the two expansions: retail's `up` takes
-  dup, dup, plain (+0x374..+0x390) and its `back` dup, load, load
-  (+0x3e2..+0x401); the candidate the other way round.
+- `color = 0` is stored after the early-return tests (+0x31).
+- The vertex buffers are written through `ParticleCornerVertex*`; `backward`
+  is `-scene->viewDirection` and the frame's first row is
+  `ParticleFrameCross(up, back)`.
+
+What still differs (775 instructions against retail's 773):
+
+- Frame: retail's locals are 4 bytes smaller (`sub esp, 0xf8` against our
+  0xfc, +0x3).
+- x87 operand form in the light frame: in `perp` and the two normalize
+  expansions retail reads components from memory (`fld [frame]; fmul st(N)`)
+  where ours keeps them on the x87 stack (`fld st(N); fmul [frame]`,
+  +0x304..+0x39e), and ours pops one more value (`fstp st(0)` +0x39e).
+- Scheduling around LightVertices: retail stores the frame's zero entries
+  after pushing its arguments (+0x462..+0x4dc), ours before (+0x454..+0x48d).

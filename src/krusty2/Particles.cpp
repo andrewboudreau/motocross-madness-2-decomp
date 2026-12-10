@@ -245,13 +245,18 @@ int CompareParticleDepth(const void* a, const void* b)
 
 // The normalize Render3D does twice: unit vectors are kept as they are.
 //! codegen: written out, as Render3D expands it -> PARTICLES.md#particlemanagerrender3d
-static inline Vector3 ParticleFrameNormalize(float x, float y, float z)
+static inline Vector3 ParticleFrameNormalize(const Vector3& v)
 {
-    float lengthSquared = z * z + (x * x + y * y);
+    float lengthSquared = v.z * v.z + (v.x * v.x + v.y * v.y);
     if (lengthSquared == 1.0f)
-        return Vector3(x, y, z);
+        return v;
     float scale = FastInvSqrt(lengthSquared);
-    return Vector3(scale * x, scale * y, scale * z);
+    return Vector3(scale * v.x, scale * v.y, scale * v.z);
+}
+
+static inline Vector3 operator-(const Vector3& v)
+{
+    return Vector3(-v.x, -v.y, -v.z);
 }
 
 static inline Vector3 ParticleFrameCross(const Vector3& a, const Vector3& b)
@@ -264,31 +269,28 @@ static inline Vector3 ParticleFrameCross(const Vector3& a, const Vector3& b)
 int ParticleManager::Render3D()
 {
     int i;
-    unsigned int color = 0;
     if (activeCount <= 0 || LpGame->bladeRenderer)
         return 1;
+    unsigned int color = 0;
 
     static Matrix4 s_particleWorld = IdentityMatrix();
-    PCRenderTarget* target = (PCRenderTarget*)renderContext;
-    target->currentCamera->SetWorldMatrix(&s_particleWorld);
+    ((PCRenderTarget*)renderContext)->currentCamera->SetWorldMatrix(&s_particleWorld);
 
     // 3. Positions in, transformed vertices out.
-    IDirect3DVertexBuffer7* source = indexBufferObject;
-    IDirect3DVertexBuffer7* transformed = vertexBuffer;
-    char* data;
-    source->Lock(1, (void**)&data, NULL);
+    ParticleCornerVertex* data;
+    indexBufferObject->Lock(1, (void**)&data, NULL);
     for (i = 0; i < activeCount; i++) {
-        float* out = (float*)(data + i * 0x20);
-        out[0] = particles[i]->position.x;
-        out[1] = particles[i]->position.y + 0.5f;
-        out[2] = particles[i]->position.z;
+        data[i].x = particles[i]->position.x;
+        data[i].y = particles[i]->position.y + 0.5f;
+        data[i].z = particles[i]->position.z;
     }
-    source->Unlock();
-    transformed->ProcessVertices(1, 0, activeCount, source, 0, target->device, 0);
-    char* screen;
-    transformed->Lock(1, (void**)&screen, NULL);
+    indexBufferObject->Unlock();
+    vertexBuffer->ProcessVertices(1, 0, activeCount, indexBufferObject, 0,
+                                  ((PCRenderTarget*)renderContext)->device, 0);
+    ParticleCornerVertex* screen;
+    vertexBuffer->Lock(1, (void**)&screen, NULL);
     for (i = 0; i < activeCount; i++)
-        particles[i]->vertex = (ParticleVertex*)(screen + i * 0x20);
+        particles[i]->vertex = (ParticleVertex*)&screen[i];
 
     // 4. Visible particles.
     visibleCount = 0;
@@ -297,17 +299,17 @@ int ParticleManager::Render3D()
         ParticleCornerVertex* vertex = (ParticleCornerVertex*)particle->vertex;
         if (vertex->z > 1.0f || vertex->z < 0.0f)
             continue;
-        Camera* camera = target->currentCamera;
-        float half = camera->focalLength * particle->size * vertex->rhw;
+        float half = ((PCRenderTarget*)renderContext)->currentCamera->focalLength * particle->size *
+                     vertex->rhw;
         ParticleScreenRect* rect = &particle->screenRect;
         rect->left = vertex->x - half;
-        if (rect->left > (float)target->currentCamera->targetWidth)
+        if (rect->left > (float)((PCRenderTarget*)renderContext)->currentCamera->targetWidth)
             continue;
         rect->right = half + vertex->x;
         if (rect->right < 0.0f)
             continue;
         rect->top = vertex->y - half;
-        if (rect->top > (float)target->currentCamera->targetHeight)
+        if (rect->top > (float)((PCRenderTarget*)renderContext)->currentCamera->targetHeight)
             continue;
         rect->bottom = half + vertex->y;
         if (rect->bottom < 0.0f)
@@ -321,7 +323,8 @@ int ParticleManager::Render3D()
 
     // Per-vertex fog unless the device fogs by table without vertex fog.
     int vertexFog = 1;
-    if ((target->triRasterCaps & 0x100) && !(target->triRasterCaps & 0x80))
+    if ((((PCRenderTarget*)renderContext)->triRasterCaps & 0x100) &&
+        !(((PCRenderTarget*)renderContext)->triRasterCaps & 0x80))
         vertexFog = 0;
 
     // 5. Light the corners in a frame 100 units in front of the scene camera.
@@ -333,17 +336,18 @@ int ParticleManager::Render3D()
     float lightX = scaled.x + scene->eyePosition.x;
     float lightY = scaled.y + scene->eyePosition.y;
     float lightZ = scaled.z + scene->eyePosition.z;
-    Vector3 backward(-scene->viewDirection.x, -scene->viewDirection.y, -scene->viewDirection.z);
+    Vector3 backward = -scene->viewDirection;
     Vector3 upward = scene->upDirection;
     // side = up x back; up' = back x side (up made perpendicular to the view).
     Vector3 side = ParticleFrameCross(upward, backward);
     Vector3 perp = ParticleFrameCross(backward, side);
-    Vector3 up = ParticleFrameNormalize(perp.x, perp.y, perp.z);
-    Vector3 back = ParticleFrameNormalize(backward.x, backward.y, backward.z);
+    Vector3 up = ParticleFrameNormalize(perp);
+    Vector3 back = ParticleFrameNormalize(backward);
     Matrix4 frame;
-    frame.m[0][0] = up[1] * back[2] - up[2] * back[1];
-    frame.m[0][1] = back[0] * up[2] - up[0] * back[2];
-    frame.m[0][2] = up[0] * back[1] - back[0] * up[1];
+    Vector3 right = ParticleFrameCross(up, back);
+    frame.m[0][0] = right.x;
+    frame.m[0][1] = right.y;
+    frame.m[0][2] = right.z;
     frame.m[0][3] = 0.0f;
     frame.m[1][0] = up[0];
     frame.m[1][1] = up[1];
@@ -358,14 +362,16 @@ int ParticleManager::Render3D()
     frame.m[3][2] = lightZ;
     frame.m[3][3] = 1.0f;
     lightManager->LightVertices(&frame, 4, cornerNormals, corners, 0xc, NULL);
-    for (i = 0; i < 4; i++)
-        corners[i].color &= 0xffffff;
+    corners[0].color &= 0xffffff;
+    corners[1].color &= 0xffffff;
+    corners[2].color &= 0xffffff;
+    corners[3].color &= 0xffffff;
 
     // 6. Quads.
-    Camera* camera = target->currentCamera;
-    float fogScale = 1.0f / (camera->farPlane - camera->nearPlane);
-    unsigned int alpha = 0;
+    float fogScale = 1.0f / (((PCRenderTarget*)renderContext)->currentCamera->farPlane -
+                             ((PCRenderTarget*)renderContext)->currentCamera->nearPlane);
     unsigned int specular = 0;
+    int alpha = 0;
     ParticleCornerVertex* quads;
     quadVertexBuffer->Lock(1, (void**)&quads, NULL);
     for (i = 0; i < visibleCount; i++) {
@@ -374,6 +380,7 @@ int ParticleManager::Render3D()
         float z = vertex->z;
         float rhw = vertex->rhw;
         if (vertexFog) {
+            Camera* camera = ((PCRenderTarget*)renderContext)->currentCamera;
             const float* m = camera->screenMatrix[0].m[0];
             float viewZ = m[10] * particle->position.z + m[6] * particle->position.y +
                           m[2] * particle->position.x + m[14];
@@ -389,9 +396,8 @@ int ParticleManager::Render3D()
         unsigned int flags = particle->flags;
         if (flags & 2) {
             if (!(flags & 1)) {
-                int fade;
-                FloatToIntFistp((1.0f - particle->age / particle->lifetime) * 127.5f - 0.5f, &fade);
-                alpha = (unsigned int)fade << 24;
+                FloatToIntFistp((1.0f - particle->age / particle->lifetime) * 127.5f - 0.5f, &alpha);
+                alpha <<= 24;
                 color = particle->color | alpha;
             }
         } else if (!(flags & 1)) {
@@ -399,6 +405,7 @@ int ParticleManager::Render3D()
             color = particle->color | 0xff000000;
         }
 
+        int frame = particle->frame;
         ParticleCornerVertex* out = quads + i * 4;
         if (particle->flags & 0x800) {
             out[0].color = color;
@@ -413,92 +420,95 @@ int ParticleManager::Render3D()
         }
 
         // Clip the square to the target and the cell's texture coordinates with it.
-        const ParticleUVRect& cell = g_particleCellUVs[particle->frame];
         ParticleScreenRect* rect = &particle->screenRect;
         float vTopLeft, vTopRight, vBottomRight, vBottomLeft;
         float uTopLeft, uTopRight, uBottomRight, uBottomLeft;
         if (rect->top < 0.0f) {
-            float t = -rect->top / (rect->bottom - rect->top);
-            vTopLeft = (cell.v3 - cell.v0) * t + cell.v0;
+            float t = (0.0f - rect->top) / (rect->bottom - rect->top);
+            vTopLeft = (g_particleCellUVs[frame].v3 - g_particleCellUVs[frame].v0) * t + g_particleCellUVs[frame].v0;
             rect->top = 0.0f;
             vTopRight = vTopLeft;
         } else {
-            vTopLeft = cell.v0;
-            vTopRight = cell.v1;
+            vTopLeft = g_particleCellUVs[frame].v0;
+            vTopRight = g_particleCellUVs[frame].v1;
         }
-        int height = camera->targetHeight;
+        int height = ((PCRenderTarget*)renderContext)->currentCamera->targetHeight;
         if ((float)height < rect->bottom) {
             float t = ((float)height - rect->top) / (rect->bottom - rect->top);
-            vBottomRight = (cell.v3 - vTopLeft) * t + vTopLeft;
+            vBottomRight = (g_particleCellUVs[frame].v3 - vTopLeft) * t + vTopLeft;
             vBottomLeft = vBottomRight;
             rect->bottom = (float)(height - 1);
         } else {
-            vBottomLeft = cell.v3;
-            vBottomRight = cell.v2;
+            vBottomLeft = g_particleCellUVs[frame].v3;
+            vBottomRight = g_particleCellUVs[frame].v2;
         }
         if (rect->left < 0.0f) {
-            float t = -rect->left / (rect->right - rect->left);
-            uBottomLeft = (cell.u1 - cell.u0) * t + cell.u0;
+            float t = (0.0f - rect->left) / (rect->right - rect->left);
+            uBottomLeft = (g_particleCellUVs[frame].u1 - g_particleCellUVs[frame].u0) * t + g_particleCellUVs[frame].u0;
             rect->left = 0.0f;
             uTopLeft = uBottomLeft;
         } else {
-            uBottomLeft = cell.u3;
-            uTopLeft = cell.u0;
+            uBottomLeft = g_particleCellUVs[frame].u3;
+            uTopLeft = g_particleCellUVs[frame].u0;
         }
-        int width = camera->targetWidth;
+        int width = ((PCRenderTarget*)renderContext)->currentCamera->targetWidth;
         if ((float)width <= rect->right) {
             float t = ((float)width - rect->left) / (rect->right - rect->left);
-            uTopRight = (cell.u1 - uTopLeft) * t + uTopLeft;
+            uTopRight = (g_particleCellUVs[frame].u1 - uTopLeft) * t + uTopLeft;
             uBottomRight = uTopRight;
             rect->right = (float)(width - 1);
         } else {
-            uBottomRight = cell.u2;
-            uTopRight = cell.u1;
+            uBottomRight = g_particleCellUVs[frame].u2;
+            uTopRight = g_particleCellUVs[frame].u1;
         }
 
-        out[0].specular = specular;
-        out[0].tu = uTopLeft;
-        out[0].tv = vTopLeft;
-        out[0].x = rect->left;
-        out[0].y = rect->top;
-        out[0].z = z;
-        out[0].rhw = rhw;
-        out[1].tu = uTopRight;
-        out[1].tv = vTopRight;
-        out[1].specular = specular;
-        out[1].x = rect->right;
-        out[1].y = rect->top;
-        out[1].z = z;
-        out[1].rhw = rhw;
-        out[2].tv = vBottomRight;
-        out[2].tu = uBottomRight;
-        out[2].specular = specular;
-        out[2].x = rect->right;
-        out[2].y = rect->bottom;
-        out[2].z = z;
-        out[2].rhw = rhw;
-        out[3].tu = uBottomLeft;
-        out[3].tv = vBottomLeft;
-        out[3].specular = specular;
-        out[3].x = rect->left;
-        out[3].y = rect->bottom;
-        out[3].z = z;
-        out[3].rhw = rhw;
+        out->specular = specular;
+        out->tu = uTopLeft;
+        out->tv = vTopLeft;
+        out->x = rect->left;
+        out->y = rect->top;
+        out->z = z;
+        out->rhw = rhw;
+        out++;
+        out->tu = uTopRight;
+        out->tv = vTopRight;
+        out->specular = specular;
+        out->x = rect->right;
+        out->y = rect->top;
+        out->z = z;
+        out->rhw = rhw;
+        out++;
+        out->tv = vBottomRight;
+        out->tu = uBottomRight;
+        out->specular = specular;
+        out->x = rect->right;
+        out->y = rect->bottom;
+        out->z = z;
+        out->rhw = rhw;
+        out++;
+        out->tu = uBottomLeft;
+        out->tv = vBottomLeft;
+        out->specular = specular;
+        out->x = rect->left;
+        out->y = rect->bottom;
+        out->z = z;
+        out->rhw = rhw;
     }
-    transformed->Unlock();
+    vertexBuffer->Unlock();
     quadVertexBuffer->Unlock();
 
     // 7. Draw.
     ((TextureMap*)texture)->Bind();
-    target->SetRenderState(0x1b, 1, 0);
+    ((PCRenderTarget*)renderContext)->SetRenderState(0x1b, 1, 0);
     if (((TextureMap*)texture)->mapFormat != 0x115c)
-        target->SetRenderState(0x21, 1, 0);
-    target->SetTextureBlend(4, 0);
-    target->DrawIndexedPrimitiveVB(4, (int)quadVertexBuffer, 0, visibleCount * 4, (int)indices,
-                                   visibleCount * 6, 0);
+        ((PCRenderTarget*)renderContext)->SetRenderState(0x21, 1, 0);
+    ((PCRenderTarget*)renderContext)->SetTextureBlend(4, 0);
+    ((PCRenderTarget*)renderContext)->DrawIndexedPrimitiveVB(4, (int)quadVertexBuffer, 0,
+                                                             visibleCount * 4, (int)indices,
+                                                             visibleCount * 6, 0);
     if (((TextureMap*)texture)->mapFormat != 0x115c)
-        target->SetRenderState(0x21, 0, 0);
-    target->SetRenderState(0x1b, 0, 0);
-    target->SetTextureBlend(2, 0);
+        ((PCRenderTarget*)renderContext)->SetRenderState(0x21, 0, 0);
+    ((PCRenderTarget*)renderContext)->SetRenderState(0x1b, 0, 0);
+    ((PCRenderTarget*)renderContext)->SetTextureBlend(2, 0);
     return 1;
 }

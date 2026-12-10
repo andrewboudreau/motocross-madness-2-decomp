@@ -1,6 +1,6 @@
 {
   "about": "The function registry: a row per retail VA, hand fields a person decides (unit, diagnosis, reason, doc, note, extent) and the census measures (measured). tools/function_registry.py checks, updates and imports it and writes docs/NONEXACT.md; docs/TOOLCHAIN.md, \"Function registry\", has the rules.",
-  "census": {"label": "build-vnf1c17z at 6640f39c", "min_size": 32},
+  "census": {"label": "build-c2crv6pj at 8b6273e4+dirty", "min_size": 32},
   "lanes": {
     "src/krusty2/BackgroundImage.cpp": "render",
     "src/krusty2/Bike.cpp": "rider",
@@ -873,10 +873,10 @@
     "0x004bac60": {
       "unit": "src/krusty2/Particles.cpp",
       "diagnosis": "S",
-      "reason": "control flow: ours masks corners[i].color with a four-pass loop (+0x4fa..+0x514, one more jne) where retail has four straight-line masks with 0xffffff in eax (+0x4f2..+0x52c); retail also re-reads renderContext's +0x18/+0x1f88/+0x1f84 and currentCamera at every use (+0x6a..+0x597) where ours caches them in locals, and stores `color = 0` after the early-return test (+0x31) where ours stores it before (+0x11)",
+      "reason": "frame and x87 operand form: retail's locals are 4 bytes smaller (`sub esp, 0xf8` against our 0xfc, +0x3); in the light frame's normalise and cross product retail reads the components from memory where ours keeps them on the x87 stack (`fld [ebp - 0x20]; fmul st(1)` against `fld st(0); fmul [ebp - 0x20]` +0x304, +0x374..+0x39e, one more `fstp st(0)` in ours), and retail stores the frame's zero entries after pushing LightVertices' arguments (+0x462..+0x4dc) where ours stores them before (+0x454..+0x48d)",
       "doc": "PARTICLES.md#particlemanagerrender3d",
       "note": null,
-      "measured": {"symbol": "?Render3D@ParticleManager@@UAEHXZ", "object": "Particles.obj", "score": 0.435, "size": 2495, "first_divergence": {"offset": 3, "retail": "sub esp, 0xf8", "built": "sub esp, 0xfc"}, "shape": {"kind": "structural", "insns": [778, 773], "diffs": [598, 440, 559, 324], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?Render3D@ParticleManager@@UAEHXZ", "object": "Particles.obj", "score": 0.774, "size": 2495, "first_divergence": {"offset": 3, "retail": "sub esp, 0xf8", "built": "sub esp, 0xfc"}, "shape": {"kind": "structural", "insns": [775, 773], "diffs": [208, 66, 215, 70], "calls": true, "misreads": null}}
     },
     "0x004bdc00": {
       "unit": "src/krusty2/PCAudio.cpp",
