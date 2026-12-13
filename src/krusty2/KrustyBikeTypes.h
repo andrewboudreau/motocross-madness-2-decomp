@@ -7,7 +7,6 @@
 #define KRUSTY_BIKE_TYPES_H
 
 struct KbBody;
-struct KbSink;
 struct KbChild;
 struct KbObj128;
 struct KbBonusTable;
@@ -150,10 +149,6 @@ struct KbBonusTable {
 #pragma pack(pop)
 
 
-struct KbSink {                    // a view of the wheel's Shock (Suspension.h)
-    virtual void Reset();
-    virtual void ClearForces();
-};
 
 // A collision point, as the collisionPoints array holds them.
 struct KbChild {
@@ -167,28 +162,6 @@ struct KbObj128 {
 };
 
 
-// SetConstantForce's direction: the angle in hundredths of a degree (0x4650 is 180) and an
-// element that DirectInput reserves with DIEFF_POLAR, which must be 0.
-struct KbEffectParams { int angle; int reserved; };
-// The player's joystick (the ControlInterface's activeJoystick, see Vehicle.h) as the force
-// feedback drives it.
-struct KbPad {
-    virtual void RemoveBindings();
-    virtual void DeletingDestructor();  // ~JoystickDevice
-    virtual void IsButtonDown();
-    virtual void GetPovAngle();
-    virtual void GetPovDirection();
-    virtual void SetAutoCenter();
-    virtual void CreateConstantForce(int effect, int magnitude, int duration);
-    virtual void SetConstantForce(int effect, KbEffectParams* direction, int magnitude);
-    virtual void SetDirection();
-    virtual void CreateEnvelopedForce();
-    virtual void CreateSquareWave();
-    virtual void StopEffect(int effect);
-    virtual void StartEffect(int effect, int iterations, int flags);
-    char pad_0x04[0x8];
-    int deviceKind;  // InputDevice's deviceKind: 3 when force feedback is driven
-};
 extern int g_kbPadActive;
 
 // A view of the rider's animation objects, riderCharacter and wrecker.

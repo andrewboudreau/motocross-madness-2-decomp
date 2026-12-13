@@ -1,15 +1,14 @@
 #include <stddef.h>
 #define CHECK(name, expression) typedef char name[(expression) ? 1 : -1]
 
-// Compile the actual local motion view, not a copy of its declaration.
+// Compile the motion source itself, not a copy of its declarations.
 #ifdef MOTION_VIEW
 #include "../../src/krusty2/D3DIMSoultreeMotnctrl.cpp"
-CHECK(model_size, sizeof(ModelObject) == 0x2d8);
-CHECK(texture_manager, offsetof(ModelObject, textureManager) == 0x240);
-CHECK(lod_count, offsetof(ModelObject, lodCount) == 0x274);
-CHECK(lod_table, offsetof(ModelObject, lodTable) == 0x28c);
+CHECK(texture_manager, offsetof(D3DIMSoultreeObject, textureManager) == 0x240);
+CHECK(lod_count, offsetof(D3DIMSoultreeObject, lodCount) == 0x274);
+CHECK(lod_table, offsetof(D3DIMSoultreeObject, lodTable) == 0x28c);
 extern "C" int LocalModelSecondary() {
-    return (int)static_cast<GameObject*>(reinterpret_cast<ModelObject*>(0x1000)) - 0x1000;
+    return (int)static_cast<GameObject*>(reinterpret_cast<D3DIMSoultreeObject*>(0x1000)) - 0x1000;
 }
 #else
 #include "../../src/krusty2/CarProcedural.h"

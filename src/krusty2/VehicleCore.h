@@ -13,10 +13,12 @@
 
 class SparkParticleEmitter;
 struct VehicleAxis;
-struct VehicleInputMap;
+class ControlInterface;
+//! codegen: kept; without it BikeRace::CreateRacers moves -> VEHICLE.md#header-shapes
+typedef ControlInterface VehicleInputMap;
 struct VehicleSmoother;
 class EngineGearbox;
-struct VehicleTicker;
+class Shock;
 struct VehicleWheel;
 //! codegen: AddWheel's engine type; removing it changes BikeRace::CreateRacers -> VEHICLE.md#header-shapes
 struct VehicleWheelAux;
@@ -138,8 +140,8 @@ public:
                             VehicleAxis* steer, VehicleAxis* lean, VehicleAxis* throttle,
                             Scene* trackObject, int createCollision);
     int DetectCrash();      // the vehicle's own crash test
-    int AddEarlyTicker(VehicleTicker* ticker);                  // append to earlyTickers
-    int AddLateTicker(VehicleTicker* ticker);                   // append to lateTickers
+    int AddEarlyTicker(Shock* ticker);                  // append to earlyTickers
+    int AddLateTicker(Shock* ticker);                   // append to lateTickers
     int AddWheel(VehicleWheel* wheel, int contactThreshold, int primaryAux, int secondaryAux, VehicleWheelAux* aux); // appends a wheel and registers its contact point
     // Normalized average of the wheels' contact normals; returns out.
     Vec3* GetAverageGroundNormal(Vec3* out);
@@ -213,10 +215,10 @@ public:
     VehicleWheel* primaryWheel;  // the first wheel in contact, the lead wheel
     VehicleWheel* secondaryWheel;  // the second wheel in contact
     int ownedWheelsInContact;  // wheels in contact that have an owner (the steered ones)
-    VehicleTicker** lateTickers;   // reset after the early ones (RunTickers)
+    Shock** lateTickers;   // reset after the early ones (RunTickers)
     int lateTickerCapacity;               // capacity of lateTickers
     int lateTickerCount;               // count of lateTickers
-    VehicleTicker** earlyTickers;  // reset first by RunTickers
+    Shock** earlyTickers;  // reset first by RunTickers
     int earlyTickerCapacity;               // capacity of earlyTickers
     int earlyTickerCount;               // count of earlyTickers
     int drivenWheelCount;            // wheels added with an engine (AddWheel)

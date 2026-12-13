@@ -956,7 +956,7 @@ static inline int BikeFindWheelKind(const char* name, const BikeWheelKind* kinds
 //! nonmatching -> BIKE.md#loadbike
 GameObject* Bike::LoadBike(RenderTarget* context, const char* engineName, const char* modelPath, const char* riderModel,
                            const LightManager* lights, const TextureContext* textures, Vec3 startPosition,
-                           Vec3 forward, Vec3 up, void* terrainProbe, VehicleInputMap* map,
+                           Vec3 forward, Vec3 up, void* terrainProbe, ControlInterface* map,
                            const char* name, int a19, int defaultEngine, int* torqueTable,
                            int rpmLow, int rpmHigh, int rpmStep, float frontSpring, float frontDamper,
                            float rearSpring, float rearDamper, float frontRatio, float rearRatio,
@@ -1054,11 +1054,11 @@ GameObject* Bike::LoadBike(RenderTarget* context, const char* engineName, const 
         if (rotating[i]) {
             rotShock = new(__FILE__, 1667) RotatingShock(partName, modelNode, 32.0f * 0.01745329f, 1.5f, damper[i],
                                                                  spring[i], ratio[i], limit[i], 0.25f, kind, NULL);
-            AddLateTicker((VehicleTicker*)rotShock);
+            AddLateTicker(rotShock);
         } else {
             lineShock = new(__FILE__, 1686) InlineShock(partName, modelNode, (ShockNode*)handlebars->node, 1.0f,
                                                                 damper[i], spring[i], ratio[i], limit[i], 0.25f);
-            AddEarlyTicker((VehicleTicker*)lineShock);
+            AddEarlyTicker(lineShock);
         }
         int driven[2] = { 0, 1 };
         int steered[2] = { 1, 0 };

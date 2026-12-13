@@ -32,45 +32,6 @@ extern void __cdecl VehContactsB(int count, VehicleContact** contacts, Vec3* sca
                                  Vec3* outNormal, Vec3* outVel);
 extern void __cdecl VehContactsC(int n, VehicleContact** arr);
 
-// Views of the game's ControlInterface (ControlInterface.h), its active joystick and its
-// keyboard, as the vehicle calls them.
-struct VehicleValueSource {          // the active JoystickDevice
-    virtual void RemoveBindings();
-    virtual void DeletingDestructor();  // ~JoystickDevice
-    virtual void IsButtonDown();
-    virtual int  GetPovAngle(int index, float* angle);
-    virtual void GetPovDirection();
-    virtual void SetAutoCenter();
-    virtual void CreateConstantForce();
-    virtual void SetConstantForce();
-    virtual void SetDirection();
-    virtual void CreateEnvelopedForce();
-    virtual void CreateSquareWave();
-    virtual void StopEffect();
-    virtual void StartEffect();
-    virtual void IsEffectPlaying();
-    virtual void EnumEffects();
-    virtual void ReleaseEffects();
-    virtual void ResetForceFeedback();
-};
-struct VehicleKeyTable {             // the KeyboardDevice
-    virtual void RemoveBindings();
-    virtual void DeletingDestructor();  // ~KeyboardDevice
-    virtual void CreateDevice();
-    virtual void DetectSubtype();
-    virtual void IsControlDown();
-    virtual int  IsButtonDown(int key, int modifier, int entry);
-};
-struct VehicleInputMap {             // ControlInterface
-    virtual void DeletingDestructor();  // ~ControlInterface
-    virtual void CreateDevices();
-    virtual int  IsControlDown(int control, int modifier);
-    virtual int  IsDeviceButtonDown(int control, int kind, int modifier, int device);
-    char pad_0x04[0x8];
-    VehicleValueSource* valueSource;  // the active joystick
-    char pad_0x10[0x24];
-    VehicleKeyTable* keyTable;  // the keyboard, where ApplyPendingRespawn tests the respawn key
-};
 
 struct VehicleContact {              // an element of the physics character's collisionPoints
     char pad_0x00[4];
@@ -151,9 +112,6 @@ struct VehicleAxis {                 // a control axis: the steering, lean or th
     VehicleAxisSource* axisSource;  // its device
     char pad_0x04[0x20];
     float axisValue;                // the axis position, read by ReadControlAxes
-};
-struct VehicleTicker {               // a ticker; the bike adds its two shocks
-    virtual void Reset();            // Shock's Reset, the one method RunTickers calls
 };
 class SoultreeContact;
 // Appends a contact to the owner's contact array.  The same function as

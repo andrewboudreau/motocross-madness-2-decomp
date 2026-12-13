@@ -63,6 +63,12 @@ python tools/run_physics_samples.py --strict --source src/krusty2/Vehicle.cpp \
   parameter type: removing the forward declaration costs BikeRace::CreateRacers
   6 bytes through its declaration-count window
   ([NAMING.md](NAMING.md#vehiclewheel-engine-and-wheelcenter-2026-12-01)).
+- `VehicleInputMap` stays in VehicleCore.h as a typedef of
+  ControlInterface, the type of `inputMap` and LoadVehicle's `map`: the
+  vehicle calls the ControlInterface, its active JoystickDevice and its
+  KeyboardDevice by their own declarations, and the typedef holds the
+  declaration that the view's forward declaration was, without which
+  BikeRace::CreateRacers moves 6 bytes (W6 T4).
 - `backingUp` is a `char`: SimulateFrame stores IsReverseRequested's `int`
   answer in it as a byte with no `setne`, and DriveForce's reversing
   parameter is a `char` too (SimulateFrame's `targets.json` note).

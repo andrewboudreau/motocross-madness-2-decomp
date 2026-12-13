@@ -47,20 +47,16 @@ python tools/run_physics_samples.py --strict --source src/krusty2/D3DIMSoultreeM
   another tier; the evidence that sat in the source is in
   [NAMING.md](NAMING.md#name-evidence-from-source-comments).
 
-## ModelObject
+## The scene model
 
-`ModelObject` is the file's local view of D3DIMSoultreeObject, the scene model
-([D3DIMSOULTREE.md](D3DIMSOULTREE.md)): the same layout (QuadTreeObject at 0,
-GameObject at 0xc, 0x2d8 bytes) and vtable shape (`0x005513ec`), with the
-members BuildModel and CopyModelFrom use. Slot 7 (`0x00444560`, `ret 4`) copies
-the node tree of the object its argument names; the view was made when the
-shared declaration of the class gave that slot no argument. D3DIMSoulTree.h now
-declares it as CloneFrom with its argument; replacing the view with the class
-is not recorded as tried. Load (`0x0043f4b0`, `ret 0x14`) is D3DIMSoulTree.h's
-LoadModel. The members take D3DIMSoulTree.h's names, except `items` and
-`itemCount`, its materialTable and materialCount. BuildModel passes
+BuildModel and CopyModelFrom build the character's model as a
+D3DIMSoultreeObject ([D3DIMSOULTREE.md](D3DIMSOULTREE.md)) and reach its
+members through `static_cast<D3DIMSoultreeObject*>(modelNode)`, reloading
+`modelNode` at each use as retail does. Slot 7 (`0x00444560`, `ret 4`) is
+CloneFrom and slot 9 (`0x0043f4b0`, `ret 0x14`) LoadModel. BuildModel passes
 `textureManager`, `textureFormat` and `textureOptions` to each material's
-SoultreeMaterial::Attach.
+SoultreeMaterial::Attach. Until 2026-12-13 a local view, `ModelObject`, stood
+in for the class; replacing it was IDENTICAL (W6 T4).
 
 ## Header shapes
 

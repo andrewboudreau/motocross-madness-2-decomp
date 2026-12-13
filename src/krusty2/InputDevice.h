@@ -19,6 +19,7 @@ public:
     friend class UIDialog;        // reads deviceKind
     friend class UIScrollBar;     // reads deviceKind
     friend class UIListBox;       // reads deviceKind
+    friend class KrustyBike;      // reads deviceKind (force feedback)
     friend class ControlSetup; // reads buttonCount, deviceSubtype (ChooseDefaultDevice)
 
 protected:

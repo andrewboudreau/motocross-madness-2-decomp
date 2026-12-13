@@ -105,7 +105,7 @@ public:
     // unused.
     GameObject* LoadBike(RenderTarget* context, const char* engineName, const char* modelPath, const char* riderModel,
                          const LightManager* lights, const TextureContext* textures, Vec3 position,
-                         Vec3 forward, Vec3 up, void* terrainProbe, VehicleInputMap* map,
+                         Vec3 forward, Vec3 up, void* terrainProbe, ControlInterface* map,
                          const char* name, int a19, int defaultEngine, int* torqueTable,
                          int rpmLow, int rpmHigh, int rpmStep, float frontSpring, float frontDamper,
                          float rearSpring, float rearDamper, float frontRatio, float rearRatio,

@@ -30,6 +30,8 @@
 #include "Tire.h"
 #include "Wrecker.h"
 #include "Quadtree.h"
+#include "JoystickDevice.h"
+#include "Suspension.h"
 #include "core/MemTag.h"
 #include "SoultreePhysicsObject.h"
 #include "GhostModCore.h"
@@ -1171,7 +1173,7 @@ GameObject* KrustyBike::Load(RenderTarget* context, const char* engineName, cons
     trickDelay2 = 15.0f;
     trickDelay3 = 5.0f;
     trickTimer = 0;
-    inputMap = (VehicleInputMap*)control;
+    inputMap = control;
     this->netId = netId;
     if (kind == -1) {
         isGhost = 1;
@@ -1219,7 +1221,7 @@ GameObject* KrustyBike::Load(RenderTarget* context, const char* engineName, cons
     statusNode = NULL;
     LoadBike(context, engineName, modelPath, riderModel, lights,
              textures, *(Vec3*)&startPosition, *(Vec3*)&forward, *(Vec3*)&up, terrain,
-             (VehicleInputMap*)control, riderName, a16,
+             control, riderName, a16,
              setup == NULL,
              setup ? (int*)setup->eqBands : NULL,
              setup ? setup->firstBand : 0,
@@ -2451,8 +2453,8 @@ void KrustyBike::InterpolateNetworkState(float dt, int copyRaceProgress)
         riderCharacter->modelNode->SetAxesPtr(&bodyForward, &bodyUp, 1, 1);
         centerNode->GetPositionIn(NULL, &centerOfMass);
         worldAngularVelocity = modelNode->LocalToWorldDirection(angularVelocity);
-        ((KbSink*)frontWheel->inlineShock)->Reset();
-        ((KbSink*)rearWheel->rotatingShock)->Reset();
+        frontWheel->inlineShock->Reset();
+        rearWheel->rotatingShock->Reset();
         PlaceWheels();
         allWheelsInContact = wheelsInContact == wheelCount;
         anyWheelInContact = wheelsInContact != 0;
@@ -3149,10 +3151,10 @@ float KrustyBike::AwardTrickScore()
 // the slider.
 void KrustyBike::InitForceFeedback()
 {
-    KbPad* pad = (KbPad*)inputMap->valueSource;
+    JoystickDevice* pad = inputMap->activeJoystick;
     if (pad && pad->deviceKind == 3) {
         pad->CreateConstantForce(1, 10000, -1);
-        pad = (KbPad*)inputMap->valueSource;
+        pad = inputMap->activeJoystick;
         pad->CreateConstantForce(0, (int)(LpGame->mode.feedback * 83.333336f), 70000);
         forceFeedbackGain = LpGame->mode.feedback / 25.0f;
     }
@@ -3163,28 +3165,28 @@ void KrustyBike::InitForceFeedback()
 // effect 0 plays again on landing.
 void KrustyBike::UpdateForceFeedback()
 {
-    KbPad* pad = (KbPad*)inputMap->valueSource;
+    JoystickDevice* pad = inputMap->activeJoystick;
     if (pad && pad->deviceKind == 3) {
         if (crashState != 1) {
-            KbEffectParams params = { 0x4650, 0 };
+            long direction[2] = { 0x4650, 0 };  // 180 degrees (hundredths), and DIEFF_POLAR's reserved 0
             int force = (int)(smoothedForwardAccel * forceFeedbackGain * 180.0f);
             if (force <= -10000)
                 force = -10000;
             else if (force >= 10000)
                 force = 10000;
-            pad = (KbPad*)inputMap->valueSource;
-            pad->SetConstantForce(1, &params, force);
+            pad = inputMap->activeJoystick;
+            pad->SetConstantForce(1, direction, force);
             if (IsThrottleRequested())
-                ((KbPad*)inputMap->valueSource)->StartEffect(1, 1, 0);
+                inputMap->activeJoystick->StartEffect(1, 1, 0);
             else
-                ((KbPad*)inputMap->valueSource)->StopEffect(1);
+                inputMap->activeJoystick->StopEffect(1);
         }
         if (airborne) {
             g_kbPadActive = 1;
             return;
         }
         if (g_kbPadActive) {
-            ((KbPad*)inputMap->valueSource)->StartEffect(0, 1, 0);
+            inputMap->activeJoystick->StartEffect(0, 1, 0);
             g_kbPadActive = 0;
         }
     }

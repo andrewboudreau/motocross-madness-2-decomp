@@ -5,6 +5,8 @@
 #include "Vehicle.h"
 #include "GearRatios.h"
 #include "InputDevice.h"
+#include "JoystickDevice.h"
+#include "KeyboardDevice.h"
 #include <math.h>
 #include <stdlib.h>
 #include <float.h>
@@ -241,7 +243,7 @@ void Vehicle::RunTickers()
         lateTickers[j]->Reset();
 }
 
-int Vehicle::AddEarlyTicker(VehicleTicker* t)
+int Vehicle::AddEarlyTicker(Shock* t)
 {
     if (earlyTickerCount < earlyTickerCapacity) {
         earlyTickers[earlyTickerCount] = t;
@@ -251,7 +253,7 @@ int Vehicle::AddEarlyTicker(VehicleTicker* t)
     return 0;
 }
 
-int Vehicle::AddLateTicker(VehicleTicker* t)
+int Vehicle::AddLateTicker(Shock* t)
 {
     if (lateTickerCount < lateTickerCapacity) {
         lateTickers[lateTickerCount] = t;
@@ -317,7 +319,7 @@ void VehicleHitBy(CollisionObject* self, CollisionObject* other)
 // hit callbacks.
 GameObject* Vehicle::LoadVehicle(RenderTarget* context, const char* engineName, const char* modelPath,
                                  const LightManager* lights, const TextureContext* textures, Vec3 startPosition, Vec3 startForward,
-                                 Vec3 startUp, void* terrainProbe, VehicleInputMap* map, void* linkedObject,
+                                 Vec3 startUp, void* terrainProbe, ControlInterface* map, void* linkedObject,
                                  float weight, float suspensionScale, float steerScale, void* device, int wheelCap,
                                  int extraContacts, int attachmentSlots, int earlyCap, int lateCap, int defaultEngine,
                                  int* torqueTable, int rpmLow, int rpmHigh, int rpmStep, float gearArg,
@@ -340,13 +342,13 @@ GameObject* Vehicle::LoadVehicle(RenderTarget* context, const char* engineName, 
     }
     earlyTickerCapacity = earlyCap;
     if (earlyCap > 0) {
-        earlyTickers = (VehicleTicker**)new(__FILE__, 348) char[earlyCap * sizeof(VehicleTicker*)];
+        earlyTickers = (Shock**)new(__FILE__, 348) char[earlyCap * sizeof(Shock*)];
         for (i = 0; i < earlyCap; i++)
             earlyTickers[i] = NULL;
     }
     lateTickerCapacity = lateCap;
     if (lateCap > 0) {
-        lateTickers = (VehicleTicker**)new(__FILE__, 359) char[lateCap * sizeof(VehicleTicker*)];
+        lateTickers = (Shock**)new(__FILE__, 359) char[lateCap * sizeof(Shock*)];
         for (i = 0; i < lateCap; i++)
             lateTickers[i] = NULL;
     }
@@ -418,9 +420,9 @@ Vehicle::~Vehicle()
         delete earlyTickers;
         earlyTickers = NULL;
     }
-    if (inputMap && inputMap->valueSource) {
-        inputMap->valueSource->ReleaseEffects();
-        inputMap->valueSource->ResetForceFeedback();
+    if (inputMap && inputMap->activeJoystick) {
+        inputMap->activeJoystick->ReleaseEffects();
+        inputMap->activeJoystick->ResetForceFeedback();
     }
 }
 
@@ -666,7 +668,7 @@ int Vehicle::ApplyPendingRespawn(float dt)
         return 1;
     }
     if (GetRespawnKey(&code) && inputMap
-        && inputMap->keyTable->IsButtonDown(code, kModifierAny, 0)) {
+        && inputMap->keyboard->IsButtonDown(code, kModifierAny, 0)) {
         ClearCrashState();
         return 2;
     }
@@ -1491,8 +1493,8 @@ int Vehicle::IsBrakeRequested(VehicleWheel* wheel)
 //! codegen: arg stays an int, and holds the angle -> VEHICLE.md#ispovhatpressed
 int Vehicle::IsPovHatPressed(int arg)
 {
-    if (arg && inputMap->valueSource
-        && inputMap->valueSource->GetPovAngle(0, (float*)&arg)
+    if (arg && inputMap->activeJoystick
+        && inputMap->activeJoystick->GetPovAngle(0, (float*)&arg)
         && *(float*)&arg != -1.0f)
         return 1;
     return 0;

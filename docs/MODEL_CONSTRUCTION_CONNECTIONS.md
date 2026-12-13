@@ -29,9 +29,8 @@ for construction, lookup and geometry calls. Existing GameObject child-list
 insertion retains its separate `+0xc` conversion.
 
 CarProcedural keeps the canonical model: `carModel` is a `D3DIMSoultreeObject*`
-and its wheel nodes are `SoultreeObject*`. The motion source's local ModelObject
-remains a limited view for its other accesses; the newly allocated canonical
-model is cast back to it without changing the pointer. Its allocation size and
+and its wheel nodes are `SoultreeObject*`. The motion source uses the same
+class for its model. Its allocation size and
 base conversion agree with the canonical declarations. The motion
 view's texture manager, LOD count and LOD table remain at `+0x240`, `+0x274`
 and `+0x28c`. Its existing virtual CopyFrom/Load calls and ownership transfers
@@ -53,9 +52,8 @@ addresses and their alias behavior.
 VC6 SP3 and checks 158 complete strict cases, all four constructor call sites
 and allocations, both RTTI offsets, and both existing rendering near-miss
 functions' complete resolved candidate fingerprints. Those two candidates
-remain nonexact. Compile-time layout guards include the actual local
-ModelObject declaration from the motion source rather than a copied fixture
-declaration. Both local views and canonical model declarations emit the same
+remain nonexact. Compile-time layout guards include the motion source
+itself rather than a copied fixture declaration. Both builds emit the same
 `+0xc` GameObject conversion.
 
 The native fixture executes the unchanged lookup, position and bounds helper

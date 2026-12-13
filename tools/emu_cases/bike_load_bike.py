@@ -17,7 +17,7 @@ import struct
 
 RETAIL_VA = 0x004079c0
 SYMBOL = ('?LoadBike@Bike@@QAEPAVGameObject@@PAVRenderTarget@@PBD11PBVLightManager@@'
-          'PBUTextureContext@@UVec3@@44PAXPAUVehicleInputMap@@1HHPAHHHHMMMMMMHH55PAUVehicleAxis@@'
+          'PBUTextureContext@@UVec3@@44PAXPAVControlInterface@@1HHPAHHHHMMMMMMHH55PAUVehicleAxis@@'
           '88PAVScene@@MH@Z')
 SOURCE = 'src/krusty2/Bike.cpp'
 # Math3D.h's axis constants are per-unit statics (bound to many VAs repo-wide); these are Bike.cpp's

@@ -31,9 +31,8 @@ allocates `0xd0` bytes at `0x00445cd0`, then directly calls the material
 constructor at `0x00445cf4`, Attach at `0x00445d46`, and CopyFrom at
 `0x00445d85`. Their destinations are `0x004fefe0`, `0x004ff0b0` and
 `0x005000f0`; the existing providers match all 164, 103 and 295 bytes.
-The controller retains its provisional multiple-inheritance `ModelObject`
-view. Explicit conversions pass its existing context, manager and options
-words into the typed material interface; allocation size and ownership
+The controller passes the model's D3DIMSoultreeObject members (render
+context, texture manager and options) into the typed material interface; allocation size and ownership
 operations are unchanged. See [the shared loader connection](TEXTURE_LOADER_CONNECTIONS.md)
 for the caller and layout regression checks.
 
