@@ -502,7 +502,7 @@ void Vegetation::DrawGeometry(RenderTarget* target)
     definition->modelTexture->Bind();
     int vertexCount = definition->modelVertexCount[isBillboard];
     int indexCount = definition->modelIndexCount[isBillboard];
-    target->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, (int)geometryBlock, vertexCount, (int)((EcoLitVertex*)geometryBlock + vertexCount),
+    target->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, geometryBlock, vertexCount, (unsigned short*)((EcoLitVertex*)geometryBlock + vertexCount),
                                  indexCount, 0);
     g_EcoSystem->ageManager->MarkUsed(
         (AgeEntry*)((int*)geometryBlock + vertexCount * 8 + (indexCount + 1) / 2));
@@ -1999,8 +1999,8 @@ int EcoSystem::Render3D()
                 }
             }
             if (s_drawEnabled && vertexCount)
-                renderContext->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, (int)billboardVertices, vertexCount,
-                                               (int)billboardIndices, indexCount, 0);
+                renderContext->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, billboardVertices, vertexCount,
+                                               billboardIndices, indexCount, 0);
             remaining -= i;
         }
     }

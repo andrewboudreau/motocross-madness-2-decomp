@@ -380,7 +380,7 @@ int DrawableCube::Render3D()
                                             &CELL_VERTEX(first).tv, 6, 0x20);
             }
             cubeObject->faces[face].textures[i]->Bind();
-            if (!Target()->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, (int)&CELL_VERTEX(first), 6, 0))
+            if (!Target()->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, &CELL_VERTEX(first), 6, 0))
                 return 0;
         }
     }
@@ -403,7 +403,7 @@ int DrawableCube::Render3D()
             CELL_VERTEX(first + 3).diffuse = Target()->clearColor;
             CELL_VERTEX(first + 4).diffuse = Target()->clearColor;
             CELL_VERTEX(first + 5).diffuse = Target()->clearColor;
-            if (!Target()->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, (int)s_cellVertices[face][i], 6, 0))
+            if (!Target()->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, s_cellVertices[face][i], 6, 0))
                 return 0;
         }
     }

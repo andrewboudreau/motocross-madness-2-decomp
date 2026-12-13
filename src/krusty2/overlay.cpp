@@ -148,7 +148,7 @@ int Overlay::Render3D()
     Target()->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, 0, 0);
     Target()->SetRenderState(D3DRENDERSTATE_ZENABLE, 0, 0);
     Target()->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, 0, 0);
-    if (!Target()->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, (int)quadVertices, 4, 0))
+    if (!Target()->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, quadVertices, 4, 0))
         return 0;
     Target()->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, 1, 0);
     Target()->SetRenderState(D3DRENDERSTATE_ZENABLE, 1, 0);

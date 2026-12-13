@@ -25,7 +25,7 @@
 #include "Math3D.h"
 
 // The indices 0 to 2999, for drawing the shadow vertices as a triangle list.
-short g_d3dimShadowIndexTable[3000];
+unsigned short g_d3dimShadowIndexTable[3000];
 
 D3DIMSoultreeShadow::D3DIMSoultreeShadow(int flags)
     : ShadowReceiver(flags)
@@ -38,7 +38,7 @@ D3DIMSoultreeShadow::D3DIMSoultreeShadow(int flags)
     field_0x40 = 0;
     vertexCount = 0;
     for (int i = 0; i < 3000; i++)
-        g_d3dimShadowIndexTable[i] = (short)i;
+        g_d3dimShadowIndexTable[i] = (unsigned short)i;
 }
 
 // Nothing of its own to release.
@@ -358,8 +358,8 @@ int D3DIMSoultreeShadow::Render3D()
         ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, 1, 0);
         ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, 0, 0);
         ((PCRenderTarget*)renderContext)->SetAlphaTest(0);
-        ((PCRenderTarget*)renderContext)->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, (int)g_d3dimShadowVertices, vertexCount,
-                                                              (int)g_d3dimShadowIndexTable, vertexCount, 0);
+        ((PCRenderTarget*)renderContext)->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, g_d3dimShadowVertices, vertexCount,
+                                                              g_d3dimShadowIndexTable, vertexCount, 0);
         ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, 1, 0);
         ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
         if (address != 3)

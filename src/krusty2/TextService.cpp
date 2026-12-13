@@ -393,7 +393,7 @@ void TextService::DrawVertices(RenderTarget* target, void* vertices, int count)
     target->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, 0, 0);
     target->SetRenderState(D3DRENDERSTATE_ZENABLE, 0, 0);
     target->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, 0, 0);
-    target->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, (int)vertices, count, 0);
+    target->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, vertices, count, 0);
     target->SetRenderState(D3DRENDERSTATE_ALPHATESTENABLE, 0, 0);
     target->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, 1, 0);
     target->SetRenderState(D3DRENDERSTATE_ZENABLE, 1, 0);

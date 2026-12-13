@@ -426,7 +426,7 @@
     "clipper_global:src/krusty2/D3DIMSoultreeShadow.cpp": {
       "covers": ["src/krusty2/D3DIMSoultreeShadow.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 51, "relocations": 179, "sha256": "54a7ed973c05687f9cbc80c8969274935ee3b1426dd9dbc584e7a336f5b4321f"}
+      "value": {"sections": 51, "relocations": 179, "sha256": "00810b6792173b83e314e773dc3b3df9a4c7af77337f9ffc3299cc9333a5a8b3"}
     },
     "clipper_global:src/krusty2/EcoSystem.cpp": {
       "covers": ["src/krusty2/EcoSystem.cpp"],

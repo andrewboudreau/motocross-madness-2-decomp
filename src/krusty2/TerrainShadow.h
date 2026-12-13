@@ -33,7 +33,7 @@ public:
     ProjectedShadow* shadow;       // Attach stores it and registers this receiver with it
     TerrainShadowVertex vertices[0x300];  // Render3D draws vertexCount of them with indexTable
     char pad_0x6034[0x6054 - 0x6034];
-    short indexTable[0x300];       // the constructor fills it with 0, 1, 2, ...
+    unsigned short indexTable[0x300];       // the constructor fills it with 0, 1, 2, ...
     int vertexCount;               // NeedsShadowRender clears it when its cell list fills; Render3D draws that many
     int minX;                      // the grid rectangle the light's rays hit, from IsShadowVisible
     int maxX;

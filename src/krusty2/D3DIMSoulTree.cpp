@@ -829,7 +829,7 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                             line[1].position.x = world.x + group->vertices[v].position.x;
                             line[1].position.y = world.y + group->vertices[v].position.y;
                             line[1].position.z = world.z + group->vertices[v].position.z;
-                            renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)line, 2, 0);
+                            renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, line, 2, 0);
                         }
                         group->vertices[v].tv = ((float)asin(reflected.y) + 1.5707964f) * -0.31830987f;
                         group->vertices[v].tv = -((reflected.y + 1.0f) * 0.5f);
@@ -918,7 +918,7 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                 static int drawSphere = 1;
                 if (drawSphere) {
                     renderContext->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
-                    renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)ring, 32, 0);
+                    renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, ring, 32, 0);
                 }
                 if (updateView) {
                     (Vector3&)viewDirection = renderContext->currentCamera->viewDirection;
@@ -997,7 +997,7 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                         }
                         if (drawSphere) {
                             renderContext->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
-                            renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)lines, 2, 0);
+                            renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, lines, 2, 0);
                         }
                     }
                 }
@@ -1055,8 +1055,8 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                                                        (float*)&drawn->mappingOffsetV, &drawn->vertices->tu,
                                                        &drawn->vertices->tv, drawn->vertexCount, 0x20);
                 }
-                renderContext->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, (int)drawn->vertices, drawn->vertexCount,
-                                                                  (int)drawn->indices, drawn->faceCount * 3, 0);
+                renderContext->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, drawn->vertices, drawn->vertexCount,
+                                                                  drawn->indices, drawn->faceCount * 3, 0);
                 if (showWireframe)
                     DrawWireframe(drawn);
                 if (showNormals)
@@ -1093,8 +1093,8 @@ void D3DIMSoultreeObject::DrawWireframe(SoultreeSurface* surface)
     renderContext->SetRenderState(D3DRENDERSTATE_FILLMODE, D3DFILL_WIREFRAME, 1);
     for (int i = 0; i < surface->vertexCount; i++)
         surface->vertices[i].diffuse = 0;
-    renderContext->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, (int)surface->vertices, surface->vertexCount,
-                                                (int)surface->indices, surface->faceCount * 3, 0);
+    renderContext->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, surface->vertices, surface->vertexCount,
+                                                surface->indices, surface->faceCount * 3, 0);
     renderContext->SetRenderState(D3DRENDERSTATE_FILLMODE, D3DFILL_SOLID, 1);
 }
 
@@ -1131,7 +1131,7 @@ void D3DIMSoultreeObject::DrawNormals(SoultreeSurface* surface)
             line[1].tv = 0;
             line[1].diffuse = 0;
             line[1].specular = 0xffffff;
-            renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)line, 2, 0);
+            renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, line, 2, 0);
         }
     }
     renderContext->SetTextureBlend(D3DTBLEND_COPY, 0);
@@ -1177,7 +1177,7 @@ void D3DIMSoultreeObject::DrawVertexCrosses(SoultreeSurface* surface)
                 cross[k].position.y = point.y;
                 cross[k].position.z = point.z;
             }
-            renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)cross, 6, 0);
+            renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, cross, 6, 0);
         }
     }
     renderContext->SetTextureBlend(D3DTBLEND_COPY, 0);
@@ -1261,7 +1261,7 @@ void D3DIMSoultreeObject::DrawAxisGizmo()
     vertices[1].diffuse = 0xff0000;
     vertices[2].diffuse = 0xff;
     vertices[3].diffuse = 0xff00;
-    renderContext->DrawIndexedPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)vertices, 4, (int)indices, 6, 0);
+    renderContext->DrawIndexedPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, 4, indices, 6, 0);
     renderContext->SetTextureBlend(D3DTBLEND_COPY, 0);
     if (nextSibling)
         ((D3DIMSoultreeObject*)nextSibling)->DrawAxisGizmo();
@@ -1322,7 +1322,7 @@ void D3DIMSoultreeObject::DrawBoxOutline(Vector3 center, Vector3 extents, int fl
             vertices[i].specular = 0xff0000;
         vertices[i].diffuse = 0;
     }
-    renderContext->DrawIndexedPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)vertices, 8, (int)indices, 24, 0);
+    renderContext->DrawIndexedPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, 8, indices, 24, 0);
     renderContext->SetTextureBlend(D3DTBLEND_COPY, 0);
 }
 

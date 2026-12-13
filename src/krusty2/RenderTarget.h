@@ -33,11 +33,11 @@ public:
     virtual int Clear(const CameraRect* rect, int flags) = 0;
     virtual int SupportsTextureFormat(int format) = 0;
     virtual int SetViewport(void* viewport) = 0;
-    virtual int DrawIndexedPrimitive(int type, int vertexFormat, int vertices, int vertexCount,
-                                     int indices, int indexCount, int flags) = 0;
-    virtual int DrawPrimitive(int type, int vertexFormat, int vertices, int count, int flags) = 0;
-    virtual int DrawIndexedPrimitiveVB(int type, int vertexBuffer, int start, int vertexCount,
-                                       int indices, int indexCount, int flags) = 0;
+    virtual int DrawIndexedPrimitive(int type, int vertexFormat, void* vertices, int vertexCount,
+                                     unsigned short* indices, int indexCount, int flags) = 0;
+    virtual int DrawPrimitive(int type, int vertexFormat, void* vertices, int count, int flags) = 0;
+    virtual int DrawIndexedPrimitiveVB(int type, void* vertexBuffer, int start, int vertexCount,
+                                       unsigned short* indices, int indexCount, int flags) = 0;
     // The alpha test, which PCRenderTarget sets through the render states.
     virtual void SetAlphaTest(int value);
     virtual void DisableAlphaTest();

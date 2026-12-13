@@ -890,7 +890,7 @@ int TestPartialTextureUpload(PCRenderTarget* target, Win32Rect* area, PCTextureM
         target->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
         target->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
         failed |= target->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX,
-                                              (int)vertices, 4, 0) != 1;
+                                              vertices, 4, 0) != 1;
         target->EndScene();
     }
     failed |= CopyRenderSurfaceToTexture(target, rendered) != 1;

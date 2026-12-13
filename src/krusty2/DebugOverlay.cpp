@@ -275,7 +275,7 @@ void DebugOverlay::DrawString(int x, int y, const char* text, int length,
             float right = (glyphs[ch].u1 - glyphs[ch].u0) * 256.0f + left;
             if (!(right < renderContext->targetWidth)) {
                 if (count)
-                    renderContext->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, (int)vertices, count, 0);
+                    renderContext->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, vertices, count, 0);
                 return;
             }
             vertices[count].x = left;
@@ -330,7 +330,7 @@ void DebugOverlay::DrawString(int x, int y, const char* text, int length,
             count += 6;
             index++;
         }
-        renderContext->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, (int)vertices, count, 0);
+        renderContext->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, vertices, count, 0);
         renderContext->trianglesDrawn -= count / 3;
         length -= count / 6;
     }

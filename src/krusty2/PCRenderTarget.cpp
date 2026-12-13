@@ -391,8 +391,8 @@ int PCRenderTarget::MeasureTextureMemory(int* value)
 
 // DrawIndexedPrimitive, counting the vertices of the two lit formats and
 // the points, lines and triangles by type.
-int PCRenderTarget::DrawIndexedPrimitive(int type, int vertexFormat, int vertices, int vertexCount,
-                                          int indices, int indexCount, int flags)
+int PCRenderTarget::DrawIndexedPrimitive(int type, int vertexFormat, void* vertices, int vertexCount,
+                                          unsigned short* indices, int indexCount, int flags)
 {
     if (vertexFormat == D3DFVF_VERTEX || vertexFormat == D3DFVF_LVERTEX)
         verticesDrawn += vertexCount;
@@ -404,12 +404,12 @@ int PCRenderTarget::DrawIndexedPrimitive(int type, int vertexFormat, int vertice
     case D3DPT_TRIANGLESTRIP:
     case D3DPT_TRIANGLEFAN: trianglesDrawn += indexCount; break;
     }
-    return device->DrawIndexedPrimitive(type, vertexFormat, (void*)vertices, vertexCount, (void*)indices,
+    return device->DrawIndexedPrimitive(type, vertexFormat, vertices, vertexCount, indices,
                                        indexCount, flags) == 0;
 }
 
 // DrawPrimitive with the same counters.
-int PCRenderTarget::DrawPrimitive(int type, int vertexFormat, int vertices, int count, int flags)
+int PCRenderTarget::DrawPrimitive(int type, int vertexFormat, void* vertices, int count, int flags)
 {
     if (vertexFormat == D3DFVF_VERTEX || vertexFormat == D3DFVF_LVERTEX)
         verticesDrawn += count;
@@ -421,12 +421,12 @@ int PCRenderTarget::DrawPrimitive(int type, int vertexFormat, int vertices, int 
     case D3DPT_TRIANGLESTRIP:
     case D3DPT_TRIANGLEFAN: trianglesDrawn += count; break;
     }
-    return device->DrawPrimitive(type, vertexFormat, (void*)vertices, count, flags) == 0;
+    return device->DrawPrimitive(type, vertexFormat, vertices, count, flags) == 0;
 }
 
 // DrawIndexedPrimitiveVB with the primitive counters.
-int PCRenderTarget::DrawIndexedPrimitiveVB(int type, int vertexBuffer, int start, int vertexCount,
-                                           int indices, int indexCount, int flags)
+int PCRenderTarget::DrawIndexedPrimitiveVB(int type, void* vertexBuffer, int start, int vertexCount,
+                                           unsigned short* indices, int indexCount, int flags)
 {
     switch (type) {
     case D3DPT_POINTLIST: pointsDrawn += indexCount; break;
@@ -436,7 +436,7 @@ int PCRenderTarget::DrawIndexedPrimitiveVB(int type, int vertexBuffer, int start
     case D3DPT_TRIANGLESTRIP:
     case D3DPT_TRIANGLEFAN: trianglesDrawn += indexCount; break;
     }
-    return device->DrawIndexedPrimitiveVB(type, (void*)vertexBuffer, start, vertexCount, (void*)indices,
+    return device->DrawIndexedPrimitiveVB(type, vertexBuffer, start, vertexCount, indices,
                                        indexCount, flags) == 0;
 }
 

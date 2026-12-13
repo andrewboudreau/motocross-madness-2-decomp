@@ -109,9 +109,9 @@ long PCRenderTarget::ClearTexture(int){Fail(86);return 0;}
 int PCRenderTarget::Clear(const CameraRect*,int){Fail(86);return 0;}
 int PCRenderTarget::SupportsTextureFormat(int){Fail(86);return 0;}
 int PCRenderTarget::SetViewport(void*){Fail(86);return 0;}
-int PCRenderTarget::DrawIndexedPrimitive(int,int,int,int,int,int,int){Fail(86);return 0;}
-int PCRenderTarget::DrawPrimitive(int,int,int,int,int){Fail(86);return 0;}
-int PCRenderTarget::DrawIndexedPrimitiveVB(int,int,int,int,int,int,int){Fail(86);return 0;}
+int PCRenderTarget::DrawIndexedPrimitive(int,int,void*,int,unsigned short*,int,int){Fail(86);return 0;}
+int PCRenderTarget::DrawPrimitive(int,int,void*,int,int){Fail(86);return 0;}
+int PCRenderTarget::DrawIndexedPrimitiveVB(int,void*,int,int,unsigned short*,int,int){Fail(86);return 0;}
 void PCRenderTarget::SetAlphaTest(int){Fail(86);}
 void PCRenderTarget::DisableAlphaTest(){Fail(86);}
 

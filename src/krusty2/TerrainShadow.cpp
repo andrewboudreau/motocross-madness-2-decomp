@@ -26,7 +26,7 @@ TerrainShadow::TerrainShadow(int flags)
     caster = NULL;
     vertexCount = 0;
     for (int i = 0; i < 0x300; i++)
-        indexTable[i] = (short)i;
+        indexTable[i] = (unsigned short)i;
     minX = 0x7fffffff;
     maxX = 0x80000000;
     minZ = 0x7fffffff;
@@ -504,7 +504,7 @@ int TerrainShadow::Render3D()
         ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, 1, 0);
         ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, 0, 0);
         ((PCRenderTarget*)renderContext)->SetAlphaTest(0);
-        ((PCRenderTarget*)renderContext)->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, (int)vertices, vertexCount, (int)indexTable,
+        ((PCRenderTarget*)renderContext)->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, vertices, vertexCount, indexTable,
                                                            vertexCount, 0);
         ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, 1, 0);
         ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);

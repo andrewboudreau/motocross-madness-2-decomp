@@ -209,7 +209,7 @@ void VisibilityQuadTreeNode::DrawBox(RenderTarget* renderer, const float* center
     strip[13].x = x1; strip[13].y = y1; strip[13].z = z1;
     strip[14].x = x0; strip[14].y = y1; strip[14].z = z1;
     strip[15].x = x0; strip[15].y = y1; strip[15].z = z0;
-    renderer->DrawPrimitive(D3DPT_LINESTRIP, D3DFVF_LVERTEX, (int)strip, 16, 0);
+    renderer->DrawPrimitive(D3DPT_LINESTRIP, D3DFVF_LVERTEX, strip, 16, 0);
 }
 
 // With the debug toggle on, draws the boxes of the nodes the camera sees.

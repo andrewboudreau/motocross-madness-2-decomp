@@ -145,7 +145,7 @@ int Fog::Render3D()
             if (TARGET()->fillMode != D3DFILL_SOLID) {
                 TARGET()->SetRenderState(D3DRENDERSTATE_FILLMODE, D3DFILL_SOLID, 0);
             }
-            if (!TARGET()->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, (int)vertices, 4, 0)) {
+            if (!TARGET()->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, vertices, 4, 0)) {
                 goto failed;
             }
             if (TARGET()->fillMode != D3DFILL_SOLID) {
