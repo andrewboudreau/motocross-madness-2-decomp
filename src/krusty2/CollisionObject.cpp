@@ -788,22 +788,6 @@ inline CollisionVec3 DebugNormalized(const CollisionVec3& v)
     return CollisionVec3(v.x * inverseLength, v.y * inverseLength, v.z * inverseLength);
 }
 
-// The render target behind renderContext, as far as Render3D uses it.
-class CollisionDebugDevice {
-public:
-    virtual void DeletingDestructor();
-    virtual void BeginScene();
-    virtual void EndScene();
-    virtual void Blit();
-    virtual void LockSurface();
-    virtual void UnlockSurface();
-    virtual void GetTextureStageState();
-    virtual void SetTextureStageState(int stage, int type, int value);
-    virtual void SetRenderState(int state, int value, int force);
-    virtual void GetRenderState();
-    virtual void SetTextureBlend(int mode, int flag);
-};
-
 // Like DrawBoxTree, for a polyline tree: at depth 0 a box node is drawn in red
 // and a segment leaf as in DrawSegmentTree.
 void CollisionObject::DrawSegmentTreeLevel(CollisionTreeNode* node, int depth, const Matrix4* xf)
@@ -847,9 +831,9 @@ int CollisionObject::Tick(float frameTime)
 //! codegen: the ring step divides by 10.0f -> COLLISIONOBJECT.md#render3d
 int CollisionObject::Render3D()
 {
-    ((CollisionDebugDevice*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
-    ((CollisionDebugDevice*)renderContext)->SetTextureBlend(D3DTBLEND_COPY, 0);
-    ((CollisionDebugDevice*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    renderContext->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
+    renderContext->SetTextureBlend(D3DTBLEND_COPY, 0);
+    renderContext->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
     Vec3 center;
     if (shape && debugDrawMode) {
         if (debugDrawMode == 5) {

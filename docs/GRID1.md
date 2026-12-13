@@ -63,9 +63,9 @@ Grid1.h's views of the shared node and terrain types:
   +0x544 is Terrain's `ownedObjects[]`; `0x005057d0` (ret 4) is
   `RetireOwnedObject` and `0x00505600` `AcquireOwnedObject`, Terrain.h's
   names.
-- `Grid1RenderHost`, the object at Terrain+0x18 (Terrain.h: its +8 is a
-  PCCamera); slot 3 caps the stage at 2 for a root node while the camera's
-  lastMoveDistance (+0x200) exceeds 0.5.
+- The renderer at Terrain+0x18 is the terrain's `RenderTarget`
+  (`renderContext`); slot 3 caps the stage at 2 for a root node while its
+  current camera's lastMoveDistance (+0x200) exceeds 0.5.
 
 ## Functions
 

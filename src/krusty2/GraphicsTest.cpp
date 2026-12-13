@@ -8,6 +8,7 @@
 #include "core/DebugAlloc.h"
 #include "Math3D.h"
 #include "D3DConstants.h"
+#include "RenderTarget.h"
 
 // D3DLVERTEX layout (FVF 0x1e2): position, reserved, colour, specular, texture coordinates.
 struct GraphicsTestVertex {
@@ -21,21 +22,6 @@ struct GraphicsTestVertex {
     float tv;
 };
 
-// The render target behind renderContext, as far as the drawing helpers use
-// it, in RenderTarget.h's order.
-class GraphicsTestRenderer {
-public:
-    virtual void Slot0(); virtual void Slot1(); virtual void Slot2(); virtual void Slot3();
-    virtual void Slot4(); virtual void Slot5(); virtual void Slot6();
-    virtual long SetTextureStageState(int stage, int type, int value);
-    virtual void SetRenderState(int state, int value, int force);
-    virtual void Slot9(); virtual void Slot10();
-    virtual long SetTexture(int stage);
-    virtual void Slot12(); virtual void Slot13(); virtual void Slot14(); virtual void Slot15();
-    virtual int DrawPrimitive(int type, int fvf, void* vertices, int vertexCount, int flags);
-};
-
-#define RENDERER() ((GraphicsTestRenderer*)renderContext)
 #define RGBA_MAKE(r, g, b, a) (((a) << 24) | ((r) << 16) | ((g) << 8) | (b))
 
 // Row-vector transform with translation (row 3).
@@ -118,7 +104,7 @@ void GraphicsTest::DrawCircle(const Vec3* center, float radius, const Vec3* axis
         vertices[i * 2 + 1].y = points[i + 1].y;
         vertices[i * 2 + 1].z = points[i + 1].z;
     }
-    RENDERER()->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, segments * 2, 0);
+    renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, segments * 2, 0);
 }
 
 // A wire sphere: `segments` circles about the y axis, then about the z axis.
@@ -209,7 +195,7 @@ void GraphicsTest::DrawLine(const Vec3* from, const Vec3* to)
     vertices[1].x = to->x;
     vertices[1].y = to->y;
     vertices[1].z = to->z;
-    RENDERER()->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, 2, 0);
+    renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, 2, 0);
 }
 
 // Three axis-aligned lines of length `size` through p.
@@ -229,21 +215,21 @@ void GraphicsTest::DrawMarker(const Vec3* p, float size)
     vertices[1].x = p->x + size;
     vertices[1].y = p->y;
     vertices[1].z = p->z;
-    RENDERER()->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, 2, 0);
+    renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, 2, 0);
     vertices[0].x = p->x;
     vertices[0].y = p->y - size;
     vertices[0].z = p->z;
     vertices[1].x = p->x;
     vertices[1].y = p->y + size;
     vertices[1].z = p->z;
-    RENDERER()->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, 2, 0);
+    renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, 2, 0);
     vertices[0].x = p->x;
     vertices[0].y = p->y;
     vertices[0].z = p->z - size;
     vertices[1].x = p->x;
     vertices[1].y = p->y;
     vertices[1].z = p->z + size;
-    RENDERER()->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, 2, 0);
+    renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, vertices, 2, 0);
 }
 
 void GraphicsTest::SetDrawColor(int r, int g, int b)
@@ -259,9 +245,9 @@ void GraphicsTest::SetDrawRGBA(int r, int g, int b, int a)
 // Untextured, diffuse alpha, alpha blending on.
 void GraphicsTest::BeginAlphaBlend()
 {
-    RENDERER()->SetTexture(0);
-    RENDERER()->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
-    RENDERER()->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
-    RENDERER()->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
-    RENDERER()->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 1, 0);
+    renderContext->ClearTexture(0);
+    renderContext->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    renderContext->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+    renderContext->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+    renderContext->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 1, 0);
 }

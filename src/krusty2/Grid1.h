@@ -54,7 +54,7 @@ struct Grid1Terrain {
     ManagedTexture* AcquireOwnedObject();        // takes a texture from Terrain's pool
 
     unsigned char field_0x000[0x18];
-    GridRenderDevice* renderer;
+    RenderTarget* renderer;                    // GameObject renderContext
     unsigned char field_0x01c[0x70 - 0x1c];
     int cameraFocalLength;                    // Terrain cameraFocalLength; the block detail is a projected size
     unsigned char field_0x074[0x544 - 0x74];
@@ -63,15 +63,6 @@ struct Grid1Terrain {
     int nodeTextureFormat;                     // pixel format of the node textures
     unsigned char field_0xc28[0xc84 - 0xc28];
     AgeManager* textureAgeManager;             // texture AgeManager
-};
-
-// Terrain's renderer as Grid1.cpp sees it; its camera is a PCCamera
-// (Terrain.h). SelectTexture caps the stage at 2 for a root node while the
-// camera's lastMoveDistance exceeds 0.5.
-struct Grid1RenderHost {
-    int field_0x00;
-    int targetDisplay;
-    Camera* camera;
 };
 
 class DrawableGridNodeSharedTextures : public DrawableGridNode {

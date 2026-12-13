@@ -19,6 +19,7 @@
 #include "ManagedTexture.h"
 #include "LightEmitter.h"
 #include "D3DConstants.h"
+#include "RenderTarget.h"
 
 // Three floats, for the constants below.
 //! codegen: a constructor, so each constant is built in a temporary and copied -> GRIDDRAW.md#the-vector-constants
@@ -1565,7 +1566,7 @@ int DrawableGridNode::WalkVisibilityQuadrants(void* stream, void* screenMatrix, 
     int j;
     if (size > 1) {
         g_gridBoxTests++;
-        visible = g_visibilityClipper->TestBox(terrain->renderer->camera, (float*)screenMatrix, center, extent, NULL, &corners, NULL);
+        visible = g_visibilityClipper->TestBox(terrain->renderer->currentCamera, (float*)screenMatrix, center, extent, NULL, &corners, NULL);
         if (corners != 8)
             corners = 0;
         if (size == 16) {
@@ -1635,7 +1636,7 @@ int DrawableGridNode::WalkVisibilityQuadrants(void* stream, void* screenMatrix, 
                     } else {
                         int dummy;
                         g_gridBoxTests++;
-                        if (g_visibilityClipper->TestBox(terrain->renderer->camera, (float*)screenMatrix, &child->center.x,
+                        if (g_visibilityClipper->TestBox(terrain->renderer->currentCamera, (float*)screenMatrix, &child->center.x,
                                                          &child->extent.x, NULL, NULL, &dummy)) {
                             if (child->childMask != 0x1fffff) {
                                 child->childMask = 0x1fffff;

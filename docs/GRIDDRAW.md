@@ -617,8 +617,8 @@ function start is exact or a documented near miss.
 
 All type, member and function names are provisional. `GridTerrain`,
 `GridAgeManager` is a boundary view of a class reconstructed elsewhere, or
-not yet reconstructed, as is `GridRenderDevice` (Terrain+0x18, thiscall
-virtuals). The game object at `0x0056e26c` is read through `TrackGame`
+not yet reconstructed. The renderer at Terrain+0x18 is the terrain's
+`RenderTarget`, called through its own declaration. The game object at `0x0056e26c` is read through `TrackGame`
 (`Game::bladeRenderer` +0x2d0, `PCGame::minFilter`/`mipFilter`
 +0x550/+0x554). The frustum test is the
 real `VisibilityClipper::TestBox` (`0x0052f570`), the node texture

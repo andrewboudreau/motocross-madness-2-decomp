@@ -113,7 +113,7 @@ void DrawableGridNodeSharedTextures::SelectTexture(float distance)
         stage = 3;
 
     int wanted = stage;
-    if (((Grid1RenderHost*)((Grid1Terrain*)terrain)->renderer)->camera->lastMoveDistance > 0.5f && level == 0)
+    if (((Grid1Terrain*)terrain)->renderer->currentCamera->lastMoveDistance > 0.5f && level == 0)
         wanted = stage > 2 ? 2 : stage;
 
     float scale;

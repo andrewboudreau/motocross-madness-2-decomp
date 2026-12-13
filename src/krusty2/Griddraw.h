@@ -22,38 +22,12 @@ class RenderTarget;
 #include "AgeEntry.h"
 #include "AgeManager.h"
 
-// The renderer as the nodes call it: RenderTarget's virtual methods, of which
-// they use SetTextureStageState, SetRenderState and DrawIndexedPrimitive.
-class GridRenderDevice {
-public:
-    virtual void DeletingDestructor() = 0;  // ~RenderTarget
-    virtual void BeginScene() = 0;
-    virtual void EndScene() = 0;
-    virtual void Blit() = 0;
-    virtual void LockSurface() = 0;
-    virtual void UnlockSurface() = 0;
-    virtual void GetTextureStageState() = 0;
-    virtual void SetTextureStageState(int stage, int state, int value) = 0;
-    virtual void SetRenderState(int state, int value, int force) = 0;
-    virtual void GetRenderState() = 0;
-    virtual void SetTextureBlend() = 0;
-    virtual void ClearTexture() = 0;
-    virtual void Clear() = 0;
-    virtual void SupportsTextureFormat() = 0;
-    virtual void SetViewport() = 0;
-    virtual int DrawIndexedPrimitive(int primitive, int format, void* vertices, int vertexCount,
-                                     unsigned short* indices, int indexCount, int flags) = 0;
-
-    void* targetDisplay;
-    Camera* camera;                            // the camera the visibility walk tests boxes with
-};
-
 #include "VisibilityClipperGlobal.h"
 
 // The terrain (Terrain.h) as the nodes read it: only the members they touch.
 struct GridTerrain {
     unsigned char field_0x000[0x18];
-    GridRenderDevice* renderer;
+    RenderTarget* renderer;                    // GameObject renderContext
     unsigned char field_0x01c[0x2c - 0x1c];
     GroundFogableObject groundFogable;         // Terrain's second base (its FogVertices fogs unlit vertices)
     void* colorMapper;                         // Terrain colorMapper
