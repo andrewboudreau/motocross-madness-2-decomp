@@ -159,6 +159,7 @@ void CollisionObject::Configure(RenderTarget* context, int broadphase, int enabl
 
 #include "Vegetation.h"
 #include "EcoSystemGlobal.h"
+#include "EcoSystem.h"
 
 #include "FileStream.h"
 
@@ -2124,21 +2125,6 @@ int CollisionObject::TestMeshAgainst(CollisionObject* other)
 
 struct CollisionBoundingSphere;
 
-// A vegetation patch, as QueryCollisions finds it in the quadtree.
-class CollisionVegetation : public QuadTreeObject {
-public:
-    float GetRadius();
-    int GetObjectCount();
-    CollisionObject* GetObject(int index);
-    unsigned short cellX;
-    unsigned short cellY;
-    unsigned short cellZ;
-};
-// The ecosystem, as QueryCollisions reads it.
-struct CollisionVegetationGrid {
-    char field_0x00[0x5a8];
-    float cellSize;                // world size of a vegetation cell
-};
 
 int SphereContainsPointXZ(const CollisionBoundingSphere* sphere, const Vec3* p, float r);
 int BoundingSpheresOverlap(const CollisionBoundingSphere* a, const CollisionBoundingSphere* b);
@@ -2183,14 +2169,14 @@ int CollisionObject::QueryCollisions()
                     && TestAgainst(hitObject))
                     ReportHit();
             } else if (!ignoreVegetation && o->objectTypeId == g_VegetationTypeId) {
-                CollisionVegetation* vegetation = (CollisionVegetation*)o;
+                Vegetation* vegetation = (Vegetation*)o;
                 Vec3 center;
-                center.x = vegetation->cellX * reinterpret_cast<CollisionVegetationGrid*>(g_EcoSystem)->cellSize;
-                center.z = vegetation->cellZ * reinterpret_cast<CollisionVegetationGrid*>(g_EcoSystem)->cellSize;
-                float radius = reinterpret_cast<Vegetation*>(vegetation)->GetRadius();   // not used
-                if (SphereContainsPointXZ((CollisionBoundingSphere*)this, &center, reinterpret_cast<Vegetation*>(vegetation)->GetRadius())) {
-                    for (int i = 0; i < reinterpret_cast<Vegetation*>(vegetation)->GetCollisionCount(); i++) {
-                        hitObject = reinterpret_cast<Vegetation*>(vegetation)->GetCollisionObject(i);
+                center.x = vegetation->quantizedPosition.x * g_EcoSystem->unitsPerCoordinate;
+                center.z = vegetation->quantizedPosition.z * g_EcoSystem->unitsPerCoordinate;
+                float radius = vegetation->GetRadius();   // not used
+                if (SphereContainsPointXZ((CollisionBoundingSphere*)this, &center, vegetation->GetRadius())) {
+                    for (int i = 0; i < vegetation->GetCollisionCount(); i++) {
+                        hitObject = vegetation->GetCollisionObject(i);
                         hitObject->queryTouched = 1;
                         if (TestAgainst(hitObject))
                             ReportHit();

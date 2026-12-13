@@ -161,8 +161,8 @@ ParticleManager* ParticleManager::Create(RenderTarget* parentArg, TextureMapMana
         g_particleCellUVs[i].v3 = v;
     }
 
-    texture = reinterpret_cast<ParticleTexture*>(TerrainLoadTexture(textures, textureName, 0x115c, NULL, 0, 5, 6, NULL, 0x80,
-                                    0xff00ff, 1, 1));
+    texture = TerrainLoadTexture(textures, textureName, 0x115c, NULL, 0, 5, 6, NULL, 0x80,
+                                    0xff00ff, 1, 1);
     texture->CreateTextureSurface(1, 0, 0);
 
     corners[0].x = 1.0f;
@@ -498,15 +498,15 @@ int ParticleManager::Render3D()
     quadVertexBuffer->Unlock();
 
     // 7. Draw.
-    ((TextureMap*)texture)->Bind();
+    texture->Bind();
     ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 1, 0);
-    if (((TextureMap*)texture)->mapFormat != 0x115c)
+    if (texture->mapFormat != 0x115c)
         ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_STIPPLEDALPHA, 1, 0);
     ((PCRenderTarget*)renderContext)->SetTextureBlend(4, 0);
     ((PCRenderTarget*)renderContext)->DrawIndexedPrimitiveVB(4, quadVertexBuffer, 0,
                                                              visibleCount * 4, indices,
                                                              visibleCount * 6, 0);
-    if (((TextureMap*)texture)->mapFormat != 0x115c)
+    if (texture->mapFormat != 0x115c)
         ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_STIPPLEDALPHA, 0, 0);
     ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
     ((PCRenderTarget*)renderContext)->SetTextureBlend(2, 0);

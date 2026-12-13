@@ -24,6 +24,11 @@ slot 37 (vtable offset 0x94), PhysicsBody's AddWorldForce (PhysicsBody's vtable
 `0x00556e0c`), and reads the mass at +0x178; slots 27 to 36 are placeholders.
 That the bodies are PhysicsBodies is provisional (tier 3); the one Wrecker adds
 is its PhysicsRigidBody.
+PhysicsBody in GravityBody's place (a forward declaration here, PhysicsBody.h
+in the unit, no cast in Wrecker) leaves both units' code as it is, but
+bikerace.cpp includes this header (BikeRace.h, Wrecker.h) and the view's
+declarations sit in its declaration-count window: without them
+BikeRace::CreateRacers moves 6 bytes (W6 T4, 2026-12-13).
 
 ## Functions
 

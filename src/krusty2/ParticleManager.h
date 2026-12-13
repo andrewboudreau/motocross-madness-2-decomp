@@ -49,16 +49,7 @@ public:
                                               IDirect3DVertexBuffer7** buffer, unsigned long flags);
 };
 
-// The sprite sheet: the TextureMap that TerrainLoadTexture returns. Create
-// builds its surface with CreateTextureSurface; the destructor releases it.
-class ParticleTexture : public BaseObject {
-public:
-    virtual int CreateSurface();
-    virtual int LoadSurface();
-    virtual ParticleTexture* Clone();
-    virtual int IsResident();
-    virtual int CreateTextureSurface(int upload, int asRenderTarget, int localVideo);
-};
+class TextureMap;
 class LightManager;
 class TextureMapManager;
 // TerrainLoadTexture, which loads the sprite sheet through the texture
@@ -157,7 +148,7 @@ public:
     char field_0x34[0x40 - 0x34];
     Particle* particles[1000];          // zeroed by the constructor, allocated by Create, freed by the destructor
     Particle* visible[1000];            // Render3D collects the drawable particles here and sorts them by depth
-    ParticleTexture* texture;           // the sprite sheet Create loads; the destructor releases it
+    TextureMap* texture;                // the sprite sheet Create loads; the destructor releases it
     IDirect3DVertexBuffer7* vertexBuffer;            // 1500 transformed vertices (D3DFVF_TLVERTEX); released by the destructor
     IDirect3DVertexBuffer7* indexBufferObject;       // 1500 untransformed vertices (D3DFVF_LVERTEX); Render3D fills it; released by the destructor
     IDirect3DVertexBuffer7* quadVertexBuffer;        // 4000 transformed vertices: Create clears them; Render3D writes four per visible particle and draws them indexed

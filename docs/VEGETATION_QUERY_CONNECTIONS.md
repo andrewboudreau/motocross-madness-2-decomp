@@ -26,10 +26,12 @@ pointer declaration. This avoids importing EcoSystem's separate collision and
 lighting views into the physics caller. It is a dependency boundary, not a
 claim about recovered original headers or complete provisional-type identity.
 
-The collision code retains its existing `CollisionVegetationGrid` view for the
-single float at primary EcoSystem offset `0x5a8`, casting the canonical global
-at that access. The later placement slice connects `GetObject` through the same genuine primary
-declaration. This does not establish complete identity of the provisional views.
+The collision code now reads that float as EcoSystem's own
+`unitsPerCoordinate` (offset `0x5a8`) through the canonical global, and the
+patch's cell through Vegetation's `quantizedPosition`; its
+`CollisionVegetation` and `CollisionVegetationGrid` views are gone (W6 T4,
+2026-12-13; CollisionObject.cpp IDENTICAL). The later placement slice connects
+`GetObject` through the same genuine primary declaration.
 
 ## Receiver and storage evidence
 

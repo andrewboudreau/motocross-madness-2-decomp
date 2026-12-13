@@ -13,6 +13,7 @@
 
 // A body the model pulls on, as the model sees it: PhysicsBody's force input
 // and its mass.
+//! codegen: kept; PhysicsBody in its place moves BikeRace::CreateRacers -> SELECTIVEGRAVITYMODEL.md#header
 class GravityBody : public GameObject {
 public:
     virtual void Slot27(); virtual void Slot28(); virtual void Slot29(); virtual void Slot30();
