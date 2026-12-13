@@ -16,7 +16,7 @@ public:
     explicit DustParticleEmitter(int flags);
     virtual ~DustParticleEmitter();
     virtual int Tick(float dt);
-    virtual int Create(void* context, ParticleManager* manager);
+    virtual int Create(RenderTarget* context, ParticleManager* manager);
     void SetPosition(ParticleVec3 p, float intensity);
     void SetColor(unsigned char r, unsigned char g, int b);
 
@@ -50,7 +50,7 @@ public:
     explicit DirtChunkParticleEmitter(int flags);
     virtual ~DirtChunkParticleEmitter();
     virtual int Tick(float dt);
-    virtual int Create(void* context, ParticleManager* manager);
+    virtual int Create(RenderTarget* context, ParticleManager* manager);
 
     int firstUpdate;          // starts at 1
     ParticleManager* manager; // stored by Create (null before)
@@ -80,7 +80,7 @@ public:
     explicit DirtSprayParticleEmitter(int flags);
     virtual ~DirtSprayParticleEmitter();
     virtual int Tick(float dt);
-    virtual int Create(void* context, ParticleManager* manager);
+    virtual int Create(RenderTarget* context, ParticleManager* manager);
 
     int firstUpdate;          // starts at 1
     ParticleManager* manager; // stored by Create (null before)
@@ -111,7 +111,7 @@ public:
     explicit SparkParticleEmitter(int flags);
     virtual ~SparkParticleEmitter();
     virtual int Tick(float dt);
-    virtual int Create(void* context, ParticleManager* manager);
+    virtual int Create(RenderTarget* context, ParticleManager* manager);
     void SetPosition(ParticleVec3 p);
 
     int firstUpdate;          // starts at 1
@@ -146,7 +146,7 @@ public:
     explicit SteamParticleEmitter(int flags);
     virtual ~SteamParticleEmitter();
     virtual int Tick(float dt);
-    virtual int Create(void* context, ParticleManager* manager);
+    virtual int Create(RenderTarget* context, ParticleManager* manager);
     void SetPosition(ParticleVec3 p);
     void Restart();
     void Burst();

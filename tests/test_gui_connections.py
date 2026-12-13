@@ -74,7 +74,7 @@ class GuiConnectionTests(unittest.TestCase):
             self.assertIn('?ShowDialog@GUIManager@@QAEPAVUIDialog@@PAV2@HHPAUCameraRect@@0HPBDH@Z', providers)
             startup = {
                 '??0GUIManager@@QAE@H@Z',
-                '?SetUp@GUIManager@@QAEPAV1@PAXPAVPalette8@@PAVTextureMapManager@@PAVBackgroundImage@@HPAVSoundGroup@@PBDF5H@Z',
+                '?SetUp@GUIManager@@QAEPAV1@PAVRenderTarget@@PAVPalette8@@PAVTextureMapManager@@PAVBackgroundImage@@HPAVSoundGroup@@PBDF5H@Z',
                 '?AcceptDevice@GUIUser@@QAEHPAVGUIInputDevice@@@Z',
                 '?ForgetDevices@GUIUser@@QAEXXZ',
             }

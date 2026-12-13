@@ -1157,7 +1157,7 @@ KrustyBike::KrustyBike(int flags) : GameObject(1), Bike(flags)
 // offset, and the rider's morph. A ghost (kind -1) stays spawn protected and faded, with
 // its collision off.
 //! retail-quirk: both arms of an event test set the same aiCrashImpactLimit -> KRUSTYBIKE.md#load
-GameObject* KrustyBike::Load(void* context, const char* engineName, const char* modelPath, const char* riderModel,
+GameObject* KrustyBike::Load(RenderTarget* context, const char* engineName, const char* modelPath, const char* riderModel,
                              LightManager* lights, TextureContext* textures, Vector3 startPosition, Vector3 forward,
                              Vector3 up, Terrain* terrain, ControlInterface* control, char kind,
                              unsigned char remote, BikeRace* race, const char* riderName, int a16, int netId,

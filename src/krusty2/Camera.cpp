@@ -53,7 +53,7 @@ Camera::Camera(int flags) : GameObject(flags)
 // After the GameObject version, the viewport must be set up or the camera
 // releases itself and returns 0; otherwise the matrices are rebuilt and an
 // enabled camera becomes the owner's camera.
-GameObject* Camera::SetRenderContext(void* context)
+GameObject* Camera::SetRenderContext(RenderTarget* context)
 {
     GameObject::SetRenderContext(context);
     if (!UpdateViewport()) {

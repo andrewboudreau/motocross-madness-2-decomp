@@ -42,7 +42,7 @@ GameObject* CollisionCharacter::Load(int context, const char* name, const char* 
     D3DIMSoultreeCharacter::LoadCharacter(context, name, lights, textures, useOptions, unused);
     int prevTag = g_MemTagStack->Push("Collision");
     collisionObject = new(CC_FILE, 27) CollisionObject(1);
-    collisionObject->Configure((void*)context, 1, 0, 1);
+    collisionObject->Configure((RenderTarget*)context, 1, 0, 1);
     collisionObject->ignoreVegetation = 1;
     // the model's first child is the scene node whose position Tick follows
     sceneNode = modelNode->firstChild;
@@ -54,7 +54,7 @@ GameObject* CollisionCharacter::Load(int context, const char* name, const char* 
     collisionObject->SnapPlacement();
     collisionObject->SetOwner(this, 0x2711);
     g_MemTagStack->Pop(prevTag);
-    return GameObject::SetRenderContext((void*)context);
+    return GameObject::SetRenderContext((RenderTarget*)context);
 }
 
 // Follows the scene node: the velocity is its movement over dt. When the

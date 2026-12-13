@@ -117,7 +117,7 @@ FollowCamera::FollowCamera(int flags) : PCCamera(flags)
 
 // The render context, then the eases, the presets, the point table and the
 // state list.
-FollowCamera* FollowCamera::SetupFollowCamera(void* context, float fieldOfViewEaseRate, float distanceEaseRate,
+FollowCamera* FollowCamera::SetupFollowCamera(RenderTarget* context, float fieldOfViewEaseRate, float distanceEaseRate,
                                                   float initialLookAhead, float initialFollowHeight, float initialYawOffset,
                                                   int capacity, int count, const int* list)
 {

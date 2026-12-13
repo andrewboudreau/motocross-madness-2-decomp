@@ -64,7 +64,7 @@ public:
     // Creates the sound groups and loads every sample; returns this.
     // BikeRace's Create passes its renderContext, itself, its raceCamera
     // and 6.
-    RaceSound* Create(void* owner, BikeRace* view, KrustyBikeCamera* camera,
+    RaceSound* Create(RenderTarget* owner, BikeRace* view, KrustyBikeCamera* camera,
                                      int racers);
     // Assigns the racers to channels and resets the listener and
     // the 3D distances.

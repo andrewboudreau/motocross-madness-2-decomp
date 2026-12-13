@@ -47,7 +47,7 @@ public:
     virtual int Render3D();       // draws the visible cells
 
     // Reads the palettes and cubes listed in `stream`.
-    DrawableCube* Load(void* value, FileStream* stream,
+    DrawableCube* Load(RenderTarget* value, FileStream* stream,
                                         TextureContext* context);
     int BuildFaceGeometry();              // builds the face geometry
     // Loads the cube's textures and sets the cells' texture coordinates.

@@ -1845,7 +1845,7 @@ void Scene::ReadSoundSettings(const char* section, char* file, int is3D,
 // an emitter in `lights` for each light that emits; then the fog, resource
 // files, stadium, static models, animations and sounds. Returns 0 when a
 // part fails.
-int Scene::Load(void* owner, LightManager* lights, ParticleManager* particleManager, TextureMapManager* textureManager, const TextureContext* modelTextures,
+int Scene::Load(RenderTarget* owner, LightManager* lights, ParticleManager* particleManager, TextureMapManager* textureManager, const TextureContext* modelTextures,
                                  const char* cubeDirectory, void (*progress)(int), int interval)
 {
     int logProgress;

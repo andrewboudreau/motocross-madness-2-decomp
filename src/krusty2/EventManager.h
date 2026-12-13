@@ -107,7 +107,7 @@ class EventManager : public GameObject {
 public:
     explicit EventManager(int flags);
     virtual ~EventManager();
-    virtual GameObject* SetRenderContext(void* context);
+    virtual GameObject* SetRenderContext(RenderTarget* context);
     virtual int Tick(float frameTime);                     // per-frame update
     // While the podium blocks the UI, Escape, Return or Space on the keyboard
     // or any joystick button ends it.

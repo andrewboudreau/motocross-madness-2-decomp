@@ -27,7 +27,7 @@ public:
     int PickAt(int x, int y); // picks at (x, y)
     // Builds the pick ray and the cursor (unless `cursor` is
     // given); deletes itself and returns 0 when there is no cursor.
-    ObjectPicker* Create(void* target, TextureMapManager* textures, CollisionCallback callback,
+    ObjectPicker* Create(RenderTarget* target, TextureMapManager* textures, CollisionCallback callback,
                                         GameCursor* cursor);
 
     int pickedObject;                         // the CollisionObject PickerHitCallback stores; PickAt returns it on a hit

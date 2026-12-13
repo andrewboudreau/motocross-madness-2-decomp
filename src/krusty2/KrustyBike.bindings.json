@@ -96,7 +96,7 @@
   "??_EKrustyBike@@UAEPAXI@Z": "0x00497c40",
   "?AddIgnoredOwner@CollisionObject@@QAEXPAX@Z": "0x00439410",
   "?ApplyRestPose@Character@@QAEXXZ": "0x004a8b00",
-  "?Configure@CollisionObject@@QAEXPAXHHH@Z": "0x004320f0",
+  "?Configure@CollisionObject@@QAEXPAVRenderTarget@@HHH@Z": "0x004320f0",
   "?DebugCalloc@@YAPAXIIPBDH@Z": "0x004a2fc0",
   "?DebugFree@@YAXPAXPBDH@Z": "0x004a2e60",
   "?FastInvSqrtEstimate@@YAMM@Z": "0x00460c70",
@@ -180,7 +180,7 @@
   "?SetLod@D3DIMSoultreeObject@@QAEXH@Z": "0x00444d00",
   "?SetLowestLod@D3DIMSoultreeObject@@QAEXH@Z": "0x00444d40",
   "?AddSecondModifier@D3DIMSoultreeObject@@QAEXPAVGameObject@@@Z": "0x00444eb0",
-  "?LoadParameterFile@MorphBastardModifier@@QAEPAV1@PAXPBDPAVSoultreeObject@@@Z": "0x004a33b0",
+  "?LoadParameterFile@MorphBastardModifier@@QAEPAV1@PAVRenderTarget@@PBDPAVSoultreeObject@@@Z": "0x004a33b0",
   "?OrientationAxesFromAngles@@YAHPAUVector3@@0MMM@Z": "0x004b5d00",
   "?ReadClock@@YAIXZ": "0x004bfa80",
   "?ClassifyOutOfBounds@KrustyBike@@UAEHH@Z": "0x0048de20",
@@ -390,5 +390,5 @@
   "_s_kbTrickFrame": "0x0056d060",
   "?PointInPlacementSquare@@YAHPBUCollisionVec3@@MMMMPAM111@Z": "0x004b0ac0",
   "?LoadBike@Bike@@QAEPAVGameObject@@HPBD00PBVLightManager@@PBUTextureContext@@UVec3@@33PAXPAUVehicleInputMap@@0HHPAHHHHMMMMMMHH44PAUVehicleAxis@@77PAVScene@@MH@Z": "0x004079c0",
-  "?Load@KrustyBike@@QAEPAVGameObject@@PAXPBD11PAVLightManager@@PAUTextureContext@@UVector3@@44PAVTerrain@@PAVControlInterface@@DEPAVBikeRace@@1HHPBUKbBikeSetup@@HHPAVParticleManager@@PAVScene@@PAVKrustyVCR@@MH@Z$ehhandler": "0x0054bd32"
+  "?Load@KrustyBike@@QAEPAVGameObject@@PAVRenderTarget@@PBD11PAVLightManager@@PAUTextureContext@@UVector3@@44PAVTerrain@@PAVControlInterface@@DEPAVBikeRace@@1HHPBUKbBikeSetup@@HHPAVParticleManager@@PAVScene@@PAVKrustyVCR@@MH@Z$ehhandler": "0x0054bd32"
 }

@@ -145,7 +145,7 @@ int SoultreeQuadTreeRenderer::OnControlPress(ControlEvent* event, InputButtonSta
 
 // Passes the context on to GameObject.
 //! retail-quirk: an override that only passes on to GameObject -> SOULTREEQUADTREERENDERER.md#setrendercontext
-GameObject* SoultreeQuadTreeRenderer::SetRenderContext(void* context)
+GameObject* SoultreeQuadTreeRenderer::SetRenderContext(RenderTarget* context)
 {
     return GameObject::SetRenderContext(context);
 }

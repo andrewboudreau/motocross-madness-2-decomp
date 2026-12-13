@@ -65,7 +65,7 @@ Wrecker::~Wrecker()
     if (indexedAnimations) DebugFree(indexedAnimations, __FILE__, 71);
 }
 
-Wrecker* Wrecker::SetupWrecker(void* owner, D3DIMSoultreeCharacter* rider, const char* name)
+Wrecker* Wrecker::SetupWrecker(RenderTarget* owner, D3DIMSoultreeCharacter* rider, const char* name)
 {
     GameObject::SetRenderContext(owner);
     CreateBodies(rider, name);

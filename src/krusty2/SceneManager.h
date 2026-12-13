@@ -220,7 +220,7 @@ public:
     void LogDefaultParameter(const char* section, const char* key, const char* value);
     // Loads the scene: its file, the start and podium positions,
     // the environment, lights, fog, resources, stadium and the rest.
-    int Load(void* owner, LightManager* lights, ParticleManager* particleManager, TextureMapManager* textureManager, const TextureContext* modelTextures,
+    int Load(RenderTarget* owner, LightManager* lights, ParticleManager* particleManager, TextureMapManager* textureManager, const TextureContext* modelTextures,
                               const char* cubeDirectory, void (*progress)(int), int interval);
     // Reads "StaticModels": a model per "Model<n>", with its
     // physics object, collision points and particle emitters or its

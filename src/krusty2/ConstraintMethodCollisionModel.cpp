@@ -100,7 +100,7 @@ void CollisionEmptyCallback(CollisionObject*, CollisionObject*)
 {
 }
 
-GameObject* ConstraintMethodCollisionModel::SetRenderContext(void* context)
+GameObject* ConstraintMethodCollisionModel::SetRenderContext(RenderTarget* context)
 {
     Configure(context, 1, 1, 1);
     onHitCallback = ConstraintContactCallback;

@@ -30,7 +30,7 @@ public:
     virtual ~HiResMeter();
     // Calibrates the time stamp counter against one second of
     // QueryPerformanceCounter time.
-    virtual GameObject* SetRenderContext(void* context);
+    virtual GameObject* SetRenderContext(RenderTarget* context);
     virtual int Tick(float frameTime);
 
     void ClearTickTimes();                    // per-tick counts (each game tick)

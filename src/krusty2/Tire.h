@@ -104,7 +104,7 @@ public:
          float driveStrength_, float driveTorqueScale_, float levelRiseRate_, float levelFallRate_,
          float blendWeight_, int track);
     virtual ~Tire();
-    virtual GameObject* SetRenderContext(void* context);
+    virtual GameObject* SetRenderContext(RenderTarget* context);
     virtual void ComputeFrictionForce();  // overrides CollisionPoint's
 
     // Non-virtual members (this == complete object).

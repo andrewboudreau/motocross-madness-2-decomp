@@ -374,7 +374,7 @@ void KrustyUI::BuildGarageScene(int value)
 }
 
 // Also hands the context to the garage scene.
-int KrustyUI::AttachRenderContext(void* context)
+int KrustyUI::AttachRenderContext(RenderTarget* context)
 {
     GameObject::AttachRenderContext(context);
     if (garageScene)

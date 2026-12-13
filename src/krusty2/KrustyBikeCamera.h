@@ -20,7 +20,7 @@ public:
 
     // BikeCamera's setup, then the "FlybyCam.vue" frames; returns this, or 0
     // when the setup failed.
-    KrustyBikeCamera* SetupFlyby(void* context, float fieldOfViewEaseRate, float distanceEaseRate, float initialLookAhead,
+    KrustyBikeCamera* SetupFlyby(RenderTarget* context, float fieldOfViewEaseRate, float distanceEaseRate, float initialLookAhead,
                                             float initialFollowHeight, float initialYawOffset, int capacity, int count,
                                             const int* list);
 

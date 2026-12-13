@@ -18,7 +18,7 @@ ArrowManager::~ArrowManager()
 
 // Passes the context on to GameObject.
 //! retail-quirk: an override that only passes on to GameObject -> ARCADEOBJECT.md#arrowmanagersetrendercontext
-GameObject* ArrowManager::SetRenderContext(void* context)
+GameObject* ArrowManager::SetRenderContext(RenderTarget* context)
 {
     GameObject::SetRenderContext(context);
     return this;

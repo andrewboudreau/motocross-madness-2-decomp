@@ -35,7 +35,7 @@ public:
 
     // Binds the render target and the text rectangle and creates
     // the font from the GUI's face name (Arial when it has none).
-    TextQueueOverlay* Setup(void* target, OverlayRect rect);
+    TextQueueOverlay* Setup(RenderTarget* target, OverlayRect rect);
     void ReplaceHeadMessage(TextQueueMessage* message); // replaces the head
     void AppendMessage(TextQueueMessage* message); // appends
     void DropHeadMessage();             // drops the head

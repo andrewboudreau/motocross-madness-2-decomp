@@ -241,7 +241,7 @@ void GameObject::MarkPendingRelease()
     pendingRelease = 1;
 }
 
-GameObject* GameObject::SetRenderContext(void* context)
+GameObject* GameObject::SetRenderContext(RenderTarget* context)
 {
     renderContext = context;
     return this;
@@ -445,7 +445,7 @@ int GameObject::Release()
 }
 
 // Hands the value to every child, then stores it in renderContext.
-int GameObject::AttachRenderContext(void* context)
+int GameObject::AttachRenderContext(RenderTarget* context)
 {
     GameObject* child = firstChild;
     while (child) {

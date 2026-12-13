@@ -170,7 +170,7 @@ EventManager::EventManager(int flags) : GameObject(flags)
 
 EventManager::~EventManager() {}
 
-GameObject* EventManager::SetRenderContext(void* context)
+GameObject* EventManager::SetRenderContext(RenderTarget* context)
 {
     GameObject::SetRenderContext(context);
     keepAliveTimeout = (float)LpGame->GetRegistryInt("KeepAliveTimeout", 20);

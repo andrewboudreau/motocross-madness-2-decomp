@@ -25,7 +25,7 @@ public:
     explicit BackgroundImage(int flags);
     virtual ~BackgroundImage();           // releases the held DC, the copy, the image and the regions
 
-    virtual GameObject* SetRenderContext(void* context);    // creates the off-screen copy
+    virtual GameObject* SetRenderContext(RenderTarget* context);    // creates the off-screen copy
     virtual int RenderPre3D();            // restores the background
     virtual int RenderPost3D();           // draws the image
     virtual int OnActivate();

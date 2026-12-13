@@ -1124,7 +1124,7 @@ void EcoSystem::SetDetailLevel(int level)
     detailLevel = level;
 }
 
-EcoSystem* EcoSystem::Create(void* view, TextureMapManager* textures, Terrain* terrain,
+EcoSystem* EcoSystem::Create(RenderTarget* view, TextureMapManager* textures, Terrain* terrain,
                                             LightManager* lights, char* path, FileStream* stream,
                                             int textureFormat, int collisions, int level)
 {

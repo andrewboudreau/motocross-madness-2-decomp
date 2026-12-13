@@ -9,7 +9,7 @@ The x/y scaling (`size * (1/640) * x - 0.5`) gives exact ties at 640x480 and nea
 sizes; both coordinates (+0x3c, +0x40, +0x44) are compared.
 """
 RETAIL_VA = 0x0051af00
-SYMBOL = '?Setup@DropTextOverlay@@QAEPAV1@PAXPAVTextureMapManager@@MHHPBD@Z'
+SYMBOL = '?Setup@DropTextOverlay@@QAEPAV1@PAVRenderTarget@@PAVTextureMapManager@@MHHPBD@Z'
 SOURCE = 'src/krusty2/TrackOverlay.cpp'
 PROBES = {0x0051af3e: 'x fistp', 0x0051af64: 'y fistp'}
 LOGFONT = 0x3c

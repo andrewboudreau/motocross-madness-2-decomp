@@ -36,7 +36,7 @@ public:
     // The base's render-context setup, then the type, colour, range, optional
     // position and direction and the sphere model; the eighth to tenth
     // arguments are unused.
-    LightEmitter* Create(void* context, int type, unsigned int color,
+    LightEmitter* Create(RenderTarget* context, int type, unsigned int color,
                                         const Vector3* position, const Vector3* direction,
                                         float range, int sphere, int a8, TextureMapManager* flareTextures, const char* flareName,
                                         int index);
@@ -74,7 +74,7 @@ class LightManager : public GameObject {
 public:
     explicit LightManager(int flags);
     virtual ~LightManager();
-    virtual GameObject* SetRenderContext(void* context);
+    virtual GameObject* SetRenderContext(RenderTarget* context);
 
     void AddLight(LightEmitter* light);      // adds a light
     void MarkChanged();                         // counts a change

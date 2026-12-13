@@ -23,7 +23,7 @@ public:
 
     // Sets the render context, then loads the parameter file at `path` with the
     // nodes of `model`.
-    MorphBastardModifier* LoadParameterFile(void* renderContext, const char* path, SoultreeObject* model);
+    MorphBastardModifier* LoadParameterFile(RenderTarget* renderContext, const char* path, SoultreeObject* model);
     // The controller's angles from its rest pose, in degrees.
     void ControllerAngles(MorphBastardChannel* channel, Matrix4 inverse);
     // Updates every channel of `object`.

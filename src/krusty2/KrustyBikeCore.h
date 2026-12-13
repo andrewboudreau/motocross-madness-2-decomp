@@ -130,7 +130,7 @@ public:
     void SendFullState(KbBikeState* state, float dt, int record);
     // The bike loader: Bike's loader, then the trick clips, the collision objects, the
     // network settings and the rider's morph. Returns the GameObject base. kind -1 is a ghost.
-    GameObject* Load(void* context, const char* engineName, const char* modelPath, const char* riderModel,
+    GameObject* Load(RenderTarget* context, const char* engineName, const char* modelPath, const char* riderModel,
                      LightManager* lights, TextureContext* textures, Vector3 startPosition, Vector3 forward,
                      Vector3 up, Terrain* terrain, ControlInterface* control, char kind,
                      unsigned char remote, BikeRace* race, const char* riderName, int a16, int netId,

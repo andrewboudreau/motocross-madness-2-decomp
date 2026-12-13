@@ -28,6 +28,6 @@ Wrecker* BikeWreckerPointer(Bike* bike) { return bike->wrecker; }
 // callers intentionally ignore the former and test the latter for nonnull.
 void CheckWreckerSignatures() {
     int (Wrecker::*append)(int) = &Wrecker::AddIndexedAnimation;
-    Wrecker* (Wrecker::*setup)(void*, D3DIMSoultreeCharacter*, const char*) =
+    Wrecker* (Wrecker::*setup)(RenderTarget*, D3DIMSoultreeCharacter*, const char*) =
         &Wrecker::SetupWrecker;
 }

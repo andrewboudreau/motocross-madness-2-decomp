@@ -135,7 +135,7 @@ int g_terrainQualityValue = 1;
 Terrain* Terrain::Load(int host, TerrainStream* stream, int loadChildren, TerrainSurfaceDesc* desc,
                        int quality, int field0xc40, const char* textureName, int halfFormat)
 {
-    GameObject::SetRenderContext((void*)host);
+    GameObject::SetRenderContext((RenderTarget*)host);
     int surfaceFlags = halfFormat ? 8 : 0;
     surfaceDesc = *desc;
     g_pTerrainQualityTable = LpGame->bladeRenderer ? g_terrainQualityHardware : g_terrainQualitySoftware;

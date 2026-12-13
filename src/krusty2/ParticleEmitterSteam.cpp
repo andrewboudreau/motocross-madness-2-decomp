@@ -40,7 +40,7 @@ SteamParticleEmitter::SteamParticleEmitter(int flags) : GameObject(flags)
 
 SteamParticleEmitter::~SteamParticleEmitter() {}
 
-int SteamParticleEmitter::Create(void* context, ParticleManager* m)
+int SteamParticleEmitter::Create(RenderTarget* context, ParticleManager* m)
 {
     GameObject::SetRenderContext(context);
     if (m) {

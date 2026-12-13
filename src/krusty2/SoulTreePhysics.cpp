@@ -349,7 +349,7 @@ GameObject* SoultreePhysicsBaseObject::InitializePhysics(int renderContext, int 
     if (createCollision) {
         collisionObject = new(SP_FILE, 581) CollisionObject(1);
         InstallCollisionCallbacks();
-        collisionObject->Configure((void*)renderContext, 0, 1, 1);
+        collisionObject->Configure((RenderTarget*)renderContext, 0, 1, 1);
     } else {
         collisionObject = NULL;
     }
@@ -1337,7 +1337,7 @@ GameObject* SoultreePhysicsObject::LoadPhysicsModel(int renderContext, const cha
     char name[0x104];
     char colPath[0x104];
 
-    D3DIMSoultreeObject::LoadModel((void*)renderContext, modelPath, lights, textures, 1);
+    D3DIMSoultreeObject::LoadModel((RenderTarget*)renderContext, modelPath, lights, textures, 1);
     SoultreePhysicsBaseObject::InitializePhysics(renderContext, 1, startPosition, startForward, startUp, terrainProbe, linkedObject, weight, contactCapacity, attachmentSlots,
                                                    trackObject, fixedStep, maxSteps, drag, elasticity, radius, shapeMode, restThreshold,
                                                    probeMask, createCollision);

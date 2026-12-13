@@ -95,7 +95,7 @@ D3DIMSoultreeObject::~D3DIMSoultreeObject()
         g_ResourceManager->SetItemObject(item, NULL);
 }
 
-GameObject* D3DIMSoultreeObject::LoadModel(void* owner, const char* path, const LightManager* lights, const TextureContext* textures,
+GameObject* D3DIMSoultreeObject::LoadModel(RenderTarget* owner, const char* path, const LightManager* lights, const TextureContext* textures,
                                            int useOptions)
 {
     GameObject::SetRenderContext(owner);

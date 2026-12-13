@@ -111,7 +111,7 @@ public:
     // AppendChild. `owner` becomes the render context, `lights` lights the
     // vertices, `textures` is copied into textureOptions when `useOptions` is
     // set, and `useOptions` is also the load flag handed to the materials.
-    virtual GameObject* LoadModel(void* owner, const char* name, const LightManager* lights,
+    virtual GameObject* LoadModel(RenderTarget* owner, const char* name, const LightManager* lights,
                                   const TextureContext* textures, int useOptions);
 
     // GameObject slots (`this` is the GameObject subobject).

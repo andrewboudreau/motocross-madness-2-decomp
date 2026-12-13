@@ -14,7 +14,7 @@ SkyCube::SkyCube(int flags) : DrawableCube(flags)
 {
 }
 
-SkyCube* SkyCube::Create(void* value, FileStream* stream, TextureContext* context,
+SkyCube* SkyCube::Create(RenderTarget* value, FileStream* stream, TextureContext* context,
                                         float height)
 {
     if (DrawableCube::Load(value, stream, context)) {

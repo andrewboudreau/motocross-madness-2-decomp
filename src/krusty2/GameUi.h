@@ -229,7 +229,7 @@ public:
     void SetDropColor(int value);             // "DropColor"
     void SetName(const char* name);           // the .dtm section name
     char* GetName();
-    void StoreRenderContext(void* value) { renderContext = value; }
+    void StoreRenderContext(RenderTarget* value) { renderContext = value; }
     // Starts transition `type` (100-106: the loader's "FX" GROW,
     // LSLIDE, RSLIDE, TSLIDE, BSLIDE and ANIM).
     void StartTransition(int type, int sound, int show, int delay, int frameCount);

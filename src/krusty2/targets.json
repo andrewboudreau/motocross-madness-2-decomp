@@ -2262,7 +2262,7 @@
   {
     "class": "CollisionObject",
     "source": "CollisionObject.cpp",
-    "candidate_symbol_contains": "?Configure@CollisionObject@@QAEXPAXHHH@Z",
+    "candidate_symbol_contains": "?Configure@CollisionObject@@QAEXPAVRenderTarget@@HHH@Z",
     "target_va": "0x004320f0",
     "target_size": 40,
     "expect": "exact",
@@ -6272,7 +6272,7 @@
   {
     "class": "SoultreeObject",
     "source": "soultree.cpp",
-    "candidate_symbol_contains": "?AttachRenderContext@SoultreeObject@@UAEHPAX@Z",
+    "candidate_symbol_contains": "?AttachRenderContext@SoultreeObject@@UAEHPAVRenderTarget@@@Z",
     "target_va": "0x004fec30",
     "target_size": 53,
     "expect": "exact",

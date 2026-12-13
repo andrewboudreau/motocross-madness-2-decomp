@@ -25,7 +25,7 @@ public:
 
     virtual void Disable();
     virtual void Enable();
-    virtual GameObject* SetRenderContext(void* context);
+    virtual GameObject* SetRenderContext(RenderTarget* context);
     // Per-frame update from the eye position and view direction.
     virtual int Tick(float frameTime);
     virtual int RenderPre3D();

@@ -32,8 +32,8 @@ public:
     virtual int RenderPost3D();
 
     void UpdateFocus(int force);              // applies the pending focus or hover
-    GUIUser* Create(void* target, GUIManager* gui); // base create, GUI and tool tip
-    void CreateToolTip(void* target, GUIManager* gui); // new tool tip
+    GUIUser* Create(RenderTarget* target, GUIManager* gui); // base create, GUI and tool tip
+    void CreateToolTip(RenderTarget* target, GUIManager* gui); // new tool tip
     void ReleaseToolTip();                    // releases the tool tip
     // Make `control` the pending hover (focus also sets hover), unless the
     // pending one is a drop-down list ("UIDDL"); `update` applies it at once
@@ -93,7 +93,7 @@ public:
     // Sets the GUI up (KrustyUI::Create passes its target, the display's
     // palette, the textures, 0, 0, 0, "Arial", 15, "ui\\cursor.tga" and a
     // callback).
-    GUIManager* SetUp(void* target, Palette8* palette, TextureMapManager* textures,
+    GUIManager* SetUp(RenderTarget* target, Palette8* palette, TextureMapManager* textures,
                       BackgroundImage* background, int startSound, SoundGroup* sound,
                       const char* font, short fontSize, const char* cursor,
                       int callback);

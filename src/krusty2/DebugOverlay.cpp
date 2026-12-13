@@ -345,7 +345,7 @@ int DebugOverlay::ShowNextPage()
     return 0;
 }
 
-int DebugOverlay::AttachRenderContext(void* context)
+int DebugOverlay::AttachRenderContext(RenderTarget* context)
 {
     GameObject::AttachRenderContext(context);
     if (!fontTexture->RestoreTextureSurface()) {

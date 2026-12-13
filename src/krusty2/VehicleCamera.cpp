@@ -33,7 +33,7 @@ VehicleCamera::VehicleCamera(int flags) : FollowCamera(flags)
 
 VehicleCamera::~VehicleCamera() {}
 
-VehicleCamera* VehicleCamera::SetupVehicleCamera(void* context, float fieldOfViewEaseRate, float distanceEaseRate, float initialLookAhead,
+VehicleCamera* VehicleCamera::SetupVehicleCamera(RenderTarget* context, float fieldOfViewEaseRate, float distanceEaseRate, float initialLookAhead,
                                                     float initialFollowHeight, float initialYawOffset, int capacity, int count,
                                                     const int* list)
 {

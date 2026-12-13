@@ -31,7 +31,7 @@ public:
     // Takes the render context, then loads the model `name`, places it,
     // optionally scales it to `pixels` and attaches a TransparencyMod with
     // `alpha`. 0 when the model fails to load.
-    ArcadeObject* Create(void* context, const LightManager* lights, const TextureContext* textures, const char* name, Vector3 position,
+    ArcadeObject* Create(RenderTarget* context, const LightManager* lights, const TextureContext* textures, const char* name, Vector3 position,
                                         int pixels, Camera* view, float size,
                                         float screenXFraction, float screenYFraction, unsigned char alpha);
     void SetPosition(const Vector3* position);

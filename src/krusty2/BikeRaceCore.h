@@ -60,12 +60,12 @@ public:
     // bonus overlays, the replay recorder, the racers (CreateRacers), the
     // dialogs, the sound and the plate numbers. Returns this, or 0 after
     // Release.
-    BikeRace* Create(void* owner, ParticleManager* particles, LightManager* lights,
+    BikeRace* Create(RenderTarget* owner, ParticleManager* particles, LightManager* lights,
                                     TextureContext* textures, Terrain* terrain,
                                     KrustyBikeCamera* camera, Scene* scene, RaceGateEvent* event,
                                     ProjectedShadow* shadow);
     // Loads the rider models and creates the racers; 0 on failure.
-    int CreateRacers(void* owner, LightManager* lights, TextureContext* textures,
+    int CreateRacers(RenderTarget* owner, LightManager* lights, TextureContext* textures,
                               Terrain* terrain, RaceGateEvent* event);
     // The racer numbers 1..racerCount ordered by championship points.
     void RankByPoints(int* order);

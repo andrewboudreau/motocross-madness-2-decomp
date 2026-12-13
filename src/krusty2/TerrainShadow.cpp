@@ -47,7 +47,7 @@ TerrainShadow::~TerrainShadow() {}
 TerrainShadow* TerrainShadow::Attach(int host, Terrain* c, ProjectedShadow* s)
 {
     if (s) {
-        GameObject::SetRenderContext((void*)host);
+        GameObject::SetRenderContext((RenderTarget*)host);
         if (this) {
             caster = c;
             shadow = s;

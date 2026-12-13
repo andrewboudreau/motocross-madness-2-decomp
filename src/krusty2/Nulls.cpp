@@ -9,7 +9,7 @@ class NullManager : public GameObject {
 public:
     explicit NullManager(int flags);
     virtual ~NullManager();
-    virtual GameObject* SetRenderContext(void* context);
+    virtual GameObject* SetRenderContext(RenderTarget* context);
 
     char field_0x2c[0x414 - 0x2c];
     int field_0x414;    // zeroed by the constructor; nothing else in the unit touches it
@@ -29,7 +29,7 @@ NullManager* g_nullManager = new(__FILE__, 5) NullManager(1);
 
 // Passes the render context to GameObject.
 //! retail-quirk: an override that only calls its base -> PHYSICS_VALIDATION.md#wave-4-binding-evidence
-GameObject* NullManager::SetRenderContext(void* context)
+GameObject* NullManager::SetRenderContext(RenderTarget* context)
 {
     GameObject::SetRenderContext(context);
     return this;

@@ -62,7 +62,7 @@ int BaseObject::GetRefCount(){Fail(88);return 0;}
 GameObject::GameObject(int flags):BaseObject(){}
 GameObject::~GameObject(){}
 int GameObject::Release(){Fail(88);return 0;}
-GameObject* GameObject::SetRenderContext(void* target){Fail(88);return this;}
+GameObject* GameObject::SetRenderContext(RenderTarget* target){Fail(88);return this;}
 int GameObject::AppendSibling(GameObject* child,int value){Fail(88);return 0;}
 #define FAIL_INT(cls,name,args) int cls::name args {Fail(88);return 0;}
 #define FAIL_VOID(cls,name,args) void cls::name args {Fail(88);}
@@ -75,7 +75,7 @@ FAIL_INT(GameObject,SetPaused,(int)) FAIL_INT(GameObject,OnDeactivate,()) FAIL_I
 FAIL_INT(GameObject,OnInputEvent,(int)) FAIL_INT(GameObject,OnChar,(int)) FAIL_INT(GameObject,OnKeyDown,(int))
 FAIL_INT(GameObject,OnControlRelease,(ControlEvent*,InputButtonState*))
 FAIL_INT(GameObject,OnControlPress,(ControlEvent*,InputButtonState*))
-FAIL_INT(GameObject,OnNetworkMessage,(int,void*,int,int,int)) FAIL_INT(GameObject,AttachRenderContext,(void*))
+FAIL_INT(GameObject,OnNetworkMessage,(int,void*,int,int,int)) FAIL_INT(GameObject,AttachRenderContext,(RenderTarget*))
 FAIL_VOID(GameObject,MarkPendingRelease,())
 UIDialog::UIDialog(int flags,const char* resource):GameObject(flags){if((void*)this!=world.transition)Fail(90);EventAt(13,0,flags,0,0,0,resource);strcpy(resourceName,resource);}
 UIDialog::~UIDialog(){}
@@ -83,7 +83,7 @@ FAIL_INT(UIDialog,Release,()) FAIL_INT(UIDialog,Tick,(float)) FAIL_INT(UIDialog,
 FAIL_INT(UIDialog,Render3D,()) FAIL_INT(UIDialog,RenderPost3D,())
 FAIL_INT(UIDialog,OnControlRelease,(ControlEvent*,InputButtonState*))
 FAIL_INT(UIDialog,OnControlPress,(ControlEvent*,InputButtonState*))
-UIDialog* UIDialog::Create(void*,CameraRect*,int,int,SoundGroup*,void*,const char*,UIDialog*,BackgroundImage*,const char*,int,GUIManager*,GUIUser*,const char*){Fail(88);return 0;}
+UIDialog* UIDialog::Create(RenderTarget*,CameraRect*,int,int,SoundGroup*,void*,const char*,UIDialog*,BackgroundImage*,const char*,int,GUIManager*,GUIUser*,const char*){Fail(88);return 0;}
 FAIL_VOID(UIDialog,SendInitEvent,(int)) FAIL_VOID(UIDialog,HandleEvent,(DialogEvent*))
 FAIL_VOID(UIDialog,UnknownVirtualSlot30,()) FAIL_VOID(UIDialog,SyncValues,(int))
 FAIL_VOID(TransDlg,HandleEvent,(DialogEvent*)) FAIL_INT(TransDlg,Tick,(float))

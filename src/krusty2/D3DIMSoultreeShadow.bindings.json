@@ -7,7 +7,7 @@
   "??_7D3DIMSoultreeShadow@@6B@": "0x55156c",
   "??_7ShadowReceiver@@6B@": "0x5515ec",
   "?AddReceiver@ProjectedShadow@@QAEXPAVShadowReceiver@@@Z": "0x4daba0",
-  "?SetRenderContext@GameObject@@UAEPAV1@PAX@Z": "0x4692f0",
+  "?SetRenderContext@GameObject@@UAEPAV1@PAVRenderTarget@@@Z": "0x4692f0",
   "?GetSubtreeBounds@SoultreeObject@@QAEXPAUVec3@@0@Z": "0x004fe850",
   "?GetMatrixIn@SoultreeObject@@QAEXPAV1@PAUMatrix4@@@Z": "0x004fca80",
   "?TestBox@VisibilityClipper@@QAEHPAVCamera@@PBM11PAH22@Z": "0x0052f570",

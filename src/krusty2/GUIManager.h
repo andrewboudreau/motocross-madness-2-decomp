@@ -107,7 +107,7 @@ public:
     virtual int Tick(float frameTime);
     virtual int RenderPost3D();
 
-    ToolTip* Create(void* target, GUIManager* gui);
+    ToolTip* Create(RenderTarget* target, GUIManager* gui);
     void ShowControlToolTip(UIControl* control); // control's text at the pointer or below it
     // Shows `text` near `position` for `time` seconds.
     void ShowText(const char* text, int* position, float time);
@@ -130,11 +130,11 @@ public:
     GUIInputDevice();
     virtual ~GUIInputDevice();
     virtual int Tick(float frameTime);
-    virtual int AttachRenderContext(void* context);
+    virtual int AttachRenderContext(RenderTarget* context);
 
     // Binds to `device` within [minX, maxX] x [minY, maxY]
     // (all 0: the target's size).
-    GUIInputDevice* Bind(void* target, InputDevice* device, float minX, float maxX,
+    GUIInputDevice* Bind(RenderTarget* target, InputDevice* device, float minX, float maxX,
                          float minY, float maxY);
     void Rebind();             // rebinds at the current position
 

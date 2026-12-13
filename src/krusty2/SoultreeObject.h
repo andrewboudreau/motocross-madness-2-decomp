@@ -261,7 +261,7 @@ public:
     virtual void CopySubtree(SoultreeObject* src, SoultreeObject* dst);
     // Forwards to every node of the chain that starts at firstChild, then runs
     // GameObject's own AttachRenderContext.
-    virtual int AttachRenderContext(void* context);
+    virtual int AttachRenderContext(RenderTarget* context);
 
     char name[0x80];               // compared by FindByName
     Matrix4 localMatrix;           // identity after construction

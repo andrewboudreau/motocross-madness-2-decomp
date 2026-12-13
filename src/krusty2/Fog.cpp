@@ -33,7 +33,7 @@ Fog::~Fog()
 {
 }
 
-Fog* Fog::Create(void* target, unsigned int color, float visibility, float haziness,
+Fog* Fog::Create(RenderTarget* target, unsigned int color, float visibility, float haziness,
                  float farScale, float nearScale, float minimum)
 {
     char name[256];
@@ -242,7 +242,7 @@ FogOff::FogOff(int flags)
 }
 
 // Passes the context on to GameObject and returns this.
-GameObject* FogOff::SetRenderContext(void* context)
+GameObject* FogOff::SetRenderContext(RenderTarget* context)
 {
     GameObject::SetRenderContext(context);
     return this;
@@ -270,7 +270,7 @@ int FogOn::Render3D()
 }
 
 // Sets the render target and the Fog to redraw; the quarry's loader calls it.
-GameObject* FogOn::Create(void* target, Fog* fog)
+GameObject* FogOn::Create(RenderTarget* target, Fog* fog)
 {
     GameObject::SetRenderContext(target);
     this->fog = fog;

@@ -52,7 +52,7 @@ public:
 
     // The dialog's own virtual methods (gameui.cpp).
     // Creates the controls from the resource; this, or 0 when it fails.
-    virtual UIDialog* Create(void* target, CameraRect* area, int menu, int flags,
+    virtual UIDialog* Create(RenderTarget* target, CameraRect* area, int menu, int flags,
                                            SoundGroup* sound, void* textures, const char* directory,
                                            UIDialog* parent, BackgroundImage* background,
                                            const char* font, int fontSize, GUIManager* gui,
@@ -119,7 +119,7 @@ public:
     char* SplitTextLines(char* text, unsigned int color, void* font, void* table, int* size);
 
     // The render target, as the controls read it.
-    void* GetRenderContext() { return renderContext; }
+    RenderTarget* GetRenderContext() { return renderContext; }
 
     UIDialog* parentDialog;                   // parent dialog
     GUIManager* guiManager;

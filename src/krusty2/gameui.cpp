@@ -192,7 +192,7 @@ UIDialog::~UIDialog()
         timer->Release();
 }
 
-UIDialog* UIDialog::Create(void* target, CameraRect* area, int menu, int flags,
+UIDialog* UIDialog::Create(RenderTarget* target, CameraRect* area, int menu, int flags,
                                                                SoundGroup* sound, void* textures,
                                                                const char* directory, UIDialog* parent,
                                                                BackgroundImage* background, const char* font,

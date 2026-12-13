@@ -29,11 +29,11 @@ public:
     // position and draws it.
     virtual int RenderPost3D();
     // An input-driven cursor following the two bindings.
-    GameObject* CreateBound(void* target, ControlBinding* x, ControlBinding* y,
+    GameObject* CreateBound(RenderTarget* target, ControlBinding* x, ControlBinding* y,
                                       const char* image, TextureMapManager* textures,
                                       BackgroundImage* background, void* palette, Palette8* palette8);
     // A cursor without bindings.
-    GameObject* Create(void* target, const char* image, TextureMapManager* textures,
+    GameObject* Create(RenderTarget* target, const char* image, TextureMapManager* textures,
                                       BackgroundImage* background, void* palette, Palette8* palette8);
     // Loads `image` into a new cursorTexture; 0 on failure.
     int LoadCursorTexture(const char* image, TextureMapManager* textures, void* palette,

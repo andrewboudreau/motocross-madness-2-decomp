@@ -10,7 +10,7 @@ class ArrowManager : public GameObject {
 public:
     explicit ArrowManager(int flags);
     virtual ~ArrowManager();
-    virtual GameObject* SetRenderContext(void* context);    // passes on to GameObject
+    virtual GameObject* SetRenderContext(RenderTarget* context);    // passes on to GameObject
 
     unsigned char field_0x2c[0x414 - 0x2c];
     int field_0x414;

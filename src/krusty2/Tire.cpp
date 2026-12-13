@@ -441,7 +441,7 @@ Tire::~Tire()
 // mesh; its owner (ownerObject) is this tire, and the hit callback is
 // TireCollisionCallback with no second callback.
 //! codegen: the zero vector from a Vec3 temporary -> TIRE.md#setrendercontext
-GameObject* Tire::SetRenderContext(void* context)
+GameObject* Tire::SetRenderContext(RenderTarget* context)
 {
     struct TirePoint {
         Vec3 origin;

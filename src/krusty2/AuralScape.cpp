@@ -180,7 +180,7 @@ SoundEmitter::~SoundEmitter()
     }
 }
 
-SoundEmitter* SoundEmitter::Create(void* target, const char* name, DS3DBuffer params,
+SoundEmitter* SoundEmitter::Create(RenderTarget* target, const char* name, DS3DBuffer params,
                                                   unsigned long flags, float oneShotDistance,
                                                   float randomTriggerPercent, int is2D, int force2D)
 {
@@ -379,7 +379,7 @@ SoultreeSoundEmitter::SoultreeSoundEmitter(AuralScape* scape, SoundGroup* group,
     childPart = NULL;
 }
 
-SoultreeSoundEmitter* SoultreeSoundEmitter::CreateFollowing(void* target, const char* name,
+SoultreeSoundEmitter* SoultreeSoundEmitter::CreateFollowing(RenderTarget* target, const char* name,
                                                                   const char* partName, SoultreeObject* part,
                                                                   DS3DBuffer params,
                                                                   unsigned long flags, float oneShotDistance,
@@ -532,7 +532,7 @@ AuralScape::AuralScape(int flags) : GameObject(flags)
     reverbEnabled = 1;
 }
 
-AuralScape* AuralScape::Create(void* target, int sounds)
+AuralScape* AuralScape::Create(RenderTarget* target, int sounds)
 {
     if (!GameObject::SetRenderContext(target))
         return NULL;

@@ -45,5 +45,5 @@
   "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "__FILE__:soultreequadtreerenderer.cpp": "0x005743f4",
   "___RTDynamicCast": "0x005355be",
-  "?SetRenderContext@SoultreeQuadTreeRenderer@@UAEPAVGameObject@@PAX@Z": "0x004452e0"
+  "?SetRenderContext@SoultreeQuadTreeRenderer@@UAEPAVGameObject@@PAVRenderTarget@@@Z": "0x004452e0"
 }

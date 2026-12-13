@@ -1044,7 +1044,7 @@ DropTextOverlay::~DropTextOverlay()
 // italic "Arial"). `textures` is not read. Returns this, or 0 after Release
 // when the font fails.
 //! codegen: size * scale in parentheses, and the LOGFONT written as in LoadPanel -> TRACKOVERLAY.md#droptextoverlaysetup
-DropTextOverlay* DropTextOverlay::Setup(void* value, TextureMapManager* textures, float dropSeconds,
+DropTextOverlay* DropTextOverlay::Setup(RenderTarget* value, TextureMapManager* textures, float dropSeconds,
                                         int x, int y, const char* text)
 {
     LogFont logFont;
@@ -1166,7 +1166,7 @@ TextQueueOverlay::~TextQueueOverlay()
         DeleteObject(textFont);
 }
 
-TextQueueOverlay* TextQueueOverlay::Setup(void* target, OverlayRect rect)
+TextQueueOverlay* TextQueueOverlay::Setup(RenderTarget* target, OverlayRect rect)
 {
     GameObject::SetRenderContext(target);
     KrustyUIGuiManager* gui = LpGame->ui->gui;

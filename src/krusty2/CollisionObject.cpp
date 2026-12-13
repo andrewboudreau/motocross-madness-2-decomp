@@ -144,7 +144,7 @@ CollisionObject::~CollisionObject()
 
 // Sets the three collision switches and passes the render context on to
 // GameObject.
-void CollisionObject::Configure(void* context, int broadphase, int enabled, int collidableValue)
+void CollisionObject::Configure(RenderTarget* context, int broadphase, int enabled, int collidableValue)
 {
     useBroadphase = broadphase;
     collisionEnabled = enabled;

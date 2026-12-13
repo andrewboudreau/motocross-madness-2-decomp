@@ -35,7 +35,7 @@ class CollisionConnectionTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 objects[name] = CoffObject(obj)
 
-            configure = '?Configure@CollisionObject@@QAEXPAXHHH@Z'
+            configure = '?Configure@CollisionObject@@QAEXPAVRenderTarget@@HHH@Z'
             expected = {
                 configure,
                 '?LoadShape@CollisionObject@@QAEXPAXPBD@Z',

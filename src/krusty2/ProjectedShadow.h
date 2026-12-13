@@ -85,7 +85,7 @@ class ShadowReceiver : public GameObject {
 public:
     explicit ShadowReceiver(int flags) : GameObject(flags) {}
     virtual ~ShadowReceiver() {}
-    virtual GameObject* SetRenderContext(void* context)
+    virtual GameObject* SetRenderContext(RenderTarget* context)
     {
         GameObject::SetRenderContext(context);
         return this;

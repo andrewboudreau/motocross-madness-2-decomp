@@ -24,7 +24,7 @@ public:
     virtual ~VehicleCamera();
 
     // FollowCamera's setup; returns this, or 0 when it failed.
-    VehicleCamera* SetupVehicleCamera(void* context, float fieldOfViewEaseRate, float distanceEaseRate, float initialLookAhead,
+    VehicleCamera* SetupVehicleCamera(RenderTarget* context, float fieldOfViewEaseRate, float distanceEaseRate, float initialLookAhead,
                                          float initialFollowHeight, float initialYawOffset, int capacity, int count,
                                          const int* list);
 

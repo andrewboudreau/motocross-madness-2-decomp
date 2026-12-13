@@ -54,7 +54,7 @@ public:
     virtual int Tick(float frameTime);
     // Sets the car up; returns this. a11 is unused; the scene's loader passes
     // it 1.0f.
-    virtual CarProcedural* Create(void* renderContext, const char* name, const char* collisionFile,
+    virtual CarProcedural* Create(RenderTarget* renderContext, const char* name, const char* collisionFile,
                                   const LightManager* lights, const TextureContext* textures, void* ground, const char* pathFile,
                                   const Vector3* offset, float speed, int steerFront, float trail,
                                   float a11, unsigned int wheelCount, float a13, float a14,

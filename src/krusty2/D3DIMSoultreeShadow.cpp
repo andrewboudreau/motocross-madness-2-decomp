@@ -50,7 +50,7 @@ D3DIMSoultreeShadow::~D3DIMSoultreeShadow() {}
 D3DIMSoultreeShadow* D3DIMSoultreeShadow::Attach(int host, D3DIMSoultreeObject* c, ProjectedShadow* s)
 {
     if (s) {
-        GameObject::SetRenderContext((void*)host);
+        GameObject::SetRenderContext((RenderTarget*)host);
         if (this) {
             shadow = s;
             s->AddReceiver(this);

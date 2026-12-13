@@ -5,6 +5,7 @@
 
 struct ControlEvent;
 struct InputButtonState;
+class RenderTarget;
 
 #include "BaseObject.h"
 
@@ -33,7 +34,7 @@ public:
     virtual void OnEnable();
     // Stores the render target the object draws with and returns this, so a
     // caller can set an object up and append it in one expression.
-    virtual GameObject* SetRenderContext(void* context);
+    virtual GameObject* SetRenderContext(RenderTarget* context);
     // Tick's walk of the children without the display check; nothing calls it.
     virtual int PreTick(int value);
     // Once a frame, with the clamped frame time (Game::Tick).
@@ -66,7 +67,7 @@ public:
     virtual int OnNetworkMessage(int type, void* data, int from, int to, int flags);
     // Hands the render target to every child, then keeps it
     // (Game::AttachRenderTarget gives the root the game's).
-    virtual int AttachRenderContext(void* context);
+    virtual int AttachRenderContext(RenderTarget* context);
     // Marks the object and its subtree for release (pendingRelease).
     virtual void MarkPendingRelease();
 
@@ -138,7 +139,7 @@ public:
     // Read by the hierarchy helpers outside the class.
     GameObject* parent;                       // parent
 protected:
-    void* renderContext;                      // the render target the object draws with (SetRenderContext, AttachRenderContext); its users cast it to RenderTarget or PCRenderTarget
+    RenderTarget* renderContext;              // the render target the object draws with (SetRenderContext, AttachRenderContext)
     int ownFlags;                             // flags this object adds to its parent's childFlags (AddFlags, RecomputeFlags)
     unsigned int childFlags;                  // OR of the children's ownFlags and childFlags; each bit gates one of the child walks (RecomputeFlags)
     unsigned char field_0x24;

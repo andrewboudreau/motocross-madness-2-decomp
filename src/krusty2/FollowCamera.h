@@ -191,7 +191,7 @@ public:
     // look-ahead, follow height and yaw offset, the point table and the state
     // list; states 5-7 and values outside 0..7 are dropped. Releases itself
     // and returns 0 when no state is left.
-    FollowCamera* SetupFollowCamera(void* context, float fieldOfViewEaseRate, float distanceEaseRate,
+    FollowCamera* SetupFollowCamera(RenderTarget* context, float fieldOfViewEaseRate, float distanceEaseRate,
                                         float initialLookAhead, float initialFollowHeight, float initialYawOffset,
                                         int capacity, int count, const int* list);
     // Loads a flyby path: the "CAMERA" records of the text file `path`, one

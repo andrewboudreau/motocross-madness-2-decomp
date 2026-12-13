@@ -202,7 +202,7 @@ public:
     int ReadEsb(const char* path, FileStream* stream);               // reads the .esb
     void SetDetailLevel(int level);    // detail level
     // Creates the ecosystem.
-    EcoSystem* Create(void* view, TextureMapManager* textures, Terrain* terrain,
+    EcoSystem* Create(RenderTarget* view, TextureMapManager* textures, Terrain* terrain,
                                      LightManager* lights, char* path, FileStream* stream,
                                      int textureFormat, int collisions, int level);
     int PlaceStoredObjects();                 // places the objects read from the .esb

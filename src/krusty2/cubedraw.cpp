@@ -54,7 +54,7 @@ DrawableCube::DrawableCube(int flags) : GameObject(flags)
         (&s_cellMappings[0][0])[i].scale = 1.0f;
 }
 
-DrawableCube* DrawableCube::Load(void* value, FileStream* stream,
+DrawableCube* DrawableCube::Load(RenderTarget* value, FileStream* stream,
                                                   TextureContext* context)
 {
     int offset;

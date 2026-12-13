@@ -33,7 +33,7 @@
       "source": "src/krusty2/bikerace.cpp",
       "va": "0x00419970",
       "size": 13428,
-      "symbol": "?CreateRacers@BikeRace@@QAEHPAXPAVLightManager@@PAUTextureContext@@PAVTerrain@@PAURaceGateEvent@@@Z",
+      "symbol": "?CreateRacers@BikeRace@@QAEHPAVRenderTarget@@PAVLightManager@@PAUTextureContext@@PAVTerrain@@PAURaceGateEvent@@@Z",
       "expected": [13400, 13428],
       "window": "Nonexact either way: 13400 with retail's xor edi,edi / mov ebx,1 order at +538, 13394 in the swapped declaration-count window (docs/BIKERACE.md)."
     },

@@ -84,7 +84,7 @@ public:
 
     // Takes the owner as the render context, then builds the bodies; returns
     // this.
-    Wrecker* SetupWrecker(void* owner, D3DIMSoultreeCharacter* rider, const char* name);
+    Wrecker* SetupWrecker(RenderTarget* owner, D3DIMSoultreeCharacter* rider, const char* name);
     void CreateBodies(D3DIMSoultreeCharacter* rider, const char* name); // gravity, rigid body, collision
     void AddContactAnimation(int value);             // appends to contactAnimations
     void AddRandomAnimation(int value);             // appends to randomAnimations

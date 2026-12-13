@@ -75,7 +75,7 @@ public:
 
     void FreeShape();
     // Sets the three collision switches and the render context.
-    void Configure(void* context, int useBroadphase, int collisionEnabled, int collidable);
+    void Configure(RenderTarget* context, int useBroadphase, int collisionEnabled, int collidable);
     void SetUseBroadphase(int enable);                         // puts the object in the quadtree or takes it out
     // Shape setters: each frees the old shape and builds a new payload.
     void SetSphereShape(CollisionVec3 center, float radius); // kShapeSphere

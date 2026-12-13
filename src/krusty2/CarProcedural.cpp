@@ -100,7 +100,7 @@ CarProcedural::~CarProcedural()
 
 // Sets the car up from its parameters: the model and
 // its wheels, the two collision objects and the path.
-CarProcedural* CarProcedural::Create(void* renderContext, const char* name, const char* collisionFile,
+CarProcedural* CarProcedural::Create(RenderTarget* renderContext, const char* name, const char* collisionFile,
                                      const LightManager* lights, const TextureContext* textures, void* ground, const char* pathFile,
                                      const Vector3* offset, float speed, int steerFront, float trail,
                                      float a11, unsigned int wheelCount, float a13,

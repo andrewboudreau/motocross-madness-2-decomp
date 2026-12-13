@@ -987,7 +987,7 @@
         },
         {
           "slot": 8,
-          "symbol": "?SetRenderContext@GameObject@@UAEPAV1@PAX@Z",
+          "symbol": "?SetRenderContext@GameObject@@UAEPAV1@PAVRenderTarget@@@Z",
           "va": "0x4692f0",
           "source": "src/krusty2/gameobj.cpp",
           "extent": 12,
@@ -1115,7 +1115,7 @@
         },
         {
           "slot": 25,
-          "symbol": "?AttachRenderContext@GameObject@@UAEHPAX@Z",
+          "symbol": "?AttachRenderContext@GameObject@@UAEHPAVRenderTarget@@@Z",
           "va": "0x469720",
           "source": "src/krusty2/gameobj.cpp",
           "extent": 68,
@@ -1192,7 +1192,7 @@
         },
         {
           "slot": 8,
-          "symbol": "?SetRenderContext@GameObject@@UAEPAV1@PAX@Z",
+          "symbol": "?SetRenderContext@GameObject@@UAEPAV1@PAVRenderTarget@@@Z",
           "va": "0x4692f0",
           "source": "src/krusty2/gameobj.cpp",
           "extent": 12,
@@ -1320,7 +1320,7 @@
         },
         {
           "slot": 25,
-          "symbol": "?AttachRenderContext@GameObject@@UAEHPAX@Z",
+          "symbol": "?AttachRenderContext@GameObject@@UAEHPAVRenderTarget@@@Z",
           "va": "0x469720",
           "source": "src/krusty2/gameobj.cpp",
           "extent": 68,
@@ -1397,7 +1397,7 @@
         },
         {
           "slot": 8,
-          "symbol": "?SetRenderContext@GameObject@@UAEPAV1@PAX@Z",
+          "symbol": "?SetRenderContext@GameObject@@UAEPAV1@PAVRenderTarget@@@Z",
           "va": "0x4692f0",
           "source": "src/krusty2/gameobj.cpp",
           "extent": 12,
@@ -1525,7 +1525,7 @@
         },
         {
           "slot": 25,
-          "symbol": "?AttachRenderContext@GameObject@@UAEHPAX@Z",
+          "symbol": "?AttachRenderContext@GameObject@@UAEHPAVRenderTarget@@@Z",
           "va": "0x469720",
           "source": "src/krusty2/gameobj.cpp",
           "extent": 68,
@@ -1602,7 +1602,7 @@
         },
         {
           "slot": 8,
-          "symbol": "?SetRenderContext@GameObject@@UAEPAV1@PAX@Z",
+          "symbol": "?SetRenderContext@GameObject@@UAEPAV1@PAVRenderTarget@@@Z",
           "va": "0x4692f0",
           "source": "src/krusty2/gameobj.cpp",
           "extent": 12,
@@ -1730,7 +1730,7 @@
         },
         {
           "slot": 25,
-          "symbol": "?AttachRenderContext@GameObject@@UAEHPAX@Z",
+          "symbol": "?AttachRenderContext@GameObject@@UAEHPAVRenderTarget@@@Z",
           "va": "0x469720",
           "source": "src/krusty2/gameobj.cpp",
           "extent": 68,

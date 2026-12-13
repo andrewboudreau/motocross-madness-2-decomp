@@ -163,7 +163,7 @@ inline void MorphBastardInvertRigidInPlace(Matrix4* m)
 // targets from the .mbf parameter file at `path` (the bike loads "RiderMorph.mbf"),
 // finding the nodes by name in `model`.
 //! nonmatching -> MORPHBASTARDMODIFIER.md#loadparameterfile
-MorphBastardModifier* MorphBastardModifier::LoadParameterFile(void* renderContext, const char* path,
+MorphBastardModifier* MorphBastardModifier::LoadParameterFile(RenderTarget* renderContext, const char* path,
                                                                  SoultreeObject* model)
 {
     float targetValue;

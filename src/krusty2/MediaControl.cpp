@@ -99,7 +99,7 @@ MediaControl::~MediaControl()
 // multimedia streams with a video stream, and makes the frame surface and
 // its stream sample.
 //! codegen: every result kept in `hr`, as the SDK's CHECK_ERROR does; the width set before the height -> MEDIACONTROL.md#mediacontrolopen
-MediaControl* MediaControl::Open(void* target, const char* file,
+MediaControl* MediaControl::Open(RenderTarget* target, const char* file,
                                                   void (*done)(UIDialog* dialog), UIDialog* owner)
 {
     IDirectDrawSurface7* surface;

@@ -41,7 +41,7 @@ public:
     explicit DebugOverlay(int flags);
     virtual ~DebugOverlay();
     virtual int Render3D();                   // draws the rows
-    virtual int AttachRenderContext(void* context);    // rebuilds a lost font texture
+    virtual int AttachRenderContext(RenderTarget* context);    // rebuilds a lost font texture
 
     // Sets the overlay up; returns it, or 0.
     DebugOverlay* Setup(RenderTarget* target, TextureMapManager* textures,

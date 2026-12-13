@@ -49,7 +49,7 @@ public:
 
     // Records the settings, checks `name` exists in the Res
     // archive and joins the scape; releases itself and returns 0 on failure.
-    SoundEmitter* Create(void* target, const char* name, DS3DBuffer params,
+    SoundEmitter* Create(RenderTarget* target, const char* name, DS3DBuffer params,
                                         unsigned long flags, float oneShotDistance,
                                         float randomTriggerPercent, int is2D, int force2D);
     void SetSoundParameters(DS3DBuffer params);
@@ -92,7 +92,7 @@ public:
 
     // SoundEmitter's loader, then the part (and its child
     // `partName`) to follow.
-    SoultreeSoundEmitter* CreateFollowing(void* target, const char* name, const char* partName,
+    SoultreeSoundEmitter* CreateFollowing(RenderTarget* target, const char* name, const char* partName,
                                                 SoultreeObject* part, DS3DBuffer params,
                                                 unsigned long flags, float oneShotDistance,
                                                 float randomTriggerPercent, int is2D, int force2D);
@@ -111,7 +111,7 @@ public:
     // fills the "Audio" debug page.
     virtual int Tick(float frameTime);
 
-    AuralScape* Create(void* target, int sounds);
+    AuralScape* Create(RenderTarget* target, int sounds);
     int NextListenerNumber();
     int AddListener(int index, float doppler, float rolloff);
     void SetListener(int index, Vector3* position, Vector3* front, Vector3* top,

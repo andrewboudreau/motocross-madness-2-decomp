@@ -35,7 +35,7 @@ DustParticleEmitter::DustParticleEmitter(int flags) : GameObject(flags)
 
 DustParticleEmitter::~DustParticleEmitter() {}
 
-int DustParticleEmitter::Create(void* context, ParticleManager* m)
+int DustParticleEmitter::Create(RenderTarget* context, ParticleManager* m)
 {
     GameObject::SetRenderContext(context);
     if (m) {
@@ -151,7 +151,7 @@ DirtChunkParticleEmitter::DirtChunkParticleEmitter(int flags) : GameObject(flags
 
 DirtChunkParticleEmitter::~DirtChunkParticleEmitter() {}
 
-int DirtChunkParticleEmitter::Create(void* context, ParticleManager* m)
+int DirtChunkParticleEmitter::Create(RenderTarget* context, ParticleManager* m)
 {
     GameObject::SetRenderContext(context);
     if (m) {
@@ -251,7 +251,7 @@ DirtSprayParticleEmitter::DirtSprayParticleEmitter(int flags) : GameObject(flags
 
 DirtSprayParticleEmitter::~DirtSprayParticleEmitter() {}
 
-int DirtSprayParticleEmitter::Create(void* context, ParticleManager* m)
+int DirtSprayParticleEmitter::Create(RenderTarget* context, ParticleManager* m)
 {
     GameObject::SetRenderContext(context);
     if (m) {
@@ -354,7 +354,7 @@ SparkParticleEmitter::SparkParticleEmitter(int flags) : GameObject(flags)
 
 SparkParticleEmitter::~SparkParticleEmitter() {}
 
-int SparkParticleEmitter::Create(void* context, ParticleManager* m)
+int SparkParticleEmitter::Create(RenderTarget* context, ParticleManager* m)
 {
     GameObject::SetRenderContext(context);
     if (m) {

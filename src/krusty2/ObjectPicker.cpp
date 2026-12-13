@@ -28,7 +28,7 @@ ObjectPicker::ObjectPicker(int flags) : GameObject(flags)
     cursorBindingY = NULL;
 }
 
-ObjectPicker* ObjectPicker::Create(void* target, TextureMapManager* textures,
+ObjectPicker* ObjectPicker::Create(RenderTarget* target, TextureMapManager* textures,
                                                   CollisionCallback callback, GameCursor* cursor)
 {
     Vector3 segment[2];

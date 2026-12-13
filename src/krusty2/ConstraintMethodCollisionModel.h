@@ -29,7 +29,7 @@ public:
 
     // GameObject's virtuals.
     virtual ~ConstraintMethodCollisionModel();
-    virtual GameObject* SetRenderContext(void* context);
+    virtual GameObject* SetRenderContext(RenderTarget* context);
     virtual int Tick(float dt);
     virtual int Step(float dt);
     virtual int Render3D();

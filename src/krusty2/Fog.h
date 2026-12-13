@@ -26,7 +26,7 @@ public:
     // Sets the render target, the device fog mode, then the colour, visibility
     // and haziness. `farScale`, `nearScale` and `minimum` scale the visibility
     // into the fog range (the quarry passes 768, 256, 128).
-    Fog* Create(void* target, unsigned int color, float visibility, float haziness,
+    Fog* Create(RenderTarget* target, unsigned int color, float visibility, float haziness,
                 float farScale, float nearScale, float minimum);
     // Sets the colour, visibility and haziness.
     void SetParameters(unsigned int color, float visibility, float haziness);
@@ -51,7 +51,7 @@ public:
 class FogOff : public GameObject {
 public:
     explicit FogOff(int flags);
-    virtual GameObject* SetRenderContext(void* context);
+    virtual GameObject* SetRenderContext(RenderTarget* context);
     virtual int Render3D();
 };
 
@@ -59,7 +59,7 @@ class FogOn : public GameObject {
 public:
     explicit FogOn(int flags);
     virtual int Render3D();
-    GameObject* Create(void* target, Fog* fog);
+    GameObject* Create(RenderTarget* target, Fog* fog);
 
     Fog* fog;                                 // the Fog it redraws
 };

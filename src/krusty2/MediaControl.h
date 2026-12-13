@@ -102,7 +102,7 @@ public:
     static int IsDirectShowInstalled();
     // Opens `file` for `target`; `done` is called with `owner`
     // at its end. Releases itself and returns 0 when it fails.
-    MediaControl* Open(void* target, const char* file, void (*done)(UIDialog* dialog),
+    MediaControl* Open(RenderTarget* target, const char* file, void (*done)(UIDialog* dialog),
                                         UIDialog* owner);
     int Restart();
     void Stop();

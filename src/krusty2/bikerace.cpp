@@ -245,7 +245,7 @@ static inline Vector3 ScaledVector(const Vector3& v, float scale)
 }
 
 //! nonmatching -> BIKERACE.md#create
-BikeRace* BikeRace::Create(void* owner, ParticleManager* particles, LightManager* lights,
+BikeRace* BikeRace::Create(RenderTarget* owner, ParticleManager* particles, LightManager* lights,
                                           TextureContext* textures,
                                           Terrain* terrain, KrustyBikeCamera* camera,
                                           Scene* scene, RaceGateEvent* event,
@@ -683,7 +683,7 @@ static inline BikeRaceManufacturerRecord& UiRider(int i)
 }
 
 //! nonmatching -> BIKERACE.md#createracers
-int BikeRace::CreateRacers(void* owner, LightManager* lights, TextureContext* textures,
+int BikeRace::CreateRacers(RenderTarget* owner, LightManager* lights, TextureContext* textures,
                                     Terrain* terrain, RaceGateEvent* event)
 {
     const char* const resources = "Res";

@@ -38,7 +38,7 @@ public:
     virtual int Tick(float frameTime);
 
     // Sets the render context, then loads the five lights.
-    RunwayLights* SetupLights(void* context, const LightManager* lights, const TextureContext* textures, Terrain* terrain);
+    RunwayLights* SetupLights(RenderTarget* context, const LightManager* lights, const TextureContext* textures, Terrain* terrain);
     void SetRacer(KrustyBike* racer);      // sets trackedRacer
 
     float blinkTimer;                          // blink timer
@@ -60,7 +60,7 @@ public:
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
 
     // Loads "viscue.slt"; returns this, or 0.
-    VisualCue* LoadVisualCue(void* context, const LightManager* lights, const TextureContext* textures, Terrain* terrain,
+    VisualCue* LoadVisualCue(RenderTarget* context, const LightManager* lights, const TextureContext* textures, Terrain* terrain,
                              Vector3 position, BikeRace* view, int pixels,
                              Camera* camera, float size, float screenXFraction,
                              float screenYFraction);
@@ -97,7 +97,7 @@ public:
     virtual int Render3D();
 
     // Loads the five digits.
-    NumberObjectManager* SetupDigits(void* context, const TextureContext* textures, BikeRace* racer, int pixels,
+    NumberObjectManager* SetupDigits(RenderTarget* context, const TextureContext* textures, BikeRace* racer, int pixels,
                                      Camera* camera, float size);
 
     BikeRace* countdownRacer;                 // whose count-down the digits show
@@ -126,11 +126,11 @@ public:
     virtual int Render3D();
 
     // Loads the digit, "x" and decimal point models.
-    int LoadDigitModels(void* context, const LightManager* lights, const TextureContext* textures);
+    int LoadDigitModels(RenderTarget* context, const LightManager* lights, const TextureContext* textures);
     // Creates the frame node.
-    int CreateFrameNode(void* context, const LightManager* lights, const TextureContext* textures);
+    int CreateFrameNode(RenderTarget* context, const LightManager* lights, const TextureContext* textures);
     // Sets the render context, then runs both loaders; returns this, or 0.
-    BonusObjectManager* SetupCounter(void* context, const LightManager* lights, const TextureContext* textures, BikeRace* racer,
+    BonusObjectManager* SetupCounter(RenderTarget* context, const LightManager* lights, const TextureContext* textures, BikeRace* racer,
                                      Camera* camera);
     void NextKey();              // steps to the next key
     void ShowValue(float value, float fraction); // shows a score and its multiplier

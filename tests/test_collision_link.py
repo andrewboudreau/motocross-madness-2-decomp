@@ -52,7 +52,7 @@ class CollisionLinkTests(unittest.TestCase):
 
             car = {
                 '??0CollisionObject@@QAE@H@Z',
-                '?Configure@CollisionObject@@QAEXPAXHHH@Z',
+                '?Configure@CollisionObject@@QAEXPAVRenderTarget@@HHH@Z',
                 '?LoadShape@CollisionObject@@QAEXPAXPBD@Z',
                 '?SetHullShape@CollisionObject@@QAEXPAXHHHH@Z',
                 '?SnapPlacement@CollisionObject@@QAEXXZ',
@@ -63,7 +63,7 @@ class CollisionLinkTests(unittest.TestCase):
                 '?AddIgnoredOwner@CollisionObject@@QAEXPAX@Z',
             }
             picker = {
-                '?Configure@CollisionObject@@QAEXPAXHHH@Z',
+                '?Configure@CollisionObject@@QAEXPAVRenderTarget@@HHH@Z',
                 '?SetMeshShape@CollisionObject@@QAEXHPAX@Z',
                 '?UpdatePlacement@CollisionObject@@QAEXXZ',
                 '?QueryCollisions@CollisionObject@@QAEHXZ',

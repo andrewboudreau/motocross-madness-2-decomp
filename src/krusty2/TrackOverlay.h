@@ -154,7 +154,7 @@ public:
     void ReshowText();             // shows the text again
     // Places `text`, given on a 640x480 screen, and creates its font
     // (NationalRace.cpp calls it); returns this, or 0.
-    DropTextOverlay* Setup(void* value, TextureMapManager* textures, float dropSeconds, int x, int y,
+    DropTextOverlay* Setup(RenderTarget* value, TextureMapManager* textures, float dropSeconds, int x, int y,
                            const char* text);
 
     void* textFont;                           // font (DeleteObject)

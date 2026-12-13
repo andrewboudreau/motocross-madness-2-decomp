@@ -73,7 +73,7 @@ RunwayLights::RunwayLights(int flags) : GameObject(flags)
     blinkTimer = 0;
 }
 
-RunwayLights* RunwayLights::SetupLights(void* context, const LightManager* lights, const TextureContext* textures,
+RunwayLights* RunwayLights::SetupLights(RenderTarget* context, const LightManager* lights, const TextureContext* textures,
                                         Terrain* terrain)
 {
     char name[0x104];
@@ -188,7 +188,7 @@ VisualCue::VisualCue(int flags) : ArcadeObject(flags)
         cueRacers[i] = NULL;
 }
 
-VisualCue* VisualCue::LoadVisualCue(void* context, const LightManager* lights, const TextureContext* textures, Terrain* terrain,
+VisualCue* VisualCue::LoadVisualCue(RenderTarget* context, const LightManager* lights, const TextureContext* textures, Terrain* terrain,
                                     Vector3 position, BikeRace* view, int pixels,
                                     Camera* camera, float size, float screenXFraction,
                                     float screenYFraction)
@@ -430,7 +430,7 @@ NumberObjectManager::NumberObjectManager(int flags) : GameObject(flags)
         digitModels[i] = NULL;
 }
 
-NumberObjectManager* NumberObjectManager::SetupDigits(void* context, const TextureContext* textures, BikeRace* racer,
+NumberObjectManager* NumberObjectManager::SetupDigits(RenderTarget* context, const TextureContext* textures, BikeRace* racer,
                                                       int pixels, Camera* camera,
                                                       float size)
 {
@@ -542,7 +542,7 @@ BonusObjectManager::~BonusObjectManager()
 {
 }
 
-int BonusObjectManager::LoadDigitModels(void* context, const LightManager* lights, const TextureContext* textures)
+int BonusObjectManager::LoadDigitModels(RenderTarget* context, const LightManager* lights, const TextureContext* textures)
 {
     char name[0x104];
     Vector3 position;
@@ -611,7 +611,7 @@ int BonusObjectManager::LoadDigitModels(void* context, const LightManager* light
     return 1;
 }
 
-int BonusObjectManager::CreateFrameNode(void* context, const LightManager* lights, const TextureContext* textures)
+int BonusObjectManager::CreateFrameNode(RenderTarget* context, const LightManager* lights, const TextureContext* textures)
 {
     baseFrame = new (__FILE__, 806) D3DIMSoultreeObject(1);
     if (!AppendChild(baseFrame->LoadModel(context, "", lights, textures, 1), -1))
@@ -627,7 +627,7 @@ int BonusObjectManager::CreateFrameNode(void* context, const LightManager* light
     return 1;
 }
 
-BonusObjectManager* BonusObjectManager::SetupCounter(void* context, const LightManager* lights, const TextureContext* textures,
+BonusObjectManager* BonusObjectManager::SetupCounter(RenderTarget* context, const LightManager* lights, const TextureContext* textures,
                                                      BikeRace* racer, Camera* camera)
 {
     GameObject::SetRenderContext(context);

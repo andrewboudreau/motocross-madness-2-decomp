@@ -166,7 +166,7 @@ RaceSound::~RaceSound()
 // present engine's section ("125", "250", "400") of audio_16.ini or
 // audio_08.ini: the sample counts (divided down when several engines share
 // the race) and names of eight sample sets, and three engine speeds.
-RaceSound* RaceSound::Create(void* owner, BikeRace* view,
+RaceSound* RaceSound::Create(RenderTarget* owner, BikeRace* view,
                                             KrustyBikeCamera* camera, int racers)
 {
     int count;

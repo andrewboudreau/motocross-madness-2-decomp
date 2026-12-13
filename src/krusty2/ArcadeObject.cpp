@@ -47,7 +47,7 @@ ArcadeObject::~ArcadeObject()
 {
 }
 
-ArcadeObject* ArcadeObject::Create(void* context, const LightManager* lights, const TextureContext* textures, const char* name,
+ArcadeObject* ArcadeObject::Create(RenderTarget* context, const LightManager* lights, const TextureContext* textures, const char* name,
                                                   Vector3 position, int pixels, Camera* view,
                                                   float size, float screenXFraction, float screenYFraction, unsigned char alpha)
 {

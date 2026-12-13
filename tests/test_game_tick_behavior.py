@@ -24,7 +24,7 @@ from tools.unit_source import standalone_source
 ROOT = Path(__file__).resolve().parents[1]
 GAME = ROOT / 'src/krusty2/Game.cpp'
 GUI = ROOT / 'src/krusty2/GUIManager.cpp'
-SYMBOLS = ('?Tick@Game@@UAEHXZ', '?SetRenderContext@HiResMeter@@UAEPAVGameObject@@PAX@Z')
+SYMBOLS = ('?Tick@Game@@UAEHXZ', '?SetRenderContext@HiResMeter@@UAEPAVGameObject@@PAVRenderTarget@@@Z')
 UNITS = (GAME, GUI)
 RANGES = {0x4685d0: 683, 0x488440: 196}
 DIRECT = {0x468880, 0x4bfa80, 0x43cf00, 0x4acde0, 0x488510,

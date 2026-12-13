@@ -32,7 +32,7 @@ GameCursor::GameCursor(int flags) : GameObject(flags)
     drawScale = 1.0f;
 }
 
-GameObject* GameCursor::CreateBound(void* target, ControlBinding* x, ControlBinding* y,
+GameObject* GameCursor::CreateBound(RenderTarget* target, ControlBinding* x, ControlBinding* y,
                                               const char* image, TextureMapManager* textures,
                                               BackgroundImage* background, void* palette, Palette8* palette8)
 {
@@ -51,7 +51,7 @@ GameObject* GameCursor::CreateBound(void* target, ControlBinding* x, ControlBind
     return NULL;
 }
 
-GameObject* GameCursor::Create(void* target, const char* image, TextureMapManager* textures,
+GameObject* GameCursor::Create(RenderTarget* target, const char* image, TextureMapManager* textures,
                                               BackgroundImage* background, void* palette, Palette8* palette8)
 {
     GameObject::SetRenderContext(target);

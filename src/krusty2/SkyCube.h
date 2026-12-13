@@ -12,7 +12,7 @@ public:
     explicit SkyCube(int flags);
     virtual int Tick(float frameTime);                 // recentres the cube
     // DrawableCube's loader, then the height above the camera.
-    SkyCube* Create(void* value, FileStream* stream, TextureContext* context,
+    SkyCube* Create(RenderTarget* value, FileStream* stream, TextureContext* context,
                                    float height);
 
     float centerHeight;                       // height of the cube's centre above the camera

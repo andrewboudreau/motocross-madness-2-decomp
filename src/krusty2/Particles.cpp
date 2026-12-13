@@ -64,7 +64,7 @@ ParticleManager::~ParticleManager()
 ParticleManager* ParticleManager::Create(int parentArg, TextureMapManager* textures,
                                          const char* textureName, LightManager* lights)
 {
-    GameObject::SetRenderContext((void*)parentArg);
+    GameObject::SetRenderContext((RenderTarget*)parentArg);
     for (int i = 0; i < 1000; i++)
         particles[i] = new(__FILE__, 1162) Particle;
 

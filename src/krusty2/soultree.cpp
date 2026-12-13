@@ -1220,7 +1220,7 @@ void SoultreeObject::CopySubtree(SoultreeObject* src, SoultreeObject* dst)
 }
 
 // Forwards to the children first.
-int SoultreeObject::AttachRenderContext(void* context)
+int SoultreeObject::AttachRenderContext(RenderTarget* context)
 {
     for (SoultreeObject* c = firstChild; c; c = c->nextSibling)
         c->AttachRenderContext(context);

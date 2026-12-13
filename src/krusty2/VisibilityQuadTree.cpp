@@ -70,7 +70,7 @@ VisibilityQuadTree::~VisibilityQuadTree()
 
 GameObject* VisibilityQuadTree::Setup(int parentArg, float x0, float z0, float x1, float z1, float minCell)
 {
-    GameObject::SetRenderContext((void*)parentArg);
+    GameObject::SetRenderContext((RenderTarget*)parentArg);
     Reset();
     Init(x0, z0, x1, z1, minCell);
     return this;

@@ -12,7 +12,7 @@ class D3DIMSoultreeModifier : public GraphicsTest {
 public:
     explicit D3DIMSoultreeModifier(int flags);
     virtual ~D3DIMSoultreeModifier();
-    virtual GameObject* SetRenderContext(void* context);
+    virtual GameObject* SetRenderContext(RenderTarget* context);
     // Each object the modifier is on calls it with itself, its mesh and where to
     // put the mesh to draw.
     virtual void ModifyMesh(D3DIMSoultreeObject* object, SoultreeSurface* mesh,

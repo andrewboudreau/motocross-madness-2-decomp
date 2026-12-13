@@ -47,7 +47,7 @@ public:
     virtual int OnActivate();
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
     virtual int OnNetworkMessage(int type, void* data, int from, int to, int flags);
-    virtual int AttachRenderContext(void* context);
+    virtual int AttachRenderContext(RenderTarget* context);
     void ShowScene(GameObject* parent); // shows the garage scene
     void HideScene();             // hides it
     // Copy `name` to `text` (`size` bytes) and return 1 when it is an archive

@@ -19,7 +19,7 @@ class SphereManager : public GameObject {
 public:
     explicit SphereManager(int flags);
     virtual ~SphereManager();
-    virtual GameObject* SetRenderContext(void* context);
+    virtual GameObject* SetRenderContext(RenderTarget* context);
     char field_0x2c[0x3e8];  // not used in this file
     int field_0x414;  // zeroed by the constructor
 };
@@ -38,7 +38,7 @@ SphereManager::~SphereManager()
 SphereManager* g_pSphereManager = new(__FILE__, 4) SphereManager(1);
 
 // Passes the context on to GameObject and returns the manager.
-GameObject* SphereManager::SetRenderContext(void* context)
+GameObject* SphereManager::SetRenderContext(RenderTarget* context)
 {
     GameObject::SetRenderContext(context);
     return this;

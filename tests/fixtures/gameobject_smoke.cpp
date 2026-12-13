@@ -15,7 +15,7 @@ public:
         entry = owner;
         return 1;
     }
-    void* Context() const { return renderContext; }
+    RenderTarget* Context() const { return renderContext; }
     void DisableNamed(const char* name) { DisableByClassName(name); }
     void EnableNamed(const char* name) { EnableByClassName(name); }
     float timeStep;
@@ -32,11 +32,12 @@ int main() {
         object->GetRefCount() != 1 || !object->isEnabled) return 2;
     if (object->Step(0.125f) != 7 || child.timeStep != 0.125f) return 3;
     int context, event, entry;
-    if (object->SetRenderContext(&context) != object || child.Context() != &context) return 4;
+    if (object->SetRenderContext((RenderTarget*)&context) != object ||
+        child.Context() != (RenderTarget*)&context) return 4;
     if (root.AppendChild(object, -1) != (int)object) return 5;
     if (!root.OnControlPress((ControlEvent*)&event, (InputButtonState*)&entry) ||
         child.event != (ControlEvent*)&event || child.entry != (InputButtonState*)&entry) return 6;
-    if (!root.AttachRenderContext(&root) || child.Context() != &root) return 7;
+    if (!root.AttachRenderContext((RenderTarget*)&root) || child.Context() != (RenderTarget*)&root) return 7;
     {
         GameObjectIterator iterator(&root, 0, 0);
         if (g_ActiveGameObjectIterators != 1 || object->Unlink() != 0) return 8;

@@ -123,7 +123,7 @@
     },
     {
       "source": "src/krusty2/LightEmitter.cpp",
-      "symbol": "?Create@LightEmitter@@QAEPAV1@PAXHIPBUVector3@@1MHHPAVTextureMapManager@@PBDH@Z",
+      "symbol": "?Create@LightEmitter@@QAEPAV1@PAVRenderTarget@@HIPBUVector3@@1MHHPAVTextureMapManager@@PBDH@Z",
       "va": "0x0049e230",
       "size": 348
     },
@@ -303,7 +303,7 @@
     },
     {
       "source": "src/krusty2/EcoSystem.cpp",
-      "symbol": "?Create@EcoSystem@@QAEPAV1@PAXPAVTextureMapManager@@PAVTerrain@@PAVLightManager@@PADPAVFileStream@@HHH@Z",
+      "symbol": "?Create@EcoSystem@@QAEPAV1@PAVRenderTarget@@PAVTextureMapManager@@PAVTerrain@@PAVLightManager@@PADPAVFileStream@@HHH@Z",
       "va": "0x004594d0",
       "size": 859
     },

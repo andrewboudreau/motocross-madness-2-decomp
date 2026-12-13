@@ -68,7 +68,7 @@ int BaseObject::GetRefCount(){Fail(88);return 0;}
 GameObject::GameObject(int flags):BaseObject(){}
 GameObject::~GameObject(){}
 int GameObject::Release(){Fail(88);return 0;}
-GameObject* GameObject::SetRenderContext(void* target){if(this!=UI())Fail(89);EventAt(1,0,(int)target);renderContext=target;return this;}
+GameObject* GameObject::SetRenderContext(RenderTarget* target){if(this!=UI())Fail(89);EventAt(1,0,(int)target);renderContext=target;return this;}
 int GameObject::AppendSibling(GameObject* child,int value){if(this!=UI() || value!=-1)Fail(89);EventAt(5,0,(int)child,value);return !scenario.appendFail;}
 #define FAIL_INT(cls,name,args) int cls::name args {Fail(88);return 0;}
 #define FAIL_VOID(cls,name,args) void cls::name args {Fail(88);}
@@ -81,7 +81,7 @@ FAIL_INT(GameObject,SetPaused,(int)) FAIL_INT(GameObject,OnDeactivate,()) FAIL_I
 FAIL_INT(GameObject,OnInputEvent,(int)) FAIL_INT(GameObject,OnChar,(int)) FAIL_INT(GameObject,OnKeyDown,(int))
 FAIL_INT(GameObject,OnControlRelease,(ControlEvent*,InputButtonState*))
 FAIL_INT(GameObject,OnControlPress,(ControlEvent*,InputButtonState*))
-FAIL_INT(GameObject,OnNetworkMessage,(int,void*,int,int,int)) FAIL_INT(GameObject,AttachRenderContext,(void*))
+FAIL_INT(GameObject,OnNetworkMessage,(int,void*,int,int,int)) FAIL_INT(GameObject,AttachRenderContext,(RenderTarget*))
 FAIL_VOID(GameObject,MarkPendingRelease,())
 GUIManager::GUIManager(int flags):GameObject(flags){EventAt(4,Which(this,Gui(0),Gui(1)),flags);}
 GUIManager::~GUIManager(){Fail(88);}
@@ -94,15 +94,15 @@ FAIL_INT(UIDialog,Release,()) FAIL_INT(UIDialog,Tick,(float)) FAIL_INT(UIDialog,
 FAIL_INT(UIDialog,Render3D,()) FAIL_INT(UIDialog,RenderPost3D,())
 FAIL_INT(UIDialog,OnControlRelease,(ControlEvent*,InputButtonState*))
 FAIL_INT(UIDialog,OnControlPress,(ControlEvent*,InputButtonState*))
-UIDialog* UIDialog::Create(void*,CameraRect*,int,int,SoundGroup*,void*,const char*,UIDialog*,BackgroundImage*,const char*,int,GUIManager*,GUIUser*,const char*){Fail(88);return 0;}
+UIDialog* UIDialog::Create(RenderTarget*,CameraRect*,int,int,SoundGroup*,void*,const char*,UIDialog*,BackgroundImage*,const char*,int,GUIManager*,GUIUser*,const char*){Fail(88);return 0;}
 FAIL_VOID(UIDialog,SendInitEvent,(int)) FAIL_VOID(UIDialog,HandleEvent,(DialogEvent*))
 FAIL_VOID(UIDialog,UnknownVirtualSlot30,()) FAIL_VOID(UIDialog,SyncValues,(int))
 FAIL_VOID(Intro1Dlg,HandleEvent,(DialogEvent*)) FAIL_INT(Intro1Dlg,Tick,(float))
 FAIL_INT(Intro1Dlg,OnControlPress,(ControlEvent*,InputButtonState*))
-struct Constructors {GameObject* Context(void* p){return ((GameObject*)this)->GameObject::SetRenderContext(p);}GUIManager* Gui(int flags){return ::new(this) GUIManager(flags);}UIDialog* Dialog(int flags,const char* name){return ::new(this) UIDialog(flags,name);}};
+struct Constructors {GameObject* Context(RenderTarget* p){return ((GameObject*)this)->GameObject::SetRenderContext(p);}GUIManager* Gui(int flags){return ::new(this) GUIManager(flags);}UIDialog* Dialog(int flags,const char* name){return ::new(this) UIDialog(flags,name);}};
 void GuiProgressCallback(){Fail(91);}
 static int GuiIndex(const void* p){return Which(p,Gui(0),Gui(1));}
-GUIManager* GUIManager::SetUp(void* target,Palette8* palette,TextureMapManager* textures,BackgroundImage* background,int sound,SoundGroup* group,const char* font,short size,const char* cursor,int callback){
+GUIManager* GUIManager::SetUp(RenderTarget* target,Palette8* palette,TextureMapManager* textures,BackgroundImage* background,int sound,SoundGroup* group,const char* font,short size,const char* cursor,int callback){
     if(background || sound || group || size!=15 || strcmp(font,"Arial") || strcmp(cursor,"ui\\cursor.tga") || (callback!=(int)GuiProgressCallback && callback!=0x49bda0))Fail(92);
     EventAt(6,this?GuiIndex(this):-1,(int)target,(int)palette,(int)textures,size,cursor);renderContext=target;return this;
 }

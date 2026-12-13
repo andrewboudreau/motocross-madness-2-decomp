@@ -43,10 +43,10 @@ case 2:m->multiMediaStream=(IAMMultiMediaStream*)Obj(Multi,1);m->videoStream=(ID
 case 3:Target(0)->renderSurface=(IDirectDrawSurface7*)Obj(RenderSurface,1);Target(1)->renderSurface=(IDirectDrawSurface7*)Obj(RenderSurface,0);m->frameWidth=-7;m->frameHeight=0x7fffffff;break;
 }}if(scenario.throwAt==observed.count)throw 0x761;}
 static void Out(void** out,int role,int stage){if(scenario.resultAt==stage && scenario.outputMode==2)return;if(Status(stage)<0 && !scenario.writeOnFailure)return;Object* object=(scenario.resultAt==stage && scenario.outputMode==1)?0:Obj(role,scenario.initial&1);*out=object;if(object)++object->refs;++observed.outputs;}
-GameObject* GameObject::SetRenderContext(void* target){if(this!=Media())Fail(84);Begin(1,TargetIndex(target));Finish();renderContext=target;return (GameObject*)0x11223344;}
+GameObject* GameObject::SetRenderContext(RenderTarget* target){if(this!=Media())Fail(84);Begin(1,TargetIndex(target));Finish();renderContext=target;return (GameObject*)0x11223344;}
 int MediaControl::IsDirectShowInstalled(){Begin(2,0,scenario.installed);Finish();return scenario.installed;}
 struct CallViews {
-    GameObject* Context(void* target){return ((GameObject*)this)->GameObject::SetRenderContext(target);}
+    GameObject* Context(RenderTarget* target){return ((GameObject*)this)->GameObject::SetRenderContext(target);}
     int Release(){if((void*)this!=Media())Fail(85);Begin(19,0,Ref());Finish();++observed.releases;--Ref();return scenario.status;}
 };
 static HRESULT __stdcall Create(const Guid* clsid,void* outer,DWORD flags,const Guid* iid,void** out){if(GuidIndex(clsid)!=0 || outer || flags!=1 || GuidIndex(iid)!=1 || out!=(void**)&Media()->multiMediaStream)Fail(86);Begin(3,0,GuidIndex(clsid),flags,GuidIndex(iid),ObjectIndex(*out));Finish();Out(out,Multi,3);return Status(3);}
@@ -95,7 +95,7 @@ static int MapReference(const char* path,const char* patches){
     }fclose(f);return records==4 && FlushInstructionCache(GetCurrentProcess(),0,0);
 }
 static int Filter(EXCEPTION_POINTERS* e){if(e->ExceptionRecord->ExceptionCode!=EXCEPTION_ACCESS_VIOLATION)return EXCEPTION_CONTINUE_SEARCH;observed.exception=e->ExceptionRecord->ExceptionCode;observed.faultKind=e->ExceptionRecord->ExceptionInformation[0];observed.faultAddress=e->ExceptionRecord->ExceptionInformation[1];return EXCEPTION_EXECUTE_HANDLER;}
-static void Invoke(){union{MediaControl*(MediaControl::*method)(void*,const char*,void(*)(UIDialog*),UIDialog*);DWORD address;}call;call.method=&MediaControl::Open;if(retailActive)call.address=0x4a2560;
+static void Invoke(){union{MediaControl*(MediaControl::*method)(RenderTarget*,const char*,void(*)(UIDialog*),UIDialog*);DWORD address;}call;call.method=&MediaControl::Open;if(retailActive)call.address=0x4a2560;
     __try{observed.result=(int)(Media()->*call.method)(scenario.invalid==1?0:Target(0),world.names[0],(void(*)(UIDialog*))0x12345678,(UIDialog*)0x23456789);}__except(Filter(GetExceptionInformation())){}
 }
 static void Run(int retail){retailActive=retail;memset(&observed,0,sizeof(observed));observed.result=-501;memset(&world,0x53+scenario.seed%19,sizeof(world));MediaControl* m=Media();*(DWORD*)m=(DWORD)mediaTable;Ref()=7;Context()=Target(0);

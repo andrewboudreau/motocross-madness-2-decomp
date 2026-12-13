@@ -140,7 +140,7 @@ void LightEmitter::SetDirection(const Vector3* direction)
 // Sets the light up: an optional debug sphere, the colour, range, position
 // and direction, and the Direct3D light type for `type`.
 //! codegen: the switch lists the types that keep the mode, so its table spans 0..7 -> LIGHTEMITTER.md#lightemittercreate
-LightEmitter* LightEmitter::Create(void* context, int type, unsigned int color,
+LightEmitter* LightEmitter::Create(RenderTarget* context, int type, unsigned int color,
                                                   const Vector3* position, const Vector3* direction,
                                                   float range, int sphere, int a8, TextureMapManager* flareTextures, const char* flareName,
                                                   int index)
@@ -204,7 +204,7 @@ LightManager::~LightManager()
 
 // Passes the context on to GameObject.
 //! retail-quirk: an override that only passes on to GameObject -> LIGHTEMITTER.md#lightmanagersetrendercontext
-GameObject* LightManager::SetRenderContext(void* context)
+GameObject* LightManager::SetRenderContext(RenderTarget* context)
 {
     return GameObject::SetRenderContext(context);
 }

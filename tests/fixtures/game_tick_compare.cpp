@@ -118,7 +118,7 @@ public:
         return (GameObject*)(tokens + 400); // return value is deliberately ignored
     }
 };
-GameObject* GameObject::SetRenderContext(void* value) { return ((Probe*)this)->Context(value); }
+GameObject* GameObject::SetRenderContext(RenderTarget* value) { return ((Probe*)this)->Context(value); }
 
 static __int64 ScriptStamp() {
     int n = observed.profileReads++;

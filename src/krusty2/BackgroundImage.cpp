@@ -120,7 +120,7 @@ int BackgroundImage::RenderPost3D()
 
 // Creates the off-screen copy with the back buffer's size and
 // format and four regions; releases the object on failure.
-GameObject* BackgroundImage::SetRenderContext(void* context)
+GameObject* BackgroundImage::SetRenderContext(RenderTarget* context)
 {
     DDSurfaceDesc2 desc;
     int i;

@@ -51,7 +51,7 @@ KrustyBikeCamera::KrustyBikeCamera(int flags) : BikeCamera(flags)
 
 KrustyBikeCamera::~KrustyBikeCamera() {}
 
-KrustyBikeCamera* KrustyBikeCamera::SetupFlyby(void* context, float fieldOfViewEaseRate, float distanceEaseRate,
+KrustyBikeCamera* KrustyBikeCamera::SetupFlyby(RenderTarget* context, float fieldOfViewEaseRate, float distanceEaseRate,
                                                           float initialLookAhead, float initialFollowHeight, float initialYawOffset,
                                                           int capacity, int count, const int* list)
 {

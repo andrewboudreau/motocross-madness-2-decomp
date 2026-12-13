@@ -30,7 +30,7 @@ BikeCamera::BikeCamera(int flags) : VehicleCamera(flags)
 
 BikeCamera::~BikeCamera() {}
 
-BikeCamera* BikeCamera::SetupBikeCamera(void* context, float fieldOfViewEaseRate, float distanceEaseRate, float initialLookAhead,
+BikeCamera* BikeCamera::SetupBikeCamera(RenderTarget* context, float fieldOfViewEaseRate, float distanceEaseRate, float initialLookAhead,
                                               float initialFollowHeight, float initialYawOffset, int capacity, int count,
                                               const int* list)
 {

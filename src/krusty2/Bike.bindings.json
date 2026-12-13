@@ -111,7 +111,7 @@
   "?AppendChild@GameObject@@QAEHPAV1@H@Z": "0x00469190",
   "?ApplyMotionAtPhase@Character@@QAEXHM@Z": "0x004a8bf0",
   "?ApplyMotionBlendAtPhase@Character@@QAEXHHMM@Z": "0x004a8c50",
-  "?SetupWrecker@Wrecker@@QAEPAV1@PAXPAVD3DIMSoultreeCharacter@@PBD@Z": "0x00530190",
+  "?SetupWrecker@Wrecker@@QAEPAV1@PAVRenderTarget@@PAVD3DIMSoultreeCharacter@@PBD@Z": "0x00530190",
   "?EndWreck@Wrecker@@QAEXXZ": "0x005327c0",
   "?AddProbe@Wrecker@@QAEXUVector3@@H@Z": "0x00532900",
   "?OrientationAnglesFromVectors@@YAHUVec3@@0PAM111111@Z": "0x004b5a60",

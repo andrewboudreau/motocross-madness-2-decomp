@@ -201,7 +201,7 @@ GUIManager::~GUIManager()
 }
 
 //! codegen: `fontSize` is a short -> GUIMANAGER.md#guimanagersetup
-GUIManager* GUIManager::SetUp(void* target, Palette8* palette, TextureMapManager* textures,
+GUIManager* GUIManager::SetUp(RenderTarget* target, Palette8* palette, TextureMapManager* textures,
                               BackgroundImage* background, int startSound, SoundGroup* sound,
                               const char* font, short fontSize, const char* cursor,
                               int callback)
@@ -800,7 +800,7 @@ ToolTip::ToolTip(int flags) : GameObject(flags)
     enabled = 1;
 }
 
-ToolTip* ToolTip::Create(void* target, GUIManager* gui)
+ToolTip* ToolTip::Create(RenderTarget* target, GUIManager* gui)
 {
     GameObject::SetRenderContext(target);
     tipGui = gui;
@@ -964,7 +964,7 @@ GUIInputDevice::~GUIInputDevice()
     }
 }
 
-GUIInputDevice* GUIInputDevice::Bind(void* target, InputDevice* device, float minX, float maxX,
+GUIInputDevice* GUIInputDevice::Bind(RenderTarget* target, InputDevice* device, float minX, float maxX,
                                      float minY, float maxY)
 {
     float rangeX;
@@ -1049,7 +1049,7 @@ int GUIInputDevice::Tick(float frameTime)
     return 1;
 }
 
-int GUIInputDevice::AttachRenderContext(void* context)
+int GUIInputDevice::AttachRenderContext(RenderTarget* context)
 {
     GameObject::AttachRenderContext(context);
     Rebind();
@@ -1115,7 +1115,7 @@ int GUIUser::RenderPost3D()
     return 1;
 }
 
-GUIUser* GUIUser::Create(void* target, GUIManager* gui)
+GUIUser* GUIUser::Create(RenderTarget* target, GUIManager* gui)
 {
     GameObject::SetRenderContext(target);
     userGui = gui;
@@ -1123,7 +1123,7 @@ GUIUser* GUIUser::Create(void* target, GUIManager* gui)
     return this;
 }
 
-void GUIUser::CreateToolTip(void* target, GUIManager* gui)
+void GUIUser::CreateToolTip(RenderTarget* target, GUIManager* gui)
 {
     ReleaseToolTip();
     userToolTip = (ToolTip*)AppendChild(
@@ -1491,7 +1491,7 @@ HiResMeter::~HiResMeter()
 // interval is compared signed against the frequency) and scales the time-stamp counter
 // cycles that passed meanwhile to milliseconds per cycle.
 //! asm: the two RDTSC reads -> GAME_TICK.md#inline-assembly-and-validation
-GameObject* HiResMeter::SetRenderContext(void* context)
+GameObject* HiResMeter::SetRenderContext(RenderTarget* context)
 {
     GameObject::SetRenderContext(context);
     LARGE_INTEGER frequency;

@@ -20,7 +20,7 @@ import random
 import struct
 
 RETAIL_VA = 0x004a33b0
-SYMBOL = '?LoadParameterFile@MorphBastardModifier@@QAEPAV1@PAXPBDPAVSoultreeObject@@@Z'
+SYMBOL = '?LoadParameterFile@MorphBastardModifier@@QAEPAV1@PAVRenderTarget@@PBDPAVSoultreeObject@@@Z'
 SOURCE = 'src/krusty2/MorphBastardModifier.cpp'
 PROBES = {0x004a34f4: 'object', 0x004a36ef: 'merge', 0x004a376e: 'new channel',
           0x004a3a7d: 'row', 0x004a3b15: 'qsort'}

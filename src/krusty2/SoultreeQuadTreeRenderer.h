@@ -14,7 +14,7 @@ class SoultreeQuadTreeRenderer : public GraphicsTest {
 public:
     explicit SoultreeQuadTreeRenderer(int flags);
     virtual ~SoultreeQuadTreeRenderer();
-    virtual GameObject* SetRenderContext(void* context);
+    virtual GameObject* SetRenderContext(RenderTarget* context);
     virtual int Tick(float dt);
     virtual int PrepareGeometry();
     virtual int Render3D();

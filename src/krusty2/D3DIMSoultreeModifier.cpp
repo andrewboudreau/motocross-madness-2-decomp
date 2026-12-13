@@ -19,7 +19,7 @@ D3DIMSoultreeModifier::~D3DIMSoultreeModifier()
     DetachFromAll();
 }
 
-GameObject* D3DIMSoultreeModifier::SetRenderContext(void* context)
+GameObject* D3DIMSoultreeModifier::SetRenderContext(RenderTarget* context)
 {
     return GameObject::SetRenderContext(context);
 }

@@ -15,13 +15,13 @@ from tools.match import compare
 from tools.unit_source import standalone_source
 
 ROOT = Path(__file__).resolve().parents[1]
-SYMBOL = '?Open@MediaControl@@QAEPAV1@PAXPBDP6AXPAVUIDialog@@@Z2@Z'
+SYMBOL = '?Open@MediaControl@@QAEPAV1@PAVRenderTarget@@PBDP6AXPAVUIDialog@@@Z2@Z'
 IMPORTS = {'__imp__CoCreateInstance@20': 0, '__imp__MultiByteToWideChar@24': 1}
 GUIDS = {'_CLSID_AMMultiMediaStream': 0x558ec0, '_IID_IAMMultiMediaStream': 0x558ed0,
          '_MSPID_PrimaryVideo': 0x558eb0, '_MSPID_PrimaryAudio': 0x558ea0,
          '_IID_IDirectDrawMediaStream': 0x558e90, '_IID_IDirectDraw': 0x556080,
          '_IID_IDirectDrawSurface4': 0x5560f0}
-HELPERS = {'?SetRenderContext@GameObject@@UAEPAV1@PAX@Z': 0x4692f0,
+HELPERS = {'?SetRenderContext@GameObject@@UAEPAV1@PAVRenderTarget@@@Z': 0x4692f0,
            '?IsDirectShowInstalled@MediaControl@@SAHXZ': 0x4a23d0}
 INDIRECT = {
     0x4a25b8: 'dword ptr [0x5503fc]', 0x4a25d1: 'dword ptr [ecx + 0x30]',
