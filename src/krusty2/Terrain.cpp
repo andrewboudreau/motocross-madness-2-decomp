@@ -376,7 +376,7 @@ unsigned int ReadClock();
 // base texture and the detail texture in a second stage or a second blended
 // pass, restores the render states and, in test mode with the debug overlay,
 // fills the profile page.
-//! codegen: renderContext read at every use -> TERRAIN.md#render3d
+//! codegen: renderContext read at every use; render states as numbers -> TERRAIN.md#render3d
 int Terrain::Render3D()
 {
     if (!g_terrainToggle718)

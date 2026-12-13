@@ -499,16 +499,16 @@ int ParticleManager::Render3D()
 
     // 7. Draw.
     ((TextureMap*)texture)->Bind();
-    ((PCRenderTarget*)renderContext)->SetRenderState(0x1b, 1, 0);
+    ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 1, 0);
     if (((TextureMap*)texture)->mapFormat != 0x115c)
-        ((PCRenderTarget*)renderContext)->SetRenderState(0x21, 1, 0);
+        ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_STIPPLEDALPHA, 1, 0);
     ((PCRenderTarget*)renderContext)->SetTextureBlend(4, 0);
     ((PCRenderTarget*)renderContext)->DrawIndexedPrimitiveVB(4, (int)quadVertexBuffer, 0,
                                                              visibleCount * 4, (int)indices,
                                                              visibleCount * 6, 0);
     if (((TextureMap*)texture)->mapFormat != 0x115c)
-        ((PCRenderTarget*)renderContext)->SetRenderState(0x21, 0, 0);
-    ((PCRenderTarget*)renderContext)->SetRenderState(0x1b, 0, 0);
+        ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_STIPPLEDALPHA, 0, 0);
+    ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
     ((PCRenderTarget*)renderContext)->SetTextureBlend(2, 0);
     return 1;
 }

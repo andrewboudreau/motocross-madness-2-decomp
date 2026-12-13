@@ -138,6 +138,14 @@ destructor at its retail place after SelectQuality, not before Render3D, and
 with FloatToIntFistp.h included after it
 ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md#second-round-the-other-18-functions)).
 
+Its render states and texture-stage arguments stay numbers (9 is
+`D3DRENDERSTATE_SHADEMODE` with `D3DSHADE_FLAT` or `D3DSHADE_GOURAUD`, 0x1d
+`D3DRENDERSTATE_SPECULARENABLE`, 0x1b `D3DRENDERSTATE_ALPHABLENDENABLE`, 4
+`D3DRENDERSTATE_TEXTUREPERSPECTIVE`). The names live in `src/sdk/D3DConstants.h`,
+which Terrain.cpp does not include, and including it anywhere before Render3D,
+at the top or right after the tick globals, turns the two tick loads around
+(3171/3173; measured 2026-12-13, W6 T5).
+
 ### TerrainClipRayToPlaneY
 
 TerrainClipRayToPlaneY, TerrainClipRayToPlaneZ and TerrainClipRayToPlaneX are
