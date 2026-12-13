@@ -92,14 +92,14 @@ int main() {
             memcpy(linkBefore, link, sizeof(*link)); memcpy(expected, s, sizeof(*s));
             allocations = reallocations = 0;
             // Null shadow must leave both receiver and owner storage untouched.
-            CHECK(link->Attach(0x12340000 + seed, caster, 0) == 0);
+            CHECK(link->Attach((RenderTarget*)(0x12340000 + seed), caster, 0) == 0);
             CHECK(memcmp(link, linkBefore, sizeof(*link)) == 0);
             CHECK(memcmp(s, expected, sizeof(*s)) == 0 && allocations == 0);
             int count = mode + 1;
             for (int n = 0; n < count; n++) {
                 D3DIMSoultreeObject* selected = n & 1 ? 0 : caster;
                 memcpy(expected, s, sizeof(*s)); memcpy(linkBefore, link, sizeof(*link));
-                CHECK(link->Attach(0x12340000 + seed, selected, s) == link);
+                CHECK(link->Attach((RenderTarget*)(0x12340000 + seed), selected, s) == link);
                 CHECK(linkWords[0x18 / 4] == (unsigned long)(0x12340000 + seed));
                 CHECK(link->caster == selected && link->shadow == s);
                 CHECK(s->receiverCount == n + 1 && s->receiverCapacity == n + 1);

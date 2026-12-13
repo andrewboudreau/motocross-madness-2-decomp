@@ -347,7 +347,7 @@ PRE_FIX_SHAPES = [
     ('dlg_read_resource', [('GetString("FontName", defaultFontName, isDefault ? defaultFontName : fontName, -1);',
                             'GetString("FontName", defaultFontName, fontName, -1);')], 40),
     # Terrain::Load gave the height field its host pointer instead of the load-children flag.
-    ('terrain_load', [('(this->stream), loadChildren,', '(this->stream), host,')], 60),
+    ('terrain_load', [('(this->stream), loadChildren,', '(this->stream), (int)host,')], 60),
     # BikeRace::Create's vector length summed x*x + (y*y + z*z); retail adds a float z*z to
     # x*x + y*y. Only 24-bit shows it, on the flag girl's and box's offsets (2 of 400).
     ('bike_race_create',
