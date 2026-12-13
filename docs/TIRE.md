@@ -36,7 +36,10 @@ python tools/run_physics_samples.py --strict --source src/krusty2/Tire.cpp \
   0x230 on) are 0xb8 lower than the Tire offsets.
 - The constructor `0x00512f10` takes 15 argument dwords (`ret 0x3c`). The
   argument roles come from the stores in its body; the types follow the
-  destination fields (tier 3). Its caller `0x004084d7` allocates
+  destination fields (tier 3). The name and root are the `const char*` and
+  `SoultreeObject*` MovingPart's constructor takes (Bike's loader passes the
+  part name and its model node); steer and track stay `int`s, the types
+  MovingPart's ownerRef and CollisionPoint's owner store. Its caller `0x004084d7` allocates
   `operator new(0x2c0, __FILE__, 0x6b8)`, which gives the size.
 - MovingPart (MovingPart.h, shared with the shocks and Bike) is
   non-polymorphic. Its size is only known to be at least 0x4c, the end of what

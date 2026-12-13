@@ -1757,7 +1757,7 @@
     "wheel_attachment:src/krusty2/Tire.cpp": {
       "covers": ["src/krusty2/Tire.cpp"],
       "tests": ["tests/test_wheel_attachment.py"],
-      "value": {"sections": 82, "relocations": 441, "sha256": "69849a6e5ab3017231436f83f2a1a45997a69a6f46864b804e15422b4a5c24ea"}
+      "value": {"sections": 82, "relocations": 441, "sha256": "2ad6e2ae170503f9faece33903d8f8e43efe0d6f9c2bc13ff5a54791e6a2b404"}
     },
     "wrecker_constraint:src/krusty2/wrecker.cpp": {
       "covers": ["src/krusty2/wrecker.cpp"],

@@ -60,7 +60,7 @@
     "?TireTransformPoint@@YAXPAUCollisionVec3@@U1@PBUCollisionMatrix4@@@Z": "?Vec3TransformPoint@@YAXPAUVec3@@U1@PBUMatrix4@@@Z",
     "?TireTransformDirection@@YAXPAUCollisionVec3@@PBU1@PBUCollisionMatrix4@@@Z": "?TransformPointPtr@@YAXPAUVec3@@PBU1@PBUMatrix4@@@Z",
     "?LocalToWorldDirection@TireNode@@QAEPAUCollisionVec3@@PAU2@PBU2@@Z": "?LocalToWorldDirection@SoultreeObject@@QAE?AUVec3@@ABU2@@Z",
-    "??0VehicleWheel@@QAE@PBDPAVSoultreeObject@@MMHPAVSteeringControl@@MMMMMMMMPAVScene@@@Z": "??0Tire@@QAE@PAXHMMHHMMMMMMMMH@Z",
+    "??0VehicleWheel@@QAE@PBDPAVSoultreeObject@@MMHPAVSteeringControl@@MMMMMMMMPAVScene@@@Z": "??0Tire@@QAE@PBDPAVSoultreeObject@@MMHHMMMMMMMMH@Z",
     "?UpdateRoll@VehicleWheel@@QAEXMMHHHM@Z": "?UpdateRoll@Tire@@QAEXMMHHHM@Z",
     "?UpdateShock@VehicleWheel@@QAEXMHHMPAUVec3@@0@Z": "?UpdateShock@Tire@@QAEXMHHPBUCollisionVec3@@00@Z",
     "?UpdateDriveShare@VehicleWheel@@QAEXPAVVehicle@@@Z": "?UpdateDriveShare@Tire@@QAEXPAVTireVehicle@@@Z",

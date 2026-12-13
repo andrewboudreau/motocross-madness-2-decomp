@@ -118,11 +118,11 @@ inline CollisionPoint::CollisionPoint(float force, int owner)
     normalLoadVector = kVec3Zero;
 }
 
-Tire::Tire(void* name, int root, float rollFriction_, float sideFriction_, int field_0x298_,
+Tire::Tire(const char* name, SoultreeObject* root, float rollFriction_, float sideFriction_, int field_0x298_,
            int steer, float slipThreshold_, float rollFrictionScale_, float sideFrictionScale_,
            float driveStrength_, float driveTorqueScale_, float levelRiseRate_, float levelFallRate_,
            float blendWeight_, int track)
-    : CollisionObject(1), MovingPart((const char*)name, (SoultreeObject*)root, steer), CollisionPoint(sideFriction_, track)
+    : CollisionObject(1), MovingPart(name, root, steer), CollisionPoint(sideFriction_, track)
 {
     Vec3 boundsCenter;
     Vec3 halfExtent;

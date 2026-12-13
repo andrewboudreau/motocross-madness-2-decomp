@@ -99,7 +99,7 @@ class Tire : public CollisionObject, public MovingPart, public CollisionPoint {
 public:
     // name, root and steer go to MovingPart; sideFriction_ is also CollisionPoint's
     // normalForce, and track its surfaceOwner.
-    Tire(void* name, int root, float rollFriction_, float sideFriction_, int field_0x298_,
+    Tire(const char* name, SoultreeObject* root, float rollFriction_, float sideFriction_, int field_0x298_,
          int steer, float slipThreshold_, float rollFrictionScale_, float sideFrictionScale_,
          float driveStrength_, float driveTorqueScale_, float levelRiseRate_, float levelFallRate_,
          float blendWeight_, int track);
