@@ -1602,7 +1602,7 @@
     "terrain_connections:src/krusty2/Terrain.cpp:0x5059d0": {
       "covers": ["src/krusty2/Terrain.cpp"],
       "tests": ["tests/test_terrain_connections.py"],
-      "value": {"size": 2117, "sha256": "a9f7d525037177c9fbc321e235c585cf430844d8fa2f6b208173405462b2a734"}
+      "value": {"size": 2117, "sha256": "8930055404f6e5f61871ac9f1d553746ae27c09a7e613d53488c1154f3273650"}
     },
     "terrain_connections:src/krusty2/Terrain.cpp:0x5059d0#raw": {
       "covers": ["src/krusty2/Terrain.cpp"],

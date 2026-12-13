@@ -73,12 +73,12 @@ ParticleManager* ParticleManager::Create(RenderTarget* parentArg, TextureMapMana
     desc.caps = D3DVBCAPS_SYSTEMMEMORY;
     desc.fvf = D3DFVF_TLVERTEX;
     desc.vertexCount = 1500;
-    ((ParticleRenderContext*)renderContext)->device->direct3D->CreateVertexBuffer(&desc, &vertexBuffer, 0);
+    ((ParticleDirect3D*)renderContext->targetDisplay->direct3D)->CreateVertexBuffer(&desc, &vertexBuffer, 0);
     desc.fvf = D3DFVF_LVERTEX;
-    ((ParticleRenderContext*)renderContext)->device->direct3D->CreateVertexBuffer(&desc, &indexBufferObject, 0);
+    ((ParticleDirect3D*)renderContext->targetDisplay->direct3D)->CreateVertexBuffer(&desc, &indexBufferObject, 0);
     desc.fvf = D3DFVF_TLVERTEX;
     desc.vertexCount = 4000;
-    ((ParticleRenderContext*)renderContext)->device->direct3D->CreateVertexBuffer(&desc, &quadVertexBuffer, 0);
+    ((ParticleDirect3D*)renderContext->targetDisplay->direct3D)->CreateVertexBuffer(&desc, &quadVertexBuffer, 0);
 
     void* data;
     quadVertexBuffer->Lock(DDLOCK_WAIT, &data, NULL);

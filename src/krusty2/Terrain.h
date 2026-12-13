@@ -123,15 +123,6 @@ public:
     virtual long __stdcall CreatePalette(unsigned long flags, TerrainPaletteEntry* entries,
                                          TerrainComObject** out, void* outer);
 };
-struct TerrainDisplay {
-    char pad_0x00[0x190];
-    TerrainDirectDraw* directDraw;
-};
-struct TerrainHost {
-    int vtable;
-    TerrainDisplay* display;
-    PCCamera* sharedState;            // the camera F9 copies into g_terrainSharedState
-};
 extern PCCamera g_terrainSharedState;  // the visibility camera while F9 has frozen it
 extern int g_terrainToggle314;
 extern int g_terrainToggle718;

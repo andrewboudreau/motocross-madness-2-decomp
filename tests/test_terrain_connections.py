@@ -96,8 +96,8 @@ PARTIAL = (
     # Grid1.h's ReadExtraData declaration ($L9376 -> $L9378) and Terrain.h's
     # TerrainPeakHold typedef going (W6 T2, $L9378 -> $L9377) renumber it
     # again; the body bytes and the other 64 relocation records are identical.
-    # Griddraw.h's and Grid1.h's renderer views going (W6 T4) renumber it once
-    # more; the raw body pin is unchanged.
+    # Griddraw.h's, Grid1.h's and Terrain's render target views going (W6 T4)
+    # renumber it once more; the raw body pin is unchanged.
     ('?Load@Terrain@@', 0x5059d0),
     # Intentional cell-conversion repair, verified at the actual first-cell
     # boundary in test_terrain_cell_conversion; full interpolation remains partial.

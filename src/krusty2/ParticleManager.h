@@ -49,17 +49,6 @@ public:
                                               IDirect3DVertexBuffer7** buffer, unsigned long flags);
 };
 
-// GameObject::renderContext as Create walks it: its device, then the
-// device's Direct3D object.
-struct ParticleDeviceHolder {
-    char field_0x00[0x194];
-    ParticleDirect3D* direct3D;
-};
-struct ParticleRenderContext {
-    char field_0x00[4];
-    ParticleDeviceHolder* device;
-};
-
 // The sprite sheet: the TextureMap that TerrainLoadTexture returns. Create
 // builds its surface with CreateTextureSurface; the destructor releases it.
 class ParticleTexture : public BaseObject {

@@ -51,18 +51,18 @@ python tools/run_physics_samples.py --strict --source src/krusty2/Terrain.cpp \
 - `transform` (at 0xc44) is the 16 floats the constructor copies from
   IdentityMatrix `0x004a1410` ([MATRIX_UTIL.md](MATRIX_UTIL.md)); Render3D
   sets it as the world matrix.
-- `TerrainHost` is the render context as Load and OnControlPress read it: its
-  display (PCVideoCard) holds its IDirectDraw7 (`TerrainDirectDraw`) at 0x190,
-  whose slot 5 is CreatePalette (Load passes 0x44, DDPCAPS_8BIT |
-  DDPCAPS_ALLOW256, and 256 entries); its +8 member is the camera that F9
-  copies into the frozen visibility camera
+- Load reaches the render context's display (PCVideoCard) and its
+  IDirectDraw7 at 0x190, which it calls through `TerrainDirectDraw`: slot 5
+  is CreatePalette (Load passes 0x44, DDPCAPS_8BIT | DDPCAPS_ALLOW256, and
+  256 entries). OnControlPress's F9 copies the render context's current
+  camera into the frozen visibility camera
   ([FROZEN_CAMERA_CONNECTIONS.md](FROZEN_CAMERA_CONNECTIONS.md),
   [TERRAIN_SUPPORT.md](TERRAIN_SUPPORT.md)).
 - `TerrainDevice` is the render target's IDirect3DDevice7 at 0x50, up to
   ValidateDevice (slot 38; SetTexture is 35), whose parameter
-  RenderInterfaces.h's copy does not declare. `TerrainRenderTarget`
-  is PCRenderTarget, with the slot names of D3DIMSoultreeShadow.cpp; Render3D
-  prints the differences of its transform and triangle counts over the call.
+  RenderInterfaces.h's copy does not declare. Render3D calls the render
+  target through RenderTarget and prints the differences of its
+  verticesDrawn and trianglesDrawn counts over the call.
 - The profile page's peak-hold timers are PeakHolds (PeakHold.h).
 - `field_0xbe8` is the fourth dword of the file header, read after the
   palette; what is known of its role is in

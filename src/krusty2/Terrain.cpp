@@ -20,6 +20,7 @@
 #include "Grid1.h"
 #include "Camera.h"
 #include "PCCamera.h"
+#include "PCRenderTarget.h"
 
 struct Vec3;
 float Vec3DotCall(const Vec3* a, const Vec3* b);
@@ -200,7 +201,7 @@ Terrain* Terrain::Load(RenderTarget* host, TerrainStream* stream, int loadChildr
             entries[i].blue = colors[i * 3 + 2];
             entries[i].flags = 0;
         }
-        TerrainDirectDraw* directDraw = ((TerrainHost*)renderContext)->display->directDraw;
+        TerrainDirectDraw* directDraw = (TerrainDirectDraw*)renderContext->targetDisplay->directDraw;
         if (directDraw->CreatePalette(0x44, entries, &directDrawPalette, NULL) != 0)
             goto fail;
     } else {
@@ -327,24 +328,6 @@ public:
     virtual long __stdcall SetTextureStageState();
     virtual long __stdcall ValidateDevice(unsigned long* passes);
 };
-// The render target (a PCRenderTarget) as Render3D uses it.
-class TerrainRenderTarget {
-public:
-    virtual void Slot0(); virtual void Slot1(); virtual void Slot2(); virtual void Slot3();
-    virtual void Slot4(); virtual void Slot5();
-    virtual long GetTextureStageState(int stage, int type, int* value);
-    virtual long SetTextureStageState(int stage, int type, int value);
-    virtual void SetRenderState(int state, int value, int force);
-    virtual long GetRenderState(int state, int* value);
-    void* display;
-    Camera* camera;
-    char pad_0x0c[0x38 - 0x0c];
-    int transformCount;                                        // the profile page's Total Transforms
-    char pad_0x3c[0x44 - 0x3c];
-    int triangleCount;                                         // the profile page's Total Triangles
-    char pad_0x48[0x50 - 0x48];
-    TerrainDevice* device;
-};
 // The profile page's timings and counters.
 int g_terrainAgeTime0;     // "AgeTime", first value
 int g_terrainAgeTime1;     // "AgeTime", second value
@@ -381,8 +364,8 @@ int Terrain::Render3D()
 {
     if (!g_terrainToggle718)
         return 1;
-    int transforms = ((TerrainRenderTarget*)renderContext)->transformCount;
-    int triangles = ((TerrainRenderTarget*)renderContext)->triangleCount;
+    int transforms = renderContext->verticesDrawn;
+    int triangles = renderContext->trianglesDrawn;
     int previousTag = g_MemTagStack->Push("Terrain");
     unsigned int start = ReadClock();
 
@@ -416,25 +399,25 @@ int Terrain::Render3D()
                 canSinglePassDual = 0;
                 lowestQualityOverride = 0;
                 if (detailTexture) {
-                    ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0xb, 1);
-                    ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 0xb, 0);
-                    ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 2, 2);
-                    ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 1, 2);
-                    ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 4, 1);
-                    ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 2, 2);
-                    ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 3, 1);
-                    ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 5, 2);
-                    ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 4, 2);
-                    ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 1, 0xd);
-                    ((TerrainRenderTarget*)renderContext)->device->SetTexture(0, ((TerrainSurfaceBase*)ownedObjects[0])->textureSurface);
-                    ((TerrainRenderTarget*)renderContext)->device->SetTexture(1, detailTexture->textureSurface);
+                    renderContext->SetTextureStageState(0, 0xb, 1);
+                    renderContext->SetTextureStageState(1, 0xb, 0);
+                    renderContext->SetTextureStageState(0, 2, 2);
+                    renderContext->SetTextureStageState(0, 1, 2);
+                    renderContext->SetTextureStageState(0, 4, 1);
+                    renderContext->SetTextureStageState(1, 2, 2);
+                    renderContext->SetTextureStageState(1, 3, 1);
+                    renderContext->SetTextureStageState(1, 5, 2);
+                    renderContext->SetTextureStageState(1, 4, 2);
+                    renderContext->SetTextureStageState(1, 1, 0xd);
+                    ((TerrainDevice*)((PCRenderTarget*)renderContext)->device)->SetTexture(0, ((TerrainSurfaceBase*)ownedObjects[0])->textureSurface);
+                    ((TerrainDevice*)((PCRenderTarget*)renderContext)->device)->SetTexture(1, detailTexture->textureSurface);
                     unsigned long passes = 0;
-                    ((TerrainRenderTarget*)renderContext)->device->ValidateDevice(&passes);
-                    ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0xb, 0);
-                    ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 0xb, 1);
-                    ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 1, 1);
-                    ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 4, 1);
-                    ((TerrainRenderTarget*)renderContext)->device->SetTexture(1, NULL);
+                    ((TerrainDevice*)((PCRenderTarget*)renderContext)->device)->ValidateDevice(&passes);
+                    renderContext->SetTextureStageState(0, 0xb, 0);
+                    renderContext->SetTextureStageState(1, 0xb, 1);
+                    renderContext->SetTextureStageState(1, 1, 1);
+                    renderContext->SetTextureStageState(1, 4, 1);
+                    ((TerrainDevice*)((PCRenderTarget*)renderContext)->device)->SetTexture(1, NULL);
                     LpGame->SetRegistryInt(key, passes == 1);
                     if (passes == 1) {
                         canSinglePassDual = 1;
@@ -451,10 +434,10 @@ int Terrain::Render3D()
     }
 
     int savedPerspective;
-    ((TerrainRenderTarget*)renderContext)->GetRenderState(4, &savedPerspective);
+    renderContext->GetRenderState(4, &savedPerspective);
     int savedShade;
-    ((TerrainRenderTarget*)renderContext)->GetRenderState(9, &savedShade);
-    ((TerrainRenderTarget*)renderContext)->camera->SetWorldMatrix((const Matrix4*)&transform);
+    renderContext->GetRenderState(9, &savedShade);
+    renderContext->currentCamera->SetWorldMatrix((const Matrix4*)&transform);
     indicesDrawn = 0;
     verticesDrawn = 0;
     {
@@ -467,78 +450,78 @@ int Terrain::Render3D()
     }
 
     if (!hasLightManager && !g_terrainQualityValue) {
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 1, 2);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 2, 2);
+        renderContext->SetTextureStageState(0, 1, 2);
+        renderContext->SetTextureStageState(0, 2, 2);
     } else {
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 1, 4);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 2, 2);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 3, 0);
+        renderContext->SetTextureStageState(0, 1, 4);
+        renderContext->SetTextureStageState(0, 2, 2);
+        renderContext->SetTextureStageState(0, 3, 0);
         if (LpGame->bladeRenderer)
-            ((TerrainRenderTarget*)renderContext)->SetRenderState(9, 1, 0);
+            renderContext->SetRenderState(9, 1, 0);
         else
-            ((TerrainRenderTarget*)renderContext)->SetRenderState(9, 2, 0);
+            renderContext->SetRenderState(9, 2, 0);
     }
-    ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 4, 1);
+    renderContext->SetTextureStageState(0, 4, 1);
 
     if (lowestQualityOverride && detailTexture) {
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x10, LpGame->magFilter);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x11, LpGame->minFilter);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x12, LpGame->mipFilter);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 0x10, LpGame->magFilter);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 0x11, LpGame->minFilter);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 0x12, LpGame->mipFilter);
+        renderContext->SetTextureStageState(0, 0x10, LpGame->magFilter);
+        renderContext->SetTextureStageState(0, 0x11, LpGame->minFilter);
+        renderContext->SetTextureStageState(0, 0x12, LpGame->mipFilter);
+        renderContext->SetTextureStageState(1, 0x10, LpGame->magFilter);
+        renderContext->SetTextureStageState(1, 0x11, LpGame->minFilter);
+        renderContext->SetTextureStageState(1, 0x12, LpGame->mipFilter);
         closeUpStateSet = 0;
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0xb, 1);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 0xb, 0);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 2, 2);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 1, 2);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 4, 1);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 2, 2);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 3, 1);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 5, 2);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 4, 2);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 1, 0xd);
-        ((TerrainRenderTarget*)renderContext)->SetRenderState(0x1d, 0, 0);
-        ((TerrainRenderTarget*)renderContext)->device->SetTexture(1, detailTexture->textureSurface);
+        renderContext->SetTextureStageState(0, 0xb, 1);
+        renderContext->SetTextureStageState(1, 0xb, 0);
+        renderContext->SetTextureStageState(0, 2, 2);
+        renderContext->SetTextureStageState(0, 1, 2);
+        renderContext->SetTextureStageState(0, 4, 1);
+        renderContext->SetTextureStageState(1, 2, 2);
+        renderContext->SetTextureStageState(1, 3, 1);
+        renderContext->SetTextureStageState(1, 5, 2);
+        renderContext->SetTextureStageState(1, 4, 2);
+        renderContext->SetTextureStageState(1, 1, 0xd);
+        renderContext->SetRenderState(0x1d, 0, 0);
+        ((TerrainDevice*)((PCRenderTarget*)renderContext)->device)->SetTexture(1, detailTexture->textureSurface);
         if (!((DrawableGridNode*)heightField)->DrawVisibleWithDetail(renderContext, reinterpret_cast<int>(detailTexture)))
             return 0;
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0xb, 0);
+        renderContext->SetTextureStageState(0, 0xb, 0);
     } else {
         if (!LpGame->bladeRenderer && detailTexture && g_terrainQualityValue) {
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 1, 4);
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 2, 2);
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 3, 0);
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 4, 1);
-            ((TerrainRenderTarget*)renderContext)->SetRenderState(0x1d, 1, 0);
+            renderContext->SetTextureStageState(0, 1, 4);
+            renderContext->SetTextureStageState(0, 2, 2);
+            renderContext->SetTextureStageState(0, 3, 0);
+            renderContext->SetTextureStageState(0, 4, 1);
+            renderContext->SetRenderState(0x1d, 1, 0);
             ((DrawableGridNode*)heightField)->DrawVisible(renderContext);
-            ((TerrainRenderTarget*)renderContext)->SetRenderState(0x1d, 0, 0);
+            renderContext->SetRenderState(0x1d, 0, 0);
         } else {
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 1, 2);
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 2, 2);
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 4, 1);
-            ((TerrainRenderTarget*)renderContext)->SetRenderState(0x1d, 0, 0);
+            renderContext->SetTextureStageState(0, 1, 2);
+            renderContext->SetTextureStageState(0, 2, 2);
+            renderContext->SetTextureStageState(0, 4, 1);
+            renderContext->SetRenderState(0x1d, 0, 0);
             ((DrawableGridNode*)heightField)->DrawVisible(renderContext);
         }
         if (!LpGame->bladeRenderer && detailTexture && g_terrainQualityValue) {
             detailTexture->SetAsTexture();
-            ((TerrainRenderTarget*)renderContext)->SetRenderState(0x1b, 1, 0);
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 1, 4);
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 2, 2);
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 3, 0);
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 4, 2);
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 5, 2);
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x10, LpGame->magFilter);
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x11, 2);
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x12, 1);
+            renderContext->SetRenderState(0x1b, 1, 0);
+            renderContext->SetTextureStageState(0, 1, 4);
+            renderContext->SetTextureStageState(0, 2, 2);
+            renderContext->SetTextureStageState(0, 3, 0);
+            renderContext->SetTextureStageState(0, 4, 2);
+            renderContext->SetTextureStageState(0, 5, 2);
+            renderContext->SetTextureStageState(0, 0x10, LpGame->magFilter);
+            renderContext->SetTextureStageState(0, 0x11, 2);
+            renderContext->SetTextureStageState(0, 0x12, 1);
             if (!((DrawableGridNode*)heightField)->DrawVisibleWithDetail(renderContext, reinterpret_cast<int>(detailTexture)))
                 return 0;
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x10, LpGame->magFilter);
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x11, LpGame->minFilter);
-            ((TerrainRenderTarget*)renderContext)->SetTextureStageState(0, 0x12, LpGame->mipFilter);
+            renderContext->SetTextureStageState(0, 0x10, LpGame->magFilter);
+            renderContext->SetTextureStageState(0, 0x11, LpGame->minFilter);
+            renderContext->SetTextureStageState(0, 0x12, LpGame->mipFilter);
         }
     }
-    ((TerrainRenderTarget*)renderContext)->SetRenderState(4, savedPerspective, 0);
-    ((TerrainRenderTarget*)renderContext)->SetRenderState(9, savedShade, 0);
+    renderContext->SetRenderState(4, savedPerspective, 0);
+    renderContext->SetRenderState(9, savedShade, 0);
     indicesDrawn /= 3;
     GameObject::Render3D();
     g_terrainRender3DTicks = ReadClock() - start;
@@ -592,9 +575,9 @@ int Terrain::Render3D()
         LpGame->debugOverlay->Print(g_terrainDebugPage, "Total%           3d (%d)",
                                                       g_terrainTotalTicks, g_terrainTotalPeak.Peak());
         LpGame->debugOverlay->Print(g_terrainDebugPage, "Total Transforms %d",
-                                                      ((TerrainRenderTarget*)renderContext)->transformCount - transforms);
+                                                      renderContext->verticesDrawn - transforms);
         LpGame->debugOverlay->Print(g_terrainDebugPage, "Total Triangles  %d",
-                                                      ((TerrainRenderTarget*)renderContext)->triangleCount - triangles);
+                                                      renderContext->trianglesDrawn - triangles);
         LpGame->debugOverlay->Print(g_terrainDebugPage, "CanSinglePassDual %s",
                                                       canSinglePassDual ? "TRUE" : "FALSE");
         LpGame->debugOverlay->Print(g_terrainDebugPage, "SinglePassDual    %s",
@@ -602,9 +585,9 @@ int Terrain::Render3D()
     }
     g_MemTagStack->Pop(previousTag);
     if (lowestQualityOverride) {
-        ((TerrainRenderTarget*)renderContext)->device->SetTexture(1, NULL);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 1, 1);
-        ((TerrainRenderTarget*)renderContext)->SetTextureStageState(1, 4, 1);
+        ((TerrainDevice*)((PCRenderTarget*)renderContext)->device)->SetTexture(1, NULL);
+        renderContext->SetTextureStageState(1, 1, 1);
+        renderContext->SetTextureStageState(1, 4, 1);
     }
     return 1;
 }
@@ -1136,7 +1119,7 @@ int Terrain::OnControlPress(ControlEvent* event, InputButtonState*)
         g_terrainToggle314 = 1 - g_terrainToggle314;
         if (g_terrainToggle314)
             // a byte copy, vtable pointer included
-            memcpy(&g_terrainSharedState, ((TerrainHost*)renderContext)->sharedState, sizeof(PCCamera));
+            memcpy(&g_terrainSharedState, renderContext->currentCamera, sizeof(PCCamera));
         return 1;
     }
     if (TestInputEvent(DIK_1, 0, event, 0x80)) {
