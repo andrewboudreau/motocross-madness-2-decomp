@@ -970,20 +970,20 @@ int DrawableGridNode::AppendCornerTriangle(int n, int x, int z, int dx, int dz)
 }
 
 // Draws the whole grid: the quadrant walk from the full 16 x 16 cells.
-int DrawableGridNode::DrawVisible(void* target)
+int DrawableGridNode::DrawVisible(RenderTarget* target)
 {
     return DrawVisibleQuadrants(target, 0, 0, 16, 0, 0);
 }
 
 // The same walk with the detail-pass argument (Terrain::Render3D passes its detail texture)
-int DrawableGridNode::DrawVisibleWithDetail(void* target, int detailPass)
+int DrawableGridNode::DrawVisibleWithDetail(RenderTarget* target, int detailPass)
 {
     return DrawVisibleQuadrants(target, 0, 0, 16, 0, detailPass);
 }
 
 // The same quadrant walk as WalkVisibleQuadrants; 4-cell blocks go to
 // DrawVisibleBlock.
-int DrawableGridNode::DrawVisibleQuadrants(void* target, int x, int z, int size, int quad, int detailPass)
+int DrawableGridNode::DrawVisibleQuadrants(RenderTarget* target, int x, int z, int size, int quad, int detailPass)
 {
     if (!data->b0 || data->b3) {
         size >>= 1;
@@ -1013,7 +1013,7 @@ int DrawableGridNode::DrawVisibleQuadrants(void* target, int x, int z, int size,
 // Draws one 4-cell block from this node's buffers when it has
 // geometry and passed the frustum test, then walks the child nodes.
 //! codegen: all four range values set in each arm, the counts from the records -> GRIDDRAW.md#drawablegridnodedrawvisibleblock
-int DrawableGridNode::DrawVisibleBlock(void* target, int x, int z, int size, int quad, int detailPass)
+int DrawableGridNode::DrawVisibleBlock(RenderTarget* target, int x, int z, int size, int quad, int detailPass)
 {
     int vertexStart;
     int indexStart;

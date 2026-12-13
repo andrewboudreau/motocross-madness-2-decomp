@@ -15,6 +15,7 @@ struct GridVertex;
 class Camera;
 class ManagedTexture;
 class LightManager;
+class RenderTarget;
 
 // The grid caches share AgeManager's manager and entry records.
 // Eviction receives owner and context; callbacks may ignore the second value.
@@ -272,10 +273,10 @@ public:
     void EmitLeafEdgeFan(int x, int z, int dx, int dz, int n);
     int EmitEdgeTriangles(int level, int n, int x, int z, int dx, int dz, int* closed);
     int AppendCornerTriangle(int n, int x, int z, int dx, int dz);
-    int DrawVisible(void* target);
-    int DrawVisibleWithDetail(void* target, int detailPass);
-    int DrawVisibleQuadrants(void* target, int x, int z, int size, int quad, int detailPass);
-    int DrawVisibleBlock(void* target, int x, int z, int size, int quad, int detailPass);
+    int DrawVisible(RenderTarget* target);
+    int DrawVisibleWithDetail(RenderTarget* target, int detailPass);
+    int DrawVisibleQuadrants(RenderTarget* target, int x, int z, int size, int quad, int detailPass);
+    int DrawVisibleBlock(RenderTarget* target, int x, int z, int size, int quad, int detailPass);
     void SubmitUnlitRange(int detailPass, GridVertex* vertices, int vertexCount, unsigned short* indices,
                                int indexCount, int block);
     void SubmitLitRange(int detailPass, GridVertex* vertices, int vertexCount, unsigned short* indices,

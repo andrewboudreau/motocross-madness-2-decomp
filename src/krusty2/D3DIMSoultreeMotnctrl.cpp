@@ -155,7 +155,7 @@ public:
     virtual void CopyFrom(ModelObject* source);  // copies the node tree of 'source'
     virtual void ModelSlot8();
     // Loads the model 'name'.
-    virtual void Load(void* owner, const char* name, const LightManager* lights, const TextureContext* textures, int useOptions);
+    virtual void Load(RenderTarget* owner, const char* name, const LightManager* lights, const TextureContext* textures, int useOptions);
     char pad_0x38[0x240 - 0x38];
     int textureManager;                          // these three go to each material
     int textureFormat;
