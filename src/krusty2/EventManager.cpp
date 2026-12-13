@@ -629,7 +629,7 @@ int EventManager::CreatePodiumScene()
             character->SetMotion(podiumMotions[slot]);
             character->motionTime = 0.0f;
             if (racer) {
-                SoultreeMaterial** texture = ((D3DIMSoultreeObject*)racer->riderCharacter->modelNode)->materialTable;
+                SoultreeMaterial** texture = static_cast<D3DIMSoultreeObject*>(racer->riderCharacter->modelNode)->materialTable;
                 if (texture)
                     PODIUM_MODEL(character)->ReplaceMaterialTexture(0, (*texture)->textureName, &context);
             }

@@ -323,7 +323,7 @@ void KrustyUI::BuildGarageScene(int value)
         ProjectedShadow* projected = new(__FILE__, 386) ProjectedShadow(1);
         shadow = projected->Init(KRUSTYUI_TARGET, LpGame->textureManager);
         D3DIMSoultreeShadow* link = new(__FILE__, 390) D3DIMSoultreeShadow(1);
-        shadowLink = link->Attach(renderContext, (D3DIMSoultreeObject*)garageCharacter->modelNode, shadow);
+        shadowLink = link->Attach(renderContext, static_cast<D3DIMSoultreeObject*>(garageCharacter->modelNode), shadow);
         garageScene->AppendChild(shadowLink, -1);
         if (shadow)
             garageScene->AppendChild(shadow, -1);
@@ -357,8 +357,8 @@ void KrustyUI::BuildGarageScene(int value)
             painter.PaintNumber(reinterpret_cast<D3DIMSoultreeObject*>(bike->modelNode), LpGame->mode.plateNumber);
         }
         if (shadow) {
-            shadow->AddCaster((D3DIMSoultreeObject*)manufacturers[0].uiModel->modelNode);
-            shadow->AddCaster((D3DIMSoultreeObject*)riderPreview->modelNode);
+            shadow->AddCaster(static_cast<D3DIMSoultreeObject*>(manufacturers[0].uiModel->modelNode));
+            shadow->AddCaster(static_cast<D3DIMSoultreeObject*>(riderPreview->modelNode));
             s468 = garageFocus;
             s468.y += 40.0f;
             s468.x += 15.0f;

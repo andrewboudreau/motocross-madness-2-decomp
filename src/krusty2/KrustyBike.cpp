@@ -1514,14 +1514,14 @@ GameObject* KrustyBike::Load(RenderTarget* context, const char* engineName, cons
     bikeAndRiderCollision->AddIgnoredOwner(rearWheel);
     if (this->race->forceHighLod) {
         reinterpret_cast<D3DIMSoultreeObject*>(modelNode)->SetLowestLod(0);
-        ((D3DIMSoultreeObject*)riderCharacter->modelNode)->SetLowestLod(0);
+        static_cast<D3DIMSoultreeObject*>(riderCharacter->modelNode)->SetLowestLod(0);
         reinterpret_cast<D3DIMSoultreeObject*>(modelNode)->SetLod(0);
-        ((D3DIMSoultreeObject*)riderCharacter->modelNode)->SetLod(0);
+        static_cast<D3DIMSoultreeObject*>(riderCharacter->modelNode)->SetLod(0);
     } else {
         reinterpret_cast<D3DIMSoultreeObject*>(modelNode)->SetLowestLod(1);
-        ((D3DIMSoultreeObject*)riderCharacter->modelNode)->SetLowestLod(1);
+        static_cast<D3DIMSoultreeObject*>(riderCharacter->modelNode)->SetLowestLod(1);
         reinterpret_cast<D3DIMSoultreeObject*>(modelNode)->SetLod(1);
-        ((D3DIMSoultreeObject*)riderCharacter->modelNode)->SetLod(1);
+        static_cast<D3DIMSoultreeObject*>(riderCharacter->modelNode)->SetLod(1);
     }
     if (isGhost) {
         SetSpawnProtection(1, 0.0f, 1);
@@ -1536,7 +1536,7 @@ GameObject* KrustyBike::Load(RenderTarget* context, const char* engineName, cons
         MorphBastardModifier* morph = new(__FILE__, 2193) MorphBastardModifier(1);
         morph->LoadParameterFile(context, "RiderMorph.mbf", riderCharacter->modelNode);
         GameObject::AppendChild(morph, -1);
-        ((D3DIMSoultreeObject*)riderCharacter->modelNode)->AddSecondModifier(morph);
+        static_cast<D3DIMSoultreeObject*>(riderCharacter->modelNode)->AddSecondModifier(morph);
     }
     UpdateRiderPose(0.001f);
     return this;
@@ -3532,8 +3532,8 @@ void KrustyBike::SetSpawnProtection(int protect, float duration, int forced)
         if (protect) {
             if (!spawnProtected) {
                 if (isGhost) {
-                    ((D3DIMSoultreeObject*)modelNode)->AddModifier((GameObject*)ghostMod);
-                    ((D3DIMSoultreeObject*)riderCharacter->modelNode)->AddModifier((GameObject*)ghostMod);
+                    static_cast<D3DIMSoultreeObject*>(modelNode)->AddModifier((GameObject*)ghostMod);
+                    static_cast<D3DIMSoultreeObject*>(riderCharacter->modelNode)->AddModifier((GameObject*)ghostMod);
                     ((GhostMod1*)ghostMod)->StartFade(0);
                 }
                 ApplySpawnCollisionIgnores(1);
@@ -3554,8 +3554,8 @@ void KrustyBike::SetSpawnProtection(int protect, float duration, int forced)
     if (protect) {
         if (!spawnProtected) {
             if (isGhost) {
-                ((D3DIMSoultreeObject*)modelNode)->AddModifier((GameObject*)ghostMod);
-                ((D3DIMSoultreeObject*)riderCharacter->modelNode)->AddModifier((GameObject*)ghostMod);
+                static_cast<D3DIMSoultreeObject*>(modelNode)->AddModifier((GameObject*)ghostMod);
+                static_cast<D3DIMSoultreeObject*>(riderCharacter->modelNode)->AddModifier((GameObject*)ghostMod);
                 ((GhostMod1*)ghostMod)->StartFade(duration);
             }
             ApplySpawnCollisionIgnores(1);
@@ -3628,8 +3628,8 @@ int KrustyBike::Tick(float dt)
             spawnProtected = 0;
             spawnProtectEndPending = 0;
             if (isGhost) {
-                ((D3DIMSoultreeObject*)modelNode)->RemoveModifier((GameObject*)ghostMod);
-                ((D3DIMSoultreeObject*)riderCharacter->modelNode)->RemoveModifier((GameObject*)ghostMod);
+                static_cast<D3DIMSoultreeObject*>(modelNode)->RemoveModifier((GameObject*)ghostMod);
+                static_cast<D3DIMSoultreeObject*>(riderCharacter->modelNode)->RemoveModifier((GameObject*)ghostMod);
             }
             ApplySpawnCollisionIgnores(0);
         }

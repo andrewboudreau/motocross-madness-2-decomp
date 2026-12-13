@@ -1012,7 +1012,7 @@ GameObject* Bike::LoadBike(RenderTarget* context, const char* engineName, const 
                 GameObject::renderContext, riderModel, lights, textures, 1, 1), -1))
         riderCharacter = NULL;
     if (lights && lights->isEnabled)
-        ((D3DIMSoultreeObject*)riderCharacter->modelNode)->SetUseLighting(1);
+        static_cast<D3DIMSoultreeObject*>(riderCharacter->modelNode)->SetUseLighting(1);
     if (textures)
         loadTextures = *textures;
     bodyForward = kVec3ZAxis;
@@ -1600,7 +1600,7 @@ void Bike::UpdateAirborneState(int nowAirborne)
 void Bike::RemoveFromRace()
 {
     Vehicle::RemoveFromRace();
-    ((D3DIMSoultreeObject*)riderCharacter->modelNode)->ClearScreenRects();
+    static_cast<D3DIMSoultreeObject*>(riderCharacter->modelNode)->ClearScreenRects();
 }
 
 // a . b, summed z + (x + y).

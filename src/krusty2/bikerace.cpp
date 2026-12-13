@@ -800,11 +800,11 @@ int BikeRace::CreateRacers(RenderTarget* owner, LightManager* lights, TextureCon
                                            replayVcr, 0, !(circuit->careerFlags & 2));
         AppendChild(localRacer, -1);
         LpGame->ui->ResolveBikeFile(circuit->racers[0].bikeName, ownBikeTexture, 0x3f);
-        ((D3DIMSoultreeObject*)localRacer->modelNode)->ReplaceMaterialTexture(0, ownBikeTexture, textures);
+        static_cast<D3DIMSoultreeObject*>(localRacer->modelNode)->ReplaceMaterialTexture(0, ownBikeTexture, textures);
         if (!(circuit->careerFlags & 2)) {
             LpGame->ui->ResolveRiderFile(circuit->racers[0].riderModel, ownRiderTexture,
                                                              0x3f);
-            ((D3DIMSoultreeObject*)localRacer->riderCharacter->modelNode)->ReplaceMaterialTexture(0, ownRiderTexture, textures);
+            static_cast<D3DIMSoultreeObject*>(localRacer->riderCharacter->modelNode)->ReplaceMaterialTexture(0, ownRiderTexture, textures);
         }
         if (LpGame->mode.raceSettings.raceMode == kRaceModeSingleEvent) {
             id = 1;
@@ -840,8 +840,8 @@ int BikeRace::CreateRacers(RenderTarget* owner, LightManager* lights, TextureCon
                                                           racer->racerName, 0, id, (const KbBikeSetup*)&setup, 1, 1, particleManager,
                                                           raceScene, replayVcr, skill, 1);
                 AppendChild(aiRacers[n - 1], -1);
-                ((D3DIMSoultreeObject*)aiRacers[n - 1]->modelNode)->ReplaceMaterialTexture(0, racer->bikeName, textures);
-                ((D3DIMSoultreeObject*)aiRacers[n - 1]->riderCharacter->modelNode)->ReplaceMaterialTexture(0, racer->riderModel,
+                static_cast<D3DIMSoultreeObject*>(aiRacers[n - 1]->modelNode)->ReplaceMaterialTexture(0, racer->bikeName, textures);
+                static_cast<D3DIMSoultreeObject*>(aiRacers[n - 1]->riderCharacter->modelNode)->ReplaceMaterialTexture(0, racer->riderModel,
                                                                                      textures);
                 id++;
             }
@@ -912,8 +912,8 @@ int BikeRace::CreateRacers(RenderTarget* owner, LightManager* lights, TextureCon
             Release();
             return 0;
         }
-        ((D3DIMSoultreeObject*)localRacer->modelNode)->ReplaceMaterialTexture(0, bikeTexture, textures);
-        ((D3DIMSoultreeObject*)localRacer->riderCharacter->modelNode)->ReplaceMaterialTexture(0, riderTexture, textures);
+        static_cast<D3DIMSoultreeObject*>(localRacer->modelNode)->ReplaceMaterialTexture(0, bikeTexture, textures);
+        static_cast<D3DIMSoultreeObject*>(localRacer->riderCharacter->modelNode)->ReplaceMaterialTexture(0, riderTexture, textures);
         if (!LpGame->mode.raceSettings.treeCollision) {
             localRacer->collisionObject->ignoreVegetation = 1;
             ((CollisionObject*)localRacer->frontWheel)->ignoreVegetation = 1;
@@ -972,8 +972,8 @@ int BikeRace::CreateRacers(RenderTarget* owner, LightManager* lights, TextureCon
                     ((CollisionObject*)racerSlots[j]->frontWheel)->ignoreVegetation = 1;
                     ((CollisionObject*)racerSlots[j]->rearWheel)->ignoreVegetation = 1;
                 }
-                ((D3DIMSoultreeObject*)racerSlots[j]->modelNode)->ReplaceMaterialTexture(0, ownBikeTexture, textures);
-                ((D3DIMSoultreeObject*)racerSlots[j]->riderCharacter->modelNode)->ReplaceMaterialTexture(0, ownRiderTexture, textures);
+                static_cast<D3DIMSoultreeObject*>(racerSlots[j]->modelNode)->ReplaceMaterialTexture(0, ownBikeTexture, textures);
+                static_cast<D3DIMSoultreeObject*>(racerSlots[j]->riderCharacter->modelNode)->ReplaceMaterialTexture(0, ownRiderTexture, textures);
                 racerSlots[j]->plateNumber = LpGame->mode.plateNumber;
                 if (replayVcr && LpGame->useReplayTape && !LpGame->playingReplay) {
                     replayVcr->SetRacer(playerId, 0, recordIndex++, LpGame->mode.profileName,
@@ -1018,12 +1018,12 @@ int BikeRace::CreateRacers(RenderTarget* owner, LightManager* lights, TextureCon
                 sprintf(message, "Net Bike%d not loaded\n", j);
             }
             LpGame->ui->ResolveBikeFile(LpGame->mode.racers[j].bikeName, bikeTexture, 0x3f);
-            ((D3DIMSoultreeObject*)racerSlots[j]->modelNode)->ReplaceMaterialTexture(0, bikeTexture, textures);
+            static_cast<D3DIMSoultreeObject*>(racerSlots[j]->modelNode)->ReplaceMaterialTexture(0, bikeTexture, textures);
             if (LpGame->GetRegistryInt("MPR", 0) == 123 && LpGame->mode.racers[j].hasMprSkin) {
-                ((D3DIMSoultreeObject*)racerSlots[j]->riderCharacter->modelNode)->ReplaceMaterialTexture(0, "MPR.tga", textures);
+                static_cast<D3DIMSoultreeObject*>(racerSlots[j]->riderCharacter->modelNode)->ReplaceMaterialTexture(0, "MPR.tga", textures);
             } else {
                 LpGame->ui->ResolveRiderFile(LpGame->mode.racers[j].riderName, riderTexture, 0x3f);
-                ((D3DIMSoultreeObject*)racerSlots[j]->riderCharacter->modelNode)->ReplaceMaterialTexture(0, riderTexture, textures);
+                static_cast<D3DIMSoultreeObject*>(racerSlots[j]->riderCharacter->modelNode)->ReplaceMaterialTexture(0, riderTexture, textures);
             }
             if (!LpGame->mode.raceSettings.treeCollision) {
                 racerSlots[j]->collisionObject->ignoreVegetation = 1;
@@ -1070,8 +1070,8 @@ int BikeRace::CreateRacers(RenderTarget* owner, LightManager* lights, TextureCon
                                        -1)) {
                 sprintf(message, "Net Bike%d not loaded\n", j);
             }
-            ((D3DIMSoultreeObject*)racerSlots[j]->modelNode)->ReplaceMaterialTexture(0, LpGame->mode.racers[j].bikeName, textures);
-            ((D3DIMSoultreeObject*)racerSlots[j]->riderCharacter->modelNode)->ReplaceMaterialTexture(0, LpGame->mode.racers[j].riderName, textures);
+            static_cast<D3DIMSoultreeObject*>(racerSlots[j]->modelNode)->ReplaceMaterialTexture(0, LpGame->mode.racers[j].bikeName, textures);
+            static_cast<D3DIMSoultreeObject*>(racerSlots[j]->riderCharacter->modelNode)->ReplaceMaterialTexture(0, LpGame->mode.racers[j].riderName, textures);
             if (!LpGame->mode.raceSettings.treeCollision) {
                 racerSlots[j]->collisionObject->ignoreVegetation = 1;
                 ((CollisionObject*)racerSlots[j]->frontWheel)->ignoreVegetation = 1;
@@ -1189,24 +1189,24 @@ int BikeRace::CreateRacers(RenderTarget* owner, LightManager* lights, TextureCon
                     char text[0x40];
                     COPY_TEXT(text, bikeTexture, 0x40);
                     LpGame->ui->ResolveBikeFile(text, bikeTexture, 0x3f);
-                    ((D3DIMSoultreeObject*)aiRacers[n]->modelNode)->ReplaceMaterialTexture(0, bikeTexture, textures);
+                    static_cast<D3DIMSoultreeObject*>(aiRacers[n]->modelNode)->ReplaceMaterialTexture(0, bikeTexture, textures);
                     COPY_TEXT(text, riderTexture, 0x40);
                     LpGame->ui->ResolveRiderFile(text, riderTexture, 0x3f);
-                    ((D3DIMSoultreeObject*)aiRacers[n]->riderCharacter->modelNode)->ReplaceMaterialTexture(0, riderTexture, textures);
+                    static_cast<D3DIMSoultreeObject*>(aiRacers[n]->riderCharacter->modelNode)->ReplaceMaterialTexture(0, riderTexture, textures);
                     aiRacers[n]->plateNumber = plate;
                     recordIndex++;
                 } else if (fromEvent) {
                     LpGame->ui->ResolveBikeFile(EventAi(n).bikeTexture, bikeTexture, 0x3f);
-                    ((D3DIMSoultreeObject*)aiRacers[n]->modelNode)->ReplaceMaterialTexture(0, bikeTexture, textures);
+                    static_cast<D3DIMSoultreeObject*>(aiRacers[n]->modelNode)->ReplaceMaterialTexture(0, bikeTexture, textures);
                     LpGame->ui->ResolveRiderFile(EventAi(n).riderTexture, riderTexture, 0x3f);
-                    ((D3DIMSoultreeObject*)aiRacers[n]->riderCharacter->modelNode)->ReplaceMaterialTexture(0, riderTexture, textures);
+                    static_cast<D3DIMSoultreeObject*>(aiRacers[n]->riderCharacter->modelNode)->ReplaceMaterialTexture(0, riderTexture, textures);
                     aiRacers[n]->plateNumber = plate;
                 } else {
                     LpGame->ui->ResolveBikeFile(UiBike(bikes[n]).texture, bikeTexture, 0x3f);
-                    ((D3DIMSoultreeObject*)aiRacers[n]->modelNode)->ReplaceMaterialTexture(0, bikeTexture, textures);
+                    static_cast<D3DIMSoultreeObject*>(aiRacers[n]->modelNode)->ReplaceMaterialTexture(0, bikeTexture, textures);
                     LpGame->ui->ResolveRiderFile(UiRider(riders[n]).modelFile, riderTexture,
                                                                      0x3f);
-                    ((D3DIMSoultreeObject*)aiRacers[n]->riderCharacter->modelNode)->ReplaceMaterialTexture(0, riderTexture, textures);
+                    static_cast<D3DIMSoultreeObject*>(aiRacers[n]->riderCharacter->modelNode)->ReplaceMaterialTexture(0, riderTexture, textures);
                     aiRacers[n]->plateNumber = plate;
                 }
                 if (!LpGame->mode.raceSettings.treeCollision) {
@@ -1269,8 +1269,8 @@ int BikeRace::CreateRacers(RenderTarget* owner, LightManager* lights, TextureCon
                                            -1)) {
                     sprintf(message, "Net Bike%d not loaded\n", j);
                 }
-                ((D3DIMSoultreeObject*)racerSlots[j]->modelNode)->ReplaceMaterialTexture(0, LpGame->mode.racers[j].bikeName, textures);
-                ((D3DIMSoultreeObject*)racerSlots[j]->riderCharacter->modelNode)->ReplaceMaterialTexture(0, LpGame->mode.racers[j].riderName, textures);
+                static_cast<D3DIMSoultreeObject*>(racerSlots[j]->modelNode)->ReplaceMaterialTexture(0, LpGame->mode.racers[j].bikeName, textures);
+                static_cast<D3DIMSoultreeObject*>(racerSlots[j]->riderCharacter->modelNode)->ReplaceMaterialTexture(0, LpGame->mode.racers[j].riderName, textures);
                 if (!LpGame->mode.raceSettings.treeCollision) {
                     racerSlots[j]->collisionObject->ignoreVegetation = 1;
                     ((CollisionObject*)racerSlots[j]->frontWheel)->ignoreVegetation = 1;
@@ -1826,7 +1826,7 @@ int BikeRace::Tick(float frameTime)
                         0x14);
                 name[0x14] = 0;
                 raceScene->ResolveSltPath(name);
-                model = (D3DIMSoultreeObject*)localRacer->modelNode;
+                model = static_cast<D3DIMSoultreeObject*>(localRacer->modelNode);
             } else if (targetKind == 0) {
                 strncpy(name, raceScene->staticModels->casters[targetIndex].fileName, 0x14);
                 name[0x14] = 0;
@@ -1836,7 +1836,7 @@ int BikeRace::Tick(float frameTime)
                 name[0x14] = 0;
                 SceneAnimation* entry = &raceScene->animationTable->entries[targetIndex];
                 if (entry->keyFramed) {
-                    model = (D3DIMSoultreeObject*)entry->character->modelNode;
+                    model = static_cast<D3DIMSoultreeObject*>(entry->character->modelNode);
                 } else {
                     model = entry->proceduralObject->carModel;
                 }
@@ -1938,7 +1938,7 @@ int BikeRace::Tick(float frameTime)
                     break;
                 }
                 COPY_TEXT(name, "rider.slt", 0x20);
-                model = (D3DIMSoultreeObject*)localRacer->riderCharacter->modelNode;
+                model = static_cast<D3DIMSoultreeObject*>(localRacer->riderCharacter->modelNode);
             } while (++pass < 2);
         }
     }
@@ -1981,8 +1981,8 @@ int BikeRace::AimCamera(int caster)
             raceCamera->StartFollowing(racerSlots[targetRacer]);
             if (raceShadow != NULL) {
                 raceShadow->ClearCasters();
-                raceShadow->AddCaster((D3DIMSoultreeObject*)racerSlots[targetRacer]->modelNode);
-                raceShadow->AddCaster((D3DIMSoultreeObject*)racerSlots[targetRacer]->riderCharacter->modelNode);
+                raceShadow->AddCaster(static_cast<D3DIMSoultreeObject*>(racerSlots[targetRacer]->modelNode));
+                raceShadow->AddCaster(static_cast<D3DIMSoultreeObject*>(racerSlots[targetRacer]->riderCharacter->modelNode));
             }
             if (LpGame->bajaEnduroEvent != NULL) {
                 KrustyBike* racer = racerSlots[targetRacer];
@@ -1995,8 +1995,8 @@ int BikeRace::AimCamera(int caster)
             raceCamera->StartFollowing(localRacer);
             if (raceShadow != NULL) {
                 raceShadow->ClearCasters();
-                raceShadow->AddCaster((D3DIMSoultreeObject*)localRacer->modelNode);
-                raceShadow->AddCaster((D3DIMSoultreeObject*)localRacer->riderCharacter->modelNode);
+                raceShadow->AddCaster(static_cast<D3DIMSoultreeObject*>(localRacer->modelNode));
+                raceShadow->AddCaster(static_cast<D3DIMSoultreeObject*>(localRacer->riderCharacter->modelNode));
             }
             if (LpGame->bajaEnduroEvent != NULL) {
                 KrustyBike* racer = localRacer;
@@ -2010,8 +2010,8 @@ int BikeRace::AimCamera(int caster)
             raceCamera->StartFollowing(aiRacers[index]);
             if (raceShadow != NULL) {
                 raceShadow->ClearCasters();
-                raceShadow->AddCaster((D3DIMSoultreeObject*)aiRacers[index]->modelNode);
-                raceShadow->AddCaster((D3DIMSoultreeObject*)aiRacers[index]->riderCharacter->modelNode);
+                raceShadow->AddCaster(static_cast<D3DIMSoultreeObject*>(aiRacers[index]->modelNode));
+                raceShadow->AddCaster(static_cast<D3DIMSoultreeObject*>(aiRacers[index]->riderCharacter->modelNode));
             }
             if (LpGame->bajaEnduroEvent != NULL) {
                 KrustyBike* racer = aiRacers[index];
@@ -3605,17 +3605,17 @@ int BikeRace::Render3D()
 void BikeRace::SetDetailLevel(int level)
 {
     g_ActiveLodSettings = LpGame->bladeRenderer ? g_BladeLodSettings : g_NonBladeLodSettings;
-    ((D3DIMSoultreeObject*)localRacer->modelNode)->ApplyLodSettings(level);
-    ((D3DIMSoultreeObject*)localRacer->riderCharacter->modelNode)->ApplyLodSettings(level);
+    static_cast<D3DIMSoultreeObject*>(localRacer->modelNode)->ApplyLodSettings(level);
+    static_cast<D3DIMSoultreeObject*>(localRacer->riderCharacter->modelNode)->ApplyLodSettings(level);
     if (LpGame->mode.raceSettings.raceMode != kRaceModeGhostRace) {
         for (int i = 0; i < LpGame->mode.raceSettings.aiRacerCount; i++) {
-            ((D3DIMSoultreeObject*)aiRacers[i]->modelNode)->ApplyLodSettings(level);
-            ((D3DIMSoultreeObject*)aiRacers[i]->riderCharacter->modelNode)->ApplyLodSettings(level);
+            static_cast<D3DIMSoultreeObject*>(aiRacers[i]->modelNode)->ApplyLodSettings(level);
+            static_cast<D3DIMSoultreeObject*>(aiRacers[i]->riderCharacter->modelNode)->ApplyLodSettings(level);
         }
     }
     for (int j = 0; j < LpGame->mode.raceSettings.networkPlayerCount; j++) {
-        ((D3DIMSoultreeObject*)racerSlots[j]->modelNode)->ApplyLodSettings(level);
-        ((D3DIMSoultreeObject*)racerSlots[j]->riderCharacter->modelNode)->ApplyLodSettings(level);
+        static_cast<D3DIMSoultreeObject*>(racerSlots[j]->modelNode)->ApplyLodSettings(level);
+        static_cast<D3DIMSoultreeObject*>(racerSlots[j]->riderCharacter->modelNode)->ApplyLodSettings(level);
     }
 }
 

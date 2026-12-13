@@ -16,13 +16,13 @@
 inline void KrustyBikeCamera::StartFollowing(KrustyBike* racer)
 {
     if (bike != NULL && !racer->race->forceHighLod) {
-        ((D3DIMSoultreeObject*)bike->modelNode)->SetLowestLod(1);
-        ((D3DIMSoultreeObject*)bike->riderCharacter->modelNode)->SetLowestLod(1);
-        if (((D3DIMSoultreeObject*)bike->modelNode)->currentLod == 0) {
-            ((D3DIMSoultreeObject*)bike->modelNode)->SetLod(1);
+        static_cast<D3DIMSoultreeObject*>(bike->modelNode)->SetLowestLod(1);
+        static_cast<D3DIMSoultreeObject*>(bike->riderCharacter->modelNode)->SetLowestLod(1);
+        if (static_cast<D3DIMSoultreeObject*>(bike->modelNode)->currentLod == 0) {
+            static_cast<D3DIMSoultreeObject*>(bike->modelNode)->SetLod(1);
         }
-        if (((D3DIMSoultreeObject*)bike->riderCharacter->modelNode)->currentLod == 0) {
-            ((D3DIMSoultreeObject*)bike->riderCharacter->modelNode)->SetLod(1);
+        if (static_cast<D3DIMSoultreeObject*>(bike->riderCharacter->modelNode)->currentLod == 0) {
+            static_cast<D3DIMSoultreeObject*>(bike->riderCharacter->modelNode)->SetLod(1);
         }
     }
     vehicle = racer;
@@ -36,8 +36,8 @@ inline void KrustyBikeCamera::StartFollowing(KrustyBike* racer)
     isSettled = 0;
     krustyBike = racer;
     if (!racer->race->forceHighLod) {
-        ((D3DIMSoultreeObject*)racer->modelNode)->SetLowestLod(0);
-        ((D3DIMSoultreeObject*)bike->riderCharacter->modelNode)->SetLowestLod(0);
+        static_cast<D3DIMSoultreeObject*>(racer->modelNode)->SetLowestLod(0);
+        static_cast<D3DIMSoultreeObject*>(bike->riderCharacter->modelNode)->SetLowestLod(0);
     }
     isSettled = 0;
 }
