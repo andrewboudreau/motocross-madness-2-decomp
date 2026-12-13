@@ -577,7 +577,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
                             dialogBackground->currentImage =
                                 new(__FILE__, 871) PCTextureMap((TextureMapManager*)dialogTextures, 1);
                             dialogBackground->currentImage->CreateSurface(
-                                file->bits, file->width, file->height, file->width, file->width, 0x22b, depth,
+                                file->bits, file->width, file->height, file->width, file->width, 555, depth,
                                 dialogPalette ? ((Palette8*)dialogPalette)->colorMapper : NULL,
                                 4, dialogPalette ? ((Palette8*)dialogPalette)->ddPalette : NULL, 0, 0, 2, 1, NULL,
                                 0x80, 0xff00ff);
@@ -3295,7 +3295,7 @@ UIFrame::UIFrame(const char* file, void* textures, int soundGroup, int duplicate
             frameTexture = new(__FILE__, 5011) PCTextureMap((TextureMapManager*)frameTextures, 1);
             Palette8* pal = (Palette8*)palette;
             frameTexture->CreateSurface(image->bits, image->width, image->height, image->width,
-                                            image->width, 0x22b, format,
+                                            image->width, 555, format,
                                             pal ? pal->colorMapper : NULL, 4,
                                             pal ? pal->ddPalette : NULL, 0, 0, 2, 1, NULL, 0x80, 0xff00ff);
             if (TextureHasColor(frameTexture, 0xff00ff))
@@ -3329,7 +3329,7 @@ int UIFrame::LoadFromStream(void* stream, int offset, void* palette)
             frameTexture = new(__FILE__, 5078) PCTextureMap((TextureMapManager*)frameTextures, 1);
             Palette8* pal = (Palette8*)palette;
             frameTexture->CreateSurface(image->bits, image->width, image->height, image->width,
-                                            image->width, 0x22b, format,
+                                            image->width, 555, format,
                                             pal ? pal->colorMapper : NULL, 4,
                                             pal ? pal->ddPalette : NULL, 0, 0, 2, 1, NULL, 0x80, 0xff00ff);
             if (TextureHasColor(frameTexture, 0xff00ff))
@@ -6957,10 +6957,10 @@ int TextureHasColor(TextureMap* texture, int key)
     if (bits) {
         int pixel;
         int green;
-        if (texture->mapFormat == 0x235) {
+        if (texture->mapFormat == 565) {
             pixel = (key >> 8) & 0xf800;
             green = (key >> 5) & 0x7e0;
-        } else if (texture->mapFormat == 0x22b) {
+        } else if (texture->mapFormat == 555) {
             pixel = (key >> 9) & 0x7c00;
             green = (key >> 6) & 0x3e0;
         } else {

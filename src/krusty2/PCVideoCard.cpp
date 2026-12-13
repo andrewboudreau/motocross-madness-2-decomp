@@ -754,7 +754,7 @@ int PCVideoCard::ProbePartialTextureUploads(RenderTarget* target)
         if (file) {
             image = new (__FILE__, 2078) PCTextureMap(NULL, 0);
             if (!image->CreateSurface(file->bits, file->width, file->height, file->width, file->width,
-                                      file->bitsPerPixel == 16 ? 0x22b : 0x378, render->surfacePixelFormat, NULL, 0,
+                                      file->bitsPerPixel == 16 ? 555 : 888, render->surfacePixelFormat, NULL, 0,
                                       render->targetDisplay->surfacePalette, 0, 0, 2, 1, NULL, 0x80, 0xff00ff)) {
                 FreeFile(file);
                 result = -2;
@@ -927,7 +927,7 @@ float MeanTextureChannelDifference(TextureMap* first, TextureMap* second)
     }
     unsigned short* a = (unsigned short*)firstBits;
     int firstSkip = firstPitch / sizeof(unsigned short) - first->textureWidth;
-    int is555 = first->mapFormat == 0x22b;
+    int is555 = first->mapFormat == 555;
     unsigned short* b = (unsigned short*)secondBits;
     int secondSkip = secondPitch / sizeof(unsigned short) - first->textureWidth;
     float total = 0.0f;

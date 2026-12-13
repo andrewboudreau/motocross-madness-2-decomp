@@ -199,7 +199,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
         if (!LpGame->sceneObject->OpenArchiveFile(stream, ecosystem, "rb", 0))
             sprintf(text, "No Ecosystem found in env file.  Ecosystem not preloaed.\n");
         else
-            PreloadEcosystem(LpGame->textureManager, ecosystem, stream, 0x115c);
+            PreloadEcosystem(LpGame->textureManager, ecosystem, stream, 4444);
     }
 
     // The texture detail levels: 0 keeps every texture, 1 and 2 halve them.
@@ -353,14 +353,14 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
         if (LpGame->texturesCached) {
             opaqueTextureGroup = (GameObject*)LpGame->textureManager->CreateGroup(
                 ((PCRenderTarget*)renderContext)->surfacePixelFormat, 0, 2, 1);
-            alphaTextureGroup = (GameObject*)LpGame->textureManager->CreateGroup(0x115c, 0, 2, 1);
+            alphaTextureGroup = (GameObject*)LpGame->textureManager->CreateGroup(4444, 0, 2, 1);
         }
     }
     terrainTextures.manager = skyTextures.manager = modelTextures.manager = LpGame->textureManager;
     terrainTextures.opaqueGroup = skyTextures.opaqueGroup = modelTextures.opaqueGroup = (ManagedTextureGroup*)opaqueTextureGroup;
     terrainTextures.alphaGroup = skyTextures.alphaGroup = modelTextures.alphaGroup = (ManagedTextureGroup*)alphaTextureGroup;
     terrainTextures.opaqueFormat = skyTextures.opaqueFormat = modelTextures.opaqueFormat = ((PCRenderTarget*)renderContext)->surfacePixelFormat;
-    terrainTextures.alphaFormat = skyTextures.alphaFormat = modelTextures.alphaFormat = 0x115c;
+    terrainTextures.alphaFormat = skyTextures.alphaFormat = modelTextures.alphaFormat = 4444;
     if (progress)
         progress(NULL);
 
@@ -506,7 +506,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
         ecoSystem = (new(__FILE__, 870) EcoSystem(1))
                          ->Create(renderContext, LpGame->textureManager,
                                                  eventTerrain, lightManager,
-                                                 (char*)eventScene->environment, stream, 0x115c,
+                                                 (char*)eventScene->environment, stream, 4444,
                                                  LpGame->mode.raceSettings.treeCollision,
                                                  LpGame->mode.videoSettings[1]);
         if (!ecoSystem)

@@ -620,7 +620,7 @@ PCTextureMap* GUIManager::CopyScreenToTexture(int dim, CameraRect* rect)
                         bits[x] = 0;
                 }
             } else if (bytesPerPixel == 2) {
-                mask = format == 0x22b ? 0x7bde : 0xf7de;
+                mask = format == 555 ? 0x7bde : 0xf7de;
                 pixel16 = (unsigned short*)bits;
                 for (; pixels > 0; pixels--, pixel16++)
                     *pixel16 = (*pixel16 >> 1) & (mask >> 1);
@@ -751,7 +751,7 @@ PCTextureMap* GUIManager::CreateFilledTexture(int width, int height, unsigned lo
         fill.blue = (unsigned char)color;
         for (pixel = bits; pixel < bits + width * height; pixel++)
             *pixel = fill;
-        if (texture->CreateSurface(bits, width, height, width, width, 0x378,
+        if (texture->CreateSurface(bits, width, height, width, width, 888,
                                    LpGame->renderTarget->surfacePixelFormat,
                                    guiPalette ? guiPalette->colorMapper : NULL, 4,
                                    guiPalette ? guiPalette->ddPalette : NULL, 1, 0, 2, 1, NULL, 0x80, 0xff00ff))

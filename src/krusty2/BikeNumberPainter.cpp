@@ -14,7 +14,7 @@
 //! codegen: the widths stored in retail's order, the 1 last -> BIKENUMBERPAINTER.md#constructor
 BikeNumberPainter::BikeNumberPainter(TextureMapManager* textures)
 {
-    sheet = (PCTextureMap*)TerrainLoadTexture(textures, "BikeNumbers128.tga", 0x115c, NULL, 0, 5, 6,
+    sheet = (PCTextureMap*)TerrainLoadTexture(textures, "BikeNumbers128.tga", 4444, NULL, 0, 5, 6,
                                                  NULL, 0x80, 0xff00ff, 1, 1);
     digitWidths[0] = 19;
     digitWidths[2] = 19;

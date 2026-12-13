@@ -143,13 +143,13 @@ public:
     float minDepth;               // the casters' nearest projected depth (RenderShadow)
     short shadowPixel;            // the texel value the casters are drawn with (SetShadowStrength)
     char pad_0x96[2];
-    int downsampleOnPresent;      // Present box-filters the texture to half size; off for the 0x613 format
+    int downsampleOnPresent;      // Present box-filters the texture to half size; off for the 1555 format
     int formatA;                  // the shadow's source blend, from the device caps
     int formatB;                  // and its destination blend
     int vertexCapacity;           // vertices vertexBuffer has room for
     ShadowVec3* vertexBuffer;     // the casters' vertices in light space
     unsigned int shadowColor;     // the shadow's colour
-    int surfaceFormat;            // the texture format: 0x115c, else 0x613
+    int surfaceFormat;            // the texture format: 4444, else 1555
     unsigned short colorKeyLow;   // the texel value without shadow
     char pad_0xb6[2];
     unsigned int colorKeyPair;    // colorKeyLow twice, to fill two texels at a time

@@ -68,7 +68,7 @@ unsigned int BlendFontTexel32(unsigned int texel, unsigned int dest, unsigned in
     return (((((unsigned int)B[0] << 8) | B[1]) << 8) | B[2]) << 8 | B[3];
 }
 
-// Pack an ARGB8888 colour for a surface format (0x115c = 4444, 0x613 = 1555);
+// Pack an ARGB8888 colour for a surface format (4444 or 1555);
 // any other format gives 0.
 //! codegen: a 16-bit result, and alpha, red and green in one array -> PIXELBLEND.md#convertcolortoformat
 unsigned short ConvertColorToFormat(unsigned int color, int format)
@@ -78,14 +78,14 @@ unsigned short ConvertColorToFormat(unsigned int color, int format)
     c[1] = (unsigned char)(color >> 16);
     c[2] = (unsigned char)(color >> 8);
     unsigned char b = (unsigned char)color;
-    if (format == 0x115c) {
+    if (format == 4444) {
         unsigned int A = (unsigned char)(c[0] * kInv255 * 15.0f);
         unsigned int R = (unsigned char)(c[1] * kInv255 * 15.0f);
         unsigned int G = (unsigned char)(c[2] * kInv255 * 15.0f);
         unsigned int B = (unsigned char)(b * kInv255 * 15.0f);
         return (unsigned short)((((((A << 4) | R) << 4) | G) << 4) | B);
     }
-    if (format == 0x613) {
+    if (format == 1555) {
         unsigned int R = (unsigned char)(c[1] * kInv255 * 31.0f);
         unsigned char A = c[0] > 0x7f;
         unsigned int G = (unsigned char)(c[2] * kInv255 * 31.0f);

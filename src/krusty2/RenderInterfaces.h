@@ -137,7 +137,7 @@ struct DDPixelFormat {
     unsigned long masks[4];
 };
 
-// 32-bit RGBA (format 0x22b8) and 24-bit RGB (0x378) pixels, red first in
+// 32-bit RGBA (format 8888) and 24-bit RGB (888) pixels, red first in
 // memory (Pixtrans.cpp takes them by value; Tgafile.cpp swaps red and blue).
 struct RgbaPixel {
     unsigned char red;

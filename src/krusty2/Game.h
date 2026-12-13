@@ -109,7 +109,7 @@ public:
     int textureOpaqueGroup;                   // TextureContext's opaqueGroup; 0 after initialisation
     int textureAlphaGroup;                    // TextureContext's alphaGroup; 0 after initialisation
     int textureOpaqueFormat;                  // TextureContext's opaqueFormat: the render target's pixel format
-    int textureAlphaFormat;                   // TextureContext's alphaFormat: 0x115c, i.e. 4444
+    int textureAlphaFormat;                   // TextureContext's alphaFormat: 4444 (ARGB 4:4:4:4)
     int textureHalvings;                      // TextureContext's halvings; 0 after initialisation
     GameObject* childRoot;                    // second root object (CreateObjects)
     DebugOverlay* debugOverlay;               // created by CreateObjects when testKey is set

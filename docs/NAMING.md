@@ -6138,3 +6138,27 @@ change reaches is IDENTICAL but bikerace.cpp, which is COMDAT-ORDER.
 | 2 | `kShapeStaticMesh` | 2 | Stored by SetMeshShape (`0x00432ab0`) with a box tree over a point list; the hull and model tests have no case for it. |
 | 3 | `kShapeCapsule` | 2 | Stored by SetCapsuleShape (`0x00432a20`) with two end points and a radius. |
 | 4 | `kShapeSphere` | 2 | Stored by SetSphereShape (`0x004329a0`) with a centre and a radius. |
+
+## Pixel formats
+
+ROADMAP W6 T5 (2026-12-13). The texture code names a pixel format by its
+channel layout written as a decimal number, and most of the source already
+spelled it that way (`loaded == 555 || loaded == 565 || loaded == 888 ||
+loaded == 1555`, `format == 4444 || format == 8888`). The 57 sites that wrote
+the same values in hex now use the decimal spelling; every object is IDENTICAL
+or COMDAT-ORDER.
+
+| Hex | Decimal | Layout | Tier | Evidence |
+| --- | --- | --- | --- | --- |
+| `0x22b` | 555 | RGB 5:5:5, 16-bit | 2 | 16-bit TGA and BMP sources (Texmap.cpp, cursor.cpp, gameui.cpp); GUIManager's 555 mask `0x7bde` |
+| `0x235` | 565 | RGB 5:6:5, 16-bit | 2 | gameui.cpp's texture test beside 555; PCRenderTarget treats 555 and 565 as the 16-bit surfaces |
+| `0x378` | 888 | RGB 8:8:8, 24-bit | 2 | 24-bit TGA sources (Texmap.cpp, PCVideoCard.cpp); RenderInterfaces.h's 24-bit RGB rows |
+| `0x613` | 1555 | ARGB 1:5:5:5 | 2 | ColorBlend's BlendFontTexel1555 path; the shadows' stippled-alpha format |
+| `0x115c` | 4444 | ARGB 4:4:4:4 | 2 | ColorBlend's BlendFontTexel4444 path; Game's `textureAlphaFormat`, the alpha texture format |
+| `0x22b8` | 8888 | ARGB 8:8:8:8, 32-bit | 2 | 32-bit TGA sources; IsFormat4444Or8888 |
+
+The values stay plain numbers. An enum was not tried: each enumerator is a
+declaration in every unit that includes its header, and bikerace.cpp's
+BikeRace::CreateRacers moved with every such header change tried in W6 T4.
+The emulator cases in `tools/emu_cases` and the test fixtures keep the hex
+values they feed the code.

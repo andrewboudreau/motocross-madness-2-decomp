@@ -135,7 +135,7 @@ failed:
     if (file && choice) {
         int halvings = choice->halvings;
         while (width > 32 && halvings--) {
-            int sourceFormat = file->bitsPerPixel == 16 ? 0x22b : (file->bitsPerPixel == 24 ? 0x378 : 0x22b8);
+            int sourceFormat = file->bitsPerPixel == 16 ? 555 : (file->bitsPerPixel == 24 ? 888 : 8888);
             if (Downsample(file->bits, file->bits, width / 2, height / 2, width / 2, width, 1,
                                       sourceFormat, texturePalette, 2)) {
                 width /= 2;
@@ -144,7 +144,7 @@ failed:
         }
     }
     if (fromFile) {
-        int sourceFormat = file->bitsPerPixel == 16 ? 0x22b : (file->bitsPerPixel == 24 ? 0x378 : 0x22b8);
+        int sourceFormat = file->bitsPerPixel == 16 ? 555 : (file->bitsPerPixel == 24 ? 888 : 8888);
         map->CreateSurface(file->bits, width, height, width, minimumSize, sourceFormat, format,
                            texturePalette, flags, surfacePalette, 1, 0, srcBlend, destBlend, choice,
                            alphaThreshold, key);

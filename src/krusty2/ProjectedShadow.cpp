@@ -115,10 +115,10 @@ ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager
         }
     }
 
-    if (Host()->SupportsTextureFormat(0x115c)) {
-        surfaceFormat = 0x115c;
-    } else if (Host()->SupportsTextureFormat(0x613) && (Host()->triShadeCaps & 0x2000)) {
-        surfaceFormat = 0x613;
+    if (Host()->SupportsTextureFormat(4444)) {
+        surfaceFormat = 4444;
+    } else if (Host()->SupportsTextureFormat(1555) && (Host()->triShadeCaps & 0x2000)) {
+        surfaceFormat = 1555;
         downsampleOnPresent = 0;
     } else {
         Release();
@@ -226,11 +226,11 @@ int ProjectedShadow::Tick(float dt)
 }
 
 // Converts an 8 bit shadow strength into the 4 bit alpha of the surface format
-// (rounded, 16 clamped to 15) and fills the matching colour key and tint.  Only the 0x115c
+// (rounded, 16 clamped to 15) and fills the matching colour key and tint.  Only the 4444
 // (4444) surface formats use the quantised value; every other format keeps the full 0x8000.
 void ProjectedShadow::SetShadowStrength(int strength)
 {
-    if (surfaceFormat == 0x115c) {
+    if (surfaceFormat == 4444) {
         if (formatA == 9) {
             shadowPixel = ((strength & 0xff) + 8) / 16;
             if (shadowPixel == 16)
@@ -591,7 +591,7 @@ void ProjectedShadow::RenderShadow()
 //! nonmatching -> PROJECTEDSHADOW.md#present
 void ProjectedShadow::Present()
 {
-    if (surfaceFormat == 0x613)
+    if (surfaceFormat == 1555)
         return;
     if (!downsampleOnPresent)
         return;

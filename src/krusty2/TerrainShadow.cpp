@@ -348,7 +348,7 @@ void TerrainShadow::BuildShadowVertices()
                                  (float)shadow->clipRect.bottom * 2.0f);
         short* pixels = (short*)shadow->texture->LockSurface(NULL, &pitch, 0);
         unsigned int color;
-        if (shadow->surfaceFormat == 0x613)
+        if (shadow->surfaceFormat == 1555)
             color = 0x7fffffff;
         else
             color = ((0xff - (shadow->shadowColor & 0xff)) << 24) | 0xffffff;
@@ -470,7 +470,7 @@ void TerrainShadow::BuildShadowVertices()
 // Draws the shadow triangles with the shadow texture and modulating texture
 // stages, without writing depth, then restores the texture address mode and
 // perspective correction: D3DIMSoultreeShadow's Render3D without the world
-// matrix. With the 0x613 surface format, stippled alpha is on around the draw.
+// matrix. With the 1555 surface format, stippled alpha is on around the draw.
 int TerrainShadow::Render3D()
 {
     if (vertexCount) {
@@ -479,7 +479,7 @@ int TerrainShadow::Render3D()
         ((PCRenderTarget*)renderContext)->GetTextureStageState(0, D3DTSS_ADDRESS, &address);
         if (address != 3)
             ((PCRenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ADDRESS, D3DTADDRESS_CLAMP);
-        if (shadow->surfaceFormat == 0x613) {
+        if (shadow->surfaceFormat == 1555) {
             ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_STIPPLEDALPHA, 1, 0);
             ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 1, 0);
             if (((PCRenderTarget*)renderContext)->triTextureBlendCaps & 4) {
@@ -511,7 +511,7 @@ int TerrainShadow::Render3D()
         if (address != 3)
             ((PCRenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ADDRESS, address);
         ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, savedTexturePerspective, 0);
-        if (shadow->surfaceFormat == 0x613)
+        if (shadow->surfaceFormat == 1555)
             ((PCRenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_STIPPLEDALPHA, 0, 0);
     }
     return 1;

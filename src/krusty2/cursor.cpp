@@ -91,12 +91,12 @@ int GameCursor::LoadCursorTexture(const char* image, TextureMapManager* textures
     cursorTexture = new(__FILE__, 128) PCTextureMap(textures, 1);
 
     if (file->bitsPerPixel == 32) {
-        if (!cursorTexture->CreateSurface(file->bits, width, height, width, width, 0x22b8, 0x115c, NULL, 4, NULL,
+        if (!cursorTexture->CreateSurface(file->bits, width, height, width, width, 8888, 4444, NULL, 4, NULL,
                                              0, 0, 2, 1, NULL, 0x80, 0xff00ff))
             goto failed;
     } else {
         if (!cursorTexture->CreateSurface(file->bits, width, height, width, width,
-                                             file->bitsPerPixel == 16 ? 0x22b : 0x378,
+                                             file->bitsPerPixel == 16 ? 555 : 888,
                                              ((PCRenderTarget*)renderContext)->surfacePixelFormat,
                                              (ColorMapper*)palette, 4,
                                              ((PCRenderTarget*)renderContext)->targetDisplay->surfacePalette, 0, 0, 2, 1, NULL,

@@ -573,7 +573,7 @@ int EventManager::CreatePodiumScene()
     context.opaqueGroup = (ManagedTextureGroup*)owner->opaqueTextureGroup;
     context.alphaGroup = (ManagedTextureGroup*)owner->alphaTextureGroup;
     context.opaqueFormat = renderContext->surfacePixelFormat;
-    context.alphaFormat = 0x115c;
+    context.alphaFormat = 4444;
     context.halvings = 0;
     podiumObject->Enable();
     podiumObject->SetPosition(&podiumPosition);

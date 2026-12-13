@@ -167,7 +167,7 @@ Terrain* Terrain::Load(RenderTarget* host, TerrainStream* stream, int loadChildr
     field_0xc98 = 6;
     if (!textureName)
         textureName = "testnoise.tga";
-    detailTexture = reinterpret_cast<TerrainSurfaceBase*>(TerrainLoadTexture(surfaceDesc.manager, textureName, 0x115c, NULL, 2, 5, 6, NULL,
+    detailTexture = reinterpret_cast<TerrainSurfaceBase*>(TerrainLoadTexture(surfaceDesc.manager, textureName, 4444, NULL, 2, 5, 6, NULL,
                                      0x80, 0xff00ff, 1, 1));
     if (detailTexture) {
         detailTexture->CreateTextureSurface(1, 0, 1);

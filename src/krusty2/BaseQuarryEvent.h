@@ -113,7 +113,7 @@ public:
     Fog* eventFog;
     unsigned char field_0x8c[0x94 - 0x8c];
     GameObject* opaqueTextureGroup;             // the textureManager's group for the surface format when texturesCached; the texture contexts' opaqueGroup
-    GameObject* alphaTextureGroup;              // its group for format 0x115c; the texture contexts' alphaGroup
+    GameObject* alphaTextureGroup;              // its group for format 4444; the texture contexts' alphaGroup
     AuralScape* auralScape;
     int auralScapeListener;                           // AuralScape listener
 };

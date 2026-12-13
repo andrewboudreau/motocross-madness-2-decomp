@@ -174,7 +174,7 @@ int Game::CreateObjects(char*)
     textureOpaqueGroup = 0;
     textureAlphaGroup = 0;
     textureOpaqueFormat = renderTarget->surfacePixelFormat;
-    textureAlphaFormat = 0x115c;
+    textureAlphaFormat = 4444;
     textureHalvings = 0;
     if (testKey) {
         int category = g_MemTagStack->Push("DebugOverlay");
