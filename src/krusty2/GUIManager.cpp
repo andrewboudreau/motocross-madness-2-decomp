@@ -323,7 +323,7 @@ int GUIManager::RenderPre3D()
         rect.bottom = screenGrab->textureHeight;
         if (guiBackground) {
             guiBackground->DrawImage(screenGrab, &rect, NULL, 0x1000000, grabRegion, 1, &grabCopyFrames, 0);
-        } else if (!((RenderTarget*)renderContext)->Blit(&rect, screenGrab, NULL, 0x1000000)) {
+        } else if (!renderContext->Blit(&rect, screenGrab, NULL, 0x1000000)) {
             GameObject::RenderPre3D();
             return 0;
         }
@@ -344,7 +344,7 @@ int GUIManager::RenderPost3D()
             rect.bottom = screenGrab->textureHeight;
             if (guiBackground) {
                 guiBackground->DrawImage(screenGrab, &rect, NULL, 0x1000000, grabRegion, 1, &grabCopyFrames, 0);
-            } else if (!((RenderTarget*)renderContext)->Blit(&rect, screenGrab, NULL, 0x1000000)) {
+            } else if (!renderContext->Blit(&rect, screenGrab, NULL, 0x1000000)) {
                 GameObject::RenderPost3D();
                 return 0;
             }
@@ -376,8 +376,8 @@ UIDialog* GUIManager::ShowDialog(UIDialog* dialog, int menu, int flags, CameraRe
         rect = NULL;
         if (flags & kShowFullScreen) {
             screen.left = screen.top = 0;
-            screen.right = ((RenderTarget*)renderContext)->targetWidth;
-            screen.bottom = ((RenderTarget*)renderContext)->targetHeight;
+            screen.right = renderContext->targetWidth;
+            screen.bottom = renderContext->targetHeight;
             rect = &screen;
         }
         if (parent)
@@ -934,7 +934,7 @@ int ToolTip::RenderPost3D()
         rect.top = screenArea.top;
         rect.right = screenArea.left + textArea.right;
         rect.bottom = screenArea.top + textArea.bottom;
-        if (!((RenderTarget*)renderContext)->Blit(&rect, textTexture, &textArea, 0x1008000))
+        if (!renderContext->Blit(&rect, textTexture, &textArea, 0x1008000))
             return 0;
     } else if (tipGui && tipGui->guiBackground && backgroundRegion > -1) {
         if (restoreFrames > 0) {
@@ -979,8 +979,8 @@ GUIInputDevice* GUIInputDevice::Bind(RenderTarget* target, InputDevice* device, 
     rangeX = maxX;
     rangeY = maxY;
     if (minX == 0.0f && maxX == 0.0f && minY == 0.0f && maxY == 0.0f) {
-        rangeX = (float)(((RenderTarget*)renderContext)->targetWidth - 1);
-        rangeY = (float)(((RenderTarget*)renderContext)->targetHeight - 1);
+        rangeX = (float)(renderContext->targetWidth - 1);
+        rangeY = (float)(renderContext->targetHeight - 1);
     }
     bindingX = ControlBinding(rangeMinX, rangeX, 0.0f,
                                        LpGame->controlInterface->NextBindingId(), 0, 0.0f);
@@ -1012,8 +1012,8 @@ void GUIInputDevice::Rebind()
     rangeX = rangeMaxX;
     rangeY = rangeMaxY;
     if (rangeMinX == 0.0f && rangeMaxX == 0.0f && rangeMinY == 0.0f && rangeMaxY == 0.0f) {
-        rangeX = (float)(((RenderTarget*)renderContext)->targetWidth - 1);
-        rangeY = (float)(((RenderTarget*)renderContext)->targetHeight - 1);
+        rangeX = (float)(renderContext->targetWidth - 1);
+        rangeY = (float)(renderContext->targetHeight - 1);
     }
     bindingX = ControlBinding(rangeMinX, rangeX, (float)cursorX,
                                        LpGame->controlInterface->NextBindingId(), 0, 0.0f);

@@ -320,7 +320,7 @@ int NameOverlay::IsPointVisible(const Vector3* point)
     Vector3 hit;
     if (frameCounter == testPhase) {
         int hidden = world->raceTerrain->CastSegment(
-            reinterpret_cast<const Vec3*>(&((RenderTarget*)renderContext)->currentCamera->eyePosition),
+            reinterpret_cast<const Vec3*>(&renderContext->currentCamera->eyePosition),
             reinterpret_cast<const Vec3*>(point), reinterpret_cast<Vec3*>(&hit), NULL, NULL, NULL);
         lastVisible = !hidden;
     }
@@ -1980,14 +1980,14 @@ int ChatOverlay::CollectRacers(BikeRace* view)
     }
     for (int i = 0; i < racerCount; i++) {
         nameTags[i] = (new(__FILE__, 2369) NameOverlay(1))->Create(
-            (RenderTarget*)renderContext, overlayTexture, &nameTagRects[i], 0, &nameTagRects[i],
+            renderContext, overlayTexture, &nameTagRects[i], 0, &nameTagRects[i],
             racers[i],
             chatView, i);
         AppendChild(nameTags[i], -1);
     }
     if (LpGame->mode.raceSettings.eventType == kEventStunt) {
         nameTags[racerCount] = (new(__FILE__, 2376) NameOverlay(1))->Create(
-            (RenderTarget*)renderContext, overlayTexture, &nameTagRects[racerCount], 0,
+            renderContext, overlayTexture, &nameTagRects[racerCount], 0,
             &nameTagRects[racerCount], 0,
             chatView, i);
         AppendChild(nameTags[racerCount], -1);

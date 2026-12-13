@@ -20,7 +20,7 @@ public:
     // Loads the model and sets the body up, with the collision shape from the
     // model's ".col" file when there is one. Returns the model's GameObject,
     // which the scene loader adds to its children.
-    virtual GameObject* LoadPhysicsModel(int renderContext, const char* modelPath,
+    virtual GameObject* LoadPhysicsModel(RenderTarget* renderContext, const char* modelPath,
                                              const LightManager* lights, const TextureContext* textures,
                                              Vec3 startPosition, Vec3 startForward,
                                              Vec3 startUp, void* terrainProbe,

@@ -97,13 +97,13 @@ public:
 
     // Takes the render context, then clears the tree and sets it up over x0..x1
     // and z0..z1.
-    GameObject* Setup(int parentArg, float x0, float z0, float x1, float z1, float minCell);
+    GameObject* Setup(RenderTarget* parentArg, float x0, float z0, float x1, float z1, float minCell);
 
     // Starts a visibility query from the camera's ground position (x, z) with
     // the camera's frustum.
     int Query(float x, float z, Camera* camera);
 
-    RenderTarget* View() const { return (RenderTarget*)renderContext; }
+    RenderTarget* View() const { return renderContext; }
 
     virtual int PrepareGeometry();            // the frame's query
     virtual int Render3D();    // the debug boxes

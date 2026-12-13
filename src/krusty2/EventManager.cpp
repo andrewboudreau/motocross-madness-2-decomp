@@ -505,7 +505,7 @@ int EventManager::CreatePodiumScene()
     podiumCamera = (Camera*)camera->SetRenderContext(renderContext);
     if (!view->AppendChild(podiumCamera, -1))
         return 0;
-    ((RenderTarget*)renderContext)->SetCamera(podiumCamera);
+    renderContext->SetCamera(podiumCamera);
     podiumCamera->InsertBefore(view->raceCamera, -1);
     Scene* scene = owner->eventScene;
     float rows = scene->environment->terrainBreadth;
@@ -572,7 +572,7 @@ int EventManager::CreatePodiumScene()
     context.manager = LpGame->textureManager;
     context.opaqueGroup = (ManagedTextureGroup*)owner->opaqueTextureGroup;
     context.alphaGroup = (ManagedTextureGroup*)owner->alphaTextureGroup;
-    context.opaqueFormat = ((RenderTarget*)renderContext)->surfacePixelFormat;
+    context.opaqueFormat = renderContext->surfacePixelFormat;
     context.alphaFormat = 0x115c;
     context.halvings = 0;
     podiumObject->Enable();
@@ -607,7 +607,7 @@ int EventManager::CreatePodiumScene()
         }
         D3DIMSoultreeCharacter*& character = podiumCharacters[slot];
         character = new(__FILE__, 797) D3DIMSoultreeCharacter(isEnabled);
-        character->LoadCharacter((int)renderContext, path, owner->lightManager,
+        character->LoadCharacter(renderContext, path, owner->lightManager,
                                        &context, 1, 1);
         view->AppendChild(character, -1);
         if (character) {

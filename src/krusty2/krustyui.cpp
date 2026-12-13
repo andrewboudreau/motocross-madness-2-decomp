@@ -250,7 +250,7 @@ void KrustyUI::BuildGarageScene(int value)
 
     field_0x4ac = 0;
     playingDemo = 0;
-    ((RenderTarget*)renderContext)->clearTarget = 0;
+    renderContext->clearTarget = 0;
     LpGame->texturesCached = 1;
     if (!garageScene && (value == 1 || value == -1)) {
         SetTaskSwitchAllowed(1);
@@ -314,7 +314,7 @@ void KrustyUI::BuildGarageScene(int value)
         }
         garageCharacter = new(__FILE__, 372) D3DIMSoultreeCharacter(1);
         garageScene->AppendChild(
-            garageCharacter->LoadCharacter((int)renderContext, "UIgarage.mcf", lights, &context, 1, 1), -1);
+            garageCharacter->LoadCharacter(renderContext, "UIgarage.mcf", lights, &context, 1, 1), -1);
         reinterpret_cast<D3DIMSoultreeObject*>(garageCharacter->modelNode)->SetUseLighting(0);
         garageCharacter->modelNode->SetPosition(*reinterpret_cast<const Vec3*>(&garageFocus));
         garageCharacter->modelNode->SetAxes(0.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0, 1);
@@ -323,20 +323,20 @@ void KrustyUI::BuildGarageScene(int value)
         ProjectedShadow* projected = new(__FILE__, 386) ProjectedShadow(1);
         shadow = projected->Init(KRUSTYUI_TARGET, LpGame->textureManager);
         D3DIMSoultreeShadow* link = new(__FILE__, 390) D3DIMSoultreeShadow(1);
-        shadowLink = link->Attach(reinterpret_cast<int>(renderContext), (D3DIMSoultreeObject*)garageCharacter->modelNode, shadow);
+        shadowLink = link->Attach(renderContext, (D3DIMSoultreeObject*)garageCharacter->modelNode, shadow);
         garageScene->AppendChild(shadowLink, -1);
         if (shadow)
             garageScene->AppendChild(shadow, -1);
         riderPreview = new(__FILE__, 404) D3DIMSoultreeCharacter(1);
         garageScene->AppendChild(
-            riderPreview->LoadCharacter((int)renderContext, "UIRider.mcf", lights,
+            riderPreview->LoadCharacter(renderContext, "UIRider.mcf", lights,
                                                    reinterpret_cast<const TextureContext*>(&LpGame->textureContext), 1, 1), -1);
         reinterpret_cast<D3DIMSoultreeObject*>(riderPreview->modelNode)->SetUseLighting(1);
         riderPreview->modelNode->SetPosition(*reinterpret_cast<const Vec3*>(&KRUSTYUI_RIDER_POSITION));
         riderPreview->modelNode->SetAxes(0.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0, 1);
         riderPreview->SetMotionByName("WaitR");
         riderPreview->AdvanceMotion(0.03f, 0, NULL);
-        ((RenderTarget*)renderContext)->SetCamera(NULL);
+        renderContext->SetCamera(NULL);
         pending = 1;
         done = 0;
     }
@@ -346,7 +346,7 @@ void KrustyUI::BuildGarageScene(int value)
             sprintf(text, "Animations\\UIbike\\%s", manufacturers[i].uiModelFile);
             manufacturers[i].uiModel = new(__FILE__, 436) D3DIMSoultreeCharacter(0);
             garageScene->AppendChild(
-                manufacturers[i].uiModel->LoadCharacter((int)renderContext, text, lights,
+                manufacturers[i].uiModel->LoadCharacter(renderContext, text, lights,
                                                                       reinterpret_cast<const TextureContext*>(&LpGame->textureContext), 1, 1), -1);
             D3DIMSoultreeCharacter* bike = manufacturers[i].uiModel;
             reinterpret_cast<D3DIMSoultreeObject*>(bike->modelNode)->SetUseLighting(1);
@@ -397,7 +397,7 @@ void KrustyUI::ShowScene(GameObject* parent)
 {
     if (garageScene) {
         parent->AppendChild(garageScene, -1);
-        ((RenderTarget*)renderContext)->SetCamera(garageCamera);
+        renderContext->SetCamera(garageCamera);
     }
 }
 
@@ -405,7 +405,7 @@ void KrustyUI::HideScene()
 {
     if (garageScene) {
         garageScene->Unlink();
-        ((RenderTarget*)renderContext)->SetCamera(NULL);
+        renderContext->SetCamera(NULL);
     }
 }
 

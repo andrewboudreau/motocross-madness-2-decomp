@@ -46,10 +46,10 @@ ObjectPicker* ObjectPicker::Create(RenderTarget* target, TextureMapManager* text
         pickCursor = cursor;
     } else {
         cursorBindingX = new(__FILE__, 59)
-            ControlBinding(0.0f, (float)((RenderTarget*)renderContext)->currentCamera->targetWidth,
+            ControlBinding(0.0f, (float)renderContext->currentCamera->targetWidth,
                                   0.0f, LpGame->controlInterface->NextBindingId(), 0, 0.1f);
         cursorBindingY = new(__FILE__, 60)
-            ControlBinding(0.0f, (float)((RenderTarget*)renderContext)->currentCamera->targetHeight,
+            ControlBinding(0.0f, (float)renderContext->currentCamera->targetHeight,
                                   0.0f, LpGame->controlInterface->NextBindingId(), 1, 0.1f);
         if (LpGame->controlInterface->mouse) {
             LpGame->controlInterface->mouse->AttachBinding(cursorBindingX);
@@ -70,7 +70,7 @@ int ObjectPicker::PickAtCursor()
 {
     CursorPixelPosition position = pickCursor->CursorPosition();
 
-    return PickAt(position.x, ((RenderTarget*)renderContext)->targetHeight - position.y - 1);
+    return PickAt(position.x, renderContext->targetHeight - position.y - 1);
 }
 
 int ObjectPicker::PickAt(int x, int y)
@@ -86,10 +86,10 @@ int ObjectPicker::PickAt(int x, int y)
 
     lastPickX = x;
     lastPickY = y;
-    camera = ((RenderTarget*)renderContext)->currentCamera;
+    camera = renderContext->currentCamera;
     position = camera->eyePosition;
     u = (float)x - camera->viewport[0] - camera->viewport[2] / 2;
-    v = (float)y - (((RenderTarget*)renderContext)->targetHeight - camera->viewport[1] - camera->viewport[3]) -
+    v = (float)y - (renderContext->targetHeight - camera->viewport[1] - camera->viewport[3]) -
         camera->viewport[3] / 2;
     w = camera->focalLength;
     direction.x = u * camera->viewMatrix.m[0][0] + v * camera->viewMatrix.m[0][1] + w * camera->viewMatrix.m[0][2] +

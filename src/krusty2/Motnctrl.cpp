@@ -399,9 +399,9 @@ Character::Character(int flags)
 }
 
 // Passes the render context on to GameObject; the second argument is unused.
-void Character::SetCharacterRenderContext(int renderContext, int unused)
+void Character::SetCharacterRenderContext(RenderTarget* renderContext, int unused)
 {
-    GameObject::SetRenderContext((RenderTarget*)renderContext);
+    GameObject::SetRenderContext(renderContext);
 }
 
 // Reads the "General info" keys of the .slt file, builds the node tables and

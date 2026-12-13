@@ -2092,7 +2092,7 @@ void MPBikeRiderDlg::HandleEvent(DialogEvent* event)
         LpGame->ui->HideScene();
         if (dialogBackground)
             dialogBackground->ReleaseRegion(previewRegion);
-        ((RenderTarget*)renderContext)->SetCamera(NULL);
+        renderContext->SetCamera(NULL);
         break;
     }
 }

@@ -205,8 +205,8 @@ UIDialog* UIDialog::Create(RenderTarget* target, CameraRect* area, int menu, int
     } else {
         screenArea.top = 0;
         screenArea.left = 0;
-        screenArea.right = ((RenderTarget*)renderContext)->targetWidth;
-        screenArea.bottom = ((RenderTarget*)renderContext)->targetHeight;
+        screenArea.right = renderContext->targetWidth;
+        screenArea.bottom = renderContext->targetHeight;
     }
     parentDialog = parent;
     if (!(flags & 6))
@@ -534,7 +534,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
                     parameters.GetInt("NoScale", 0, &scaleToScreen);
                     scaleToScreen = !scaleToScreen;
                     parameters.GetInt("Popup", 1, &isPopup);
-                    RenderTarget* target = (RenderTarget*)renderContext;
+                    RenderTarget* target = renderContext;
                     if (scaleToScreen) {
                         scaleX = (float)target->targetWidth / screenWidth;
                         scaleY = (float)target->targetHeight / screenHeight;
@@ -1310,7 +1310,7 @@ int UIDialog::ReadDialogResource(void* stream, int offset)
     }
     if (isPopup && screenWidth && screenHeight) {
         int align = popupAlignment;
-        RenderTarget* target = (RenderTarget*)renderContext;
+        RenderTarget* target = renderContext;
         if (align & 1) {
             screenArea.right -= screenArea.left;
             screenArea.left = 0;
@@ -1617,7 +1617,7 @@ int UIDialog::RenderPre3D()
             dialogBackground->DrawImage(screenGrab, &screenArea, NULL, 0x1000000,
                                                        grabRegion, 1, &grabCopyFrames, 0);
         else
-            ((RenderTarget*)GetRenderContext())->Blit(&screenArea,
+            GetRenderContext()->Blit(&screenArea,
                                                                                  screenGrab, NULL, 0x1000000);
     }
     return 1;
@@ -1639,10 +1639,10 @@ int UIDialog::RenderPost3D()
             dialogBackground->DrawImage(screenGrab, &screenArea, NULL, 0x1000000,
                                                        grabRegion, 1, &grabCopyFrames, 0);
         else
-            ((RenderTarget*)GetRenderContext())->Blit(&screenArea,
+            GetRenderContext()->Blit(&screenArea,
                                                                                  screenGrab, NULL, 0x1000000);
     }
-    if (isClosing && closeFrame != ((RenderTarget*)GetRenderContext())->frameCount)
+    if (isClosing && closeFrame != GetRenderContext()->frameCount)
         MarkPendingRelease();
     return 1;
 }
@@ -1950,7 +1950,7 @@ void UIDialog::EndDialog(int result)
     if (!isClosing) {
         dialogResult = result;
         isClosing = 1;
-        closeFrame = ((RenderTarget*)renderContext)->frameCount;
+        closeFrame = renderContext->frameCount;
     }
 }
 
@@ -2614,7 +2614,7 @@ int UIControl::Draw()
                                                            drawnTexture->usesColorKey ? 0x1008000 : 0x1000000,
                                                            backgroundRegion, needsRedraw, &redrawFrames, 0);
             frames = redrawFrames;
-        } else if (!((RenderTarget*)renderContext)->Blit(
+        } else if (!renderContext->Blit(
                        &rect, drawnTexture, visibleArea, drawnTexture->usesColorKey ? 0x1008000 : 0x1000000)) {
             return 0;
         }
@@ -3731,7 +3731,7 @@ int UIEditBox::Draw()
                                                            backgroundRegion, needsRedraw, &redrawFrames, 0);
             frames = redrawFrames;
         } else {
-            ((RenderTarget*)renderContext)->Blit(screenArea, drawnTexture, visibleArea,
+            renderContext->Blit(screenArea, drawnTexture, visibleArea,
                                                             drawnTexture->usesColorKey ? 0x1008000 : 0x1000000);
         }
     }
@@ -4407,7 +4407,7 @@ int UIScrollBar::Draw()
             ownerDialog->dialogBackground->DrawImage((PCTextureMap*)track, &rect, NULL,
                                                            track->usesColorKey ? 0x1008000 : 0x1000000,
                                                            backgroundRegion, needsRedraw, &redrawFrames, 0);
-        else if (!((RenderTarget*)renderContext)->Blit(&rect, track, NULL,
+        else if (!renderContext->Blit(&rect, track, NULL,
                                                                    track->usesColorKey ? 0x1008000 : 0x1000000))
             goto failed;
         redrawFrames = redraw;
@@ -4433,7 +4433,7 @@ int UIScrollBar::Draw()
                 needsRedraw = 1;
             else
                 RequestRedraw();
-        } else if (!((RenderTarget*)renderContext)->Blit(&rect, thumb, NULL,
+        } else if (!renderContext->Blit(&rect, thumb, NULL,
                                                                      thumb->usesColorKey ? 0x1008000 : 0x1000000)) {
             goto failed;
         }
@@ -4890,7 +4890,7 @@ int UIListBox::Draw()
                                                            drawnTexture->usesColorKey ? 0x1008000 : 0x1000000,
                                                            backgroundRegion, needsRedraw, &redrawFrames, 0);
             redrawFrames = redraw;
-        } else if (!((RenderTarget*)renderContext)->Blit(
+        } else if (!renderContext->Blit(
                        screenArea, drawnTexture, visibleArea, drawnTexture->usesColorKey ? 0x1008000 : 0x1000000)) {
             goto failed;
         }
@@ -4969,7 +4969,7 @@ int UIListBox::Draw()
                                 done = 0;
                                 frames = redrawFrames;
                             }
-                        } else if (!((RenderTarget*)renderContext)->Blit(
+                        } else if (!renderContext->Blit(
                                        &rect, texture, NULL, texture->usesColorKey ? 0x1008000 : 0x1000000)) {
                             goto failed;
                         }
@@ -5873,7 +5873,7 @@ int UIMultiState::Draw()
                                                            texture->usesColorKey ? 0x1008000 : 0x1000000,
                                                            backgroundRegion, needsRedraw, &redrawFrames, 0);
             frames = redrawFrames;
-        } else if (!((RenderTarget*)renderContext)->Blit(&rect, texture, NULL,
+        } else if (!renderContext->Blit(&rect, texture, NULL,
                                                                      texture->usesColorKey ? 0x1008000 : 0x1000000)) {
             return 0;
         }
@@ -6877,7 +6877,7 @@ int UIProgressBar::Draw()
             owner->dialogBackground->DrawImage((PCTextureMap*)barTexture, &rect, &source,
                                                       barTexture->usesColorKey ? 0x1008000 : 0x1000000,
                                                       backgroundRegion, needsRedraw, &redraw, 0);
-        } else if (!((RenderTarget*)renderContext)->Blit(
+        } else if (!renderContext->Blit(
                        &rect, barTexture, &source, barTexture->usesColorKey ? 0x1008000 : 0x1000000)) {
             return 0;
         }

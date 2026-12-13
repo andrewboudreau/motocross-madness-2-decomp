@@ -315,7 +315,7 @@ void VehicleHitBy(CollisionObject* self, CollisionObject* other)
 // runs the physics character's loader, then builds the spark emitter (a child object) and
 // the steering control, aligned with the downward axis (startUp negated), and installs the
 // hit callbacks.
-GameObject* Vehicle::LoadVehicle(int context, const char* engineName, const char* modelPath,
+GameObject* Vehicle::LoadVehicle(RenderTarget* context, const char* engineName, const char* modelPath,
                                  const LightManager* lights, const TextureContext* textures, Vec3 startPosition, Vec3 startForward,
                                  Vec3 startUp, void* terrainProbe, VehicleInputMap* map, void* linkedObject,
                                  float weight, float suspensionScale, float steerScale, void* device, int wheelCap,

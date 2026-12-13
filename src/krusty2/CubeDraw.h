@@ -55,7 +55,7 @@ public:
     int RecordTextureUse();                   // records texture use
     void MarkVisibleCells();             // marks the visible cells
 
-    RenderTarget* Target() const { return (RenderTarget*)renderContext; }
+    RenderTarget* Target() const { return renderContext; }
 
     Cube* cubeObject;                         // the loaded cube
     ColorMapper* loadPalette;                 // palette while loading

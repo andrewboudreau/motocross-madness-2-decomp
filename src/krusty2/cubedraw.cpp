@@ -304,16 +304,16 @@ DrawableCube::~DrawableCube()
 void DrawableCube::MarkVisibleCells()
 {
     Vector3 forward;
-    forward.x = ((RenderTarget*)renderContext)->currentCamera->viewMatrix.m[0][2];
-    forward.y = ((RenderTarget*)renderContext)->currentCamera->viewMatrix.m[1][2];
-    forward.z = ((RenderTarget*)renderContext)->currentCamera->viewMatrix.m[2][2];
-    const Vector3& eye = ((RenderTarget*)renderContext)->currentCamera->eyePosition;
+    forward.x = renderContext->currentCamera->viewMatrix.m[0][2];
+    forward.y = renderContext->currentCamera->viewMatrix.m[1][2];
+    forward.z = renderContext->currentCamera->viewMatrix.m[2][2];
+    const Vector3& eye = renderContext->currentCamera->eyePosition;
     const Vector3& center = cubeObject->center;
     Vector3 offset(center.x - eye.x, center.y - eye.y, center.z - eye.z);
     for (int face = 0; face < 6; face++) {
         cubeObject->faces[face].visibleCells = 0;
         if (!g_visibilityClipper->TestDot(
-                ((RenderTarget*)renderContext)->currentCamera,
+                renderContext->currentCamera,
                 reinterpret_cast<const VisibilityBoxVec*>(&forward),
                 reinterpret_cast<const VisibilityBoxVec*>(&s_faceNormals[face])))
             continue;
@@ -325,11 +325,11 @@ void DrawableCube::MarkVisibleCells()
         g_visibilityClipper->TransformVectors(
             reinterpret_cast<const VisibilityBoxVec*>(s_viewPoints),
             reinterpret_cast<VisibilityBoxVec*>(s_viewPoints),
-            reinterpret_cast<const VisibilityMatrix*>(&((RenderTarget*)renderContext)->currentCamera->viewMatrix), 25);
+            reinterpret_cast<const VisibilityMatrix*>(&renderContext->currentCamera->viewMatrix), 25);
         for (int i = 0; i < 16; i++) {
             int corner = i + i / 4;
             if (g_visibilityClipper->CullQuad(
-                    ((RenderTarget*)renderContext)->currentCamera,
+                    renderContext->currentCamera,
                     reinterpret_cast<const VisibilityBoxVec*>(s_viewPoints), corner,
                     corner + 1, corner + 6, corner + 5))
                 cubeObject->faces[face].visibleCells |= 1 << i;

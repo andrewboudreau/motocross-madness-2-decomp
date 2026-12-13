@@ -132,10 +132,10 @@ TerrainQualityEntry* g_pTerrainQualityTable;
 int g_terrainQualityValue = 1;
 
 //! nonmatching -> TERRAIN.md#load
-Terrain* Terrain::Load(int host, TerrainStream* stream, int loadChildren, TerrainSurfaceDesc* desc,
+Terrain* Terrain::Load(RenderTarget* host, TerrainStream* stream, int loadChildren, TerrainSurfaceDesc* desc,
                        int quality, int field0xc40, const char* textureName, int halfFormat)
 {
-    GameObject::SetRenderContext((RenderTarget*)host);
+    GameObject::SetRenderContext(host);
     int surfaceFlags = halfFormat ? 8 : 0;
     surfaceDesc = *desc;
     g_pTerrainQualityTable = LpGame->bladeRenderer ? g_terrainQualityHardware : g_terrainQualitySoftware;
@@ -786,7 +786,7 @@ int Terrain::PrepareGeometry()
     last = now;
 
     visibilityCamera = g_terrainToggle314 ? (int)&g_terrainSharedState
-                                          : (int)((RenderTarget*)renderContext)->currentCamera;
+                                          : (int)renderContext->currentCamera;
 
     g_grid1OwnTextureCount = 0;
     g_gridBoxTests = 0;

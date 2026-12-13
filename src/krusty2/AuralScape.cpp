@@ -711,7 +711,7 @@ int AuralScape::Tick(float frameTime)
     unsigned long environment = 0;
     unsigned char material = 0;
     if (reverbEnabled && groundSubject && reverbOwner) {
-        Vector3 position = ((RenderTarget*)renderContext)->currentCamera->eyePosition;
+        Vector3 position = renderContext->currentCamera->eyePosition;
         groundSubject->QueryGround(reinterpret_cast<Vec3*>(&position), NULL, 0, &material);
         zone = (material >> 4) & 3;
         environment = reverbOwner->environment->enviroID[zone];

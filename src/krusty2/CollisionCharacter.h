@@ -18,7 +18,7 @@ public:
     virtual int Render3D();
 
     // Not virtual.
-    GameObject* Load(int context, const char* name, const char* colPath, const LightManager* lights,
+    GameObject* Load(RenderTarget* context, const char* name, const char* colPath, const LightManager* lights,
                      const TextureContext* textures, int useOptions, int unused);
 
     CollisionObject* collisionObject;   // created by Load

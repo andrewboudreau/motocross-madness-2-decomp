@@ -75,10 +75,6 @@ static inline float EcoSquareMagnitude(const Vector3* v)
     return v->z * v->z + (v->x * v->x + v->y * v->y);
 }
 
-// The render target the ecosystem draws to (its renderContext).
-
-#define ECO_VIEW ((RenderTarget*)renderContext)
-
 #define ECO_RGBA(r, g, b, a) ((unsigned int)(((a) << 24) | ((r) << 16) | ((g) << 8) | (b)))
 
 VegetationDefinition::VegetationDefinition()
@@ -346,7 +342,7 @@ float FastSqrt(float value);
 void Vegetation::TestDistance(int* billboard, int* fade)
 {
     VegetationDefinition* definition = g_EcoSystem->definitionTable[definitionIndex];
-    Camera* camera = ((RenderTarget*)g_EcoSystem->renderContext)->currentCamera;
+    Camera* camera = g_EcoSystem->renderContext->currentCamera;
     float dx = camera->eyePosition.x - quantizedPosition.x * g_EcoSystem->unitsPerCoordinate;
     float dz = camera->eyePosition.z - quantizedPosition.z * g_EcoSystem->unitsPerCoordinate;
     *billboard = 0;
@@ -382,7 +378,7 @@ void Vegetation::TestDistance(int* billboard, int* fade)
 void Vegetation::SetBillboard(int billboard, int fade)
 {
     VegetationDefinition* definition = g_EcoSystem->definitionTable[definitionIndex];
-    Camera* camera = ((RenderTarget*)g_EcoSystem->renderContext)->currentCamera;
+    Camera* camera = g_EcoSystem->renderContext->currentCamera;
     fadeLevel = (unsigned char)fade;
     if (billboard == isBillboard)
         return;
@@ -1605,9 +1601,9 @@ int EcoSystem::PrepareGeometry()
             ageManager->EvictStale(total - stale);
         ageManager->AdvanceAge();
     }
-    g_UnknownGlobal59af00 = &ECO_VIEW->currentCamera->viewMatrix;
-    depthScale = 65535.0f / ECO_VIEW->currentCamera->farPlane;
-    depthUnit = ECO_VIEW->currentCamera->farPlane * (1.0f / 65535.0f);
+    g_UnknownGlobal59af00 = &renderContext->currentCamera->viewMatrix;
+    depthScale = 65535.0f / renderContext->currentCamera->farPlane;
+    depthUnit = renderContext->currentCamera->farPlane * (1.0f / 65535.0f);
     billboardCount = 0;
     geometryCount = 0;
     g_collisionQuadTree->RestartQuery();
@@ -1629,8 +1625,8 @@ int EcoSystem::PrepareGeometry()
                 center.y = object->quantizedPosition.y * g_EcoSystem->unitsPerCoordinate + height;
                 center.z = object->quantizedPosition.z * g_EcoSystem->unitsPerCoordinate;
                 visible = g_visibilityClipper->SphereInFrustum(
-                    ECO_VIEW->currentCamera,
-                    reinterpret_cast<const VisibilityMatrix*>(&ECO_VIEW->currentCamera->screenMatrix),
+                    renderContext->currentCamera,
+                    reinterpret_cast<const VisibilityMatrix*>(&renderContext->currentCamera->screenMatrix),
                     reinterpret_cast<const VisibilityBoxVec*>(&center), radius, NULL);
             }
             if (visible) {
@@ -1673,63 +1669,63 @@ void EcoSystem::SetRenderStates(int format)
     float alphaReference;
     if (format == 1555) {
         alphaReference = (float)(LpGame->bladeRenderer ? 0 : 0xc0);
-        ECO_VIEW->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
-        ECO_VIEW->SetRenderState(D3DRENDERSTATE_COLORKEYENABLE, 0, 0);
+        renderContext->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
+        renderContext->SetRenderState(D3DRENDERSTATE_COLORKEYENABLE, 0, 0);
     } else if (format == 4444 || format == 8888) {
         alphaReference = 0.0f;
-        ECO_VIEW->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 1, 0);
-        ECO_VIEW->SetRenderState(D3DRENDERSTATE_COLORKEYENABLE, 0, 0);
+        renderContext->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 1, 0);
+        renderContext->SetRenderState(D3DRENDERSTATE_COLORKEYENABLE, 0, 0);
     } else {
         alphaReference = 0.0f;
-        ECO_VIEW->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
-        ECO_VIEW->SetRenderState(D3DRENDERSTATE_COLORKEYENABLE, 1, 0);
+        renderContext->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
+        renderContext->SetRenderState(D3DRENDERSTATE_COLORKEYENABLE, 1, 0);
     }
-    ECO_VIEW->SetAlphaTest((int)alphaReference);
+    renderContext->SetAlphaTest((int)alphaReference);
     if (g_UnknownGlobal59af14[detailLevel].stageLighting) {
-        ECO_VIEW->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
-        ECO_VIEW->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-        ECO_VIEW->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+        renderContext->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+        renderContext->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+        renderContext->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
         if (g_UnknownGlobal59af14[detailLevel].gouraudShading)
-            ECO_VIEW->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_GOURAUD, 0);
+            renderContext->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_GOURAUD, 0);
         else
-            ECO_VIEW->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_FLAT, 0);
+            renderContext->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_FLAT, 0);
         if (format == 4444 || format == 8888) {
-            ECO_VIEW->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
-            ECO_VIEW->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-            ECO_VIEW->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+            renderContext->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+            renderContext->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+            renderContext->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
         } else {
-            ECO_VIEW->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
-            ECO_VIEW->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+            renderContext->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+            renderContext->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
         }
     } else {
-        ECO_VIEW->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
-        ECO_VIEW->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-        ECO_VIEW->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_FLAT, 0);
+        renderContext->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+        renderContext->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+        renderContext->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_FLAT, 0);
         if (format == 4444) {
-            ECO_VIEW->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
-            ECO_VIEW->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+            renderContext->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+            renderContext->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
         } else {
-            ECO_VIEW->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
-            ECO_VIEW->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+            renderContext->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+            renderContext->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
         }
     }
     if (format == 1555) {
-        ECO_VIEW->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTFP_NONE);
+        renderContext->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTFP_NONE);
         if (LpGame->bladeRenderer) {
-            ECO_VIEW->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_POINT);
-            ECO_VIEW->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_POINT);
+            renderContext->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_POINT);
+            renderContext->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_POINT);
         } else {
-            ECO_VIEW->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_LINEAR);
-            ECO_VIEW->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_LINEAR);
+            renderContext->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_LINEAR);
+            renderContext->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_LINEAR);
         }
     } else if (format == 4444) {
-        ECO_VIEW->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTFP_NONE);
-        ECO_VIEW->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_LINEAR);
-        ECO_VIEW->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_LINEAR);
+        renderContext->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTFP_NONE);
+        renderContext->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_LINEAR);
+        renderContext->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_LINEAR);
     } else {
-        ECO_VIEW->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTFP_NONE);
-        ECO_VIEW->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_LINEAR);
-        ECO_VIEW->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_LINEAR);
+        renderContext->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTFP_NONE);
+        renderContext->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_LINEAR);
+        renderContext->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_LINEAR);
     }
 }
 
@@ -1811,9 +1807,9 @@ int EcoSystem::Render3D()
         return 1;
     unsigned int start = ReadClock();
     int category = g_MemTagStack->Push("EcoSystem");
-    int verticesBefore = ECO_VIEW->verticesDrawn;
-    Camera* camera = ECO_VIEW->currentCamera;
-    int trianglesBefore = ECO_VIEW->trianglesDrawn;
+    int verticesBefore = renderContext->verticesDrawn;
+    Camera* camera = renderContext->currentCamera;
+    int trianglesBefore = renderContext->trianglesDrawn;
     float projectionScale = camera->focalLength;
     identity(0, 0) = 1.0f;
     identity(0, 1) = 0.0f;
@@ -1831,9 +1827,9 @@ int EcoSystem::Render3D()
     identity(3, 1) = 0.0f;
     identity(3, 2) = 0.0f;
     identity(3, 3) = 1.0f;
-    ECO_VIEW->currentCamera->SetWorldMatrix(&identity);
-    ECO_VIEW->GetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, &savedPerspective);
-    ECO_VIEW->GetRenderState(D3DRENDERSTATE_SHADEMODE, &savedShadeMode);
+    renderContext->currentCamera->SetWorldMatrix(&identity);
+    renderContext->GetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, &savedPerspective);
+    renderContext->GetRenderState(D3DRENDERSTATE_SHADEMODE, &savedShadeMode);
     // The three face normals: the quad's two sides and the face towards
     // the camera, the sides leaned back by a tenth of it.
     right.x = -camera->viewDirection.z;
@@ -1867,24 +1863,24 @@ int EcoSystem::Render3D()
     s_billboardsDrawn = 0;
     s_geometryDrawn = 0;
     if (LpGame->bladeRenderer)
-        ECO_VIEW->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, g_UnknownGlobal59af14[detailLevel].texturePerspective, 0);
+        renderContext->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, g_UnknownGlobal59af14[detailLevel].texturePerspective, 0);
     if (geometryCount) {
         SetRenderStates(definitionTable[vegetation[0].definitionIndex]->modelTexture->mapFormat);
         for (i = 0; i < geometryCount; i++) {
             if (s_drawEnabled)
-                geometryList[i]->DrawGeometry(ECO_VIEW);
+                geometryList[i]->DrawGeometry(renderContext);
             s_geometryDrawn++;
         }
     }
     s_geometryRenderTicks = ReadClock() - start;
     if (LpGame->bladeRenderer)
-        ECO_VIEW->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, 0, 0);
+        renderContext->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, 0, 0);
     if (billboardCount) {
         definitionTable[vegetation[0].definitionIndex]->billboardTexture->Bind();
         SetRenderStates(definitionTable[vegetation[0].definitionIndex]->billboardTexture->mapFormat);
         int next = 0;
         int remaining = billboardCount;
-        float widthScale = (float)(15.0 / ECO_VIEW->targetWidth);
+        float widthScale = (float)(15.0 / renderContext->targetWidth);
         int stageLighting = g_UnknownGlobal59af14[detailLevel].stageLighting;
         float billboardRange = (float)g_UnknownGlobal59af14[detailLevel].billboardRange;
         int billboardLimit = g_UnknownGlobal59af14[detailLevel].billboardLimit;
@@ -2003,7 +1999,7 @@ int EcoSystem::Render3D()
                 }
             }
             if (s_drawEnabled && vertexCount)
-                ECO_VIEW->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, (int)billboardVertices, vertexCount,
+                renderContext->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, (int)billboardVertices, vertexCount,
                                                (int)billboardIndices, indexCount, 0);
             remaining -= i;
         }
@@ -2028,17 +2024,17 @@ int EcoSystem::Render3D()
                                                        s_renderTicks, s_geometryRenderTicks,
                                                        s_renderPeak.Peak());
         LpGame->debugOverlay->Print(s_debugPage, "Total Transforms %d",
-                                                       ECO_VIEW->verticesDrawn - verticesBefore);
+                                                       renderContext->verticesDrawn - verticesBefore);
         LpGame->debugOverlay->Print(s_debugPage, "Total Triangles  %d",
-                                                       ECO_VIEW->trianglesDrawn - trianglesBefore);
+                                                       renderContext->trianglesDrawn - trianglesBefore);
     }
     g_MemTagStack->Pop(category);
-    ECO_VIEW->SetRenderState(D3DRENDERSTATE_SHADEMODE, savedShadeMode, 0);
-    ECO_VIEW->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, savedPerspective, 0);
-    ECO_VIEW->SetTextureStageState(0, D3DTSS_MAGFILTER, LpGame->magFilter);
-    ECO_VIEW->SetTextureStageState(0, D3DTSS_MINFILTER, LpGame->minFilter);
-    ECO_VIEW->SetTextureStageState(0, D3DTSS_MIPFILTER, LpGame->mipFilter);
-    ECO_VIEW->DisableAlphaTest();
+    renderContext->SetRenderState(D3DRENDERSTATE_SHADEMODE, savedShadeMode, 0);
+    renderContext->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, savedPerspective, 0);
+    renderContext->SetTextureStageState(0, D3DTSS_MAGFILTER, LpGame->magFilter);
+    renderContext->SetTextureStageState(0, D3DTSS_MINFILTER, LpGame->minFilter);
+    renderContext->SetTextureStageState(0, D3DTSS_MIPFILTER, LpGame->mipFilter);
+    renderContext->DisableAlphaTest();
     return GameObject::Render3D();
 }
 

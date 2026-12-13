@@ -24,7 +24,7 @@ class D3DIMSoultreeShadow : public ShadowReceiver {
 public:
     explicit D3DIMSoultreeShadow(int flags);
     virtual ~D3DIMSoultreeShadow();
-    D3DIMSoultreeShadow* Attach(int host, D3DIMSoultreeObject* caster, ProjectedShadow* shadow);
+    D3DIMSoultreeShadow* Attach(RenderTarget* host, D3DIMSoultreeObject* caster, ProjectedShadow* shadow);
     virtual int Render3D();                         // draws the shadow vertices
     virtual int IsShadowVisible();
     virtual int UpdateTexelSize();

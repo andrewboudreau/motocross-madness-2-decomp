@@ -1217,7 +1217,7 @@ GameObject* KrustyBike::Load(RenderTarget* context, const char* engineName, cons
         GameObject::AppendChild((GameObject*)ghostMod, -1);
     }
     statusNode = NULL;
-    LoadBike((int)context, engineName, modelPath, riderModel, lights,
+    LoadBike(context, engineName, modelPath, riderModel, lights,
              textures, *(Vec3*)&startPosition, *(Vec3*)&forward, *(Vec3*)&up, terrain,
              (VehicleInputMap*)control, riderName, a16,
              setup == NULL,

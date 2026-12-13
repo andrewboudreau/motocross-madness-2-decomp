@@ -263,7 +263,7 @@ int g_SoultreeInstanceCounter;             // cycles 0..5 (staggerPhase takes th
 // inverse inertia from the shape, creates the collision object, and places and
 // orients the body. The answer is the body's GameObject.
 //! codegen: the null test of inertia -> SOULTREEPHYSICS.md#initializephysics
-GameObject* SoultreePhysicsBaseObject::InitializePhysics(int renderContext, int createCenterNode,
+GameObject* SoultreePhysicsBaseObject::InitializePhysics(RenderTarget* renderContext, int createCenterNode,
                                                            Vec3 startPosition, Vec3 startForward,
                                                            Vec3 startUp, void* terrainProbe,
                                                            void* linkedObject, float weight,
@@ -349,7 +349,7 @@ GameObject* SoultreePhysicsBaseObject::InitializePhysics(int renderContext, int 
     if (createCollision) {
         collisionObject = new(SP_FILE, 581) CollisionObject(1);
         InstallCollisionCallbacks();
-        collisionObject->Configure((RenderTarget*)renderContext, 0, 1, 1);
+        collisionObject->Configure(renderContext, 0, 1, 1);
     } else {
         collisionObject = NULL;
     }
@@ -1324,7 +1324,7 @@ extern ResourceManager* g_ResourceManager;
 // Loads the model and sets the body up. The ".col" file, when found, is the
 // collision shape; otherwise the hull comes from the model. The class has two
 // GameObjects, so sceneNode and the GameObject call are qualified.
-GameObject* SoultreePhysicsObject::LoadPhysicsModel(int renderContext, const char* modelPath,
+GameObject* SoultreePhysicsObject::LoadPhysicsModel(RenderTarget* renderContext, const char* modelPath,
                                                         const LightManager* lights, const TextureContext* textures,
                                                         Vec3 startPosition, Vec3 startForward,
                                                         Vec3 startUp, void* terrainProbe, void* linkedObject,
@@ -1337,7 +1337,7 @@ GameObject* SoultreePhysicsObject::LoadPhysicsModel(int renderContext, const cha
     char name[0x104];
     char colPath[0x104];
 
-    D3DIMSoultreeObject::LoadModel((RenderTarget*)renderContext, modelPath, lights, textures, 1);
+    D3DIMSoultreeObject::LoadModel(renderContext, modelPath, lights, textures, 1);
     SoultreePhysicsBaseObject::InitializePhysics(renderContext, 1, startPosition, startForward, startUp, terrainProbe, linkedObject, weight, contactCapacity, attachmentSlots,
                                                    trackObject, fixedStep, maxSteps, drag, elasticity, radius, shapeMode, restThreshold,
                                                    probeMask, createCollision);
@@ -1392,7 +1392,7 @@ SoultreePhysicsCharacter::~SoultreePhysicsCharacter()
 
 // The same for a character: its model node is also the pose node, and without
 // a ".col" file the shape comes from the model.
-GameObject* SoultreePhysicsCharacter::LoadPhysicsModel(int renderContext, int createCenterNode, const char* modelPath,
+GameObject* SoultreePhysicsCharacter::LoadPhysicsModel(RenderTarget* renderContext, int createCenterNode, const char* modelPath,
                                                            const LightManager* lights, const TextureContext* textures,
                                                            Vec3 startPosition, Vec3 startForward,
                                                            Vec3 startUp, void* terrainProbe, void* linkedObject,

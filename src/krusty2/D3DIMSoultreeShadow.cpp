@@ -47,10 +47,10 @@ D3DIMSoultreeShadow::~D3DIMSoultreeShadow() {}
 
 // Puts the shadow `s` on model `c`, drawn through the render target `host`.
 // Returns this, or 0 without a shadow.
-D3DIMSoultreeShadow* D3DIMSoultreeShadow::Attach(int host, D3DIMSoultreeObject* c, ProjectedShadow* s)
+D3DIMSoultreeShadow* D3DIMSoultreeShadow::Attach(RenderTarget* host, D3DIMSoultreeObject* c, ProjectedShadow* s)
 {
     if (s) {
-        GameObject::SetRenderContext((RenderTarget*)host);
+        GameObject::SetRenderContext(host);
         if (this) {
             shadow = s;
             s->AddReceiver(this);

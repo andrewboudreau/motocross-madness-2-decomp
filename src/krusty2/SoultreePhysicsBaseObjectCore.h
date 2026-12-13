@@ -33,7 +33,7 @@ public:
     // moves on, its weight, its contact and attachment capacities, the step
     // timing, drag, restitution and inertia shape, and optionally a centre node
     // and a collision object.
-    virtual GameObject* InitializePhysics(int renderContext, int createCenterNode,
+    virtual GameObject* InitializePhysics(RenderTarget* renderContext, int createCenterNode,
                                             Vec3 startPosition, Vec3 startForward, Vec3 startUp,
                                             void* terrainProbe, void* linkedObject, float weight,
                                             int contactCapacity, int attachmentSlots,

@@ -103,7 +103,7 @@ public:
     // Loads the bike: LoadVehicle, then the rider, the handlebars, the two wheels with their
     // shocks, the three contact points, the particle emitters and the pose handles. a19 is
     // unused.
-    GameObject* LoadBike(int context, const char* engineName, const char* modelPath, const char* riderModel,
+    GameObject* LoadBike(RenderTarget* context, const char* engineName, const char* modelPath, const char* riderModel,
                          const LightManager* lights, const TextureContext* textures, Vec3 position,
                          Vec3 forward, Vec3 up, void* terrainProbe, VehicleInputMap* map,
                          const char* name, int a19, int defaultEngine, int* torqueTable,

@@ -113,7 +113,7 @@
   "?Shutdown@KrustyUI@@QAEXXZ": "0x004999b0",
   "?PaintNumber@BikeNumberPainter@@QAEXPAVD3DIMSoultreeObject@@H@Z": "0x00417670",
   "?SetUseLighting@D3DIMSoultreeObject@@QAEXH@Z": "0x004444c0",
-  "?Attach@D3DIMSoultreeShadow@@QAEPAV1@HPAVD3DIMSoultreeObject@@PAVProjectedShadow@@@Z": "0x004468b0",
+  "?Attach@D3DIMSoultreeShadow@@QAEPAV1@PAVRenderTarget@@PAVD3DIMSoultreeObject@@PAVProjectedShadow@@@Z": "0x004468b0",
   "?Open@FileStream@@QAEHPBD0H@Z": "0x00460f50",
   "?ResetClock@Game@@QAEXXZ": "0x00468880",
   "?DisableByClassName@GameObject@@IAEXPBD@Z": "0x00468dd0",

@@ -71,7 +71,7 @@ Overlay* Overlay::Attach(RenderTarget* target, TextureMap* texture,
     overlayDepth = depth;
     overlayTexture = texture;
     this->scaleRect = scaleRect;
-    pixelFormat = ((RenderTarget*)renderContext)->surfacePixelFormat;
+    pixelFormat = renderContext->surfacePixelFormat;
     screenRect = *rect;
     if (source) {
         sourceRect = *source;

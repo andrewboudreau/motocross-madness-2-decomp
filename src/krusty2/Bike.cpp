@@ -954,7 +954,7 @@ static inline int BikeFindWheelKind(const char* name, const BikeWheelKind* kinds
 }
 
 //! nonmatching -> BIKE.md#loadbike
-GameObject* Bike::LoadBike(int context, const char* engineName, const char* modelPath, const char* riderModel,
+GameObject* Bike::LoadBike(RenderTarget* context, const char* engineName, const char* modelPath, const char* riderModel,
                            const LightManager* lights, const TextureContext* textures, Vec3 startPosition,
                            Vec3 forward, Vec3 up, void* terrainProbe, VehicleInputMap* map,
                            const char* name, int a19, int defaultEngine, int* torqueTable,
@@ -1009,7 +1009,7 @@ GameObject* Bike::LoadBike(int context, const char* engineName, const char* mode
     riderCharacter = new(__FILE__, 1411) D3DIMSoultreeCharacter(GameObject::isEnabled);
     if (!GameObject::AppendChild(
             riderCharacter->LoadCharacter(
-                (int)GameObject::renderContext, riderModel, lights, textures, 1, 1), -1))
+                GameObject::renderContext, riderModel, lights, textures, 1, 1), -1))
         riderCharacter = NULL;
     if (lights && lights->isEnabled)
         ((D3DIMSoultreeObject*)riderCharacter->modelNode)->SetUseLighting(1);

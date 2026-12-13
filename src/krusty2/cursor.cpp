@@ -164,7 +164,7 @@ int GameCursor::RenderPost3D()
             outside = 1;
         }
 
-        RenderTarget* target = (RenderTarget*)renderContext;
+        RenderTarget* target = renderContext;
         cursorX = (int)((float)target->targetWidth / area.right * cursorX);
         cursorY = (int)((float)target->targetHeight / area.bottom * cursorY);
         if (outside)
@@ -175,7 +175,7 @@ int GameCursor::RenderPost3D()
         cursorX = 0;
     if (cursorY < 0)
         cursorY = 0;
-    RenderTarget* target = (RenderTarget*)renderContext;
+    RenderTarget* target = renderContext;
     if (cursorX >= target->targetWidth)
         cursorX = target->targetWidth - 1;
     if (cursorY >= target->targetHeight)
@@ -183,10 +183,10 @@ int GameCursor::RenderPost3D()
 
     s_right = (currentFrame ? ((PCTextureMap*)currentFrame)->textureWidth : cursorTexture->textureWidth) + cursorX;
     s_bottom = (currentFrame ? ((PCTextureMap*)currentFrame)->textureHeight : cursorTexture->textureHeight) + cursorY;
-    if (s_right >= ((RenderTarget*)renderContext)->targetWidth)
-        s_right = ((RenderTarget*)renderContext)->targetWidth;
-    if (s_bottom >= ((RenderTarget*)renderContext)->targetHeight)
-        s_bottom = ((RenderTarget*)renderContext)->targetHeight;
+    if (s_right >= renderContext->targetWidth)
+        s_right = renderContext->targetWidth;
+    if (s_bottom >= renderContext->targetHeight)
+        s_bottom = renderContext->targetHeight;
 
     s_destination.left = cursorX;
     s_destination.top = cursorY;

@@ -36,13 +36,13 @@ CollisionCharacter::~CollisionCharacter()
 // the "Collision" memory tag) with the shape from the .col file colPath when
 // there is one, else from the model. The character becomes the object's owner.
 // Returns the character's GameObject, with context as its render context.
-GameObject* CollisionCharacter::Load(int context, const char* name, const char* colPath,
+GameObject* CollisionCharacter::Load(RenderTarget* context, const char* name, const char* colPath,
                                      const LightManager* lights, const TextureContext* textures, int useOptions, int unused)
 {
     D3DIMSoultreeCharacter::LoadCharacter(context, name, lights, textures, useOptions, unused);
     int prevTag = g_MemTagStack->Push("Collision");
     collisionObject = new(CC_FILE, 27) CollisionObject(1);
-    collisionObject->Configure((RenderTarget*)context, 1, 0, 1);
+    collisionObject->Configure(context, 1, 0, 1);
     collisionObject->ignoreVegetation = 1;
     // the model's first child is the scene node whose position Tick follows
     sceneNode = modelNode->firstChild;
@@ -54,7 +54,7 @@ GameObject* CollisionCharacter::Load(int context, const char* name, const char* 
     collisionObject->SnapPlacement();
     collisionObject->SetOwner(this, 0x2711);
     g_MemTagStack->Pop(prevTag);
-    return GameObject::SetRenderContext((RenderTarget*)context);
+    return GameObject::SetRenderContext(context);
 }
 
 // Follows the scene node: the velocity is its movement over dt. When the

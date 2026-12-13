@@ -21,7 +21,7 @@ public:
     // Loads the character and its ".col" collision shape and sets up the body.
     // The arguments after the model's are InitializePhysics's, less the
     // collision radius and shape mode.
-    virtual GameObject* LoadPhysicsModel(int renderContext, int createCenterNode,
+    virtual GameObject* LoadPhysicsModel(RenderTarget* renderContext, int createCenterNode,
                                              const char* modelPath,
                                              const LightManager* lights, const TextureContext* textures,
                                              Vec3 startPosition, Vec3 startForward,

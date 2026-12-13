@@ -47,7 +47,7 @@ public:
     // (16-bit formats 4444 and 1555 only) and cleared.
     int TintRows(int row, int count, unsigned short color);
 
-    RenderTarget* Target() const { return (RenderTarget*)renderContext; }
+    RenderTarget* Target() const { return renderContext; }
 
     TextureMap* overlayTexture;               // released by derived destructors
     TextureMap* backingTexture;               // copied back by RestoreRect; RadarOverlay: the map

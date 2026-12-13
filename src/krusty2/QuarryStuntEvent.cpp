@@ -410,7 +410,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
 
     g_MemTagStack->Push("QuadTree");
     VisibilityQuadTree* visibility = (VisibilityQuadTree*)(new(__FILE__, 659) VisibilityQuadTree(1))
-        ->Setup((int)renderContext, 0.0f, 0.0f,
+        ->Setup(renderContext, 0.0f, 0.0f,
                                 eventScene->environment->terrainWidth * eventScene->environment->terrainWidthScale * 256.0f,
                                 eventScene->environment->terrainBreadth * eventScene->environment->terrainBreadthScale * 256.0f,
                                 96.0f);
@@ -474,7 +474,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
         return 0;
     }
     eventTerrain = (new(__FILE__, 799) Terrain(1))
-                     ->Load((int)renderContext, (TerrainStream*)terrainStream, 1,
+                     ->Load(renderContext, (TerrainStream*)terrainStream, 1,
                                              (TerrainSurfaceDesc*)&terrainTextures,
                                              LpGame->mode.videoSettings[3], 0,
                                              eventScene->environment->detailTexture, 0);
@@ -488,7 +488,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
     g_MemTagStack->Push("Shadow");
     if (projectedShadow) {
         terrainShadow = (new(__FILE__, 822) TerrainShadow(LpGame->mode.shadowsOn))
-                         ->Attach((int)renderContext, eventTerrain,
+                         ->Attach(renderContext, eventTerrain,
                                   (ProjectedShadow*)projectedShadow);
         AppendChild((GameObject*)terrainShadow, -1);
     }
@@ -523,7 +523,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
     g_MemTagStack->Push("Particles");
     if (particleManager)
         particleManager = particleManager
-                         ->Create((int)renderContext, LpGame->textureManager,
+                         ->Create(renderContext, LpGame->textureManager,
                                   eventScene->environment->particleTexture, lightManager);
     g_MemTagStack->Push("3DObjects");
     if (!Create3DObjects(&modelTextures))
@@ -708,7 +708,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
         DisableByClassName("TerrainShadow");
         DisableByClassName("D3DIMSoultreeShadow");
     }
-    ((RenderTarget*)renderContext)->clearTarget = !(skyCube && LpGame->mode.skyCubeOn);
+    renderContext->clearTarget = !(skyCube && LpGame->mode.skyCubeOn);
     loaded = 1;
     if (LpGame->texturesCached) {
         g_MemTagStack->Push("TextureCache");
@@ -813,17 +813,17 @@ void BaseQuarryEvent::CreateOverlays()
     int height;
 
     instrumentOverlay = new(__FILE__, 1412) InstrumentOverlay(LpGame->mode.instrumentOverlayOn);
-    instrumentOverlay = instrumentOverlay->Setup((RenderTarget*)renderContext, LpGame->textureManager,
+    instrumentOverlay = instrumentOverlay->Setup(renderContext, LpGame->textureManager,
                                                    raceCamera);
     if (!instrumentOverlay)
         sprintf(message, "Instrument Overlay not created.\n");
 
     // The cue's size uses height and width; its position and the overlays
     // use the screen rectangle.
-    height = ((RenderTarget*)renderContext)->targetHeight;
-    screen.bottom = ((RenderTarget*)renderContext)->targetHeight;
-    width = ((RenderTarget*)renderContext)->targetWidth;
-    screen.right = ((RenderTarget*)renderContext)->targetWidth;
+    height = renderContext->targetHeight;
+    screen.bottom = renderContext->targetHeight;
+    width = renderContext->targetWidth;
+    screen.right = renderContext->targetWidth;
     screen.top = 0;
     screen.left = 0;
     if (visualCue) {
@@ -837,7 +837,7 @@ void BaseQuarryEvent::CreateOverlays()
     cue.right = cue.left - (int)(width * -0.046875f);
 
     chatOverlay = new(__FILE__, 1433) ChatOverlay(1);
-    chatOverlay = chatOverlay->Setup((RenderTarget*)renderContext, LpGame->textureManager,
+    chatOverlay = chatOverlay->Setup(renderContext, LpGame->textureManager,
                                      raceCamera, screen, cue);
     if (!chatOverlay)
         sprintf(message, "Chat Overlay not created.\n");
@@ -845,17 +845,17 @@ void BaseQuarryEvent::CreateOverlays()
         chatOverlay->ShowInputLine();
 
     radarOverlay = new(__FILE__, 1444) RadarOverlay(1);
-    radarOverlay = radarOverlay->LoadMap((RenderTarget*)renderContext, LpGame->textureManager, raceCamera, screen);
+    radarOverlay = radarOverlay->LoadMap(renderContext, LpGame->textureManager, raceCamera, screen);
     if (!radarOverlay)
         sprintf(message, "Radar Overlay not created.\n");
 
     statsOverlay = new(__FILE__, 1451) StatsOverlay(1);
-    statsOverlay = statsOverlay->LoadPanel((RenderTarget*)renderContext, LpGame->textureManager,
+    statsOverlay = statsOverlay->LoadPanel(renderContext, LpGame->textureManager,
                                            raceCamera, screen);
     if (!statsOverlay)
         sprintf(message, "Stats Overlay not created.\n");
 
-    text.bottom = ((RenderTarget*)renderContext)->targetHeight;
+    text.bottom = renderContext->targetHeight;
     text.left = 10;
     text.right = 256;
     textQueue = new(__FILE__, 1463) TextQueueOverlay(0);
@@ -970,7 +970,7 @@ int BaseQuarryEvent::OnControlPress(ControlEvent* event, InputButtonState* entry
             EnableByClassName("SkyCube");
         LpGame->mode.skyCubeOn = 1 - LpGame->mode.skyCubeOn;
         ShowOnOffMessage(0x1411, LpGame->mode.skyCubeOn);
-        ((RenderTarget*)renderContext)->clearTarget = !(skyCube && LpGame->mode.skyCubeOn);
+        renderContext->clearTarget = !(skyCube && LpGame->mode.skyCubeOn);
         return 1;
     }
     if (TestInputEvent(DIK_F9, 0, event, kModifierNone)) {
@@ -1322,7 +1322,7 @@ BaseQuarryEvent::~BaseQuarryEvent()
         opaqueTextureGroup->Release();
         alphaTextureGroup->Release();
     }
-    ((RenderTarget*)renderContext)->currentCamera = NULL;
+    renderContext->currentCamera = NULL;
 }
 
 // The remaining overrides.

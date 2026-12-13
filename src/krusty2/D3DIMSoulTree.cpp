@@ -192,7 +192,7 @@ void D3DIMSoultreeObject::LoadHierarchy(FileStream* stream)
         materialTable = (SoultreeMaterial**)DebugMalloc(materialCount * 4, __FILE__, 342);
         for (int i = 0; i < materialCount; i++) {
             materialTable[i] = new (__FILE__, 344) SoultreeMaterial(1);
-            materialTable[i]->Attach((RenderTarget*)renderContext, &textureOptions,
+            materialTable[i]->Attach(renderContext, &textureOptions,
                                                   textureManager, textureFormat);
             AppendChild(materialTable[i], -1);
             materialTable[i]->ReadSaved(stream);
@@ -267,7 +267,7 @@ void D3DIMSoultreeObject::LoadHierarchyFromParameters()
     materialTable = (SoultreeMaterial**)DebugMalloc(materialCount * 4, __FILE__, 448);
     for (int i = 0; i < count; i++) {
         materialTable[i] = new (__FILE__, 453) SoultreeMaterial(1);
-        materialTable[i]->Attach((RenderTarget*)renderContext, &textureOptions,
+        materialTable[i]->Attach(renderContext, &textureOptions,
                                               textureManager, textureFormat);
         AppendChild(materialTable[i], -1);
         char section[0x80];
@@ -277,7 +277,7 @@ void D3DIMSoultreeObject::LoadHierarchyFromParameters()
     }
     if (untextured) {
         materialTable[count] = new (__FILE__, 462) SoultreeMaterial(1);
-        materialTable[count]->Attach((RenderTarget*)renderContext, &textureOptions,
+        materialTable[count]->Attach(renderContext, &textureOptions,
                                                   textureManager, textureFormat);
         AppendChild(materialTable[count], -1);
         materialTable[count]->MakeUntextured();
@@ -697,16 +697,16 @@ void D3DIMSoultreeObject::DrawCurrentLod()
     identity(1, 1) = 1.0f;
     identity(2, 2) = 1.0f;
     identity(3, 3) = 1.0f;
-    ((RenderTarget*)renderContext)->currentCamera->SetWorldMatrix(&identity);
+    renderContext->currentCamera->SetWorldMatrix(&identity);
     int savedTexturePerspective;
     int savedShadeMode;
-    ((RenderTarget*)renderContext)->GetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, &savedTexturePerspective);
-    ((RenderTarget*)renderContext)->GetRenderState(D3DRENDERSTATE_SHADEMODE, &savedShadeMode);
-    ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, texturePerspective, 0);
+    renderContext->GetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, &savedTexturePerspective);
+    renderContext->GetRenderState(D3DRENDERSTATE_SHADEMODE, &savedShadeMode);
+    renderContext->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, texturePerspective, 0);
     if (gouraudShading)
-        ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_GOURAUD, 0);
+        renderContext->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_GOURAUD, 0);
     else
-        ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_FLAT, 0);
+        renderContext->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_FLAT, 0);
     int k;
     for (int surfaceIndex = 0; surfaceIndex < lodTable[currentLod].surfaceCount; surfaceIndex++) {
         SoultreeSurface* surface = &lodTable[currentLod].surfaces[surfaceIndex];
@@ -716,7 +716,7 @@ void D3DIMSoultreeObject::DrawCurrentLod()
         for (int materialIndex = 0; materialIndex < surface->materials.count; materialIndex++) {
             SoultreeMaterial* material = materialTable[surface->materials.indices[materialIndex]];
             if (useLighting)
-                ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_MODULATE, 0);
+                renderContext->SetTextureBlend(D3DTBLEND_MODULATE, 0);
             material->ApplyRenderStates();
             switch (material->mappingType) {
             case 0:
@@ -776,7 +776,7 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                 break;
             }
             case 4: {
-                Vector3 eye = ((RenderTarget*)renderContext)->currentCamera->eyePosition;
+                Vector3 eye = renderContext->currentCamera->eyePosition;
                 for (int j = 0; j < surface->groupCount; j++) {
                     SoultreeVertexGroup* group = &surface->groups[j];
                     int vertices = group->vertexCount;
@@ -802,12 +802,12 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                 static int updateEye = 1;
                 static int drawReflections = 1;
                 if (drawReflections)
-                    ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
+                    renderContext->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
                 SoultreeVertex line[2];
                 line[0].diffuse = 0xffff0000;
                 line[1].diffuse = 0xffffffff;
                 if (updateEye)
-                    (Vector3&)eye = ((RenderTarget*)renderContext)->currentCamera->eyePosition;
+                    (Vector3&)eye = renderContext->currentCamera->eyePosition;
                 for (int j = 0; j < surface->groupCount; j++) {
                     SoultreeVertexGroup* group = &surface->groups[j];
                     Vec3 localEye = group->node->WorldToLocalPoint(reinterpret_cast<const Vec3&>(eye));
@@ -829,7 +829,7 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                             line[1].position.x = world.x + group->vertices[v].position.x;
                             line[1].position.y = world.y + group->vertices[v].position.y;
                             line[1].position.z = world.z + group->vertices[v].position.z;
-                            ((RenderTarget*)renderContext)->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)line, 2, 0);
+                            renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)line, 2, 0);
                         }
                         group->vertices[v].tv = ((float)asin(reflected.y) + 1.5707964f) * -0.31830987f;
                         group->vertices[v].tv = -((reflected.y + 1.0f) * 0.5f);
@@ -842,7 +842,7 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                 }
                 restore = 1;
                 if (drawReflections)
-                    ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+                    renderContext->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
                 break;
             }
             case 2: {
@@ -853,7 +853,7 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                 if (textureScroll > 100.0f)
                     textureScroll -= 100.0f;
                 float scroll = textureScroll;
-                Vector3 eye = ((RenderTarget*)renderContext)->currentCamera->eyePosition;
+                Vector3 eye = renderContext->currentCamera->eyePosition;
                 for (int j = 0; j < surface->groupCount; j++) {
                     SoultreeVertexGroup* group = &surface->groups[j];
                     count = group->vertexCount;
@@ -917,12 +917,12 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                 static int updateView = 1;
                 static int drawSphere = 1;
                 if (drawSphere) {
-                    ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
-                    ((RenderTarget*)renderContext)->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)ring, 32, 0);
+                    renderContext->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
+                    renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)ring, 32, 0);
                 }
                 if (updateView) {
-                    (Vector3&)viewDirection = ((RenderTarget*)renderContext)->currentCamera->viewDirection;
-                    (Vector3&)viewPosition = ((RenderTarget*)renderContext)->currentCamera->eyePosition;
+                    (Vector3&)viewDirection = renderContext->currentCamera->viewDirection;
+                    (Vector3&)viewPosition = renderContext->currentCamera->eyePosition;
                 }
                 SoultreeVertex lines[8];                 // 4 used
                 for (i = 0; i < 4; i++) {
@@ -996,8 +996,8 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                             lines[i * 2 + 1].position.z = segment[i + 1].z;
                         }
                         if (drawSphere) {
-                            ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
-                            ((RenderTarget*)renderContext)->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)lines, 2, 0);
+                            renderContext->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
+                            renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)lines, 2, 0);
                         }
                     }
                 }
@@ -1017,7 +1017,7 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                     Vec3 lightPosition = group->node->WorldToLocalDirection(
                         reinterpret_cast<const Vec3&>(light->lightPosition));
                     Vec3 eye = group->node->WorldToLocalDirection(reinterpret_cast<const Vec3&>(
-                        ((RenderTarget*)renderContext)->currentCamera->eyePosition));
+                        renderContext->currentCamera->eyePosition));
                     for (int v = 0; v < group->vertexCount; v++) {
                         Vector3 position = group->vertices[v].position;
                         Vector3 toLight = Normalized(position - reinterpret_cast<Vector3&>(lightPosition));
@@ -1055,7 +1055,7 @@ void D3DIMSoultreeObject::DrawCurrentLod()
                                                        (float*)&drawn->mappingOffsetV, &drawn->vertices->tu,
                                                        &drawn->vertices->tv, drawn->vertexCount, 0x20);
                 }
-                ((RenderTarget*)renderContext)->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, (int)drawn->vertices, drawn->vertexCount,
+                renderContext->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, (int)drawn->vertices, drawn->vertexCount,
                                                                   (int)drawn->indices, drawn->faceCount * 3, 0);
                 if (showWireframe)
                     DrawWireframe(drawn);
@@ -1076,8 +1076,8 @@ void D3DIMSoultreeObject::DrawCurrentLod()
             material->RestoreRenderStates();
         }
     }
-    ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, savedTexturePerspective, 0);
-    ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_SHADEMODE, savedShadeMode, 0);
+    renderContext->SetRenderState(D3DRENDERSTATE_TEXTUREPERSPECTIVE, savedTexturePerspective, 0);
+    renderContext->SetRenderState(D3DRENDERSTATE_SHADEMODE, savedShadeMode, 0);
 }
 
 
@@ -1090,12 +1090,12 @@ static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
 void D3DIMSoultreeObject::DrawWireframe(SoultreeSurface* surface)
 {
-    ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_FILLMODE, D3DFILL_WIREFRAME, 1);
+    renderContext->SetRenderState(D3DRENDERSTATE_FILLMODE, D3DFILL_WIREFRAME, 1);
     for (int i = 0; i < surface->vertexCount; i++)
         surface->vertices[i].diffuse = 0;
-    ((RenderTarget*)renderContext)->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, (int)surface->vertices, surface->vertexCount,
+    renderContext->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_LVERTEX, (int)surface->vertices, surface->vertexCount,
                                                 (int)surface->indices, surface->faceCount * 3, 0);
-    ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_FILLMODE, D3DFILL_SOLID, 1);
+    renderContext->SetRenderState(D3DRENDERSTATE_FILLMODE, D3DFILL_SOLID, 1);
 }
 
 // Draws a half-unit line along the normal from every vertex of the surface's
@@ -1104,9 +1104,9 @@ void D3DIMSoultreeObject::DrawWireframe(SoultreeSurface* surface)
 void D3DIMSoultreeObject::DrawNormals(SoultreeSurface* surface)
 {
     static float length = 0.5f;
-    ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
-    ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
-    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_MODULATE, 0);
+    renderContext->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    renderContext->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+    renderContext->SetTextureBlend(D3DTBLEND_MODULATE, 0);
     Vector3 from;
     SoultreeVertex line[2];
     for (int i = 0; i < surface->groupCount; i++) {
@@ -1131,10 +1131,10 @@ void D3DIMSoultreeObject::DrawNormals(SoultreeSurface* surface)
             line[1].tv = 0;
             line[1].diffuse = 0;
             line[1].specular = 0xffffff;
-            ((RenderTarget*)renderContext)->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)line, 2, 0);
+            renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)line, 2, 0);
         }
     }
-    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_COPY, 0);
+    renderContext->SetTextureBlend(D3DTBLEND_COPY, 0);
 }
 
 // Draws a six-point cross of red lines, size to either side on each axis, at
@@ -1143,9 +1143,9 @@ void D3DIMSoultreeObject::DrawNormals(SoultreeSurface* surface)
 void D3DIMSoultreeObject::DrawVertexCrosses(SoultreeSurface* surface)
 {
     static float size = 0.025f;
-    ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
-    ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
-    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_MODULATE, 0);
+    renderContext->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    renderContext->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+    renderContext->SetTextureBlend(D3DTBLEND_MODULATE, 0);
     Vector3 offsets[6];
     SoultreeVertex cross[6];
     int k;
@@ -1177,10 +1177,10 @@ void D3DIMSoultreeObject::DrawVertexCrosses(SoultreeSurface* surface)
                 cross[k].position.y = point.y;
                 cross[k].position.z = point.z;
             }
-            ((RenderTarget*)renderContext)->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)cross, 6, 0);
+            renderContext->DrawPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)cross, 6, 0);
         }
     }
-    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_COPY, 0);
+    renderContext->SetTextureBlend(D3DTBLEND_COPY, 0);
 }
 
 void D3DIMSoultreeObject::GetPart(int surface, SoultreeVertex** vertices,
@@ -1205,9 +1205,9 @@ int D3DIMSoultreeObject::Tick(float frameTime)
 
 void D3DIMSoultreeObject::ComputeSubtreeBounds()
 {
-    ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
-    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_COPY, 0);
-    ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    renderContext->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
+    renderContext->SetTextureBlend(D3DTBLEND_COPY, 0);
+    renderContext->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
     Vector3 center;
     Vector3 extents;
     if (!parent) {
@@ -1227,12 +1227,12 @@ void D3DIMSoultreeObject::ComputeSubtreeBounds()
 //! codegen: the points copied into the vertices per component -> D3DIMSOULTREE.md#drawaxisgizmo
 void D3DIMSoultreeObject::DrawAxisGizmo()
 {
-    ((RenderTarget*)renderContext)->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
-    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_COPY, 0);
-    ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
-    ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
-    ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
-    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_MODULATE, 0);
+    renderContext->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 0, 0);
+    renderContext->SetTextureBlend(D3DTBLEND_COPY, 0);
+    renderContext->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    renderContext->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    renderContext->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+    renderContext->SetTextureBlend(D3DTBLEND_MODULATE, 0);
     unsigned short indices[6] = { 0, 1, 0, 2, 0, 3 };
     Vector3 points[4];
     points[0].x = 0.0f;
@@ -1261,8 +1261,8 @@ void D3DIMSoultreeObject::DrawAxisGizmo()
     vertices[1].diffuse = 0xff0000;
     vertices[2].diffuse = 0xff;
     vertices[3].diffuse = 0xff00;
-    ((RenderTarget*)renderContext)->DrawIndexedPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)vertices, 4, (int)indices, 6, 0);
-    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_COPY, 0);
+    renderContext->DrawIndexedPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)vertices, 4, (int)indices, 6, 0);
+    renderContext->SetTextureBlend(D3DTBLEND_COPY, 0);
     if (nextSibling)
         ((D3DIMSoultreeObject*)nextSibling)->DrawAxisGizmo();
     if (firstChild)
@@ -1274,9 +1274,9 @@ void D3DIMSoultreeObject::DrawAxisGizmo()
 //! codegen: the corners stored per component -> D3DIMSOULTREE.md#drawboxoutline
 void D3DIMSoultreeObject::DrawBoxOutline(Vector3 center, Vector3 extents, int flag)
 {
-    ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
-    ((RenderTarget*)renderContext)->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
-    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_MODULATE, 0);
+    renderContext->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    renderContext->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+    renderContext->SetTextureBlend(D3DTBLEND_MODULATE, 0);
     unsigned short indices[24] = {
         0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7,
     };
@@ -1322,8 +1322,8 @@ void D3DIMSoultreeObject::DrawBoxOutline(Vector3 center, Vector3 extents, int fl
             vertices[i].specular = 0xff0000;
         vertices[i].diffuse = 0;
     }
-    ((RenderTarget*)renderContext)->DrawIndexedPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)vertices, 8, (int)indices, 24, 0);
-    ((RenderTarget*)renderContext)->SetTextureBlend(D3DTBLEND_COPY, 0);
+    renderContext->DrawIndexedPrimitive(D3DPT_LINELIST, D3DFVF_LVERTEX, (int)vertices, 8, (int)indices, 24, 0);
+    renderContext->SetTextureBlend(D3DTBLEND_COPY, 0);
 }
 
 void D3DIMSoultreeObject::DrawScreenRect(SoultreeScreenRect* rect)
@@ -1332,7 +1332,7 @@ void D3DIMSoultreeObject::DrawScreenRect(SoultreeScreenRect* rect)
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
     ((PCRenderTarget*)renderContext)->renderSurface->Lock(NULL, &desc, DDLOCK_WAIT, NULL);
-    Camera* camera = ((RenderTarget*)renderContext)->currentCamera;
+    Camera* camera = renderContext->currentCamera;
     char* bits = (char*)desc.surface + camera->viewport[1] * desc.pitch + camera->viewport[0];
     int i;
     for (i = rect->left; i < rect->right; i++) {
@@ -1361,7 +1361,7 @@ int D3DIMSoultreeObject::PrepareGeometry()
         Vector3 center;
         Vector3 extents;
         GetSubtreeBounds(reinterpret_cast<Vec3*>(&center), reinterpret_cast<Vec3*>(&extents));
-        const Matrix4& projection = ((RenderTarget*)renderContext)->currentCamera->screenMatrix[0];
+        const Matrix4& projection = renderContext->currentCamera->screenMatrix[0];
         SoultreeD3DMatrix view;
         view._11 = world.m[0][0] * projection.m[0][0] + world.m[0][1] * projection.m[1][0] + world.m[0][2] * projection.m[2][0] + world.m[0][3] * projection.m[3][0];
         view._12 = world.m[0][0] * projection.m[0][1] + world.m[0][1] * projection.m[1][1] + world.m[0][2] * projection.m[2][1] + world.m[0][3] * projection.m[3][1];
@@ -1379,7 +1379,7 @@ int D3DIMSoultreeObject::PrepareGeometry()
         view._42 = world.m[3][0] * projection.m[0][1] + world.m[3][1] * projection.m[1][1] + world.m[3][2] * projection.m[2][1] + world.m[3][3] * projection.m[3][1];
         view._43 = world.m[3][0] * projection.m[0][2] + world.m[3][1] * projection.m[1][2] + world.m[3][2] * projection.m[2][2] + world.m[3][3] * projection.m[3][2];
         view._44 = world.m[3][0] * projection.m[0][3] + world.m[3][1] * projection.m[1][3] + world.m[3][2] * projection.m[2][3] + world.m[3][3] * projection.m[3][3];
-        if (g_visibilityClipper->TestBox(((RenderTarget*)renderContext)->currentCamera,
+        if (g_visibilityClipper->TestBox(renderContext->currentCamera,
                                          view.m[0], &center.x, &extents.x, (int*)&screenRect, NULL,
                                          &field_0x260)) {
             visible = 1;
@@ -1414,11 +1414,11 @@ void D3DIMSoultreeObject::SelectLod(Vector3* center, Vector3* extents)
         GetSubtreeBounds(reinterpret_cast<Vec3*>(center), reinterpret_cast<Vec3*>(extents));
     }
     float distance = Magnitude(LocalToWorldPoint(*center) -
-                               ((RenderTarget*)renderContext)->currentCamera->eyePosition);
+                               renderContext->currentCamera->eyePosition);
     float range = distance - Magnitude(*extents);
     if (0.1f > range)
         range = 0.1f;
-    float scale = ((RenderTarget*)renderContext)->currentCamera->focalLength / range;
+    float scale = renderContext->currentCamera->focalLength / range;
     if (useAutoLod) {
         int lod = 0;
         for (int i = 0; i < lodCount - 1; i++) {
@@ -1664,7 +1664,7 @@ void D3DIMSoultreeObject::CopyMaterials(D3DIMSoultreeObject* source)
     materialTable = (SoultreeMaterial**)DebugMalloc(materialCount * 4, __FILE__, 2285);
     for (int i = 0; i < materialCount; i++) {
         materialTable[i] = new (__FILE__, 2287) SoultreeMaterial(1);
-        materialTable[i]->Attach((RenderTarget*)renderContext, &textureOptions,
+        materialTable[i]->Attach(renderContext, &textureOptions,
                                               textureManager, textureFormat);
         AppendChild(materialTable[i], -1);
         materialTable[i]->CopyFrom(source->materialTable[i]);

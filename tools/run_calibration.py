@@ -27725,7 +27725,7 @@ CASES += [
         'name': 'TerrainShadow Attach',
         'source': 'src/krusty2/TerrainShadow.cpp',
         'bindings': 'src/krusty2/TerrainShadow.bindings.json',
-        'symbol': '?Attach@TerrainShadow@@QAEPAV1@HPAVTerrain@@PAVProjectedShadow@@@Z',
+        'symbol': '?Attach@TerrainShadow@@QAEPAV1@PAVRenderTarget@@PAVTerrain@@PAVProjectedShadow@@@Z',
         'target_va': '0x00508b80', 'target_size': 58,
         'reason': 'RTTI TerrainShadow (vtable 0x005582d4); owner TU unknown (bracket only). Attach(host,caster,shadow), same nested-if shape as D3DIM Attach',
     },

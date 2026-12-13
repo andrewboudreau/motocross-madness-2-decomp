@@ -8,7 +8,7 @@
 #include "RenderTarget.h"
 
 // The render target's current camera.
-#define CAMERA() (((RenderTarget*)renderContext)->currentCamera)
+#define CAMERA() (renderContext->currentCamera)
 
 SkyCube::SkyCube(int flags) : DrawableCube(flags)
 {

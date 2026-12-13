@@ -68,9 +68,9 @@ VisibilityQuadTree::~VisibilityQuadTree()
     g_collisionQuadTree = NULL;
 }
 
-GameObject* VisibilityQuadTree::Setup(int parentArg, float x0, float z0, float x1, float z1, float minCell)
+GameObject* VisibilityQuadTree::Setup(RenderTarget* parentArg, float x0, float z0, float x1, float z1, float minCell)
 {
-    GameObject::SetRenderContext((RenderTarget*)parentArg);
+    GameObject::SetRenderContext(parentArg);
     Reset();
     Init(x0, z0, x1, z1, minCell);
     return this;

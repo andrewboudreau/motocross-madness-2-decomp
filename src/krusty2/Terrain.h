@@ -183,7 +183,7 @@ public:
     // itself and returns 0 when the header is wrong or the palette cannot be made.
     // loadChildren goes to the height field, which reads the child nodes only when
     // it is set.
-    Terrain* Load(int host, TerrainStream* stream, int loadChildren, TerrainSurfaceDesc* desc,
+    Terrain* Load(RenderTarget* host, TerrainStream* stream, int loadChildren, TerrainSurfaceDesc* desc,
                   int quality, int field0xc40, const char* textureName, int halfFormat);
     virtual ~Terrain();
 

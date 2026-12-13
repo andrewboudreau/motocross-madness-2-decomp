@@ -155,7 +155,7 @@ public:
     // indices, fills the sprite-cell table and loads the sprite sheet;
     // returns this, or releases itself and returns 0 when a vertex buffer or
     // the index array cannot be made.
-    virtual ParticleManager* Create(int parentArg, TextureMapManager* textures,
+    virtual ParticleManager* Create(RenderTarget* parentArg, TextureMapManager* textures,
                                     const char* textureName, LightManager* lights);
 
     // Takes the next particle from the free tail of the table and fills it in;

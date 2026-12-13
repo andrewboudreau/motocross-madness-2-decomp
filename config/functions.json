@@ -114,7 +114,7 @@
       "reason": "x87 stack order: in the rider and wheel inertia rows retail sums the earlier term and the square the other way round (`fld st(1); fadd st(1)` +0x145f, `fadd [esp + 0x14]` +0x14d5) and loads the other gain first in the last product (+0x14e9), where ours keeps the other value on the stack; the rest is spill homes, slot offsets and store scheduling",
       "doc": "BIKE.md#loadbike",
       "note": "wheel kind via an early-return lookup (esi), three named squares in the shock-arm distance, AddWheel as two merged calls, the wheel mass factor as a repeated subexpression; left: spill homes of the loop values, store scheduling of the local string tables and Vec3 constants, x87 stack homes of the rider/wheel inertia squares (operand orders, a box-gains helper and reusing the length square are inert or worse; see PHYSICS_VALIDATION.md)",
-      "measured": {"symbol": "?LoadBike@Bike@@QAEPAVGameObject@@HPBD00PBVLightManager@@PBUTextureContext@@UVec3@@33PAXPAUVehicleInputMap@@0HHPAHHHHMMMMMMHH44PAUVehicleAxis@@77PAVScene@@MH@Z", "object": "Bike.obj", "score": 0.955, "size": 6745, "first_divergence": {"offset": 1081, "retail": "mov dword ptr [esp + 0x1c], eax", "built": "mov dword ptr [esp + 0x20], eax"}, "shape": {"kind": "structural", "insns": [1633, 1633], "diffs": [89, 31, 88, 30], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?LoadBike@Bike@@QAEPAVGameObject@@PAVRenderTarget@@PBD11PBVLightManager@@PBUTextureContext@@UVec3@@44PAXPAUVehicleInputMap@@1HHPAHHHHMMMMMMHH55PAUVehicleAxis@@88PAVScene@@MH@Z", "object": "Bike.obj", "score": 0.955, "size": 6745, "first_divergence": {"offset": 1081, "retail": "mov dword ptr [esp + 0x1c], eax", "built": "mov dword ptr [esp + 0x20], eax"}, "shape": {"kind": "structural", "insns": [1633, 1633], "diffs": [89, 31, 88, 30], "calls": true, "misreads": null}}
     },
     "0x0040a520": {
       "unit": "src/krusty2/Bike.cpp",
@@ -1228,7 +1228,7 @@
       "reason": "constant register: VC6 caches 3 in ebx (`mov ebx, 3` +0x31b, for `add eax, ebx` +0x391 and the EH state store +0x4c1) where retail caches -1 after the palette branch (`or ebx, -1` +0x35c, +0x3c1) and writes 3 as immediates (+0x37a, +0x4c0); ours also sets the ownedObjects slot pointer above the loop guard (+0x503) where retail sets it after the jle (+0x510)",
       "doc": "TERRAIN.md#load",
       "note": "TRN loader, 28 differing instructions (2117 B): VC6 caches 3 in ebx where retail caches -1 after the palette branch (about 80 forms tried, dead end); the ownedObjects slot pointer is set before the loop guard; one colour-key move order",
-      "measured": {"symbol": "?Load@Terrain@@QAEPAV1@HPAVTerrainStream@@HPAUTerrainSurfaceDesc@@HHPBDH@Z", "object": "Terrain.obj", "score": 0.985, "size": 2116, "first_divergence": {"offset": 795, "retail": null, "built": "mov ebx, 3"}, "shape": {"kind": "structural", "insns": [627, 628], "diffs": [14, 14, 14, 14], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?Load@Terrain@@QAEPAV1@PAVRenderTarget@@PAVTerrainStream@@HPAUTerrainSurfaceDesc@@HHPBDH@Z", "object": "Terrain.obj", "score": 0.985, "size": 2116, "first_divergence": {"offset": 795, "retail": null, "built": "mov ebx, 3"}, "shape": {"kind": "structural", "insns": [627, 628], "diffs": [14, 14, 14, 14], "calls": true, "misreads": null}}
     },
     "0x00507610": {
       "unit": "src/krusty2/Terrain.cpp",

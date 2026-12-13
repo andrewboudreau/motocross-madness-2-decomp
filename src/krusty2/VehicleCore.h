@@ -129,7 +129,7 @@ public:
     int CheckCrash();
     // Loads the model and sets the vehicle up: the wheel and ticker arrays, the
     // smoothers, the engine, the spark emitter and the steering.
-    GameObject* LoadVehicle(int context, const char* engineName, const char* modelPath,
+    GameObject* LoadVehicle(RenderTarget* context, const char* engineName, const char* modelPath,
                             const LightManager* lights, const TextureContext* textures, Vec3 startPosition, Vec3 startForward,
                             Vec3 startUp, void* terrainProbe, VehicleInputMap* map, void* linkedObject,
                             float weight, float suspensionScale, float steerScale, void* device, int wheelCap,

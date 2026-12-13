@@ -63,7 +63,7 @@ public:
     // Sorts a pose list by descending node index.
     void SortPoseList(void* poseList);
     // Sets the render context; the second argument is unused.
-    void SetCharacterRenderContext(int renderContext, int unused);
+    void SetCharacterRenderContext(RenderTarget* renderContext, int unused);
     // Read the .VUT node table and the .MIR mirror pairs.
     void LoadVut();
     void LoadMir();
@@ -136,7 +136,7 @@ public:
     // or releases itself and returns 0 when the resource is missing. context and
     // unused go to SetCharacterRenderContext; lights, a copy of textures and
     // useOptions are kept for BuildModel.
-    virtual GameObject* LoadCharacter(int context, const char* path, const LightManager* lights,
+    virtual GameObject* LoadCharacter(RenderTarget* context, const char* path, const LightManager* lights,
                                            const TextureContext* textures, int useOptions, int unused);
 
     // The scene model that BuildModel builds.

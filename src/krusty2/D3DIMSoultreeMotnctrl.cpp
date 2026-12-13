@@ -77,7 +77,7 @@ unsigned int ReadClock();                                // timeGetTime at a 1 m
 // CopyStateFrom, otherwise the .slt file is read and this character becomes the
 // item's object. Returns the GameObject, or 0 when the lookup fails (the
 // character has then released itself).
-GameObject* D3DIMSoultreeCharacter::LoadCharacter(int context, const char* path, const LightManager* lights,
+GameObject* D3DIMSoultreeCharacter::LoadCharacter(RenderTarget* context, const char* path, const LightManager* lights,
                                                        const TextureContext* textures, int useOptions, int unused)
 {
     char drive[4];

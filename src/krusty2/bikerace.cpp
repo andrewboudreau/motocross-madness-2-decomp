@@ -462,7 +462,7 @@ BikeRace* BikeRace::Create(RenderTarget* owner, ParticleManager* particles, Ligh
                 LpGame->mode.raceSettings.raceMode != kRaceModeGhostRace) {
                 sprintf(modelName, "%s\\%s", "Res", "FlagGirl.mcf");
                 flagGirl = new(__FILE__, 623) D3DIMSoultreeCharacter(1);
-                AppendChild(flagGirl->LoadCharacter((int)renderContext, modelName, lights, textures, 1, 1),
+                AppendChild(flagGirl->LoadCharacter(renderContext, modelName, lights, textures, 1, 1),
                                       -1);
                 ReplaceMeshId(flagGirl, 1, 2);
                 reinterpret_cast<D3DIMSoultreeObject*>(flagGirl->modelNode)->SetUseLighting(1);

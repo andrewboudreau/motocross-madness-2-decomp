@@ -59,7 +59,7 @@ SET_DETAIL = 0x00423790
 BINDINGS = {'??0ParticleManager@@QAE@H@Z': 0x004ba390, '??0SoultreeQuadTreeRenderer@@QAE@H@Z': 0x00504490,
             '??0Terrain@@QAE@H@Z': 0x00505830, '??0TerrainShadow@@QAE@H@Z': 0x00508ae0,
             '??0VisibilityQuadTree@@QAE@H@Z': 0x0052d340,
-            '?Setup@VisibilityQuadTree@@QAEPAVGameObject@@HMMMMM@Z': SETUP,
+            '?Setup@VisibilityQuadTree@@QAEPAVGameObject@@PAVRenderTarget@@MMMMM@Z': SETUP,
             '?Create@FogOn@@QAEPAVGameObject@@PAVRenderTarget@@PAVFog@@@Z': 0x00486a10}
 # Callee-popped bytes of the virtual slots (from the retail call sites). The generic objects:
 # slot 20 LpGame's GetRegistryInt (two arguments, an int), 8 SetRenderContext (one; it

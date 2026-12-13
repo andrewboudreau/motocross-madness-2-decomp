@@ -23,7 +23,7 @@ import random
 import struct
 
 RETAIL_VA = 0x005059d0
-SYMBOL = '?Load@Terrain@@QAEPAV1@HPAVTerrainStream@@HPAUTerrainSurfaceDesc@@HHPBDH@Z'
+SYMBOL = '?Load@Terrain@@QAEPAV1@PAVRenderTarget@@PAVTerrainStream@@HPAUTerrainSurfaceDesc@@HHPBDH@Z'
 SOURCE = 'src/krusty2/Terrain.cpp'
 PROBES = {0x00505a77: 'no stream', 0x00505bba: 'tag ok', 0x00505bcb: 'header ok',
           0x00505cf3: 'palette', 0x00505d8c: 'palette created', 0x00505e73: 'blocks',

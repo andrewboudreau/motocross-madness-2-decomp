@@ -125,7 +125,7 @@
     },
     {
       "source": "src/krusty2/SoulTreePhysics.cpp",
-      "symbol": "?InitializePhysics@SoultreePhysicsBaseObject@@UAEPAVGameObject@@HHUVec3@@00PAX1MHHPAVScene@@MHMMMHHEH@Z",
+      "symbol": "?InitializePhysics@SoultreePhysicsBaseObject@@UAEPAVGameObject@@PAVRenderTarget@@HUVec3@@11PAX2MHHPAVScene@@MHMMMHHEH@Z",
       "target_va": "0x00500c50",
       "target_size": 1500,
       "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
@@ -426,14 +426,14 @@
     },
     {
       "source": "src/krusty2/SoulTreePhysics.cpp",
-      "symbol": "?LoadPhysicsModel@SoultreePhysicsObject@@UAEPAVGameObject@@HPBDPBVLightManager@@PBUTextureContext@@UVec3@@33PAX4MHHPAVScene@@MHMMMHHEH@Z",
+      "symbol": "?LoadPhysicsModel@SoultreePhysicsObject@@UAEPAVGameObject@@PAVRenderTarget@@PBDPBVLightManager@@PBUTextureContext@@UVec3@@44PAX5MHHPAVScene@@MHMMMHHEH@Z",
       "target_va": "0x00503970",
       "target_size": 724,
       "bindings": "src/krusty2/SoulTreePhysics.bindings.json"
     },
     {
       "source": "src/krusty2/SoulTreePhysics.cpp",
-      "symbol": "?LoadPhysicsModel@SoultreePhysicsCharacter@@UAEPAVGameObject@@HHPBDPBVLightManager@@PBUTextureContext@@UVec3@@33PAX4MHHPAVScene@@MHMMHEH@Z",
+      "symbol": "?LoadPhysicsModel@SoultreePhysicsCharacter@@UAEPAVGameObject@@PAVRenderTarget@@HPBDPBVLightManager@@PBUTextureContext@@UVec3@@44PAX5MHHPAVScene@@MHMMHEH@Z",
       "target_va": "0x00503de0",
       "target_size": 731,
       "bindings": "src/krusty2/SoulTreePhysics.bindings.json"

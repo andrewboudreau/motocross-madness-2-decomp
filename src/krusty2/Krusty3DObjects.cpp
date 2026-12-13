@@ -298,7 +298,7 @@ int VisualCue::Tick(float frameTime)
     if (!ArcadeObject::Tick(frameTime))
         return 1;
     if (!cycleCues) {
-        if (((RenderTarget*)renderContext)->currentCamera != arcadeView ||
+        if (renderContext->currentCamera != arcadeView ||
             (KrustyBike*)cueView->raceCamera->bike != cueView->localRacer || !cueView->localRacer ||
             cueView->localRacer->hasFinished) {
             isVisible = 0;
@@ -467,7 +467,7 @@ int NumberObjectManager::Tick(float frameTime)
     for (int i = 0; i < 5; i++)
         if (digitModels[i])
             digitModels[i]->isVisible = 0;
-    if (((RenderTarget*)renderContext)->currentCamera == digitCamera) {
+    if (renderContext->currentCamera == digitCamera) {
         int counting = countdownRacer->startCountdown > 0.0f && countdownRacer->thirtySecondMan == NULL;
         if (!(countdownRacer->localRacer->offTrackTime > 1.0f) && !counting)
             return 1;

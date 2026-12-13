@@ -966,7 +966,7 @@ int FollowCamera::Tick(float dt)
     Vector3 position;
     Vector3 target;
     Vector3 smoothed;
-    bool current = ((RenderTarget*)renderContext)->currentCamera == this;
+    bool current = renderContext->currentCamera == this;
     followHeading = ComputeFollowHeading();
     if (!isPlaced) {
         isPlaced = 1;
