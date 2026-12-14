@@ -61,7 +61,7 @@
     "??0VehicleWheel@@QAE@PBDPAVSoultreeObject@@MMHPAVSteeringControl@@MMMMMMMMPAVScene@@@Z": "??0Tire@@QAE@PBDPAVSoultreeObject@@MMHHMMMMMMMMH@Z",
     "?UpdateRoll@VehicleWheel@@QAEXMMHHHM@Z": "?UpdateRoll@Tire@@QAEXMMHHHM@Z",
     "?UpdateShock@VehicleWheel@@QAEXMHHMPAUVec3@@0@Z": "?UpdateShock@Tire@@QAEXMHHPBUCollisionVec3@@00@Z",
-    "?UpdateDriveShare@VehicleWheel@@QAEXPAVVehicle@@@Z": "?UpdateDriveShare@Tire@@QAEXPAVTireVehicle@@@Z",
+    "?UpdateDriveShare@VehicleWheel@@QAEXPAVVehicle@@@Z": "?UpdateDriveShare@Tire@@QAEXPAVVehicle@@@Z",
     "?ApplyDrive@VehicleWheel@@QAEXMMHMPAMPAUVec3@@1@Z": "?ApplyDrive@Tire@@QAEXMMHMPAMPAUCollisionVec3@@1@Z",
     "?SetPosition@ShockNode@@QAEXMMM@Z": "?SetPosition@SoultreeObject@@QAEXMMM@Z",
     "?SetPosition@ShockNode@@QAEXUShockVec3@@@Z": "?SetPosition@SoultreeObject@@QAEXMMM@Z",

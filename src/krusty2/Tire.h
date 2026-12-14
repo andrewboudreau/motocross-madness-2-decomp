@@ -27,71 +27,8 @@ public:
 };
 class Terrain;                                         // Terrain.h
 
-// The vehicle as UpdateDriveShare reads it (Vehicle passes itself): its virtual
-// methods and the members read there.
 class Tire;
-class TireVehicle {
-public:
-    virtual void UpdateMass();
-    virtual void ResetDynamicState();
-    virtual void InitializePhysics();
-    virtual void ApplyStaticContactImpulse();
-    virtual void ApplyBodyContactImpulse();
-    virtual void ShouldRefreshContacts();
-    virtual void ApplyDrag();
-    virtual void DistributeContactForce();
-    virtual void UpdateLocalCenterOfMass();
-    virtual void ComputeFrameSteps();
-    virtual void IsAtBaseWeight();
-    virtual void FindPlacement();
-    virtual void ClassifyOutOfBounds();
-    virtual void AccumulateContactForces();
-    virtual void IntegrateMotion();
-    virtual void ApplyWorldTorque();
-    virtual void LocalTorqueToAngularAcceleration();
-    virtual void AverageAttachmentPosition();
-    virtual void UpdateContactEffect();
-    virtual void UpdateSlideEffect();
-    virtual void UpdateScrapeEffect();
-    virtual void UpdateAttachmentEffects();
-    virtual void ShouldUpdateShadowLight();
-    virtual void ShouldEmitMovingEffects();
-    virtual void ShouldRestartSteamEffect();
-    virtual void ShouldBurstSteamEffect();
-    virtual void OnPhysicsStep();
-    virtual void StartWreck();
-    virtual void ResolveSubstepCollisions();
-    virtual void SaveBodyOrientation();
-    virtual void ClearContactEffectFlags();
-    virtual void UpdateContactStates();
-    virtual void EffectiveLoadWeight();
-    virtual void ResetToPlacement();
-    virtual void LoadBodyAxes();
-    virtual void StoreBodyAxes();
-    virtual void ResetBodyOrientation();
-    virtual void AddAttachment();
-    virtual void ApplyCollisionEvent();
-    virtual void ApplyPendingRespawn();
-    virtual void LoadPhysicsModel();
-    virtual void EndMotion();
-    virtual void CheckMotionComplete();
-    virtual void SnapshotRespawnPose();
-    virtual void RemoveFromRace();
-    virtual void GetSpawnProtectionDuration();
-    virtual void ComputeRotationPivot();
-    virtual float GetDriveShareScale(Tire* wheel);   // grip factor for this wheel
-
-    char pad_0x04[0x24 - 0x04];
-    float invMass;                         // SoultreePhysicsBaseObject invMass (1 / bodyMass)
-    char pad_0x28[0x60 - 0x28];
-    float savedCosPitch;                   // SoultreePhysicsBaseObject savedCosPitch
-    char pad_0x64[0x70 - 0x64];
-    CollisionVec3 acceleration;            // SoultreePhysicsBaseObject acceleration; its length drives the factor
-    char pad_0x7c[0xa4 - 0x7c];
-    float savedForwardY;                   // y of SoultreePhysicsBaseObject savedForward
-    char pad_0xa8[0x444 - 0xa8];
-    int crashState;                        // Vehicle crashState
-};
+class Vehicle;
 
 class EngineGearbox;  // GearRatios.h; a driven wheel's engine
 
@@ -124,7 +61,7 @@ public:
     void UpdateAttachment();
     // Sets driveShare (and driveShareComplement = 1 - it) from the vehicle's speed
     // while the wheel slips less than slipThreshold; scales driveForce by it.
-    void UpdateDriveShare(TireVehicle* vehicle);
+    void UpdateDriveShare(Vehicle* vehicle);
     // Pushes along the roll direction with the drive strength, limited by what
     // the body can take this step; the push goes to *force and its
     // moment about the contact (times driveTorqueScale) to *torque.

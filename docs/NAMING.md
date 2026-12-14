@@ -5891,7 +5891,7 @@ Naming evidence that sat in source comments and that no row above records
 | CollisionObject.cpp | `CollisionVegetationGrid`, `cellSize` | 3 | The object at `*0x0059aebc` (g_EcoSystem) as QueryCollisions reads it: the float at +0x5a8 scales a vegetation patch's cell coordinates to world units. |
 | CollisionObject.cpp | `CollisionMatrixMultiply` operands `a`, `b` | 3 | `0x00436500` (cdecl) computes out = b * a for row vectors (tier 1 body); which operand carries which name is not evidenced. |
 | CollisionTransforms.h | `MoveBox` | 3 | `0x00428db0` (cdecl, three arguments) moves a box (centre, half extents) by a matrix in place. DrawTreeMotion calls it with the motion matrix between two DrawBox calls. |
-| VehicleCore.h | `GetDriveShareScale` | 3 | Pure virtual in Vehicle. Bike's override `0x0040cbb0` is `ret 4` and returns a float (tier 1 by its byte match), hence float(float); it returns 1.05 - 0.25 * controlInput.y, and VehicleWheel `0x00513f90` multiplies its drive share by it. |
+| VehicleCore.h | `GetDriveShareScale` | 3 | Pure virtual in Vehicle. Bike's override `0x0040cbb0` is `ret 4` and returns a float (tier 1 by its byte match), it returns 1.05 - 0.25 * controlInput.y, and Tire::UpdateDriveShare `0x00513f90` multiplies its drive share by it. The argument is that Tire, not a float ([Remaining views](#remaining-views-w6-t4)). |
 | VehicleCore.h | `SimulateFrame` parameter `float dt` | 2 | `0x0052a940` forwards its argument unchanged to ComputeFrameSteps (float dt), ApplyPendingRespawn, UpdateControlInput and ApplyLaunchImpulse (slots 9, 39, 64 and 65), so it and they take the float time step. |
 | VehicleCore.h | `UpdateControlInput`, `ReadControlAxes` returning `void` | 2 | `0x00528e50` leaves eax as whatever the last store used (no return value is materialised) and its only caller, SimulateFrame, ignores eax; it is exact as void. ReadControlAxes sets eax on no path either, and KrustyBike's override only calls through. |
 | VehicleCore.h | `ApplyLaunchImpulse`, `IsRiderPoseLocked` | 3 | Bike's ApplyLaunchImpulse (slot 65) sets the shock impulse scale when the pitch input is pulled back under a vertical acceleration above 5. Bike's IsRiderPoseLocked (slot 66) is crashState or motionActive (KrustyBike adds hasFinished 1..2), and only SelectRiderPose (slot 89) reads it. |
@@ -6213,6 +6213,35 @@ unit that sees it.
 | `TreeMatrix4` (BoundingBoxTreeBuild.h) | folded | D3DMATRIX element names; CollisionObject cast its hull frames to it. BoundingBoxTreeBuild NAME-ONLY, CollisionObject COMDAT-ORDER. |
 | `TerrainMatrix` (Terrain.h) | kept, `//! codegen` | Alone it folds (24 units IDENTICAL or COMDAT-ORDER). With ShadowMatrix folded as well, the two headers' lost declarations move BikeRace::CreateRacers 6 bytes at +0x21a; either fold alone leaves it IDENTICAL. ShadowMatrix (31 uses) went in, TerrainMatrix (2) stayed. |
 | `CollisionMatrix4` (CollisionTypes.h) | kept, `//! codegen` | A `float m[16]` with no constructor. Matrix4's empty constructor makes Tire::UpdateSuspensionProbe's local `frame` cost 8 bytes (2566 to 2558 of 4258); adding the same constructor to CollisionMatrix4 alone gives the same 2558, so the constructor is the cause. |
+
+## Remaining views (W6 T4)
+
+ROADMAP W6 T4 (2026-12-13). Every view that had no `//! codegen` row was
+tried as a retirement into the class it stands for and proved with objproof
+over every unit that sees it; the set that landed (ShadowSettings,
+TireVehicle, SceneTextureRecord) leaves 106 units IDENTICAL, NAME-ONLY (Bike,
+KrustyBike, SceneManager, Tire) or COMDAT-ORDER (SoulTreePhysics, bikerace,
+krustyui). The views that stay carry a tag that links here.
+
+| View | Result | Evidence |
+| --- | --- | --- |
+| `ShadowSettings` (ProjectedShadow.h) | retired | Its slot 22 is Game's `GetRegistryFlag`; ProjectedShadow calls `LpGame->GetRegistryFlag(name, 0)`. The 22 filler slots go with it. |
+| `TireVehicle` (Tire.h) | retired | Vehicle passes itself to `Tire::UpdateDriveShare(Vehicle*)`, which reads Vehicle's `crashState`, `savedForward.y`, `savedCosPitch`, `invMass` and `acceleration` (one `(const CollisionVec3&)` cast for TireLength). Slot 47 is `GetDriveShareScale(Tire* wheel)`: Tire passes `this` (`0x00513f90`); Bike's override ignores it and pops 4 bytes, so `float` was a guess. Two symbols rekeyed. |
+| `SceneTextureRecord` (SceneManager.h) | retired | CountTexture `0x004f00e0` takes the SoultreeMaterial both callers already hold and reads its `textureName` (+0x2c). One symbol rekeyed. |
+| `GravityBody` (SelectiveGravityModel.h) | kept | With the three above, PhysicsBody in its place changes Scene::ReadLight (35 bytes at +0x598); alone it moves BikeRace::CreateRacers. Its filler slots 27-36 take PhysicsBody's names. |
+| `BikeBodyObj` (Bike.cpp) | kept | A PhysicsRigidBody (ConstraintMethodCollisionModel +0xc4; every offset matches VC6's layout: `velocity` +0x154, `invInertia` +0x1d0, `centerOfMass` +0x228, `dPosition[0]` +0x23c). The real class's by-value `GetWorldAngularVelocity` reshapes Bike::ApplyCollisionEvent (935 bytes from +0x2; 919 through the existing temporary). Its 43 filler slots take PhysicsRigidBody's names. |
+| `Grid1Terrain` (Grid1.h) | kept | Terrain in its place needs `nodeTextureFormat` (+0xc24, inside `surfaceDesc`) named in TerrainSurfaceDesc, which changes BikeAI's QuerySegmentObstacles (3850 bytes from +0x64b), and GameObject's `renderContext` is protected. |
+| `GridTerrain` (Griddraw.h) | kept | Terrain declares the same offsets with other types: +0xc34 a byte here, an int `hasLightManager` there; +0xc40 `LightManager*` against `int`; +0xc8c `Camera*` against `int`; +0xc9c/+0xca0 floats against the unsigned unlit colours; +0x2c the GroundFogableObject base against a `GroundFog*`. |
+| `TerrainSurfaceBase`, `TerrainSurface` (Terrain.h) | kept | TextureMap in their place (Terrain.h forward-declares it) moves BikeRace::CreateRacers 6 bytes at +0x21a. |
+| `TerrainShadowCaster` (TerrainShadow.cpp) | kept | Terrain::CastSegment takes Vec3s; the caster's are TerrainShadowVecs, which do not fold ([Vector folds](#vector-folds)). |
+| `ShockNode` (Suspension.h) | kept | Its calls take ShockVec3s, which do not fold. |
+| `TreeModelSource` (BoundingBoxTreeBuild.h) | kept | Its LODs are the builder's TreeModelLod and TreeModelMesh records, whose vertices are TreeVec3s (tagged); D3DIMSoultreeObject's are SoultreeLod and SoultreeSurface. |
+| `VehicleWheel`, `VehicleContactPoint` (Vehicle.h), `BikeQuadTreeHead`, `BikeTireObject` (Bike.cpp) | kept | Tire's vectors are CollisionVec3s ([VehicleWheel engine and wheelCenter](#vehiclewheel-engine-and-wheelcenter-2026-12-01)); the other three are VehicleWheel's parts or its upcast. |
+| `VehicleContact` (Vehicle.h), `SoultreeContact` (SoultreePhysicsContact.h) | kept | CollisionPoint's vectors are CollisionVec3s (19 in CollisionPoint.h); these views read them as Vec3s. |
+| `TrackGameViewOwner` (TrackGame.h) | kept | One view of BaseQuarryEvent, NationalRace and the Baja/Enduro event; dropping declarations from TrackGame.h reorders CreateRacers ([TRACKGAME.md](TRACKGAME.md#header-shapes)). |
+| `RaceGateEvent` (RaceGateEvent.h) | kept, `retail-quirk` | It views the Baja and Enduro event: gateCount +0xac lies past BaseQuarryEvent's end, and retail has no other BaseQuarryEvent class than NationalRace. `bajaEnduroEvent` is only ever cleared (trkgame.cpp, EventManager.cpp), so the code that reads it does not run. |
+| `VehicleImpactSink` (Vehicle.h) | kept | It stands for DustParticleEmitter and SparkParticleEmitter, whose position setters it declares side by side. |
+| `HitOwner` (Vehicle.cpp) | kept | No class: its slots 38 and 52 take (int) and (int, CollisionObject*), unlike Vehicle's. |
 
 ## Collision owner types
 

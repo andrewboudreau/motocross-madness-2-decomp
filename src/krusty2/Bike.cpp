@@ -48,20 +48,28 @@ struct BikeCollisionEvent {
     char pad_0x00[0x60];
     Vehicle* otherBody;         // the other party
 };
-// The body of a kind 0x3ea party. The placeholders only give GetWorldAngularVelocity its
-// place in the table.
+// The body of a kind 0x3ea party, a PhysicsRigidBody (ConstraintMethodCollisionModel
+// +0xc4): the slots before GetWorldAngularVelocity give it its place in the table.
+//! codegen: kept; PhysicsRigidBody in its place reshapes ApplyCollisionEvent -> NAMING.md#remaining-views-w6-t4
 struct BikeBodyObj {
-    virtual void S0(); virtual void S1(); virtual void S2(); virtual void S3();
-    virtual void S4(); virtual void S5(); virtual void S6(); virtual void S7();
-    virtual void S8(); virtual void S9(); virtual void S10(); virtual void S11();
-    virtual void S12(); virtual void S13(); virtual void S14(); virtual void S15();
-    virtual void S16(); virtual void S17(); virtual void S18(); virtual void S19();
-    virtual void S20(); virtual void S21(); virtual void S22(); virtual void S23();
-    virtual void S24(); virtual void S25(); virtual void S26(); virtual void S27();
-    virtual void S28(); virtual void S29(); virtual void S30(); virtual void S31();
-    virtual void S32(); virtual void S33(); virtual void S34(); virtual void S35();
-    virtual void S36(); virtual void S37(); virtual void S38(); virtual void S39();
-    virtual void S40(); virtual void S41(); virtual void S42();
+    // PhysicsRigidBody's slots before GetWorldAngularVelocity, by name only (none is called).
+    virtual void DeletingDestructor(); virtual void AddRef(); virtual void Release();
+    virtual void GetRefCount(); virtual void Disable(); virtual void Enable();
+    virtual void OnDisable(); virtual void OnEnable(); virtual void SetRenderContext();
+    virtual void PreTick(); virtual void Tick(); virtual void Step();
+    virtual void PrepareGeometry(); virtual void RenderPre3D(); virtual void Render3D();
+    virtual void RenderPost3D(); virtual void SetPaused(); virtual void OnDeactivate();
+    virtual void OnActivate(); virtual void OnInputEvent(); virtual void OnChar();
+    virtual void OnKeyDown(); virtual void OnControlRelease(); virtual void OnControlPress();
+    virtual void OnNetworkMessage(); virtual void AttachRenderContext();
+    virtual void MarkPendingRelease(); virtual void SetName(); virtual void SetNode();
+    virtual void SetMass(); virtual void SetInertia(); virtual void UnknownVirtualSlot31();
+    virtual void UnknownVirtualSlot32(); virtual void SetInitialVelocity();
+    virtual void SetInitialAngularVelocity(); virtual void SyncActiveWithEnabled();
+    virtual void AddWorldForceAtWorldPoint(); virtual void AddWorldForce();
+    virtual void AddWorldTorque(); virtual void AddLocalForceAtLocalPoint();
+    virtual void AddLocalForce(); virtual void AddLocalTorque();
+    virtual void GetLocalVelocity();
     virtual Vec3* GetWorldAngularVelocity(Vec3* out);
     char pad_0x004[0x150];
     Vec3 currentPoint;
@@ -934,6 +942,7 @@ static inline float BikeDistanceAcc(const Vec3& a, const Vec3& b)
 
 // A new wheel as the scene tree sees it: Tire is a CollisionObject, whose QuadTreeObject
 // head comes first, and then a GameObject.
+//! codegen: kept with VehicleWheel -> NAMING.md#remaining-views-w6-t4
 struct BikeQuadTreeHead {
     virtual void ComputeSortKey();
     short queryStamp;
@@ -2228,7 +2237,7 @@ float Bike::EffectiveLoadWeight()
     return loadWeight;
 }
 
-float Bike::GetDriveShareScale(float)
+float Bike::GetDriveShareScale(Tire*)
 {
     return 1.05f - controlInput.y * 0.25f;
 }

@@ -33,6 +33,7 @@ extern void __cdecl VehContactsB(int count, VehicleContact** contacts, Vec3* sca
 extern void __cdecl VehContactsC(int n, VehicleContact** arr);
 
 
+//! codegen: kept; CollisionPoint's vectors are CollisionVec3s -> NAMING.md#remaining-views-w6-t4
 struct VehicleContact {              // an element of the physics character's collisionPoints
     char pad_0x00[4];
     int  ownerNode;                    // CollisionPoint::ownerNode (null for unowned points)
@@ -130,12 +131,14 @@ class RotatingShock;
 class EngineGearbox;
 // The wheel's collision point, Tire's CollisionPoint base. ApplyWheelDriveAndFriction calls
 // its friction update.
+//! codegen: kept with VehicleWheel -> NAMING.md#remaining-views-w6-t4
 struct VehicleContactPoint {
     virtual void DeletingDestructor();  // ~Tire, through the CollisionPoint table
     virtual void ComputeFrictionForce();
 };
 // A wheel: the Tire (Tire.h) as the vehicle's code reads it, with only the members it
 // touches.
+//! codegen: kept; Tire's vectors are CollisionVec3s -> NAMING.md#remaining-views-w6-t4
 struct VehicleWheel {
     // Tire's constructor: the wheel's name, the model node, eleven tuning values, the steer
     // state of a steered wheel (else 0) and the track.

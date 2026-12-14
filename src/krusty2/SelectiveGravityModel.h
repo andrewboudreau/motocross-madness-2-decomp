@@ -16,9 +16,11 @@
 //! codegen: kept; PhysicsBody in its place moves BikeRace::CreateRacers -> SELECTIVEGRAVITYMODEL.md#header
 class GravityBody : public GameObject {
 public:
-    virtual void Slot27(); virtual void Slot28(); virtual void Slot29(); virtual void Slot30();
-    virtual void Slot31(); virtual void Slot32(); virtual void Slot33(); virtual void Slot34();
-    virtual void Slot35(); virtual void Slot36();
+    // PhysicsBody's slots from SetName on, by name only (the model calls none of them).
+    virtual void SetName(); virtual void SetNode(); virtual void SetMass(); virtual void SetInertia();
+    virtual void UnknownVirtualSlot31(); virtual void UnknownVirtualSlot32(); virtual void SetInitialVelocity();
+    virtual void SetInitialAngularVelocity(); virtual void SyncActiveWithEnabled();
+    virtual void AddWorldForceAtWorldPoint();
     virtual void AddWorldForce(Vec3 force);
     char field_0x2c[0x14c];
     float mass;

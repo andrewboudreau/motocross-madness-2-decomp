@@ -9,8 +9,8 @@ These addresses and pointer behavior are confirmed. The original translation
 unit ownership of the pointer definition is not established.
 
 Fourteen provisional views previously declared different C++ extern names or
-types for this same address. One (`ShadowSettings`, in the ProjectedShadow
-sample) still reads `LpGame` and casts its current value to a local view;
+types for this same address. ProjectedShadow.cpp calls
+`LpGame->GetRegistryFlag` (the ShadowSettings view is retired);
 SurfaceMap.cpp casts it to `Game`. The other callers read the complete
 `TrackGame` class (see below), whose Game and PCGame bases already declare
 every offset they use. There is one supplied pointer, with no
@@ -31,7 +31,7 @@ TrackGame layout or promote these local types to confirmed class identities.
 | `g_profiler` | none: VisibilityQuadTree.cpp reads `Game::debugOverlay` (+0x38) |
 | `LpGame` in EcoSystem | none: reads `TrackGame` (the view was removed) |
 | `g_pGame` | none: SurfaceMap.cpp casts `LpGame` to `Game` (the SurfaceGame view was retired) |
-| `g_pShadowSettings` | `ShadowSettings` |
+| `g_pShadowSettings` | none: ProjectedShadow.cpp calls `Game::GetRegistryFlag` (slot 22; the ShadowSettings view was retired) |
 | `g_BikeAIGame_0056e26c` | none: reads `TrackGame` (the view was removed) |
 | `g_UnknownKrustyGame56e26c` | none: Krusty3DObjects.cpp reads `TrackGame` (the CueTrackGameView view was retired) |
 

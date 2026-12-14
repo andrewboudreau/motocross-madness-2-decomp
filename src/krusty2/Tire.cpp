@@ -697,13 +697,13 @@ static inline void TireScale(CollisionVec3& v, float s)
 }
 
 //! codegen: boost set in nested ifs -> TIRE.md#updatedriveshare
-void Tire::UpdateDriveShare(TireVehicle* vehicle)
+void Tire::UpdateDriveShare(Vehicle* vehicle)
 {
     if (!engine)
         return;
     if (slipSpeed < slipThreshold && !vehicle->crashState) {
         float boost;
-        if (vehicle->savedForwardY > 0.0f) {
+        if (vehicle->savedForward.y > 0.0f) {
             if (vehicle->savedCosPitch * 1.25f > 1.0f)
                 boost = vehicle->savedCosPitch * 1.25f;
             else
@@ -712,7 +712,7 @@ void Tire::UpdateDriveShare(TireVehicle* vehicle)
             boost = 1.0f;
         }
         float grip = vehicle->GetDriveShareScale(this);
-        float excess = driveMagnitude * vehicle->invMass - TireLength(vehicle->acceleration);
+        float excess = driveMagnitude * vehicle->invMass - TireLength((const CollisionVec3&)vehicle->acceleration);
         float share;
         if (excess < 1.01f) {
             share = 1.0f;

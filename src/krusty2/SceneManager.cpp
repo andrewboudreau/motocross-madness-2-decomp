@@ -1970,7 +1970,7 @@ int Scene::OnControlPress(ControlEvent* event, InputButtonState* entry)
     return GameObject::OnControlPress(event, entry) != 0;
 }
 
-int CountTexture(SceneTextureRecord* texture, int* counts)
+int CountTexture(SoultreeMaterial* texture, int* counts)
 {
     if (!_stricmp(texture->textureName, "PROCEDURAL")) {
         counts[2]++;
@@ -2120,7 +2120,7 @@ int CountModelTextures(const char* path, ResourceManager* resources, unsigned lo
                 if (material->hasTextureName) {
                     if (!AddResource(resources, material->textureName, NULL))
                         return 1;
-                    if (!CountTexture((SceneTextureRecord*)material, (int*)counts))
+                    if (!CountTexture(material, (int*)counts))
                         return 0;
                 }
                 entry->archive->Seek(position, 0, 0);
@@ -2158,7 +2158,7 @@ int CountModelTextures(const char* path, ResourceManager* resources, unsigned lo
                 delete stream;
                 return 1;
             }
-            if (!CountTexture((SceneTextureRecord*)&material, (int*)counts)) {
+            if (!CountTexture(&material, (int*)counts)) {
                 delete stream;
                 return 0;
             }

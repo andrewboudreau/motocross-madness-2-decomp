@@ -49,6 +49,7 @@ struct Grid1NodeExtra {
 // Terrain as Grid1.cpp sees it: the renderer, the camera's focal length, the
 // texture table (Terrain's ownedObjects), the node texture format and the
 // texture AgeManager.
+//! codegen: kept; Terrain in its place moves BikeAI's QuerySegmentObstacles -> NAMING.md#remaining-views-w6-t4
 struct Grid1Terrain {
     void RetireOwnedObject(BaseObject* object);  // hands a texture back to Terrain's pool
     ManagedTexture* AcquireOwnedObject();        // takes a texture from Terrain's pool

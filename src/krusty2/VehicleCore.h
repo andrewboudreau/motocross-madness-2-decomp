@@ -23,6 +23,7 @@ struct VehicleWheel;
 //! codegen: AddWheel's engine type; removing it changes BikeRace::CreateRacers -> VEHICLE.md#header-shapes
 struct VehicleWheelAux;
 class SteeringControl;
+class Tire;
 
 class Vehicle : public SoultreePhysicsCharacter {
 public:
@@ -67,7 +68,7 @@ public:
     virtual float GetSpawnProtectionDuration();
     virtual Vec3* ComputeRotationPivot(Vec3* out, float slideAngle);
     // Scale of a wheel's share of the drive; the bike's follows the pitch input.
-    virtual float GetDriveShareScale(float arg) = 0;
+    virtual float GetDriveShareScale(Tire* wheel) = 0;
     virtual void AdvancePosition();
     // One frame of the simulation, in fixed sub-steps.
     virtual void SimulateFrame(float dt);

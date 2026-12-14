@@ -78,6 +78,7 @@ struct TerrainShadowCamera {
 };
 // The terrain's segment cast: returns whether the segment hits the ground,
 // with the hit point and the cell it hits.
+//! codegen: kept with TerrainShadowVec -> NAMING.md#remaining-views-w6-t4
 class TerrainShadowCaster {
 public:
     int CastSegment(const TerrainShadowVec* from, const TerrainShadowVec* to, TerrainShadowVec* hit,

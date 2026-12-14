@@ -36,6 +36,7 @@ struct RaceGateObject {
 
 // The gate event as BuildNodeList and the radar walk it: gateCount counts
 // the gateEntries, and gateSources holds the placements.
+//! retail-quirk: views the Baja and Enduro event, which retail never creates -> NAMING.md#remaining-views-w6-t4
 struct RaceGateEvent {
     unsigned char field_0x000[0xac];
     int gateCount;  // BuildNodeList's loop bound (one gate node per entry)

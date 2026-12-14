@@ -54,8 +54,8 @@ python tools/run_physics_samples.py --strict --source src/krusty2/Tire.cpp \
 
 ### Views
 
-- TireVehicle is the Vehicle that UpdateDriveShare reads (Vehicle.cpp passes
-  `this`): Vehicle's virtual methods and the members read there.
+- UpdateDriveShare takes the Vehicle (KrustyBike passes `this`); the
+  TireVehicle view is retired ([NAMING.md](NAMING.md#remaining-views-w6-t4)).
 - TireContactOwner holds the only layout facts known about the hit object's
   owner: three velocities (tier 3).
 - The attachments are the real InlineShock and RotatingShock (Suspension.h).

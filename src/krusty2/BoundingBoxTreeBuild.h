@@ -154,6 +154,7 @@ struct TreeModelLod {
 
 // The render model, a D3DIMSoultreeObject (D3DIMSoulTree.h), as the builder reads
 // it: a SoultreeObject scene node with the level-of-detail tables above.
+//! codegen: kept with TreeVec3; its LODs are the builder's records -> NAMING.md#remaining-views-w6-t4
 class TreeModelSource : public SoultreeObject {
 public:
     int useLighting;            // GatherModelTriangles clears it around

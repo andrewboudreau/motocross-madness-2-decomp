@@ -103,12 +103,7 @@ struct SceneStaticModels {
 // The shadow receivers AttachCasterShadows puts on the casters.
 #include "D3DIMSoultreeShadow.h"
 
-// What CountTexture counts: a texture record its callers build on the
-// stack. Only the name is known.
-struct SceneTextureRecord {
-    unsigned char field_0x00[0x2c];
-    char textureName[0x40];
-};
+class SoultreeMaterial;  // SoultreeMaterial.h
 
 // Element of Scene::sceneLights, filled by ReadLight from the
 // "Light<n>" sections. Names follow the section keys.
@@ -286,6 +281,6 @@ int CountModelTextures(const char* path, ResourceManager* resources, unsigned lo
 int FindKeyword(int* out, const char* name, const SceneKeyword* table);
 // Counts the texture by width (256, 128, 64 or 32) in counts[0..3];
 // "PROCEDURAL" textures count as 64.
-int CountTexture(SceneTextureRecord* texture, int* counts);
+int CountTexture(SoultreeMaterial* texture, int* counts);
 
 #endif

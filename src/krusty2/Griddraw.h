@@ -25,6 +25,7 @@ class RenderTarget;
 #include "VisibilityClipperGlobal.h"
 
 // The terrain (Terrain.h) as the nodes read it: only the members they touch.
+//! codegen: kept; Terrain types these offsets differently -> NAMING.md#remaining-views-w6-t4
 struct GridTerrain {
     unsigned char field_0x000[0x18];
     RenderTarget* renderer;                    // GameObject renderContext

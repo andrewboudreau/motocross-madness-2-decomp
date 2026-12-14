@@ -88,14 +88,14 @@ Current counts: 252 descriptors, 249 with a complete object locator
 (GR_PixelString, GroundFogableObject and MovingPart only as bases). 247 are
 defined in `src/`, each once, NullManager and SphereManager only in a
 `.cpp`. The five CRT classes (`type_info`, `exception`, `bad_cast`,
-`bad_typeid`, `__non_rtti_object`) are not. The 513 other names, each
-defined once, are 27 views (24 tied to 18 RTTI classes; BikeBodyObj,
-HitOwner and ShadowSettings to none yet), 30 COM (22 under
+`bad_typeid`, `__non_rtti_object`) are not. The 496 other names, each
+defined once, are 22 views (21 tied to 14 RTTI classes; HitOwner to none:
+[NAMING.md](NAMING.md#remaining-views-w6-t4) gives each one's reason), 30 COM (22 under
 the DirectX 7 SDK's interface names, the Zone's ZoneScoreInterface, and
 the units' own copies GuiDirectDraw, GuiDirectDrawClipper,
 TerrainComObject, TerrainDirectDraw, TerrainDevice, ParticleDirect3D and
 ParticleComObject: [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#directx-interfaces)),
-42 vector, 9 matrix and 405 plain records. Eleven plain records are named or commented
+35 vector, 4 matrix and 405 plain records. Eleven plain records are named or commented
 like views: a hint only.
 
 ```bash

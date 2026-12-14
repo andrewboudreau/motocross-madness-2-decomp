@@ -25608,7 +25608,7 @@ CASES = [
         'name': 'SceneManager.cpp 0x4f00e0 UnknownFunction4f00e0',
         'bindings': 'src/krusty2/SceneManager.bindings.json',
         'source': 'src/krusty2/SceneManager.cpp',
-        'symbol': '?CountTexture@@YAHPAUSceneTextureRecord@@PAH@Z',
+        'symbol': '?CountTexture@@YAHPAVSoultreeMaterial@@PAH@Z',
         'target_va': '0x004f00e0',
         'target_size': 549,
     },

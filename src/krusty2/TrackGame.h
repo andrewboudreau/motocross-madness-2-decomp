@@ -30,6 +30,7 @@ struct RaceGateObject;  // RaceGateEvent.h
 // What the race code sees of an event object, whichever event it is: the
 // scene, the race view and camera, the overlays, the race clock, the
 // followed racer and the gates. TrackGame keeps one per event type.
+//! codegen: kept; one view of three event classes, in the CreateRacers window -> NAMING.md#remaining-views-w6-t4
 struct TrackGameViewOwner : public GameObject {
     // Shows the on/off message for string `id`.
     //! codegen: unused; removing these two reorders CreateRacers -> TRACKGAME.md#header-shapes

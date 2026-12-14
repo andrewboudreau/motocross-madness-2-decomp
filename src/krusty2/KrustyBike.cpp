@@ -1712,7 +1712,7 @@ void KrustyBike::UpdateWheelDriveForces()
             rearWheel->driveMagnitude *= 0.5f;
         }
     }
-    rearWheel->UpdateDriveShare((TireVehicle*)this);
+    rearWheel->UpdateDriveShare(this);
 }
 
 Vec3 KrustyBike::ComputeDriveTorque(const Vec3* arm, const Vec3* force)

@@ -42,6 +42,7 @@ public:
 class TextureMapManager;
 
 // A terrain texture (a PCTextureMap) as the terrain uses it.
+//! codegen: kept; TextureMap in its place moves BikeRace::CreateRacers -> NAMING.md#remaining-views-w6-t4
 class TerrainSurfaceBase : public BaseObject {
 public:
     TerrainSurfaceBase(TextureMapManager* manager, int flags);

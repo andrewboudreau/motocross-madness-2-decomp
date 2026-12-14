@@ -10,6 +10,7 @@
 
 // A point where the body meets the ground: an entry of collisionPoints. The
 // entries are CollisionPoints.
+//! codegen: kept; CollisionPoint's vectors are CollisionVec3s -> NAMING.md#remaining-views-w6-t4
 class SoultreeContact {
 public:
     virtual ~SoultreeContact();

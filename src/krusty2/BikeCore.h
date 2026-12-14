@@ -64,7 +64,7 @@ public:
     virtual int CheckMotionComplete();
     virtual void RemoveFromRace();
     virtual Vec3* ComputeRotationPivot(Vec3* out, float slideAngle);
-    virtual float GetDriveShareScale(float arg);
+    virtual float GetDriveShareScale(Tire* wheel);
     virtual void SimulateFrame(float dt);
     virtual float ApplySteerRate();
     virtual Vec3* GetContactGroundNormal(Vec3* out);

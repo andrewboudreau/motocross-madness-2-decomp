@@ -46,6 +46,7 @@ extern const ShockVec3 kShockAxisY;
 extern const ShockVec3 kShockAxisZ;
 
 // A scene node (SoultreeObject) as the shocks see it: only the calls they make.
+//! codegen: kept with ShockVec3 -> NAMING.md#remaining-views-w6-t4
 class ShockNode {
 public:
     void SetPosition(float x, float y, float z);

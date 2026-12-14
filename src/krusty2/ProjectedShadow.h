@@ -34,34 +34,6 @@ struct IDirectDrawSurface7;
 // The camera at the light.
 class ShadowCamera;
 
-// The game's settings, as far as Init reads them.
-class ShadowSettings {
-public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13();
-    virtual void Slot14();
-    virtual void Slot15();
-    virtual void Slot16();
-    virtual void Slot17();
-    virtual void Slot18();
-    virtual void Slot19();
-    virtual void Slot20();
-    virtual void Slot21();
-    virtual int QueryFlag(const char* name, int defaultValue);   // the named setting, else defaultValue
-};
-
 struct ShadowRect {
     int left, top, right, bottom;
     void Set(int l, int t, int r, int b) { left = l; top = t; right = r; bottom = b; }
