@@ -2123,11 +2123,8 @@ int CollisionObject::TestMeshAgainst(CollisionObject* other)
     return 0;
 }
 
-struct CollisionBoundingSphere;
-
-
-int SphereContainsPointXZ(const CollisionBoundingSphere* sphere, const Vec3* p, float r);
-int BoundingSpheresOverlap(const CollisionBoundingSphere* a, const CollisionBoundingSphere* b);
+int SphereContainsPointXZ(const CollisionObject* object, const Vec3* p, float r);  // CollisionQueries.h
+int BoundingSpheresOverlap(const CollisionObject* a, const CollisionObject* b);
 
 // Records a hit on hitObject and calls both objects' hit callbacks.
 inline void CollisionObject::ReportHit()
@@ -2165,7 +2162,7 @@ int CollisionObject::QueryCollisions()
             if (o->objectTypeId == g_CollisionObjectTypeId) {
                 hitObject = (CollisionObject*)o;
                 hitObject->queryTouched = 1;
-                if (BoundingSpheresOverlap((CollisionBoundingSphere*)this, (CollisionBoundingSphere*)hitObject)
+                if (BoundingSpheresOverlap(this, hitObject)
                     && TestAgainst(hitObject))
                     ReportHit();
             } else if (!ignoreVegetation && o->objectTypeId == g_VegetationTypeId) {
@@ -2174,7 +2171,7 @@ int CollisionObject::QueryCollisions()
                 center.x = vegetation->quantizedPosition.x * g_EcoSystem->unitsPerCoordinate;
                 center.z = vegetation->quantizedPosition.z * g_EcoSystem->unitsPerCoordinate;
                 float radius = vegetation->GetRadius();   // not used
-                if (SphereContainsPointXZ((CollisionBoundingSphere*)this, &center, vegetation->GetRadius())) {
+                if (SphereContainsPointXZ(this, &center, vegetation->GetRadius())) {
                     for (int i = 0; i < vegetation->GetCollisionCount(); i++) {
                         hitObject = vegetation->GetCollisionObject(i);
                         hitObject->queryTouched = 1;

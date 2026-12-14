@@ -44,6 +44,11 @@ python tools/run_physics_samples.py --strict --source src/krusty2/KrustyBike.cpp
   through inherited members whose types are generic; KrustyBike.cpp casts to
   them where it uses them. The decoded overrides confirm their offsets; their
   names are inferred (tier 3).
+- `KbRecorder` stays a view of the KrustyVCR that `netRecorder` holds.
+  Typing `netRecorder` as KrustyVCR moves BikeRace::CreateRacers 6 bytes
+  unless KrustyBikeCore.h keeps a declaration in the view's place *and*
+  Create keeps its cast of `ghostVcr` with nothing left to convert: two
+  no-op forms, which the bytes alone do not justify (W6 T4).
 - Member, method and helper names are provisional (tier 3) unless NAMING.md
   gives another tier, and the source's descriptions of the functions are
   readings of the decoded bodies (tier 3). The name evidence that sat in the

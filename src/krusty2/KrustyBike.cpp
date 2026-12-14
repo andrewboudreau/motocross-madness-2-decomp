@@ -1895,11 +1895,11 @@ void KrustyBike::SendFollowedRacer(Vehicle* racer, bool request)
 {
     if (LpGame->LpNetworkInterface && !isRemote) {
         KbNetPacket pkt;
-        pkt.followedRacerId = racer ? ((KbNetBike*)racer)->netId : 0;
+        pkt.followedRacerId = racer ? static_cast<KrustyBike*>(racer)->netId : 0;
         pkt.request = request;
-        LpGame->LpNetworkInterface->Send((unsigned char)(request ? kNetFollowedRacerRequest : kNetFollowedRacer), &pkt, 12, ((KbNetBike*)this)->netId, 0);
+        LpGame->LpNetworkInterface->Send((unsigned char)(request ? kNetFollowedRacerRequest : kNetFollowedRacer), &pkt, 12, netId, 0);
         if (!request && netRecorder && LpGame->mode.saveReplay && !LpGame->playingReplay)
-            reinterpret_cast<VCRInterface*>(netRecorder)->QueueRecord(0x87, racer ? ((KbNetBike*)racer)->netId : 0, &pkt, 1);
+            reinterpret_cast<VCRInterface*>(netRecorder)->QueueRecord(0x87, racer ? static_cast<KrustyBike*>(racer)->netId : 0, &pkt, 1);
     }
 }
 

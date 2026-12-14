@@ -25,11 +25,6 @@ class Terrain;
 struct KbTrackRec { Vec3 position; char pad_0x0C[0xC]; };
 // The replay or ghost recorder behind netRecorder; QueueRecord appends a record.
 struct KbRecorder { int QueueRecord(int type, int id, void* data, int flag); };
-// Any bike, seen for its netId.
-struct KbNetBike {
-    char pad_0x0000[0x11bc];
-    int netId;  // KrustyBike::netId
-};
 // Message 13 as BikeRace's handlers pass it to ApplyStateDelta: signed byte deltas of the
 // position, angles, angular velocity and velocity (the fields KbBikeDeltaMessage encodes),
 // then KbBikeDeltaMessage's motion and flag bits and its pose bytes, read as two ints.

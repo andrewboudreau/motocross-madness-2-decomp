@@ -77,7 +77,8 @@ From the call graph and the decoded bodies.
   position, summed and normalised normal, deepest penetration, response terms)
   and `0x0043ad80` refreshes them. The broad-phase helpers SphereContainsPointXZ
   `0x0043a1e0` (a point in a circle in XZ) and BoundingSpheresOverlap
-  `0x0043a270`, and the vector helpers CollisionRejectFrom `0x0043b190` (a minus
+  `0x0043a270` (both take CollisionObjects and read `boundCenter` and
+  `boundRadius`), and the vector helpers CollisionRejectFrom `0x0043b190` (a minus
   its projection on b), CollisionLength `0x00435ec0` and CollisionDivide
   `0x0043c890`, serve both units.
 

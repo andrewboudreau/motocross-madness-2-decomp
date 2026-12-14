@@ -466,7 +466,7 @@
     "collision_object_zero:src/krusty2/CollisionObject.cpp": {
       "covers": ["src/krusty2/CollisionObject.cpp"],
       "tests": ["tests/test_collision_object_zero.py"],
-      "value": {"sections": 137, "relocations": 733, "sha256": "58631165b9bb97a64bfc79b1baa3a36cb59e71dd5b922a2163e33ba4d29f21b8"}
+      "value": {"sections": 137, "relocations": 733, "sha256": "f22731281e05b3e58a17f7d4cd8234896ea56eba46486e34936f96280eb46d68"}
     },
     "collision_point_storage:src/krusty2/CollisionPoint.cpp": {
       "covers": ["src/krusty2/CollisionPoint.cpp"],
@@ -481,7 +481,7 @@
     "d3dim_vtable:src/krusty2/CollisionObject.cpp": {
       "covers": ["src/krusty2/CollisionObject.cpp"],
       "tests": ["tests/test_d3dim_vtable_connections.py"],
-      "value": {"sections": 137, "relocations": 733, "sha256": "2c355a784ee3308ca878ffe337d5c388fef5a4810ae04706ff73436901f768bc"}
+      "value": {"sections": 137, "relocations": 733, "sha256": "b76217e6081e0484c4f510f14d7eaf830e3948e95ef553946efa4d6011fa3a47"}
     },
     "d3dim_vtable:src/krusty2/D3DIMSoultreeMotnctrl.cpp": {
       "covers": ["src/krusty2/D3DIMSoultreeMotnctrl.cpp"],
@@ -1672,7 +1672,7 @@
     "vegetation_collision:src/krusty2/CollisionObject.cpp": {
       "covers": ["src/krusty2/CollisionObject.cpp"],
       "tests": ["tests/test_vegetation_collision_object.py"],
-      "value": {"sections": 137, "relocations": 733, "sha256": "58631165b9bb97a64bfc79b1baa3a36cb59e71dd5b922a2163e33ba4d29f21b8", "filenames": ["src/krusty2/CollisionObject.cpp"]}
+      "value": {"sections": 137, "relocations": 733, "sha256": "f22731281e05b3e58a17f7d4cd8234896ea56eba46486e34936f96280eb46d68", "filenames": ["src/krusty2/CollisionObject.cpp"]}
     },
     "vegetation_collision:src/krusty2/CollisionObject.cpp#original_transform": {
       "covers": ["src/krusty2/CollisionObject.cpp"],
@@ -1682,7 +1682,7 @@
     "vegetation_connections:src/krusty2/CollisionObject.cpp": {
       "covers": ["src/krusty2/CollisionObject.cpp"],
       "tests": ["tests/test_vegetation_connections.py"],
-      "value": {"sections": 137, "relocations": 733, "sha256": "2c355a784ee3308ca878ffe337d5c388fef5a4810ae04706ff73436901f768bc"}
+      "value": {"sections": 137, "relocations": 733, "sha256": "b76217e6081e0484c4f510f14d7eaf830e3948e95ef553946efa4d6011fa3a47"}
     },
     "vegetation_connections:src/krusty2/EcoSystem.cpp": {
       "covers": ["src/krusty2/EcoSystem.cpp"],
