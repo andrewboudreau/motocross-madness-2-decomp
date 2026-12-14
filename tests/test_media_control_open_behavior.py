@@ -118,7 +118,7 @@ class MediaControlOpenBehaviorTests(unittest.TestCase):
             self.assertEqual(len(patches),4)
             # Use actual GUID providers, not test-only constants. The native
             # fixture checks all seven linked values against retail as well.
-            guid_path,guid_object=compile_source('src/krusty2/DirectXGuids.cpp')
+            guid_path,guid_object=compile_source('tests/fixtures/sdk_guids.cpp')
             guid=guid_object.find_symbol('_IID_IDirectDrawSurface4')
             section=guid_object.section(guid.section_number)
             self.assertFalse(section.characteristics & 0x80000000)

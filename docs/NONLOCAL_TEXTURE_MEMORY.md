@@ -113,7 +113,7 @@ reference code are used by the game build.
 Existing source providers for the direct dependencies are
 `PCVideoCard.cpp` (`SetFullscreenDisplayMode`), `PCRenderTarget.cpp`
 (constructor/initializer), `Tgafile.cpp` (`FillPixelFormat`), `MemTag.cpp`
-(debug allocation/placement deletion), and `DirectXGuids.cpp` (HAL identifier).
+(debug allocation/placement deletion), and PCVideoCard.cpp (HAL identifier, in its GUID block).
 The CRT supplies exception dispatch. This test scripts these boundaries and
 therefore does not itself establish their integrated driver behavior.
 

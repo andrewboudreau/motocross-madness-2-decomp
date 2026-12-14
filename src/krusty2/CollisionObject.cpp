@@ -103,7 +103,7 @@ CollisionObject::CollisionObject(int flags)
     collisionEnabled = 1;
     collidable = 1;
     ignoreListMode = 1;
-    ignoreList = 0;
+    ignoreList = NULL;
     ignoreCount = 0;
     ownerObject = NULL;
     ownerType = 0;
@@ -121,7 +121,7 @@ CollisionObject::~CollisionObject()
         g_collisionQuadTree->Remove(this, quadtreeCell);
     FreeShape();
     if (ignoreList)
-        DebugFree((void*)ignoreList, __FILE__, 108);
+        DebugFree(ignoreList, __FILE__, 108);
     if (shape) {
         switch (shapeType) {
         case kShapeHull:
@@ -1398,7 +1398,7 @@ int CollisionObject::TestAgainst(CollisionObject* other)
     if (ignoreCount > 0) {
         int found = 0;
         for (int i = 0; i < ignoreCount; i++) {
-            if ((CollisionObject*)((int**)ignoreList)[i] == other) {
+            if ((CollisionObject*)ignoreList[i] == other) {
                 found = 1;
                 break;
             }
@@ -1413,7 +1413,7 @@ int CollisionObject::TestAgainst(CollisionObject* other)
     if (other->ignoreCount > 0) {
         int found = 0;
         for (int i = 0; i < other->ignoreCount; i++) {
-            if ((CollisionObject*)((int**)other->ignoreList)[i] == this) {
+            if ((CollisionObject*)other->ignoreList[i] == this) {
                 found = 1;
                 break;
             }
@@ -2269,25 +2269,25 @@ void CollisionObject::AddIgnoredOwner(void* owner)
 {
     int i;
     for (i = 0; i < ignoreCount; i++) {
-        if (((void**)ignoreList)[i] == owner)
+        if (ignoreList[i] == owner)
             return;
     }
     for (i = 0; i < ignoreCount; i++) {
-        if (((void**)ignoreList)[i] == NULL) {
-            ((void**)ignoreList)[i] = owner;
+        if (ignoreList[i] == NULL) {
+            ignoreList[i] = owner;
             return;
         }
     }
-    ignoreList = (int)DebugRealloc((void*)ignoreList, (ignoreCount + 1) * 4, __FILE__, 2115);
-    ((void**)ignoreList)[ignoreCount] = owner;
+    ignoreList = (void**)DebugRealloc(ignoreList, (ignoreCount + 1) * 4, __FILE__, 2115);
+    ignoreList[ignoreCount] = owner;
     ignoreCount++;
 }
 
 void CollisionObject::RemoveIgnoredOwner(void* owner)
 {
     for (int i = 0; i < ignoreCount; i++) {
-        if (((void**)ignoreList)[i] == owner) {
-            ((void**)ignoreList)[i] = NULL;
+        if (ignoreList[i] == owner) {
+            ignoreList[i] = NULL;
             return;
         }
     }

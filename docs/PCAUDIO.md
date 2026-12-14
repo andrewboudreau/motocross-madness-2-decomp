@@ -29,9 +29,10 @@ refill and loader threads. Semantic method names such as
 `SetEAXEnvironment` describe decoded behavior; they are provisional
 reconstruction names, not recovered symbols.
 
-`DirectXGuids.cpp` supplies C-linkage readonly definitions for the buffer
-algorithm identifier `DS3DALG_NO_VIRTUALIZATION` at `0x00556cf0` and listener
-property set `DSPROPSETID_EAX_ListenerProperties` at `0x00556d20`. CreateBuffer
+PCVideoCard.cpp's GUID block defines the buffer algorithm identifier
+`DS3DALG_NO_VIRTUALIZATION` at `0x00556cf0` and the listener property set
+`DSPROPSETID_EAX_ReverbProperties` (EAX 1.0's name) at `0x00556d20`
+([PCVIDEOCARD](PCVIDEOCARD.md#the-guid-block)). CreateBuffer
 copies all 16 algorithm bytes when constructing a 3D buffer; ProbeEAXSupport,
 SetEAXEnvironment and SetEAXListenerParameters pass the property-set address.
 Their complete 342/301/61/61-byte bodies remain strict exact.

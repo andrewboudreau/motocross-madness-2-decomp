@@ -296,8 +296,9 @@ The exact functions' shapes that no tag marks.
 
 ## Network identifiers
 
-`src/krusty2/NetworkGuids.cpp` supplies the six 16-byte GUIDs read by
-Net and MSZoneInterface. The score interface (`0x00556d80`) and class
+PCVideoCard.cpp defines the six 16-byte GUIDs read by Net and
+MSZoneInterface, at the end of retail's GUID block
+([PCVIDEOCARD](PCVIDEOCARD.md#the-guid-block)). The score interface (`0x00556d80`) and class
 (`0x00556da0`) are passed to `CoCreateInstance`; the player tag
 (`0x00556db0`) and preset/rank tags (`0x00556dd0`, `0x00556de0`) identify the
 lobby property queries. The application tag (`0x00556dc0`) is shared by
@@ -306,21 +307,17 @@ DirectPlay session setup, connection enumeration and Zone score reporting.
 The values, sizes and readonly storage match retail. The Windows SDK headers
 lack the values, and the names follow their use in MSZoneInterface.cpp: their
 descriptive names and original defining TU remain unproven.
-`tests/test_directx_guids.py` compiles both identifier providers with VC6
-SP3 and checks exported symbol
-names, extents, storage flags and every byte against the hash-pinned private
-EXE. Supplying these constants resolves linker dependencies; it does not
+`tests/test_directx_guids.py` compiles PCVideoCard.cpp with VC6 SP3 and
+checks the block's symbols, extents, storage and every byte against the
+hash-pinned private EXE. Supplying these constants resolves linker dependencies; it does not
 establish that the original external lobby service is operational.
 
-`DirectXGuids.cpp` also supplies the C-linkage `IID_IDirectPlayLobby3A`
+The same block holds the C-linkage `IID_IDirectPlayLobby3A`
 (`0x00556870`) and `DPAID_INetPort` (`0x00556960`) constants. ConnectUsingLobby
 pushes the former at `0x004ab9ee` for QueryInterface. CreateAddress copies all
 four DWORDs of the latter at `0x004ac044/49/4f/59` into its optional two-byte
 TCP/IP port element. Their complete 989-byte and 948-byte callers remain strict
-exact. These symbols are absent from the installed VC6 libraries, including
-DXGUID.LIB; source definitions reproduce retail's 16-byte readonly storage.
-This establishes the observed constants and their uses, not an original SDK
-revision, library object or defining translation unit.
+exact. They come from dplobby.h's list in `SdkGuids.h`.
 
 ## Reproduce
 

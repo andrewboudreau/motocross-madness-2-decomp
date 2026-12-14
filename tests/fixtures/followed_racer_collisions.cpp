@@ -36,7 +36,7 @@ static void Prepare(int seed,int aliases,int filled){
   k->wrecker=(Wrecker*)world.wrecker[b];k->wrecker->collisionModel=(ConstraintMethodCollisionModel*)Collider(base+4);
  }
  for(int n=0;n<20;++n){
-  Collider(n)->ignoreCount=32;Collider(n)->ignoreList=(int)world.lists[aliases==4?n%5:n];
+  Collider(n)->ignoreCount=32;Collider(n)->ignoreList=(void**)world.lists[aliases==4?n%5:n];
   memset(world.lists[n],0,sizeof(world.lists[n]));
   for(int j=0;j<filled;++j)world.lists[n][j*2]=(void*)Collider((seed+j+n)%20);
  }
@@ -112,7 +112,7 @@ static void AllocationCases(){
  for(int count=0;count<16;++count)for(int duplicate=0;duplicate<2;++duplicate){
   BYTE bytes[sizeof(CollisionObject)+32];memset(bytes,0xa5,sizeof(bytes));CollisionObject*c=(CollisionObject*)(bytes+16);
   void**old=count?(void**)malloc(count*4):0;for(int i=0;i<count;++i)old[i]=(void*)(0x1000+i*4);
-  c->ignoreList=(int)old;c->ignoreCount=count;void*owner=duplicate&&count?old[count/2]:(void*)0x23456;
+  c->ignoreList=(void**)old;c->ignoreCount=count;void*owner=duplicate&&count?old[count/2]:(void*)0x23456;
   // The genuine allocator accounts the CRT's full old allocation size.
   g_UnclaimedBytes=old?_msize(old):0;
   BYTE before[sizeof(bytes)];memcpy(before,bytes,sizeof(bytes));

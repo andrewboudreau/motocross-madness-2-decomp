@@ -1,14 +1,8 @@
 // GraphicsState.cpp
 //
-// Graphics globals that several units share: the blade device and the
-// detail-level presets.
+// Graphics globals that several units share: the detail-level presets.
 #include "GraphicsState.h"
 #include "SoultreeLodSettings.h"
-
-// The blade renderer's device.
-const Guid g_BladeDeviceGuid = {
-    0x706e9520, 0x6db1, 0x11d2, {0xb9, 0x01, 0x00, 0x10, 0x4b, 0x36, 0xae, 0x4b}
-};
 
 // The detail-level presets of the hardware and the blade renderers; Scene and
 // BikeRace select a table.

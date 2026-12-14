@@ -29,8 +29,8 @@ two APIs and seven GUID constants.
 The two direct helpers, `GameObject::SetRenderContext` (12 bytes) and
 `MediaControl::IsDirectShowInstalled` (51 bytes), are strict in the actual
 source-build objects from `build-hbhhwx9h`. Six GUIDs resolve through the
-existing VC6 SDK libraries, and IID_IDirectDrawSurface4 through the canonical
-`DirectXGuids.cpp` provider. The test links those actual providers and checks
+existing VC6 SDK libraries, and IID_IDirectDrawSurface4 through `tests/fixtures/sdk_guids.cpp`, the
+`SdkGuids.h` list PCVideoCard.cpp defines. The test links those providers and checks
 all seven complete 16-byte values against retail, both in the linked PE and
 at execution, including readonly section attributes. It does not define
 test-only substitute GUID values.

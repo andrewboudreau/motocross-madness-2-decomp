@@ -2,14 +2,15 @@
 
 `src/krusty2/GraphicsState.cpp` supplied twelve globals needed by the
 camera, display enumeration, texture cache and model detail settings. In
-W4 U5 eight moved to the units their storage and readers point to; four
-stay, with no owner yet. The table gives each global's home now.
+W4 U5 eight moved to the units their storage and readers point to, and in
+W6 T2 the blade device GUID moved to PCVideoCard.cpp; three stay, with no
+owner yet. The table gives each global's home now.
 
 | Global | Retail VA | Size | Initial state and extent evidence | Defined in |
 |---|---|---:|---|---|
 | Default near plane | `0x00550f6c` | 4 | `.rdata` float 1; Camera constructor and ClampLimits | Camera.cpp |
 | Default far plane | `0x00550f70` | 4 | `.rdata` float 100000; same callers | Camera.cpp |
-| Blade device GUID | `0x00556040` | 16 | `.rdata` GUID used by PCGame's renderer selection | GraphicsState.cpp |
+| Blade device GUID | `0x00556040` | 16 | `.rdata` GUID used by PCGame's renderer selection; heads the GUID block | PCVideoCard.cpp |
 | Gamma ramp | `0x00570570` | 1536 | Initialized `.data`; three channels of 256 unsigned shorts passed to DirectDraw gamma-control slot 4 | PCVideoCard.cpp |
 | Texture memory debug flag | `0x00689964` | 4 | PE zero-fill; PCTextureMap's recount-memory condition, read four times and never written | PCTexMap.cpp |
 | Shared mipmapped surfaces | `0x0068a36c` | 40 | PE zero-fill; TextureMapManager clears 40 bytes and releases ten entries | TextureMapManager.cpp |
@@ -73,14 +74,12 @@ one.
   ([PRECOMPILED_HEADERS.md](PRECOMPILED_HEADERS.md)). Both words keep
   their retail bytes.
 
-The four that stay have no owner on either side:
+- Blade device GUID, PCVideoCard.cpp (strong inference): it heads
+  PCVideoCard.obj's GUID block ([PCVIDEOCARD](PCVIDEOCARD.md#the-guid-block));
+  its one reader, PCGame.cpp, links earlier.
 
-- The blade device GUID follows PCTexMap.obj's vtable and opens the next
-  object's `.rdata`. It heads the DirectX GUIDs in their headers' order
-  (`CLSID_DirectDraw` at `0x00556050`, `IID_IDirectDraw` at `0x00556080`,
-  then Direct3D's, DirectPlay's and DirectInput's): an object built with the
-  GUIDs defined, the `DirectXGuids` bucket's subject (W6 T2). Its one
-  reader, PCGame.cpp, links earlier.
+The three that stay have no owner on either side:
+
 - The detail presets follow SoultreeQuadTreeRenderer.obj's strings and
   precede Spheres.obj's `__FILE__` (`0x00574568`), and the active pointer
   lies between SoulTreePhysics.obj's statics and Spheres.obj's. By the rule

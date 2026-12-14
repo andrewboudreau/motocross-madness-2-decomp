@@ -108,6 +108,6 @@
   "__real@4@4004e52ee00000000000": "0x005552a0",
   "_qsort": "0x00534426",
   "_sprintf": "0x00534aaf",
-  "??0MbVector3Call@@QAE@MMM@Z": "0x00404e60",
+  "??0Vector3Call@@QAE@MMM@Z": "0x00404e60",
   "?GetMatrixRow@@YA?AUVector3@@PBUMatrix4@@H@Z": "0x004a2350"
 }

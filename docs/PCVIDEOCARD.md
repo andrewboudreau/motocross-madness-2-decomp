@@ -29,6 +29,28 @@ typedefs, the four have the same code at every count, so their differences
 are not a declaration-count effect
 ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) section 2).
 
+## The GUID block
+
+PCVideoCard.obj's `.rdata` is retail's GUID block, `0x00556040..0x00556def`:
+219 GUIDs, 3,504 bytes, between PCTexMap.obj's vtable and PhysicsBody's
+(strong inference: the only objects linked between have no other `.rdata`,
+and this is the DirectDraw unit). The unit defines `INITGUID` and emits them
+in order: the blade renderer's device (`g_BladeDeviceGuid`); every GUID of
+the DirectX 7 headers ddraw.h, d3d.h, d3drmobj.h, d3drm.h, dplay.h,
+dplobby.h, dinput.h and dsound.h, of Creative's EAX 1.0 eax.h and of the
+Zone lobby header, each header's in its own order, used or not
+(`src/sdk/SdkGuids.h` stands in for those lists); then the Zone score
+object's three and the game's network tags. No code names 192 of them. The
+link needs no DXGUID.LIB.
+
+Names: the SDK names as the VC6 headers, Wine's DirectX headers (for the
+DirectX 7 additions) and Descent 3's released eax.h spell them. The Zone
+lobby's four and the Zone score header's middle GUID have no public names
+and keep placeholders (`UnknownZoneLobbyGuid0..3`, `UnknownZoneScoreGuid`);
+the network tags keep the names their uses give (NET.md). The compiled
+block equals retail's byte for byte (`tests/test_directx_guids.py`), and
+the data comparer binds all 219.
+
 ## Class
 
 The display object (Game+0x0c) is a `PCVideoCard`: its constructor

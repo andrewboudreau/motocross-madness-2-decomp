@@ -721,11 +721,12 @@ libraries:
 
 **Static data libraries (strong inference).**
 
-- **The GUIDs come from a game unit, not from `dxguid.lib`.** There are 67
-  bound GUIDs at 0x00556040..0x00556de0, in the order DDraw, D3D, DPlay,
-  DInput, DSound. They sit between PCTextureMap's vtable and a later game
-  vtable, inside the alphabetical game-object block, so they are probably a
-  game unit's `INITGUID` definitions.
+- **The GUIDs come from a game unit, not from `dxguid.lib`.** All 219
+  GUIDs at 0x00556040..0x00556de0, in the order DDraw, D3D, DPlay,
+  DInput, DSound, EAX, Zone, then the game's network tags. They sit between
+  PCTexMap.obj's vtable and PhysicsBody's, so they are PCVideoCard.obj's
+  `INITGUID` definitions (strong inference); PCVideoCard.cpp defines them
+  and the link drops DXGUID.LIB ([PCVIDEOCARD](PCVIDEOCARD.md#the-guid-block)).
 - **The library data starts after Wrecker:** `strmiids`/`amstrmid` GUIDs
   (IID_IDirectDrawMediaStream, CLSID_FilterGraph, ...) at 0x00558e90, then the
   dinput data formats `c_dfDIJoystick`, `c_dfDIKeyboard` and `c_dfDIMouse` at
@@ -905,10 +906,10 @@ Result for the 202-unit build (2026-12-08):
 
 | Category | Symbols | Equal bytes (initialised) | Different | Unknown pointer | Unbound |
 |---|---:|---:|---:|---:|---:|
-| game | 724 | 1,131,873 (10,115) | 0 | 0 | 33 (500 B, `.bss` header-static copies) |
+| game | 734 | 1,132,033 (10,275) | 0 | 0 | 33 (500 B, `.bss` header-static copies) |
 | string literals | 2,146 | 30,853 (30,852) | 0 | 0 | 110 (local `__FILE__` paths) |
 | `__real` constants | 340 | 1,440 | 0 | 0 | 0 |
-| GUIDs | 89 | 1,104 | 0 | 0 | 20 (320 B) |
+| GUIDs | 234 | 3,424 | 0 | 0 | 20 (320 B) |
 | vtables and COL words | 545 (279 + 266) | 30,376 | 24 (6 slots, 5 vtables) | 0 | 0 |
 | RTTI records | 1,266 | 26,134 | 0 | 0 | 0 |
 | EH tables | 791 | 18,792 | 0 | 104 | 0 |
@@ -1052,17 +1053,16 @@ or `__purecall` (106 slots).
   CopyScreenToTexture `0x00486170` and LoadParameterFile `0x004a33b0`.
 - GUIDs: the 20 unbound rows are the AMSTRMID.LIB GUIDs our link includes
   and retail lacks ([Imports](#imports)).
-- Uncovered retail game data: 148 nonzero runs (6,353 B). Code refers to 115
-  of them (4,086 B). The first version of this report counted 483 runs. Since
-  then, 261 are covered by vtable COL words, 66 by GUIDs (mostly
-  DXGUID.LIB's, which the report now places), 7 by
+- Uncovered retail game data: 124 nonzero runs (4,133 B). Code refers to 114
+  of them (4,083 B). The first version of this report counted 483 runs. Since
+  then, 261 are covered by vtable COL words, 90 by GUIDs (the last 24 since
+  PCVideoCard.cpp defines retail's whole GUID block, W6 T2), 7 by
   `__real` bindings and 3 by EH tables. One, LIBCMT's `type_info` descriptor at
   0x00575b20, now falls outside the game range. Each remaining run has a class:
 
   | Class | Runs | Nonzero B | What they are |
   |---|---:|---:|---|
   | `__FILE__` path | 108 | 4,071 | retail's `D:\aardvark\VC\krusty2\...` paths; these wait on the build-path decision |
-  | GUID | 24 | 2,220 | GUIDs in retail's block at 0x00556040..0x00556de0 that our build does not link: no code names them |
   | unreferenced data | 10 | 50 | data no code reads and our source lacks (below) |
   | library or assembly data | 3 | 5 | read only by code after the game's functions (below) |
   | end of previous table | 2 | 4 | code uses their address only as a table's end |

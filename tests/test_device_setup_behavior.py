@@ -32,7 +32,7 @@ class DeviceSetupBehaviorTests(unittest.TestCase):
             output = Path(directory)
             objects = []
             for source in ('tests/fixtures/device_setup_compare.cpp',
-                           'src/krusty2/DirectXGuids.cpp'):
+                           'tests/fixtures/sdk_guids.cpp'):
                 obj = output / (Path(source).stem + '.obj')
                 command = [sys.executable, str(ROOT / 'tools/compile.py'),
                            str(ROOT / source), '-o', str(obj),

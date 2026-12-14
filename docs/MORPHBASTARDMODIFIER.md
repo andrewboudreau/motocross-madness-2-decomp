@@ -164,7 +164,7 @@ out-of-line row getter `0x004a2350`, cross product `0x00515600`, dot product
 `0x00436500`, through declarations with retail's pointer signatures that
 `config/game_build.json`'s link aliases bind. The z block's (0, 0, 1)
 fallback calls the out-of-line Vector3 constructor `0x00404e60`, through the
-declared-only `MbVector3Call`. The controller product is MbMultiply,
+declared-only `Vector3Call` (Vector3Call.h). The controller product is MbMultiply,
 MatrixMultiply `0x0042a1a0`'s text with both operands by value: inlined,
 VC6 copies only the operand that aliases the output (retail's `rep movsd`
 at `0x004a3d1a`), and the sums keep its row-by-row term order.
@@ -216,7 +216,7 @@ caller lies between the two, so the hand split below (0.885) is kept.
 The linked bring-up (src/bringup/Group3_MorphBastard.cpp) keeps the hand
 split but declares the called helpers out of line (no inline bodies) and
 binds them with link_aliases, the z fallback through a declared-only
-MbVector3Call stand-in for 0x00404e60: retail's exact callee multiset,
+Vector3Call stand-in for 0x00404e60: retail's exact callee multiset,
 linked masked 0.932 -> 0.942 (strict 0.333 -> 0.357). Tried there and
 no better: the x block's rotation stores in AxisAngleMatrix's order
 (0.942), an inline axis-angle helper for the x block (0.936, either

@@ -19,6 +19,47 @@
 #include "Tgafile.h"
 #include "TrackGame.h"
 
+// The unit defines the GUIDs: the blade renderer's device, every GUID the
+// SDK headers name (SdkGuids.h), then the Zone score object's and the
+// network tags.
+#define INITGUID
+
+// The blade renderer's device.
+extern const Guid g_BladeDeviceGuid = {
+    0x706e9520, 0x6db1, 0x11d2, {0xb9, 0x01, 0x00, 0x10, 0x4b, 0x36, 0xae, 0x4b}
+};
+
+#include "SdkGuids.h"
+
+// Interface requested when creating the Zone score object.
+extern const GUID g_ZoneScoreInterfaceGuid = {
+    0x3faf0afd, 0xb48b, 0x11d2, {0x8a, 0x51, 0x00, 0xc0, 0x4f, 0x8e, 0xf4, 0xe9}
+};
+// The Zone score header's GUID between the two; nothing names it.
+extern const GUID UnknownZoneScoreGuid = {
+    0x3faf0af1, 0xb48b, 0x11d2, {0x8a, 0x51, 0x00, 0xc0, 0x4f, 0x8e, 0xf4, 0xe9}
+};
+// Class requested by the same CoCreateInstance call.
+extern const GUID g_ZoneScoreClassGuid = {
+    0x3faf0afe, 0xb48b, 0x11d2, {0x8a, 0x51, 0x00, 0xc0, 0x4f, 0x8e, 0xf4, 0xe9}
+};
+// Player tag sent with both lobby property queries.
+extern const GUID g_LobbyQueryPlayerGuid = {
+    0x184dbbc1, 0xff39, 0x11cf, {0xb1, 0x12, 0x00, 0xa0, 0xc9, 0x0a, 0xea, 0xb6}
+};
+// Application tag used by DirectPlay and Zone score reporting.
+extern const GUID g_NetApplicationGuid = {
+    0x184dbbc2, 0xff39, 0x11cf, {0xb1, 0x12, 0x00, 0xa0, 0xc9, 0x0a, 0xea, 0xb6}
+};
+// Property tag requested by GetLobbyPreset.
+extern const GUID g_LobbyPresetPropertyGuid = {
+    0xb31465e4, 0xaa74, 0x4c4e, {0xae, 0xba, 0x42, 0x1b, 0xc8, 0x38, 0xfb, 0x06}
+};
+// Property tag requested by GetLobbyRank.
+extern const GUID g_LobbyRankPropertyGuid = {
+    0xdf629fe8, 0x5a83, 0x455b, {0x81, 0x2d, 0x0d, 0xbb, 0xfa, 0xf1, 0xad, 0x11}
+};
+
 // The gamma ramp CreateFlipChain sets when useGammaRamp is on: 16-bit values
 // per channel, not a linear ramp.
 unsigned short g_GammaRamp[3][256] = {

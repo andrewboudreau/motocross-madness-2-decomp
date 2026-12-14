@@ -144,7 +144,7 @@ in it, so a name taken from a `__FILE__` path is tier 2 at most.
 | `UnknownVcrFile` | `VCRFile` | 2 | The nonpolymorphic 0x248-byte recording file of `D:\aardvark\VC\krusty2\VCRfile.cpp` (literal `0x00575868`): its constructor (`0x00524a50`) and destructor (`0x00524b10`) push the literal, and the unit holds every method up to `0x005254a0`. The name follows the unit. |
 | `UnknownVcrFileBlock`, `UnknownVcrFileEntry` | `VCRFileBlock`, `VCRFileEntry` | 2 | `VCRFile`'s 0x19000-byte in-memory data block (+0x234) and its per-handle entry (+0x004). |
 | `UnknownTgaFile` | `TgaFile` | 2 | The struct the `D:\aardvark\VC\krusty2\Tgafile.cpp` readers fill and the writers emit ([TGAFILE](TGAFILE.md)). Its first 0x12 bytes are the TGA header fields in file order (ID length, colour-map type, image type, colour-map spec, origin, size, depth, descriptor), unpacked. `ReadTgaHeader` (`0x00511b40`) allocates it under the Tgafile.cpp literal (`0x00511b54`) and `FreeFile` (`0x00512dd0`) frees it. |
-| `UnknownGuid` | `Guid` | 2 | The 16-byte Win32 GUID layout (`Data1`, `Data2`, `Data3`, `Data4[8]`) in `Guid.h`. The DirectX, DirectInput, DirectPlay and media IIDs/CLSIDs (`DirectXGuids.cpp`, `tests/test_directx_guids.py`) and every `QueryInterface` argument use it. The SDK `GUID` (`struct _GUID`) would change every mangled name, so the project keeps its own struct. The media-control fixture's `Guid()` helper became `GuidIndex()` to free the name; that fixture's objects differ only in that symbol. |
+| `UnknownGuid` | `Guid` | 2 | The 16-byte Win32 GUID layout (`Data1`, `Data2`, `Data3`, `Data4[8]`) in `Guid.h`. The DirectX, DirectInput, DirectPlay and media IIDs/CLSIDs (PCVideoCard.cpp's GUID block, `tests/test_directx_guids.py`) and every `QueryInterface` argument use it. The SDK `GUID` (`struct _GUID`) would change every mangled name, so the project keeps its own struct. The media-control fixture's `Guid()` helper became `GuidIndex()` to free the name; that fixture's objects differ only in that symbol. |
 | `UnknownSurfaceInterface` | `DirectDrawSurface` | 2 | The COM surface interface. Every decoded slot index and argument count lines up with the IDirectDrawSurface4/7 vtable (Blt 5, BltFast 7, Flip 11, GetAttachedSurface 12, Lock 25, Unlock 32; `RenderInterfaces.h`). It is obtained both as IDirectDrawSurface7 (PCRenderTarget) and through `IID_IDirectDrawSurface4` (MediaControl, `0x005560f0`). The two share these slots, so the name carries no version. The VC98 headers stop at DirectX 5 and cannot supply it. |
 | `UnknownSurfaceDesc` | `DDSurfaceDesc2` | 2 | The 0x7c-byte DDSURFACEDESC2 layout: size, flags, height, width, pitch, the back-buffer and mip/refresh unions, `lpSurface` at +0x24, the pixel format at +0x48, the caps at +0x68 and the texture stage at +0x78. `CreateSurface`, `Lock`, `GetSurfaceDesc` and `EnumDisplayModes` fill or read it. |
 | `UnknownSurfaceCaps` | `DDSCaps2` | 2 | The 16-byte DDSCAPS2 layout (four caps words), passed to `GetCaps` and `GetAttachedSurface` (surface slots 14 and 12). |
@@ -231,7 +231,7 @@ views stay separate types (merging them is a type change).
 Each type is a slot-ordered view of a COM interface (`this` on the stack,
 `__stdcall`). Every decoded slot index and argument count matches the
 DirectX 7 / DirectShow SDK interface named, and the IID the game passes (in
-`.rdata`; DirectXGuids.cpp holds the ones the bundled DXGUID.LIB lacks) or
+`.rdata`; PCVideoCard.cpp defines retail's whole GUID block) or
 the creating call identifies the interface. Wave 4 dropped the SDK's `I`
 prefix, as `DirectDrawSurface` did, to keep SDK types out of the mangled
 names and left uncalled slots as `UnknownMethodN`. Since 2026-12-08 each
@@ -5319,10 +5319,9 @@ DPLOBBY.H) unless the row says otherwise. Every object is byte-identical.
 
 - `PlayWithOptions(0, 1, 0)` in EventManager.cpp and SceneManager.cpp was
   left in this pass; the next section spells it DSBPLAY_LOOPING.
-- The GUID at 0x00556d20 keeps its symbol `DSPROPSETID_EAX_ListenerProperties`.
-  EAX 1.0 calls it DSPROPSETID_EAX_ReverbProperties; the current name is the
-  EAX 2.0 spelling. It is an `extern "C"` symbol, so renaming it changes
-  DirectXGuids.obj and PCAudio.obj.
+- The GUID at 0x00556d20 is `DSPROPSETID_EAX_ReverbProperties` since W6 T2
+  (2026-12-13): EAX 1.0's eax.h names it so, and the next GUID,
+  DSPROPSETID_EAXBUFFER_ReverbProperties, follows it as in that header.
 - `SetEAXListenerParameters`' size 16 (PCAudio.cpp cannot see RaceSound.h's
   EaxReverbProperties), the DIPROPHEADER `headerSize = 0x10` stores, and
   CreateBuffer's format arguments (0x400, 11025, 16, 2) are left as written.

@@ -1547,7 +1547,7 @@ void PCSoundInterface::ProbeEAXSupport()
     eaxProbeSound = new (__FILE__, 2575) Sound(eaxProbeGroup, 1);
     if (eaxProbeGroup && eaxProbeSound && allowSoundHardware && soundCaps.maxHwMixingAllBuffers >= 1 &&
         eaxProbeSound->CreateBuffer(&eaxProbeSound->dsBuffer, 0x400, 11025, 16, 2, 0, 1, 1, DSBCAPS_CTRL3D, 1) &&
-        eaxProbeSound->SupportsProperty(&DSPROPSETID_EAX_ListenerProperties, DSPROPERTY_EAX_ALL,
+        eaxProbeSound->SupportsProperty(&DSPROPSETID_EAX_ReverbProperties, DSPROPERTY_EAX_ALL,
                                         KSPROPERTY_SUPPORT_GET | KSPROPERTY_SUPPORT_SET)) {
         eaxAvailable = 1;
         SetEAXEnvironment(EAX_ENVIRONMENT_ARENA);
@@ -1624,7 +1624,7 @@ int PCSoundInterface::SetListenerRolloffFactor(float factor)
 int PCSoundInterface::SetEAXEnvironment(unsigned long value)
 {
     if (audioStarted && eaxAvailable && eaxProbeSound && allowEAXExtension)
-        return eaxProbeSound->SetProperty(&DSPROPSETID_EAX_ListenerProperties, DSPROPERTY_EAX_ENVIRONMENT,
+        return eaxProbeSound->SetProperty(&DSPROPSETID_EAX_ReverbProperties, DSPROPERTY_EAX_ENVIRONMENT,
                                           NULL, 0, &value, sizeof(value));
     return 0;
 }
@@ -1633,7 +1633,7 @@ int PCSoundInterface::SetEAXEnvironment(unsigned long value)
 int PCSoundInterface::SetEAXListenerParameters(void* parameters)
 {
     if (audioStarted && eaxAvailable && eaxProbeSound && allowEAXExtension)
-        return eaxProbeSound->SetProperty(&DSPROPSETID_EAX_ListenerProperties, DSPROPERTY_EAX_ALL, NULL, 0,
+        return eaxProbeSound->SetProperty(&DSPROPSETID_EAX_ReverbProperties, DSPROPERTY_EAX_ALL, NULL, 0,
                                           parameters, 16);
     return 0;
 }

@@ -79,7 +79,7 @@ extern "C" const Guid IID_IDirect3DHALDevice;
 extern "C" const Guid IID_IDirect3DMMXDevice;
 extern "C" const Guid IID_IDirect3DRefDevice;
 extern "C" const Guid IID_IDirect3DNullDevice;
-extern const Guid g_BladeDeviceGuid;   // storage in GraphicsState.cpp
+extern const Guid g_BladeDeviceGuid;   // storage in PCVideoCard.cpp
 
 // Display set-up outside PCGame.
 int EnumerateDisplays(void* window);                // enumerates the displays

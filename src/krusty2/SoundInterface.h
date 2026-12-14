@@ -146,7 +146,7 @@ extern "C" long __stdcall DirectSoundEnumerateA(int(__stdcall* callback)(Guid*, 
 extern "C" const Guid IID_IDirectSound3DListener;
 // {4A4E6FC1-C341-11D1-B73A-444553540000}, the EAX 1.0 listener
 // property set.
-extern "C" const Guid DSPROPSETID_EAX_ListenerProperties;
+extern "C" const Guid DSPROPSETID_EAX_ReverbProperties;
 
 // Record of one enumerated sound device.
 struct SoundDeviceRecord {

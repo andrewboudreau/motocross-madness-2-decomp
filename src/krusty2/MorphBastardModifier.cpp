@@ -16,6 +16,7 @@
 #include "Parameterblocks.h"
 #include "TextureMap.h"
 #include "ResourceEntry.h"
+#include "Vector3Call.h"
 
 // The zero vector and the three unit axes; this file uses the zero vector.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
@@ -31,12 +32,6 @@ Vector3 CrossProduct(const Vector3* a, const Vector3* b);            // a x b
 Vector3 GetMatrixRow(const Matrix4* m, int row);                     // row of m
 void AxisAngleMatrix(Matrix4* out, float x, float y, float z, float angle);
 void CollisionMatrixMultiply(Matrix4* out, const Matrix4* a, const Matrix4* b);
-
-// Vector3's constructor, out of line.
-//! codegen: the constructor called, not expanded -> MORPHBASTARDMODIFIER.md#controllerangles
-struct MbVector3Call : Vector3 {
-    MbVector3Call(float x, float y, float z);
-};
 
 // *out = b * a: MatrixMultiply written out inline, both operands by value.
 //! codegen: by value, so only the operand that is also the output gets copied -> MORPHBASTARDMODIFIER.md#controllerangles
@@ -406,7 +401,7 @@ void MorphBastardModifier::ControllerAngles(MorphBastardChannel* channel, Matrix
     Vector3 axisZ = CrossProduct(&fromZ, &toZ);
     float angleOfZ = AngleBetween(fromZ, toZ);
     if (axisZ.x == 0.0f && axisZ.y == 0.0f && axisZ.z == 0.0f)
-        axisZ = MbVector3Call(0.0f, 0.0f, 1.0f);
+        axisZ = Vector3Call(0.0f, 0.0f, 1.0f);
     else
         MbNormalizeOrZero(axisZ);
     AxisAngleMatrix(&rotation, axisZ.x, axisZ.y, axisZ.z, angleOfZ);

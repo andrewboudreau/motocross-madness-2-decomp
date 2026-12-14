@@ -108,6 +108,7 @@
     "src/krusty2/PCRenderTarget.h": {"placeholder-name": 3},
     "src/krusty2/PCTexMap.cpp": {"placeholder-name": 1},
     "src/krusty2/PCTextureMap.h": {"placeholder-name": 1},
+    "src/krusty2/PCVideoCard.cpp": {"placeholder-name": 1},
     "src/krusty2/PCVideoCard.h": {"placeholder-name": 8},
     "src/krusty2/Parameterblocks.cpp": {"placeholder-name": 7},
     "src/krusty2/Parameterblocks.h": {"placeholder-name": 5},
@@ -204,6 +205,7 @@
     "src/sdk/DIKeyCodes.h": {"addr-comment": 1, "pragma-once": 1, "include-guard": 1},
     "src/sdk/DirectPlayMessages.h": {"addr-comment": 2, "offset-comment": 1, "include-guard": 1},
     "src/sdk/EAXProperties.h": {"addr-comment": 3, "pragma-once": 1, "include-guard": 1},
-    "src/sdk/Guid.h": {"pragma-once": 1, "include-guard": 1}
+    "src/sdk/Guid.h": {"pragma-once": 1, "include-guard": 1},
+    "src/sdk/SdkGuids.h": {"addr-comment": 1, "placeholder-name": 4}
   }
 }

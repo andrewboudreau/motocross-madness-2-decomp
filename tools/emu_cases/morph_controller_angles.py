@@ -24,7 +24,7 @@ SOURCE = 'src/krusty2/MorphBastardModifier.cpp'
 FAST_TABLE_INITS = (0x00460ae0, 0x00460bb0)
 GET_MATRIX_IN = 0x004fca80
 # The bring-up's out-of-line Vector3 constructor view (link_aliases: Vec3Call 0x00404e60).
-BINDINGS = {'??0MbVector3Call@@QAE@MMM@Z': 0x00404e60}
+BINDINGS = {'??0Vector3Call@@QAE@MMM@Z': 0x00404e60}
 PROBES = {0x004a4253: 'x block: zero cross, unit x axis',
           0x004a42c7: 'x block: normalise',
           0x004a45a5: 'x angle negated',

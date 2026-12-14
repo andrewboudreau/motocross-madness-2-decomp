@@ -112,7 +112,7 @@
   "?LpGame@@3PAVTrackGame@@A": "0x0056e26c",
   "?g_EnumeratedSoundDeviceCount@@3HA": "0x00689938",
   "?g_ResourceManager@@3PAVResourceManager@@A": "0x00572b44",
-  "_DSPROPSETID_EAX_ListenerProperties": "0x00556d20",
+  "_DSPROPSETID_EAX_ReverbProperties": "0x00556d20",
   "_DirectSoundCreate@12": "0x005330a0",
   "_DirectSoundEnumerateA@8": "0x005330a6",
   "_IID_IDirectSound3DBuffer": "0x00556ca0",

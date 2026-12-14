@@ -154,12 +154,10 @@ definition in `Main.cpp`: an initialized `.data` DWORD of 0x700, matching
 retail `0x0056e270`. Its original defining TU remains unproven. All five
 existing Main functions still pass strict relocation-resolved matching.
 
-`src/krusty2/DirectXGuids.cpp` supplies nine identifiers missing from
-the bundled SDK libraries, including the probe's DirectDraw7 and Surface4
-IDs. Each has a confirmed 16-byte retail value and readonly storage, verified
-by `tests/test_directx_guids.py`. Existing C-linkage callers bind to these
-definitions, and the differential harness links this real provider. Its
-filename does not assert original TU ownership.
+PCVideoCard.cpp defines the probe's DirectDraw7 and Surface4 IDs with the
+rest of retail's GUID block ([PCVIDEOCARD](PCVIDEOCARD.md#the-guid-block)).
+The differential harness links `tests/fixtures/sdk_guids.cpp`, the same
+`SdkGuids.h` list under `INITGUID`.
 
 ## Keyboard storage
 

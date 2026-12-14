@@ -165,7 +165,7 @@ public:
     int collisionEnabled;              // 0: QueryCollisions finds nothing
     int collidable;                    // 0: no other object tests against this one
     int ignoreListMode;                // 1: ignore the objects in ignoreList; 0: collide only with them
-    int ignoreList;                    // owners, grown by AddIgnoredOwner
+    void** ignoreList;                 // owners, grown by AddIgnoredOwner
     int ignoreCount;                   // entries in ignoreList
     int useBroadphase;                 // the object is in the collision quadtree
     int quadtreeCell;                  // its quadtree cell, from the world bounds

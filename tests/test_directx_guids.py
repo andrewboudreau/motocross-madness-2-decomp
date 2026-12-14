@@ -1,4 +1,4 @@
-"""Verify DirectX and network identifier providers against private retail data."""
+"""Verify PCVideoCard's GUID block (the SDK, Zone and network GUIDs) against private retail data."""
 from __future__ import annotations
 
 import json
@@ -26,22 +26,19 @@ CONSUMERS = (
      '_DS3DALG_NO_VIRTUALIZATION', 0x556cf0,
      ((0x4bd5ec, 0), (0x4bd5f2, 4), (0x4bd5fc, 8), (0x4bd606, 12))),
     ('PCAudio', '?ProbeEAXSupport@PCSoundInterface@@QAEXXZ', 0x4be9e0, 301,
-     '_DSPROPSETID_EAX_ListenerProperties', 0x556d20, ((0x4bead6, 0),)),
+     '_DSPROPSETID_EAX_ReverbProperties', 0x556d20, ((0x4bead6, 0),)),
     ('PCAudio', '?SetEAXEnvironment@PCSoundInterface@@QAEHK@Z', 0x4bed00, 61,
-     '_DSPROPSETID_EAX_ListenerProperties', 0x556d20, ((0x4bed2b, 0),)),
+     '_DSPROPSETID_EAX_ReverbProperties', 0x556d20, ((0x4bed2b, 0),)),
     ('PCAudio', '?SetEAXListenerParameters@PCSoundInterface@@QAEHPAX@Z', 0x4bed40, 61,
-     '_DSPROPSETID_EAX_ListenerProperties', 0x556d20, ((0x4bed6b, 0),)),
+     '_DSPROPSETID_EAX_ReverbProperties', 0x556d20, ((0x4bed6b, 0),)),
 )
 
 
 @unittest.skipUnless(os.environ.get('VC6_ROOT') and EXE.is_file(),
                      'requires VC6_ROOT and the private retail EXE')
 class DirectXGuidTests(unittest.TestCase):
-    def test_sdk_compatible_symbols_sizes_readonly_storage_and_values(self):
-        self.assert_guid_provider('DirectXGuids')
-
-    def test_network_symbols_sizes_readonly_storage_and_values(self):
-        self.assert_guid_provider('NetworkGuids')
+    def test_pcvideocard_guid_block_equals_retail(self):
+        self.assert_guid_block('PCVideoCard', 0x556040, 219)
 
     def test_lobby_and_audio_guid_consumers_keep_complete_retail_bodies(self):
         import capstone
@@ -50,7 +47,7 @@ class DirectXGuidTests(unittest.TestCase):
         retail = PEImage(EXE)
         decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         decoder.detail = True
-        provider_bindings = json.loads((ROOT / 'src/krusty2/DirectXGuids.bindings.json').read_text())
+        provider_bindings = json.loads((ROOT / 'src/krusty2/PCVideoCard.bindings.json').read_text())
         with tempfile.TemporaryDirectory(prefix='mcm2-guid-callers-') as tmp:
             objects = {}
             for stem in ('Net', 'PCAudio'):
@@ -91,7 +88,9 @@ class DirectXGuidTests(unittest.TestCase):
                             self.assertEqual((operand.size, operand.mem.base, operand.mem.index, operand.mem.disp),
                                              (4, 0, 0, guid_address + offset))
 
-    def assert_guid_provider(self, stem):
+    def assert_guid_block(self, stem, start, count):
+        """The unit's first .rdata holds `count` 16-byte GUIDs, each bound at
+        its retail address, and equals retail's block byte for byte."""
         expected = json.loads((ROOT / 'config/private_bundle_expected.json').read_text())
         self.assertEqual(sha256_file(EXE), expected['mcm2_sha256'])
         bindings = json.loads((ROOT / f'src/krusty2/{stem}.bindings.json').read_text())
@@ -107,27 +106,20 @@ class DirectXGuidTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             obj = CoffObject(path)
             self.assertEqual(obj.machine, 0x14c)
+            section = next(s for s in obj.sections if s.name == '.rdata')
+            number = obj.sections.index(section) + 1
+            self.assertFalse(section.characteristics & 0x80000000)
+            self.assertEqual(section.raw_size, 16 * count)
+            data = obj.data[section.raw_ptr:section.raw_ptr + section.raw_size]
+            self.assertEqual(data, retail.bytes_at_va(start, 16 * count))
             definitions = {s.name: s for s in obj.symbols
-                           if s.storage_class == 2 and s.section_number > 0}
-            self.assertEqual(set(definitions), set(bindings))
-            self.assertFalse(any(s.raw_size and s.characteristics & 0x20 for s in obj.sections))
-            self.assertFalse(any(s.storage_class == 2 and s.section_number == 0 for s in obj.symbols))
-            self.assertFalse(any(not obj.section(r.section_number).name.startswith('.debug')
-                                 for r in obj.relocations))
-            for name, address in bindings.items():
+                           if s.storage_class == 2 and s.section_number == number}
+            self.assertEqual(len(definitions), count)
+            self.assertEqual(sorted(s.value for s in definitions.values()),
+                             list(range(0, 16 * count, 16)))
+            for name, symbol in definitions.items():
                 with self.subTest(symbol=name):
-                    symbol = definitions[name]
-                    section = obj.section(symbol.section_number)
-                    following = [s.value for s in definitions.values()
-                                 if s.section_number == symbol.section_number
-                                 and s.value > symbol.value]
-                    self.assertEqual(min(following, default=section.raw_size) - symbol.value, 16)
-                    start = section.raw_ptr + symbol.value
-                    va = int(address, 16)
-                    self.assertEqual(obj.data[start:start + 16], retail.bytes_at_va(va, 16))
-                    self.assertFalse(section.characteristics & 0x80000000)
-                    original = retail.section_for_rva(va - retail.image_base)
-                    self.assertFalse(original.characteristics & 0x80000000)
+                    self.assertEqual(int(bindings[name], 16), start + symbol.value)
 
 
 if __name__ == '__main__':
