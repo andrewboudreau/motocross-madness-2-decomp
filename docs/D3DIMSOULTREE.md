@@ -271,7 +271,7 @@ product (here before `_34`'s last add). No form found:
   does (others 706..786), also with row 1 flat (799 best).
 - Declaration placement of world, center, extents, projection and view
   (block start, function start, view first or after world): all 802.
-- `world` and/or `projection` read through `SoultreeD3DMatrix` names
+- `world` and/or `projection` read through Matrix4's element names
   (`_11.._44`): the projection view changes nothing (802), a named
   `world` gives 717 (706 with row 1 flat).
 

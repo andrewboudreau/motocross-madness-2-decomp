@@ -89,7 +89,9 @@ struct Vec3;
 // The height field's quadtree nodes (Griddraw.h); Load creates the root.
 class GridNode;
 
-// The terrain's world matrix.
+// The terrain's world matrix. Matrix4 in its place, with ShadowMatrix
+// folded, moves BikeRace::CreateRacers through its declaration window.
+//! codegen: kept; Matrix4 here moves BikeRace::CreateRacers -> NAMING.md#matrix-folds
 struct TerrainMatrix {
     float m[16];
 };

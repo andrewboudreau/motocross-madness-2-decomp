@@ -1627,7 +1627,7 @@ int EcoSystem::PrepareGeometry()
                 center.z = object->quantizedPosition.z * g_EcoSystem->unitsPerCoordinate;
                 visible = g_visibilityClipper->SphereInFrustum(
                     renderContext->currentCamera,
-                    reinterpret_cast<const VisibilityMatrix*>(&renderContext->currentCamera->screenMatrix),
+                    renderContext->currentCamera->screenMatrix,
                     reinterpret_cast<const VisibilityBoxVec*>(&center), radius, NULL);
             }
             if (visible) {

@@ -398,7 +398,7 @@ int NameOverlay::Render3D()
         unsigned int outCode;
         if (g_visibilityClipper->ProjectPoint(
                 camera,
-                reinterpret_cast<const VisibilityMatrix*>(camera->screenMatrix),
+                camera->screenMatrix,
                 reinterpret_cast<const VisibilityBoxVec*>(&head),
                 reinterpret_cast<VisibilityBoxVec*>(&screen),
                 &outCode)) {

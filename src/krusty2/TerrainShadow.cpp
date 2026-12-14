@@ -140,7 +140,7 @@ static inline TerrainShadowVec TerrainShadowAddCtorCall(const TerrainShadowVec& 
     minZ = TERRAIN_SHADOW_MIN(minZ, (cell)->gridZ);                                                   \
     maxZ = TERRAIN_SHADOW_MAX(maxZ, (cell)->gridZ);                                                   \
     g_visibilityClipper->ProjectVertices(TERRAIN_SHADOW_VIEWER()->currentCamera,      \
-        (VisibilityMatrix*)&TERRAIN_SHADOW_VIEWER()->currentCamera->screenMatrix[0], 1,                    \
+        &TERRAIN_SHADOW_VIEWER()->currentCamera->screenMatrix[0], 1,                                      \
         (VisibilityVertex*)&(hit), (VisibilityBoxVec*)&screen, &code);                                     \
     screenMinX = TERRAIN_SHADOW_MIN(screenMinX, screen.x);                                           \
     screenMaxX = TERRAIN_SHADOW_MAX(screenMaxX, screen.x);                                           \
@@ -230,8 +230,8 @@ int TerrainShadow::IsShadowVisible()
 
 // The matrix library's identity and product, which take the destination
 // first and return it.
-ShadowMatrix* TerrainMatrixIdentityInto(ShadowMatrix* out);
-ShadowMatrix* TerrainMatrixMultiplyInto(ShadowMatrix* out, ShadowMatrix a, ShadowMatrix b);
+Matrix4* TerrainMatrixIdentityInto(Matrix4* out);
+Matrix4* TerrainMatrixMultiplyInto(Matrix4* out, Matrix4 a, Matrix4 b);
 
 // Sets the texel size and fits the shadow's light matrix to the footprint,
 // as ProjectedShadow::ComputeBounds does to its casters: in mode 1 the light
@@ -258,7 +258,7 @@ int TerrainShadow::UpdateTexelSize()
     if (shadow->texture->textureWidth > extent) {
         float fov;
         if (shadow->mode == 1) {
-            ShadowMatrix projection;
+            Matrix4 projection;
             fov = (float)atan2((float)(shadow->texture->textureWidth * shadow->texture->textureWidth) / extent * 0.5,
                                shadow->camera->focalLength) * 114.59156f;
             shadow->camera->SetFrame(&shadow->camera->eyePosition, NULL, NULL, NULL, &fov);
@@ -266,16 +266,16 @@ int TerrainShadow::UpdateTexelSize()
             projection = *TerrainMatrixIdentityInto(&projection);
             projection.m[0][0] = projection.m[1][1] = (float)shadow->texture->textureWidth;
             shadow->lightMatrix = *TerrainMatrixMultiplyInto(&projection, projection,
-                                                             *(ShadowMatrix*)&shadow->camera->screenMatrix[0]);
+                                                             shadow->camera->screenMatrix[0]);
         } else {
-            ShadowMatrix projection;
+            Matrix4 projection;
             projection = *TerrainMatrixIdentityInto(&projection);
             float half = (float)shadow->texture->textureWidth * 0.5f;
             projection.m[0][0] = 0.5f / shadow->lensScale * extent;
             projection.m[1][1] = -projection.m[0][0];
             projection.m[3][1] = projection.m[3][0] = half;
             shadow->lightMatrix = *TerrainMatrixMultiplyInto(&projection, projection,
-                                                             *(ShadowMatrix*)&shadow->camera->viewMatrix);
+                                                             shadow->camera->viewMatrix);
         }
         return 1;
     }
@@ -360,9 +360,9 @@ void TerrainShadow::BuildShadowVertices()
             GridNodeDrawData* data = cell->data;
             if (data->vertexBuffer) {
                 if (shadow->mode == 3)
-                    TransformPoints(transformed, cell->data->vertexBuffer, reinterpret_cast<const Matrix4*>(&shadow->lightMatrix), data->vertexCount, 0xc, 0x20);
+                    TransformPoints(transformed, cell->data->vertexBuffer, &shadow->lightMatrix, data->vertexCount, 0xc, 0x20);
                 else
-                    ProjectPoints(transformed, cell->data->vertexBuffer, reinterpret_cast<const Matrix4*>(&shadow->lightMatrix), data->vertexCount, 0xc, 0x20);
+                    ProjectPoints(transformed, cell->data->vertexBuffer, &shadow->lightMatrix, data->vertexCount, 0xc, 0x20);
 
                 for (int n = 0; n < cell->data->vertexCount; n++) {
                     outcodes[n] = 0;

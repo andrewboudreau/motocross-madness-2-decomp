@@ -354,7 +354,7 @@ static UnknownVisibilityStatic s_visibilityUnknownStatic1;
 // x' = x*m[0][0] + y*m[1][0] + z*m[2][0]); the translation row is not applied.
 //! codegen: each sum accumulated term by term -> VISIBILITYQUADTREE.md#visibilityclippertransformvectors
 void VisibilityClipper::TransformVectors(const VisibilityBoxVec* src, VisibilityBoxVec* dst,
-                                         const VisibilityMatrix* m, int count)
+                                         const Matrix4* m, int count)
 {
     for (int i = 0; i < count; i++) {
         VisibilityBoxVec v = src[i];
@@ -389,11 +389,11 @@ int VisibilityClipper::TestDot(const Camera* camera, const VisibilityBoxVec* a,
 // Projects `count` vertices as ProjectPoint does: the viewport-scaled
 // projections go to `out`, the outcodes to `codes` when it is given.
 //! codegen: the vertex cursor copied, the x sum parenthesised, a second matrix name -> VISIBILITYQUADTREE.md#visibilityclipperprojectvertices
-void VisibilityClipper::ProjectVertices(const Camera* camera, const VisibilityMatrix* m,
+void VisibilityClipper::ProjectVertices(const Camera* camera, const Matrix4* m,
                                         int count, const VisibilityVertex* v,
                                         VisibilityBoxVec* out, int* codes)
 {
-    const VisibilityMatrix* matrix = m;
+    const Matrix4* matrix = m;
     for (int i = 0; i < count; i++) {
         const VisibilityVertex* vertex = v;
         VisibilityClipPoint clip;
@@ -439,7 +439,7 @@ void VisibilityClipper::ProjectVertices(const Camera* camera, const VisibilityMa
 // x' > w, y: 4 / 8, z: 0x10 / 0x20) and, when `screen` is given, the
 // coordinates scaled by the camera's viewport size (converted as unsigned
 // values). Returns 1 when the point is inside.
-int VisibilityClipper::ProjectPoint(const Camera* camera, const VisibilityMatrix* m,
+int VisibilityClipper::ProjectPoint(const Camera* camera, const Matrix4* m,
                                     const VisibilityBoxVec* p, VisibilityBoxVec* screen,
                                     unsigned int* outCode)
 {
@@ -712,7 +712,7 @@ int VisibilityClipper::CullPolygon(const Camera* camera, VisibilityCullPoint* po
 // when the sphere is outside; `fullyInside`, when given, receives 1 only if
 // the sphere crosses no plane.
 //! codegen: side taken before the depth is computed -> VISIBILITYQUADTREE.md#visibilityclippersphereinfrustum
-int VisibilityClipper::SphereInFrustum(const Camera* camera, const VisibilityMatrix* m,
+int VisibilityClipper::SphereInFrustum(const Camera* camera, const Matrix4* m,
                                        const VisibilityBoxVec* center, float radius,
                                        int* fullyInside)
 {

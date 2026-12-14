@@ -37,7 +37,7 @@ an arbitrary overlap guarantee.
 The inverse transposes the upper-left 3-by-3 block in place, computes all three
 negative rotated translation components before storing any, and leaves the
 fourth column untouched. It assumes a rigid transform; it is not a general
-matrix inverse. The builder retains its original TreeMatrix4 inline helper.
+matrix inverse. The builder retains its own inline helper, InvertRigid, on Matrix4.
 The promoted entry uses the already-shared Matrix4 layout through the identical
 query-header inline; changing the pointer type introduces no body difference.
 

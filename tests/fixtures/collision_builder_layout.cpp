@@ -21,8 +21,8 @@ CHECK(hull_vertices, offsetof(CollisionHullBody, vertices) == 0x190);
 #else
 #include "../../src/krusty2/BoundingBoxTreeBuild.h"
 CHECK(vector_size, sizeof(TreeVec3) == 12);
-CHECK(matrix_size, sizeof(TreeMatrix4) == 64);
-CHECK(matrix_translation, offsetof(TreeMatrix4, _41) == 48);
+CHECK(matrix_size, sizeof(Matrix4) == 64);
+CHECK(matrix_translation, offsetof(Matrix4, _41) == 48);
 CHECK(box_size, sizeof(BoxTreeNode) == 0x24);
 CHECK(box_center, offsetof(BoxTreeNode, center) == 4);
 CHECK(box_extents, offsetof(BoxTreeNode, halfExtents) == 0x10);

@@ -6139,6 +6139,22 @@ change reaches is IDENTICAL but bikerace.cpp, which is COMDAT-ORDER.
 | 3 | `kShapeCapsule` | 2 | Stored by SetCapsuleShape (`0x00432a20`) with two end points and a radius. |
 | 4 | `kShapeSphere` | 2 | Stored by SetSphereShape (`0x004329a0`) with a centre and a radius. |
 
+## Matrix folds
+
+ROADMAP W6 T6 (2026-12-13). Seven local 4x4 matrix types were scored as folds
+into Matrix4 (Matrix4.h), one at a time, each proved with objproof over every
+unit that sees it.
+
+| Type | Result | Evidence |
+| --- | --- | --- |
+| `D3DIMShadowMatrix4` (D3DIMSoultreeShadow.cpp) | folded | Matrix4's own definition copied into the unit; IDENTICAL. |
+| `SoultreeD3DMatrix` (D3DIMSoulTree.cpp) | folded | D3DMATRIX element names over `m[4][4]`; IDENTICAL. |
+| `VisibilityMatrix` (VisibilityQuadTree.h) | folded | `m[4][4]`; every caller cast a camera's Matrix4 to it. Six units NAME-ONLY (the clipper's four methods rekeyed). |
+| `ShadowMatrix` (ProjectedShadow.h) | folded | `m[4][4]`; the shadow code cast camera and model Matrix4s to it. ProjectedShadow and TerrainShadow NAME-ONLY. |
+| `TreeMatrix4` (BoundingBoxTreeBuild.h) | folded | D3DMATRIX element names; CollisionObject cast its hull frames to it. BoundingBoxTreeBuild NAME-ONLY, CollisionObject COMDAT-ORDER. |
+| `TerrainMatrix` (Terrain.h) | kept, `//! codegen` | Alone it folds (24 units IDENTICAL or COMDAT-ORDER). With ShadowMatrix folded as well, the two headers' lost declarations move BikeRace::CreateRacers 6 bytes at +0x21a; either fold alone leaves it IDENTICAL. ShadowMatrix (31 uses) went in, TerrainMatrix (2) stayed. |
+| `CollisionMatrix4` (CollisionTypes.h) | kept, `//! codegen` | A `float m[16]` with no constructor. Matrix4's empty constructor makes Tire::UpdateSuspensionProbe's local `frame` cost 8 bytes (2566 to 2558 of 4258); adding the same constructor to CollisionMatrix4 alone gives the same 2558, so the constructor is the cause. |
+
 ## Collision owner types
 
 ROADMAP W6 T5 (2026-12-13). `CollisionObject::ownerType` names the owner's

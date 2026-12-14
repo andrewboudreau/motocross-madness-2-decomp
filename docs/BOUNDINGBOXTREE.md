@@ -83,7 +83,7 @@ nodes and the render-model types the builder reads.
   whose `$E` initializers would open the unit; this unit has its own four,
   midway ([the vector constants](#the-vector-constants)). The header tags it
   `//! codegen`.
-- TreeMatrix4 is row-major for row vectors (v' = v * M, translation in row 3),
+- The builder's matrices are Matrix4 (its own TreeMatrix4 until W6 T6), row-major for row vectors (v' = v * M, translation in row 3),
   tier 2 from ComputePointBounds `0x0042aff0`: x' = x*_11 + y*_21 + z*_31 + _41.
 - The model types are the builder's views of the render model
   ([NAMING.md](NAMING.md#terrain-collision-soultree-and-shadow-group-b2)): TreeModelSource

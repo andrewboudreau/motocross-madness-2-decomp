@@ -567,30 +567,6 @@ void D3DIMSoultreeObject::TransformVertexGroups(int lod)
     currentLod = saved;
 }
 
-struct SoultreeD3DMatrix {
-    union {
-        struct {
-            float _11;
-            float _12;
-            float _13;
-            float _14;
-            float _21;
-            float _22;
-            float _23;
-            float _24;
-            float _31;
-            float _32;
-            float _33;
-            float _34;
-            float _41;
-            float _42;
-            float _43;
-            float _44;
-        };
-        float m[4][4];
-    };
-};
-
 // The out-of-line dot product.
 float Vec3DotCall(const Vec3* a, const Vec3* b);
 static inline float Vec3Dot(const Vector3* a, const Vector3* b)
@@ -1362,7 +1338,7 @@ int D3DIMSoultreeObject::PrepareGeometry()
         Vector3 extents;
         GetSubtreeBounds(reinterpret_cast<Vec3*>(&center), reinterpret_cast<Vec3*>(&extents));
         const Matrix4& projection = renderContext->currentCamera->screenMatrix[0];
-        SoultreeD3DMatrix view;
+        Matrix4 view;
         view._11 = world.m[0][0] * projection.m[0][0] + world.m[0][1] * projection.m[1][0] + world.m[0][2] * projection.m[2][0] + world.m[0][3] * projection.m[3][0];
         view._12 = world.m[0][0] * projection.m[0][1] + world.m[0][1] * projection.m[1][1] + world.m[0][2] * projection.m[2][1] + world.m[0][3] * projection.m[3][1];
         view._13 = world.m[0][0] * projection.m[0][2] + world.m[0][1] * projection.m[1][2] + world.m[0][2] * projection.m[2][2] + world.m[0][3] * projection.m[3][2];

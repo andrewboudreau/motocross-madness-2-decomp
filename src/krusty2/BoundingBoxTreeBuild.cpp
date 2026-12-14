@@ -106,7 +106,7 @@ inline float BoxEdge(float halfExtent)
 // Axis-aligned bounds of `count` points (optionally transformed by `m` first):
 // writes the centre, the half size and the volume (edges clamped to >= 0.01).
 void ComputePointBounds(const TreeVec3* points, int count, TreeVec3* center,
-                        TreeVec3* halfExtents, float* volume, const TreeMatrix4* m)
+                        TreeVec3* halfExtents, float* volume, const Matrix4* m)
 {
     TreeVec3 max = points[0];
     TreeVec3 min = points[0];
@@ -132,7 +132,7 @@ void ComputePointBounds(const TreeVec3* points, int count, TreeVec3* center,
 // indices into `verts`).
 void ComputeTriangleBounds(const TreeBuildTriangle* tris, int count, const TreeVec3* verts,
                            TreeVec3* center, TreeVec3* halfExtents, float* volume,
-                           const TreeMatrix4* m)
+                           const Matrix4* m)
 {
     TreeVec3 max = verts[tris[0].vertex[0]];
     TreeVec3 min = verts[tris[0].vertex[0]];
@@ -477,7 +477,7 @@ void BuildTriangleNode(BoxTreeNode* node, TreeBuildTriangle* tris, int count,
 void GatherModelTriangles(TreeModelSource* model, SoultreeObject* frame, int* triCount,
                           int* vertCount, int** indices, TreeVec3** verts)
 {
-    TreeMatrix4 saved;
+    Matrix4 saved;
     TreeModelTriangle tri;
     TreeModelMesh* mesh;
     TreeModelVertex* source;
@@ -502,7 +502,7 @@ void GatherModelTriangles(TreeModelSource* model, SoultreeObject* frame, int* tr
 
     remap = NULL;
     numTris = 0;
-    model->GetMatrixIn(NULL, reinterpret_cast<Matrix4*>(&saved));
+    model->GetMatrixIn(NULL, &saved);
     model->SetAxesIn(NULL, reinterpret_cast<const Vec3*>(&kVec3ZAxis), reinterpret_cast<const Vec3*>(&kVec3YAxis), 0, 1);
     model->SetPositionInFrame(NULL, reinterpret_cast<const Vec3*>(&kVec3Zero));
     savedField = model->useLighting;
@@ -643,12 +643,12 @@ void GatherModelTriangles(TreeModelSource* model, SoultreeObject* frame, int* tr
     *indices = corners;
     *vertCount = numUnique;
     *triCount = numTris;
-    model->SetMatrixIn(NULL, reinterpret_cast<Matrix4*>(&saved));
+    model->SetMatrixIn(NULL, &saved);
 }
 
 // BuildTriangleMeshTree for a render model: GatherModelTriangles supplies the
 // indices and the vertices (returned through `verts`).  The sixth argument is never read.
-void BuildModelTriangleTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* model,
+void BuildModelTriangleTree(BoxTreeNode* root, Matrix4* m, TreeModelSource* model,
                             TreeVec3** verts, SoultreeObject* frame, int unused)
 {
     int* indices;
@@ -656,7 +656,7 @@ void BuildModelTriangleTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* 
     int vertCount;
     TreeVec3* vertices;
     TreeBuildTriangle* tris;
-    TreeMatrix4 inverse;
+    Matrix4 inverse;
     int i;
 
     GatherModelTriangles(model, frame, &triCount, &vertCount, &indices, verts);
@@ -695,11 +695,11 @@ void BuildModelTriangleTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* 
 // as they are.  The centroids follow, then the tree.  The seventh argument is never read
 // (the one caller passes 0).
 //! retail-quirk: transforms by the inverse of an identity
-void BuildTriangleMeshTree(BoxTreeNode* root, TreeMatrix4* m, TreeVec3* verts,
+void BuildTriangleMeshTree(BoxTreeNode* root, Matrix4* m, TreeVec3* verts,
                            const int* indices, int triCount, int vertCount, int unused)
 {
     TreeBuildTriangle* tris;
-    TreeMatrix4 inverse;
+    Matrix4 inverse;
     int i;
 
     tris = (TreeBuildTriangle*)DebugMalloc(triCount * sizeof(TreeBuildTriangle), __FILE__, 976);
@@ -804,12 +804,12 @@ const TreeVec3 kVec3ZAxis = TreeVec3(0.0f, 0.0f, 1.0f);
 // GetMatrixIn with no frame), then all of them through the inverse of `m`.  Without a frame `total` keeps the summed vertex count;
 // the frame branch sets it to the number of points it gathered.
 //! codegen: a point local in both vertex loops -> BOUNDINGBOXTREE.md#buildmodelpointtree
-void BuildModelPointTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* model,
+void BuildModelPointTree(BoxTreeNode* root, Matrix4* m, TreeModelSource* model,
                          SoultreeObject* frame)
 {
     TreeVec3* points;
-    TreeMatrix4 frameInverse;
-    TreeMatrix4 inverse;
+    Matrix4 frameInverse;
+    Matrix4 inverse;
     TreeModelMesh* mesh;
     int total;
     int count;
@@ -826,7 +826,7 @@ void BuildModelPointTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* mod
     points = (TreeVec3*)DebugMalloc(total * sizeof(TreeVec3), __FILE__, 1103);
     count = 0;
     if (frame == NULL) {
-        reinterpret_cast<SoultreeObject*>(model)->GetMatrixIn(NULL, reinterpret_cast<Matrix4*>(&frameInverse));
+        reinterpret_cast<SoultreeObject*>(model)->GetMatrixIn(NULL, &frameInverse);
         InvertRigid(&frameInverse);
         for (i = 0; i < model->lods[model->currentLod].meshCount; i++) {
             mesh = &model->lods[model->currentLod].meshes[i];
@@ -840,7 +840,7 @@ void BuildModelPointTree(BoxTreeNode* root, TreeMatrix4* m, TreeModelSource* mod
             }
         }
     } else {
-        frame->GetMatrixIn(NULL, reinterpret_cast<Matrix4*>(&frameInverse));
+        frame->GetMatrixIn(NULL, &frameInverse);
         InvertRigid(&frameInverse);
         for (i = 0; i < model->lods[model->currentLod].meshCount; i++) {
             mesh = &model->lods[model->currentLod].meshes[i];
@@ -937,10 +937,10 @@ void BuildBoxNode(BoxTreeNode* node, TreeVec3* boxes, TreeVec3* centers, int cou
 // space.  The centres are taken first, then every corner is moved through the inverse of the
 // rigid transform `m` (rotation transposed, translation rotated back and negated) before the
 // tree is built over them.
-void BuildModelBoxTree(BoxTreeNode* root, const TreeMatrix4* m, TreeVec3* boxes, int count)
+void BuildModelBoxTree(BoxTreeNode* root, const Matrix4* m, TreeVec3* boxes, int count)
 {
     TreeVec3* centers;
-    TreeMatrix4 inverse;
+    Matrix4 inverse;
     int i;
 
     centers = (TreeVec3*)DebugMalloc(count * sizeof(TreeVec3), __FILE__, 1246);

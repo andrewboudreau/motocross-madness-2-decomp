@@ -28,17 +28,10 @@ inline TreeVec3 operator+(const TreeVec3& a, const TreeVec3& b) { return TreeVec
 inline TreeVec3 operator-(const TreeVec3& a, const TreeVec3& b) { return TreeVec3(a.x - b.x, a.y - b.y, a.z - b.z); }
 inline TreeVec3 operator*(const TreeVec3& v, float s) { return TreeVec3(s * v.x, s * v.y, s * v.z); }
 
-// A 4x4 matrix, row-major, for row vectors (v' = v * M), with the translation
-// in the last row.
-struct TreeMatrix4 {
-    float _11, _12, _13, _14;
-    float _21, _22, _23, _24;
-    float _31, _32, _33, _34;
-    float _41, _42, _43, _44;
-};
+#include "Matrix4.h"
 
 // out = v * m without the translation row: a direction, such as a face normal.
-inline void RotateVector(TreeVec3* out, TreeVec3 v, const TreeMatrix4* m)
+inline void RotateVector(TreeVec3* out, TreeVec3 v, const Matrix4* m)
 {
     out->x = v.x * m->_11 + v.y * m->_21 + v.z * m->_31;
     out->y = v.x * m->_12 + v.y * m->_22 + v.z * m->_32;
@@ -47,7 +40,7 @@ inline void RotateVector(TreeVec3* out, TreeVec3 v, const TreeMatrix4* m)
 
 // out = v * m with the translation row added: a point.
 //! codegen: Vec3TransformPoint written out inline -> BOUNDINGBOXTREE.md#helpers
-inline void TransformPoint(TreeVec3* out, TreeVec3 v, const TreeMatrix4* m)
+inline void TransformPoint(TreeVec3* out, TreeVec3 v, const Matrix4* m)
 {
     out->x = v.x * m->_11 + v.y * m->_21 + v.z * m->_31 + m->_41;
     out->y = v.x * m->_12 + v.y * m->_22 + v.z * m->_32 + m->_42;
@@ -58,7 +51,7 @@ inline void TransformPoint(TreeVec3* out, TreeVec3 v, const TreeMatrix4* m)
 // translation back and negates it. BoxTransform.cpp's InvertRigidTransform
 // is the out-of-line copy.
 //! codegen: through the pointer, not on the caller's matrix -> BOUNDINGBOXTREE.md#helpers
-inline void InvertRigid(TreeMatrix4* m)
+inline void InvertRigid(Matrix4* m)
 {
     float swap;
     swap = m->_12; m->_12 = m->_21; m->_21 = swap;
@@ -192,10 +185,10 @@ int SplitBoxes(const TreeVec3* boxes, const TreeVec3* centers, TreeVec3* leftBox
                TreeVec3* rightBoxes, TreeVec3* leftCenters, TreeVec3* rightCenters, int count,
                int* leftCount, int* rightCount, float split, int axis);
 void ComputePointBounds(const TreeVec3* points, int count, TreeVec3* center,
-                        TreeVec3* halfExtents, float* volume, const TreeMatrix4* m);
+                        TreeVec3* halfExtents, float* volume, const Matrix4* m);
 void ComputeTriangleBounds(const TreeBuildTriangle* tris, int count, const TreeVec3* verts,
                            TreeVec3* center, TreeVec3* halfExtents, float* volume,
-                           const TreeMatrix4* m);
+                           const Matrix4* m);
 float TriangleBoundsVolume(const TreeBuildTriangle* tris, const TreeVec3* verts, int count);
 float PointBoundsVolume(const TreeVec3* points, int count);
 

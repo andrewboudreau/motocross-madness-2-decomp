@@ -28,7 +28,7 @@ static int MapReference(const char* path) {
     free(raw);return FlushInstructionCache(GetCurrentProcess(),0,0);
 }
 
-typedef char Layout[(sizeof(VisibilityBoxVec)==12 && sizeof(VisibilityMatrix)==64 &&
+typedef char Layout[(sizeof(VisibilityBoxVec)==12 && sizeof(Matrix4)==64 &&
     sizeof(VisibilityCullPoint)==16 && offsetof(VisibilityCullPoint,code)==12 &&
     sizeof(Camera)==0x220)?1:-1];
 // The clipper's camera is a Camera (abstract), held here as raw storage of its size; the
@@ -85,7 +85,7 @@ static void Run(int retail,int method,int output,int count,int fault,int roundin
     for(int i=0;i<4096;i++)page[i]=(BYTE)(i*17+5);
     VisibilityClipper* self=reinterpret_cast<VisibilityClipper*>(receiver?0:page+4096);
     const Camera* camera=&CAMERA(world);
-    const VisibilityMatrix* matrix=reinterpret_cast<VisibilityMatrix*>(world.data);
+    const Matrix4* matrix=reinterpret_cast<Matrix4*>(world.data);
     const VisibilityBoxVec* input=reinterpret_cast<VisibilityBoxVec*>(world.data+32);
     VisibilityBoxVec* destination=reinterpret_cast<VisibilityBoxVec*>(world.data+output);
     unsigned* code=reinterpret_cast<unsigned*>(world.data+100);
@@ -105,7 +105,7 @@ static void Run(int retail,int method,int output,int count,int fault,int roundin
     _fpreset();_controlfp(rounding|precision,_MCW_RC|_MCW_PC);
     __try {
         if(method==0) {
-            union { void(VisibilityClipper::*fn)(const VisibilityBoxVec*,VisibilityBoxVec*,const VisibilityMatrix*,int); DWORD address; } f;
+            union { void(VisibilityClipper::*fn)(const VisibilityBoxVec*,VisibilityBoxVec*,const Matrix4*,int); DWORD address; } f;
             f.fn=&VisibilityClipper::TransformVectors;if(sizeof(f.fn)!=4)ExitProcess(11);
             if(retail)f.address=0x52f0a0;
             (self->*f.fn)(input,destination,matrix,count);
@@ -115,7 +115,7 @@ static void Run(int retail,int method,int output,int count,int fault,int roundin
             if(retail)f.address=0x52f140;
             actual.result=(self->*f.fn)(camera,input,destination);
         } else if(method==2) {
-            union { int(VisibilityClipper::*fn)(const Camera*,const VisibilityMatrix*,const VisibilityBoxVec*,VisibilityBoxVec*,unsigned*); DWORD address; } f;
+            union { int(VisibilityClipper::*fn)(const Camera*,const Matrix4*,const VisibilityBoxVec*,VisibilityBoxVec*,unsigned*); DWORD address; } f;
             f.fn=&VisibilityClipper::ProjectPoint;if(sizeof(f.fn)!=4)ExitProcess(11);
             if(retail)f.address=0x52f340;
             actual.result=(self->*f.fn)(camera,matrix,input,destination,code);

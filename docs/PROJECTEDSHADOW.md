@@ -118,7 +118,7 @@ The shape:
 - Retail's frame has one 64-byte slot (0x64): the identity result, the
   projection and the product's result all live there, because VC6 overlays
   temporaries and block-scoped locals whose lifetimes only touch. A
-  function-scope `ShadowMatrix product` is live everywhere and costs 64 bytes
+  function-scope `Matrix4 product` is live everywhere and costs 64 bytes
   (frame 0xf4/0x100). With the product's buffer local to an inline helper
   (`ShadowMatrixProduct`), or to a block around the call (the same bytes),
   both modes share the tail. `ShadowMatrixMultiplyInto` is the product

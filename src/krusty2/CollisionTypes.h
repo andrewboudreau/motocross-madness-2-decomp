@@ -69,7 +69,9 @@ extern CollisionVec3 g_CollisionVec3_5797b0;
 
 // The debug operator new/delete (size or ptr, __FILE__, __LINE__) are in DebugAlloc.h.
 
-// A 4x4 float matrix.
+// A 4x4 float matrix. Not Matrix4: with Matrix4's empty constructor the
+// local frame in Tire::UpdateSuspensionProbe costs it 8 bytes.
+//! codegen: kept; Matrix4's constructor moves Tire::UpdateSuspensionProbe -> NAMING.md#matrix-folds
 struct CollisionMatrix4 {
     float m[16];
 };

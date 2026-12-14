@@ -325,7 +325,7 @@ void DrawableCube::MarkVisibleCells()
         g_visibilityClipper->TransformVectors(
             reinterpret_cast<const VisibilityBoxVec*>(s_viewPoints),
             reinterpret_cast<VisibilityBoxVec*>(s_viewPoints),
-            reinterpret_cast<const VisibilityMatrix*>(&renderContext->currentCamera->viewMatrix), 25);
+            &renderContext->currentCamera->viewMatrix, 25);
         for (int i = 0; i < 16; i++) {
             int corner = i + i / 4;
             if (g_visibilityClipper->CullQuad(

@@ -14,14 +14,11 @@
 // The casters are soultree models.
 class D3DIMSoultreeObject;
 
-// A row-major 4x4 matrix.
-struct ShadowMatrix {
-    float m[4][4];   // translation in row 3
-};
+#include "Matrix4.h"
 // The identity matrix.
-ShadowMatrix ShadowMatrixIdentity();
+Matrix4 ShadowMatrixIdentity();
 // a * b.
-ShadowMatrix ShadowMatrixMultiply(ShadowMatrix a, ShadowMatrix b);
+Matrix4 ShadowMatrixMultiply(Matrix4 a, Matrix4 b);
 
 // A point or direction.
 //! codegen: not Math3D.h's Vec3, whose header adds initializers to every includer -> PROJECTEDSHADOW.md#shadowvec3
@@ -156,7 +153,7 @@ public:
     float lensScale;              // the length of halfExtents
     ShadowVec3 halfExtents;       // half the casters' bounding box (ComputeBounds)
     ShadowVec3 center;            // and its centre
-    ShadowMatrix lightMatrix;     // world to shadow texture
+    Matrix4 lightMatrix;     // world to shadow texture
     int frameCounter;             // frames ticked
     int updateThisFrame;          // set on the frames the shadow updates, one in updatePeriod
     int updatePeriod;             // frames per shadow update

@@ -8,7 +8,7 @@
 
 typedef char VecBytes[(sizeof(Vec3)==12 && sizeof(ShadowVec3)==12)?1:-1];
 typedef char VecOffsets[(offsetof(ShadowVec3,x)==0 && offsetof(ShadowVec3,y)==4 && offsetof(ShadowVec3,z)==8)?1:-1];
-typedef char MatrixBytes[(sizeof(Matrix4)==64 && sizeof(ShadowMatrix)==64)?1:-1];
+typedef char MatrixBytes[(sizeof(Matrix4)==64)?1:-1];
 typedef char MatrixOffsets[(offsetof(Matrix4,_41)==48 && offsetof(Matrix4,_44)==60)?1:-1];
 typedef char ModelFields[(offsetof(SoultreeObject,localMatrix)==0xb8 && offsetof(SoultreeObject,worldValid)==0x138 && offsetof(SoultreeObject,subtreeDirty)==0x18c)?1:-1];
 typedef char CasterField[(offsetof(D3DIMSoultreeShadow,caster)==0x2c)?1:-1];

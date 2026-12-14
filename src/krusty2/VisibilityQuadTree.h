@@ -30,9 +30,6 @@ struct VisibilityResultList {
 #include "core/MemTag.h"
 
 struct VisibilityBoxVec;
-struct VisibilityMatrix {
-    float m[4][4];
-};
 // A clip-space point of the projections; the last four floats are never used.
 struct VisibilityClipPoint {
     float x, y, z, w;

@@ -339,7 +339,7 @@ static inline float ShadowMagnitude(const ShadowVec3& v)
         return 1.0f;
     return 1.0f / FastInvSqrt(sq);
 }
-static inline void ShadowTransformCoord(ShadowVec3* r, ShadowVec3 v, const ShadowMatrix& m)
+static inline void ShadowTransformCoord(ShadowVec3* r, ShadowVec3 v, const Matrix4& m)
 {
     r->x = v.x * m.m[0][0] + v.y * m.m[1][0] + v.z * m.m[2][0] + m.m[3][0];
     r->y = v.x * m.m[0][1] + v.y * m.m[1][1] + v.z * m.m[2][1] + m.m[3][1];
@@ -351,15 +351,15 @@ static inline ShadowVec3 ShadowScale(const ShadowVec3& a, float s) { return Shad
 // The matrix product with its result pointer spelt out, and the vector
 // constructor ComputeBounds calls instead of expanding.
 //! codegen: these two declared out of line, as retail calls them -> PROJECTEDSHADOW.md#computebounds
-ShadowMatrix* ShadowMatrixMultiplyInto(ShadowMatrix* out, ShadowMatrix a, ShadowMatrix b);
+Matrix4* ShadowMatrixMultiplyInto(Matrix4* out, Matrix4 a, Matrix4 b);
 struct ShadowVec3Call : ShadowVec3 {
     ShadowVec3Call(float x_, float y_, float z_);
 };
 // *out = a * b, through a temporary.
 //! codegen: the product's buffer local to the helper -> PROJECTEDSHADOW.md#computebounds
-static inline void ShadowMatrixProduct(ShadowMatrix* out, const ShadowMatrix& a, const ShadowMatrix& b)
+static inline void ShadowMatrixProduct(Matrix4* out, const Matrix4& a, const Matrix4& b)
 {
-    ShadowMatrix product;
+    Matrix4 product;
     *out = *ShadowMatrixMultiplyInto(&product, a, b);
 }
 static inline float AbsF(float v) { return v < 0.0f ? -v : v; }
@@ -403,7 +403,7 @@ int ProjectedShadow::ComputeBounds()
         ShadowVec3 casterCenter, ext;
         casters[i]->GetSubtreeBounds((Vec3*)&casterCenter, (Vec3*)&ext);
         ShadowTransformExtents(&ext, ShadowConstVec3(ext.x, ext.y, ext.z), casters[i]);
-        ShadowTransformCoord(&casterCenter, casterCenter, *(const ShadowMatrix*)&casters[i]->worldMatrix);
+        ShadowTransformCoord(&casterCenter, casterCenter, casters[i]->worldMatrix);
         ShadowVec3 lo = ShadowDifference(casterCenter, ext);
         ShadowVec3 hi = ShadowSum(casterCenter, ext);
         if (lo.x < boundsMin.x) boundsMin.x = lo.x;
@@ -418,7 +418,7 @@ int ProjectedShadow::ComputeBounds()
     lensScale = ShadowMagnitude(halfExtents);
 
     if (mode == 3) {
-        ShadowMatrix projection = ShadowMatrixIdentity();
+        Matrix4 projection = ShadowMatrixIdentity();
         float half = (float)texture->textureWidth * 0.5f;
         projection.m[0][0] = half / lensScale;
         projection.m[1][1] = -(half / lensScale);
@@ -428,7 +428,7 @@ int ProjectedShadow::ComputeBounds()
         camera->SetFrame((const Vector3*)&eye, NULL, NULL, NULL, NULL);
         camera->LookAt(*(Vector3*)&center);
         camera->UpdateMatrices();
-        ShadowMatrixProduct(&lightMatrix, projection, *(ShadowMatrix*)&camera->viewMatrix);
+        ShadowMatrixProduct(&lightMatrix, projection, camera->viewMatrix);
         return 1;
     } else if (mode == 1) {
         lightDir = ShadowDifference(center, lightVec2);
@@ -448,9 +448,9 @@ int ProjectedShadow::ComputeBounds()
         dir = unitDir;
         camera->LookAt(*(Vector3*)&center);
         camera->UpdateMatrices();
-        ShadowMatrix projection = ShadowMatrixIdentity();
+        Matrix4 projection = ShadowMatrixIdentity();
         projection.m[0][0] = projection.m[1][1] = (float)texture->textureWidth;
-        ShadowMatrixProduct(&lightMatrix, projection, *(ShadowMatrix*)&camera->screenMatrix[0]);
+        ShadowMatrixProduct(&lightMatrix, projection, camera->screenMatrix[0]);
     }
     return 1;
 }
@@ -536,9 +536,9 @@ void ProjectedShadow::RenderShadow()
             int indexCount;
             casters[c]->GetPart(part, (SoultreeVertex**)&vertices, &count, &indices, &indexCount, 0, -1);
             if (mode == 3)
-                TransformPoints(vertexBuffer + vertexBase, vertices, reinterpret_cast<const Matrix4*>(&lightMatrix), count, 0xc, 0x20);
+                TransformPoints(vertexBuffer + vertexBase, vertices, &lightMatrix, count, 0xc, 0x20);
             else
-                ProjectPoints(vertexBuffer + vertexBase, vertices, reinterpret_cast<const Matrix4*>(&lightMatrix), count, 0xc, 0x20);
+                ProjectPoints(vertexBuffer + vertexBase, vertices, &lightMatrix, count, 0xc, 0x20);
 
             for (int i = 0; i < indexCount; i += 3) {
                 ShadowVec3* v0 = &vertexBuffer[indices[i + 2] + vertexBase];

@@ -62,7 +62,7 @@
   "_?$S25@?1??Render3D@DrawableCube@@UAEHXZ@4EA": "0x005798b4",
   "_?s_world@?1??Render3D@DrawableCube@@UAEHXZ@4UMatrix4@@A": "0x00579ab8",
   "_atexit": "0x00535430",
-  "?TransformVectors@VisibilityClipper@@QAEXPBUVisibilityBoxVec@@PAU2@PBUVisibilityMatrix@@H@Z": "0x0052f0a0",
+  "?TransformVectors@VisibilityClipper@@QAEXPBUVisibilityBoxVec@@PAU2@PBUMatrix4@@H@Z": "0x0052f0a0",
   "?TestDot@VisibilityClipper@@QAEHPBVCamera@@PBUVisibilityBoxVec@@1@Z": "0x0052f140",
   "?CullQuad@VisibilityClipper@@QAEHPBVCamera@@PBUVisibilityBoxVec@@HHHH@Z": "0x0052f4d0",
   "?g_visibilityClipper@@3PAVVisibilityClipper@@A": "0x00575a98",

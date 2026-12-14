@@ -8,7 +8,7 @@
 
 class Camera;
 struct VisibilityBoxVec;
-struct VisibilityMatrix;
+struct Matrix4;
 struct VisibilityVertex;
 struct VisibilityCullPoint;
 
@@ -22,20 +22,20 @@ public:
     int TestBox(Camera* camera, const float* matrix, const float* center,
                 const float* extent, int* screenRect, int* cornersInside, int* unused);
     void TransformVectors(const VisibilityBoxVec* src, VisibilityBoxVec* dst,
-                          const VisibilityMatrix* m, int count);
+                          const Matrix4* m, int count);
     int TestDot(const Camera* camera, const VisibilityBoxVec* a,
                 const VisibilityBoxVec* b);
-    void ProjectVertices(const Camera* camera, const VisibilityMatrix* m, int count,
+    void ProjectVertices(const Camera* camera, const Matrix4* m, int count,
                          const VisibilityVertex* vertices, VisibilityBoxVec* out,
                          int* codes);
-    int ProjectPoint(const Camera* camera, const VisibilityMatrix* m,
+    int ProjectPoint(const Camera* camera, const Matrix4* m,
                      const VisibilityBoxVec* p, VisibilityBoxVec* screen,
                      unsigned int* outCode);
     int CullQuad(const Camera* camera, const VisibilityBoxVec* points, int i0,
                  int i1, int i2, int i3);
     int CullPolygon(const Camera* camera, VisibilityCullPoint* points,
                     int count);
-    int SphereInFrustum(const Camera* camera, const VisibilityMatrix* m,
+    int SphereInFrustum(const Camera* camera, const Matrix4* m,
                         const VisibilityBoxVec* center, float radius,
                         int* fullyInside);
 };

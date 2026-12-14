@@ -283,7 +283,7 @@ void CollisionObject::SetModelShape(void* nodeArg, int buildPointTrees, int swep
             model->elements[index].sceneNode = list[j];
             model->elements[index].relativeFrame = IdentityMatrix();
             BuildModelTriangleTree(reinterpret_cast<BoxTreeNode*>(model->elements[index].triangleTree),
-                                   reinterpret_cast<TreeMatrix4*>(&model->elements[index].localTransform),
+                                   &model->elements[index].localTransform,
                                    reinterpret_cast<TreeModelSource*>(node),
                                    reinterpret_cast<TreeVec3**>(&model->elements[index].vertices),
                                    reinterpret_cast<SoultreeObject*>(list[j]), d);
@@ -291,7 +291,7 @@ void CollisionObject::SetModelShape(void* nodeArg, int buildPointTrees, int swep
             if (buildPointTrees) {
                 model->elements[index].pointTree = operator new(0x24, __FILE__, 263);
                 BuildModelPointTree(reinterpret_cast<BoxTreeNode*>(model->elements[index].pointTree),
-                                   reinterpret_cast<TreeMatrix4*>(&model->elements[index].localTransform),
+                                   &model->elements[index].localTransform,
                                    reinterpret_cast<TreeModelSource*>(node),
                                    reinterpret_cast<SoultreeObject*>(list[j]));
             }
@@ -314,14 +314,14 @@ void CollisionObject::SetHullShape(void* node, int buildPointTree, int swept, in
     hull->vertices = NULL;
     hull->triangleTree = (CollisionBoxBounds*)operator new(0x24, __FILE__, 291);
     BuildModelTriangleTree(reinterpret_cast<BoxTreeNode*>(hull->triangleTree),
-                           reinterpret_cast<TreeMatrix4*>(&hull->localTransform),
+                           &hull->localTransform,
                            reinterpret_cast<TreeModelSource*>(node),
                            reinterpret_cast<TreeVec3**>(&hull->vertices), NULL, d);
     hull->pointTree = NULL;
     if (buildPointTree) {
         hull->pointTree = operator new(0x24, __FILE__, 296);
         BuildModelPointTree(reinterpret_cast<BoxTreeNode*>(hull->pointTree),
-                            reinterpret_cast<TreeMatrix4*>(&hull->localTransform),
+                            &hull->localTransform,
                             reinterpret_cast<TreeModelSource*>(node), NULL);
     }
 }
@@ -354,7 +354,7 @@ void CollisionObject::SetTriangleMeshHullShape(const CollisionVec3* verts, const
         ((CollisionVec3*)hull->vertices)[i] = verts[i];
     hull->triangleTree = (CollisionBoxBounds*)operator new(0x24, __FILE__, 335);
     BuildTriangleMeshTree(reinterpret_cast<BoxTreeNode*>(hull->triangleTree),
-                          reinterpret_cast<TreeMatrix4*>(&hull->localTransform),
+                          &hull->localTransform,
                           reinterpret_cast<TreeVec3*>(hull->vertices), indices, triCount, vertCount, 0);
     hull->pointTree = NULL;
 }
@@ -414,7 +414,7 @@ void CollisionObject::SetMeshShape(int count, void* points)
     mesh->boxTree = operator new(0x24, __FILE__, 394);
     SetIdentity(&mesh->bodyTransform);
     BuildModelBoxTree(reinterpret_cast<BoxTreeNode*>(mesh->boxTree),
-                      reinterpret_cast<const TreeMatrix4*>(&mesh->bodyTransform),
+                      reinterpret_cast<const Matrix4*>(&mesh->bodyTransform),
                       reinterpret_cast<TreeVec3*>(points), count);
 }
 
