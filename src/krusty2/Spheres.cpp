@@ -3,17 +3,14 @@
 // The sphere manager, a GameObject the game creates at start-up.
 #include "core/GameObject.h"
 #include "core/DebugAlloc.h"
+#include "Vec3.h"
 
 // The zero vector and the three unit axes; nothing in this file reads them.
-struct SphereConstVec3 {
-    float x, y, z;
-    SphereConstVec3(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
-};
 //! codegen: these four copy-initialised, for retail's temporary-then-copy -> SPHERES.md#the-vector-constants
-static const SphereConstVec3 kVec3Zero = SphereConstVec3(0.0f, 0.0f, 0.0f);
-static const SphereConstVec3 kVec3XAxis = SphereConstVec3(1.0f, 0.0f, 0.0f);
-static const SphereConstVec3 kVec3YAxis = SphereConstVec3(0.0f, 1.0f, 0.0f);
-static const SphereConstVec3 kVec3ZAxis = SphereConstVec3(0.0f, 0.0f, 1.0f);
+static const Vec3 kVec3Zero = Vec3(0.0f, 0.0f, 0.0f);
+static const Vec3 kVec3XAxis = Vec3(1.0f, 0.0f, 0.0f);
+static const Vec3 kVec3YAxis = Vec3(0.0f, 1.0f, 0.0f);
+static const Vec3 kVec3ZAxis = Vec3(0.0f, 0.0f, 1.0f);
 
 class SphereManager : public GameObject {
 public:

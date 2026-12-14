@@ -20,19 +20,14 @@
 #include "LightEmitter.h"
 #include "D3DConstants.h"
 #include "RenderTarget.h"
+#include "Vec3.h"
 
-// Three floats, for the constants below.
-//! codegen: a constructor, so each constant is built in a temporary and copied -> GRIDDRAW.md#the-vector-constants
-struct GridConstVec3 {
-    float x, y, z;
-    GridConstVec3(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
-};
 // The zero vector and the three unit axes. Nothing in this file reads them.
 //! codegen: unused; these four give retail's initializers -> GRIDDRAW.md#the-vector-constants
-static const GridConstVec3 kVec3Zero = GridConstVec3(0.0f, 0.0f, 0.0f);
-static const GridConstVec3 kVec3XAxis = GridConstVec3(1.0f, 0.0f, 0.0f);
-static const GridConstVec3 kVec3YAxis = GridConstVec3(0.0f, 1.0f, 0.0f);
-static const GridConstVec3 kVec3ZAxis = GridConstVec3(0.0f, 0.0f, 1.0f);
+static const Vec3 kVec3Zero = Vec3(0.0f, 0.0f, 0.0f);
+static const Vec3 kVec3XAxis = Vec3(1.0f, 0.0f, 0.0f);
+static const Vec3 kVec3YAxis = Vec3(0.0f, 1.0f, 0.0f);
+static const Vec3 kVec3ZAxis = Vec3(0.0f, 0.0f, 1.0f);
 
 // Row offsets into 16 x 16 and 17 x 17 grids.
 static int g_gridRow16[17] = {

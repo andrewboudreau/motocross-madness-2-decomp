@@ -28,7 +28,7 @@ static int MapReference(const char* path) {
     free(raw);return FlushInstructionCache(GetCurrentProcess(),0,0);
 }
 
-typedef char Layout[(sizeof(VisibilityBoxVec)==12 && sizeof(Matrix4)==64 &&
+typedef char Layout[(sizeof(Vec3)==12 && sizeof(Matrix4)==64 &&
     sizeof(VisibilityCullPoint)==16 && offsetof(VisibilityCullPoint,code)==12 &&
     sizeof(Camera)==0x220)?1:-1];
 // The clipper's camera is a Camera (abstract), held here as raw storage of its size; the
@@ -86,10 +86,10 @@ static void Run(int retail,int method,int output,int count,int fault,int roundin
     VisibilityClipper* self=reinterpret_cast<VisibilityClipper*>(receiver?0:page+4096);
     const Camera* camera=&CAMERA(world);
     const Matrix4* matrix=reinterpret_cast<Matrix4*>(world.data);
-    const VisibilityBoxVec* input=reinterpret_cast<VisibilityBoxVec*>(world.data+32);
-    VisibilityBoxVec* destination=reinterpret_cast<VisibilityBoxVec*>(world.data+output);
+    const Vec3* input=reinterpret_cast<Vec3*>(world.data+32);
+    Vec3* destination=reinterpret_cast<Vec3*>(world.data+output);
     unsigned* code=reinterpret_cast<unsigned*>(world.data+100);
-    if(output==120)destination=reinterpret_cast<VisibilityBoxVec*>(&CAMERA(world).fieldOfView);
+    if(output==120)destination=reinterpret_cast<Vec3*>(&CAMERA(world).fieldOfView);
     if(output==121)code=reinterpret_cast<unsigned*>(destination);
     if(output==122)destination=0;
     if(output==123)code=0;
@@ -97,30 +97,30 @@ static void Run(int retail,int method,int output,int count,int fault,int roundin
     if(fault==2)matrix=0;
     if(fault==3)input=0;
     if(fault>=4 && fault<=6) {
-        input=reinterpret_cast<VisibilityBoxVec*>(page+4096-4*(fault-4));
+        input=reinterpret_cast<Vec3*>(page+4096-4*(fault-4));
         memcpy((void*)input,world.data+32,4*(fault-4));
     }
-    if(fault>=7 && fault<=9)destination=reinterpret_cast<VisibilityBoxVec*>(page+4096-4*(fault-7));
+    if(fault>=7 && fault<=9)destination=reinterpret_cast<Vec3*>(page+4096-4*(fault-7));
     if(fault==10)code=reinterpret_cast<unsigned*>(page+4096);
     _fpreset();_controlfp(rounding|precision,_MCW_RC|_MCW_PC);
     __try {
         if(method==0) {
-            union { void(VisibilityClipper::*fn)(const VisibilityBoxVec*,VisibilityBoxVec*,const Matrix4*,int); DWORD address; } f;
+            union { void(VisibilityClipper::*fn)(const Vec3*,Vec3*,const Matrix4*,int); DWORD address; } f;
             f.fn=&VisibilityClipper::TransformVectors;if(sizeof(f.fn)!=4)ExitProcess(11);
             if(retail)f.address=0x52f0a0;
             (self->*f.fn)(input,destination,matrix,count);
         } else if(method==1) {
-            union { int(VisibilityClipper::*fn)(const Camera*,const VisibilityBoxVec*,const VisibilityBoxVec*); DWORD address; } f;
+            union { int(VisibilityClipper::*fn)(const Camera*,const Vec3*,const Vec3*); DWORD address; } f;
             f.fn=&VisibilityClipper::TestDot;if(sizeof(f.fn)!=4)ExitProcess(11);
             if(retail)f.address=0x52f140;
             actual.result=(self->*f.fn)(camera,input,destination);
         } else if(method==2) {
-            union { int(VisibilityClipper::*fn)(const Camera*,const Matrix4*,const VisibilityBoxVec*,VisibilityBoxVec*,unsigned*); DWORD address; } f;
+            union { int(VisibilityClipper::*fn)(const Camera*,const Matrix4*,const Vec3*,Vec3*,unsigned*); DWORD address; } f;
             f.fn=&VisibilityClipper::ProjectPoint;if(sizeof(f.fn)!=4)ExitProcess(11);
             if(retail)f.address=0x52f340;
             actual.result=(self->*f.fn)(camera,matrix,input,destination,code);
         } else if(method==3) {
-            union { int(VisibilityClipper::*fn)(const Camera*,const VisibilityBoxVec*,int,int,int,int); DWORD address; } f;
+            union { int(VisibilityClipper::*fn)(const Camera*,const Vec3*,int,int,int,int); DWORD address; } f;
             f.fn=&VisibilityClipper::CullQuad;if(sizeof(f.fn)!=4)ExitProcess(11);
             if(retail)f.address=0x52f4d0;
             actual.result=(self->*f.fn)(camera,input,0,count&3,(count+1)&3,(count+2)&3);
@@ -128,7 +128,7 @@ static void Run(int retail,int method,int output,int count,int fault,int roundin
             union { int(VisibilityClipper::*fn)(const Camera*,VisibilityCullPoint*,int); DWORD address; } f;
             f.fn=&VisibilityClipper::CullPolygon;if(sizeof(f.fn)!=4)ExitProcess(11);
             if(retail)f.address=0x52fac0;
-            actual.result=(self->*f.fn)(camera,reinterpret_cast<VisibilityCullPoint*>(const_cast<VisibilityBoxVec*>(input)),count);
+            actual.result=(self->*f.fn)(camera,reinterpret_cast<VisibilityCullPoint*>(const_cast<Vec3*>(input)),count);
         }
     } __except(Filter(GetExceptionInformation())) {}
     actual.fp=_statusfp();actual.control=_controlfp(0,0);

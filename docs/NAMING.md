@@ -6139,6 +6139,26 @@ change reaches is IDENTICAL but bikerace.cpp, which is COMDAT-ORDER.
 | 3 | `kShapeCapsule` | 2 | Stored by SetCapsuleShape (`0x00432a20`) with two end points and a radius. |
 | 4 | `kShapeSphere` | 2 | Stored by SetSphereShape (`0x004329a0`) with a centre and a radius. |
 
+## Vector folds
+
+ROADMAP W6 T6 (2026-12-13). The local three-float vector types that had no
+`//! codegen` row were scored as folds into Vec3 (Vec3.h, free operators in
+Vec3Ops.h), each proved with objproof over every unit that sees it. The call
+views (`*Call`, `Vec3AddAssignCall`, `BikeVec3ScaleAssign`) derive from Vec3
+already and stand for out-of-line copies retail calls; they keep their tags.
+
+| Type | Result | Evidence |
+| --- | --- | --- |
+| `VisibilityBoxVec` (VisibilityQuadTree.h) | folded | Constructor-free `x, y, z`; the clipper's methods take Vec3s. Seven units NAME-ONLY. The callers' casts stay: they convert Vector3s. |
+| `LzwConstVec3`, `GridConstVec3`, `NetConstVec3`, `SphereConstVec3`, `EmitterConstVec3` | folded | Each unit's four vector constants, copy-initialised; Vec3's constructor gives the same temporary and copy. All five units IDENTICAL. |
+| `ShadowMatrixIdentity` (ProjectedShadow.h) | folded | A declaration-only alias of IdentityMatrix (`0x004a1410`); ProjectedShadow calls IdentityMatrix, and the link alias goes. |
+| `TerrainShadowVec` (TerrainShadow.cpp) | kept, `//! codegen` | Vec3 in its place, with or without Vec3Ops.h, reshapes TerrainShadow::IsShadowVisible, a near miss: 2749 to 2751 strict bytes, but 810 to 808 aligned instructions of 824. |
+| `ShadowVec3` (ProjectedShadow.h), `ShadowConstVec3` | kept, `//! codegen` | Vec3 in their place changes D3DIMSoultreeShadow::IsShadowVisible (8 bytes), NeedsShadowRender (92) and Scene::ReadLight (35). |
+| `ParticleVec3` (ParticleManager.h) | kept, `//! codegen` | Its operators are members and scale as `x * s`; with Vec3 and Vec3Ops.h (and a free LengthSquared) the exact Ticks of DustParticleEmitter, DirtChunkParticleEmitter, DirtSprayParticleEmitter and SparkParticleEmitter differ by 2, 16, 16 and 17 bytes. |
+| `ShockVec3` (Suspension.h) | kept, `//! codegen` | Re-measured: Vec3 with a free LengthSquared changes InlineShock::SolveContact 6 bytes at +0x2cb; a member LengthSquared on Vec3 moves BikeRace::CreateRacers and AddCircuitRow (2026-11-30). |
+| `CollisionVec3` (CollisionTypes.h) | kept, `//! codegen` | Member-wise operators and an out-of-line constructor ([measured](#collisionvec3-fold-measured-not-applied-2026-11-30)). |
+| `Vector3` (MatrixUtil.h) | kept, `//! codegen` | Scored 2026-12-13. Its member scale's operand order does not matter (written `scale * x`, 108 units IDENTICAL, 8 COMDAT-ORDER). `typedef Vec3 Vector3` compiles 59 of 116 units unchanged (IDENTICAL, NAME-ONLY or COMDAT-ORDER); the rest stop on SoultreeObject's paired Vec3 and Vector3 spellings of LocalToWorldPoint and SetPositionVec3 (one retail function each), and on Vector3's member `*` and `*=`, which as Vec3 need Vec3Ops.h in units that define their own: Track.cpp's file-local Vec3 operators (built through MakeVec3), FollowCam.cpp's sum (tagged `//! codegen`), and ProCircuitProcs' and SelectGamePicProcs' free `*=`, which Vec3's member `*=` makes ambiguous. That is a migration across those units and headers on the CreateRacers path, not a fold. |
+
 ## Matrix folds
 
 ROADMAP W6 T6 (2026-12-13). Seven local 4x4 matrix types were scored as folds

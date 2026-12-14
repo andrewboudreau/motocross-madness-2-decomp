@@ -48,7 +48,6 @@
     "?g_ObstacleDebugLowerLine@@3PAUVec3@@A": "?g_ObstacleDebugLowerLine@@3PAUVector3@@A",
     "?g_ObstacleDebugLeftLine@@3PAUVec3@@A": "?g_ObstacleDebugLeftLine@@3PAUVector3@@A",
     "?g_ObstacleDebugRightLine@@3PAUVec3@@A": "?g_ObstacleDebugRightLine@@3PAUVector3@@A",
-    "?ShadowMatrixIdentity@@YA?AUMatrix4@@XZ": "?IdentityMatrix@@YA?AUMatrix4@@XZ",
     "?TerrainMatrixIdentityInto@@YAPAUMatrix4@@PAU1@@Z": "?IdentityMatrix@@YA?AUMatrix4@@XZ",
     "?TerrainMatrixMultiplyInto@@YAPAUMatrix4@@PAU1@U1@1@Z": "?MatrixMult@@YA?AUMatrix4@@U1@0@Z",
     "?TerrainShadowSum@@YA?AUTerrainShadowVec@@ABU1@0@Z": "?Vec3AddCall@@YAPAUVec3@@PAU1@PBU1@1@Z",

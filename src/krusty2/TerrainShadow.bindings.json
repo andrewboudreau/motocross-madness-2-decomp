@@ -44,7 +44,7 @@
   "?TerrainMatrixIdentityInto@@YAPAUMatrix4@@PAU1@@Z": "0x004a1410",
   "?TerrainMatrixMultiplyInto@@YAPAUMatrix4@@PAU1@U1@1@Z": "0x004a1860",
   "?CastSegment@TerrainShadowCaster@@QAEHPBUTerrainShadowVec@@0PAU2@PAPAVDrawableGridNode@@HH@Z": "0x00506e90",
-  "?ProjectVertices@VisibilityClipper@@QAEXPBVCamera@@PBUMatrix4@@HPBUVisibilityVertex@@PAUVisibilityBoxVec@@PAH@Z": "0x0052f190",
+  "?ProjectVertices@VisibilityClipper@@QAEXPBVCamera@@PBUMatrix4@@HPBUVisibilityVertex@@PAUVec3@@PAH@Z": "0x0052f190",
   "?UpdateTexelSize@TerrainShadow@@UAEHXZ": "0x005097d0",
   "?BuildShadowVertices@TerrainShadow@@UAEXXZ": "0x00509aa0",
   "?g_clipRectangle@@3PAVClipRectangle@@A": "0x0056852c",

@@ -314,8 +314,8 @@ void DrawableCube::MarkVisibleCells()
         cubeObject->faces[face].visibleCells = 0;
         if (!g_visibilityClipper->TestDot(
                 renderContext->currentCamera,
-                reinterpret_cast<const VisibilityBoxVec*>(&forward),
-                reinterpret_cast<const VisibilityBoxVec*>(&s_faceNormals[face])))
+                reinterpret_cast<const Vec3*>(&forward),
+                reinterpret_cast<const Vec3*>(&s_faceNormals[face])))
             continue;
         for (int k = 0; k < 25; k++)
         {
@@ -323,14 +323,14 @@ void DrawableCube::MarkVisibleCells()
             s_viewPoints[k] = Vector3(offset.x + point.x, offset.y + point.y, offset.z + point.z);
         }
         g_visibilityClipper->TransformVectors(
-            reinterpret_cast<const VisibilityBoxVec*>(s_viewPoints),
-            reinterpret_cast<VisibilityBoxVec*>(s_viewPoints),
+            reinterpret_cast<const Vec3*>(s_viewPoints),
+            reinterpret_cast<Vec3*>(s_viewPoints),
             &renderContext->currentCamera->viewMatrix, 25);
         for (int i = 0; i < 16; i++) {
             int corner = i + i / 4;
             if (g_visibilityClipper->CullQuad(
                     renderContext->currentCamera,
-                    reinterpret_cast<const VisibilityBoxVec*>(s_viewPoints), corner,
+                    reinterpret_cast<const Vec3*>(s_viewPoints), corner,
                     corner + 1, corner + 6, corner + 5))
                 cubeObject->faces[face].visibleCells |= 1 << i;
         }

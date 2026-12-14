@@ -115,8 +115,8 @@ The definitions Net.cpp tags, in retail order.
 constants that open about 73 retail files ([LZW.md](LZW.md#evidence)). Their
 dynamic initializers `0x004aab00..0x004aac3b` open the unit and store
 `0x00688680`, `0x00688690`, `0x006886a0` and `0x00688670` (tier 2; the names
-are tier 3). Nothing in Net.cpp reads them. `NetConstVec3` is a file-local
-type with a constructor, like Lzw.cpp's `LzwConstVec3`.
+are tier 3). Nothing in Net.cpp reads them. They are Vec3s, copy-initialised, as in
+Lzw.cpp.
 
 ### NetworkInterface::ConnectUsingLobby
 

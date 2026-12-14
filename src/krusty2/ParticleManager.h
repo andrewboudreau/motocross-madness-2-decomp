@@ -72,6 +72,9 @@ struct ParticleUVRect {
     float u0, v0, u1, v1, u2, v2, u3, v3;
 };
 
+// The particles' vector. Its operators are members, and its scale multiplies
+// each component by the factor (x * s).
+//! codegen: kept; Vec3's free operators change four emitter Ticks -> NAMING.md#vector-folds
 struct ParticleVec3 {
     float x, y, z;
     ParticleVec3() {}

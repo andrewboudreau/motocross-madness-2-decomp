@@ -12,7 +12,7 @@
 
 // A float triple with D3DVECTOR's constructors and d3dvec.inl's index
 // accessor.
-//! codegen: the index accessor, which the plane helpers' dot products read through -> MATRIX_UTIL.md#types
+//! codegen: kept; folding it into Vec3 collides with Track.cpp's and FollowCam.cpp's own operators -> NAMING.md#vector-folds
 struct Vector3 {
     Vector3() {}
     Vector3(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }

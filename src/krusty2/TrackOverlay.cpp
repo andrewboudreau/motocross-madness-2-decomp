@@ -399,8 +399,8 @@ int NameOverlay::Render3D()
         if (g_visibilityClipper->ProjectPoint(
                 camera,
                 camera->screenMatrix,
-                reinterpret_cast<const VisibilityBoxVec*>(&head),
-                reinterpret_cast<VisibilityBoxVec*>(&screen),
+                reinterpret_cast<const Vec3*>(&head),
+                reinterpret_cast<Vec3*>(&screen),
                 &outCode)) {
             int x = (int)screen.x;
             int y = (int)screen.y;

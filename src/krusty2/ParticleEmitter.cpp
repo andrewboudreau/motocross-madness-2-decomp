@@ -7,6 +7,7 @@
 #include "ParticleEmitters.h"
 #include "FastMath.h"
 #include <stdlib.h>
+#include "Vec3.h"
 
 // ---- DustParticleEmitter ----
 
@@ -435,12 +436,8 @@ void SparkParticleEmitter::SetPosition(ParticleVec3 p)
 // ---- Vector constants ----
 
 // The unit's own vector constants, zero and the three unit axes; nothing reads them.
-struct EmitterConstVec3 {
-    float x, y, z;
-    EmitterConstVec3(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
-};
 //! codegen: these four copy-initialised, for retail's stack temporary and copy -> PARTICLES.md#the-vector-constants
-static const EmitterConstVec3 kVec3Zero = EmitterConstVec3(0.0f, 0.0f, 0.0f);
-static const EmitterConstVec3 kVec3XAxis = EmitterConstVec3(1.0f, 0.0f, 0.0f);
-static const EmitterConstVec3 kVec3YAxis = EmitterConstVec3(0.0f, 1.0f, 0.0f);
-static const EmitterConstVec3 kVec3ZAxis = EmitterConstVec3(0.0f, 0.0f, 1.0f);
+static const Vec3 kVec3Zero = Vec3(0.0f, 0.0f, 0.0f);
+static const Vec3 kVec3XAxis = Vec3(1.0f, 0.0f, 0.0f);
+static const Vec3 kVec3YAxis = Vec3(0.0f, 1.0f, 0.0f);
+static const Vec3 kVec3ZAxis = Vec3(0.0f, 0.0f, 1.0f);

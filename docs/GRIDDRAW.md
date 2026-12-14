@@ -105,9 +105,8 @@ initializers (`0x004807c0..0x004808fb`, the first four of the unit's
 `.CRT$XCU` entries, `0x00566224..0x00566230`) each build (0,0,0), (1,0,0),
 (0,1,0) or (0,0,1) in a stack temporary and copy it into `0x006754c0`,
 `0x006754d0`, `0x00677900` and `0x006754b0`. Nothing in Griddraw.cpp reads
-them. The header that supplied them is not identified, so `GridConstVec3`, a
-file-local type with a constructor, stands in for its vector type:
-copy-initialisation gives the temporary.
+them. The header that supplied them is not identified; the unit declares
+them as Vec3s (Vec3.h), and copy-initialisation gives the temporary.
 
 The row tables `g_gridRow16` and `g_gridRow17` precede the data of each
 Grid*.cpp unit (Grid1.cpp `0x0056bfa8`, Gridbase.cpp `0x0056c0c4`,

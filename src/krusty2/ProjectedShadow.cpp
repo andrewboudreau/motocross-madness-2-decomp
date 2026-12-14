@@ -17,7 +17,8 @@
 #include <string.h>
 #include <math.h>
 
-// The zero vector and the three unit axes.
+// ShadowVec3 with a constructor, for the constants and the value helpers.
+//! codegen: kept with ShadowVec3, which has no constructor -> NAMING.md#vector-folds
 struct ShadowConstVec3 : ShadowVec3 {
     ShadowConstVec3(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
 };
@@ -418,7 +419,7 @@ int ProjectedShadow::ComputeBounds()
     lensScale = ShadowMagnitude(halfExtents);
 
     if (mode == 3) {
-        Matrix4 projection = ShadowMatrixIdentity();
+        Matrix4 projection = IdentityMatrix();
         float half = (float)texture->textureWidth * 0.5f;
         projection.m[0][0] = half / lensScale;
         projection.m[1][1] = -(half / lensScale);
@@ -448,7 +449,7 @@ int ProjectedShadow::ComputeBounds()
         dir = unitDir;
         camera->LookAt(*(Vector3*)&center);
         camera->UpdateMatrices();
-        Matrix4 projection = ShadowMatrixIdentity();
+        Matrix4 projection = IdentityMatrix();
         projection.m[0][0] = projection.m[1][1] = (float)texture->textureWidth;
         ShadowMatrixProduct(&lightMatrix, projection, camera->screenMatrix[0]);
     }

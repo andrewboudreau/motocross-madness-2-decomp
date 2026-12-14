@@ -16,19 +16,16 @@
 #include "DirectPlayMessages.h"
 #include "NetMessageType.h"
 #include "SdkCompat.h"
+#include "Vec3.h"
 
 #define NET_LOCK(cs) ((CRITICAL_SECTION*)&(cs))
 
 // The zero vector and the three unit axes. Nothing in this file reads them.
 //! codegen: unused; these four give retail's initializers -> NET.md#the-vector-constants
-struct NetConstVec3 {
-    float x, y, z;
-    NetConstVec3(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
-};
-static const NetConstVec3 kVec3Zero = NetConstVec3(0.0f, 0.0f, 0.0f);
-static const NetConstVec3 kVec3XAxis = NetConstVec3(1.0f, 0.0f, 0.0f);
-static const NetConstVec3 kVec3YAxis = NetConstVec3(0.0f, 1.0f, 0.0f);
-static const NetConstVec3 kVec3ZAxis = NetConstVec3(0.0f, 0.0f, 1.0f);
+static const Vec3 kVec3Zero = Vec3(0.0f, 0.0f, 0.0f);
+static const Vec3 kVec3XAxis = Vec3(1.0f, 0.0f, 0.0f);
+static const Vec3 kVec3YAxis = Vec3(0.0f, 1.0f, 0.0f);
+static const Vec3 kVec3ZAxis = Vec3(0.0f, 0.0f, 1.0f);
 
 // Reports a DirectPlay error with its source position.
 void ReportDirectPlayError(long result, const char* file, int line);

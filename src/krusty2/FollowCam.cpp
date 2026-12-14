@@ -277,8 +277,8 @@ void FollowCamera::SteerToKeepPointsOnScreen(float dt, bool blend, bool pitch)
         if (!g_visibilityClipper->ProjectPoint(
                 this,
                 screenMatrix,
-                reinterpret_cast<const VisibilityBoxVec*>(&points[i].position),
-                reinterpret_cast<VisibilityBoxVec*>(&points[i].screenPoint),
+                reinterpret_cast<const Vec3*>(&points[i].position),
+                reinterpret_cast<Vec3*>(&points[i].screenPoint),
                 &code)) {
             followDistance += dt * points[i].distanceRate;
             followDistance = distanceEase->Update(followDistance, dt);

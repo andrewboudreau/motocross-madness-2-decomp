@@ -111,7 +111,7 @@ int VisibilityQuadTree::Query(float x, float z, Camera* camera)
 __forceinline QuadTreeResultLink* VisibilityQuadTreeNode::VisitChild(
     int i, int x, int z, QuadTreeResultLink* tail, int nodeX, int nodeZ, int midX, int midZ,
     int half, float centerX, float centerZ, float halfExtent, Camera* camera,
-    VisibilityBoxVec* center, VisibilityBoxVec* extent, int* cornersInside)
+    Vec3* center, Vec3* extent, int* cornersInside)
 {
     if (!children[i])
         return tail;
@@ -141,8 +141,8 @@ QuadTreeResultLink* VisibilityQuadTreeNode::Traverse(int x, int z, QuadTreeResul
     float centerZ = (float)midZ * g_quadTreeInvScale;
     size >>= 1;
     float halfExtent = (float)size * g_quadTreeInvScale;
-    VisibilityBoxVec center;
-    VisibilityBoxVec extent;
+    Vec3 center;
+    Vec3 extent;
     int cornersInside;
     extent.x = halfExtent;
     extent.z = halfExtent;
@@ -232,7 +232,7 @@ int VisibilityQuadTree::Render3D()
 // recurses unless it is completely inside.
 __forceinline void VisibilityQuadTreeNode::DrawChild(
     int i, int x, int z, int nodeX, int nodeZ, int midX, int midZ, int half, float centerX,
-    float centerZ, float halfExtent, Camera* camera, VisibilityBoxVec* center, VisibilityBoxVec* extent, int* cornersInside)
+    float centerZ, float halfExtent, Camera* camera, Vec3* center, Vec3* extent, int* cornersInside)
 {
     if (!children[i])
         return;
@@ -259,8 +259,8 @@ void VisibilityQuadTreeNode::DebugDraw(int x, int z, int nodeX, int nodeZ, int s
     float centerZ = (float)midZ * g_quadTreeInvScale;
     size >>= 1;
     float halfExtent = (float)size * g_quadTreeInvScale;
-    VisibilityBoxVec center;
-    VisibilityBoxVec extent;
+    Vec3 center;
+    Vec3 extent;
     int cornersInside;
     extent.x = halfExtent;
     extent.z = halfExtent;
@@ -353,11 +353,11 @@ static UnknownVisibilityStatic s_visibilityUnknownStatic1;
 // Rotates `count` vectors by the upper 3x3 of the matrix (row vectors:
 // x' = x*m[0][0] + y*m[1][0] + z*m[2][0]); the translation row is not applied.
 //! codegen: each sum accumulated term by term -> VISIBILITYQUADTREE.md#visibilityclippertransformvectors
-void VisibilityClipper::TransformVectors(const VisibilityBoxVec* src, VisibilityBoxVec* dst,
+void VisibilityClipper::TransformVectors(const Vec3* src, Vec3* dst,
                                          const Matrix4* m, int count)
 {
     for (int i = 0; i < count; i++) {
-        VisibilityBoxVec v = src[i];
+        Vec3 v = src[i];
         float t = v.x * m->m[0][0];
         t += v.z * m->m[2][0];
         t += v.y * m->m[1][0];
@@ -375,8 +375,8 @@ void VisibilityClipper::TransformVectors(const VisibilityBoxVec* src, Visibility
 
 // Compares a dot product with a threshold from the camera's field of view:
 // returns 0 when a.b > (fieldOfView - 10) * 0.00461538.
-int VisibilityClipper::TestDot(const Camera* camera, const VisibilityBoxVec* a,
-                               const VisibilityBoxVec* b)
+int VisibilityClipper::TestDot(const Camera* camera, const Vec3* a,
+                               const Vec3* b)
 {
     float dot = a->y * b->y;
     dot += a->x * b->x;
@@ -391,7 +391,7 @@ int VisibilityClipper::TestDot(const Camera* camera, const VisibilityBoxVec* a,
 //! codegen: the vertex cursor copied, the x sum parenthesised, a second matrix name -> VISIBILITYQUADTREE.md#visibilityclipperprojectvertices
 void VisibilityClipper::ProjectVertices(const Camera* camera, const Matrix4* m,
                                         int count, const VisibilityVertex* v,
-                                        VisibilityBoxVec* out, int* codes)
+                                        Vec3* out, int* codes)
 {
     const Matrix4* matrix = m;
     for (int i = 0; i < count; i++) {
@@ -440,7 +440,7 @@ void VisibilityClipper::ProjectVertices(const Camera* camera, const Matrix4* m,
 // coordinates scaled by the camera's viewport size (converted as unsigned
 // values). Returns 1 when the point is inside.
 int VisibilityClipper::ProjectPoint(const Camera* camera, const Matrix4* m,
-                                    const VisibilityBoxVec* p, VisibilityBoxVec* screen,
+                                    const Vec3* p, Vec3* screen,
                                     unsigned int* outCode)
 {
     unsigned int code = 0;
@@ -486,7 +486,7 @@ int VisibilityClipper::ProjectPoint(const Camera* camera, const Matrix4* m,
 
 // Gathers four of the points by index into a quadrilateral and culls it with
 // CullPolygon.
-int VisibilityClipper::CullQuad(const Camera* camera, const VisibilityBoxVec* points,
+int VisibilityClipper::CullQuad(const Camera* camera, const Vec3* points,
                                 int i0, int i1, int i2, int i3)
 {
     VisibilityCullPoint quad[4];
@@ -713,7 +713,7 @@ int VisibilityClipper::CullPolygon(const Camera* camera, VisibilityCullPoint* po
 // the sphere crosses no plane.
 //! codegen: side taken before the depth is computed -> VISIBILITYQUADTREE.md#visibilityclippersphereinfrustum
 int VisibilityClipper::SphereInFrustum(const Camera* camera, const Matrix4* m,
-                                       const VisibilityBoxVec* center, float radius,
+                                       const Vec3* center, float radius,
                                        int* fullyInside)
 {
     int crosses = 0;

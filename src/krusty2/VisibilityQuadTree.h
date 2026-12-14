@@ -29,7 +29,7 @@ struct VisibilityResultList {
 
 #include "core/MemTag.h"
 
-struct VisibilityBoxVec;
+#include "Vec3.h"
 // A clip-space point of the projections; the last four floats are never used.
 struct VisibilityClipPoint {
     float x, y, z, w;
@@ -49,9 +49,6 @@ struct VisibilityVertex {
 
 #include "VisibilityClipper.h"
 
-struct VisibilityBoxVec {
-    float x, y, z;
-};
 
 class VisibilityQuadTreeNode : public QuadTreeNode {
 public:
@@ -70,15 +67,15 @@ public:
                                                  int nodeX, int nodeZ, int midX, int midZ, int half,
                                                  float centerX, float centerZ, float halfExtent,
                                                  Camera* camera,
-                                                 VisibilityBoxVec* center, VisibilityBoxVec* extent, int* cornersInside);
+                                                 Vec3* center, Vec3* extent, int* cornersInside);
 
     // The same walk as a debug draw, with no result list.
     void DebugDraw(int x, int z, int nodeX, int nodeZ, int size, Camera* camera);
 
     __forceinline void DrawChild(int i, int x, int z, int nodeX, int nodeZ, int midX, int midZ,
                                  int half, float centerX, float centerZ, float halfExtent,
-                                 Camera* camera, VisibilityBoxVec* center,
-                                 VisibilityBoxVec* extent, int* cornersInside);
+                                 Camera* camera, Vec3* center,
+                                 Vec3* extent, int* cornersInside);
 
     // Draws a node's box (centre and half extents) through the camera's render
     // target, as a line strip of sixteen vertices.

@@ -60,6 +60,7 @@ TerrainShadow* TerrainShadow::Attach(RenderTarget* host, Terrain* c, ProjectedSh
 
 // A vector with D3DVECTOR's constructors (d3dvec.inl), for the footprint's
 // vector arithmetic.
+//! codegen: kept; Vec3 in its place reshapes TerrainShadow::IsShadowVisible -> NAMING.md#vector-folds
 struct TerrainShadowVec {
     TerrainShadowVec() {}
     TerrainShadowVec(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
@@ -141,7 +142,7 @@ static inline TerrainShadowVec TerrainShadowAddCtorCall(const TerrainShadowVec& 
     maxZ = TERRAIN_SHADOW_MAX(maxZ, (cell)->gridZ);                                                   \
     g_visibilityClipper->ProjectVertices(TERRAIN_SHADOW_VIEWER()->currentCamera,      \
         &TERRAIN_SHADOW_VIEWER()->currentCamera->screenMatrix[0], 1,                                      \
-        (VisibilityVertex*)&(hit), (VisibilityBoxVec*)&screen, &code);                                     \
+        (VisibilityVertex*)&(hit), (Vec3*)&screen, &code);                                     \
     screenMinX = TERRAIN_SHADOW_MIN(screenMinX, screen.x);                                           \
     screenMaxX = TERRAIN_SHADOW_MAX(screenMaxX, screen.x);                                           \
     screenMinY = TERRAIN_SHADOW_MIN(screenMinY, screen.y);                                           \

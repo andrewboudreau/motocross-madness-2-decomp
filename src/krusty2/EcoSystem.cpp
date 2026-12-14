@@ -1628,7 +1628,7 @@ int EcoSystem::PrepareGeometry()
                 visible = g_visibilityClipper->SphereInFrustum(
                     renderContext->currentCamera,
                     renderContext->currentCamera->screenMatrix,
-                    reinterpret_cast<const VisibilityBoxVec*>(&center), radius, NULL);
+                    reinterpret_cast<const Vec3*>(&center), radius, NULL);
             }
             if (visible) {
                 object->SetBillboard(billboard, fade);

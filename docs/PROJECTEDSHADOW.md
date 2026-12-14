@@ -26,10 +26,11 @@ python tools/run_physics_samples.py --strict --source src/krusty2/ProjectedShado
 
 ### ShadowVec3
 
-ShadowVec3 stands in for Math3D.h's Vec3, which ProjectedShadow.h does not
-include: Math3D.h defines static const Vec3 objects with dynamic initializers,
-so every unit that included this header would emit their `$E` initializers.
-The unit's own vector constants are therefore its own type
+ShadowVec3 is a constructor-free three-float vector. Vec3 (Vec3.h, which
+adds no initializers) in its place changes D3DIMSoultreeShadow's
+IsShadowVisible (8 bytes) and NeedsShadowRender (92) and Scene::ReadLight
+(35), so it stays ([NAMING.md](NAMING.md#vector-folds)). ShadowConstVec3 adds
+the constructor that the unit's vector constants and value helpers use
 ([the vector constants](#the-vector-constants)).
 
 ### ShadowReceiver

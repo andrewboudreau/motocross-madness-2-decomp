@@ -6,6 +6,7 @@
 #define VECTOR_ADD_ASSIGN_H
 #include "Vec3.h"
 
+//! codegen: the out-of-line operator+= the callers call -> VECTOR_ADD_ASSIGN.md#source-and-call-boundaries
 struct Vec3AddAssignCall : Vec3 {
     Vec3AddAssignCall() {}
     Vec3AddAssignCall& operator+=(const Vec3& v);

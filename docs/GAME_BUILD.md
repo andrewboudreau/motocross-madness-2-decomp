@@ -495,7 +495,7 @@ body was unregistered:
   | 0x004b9dc0 | `VehicleImpactSink::SetPosition(Vec3)` | `SparkParticleEmitter::SetPosition` | body in `Group3_VehicleStubs.cpp` |
   | 0x005087b0 | `Vec3Normalize(CollisionVec3*, const CollisionVec3*)` | `Vec3Normalize(const Vec3&)` (Mechanics.cpp) | body in `Group0_Math.cpp` |
   | 0x004fd660 | `SoultreeObject::LocalToWorldPoint(const Vector3&)` | `SoultreeObject::LocalToWorldPoint(const Vec3&)` (soultree.cpp) | `Group4_SoultreeBridge.cpp`, `Group4_SoultreeReal.cpp` |
-  | 0x004a1410 | `ShadowMatrixIdentity()` (ProjectedShadow.h), `TerrainMatrixIdentityInto(Matrix4*)` (TerrainShadow.cpp) | `IdentityMatrix()` (MatrixUtil.cpp, 71/71) | forwarders in `Group5_ShadowBridges.cpp`, `Group6_TerrainShadow.cpp` |
+  | 0x004a1410 | `TerrainMatrixIdentityInto(Matrix4*)` (TerrainShadow.cpp) | `IdentityMatrix()` (MatrixUtil.cpp, 71/71) | forwarders in `Group5_ShadowBridges.cpp`, `Group6_TerrainShadow.cpp` |
   | 0x004a1860 | `TerrainMatrixMultiplyInto(Matrix4*, Matrix4, Matrix4)` (TerrainShadow.cpp) | `MatrixMult(Matrix4, Matrix4)` (MatrixUtil.cpp, 123/123) | forwarder in `Group6_TerrainShadow.cpp` |
   | 0x00421cb0 / 0x00421d00 | `TerrainShadowSum` / `TerrainShadowDifference` (TerrainShadow.cpp) | `Vec3AddCall` / `Vec3SubtractCall` (VectorCalls.cpp, 69/69 each) | forwarders in `Group6_TerrainShadow.cpp` |
   | 0x00404e60 | `TerrainShadowVecCall::TerrainShadowVecCall(float, float, float)` (TerrainShadow.cpp) | `Vec3Call::Vec3Call` (BoundingBoxTree.cpp, 25/25) | body in `Group6_TerrainShadow.cpp` |

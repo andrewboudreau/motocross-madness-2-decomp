@@ -11,6 +11,7 @@
 // The shocks' vector, shaped like Math3D.h's Vec3. It is declared here so that
 // the files that include this header do not take in Math3D.h's per-file
 // constant vectors; Shock.cpp defines its own four below.
+//! codegen: kept; Vec3 with a free LengthSquared changes InlineShock::SolveContact -> NAMING.md#vector-folds
 struct ShockVec3 {
     float x, y, z;
     ShockVec3() {}

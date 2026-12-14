@@ -7,7 +7,7 @@
 #define VISIBILITY_CLIPPER_H
 
 class Camera;
-struct VisibilityBoxVec;
+struct Vec3;
 struct Matrix4;
 struct VisibilityVertex;
 struct VisibilityCullPoint;
@@ -21,22 +21,22 @@ class VisibilityClipper {
 public:
     int TestBox(Camera* camera, const float* matrix, const float* center,
                 const float* extent, int* screenRect, int* cornersInside, int* unused);
-    void TransformVectors(const VisibilityBoxVec* src, VisibilityBoxVec* dst,
+    void TransformVectors(const Vec3* src, Vec3* dst,
                           const Matrix4* m, int count);
-    int TestDot(const Camera* camera, const VisibilityBoxVec* a,
-                const VisibilityBoxVec* b);
+    int TestDot(const Camera* camera, const Vec3* a,
+                const Vec3* b);
     void ProjectVertices(const Camera* camera, const Matrix4* m, int count,
-                         const VisibilityVertex* vertices, VisibilityBoxVec* out,
+                         const VisibilityVertex* vertices, Vec3* out,
                          int* codes);
     int ProjectPoint(const Camera* camera, const Matrix4* m,
-                     const VisibilityBoxVec* p, VisibilityBoxVec* screen,
+                     const Vec3* p, Vec3* screen,
                      unsigned int* outCode);
-    int CullQuad(const Camera* camera, const VisibilityBoxVec* points, int i0,
+    int CullQuad(const Camera* camera, const Vec3* points, int i0,
                  int i1, int i2, int i3);
     int CullPolygon(const Camera* camera, VisibilityCullPoint* points,
                     int count);
     int SphereInFrustum(const Camera* camera, const Matrix4* m,
-                        const VisibilityBoxVec* center, float radius,
+                        const Vec3* center, float radius,
                         int* fullyInside);
 };
 

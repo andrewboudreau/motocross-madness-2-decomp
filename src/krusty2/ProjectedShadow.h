@@ -15,13 +15,9 @@
 class D3DIMSoultreeObject;
 
 #include "Matrix4.h"
-// The identity matrix.
-Matrix4 ShadowMatrixIdentity();
-// a * b.
-Matrix4 ShadowMatrixMultiply(Matrix4 a, Matrix4 b);
 
 // A point or direction.
-//! codegen: not Math3D.h's Vec3, whose header adds initializers to every includer -> PROJECTEDSHADOW.md#shadowvec3
+//! codegen: kept; Vec3 in its place changes D3DIMSoultreeShadow and Scene::ReadLight -> NAMING.md#vector-folds
 struct ShadowVec3 {
     float x, y, z;
 };

@@ -39,8 +39,9 @@ SDK where noted. The `//!` tags in the source point at the entries below.
   struct, VC6 inserts an extra 64-byte copy. D3DMATRIX has one under
   D3D_OVERLOADS.
 - `Vector3` has d3dvec.inl's `operator[]` (`(&x)[i]`), which the plane
-  helpers' dot products read through ([DotProduct](#dotproduct)). Tagged
-  `//! codegen` in the header.
+  helpers' dot products read through ([DotProduct](#dotproduct)). It stays
+  apart from Vec3, tagged `//! codegen` in the header, for the reasons
+  [NAMING.md](NAMING.md#vector-folds) gives.
 
 ## Functions
 

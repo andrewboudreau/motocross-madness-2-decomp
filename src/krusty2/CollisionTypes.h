@@ -9,6 +9,7 @@
 #include "core/DebugAlloc.h"
 #include "FastMath.h"
 
+//! codegen: kept; its member-wise operators and out-of-line constructor -> NAMING.md#collisionvec3-fold-measured-not-applied-2026-11-30
 struct CollisionVec3 {
     float x, y, z;
     CollisionVec3() {}

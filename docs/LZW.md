@@ -57,9 +57,8 @@ VC6 dynamic initializers (`0x004a01d0..0x004a030b`) are each a `jmp` thunk
 into a body that builds (0,0,0), (1,0,0), (0,1,0) or (0,0,1) in a stack
 temporary and copies it into a 12-byte global of this file's own
 (`0x0067c4f8`, `0x0067c508`, `0x0067c518`, `0x0067c4e8`). In the original
-they come from a widely included math header; `LzwConstVec3`, a file-local
-type with a constructor, stands in for its vector type: copy-initialisation
-gives the temporary. Their names are tier 3.
+they come from a widely included math header; the unit declares them as
+Vec3s (Vec3.h), and copy-initialisation gives the temporary. Their names are tier 3.
 
 ## Functions
 

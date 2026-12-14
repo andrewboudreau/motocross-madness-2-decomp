@@ -28,5 +28,4 @@ declares it before the vectors, so its initializer comes first
 `kVec3Zero`, `kVec3XAxis`, `kVec3YAxis` and `kVec3ZAxis`: the four
 initializers `0x00504a20..0x00504b5b` (their bodies and the globals they
 write are in PHYSICS_VALIDATION.md) build each vector in a temporary and copy
-it. Copy-initialisation (`= SphereConstVec3(...)`) gives that shape; the unit
-defines them with its own three-float type, `SphereConstVec3`.
+it. Copy-initialisation (`= Vec3(...)`) gives that shape.

@@ -7,19 +7,14 @@
 
 #include "DebugAlloc.h"
 #include "GR_BitString.h"
+#include "Vec3.h"
 
-// Three floats, for the constants below.
-//! codegen: a constructor, so each constant is built in a temporary and copied -> LZW.md#the-vector-constants
-struct LzwConstVec3 {
-    float x, y, z;
-    LzwConstVec3(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
-};
 // The zero vector and the three unit axes. Nothing in this file reads them.
 //! codegen: unused; these four give retail's initializers -> LZW.md#the-vector-constants
-static const LzwConstVec3 kVec3Zero = LzwConstVec3(0.0f, 0.0f, 0.0f);
-static const LzwConstVec3 kVec3XAxis = LzwConstVec3(1.0f, 0.0f, 0.0f);
-static const LzwConstVec3 kVec3YAxis = LzwConstVec3(0.0f, 1.0f, 0.0f);
-static const LzwConstVec3 kVec3ZAxis = LzwConstVec3(0.0f, 0.0f, 1.0f);
+static const Vec3 kVec3Zero = Vec3(0.0f, 0.0f, 0.0f);
+static const Vec3 kVec3XAxis = Vec3(1.0f, 0.0f, 0.0f);
+static const Vec3 kVec3YAxis = Vec3(0.0f, 1.0f, 0.0f);
+static const Vec3 kVec3ZAxis = Vec3(0.0f, 0.0f, 1.0f);
 
 // The decoder's constants: the dictionary size and the special codes.
 #define LZW_TABLE_SIZE    35023                       // entries
