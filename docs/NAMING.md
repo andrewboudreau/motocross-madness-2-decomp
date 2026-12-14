@@ -6139,6 +6139,30 @@ change reaches is IDENTICAL but bikerace.cpp, which is COMDAT-ORDER.
 | 3 | `kShapeCapsule` | 2 | Stored by SetCapsuleShape (`0x00432a20`) with two end points and a radius. |
 | 4 | `kShapeSphere` | 2 | Stored by SetSphereShape (`0x004329a0`) with a centre and a radius. |
 
+## Collision owner types
+
+ROADMAP W6 T5 (2026-12-13). `CollisionObject::ownerType` names the owner's
+kind; the source now spells its values as the enumerators of
+`CollisionOwnerType` (CollisionOwnerType.h). The values are decimal series
+(100-106, 1000-1002, 10001), so the enum gives them in decimal. Every object
+the change reaches is IDENTICAL, except VisibilityQuadTree.cpp and
+bikerace.cpp, which are COMDAT-ORDER. bikerace.cpp keeps its two `0x6a`
+literals ([COLLISIONOBJECT.md](COLLISIONOBJECT.md#owner-types)).
+
+| Value | Name | Tier | Evidence |
+| --- | --- | --- | --- |
+| 100 | `kOwnerBike` | 2 | KrustyBike's Load stores it in both its collision objects; the hit callbacks treat the other party as a bike. |
+| 101 | `kOwnerWrecker` | 2 | Bike's wrecker setup stores it (`0x004094f6`); the bikes ignore it while spawn-protected and the tire callback reads the wrecker's velocity. |
+| 102 | `kOwnerUnknown102` | 3 | Nothing in retail sets it. Every switch handles it with 106 (Bike, Vehicle and SoultreePhysicsBaseObject contacts, the spawn-protection tests). |
+| 103 | `kOwnerGround` | 2 | No object carries it: Vehicle and SoultreePhysicsBaseObject's frame steps pass it to ApplyStaticContactImpulse for the merged ground contacts, and the impulse code skips the world spin refresh and KrustyBike's sound for it. |
+| 104 | `kOwnerPhysicsBody` | 2 | QuarryStuntEvent calls SetOwner(physicsObject, 104) on its casters; the physics hit callback answers only that kind. |
+| 105 | `kOwnerCar` | 2 | QuarryStuntEvent calls SetOwner(car, 105) on the car's body collider; Bike and Vehicle read the car's path velocity for it. |
+| 106 | `kOwnerCourseObject` | 2 | BikeRace's Create passes it to ArcadeObject::BuildCollision for its arches and boxes (`0x0041881c`, `0x00418d15`). |
+| 1000 | `kOwnerVegetation` | 2 | EcoSystem stores it in every vegetation collision object (`0x00457ff3`); spheres and capsules keep it. A bike does not crash on it. |
+| 1001 | `kOwnerVegetationHull` | 2 | EcoSystem overwrites 1000 with it for the mesh and cylinder hulls (`0x00458017`, `0x004580e4`, `0x004581f8`). |
+| 1002 | `kOwnerConstraintModel` | 3 | Nothing in retail sets it. ConstraintContactCallback treats the other object as a ConstraintMethodCollisionModel and takes its body. |
+| 10001 | `kOwnerCharacter` | 2 | CollisionCharacter calls SetOwner(this, 10001). |
+
 ## Pixel formats
 
 ROADMAP W6 T5 (2026-12-13). The texture code names a pixel format by its
@@ -6159,6 +6183,7 @@ or COMDAT-ORDER.
 
 The values stay plain numbers. An enum was not tried: each enumerator is a
 declaration in every unit that includes its header, and bikerace.cpp's
-BikeRace::CreateRacers moved with every such header change tried in W6 T4.
+BikeRace::CreateRacers moved with every such header change tried in W6 T4
+(the owner types above needed a header of their own for the same reason).
 The emulator cases in `tools/emu_cases` and the test fixtures keep the hex
 values they feed the code.

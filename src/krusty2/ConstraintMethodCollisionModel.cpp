@@ -24,6 +24,7 @@
 
 #include "core/DebugAlloc.h"   // DebugRealloc
 #include "VectorAddAssign.h"   // Vec3AddAssignCall
+#include "CollisionOwnerType.h"
 
 // The vector operators ApplyContactImpulse calls out of line.
 //! codegen: these operators declared, not defined -> CONSTRAINTMETHODCOLLISIONMODEL.md#out-of-line-operators
@@ -63,7 +64,7 @@ void ConstraintContactCallback(CollisionObject* self, CollisionObject* other)
 {
     ConstraintMethodCollisionModel* model = (ConstraintMethodCollisionModel*)self;
     ConContactRecord* rec = (ConContactRecord*)model->contactRecord;
-    if (other->ownerType == 0x3ea)
+    if (other->ownerType == kOwnerConstraintModel)
         model->ApplyContactImpulse(((ConstraintMethodCollisionModel*)other)->body, rec->t, rec->contactOffset, rec->contact,
                                    rec->contactNormal);
     else

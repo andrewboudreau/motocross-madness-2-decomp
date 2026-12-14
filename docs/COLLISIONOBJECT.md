@@ -42,6 +42,29 @@ python tools/run_physics_samples.py --strict --source src/krusty2/CollisionObjec
   name evidence that sat in the source is in
   [NAMING.md](NAMING.md#name-evidence-from-source-comments).
 
+## Owner types
+
+`ownerType` (+0x64) is a `CollisionOwnerType`, declared in its own header,
+CollisionOwnerType.h. The values are decimal series, 100-106, 1000-1002 and
+10001, which the source spells as enumerators (W6 T5, 2026-12-13;
+[NAMING.md](NAMING.md#collision-owner-types)). The field stays an `int`, as
+does SetOwner's `tag`, so no mangled name changes.
+
+- The enum stays out of CollisionObject.h: bikerace.cpp includes that header,
+  and the enum's twelve declarations move BikeRace::CreateRacers 6 bytes at
+  +0x21a through its declaration-count window. bikerace.cpp's two
+  BuildCollision calls (the arches and boxes, at Create) therefore keep
+  `0x6a`, with a `//! codegen` tag naming `kOwnerCourseObject`.
+- Retail calls SetOwner `0x004394d0` from four places: ArcadeObject's
+  BuildCollision (the tag it is given, 106 at both its callers `0x0041881c`
+  and `0x00418d15`), CollisionCharacter (10001), QuarryStuntEvent's physics
+  casters (104) and its car (105). KrustyBike (100), Bike's wrecker (101) and
+  the vegetation (1000, 1001) store the field directly.
+- No instruction stores 102 or 1002, and neither is pushed to SetOwner or
+  BuildCollision; the hit callbacks and contact impulses still test for both.
+  103 is never stored either: SimulateFrame passes it to
+  ApplyStaticContactImpulse for the merged ground contacts.
+
 ## How a query runs (tier 3)
 
 From the call graph and the decoded bodies.

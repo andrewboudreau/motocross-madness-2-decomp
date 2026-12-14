@@ -9,6 +9,7 @@
 #include "Vec3.h"
 #include "VehicleCore.h"
 #include "GearRatios.h"
+#include "CollisionOwnerType.h"
 #include <float.h>
 #include <math.h>
 
@@ -36,11 +37,11 @@ static void TireCollisionCallback(CollisionObject* self, CollisionObject* other)
 {
     Tire* tire = (Tire*)self->ownerObject;
     int tag = other->ownerType;
-    if (tag == 0x64) {
+    if (tag == kOwnerBike) {
         // the other bike's owner (ownerType 100 is KrustyBike's tag)
         if (((Vehicle*)other->ownerObject)->IsSpawnProtected())
             return;
-    } else if (tag == 0x65)
+    } else if (tag == kOwnerWrecker)
         return;
     tire->HandleContact(1, tag, other);
 }
@@ -63,17 +64,17 @@ struct TireContactOwner {
 void Tire::HandleContact(int unused, int tag, CollisionObject* other)
 {
     switch (tag) {
-    case 0x64:
-    case 0x68:
+    case kOwnerBike:
+    case kOwnerPhysicsBody:
         contactObjectVelocity = ((TireContactOwner*)other->ownerObject)->physicsVelocity;
         break;
-    case 0x2711:
+    case kOwnerCharacter:
         contactObjectVelocity = ((TireContactOwner*)other->ownerObject)->characterVelocity;
         break;
-    case 0x69:
+    case kOwnerCar:
         contactObjectVelocity = ((TireContactOwner*)other->ownerObject)->carPathVelocity;
         break;
-    case 0x65:
+    case kOwnerWrecker:
         hasContactObjectVelocity = 0;
         return;
     default:

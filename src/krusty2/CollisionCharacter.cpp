@@ -6,6 +6,7 @@
 #include "Math3D.h"
 #include "D3DIMSoultreeCharacter.h"
 #include "CollisionObject.h"
+#include "CollisionOwnerType.h"
 #include "CollisionCharacter.h"
 #include "SoultreePhysicsCallees.h"
 #include "CollisionShapeTests.h"
@@ -52,7 +53,7 @@ GameObject* CollisionCharacter::Load(RenderTarget* context, const char* name, co
     else
         collisionObject->SetModelShape(modelNode, 1, 1, 0, 0);
     collisionObject->SnapPlacement();
-    collisionObject->SetOwner(this, 0x2711);
+    collisionObject->SetOwner(this, kOwnerCharacter);
     g_MemTagStack->Pop(prevTag);
     return GameObject::SetRenderContext(context);
 }

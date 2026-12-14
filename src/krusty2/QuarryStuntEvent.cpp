@@ -43,6 +43,7 @@
 #include "TerrainShadow.h"
 #include "TextureMapManager.h"
 #include "CollisionObject.h"
+#include "CollisionOwnerType.h"
 #include "CollisionCharacter.h"
 #include "ParticleManager.h"
 #include "ProjectedShadow.h"
@@ -553,7 +554,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
                     physics->terrainScale = terrain->gridCellSize;
                 caster->physicsObject->collisionObject->SnapPlacement();
                 caster->physicsObject->collisionObject->SetUseBroadphase(1);
-                caster->physicsObject->collisionObject->SetOwner(caster->physicsObject, 0x68);
+                caster->physicsObject->collisionObject->SetOwner(caster->physicsObject, kOwnerPhysicsBody);
             } else if (caster->collisionObject && caster->model->CountNodes() == 1) {
                 caster->collisionObject->SnapPlacement();
                 caster->collisionObject->SetUseBroadphase(1);
@@ -610,7 +611,7 @@ int BaseQuarryEvent::LoadEventObjects(LoadProgressFn progress)
                 }
                 car->bodyCollider->SnapPlacement();
                 car->bodyCollider->SetUseBroadphase(1);
-                car->bodyCollider->SetOwner(car, 0x69);
+                car->bodyCollider->SetOwner(car, kOwnerCar);
                 car->bodyCollider->SetIgnoreListMode(0);
                 int iterator = 0;
                 for (KrustyBike* racer = raceView->NextBike(&iterator); racer;

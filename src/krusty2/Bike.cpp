@@ -9,6 +9,7 @@
 #include <string.h>
 #include "Bike.h"
 #include "CollisionObject.h"
+#include "CollisionOwnerType.h"
 #include "SoultreePhysicsObject.h"
 #include "CollisionPoint.h"
 #include "Tire.h"
@@ -122,7 +123,7 @@ void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
     Vec3 staticArm;             // kind 0x3e8's contact arm
 
     switch (eventKind) {
-    case 100: {
+    case kOwnerBike: {
         notifyOther = 1;
         other = ((BikeCollisionEvent*)event)->otherBody;
         otherInvMass = other->invMass;
@@ -161,7 +162,7 @@ void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
         }
         break;
     }
-    case 0x68:
+    case kOwnerPhysicsBody:
         other = ((BikeCollisionEvent*)event)->otherBody;
         hasBody = 1;
         otherInvMass = other->invMass;
@@ -172,12 +173,12 @@ void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
         otherAngVel = &other->angularVelocity;
         otherInvInertia = other->invInertia;
         break;
-    case 0x65:
+    case kOwnerWrecker:
         break;
     case 0:
     case 1:
-    case 0x66:
-    case 0x6a:
+    case kOwnerUnknown102:
+    case kOwnerCourseObject:
         angScale = Vec3(1.0f, 1.0f, 1.0f);
         hasBody = 0;
         if (particleManager && (particleManager->isEnabled)) {
@@ -187,7 +188,7 @@ void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
             sparkEmitter->burstPending = 1;
         }
         break;
-    case 0x69: {
+    case kOwnerCar: {
         CarProcedural* car = (CarProcedural*)((BikeCollisionEvent*)event)->otherBody;
         otherNode = (int)car->carModel;
         otherWorldAngVel = kVec3Zero; otherInvInertia = kVec3Zero; otherArm = kVec3Zero;
@@ -198,17 +199,17 @@ void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
         hasBody = 1;
         break;
     }
-    case 0x3e8: {
+    case kOwnerVegetation: {
         staticArm = ((BikeContactSet*)collisionObject)->hitPoint - centerOfMass;
         ApplyStaticContactImpulse(&((BikeContactSet*)collisionObject)->hitNormal, &velocity, &staticArm,
                             &angScale, 0x3e8, 0, &impulse);
         return;
     }
-    case 0x3e9:
+    case kOwnerVegetationHull:
         angScale = Vec3(1.0f, 1.0f, 1.0f);
         hasBody = 0;
         break;
-    case 0x3ea: {
+    case kOwnerConstraintModel: {
         BikeKindParty* other = (BikeKindParty*)((BikeCollisionEvent*)event)->otherBody;
         BikeKindInfo* kind = other->kind;
         otherWorldAngVel = *other->body->GetWorldAngularVelocity(&tmp);
@@ -230,7 +231,7 @@ void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
         otherNode = (int)other->body->node;
         break;
     }
-    case 0x2711: {
+    case kOwnerCharacter: {
         CollisionCharacter* character = (CollisionCharacter*)((BikeCollisionEvent*)event)->otherBody;
         otherNode = (int)character->modelNode;
         otherWorldAngVel = kVec3Zero; otherInvInertia = kVec3Zero; otherArm = kVec3Zero;
@@ -249,7 +250,7 @@ void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
     if (hasBody) {
         // the solver does not push a car, a constraint body or a character
         int otherVelOrNull = (int)otherVel;
-        if (eventKind == 0x2711 || eventKind == 0x69 || eventKind == 0x3ea)
+        if (eventKind == kOwnerCharacter || eventKind == kOwnerCar || eventKind == kOwnerConstraintModel)
             otherVelOrNull = 0;
         ApplyBodyContactImpulse(&((BikeContactSet*)collisionObject)->hitNormal, &velocity, &worldAngularVelocity,
                             &arm, eventKind, otherInvMass, otherNode, otherVel, &otherWorldAngVel,
@@ -295,14 +296,14 @@ void BikeCollisionCallback(CollisionObject* self, CollisionObject* other)
     Vehicle* vehicle = (Vehicle*)self->ownerObject;
     int kind = other->ownerType;
     vehicle->lastCollisionType = kind;
-    if (!vehicle->IsSpawnProtected() || kind == 0x66 || kind == 0x3e9 || kind == 0x6a) {
-        if (kind == 0x64) {
+    if (!vehicle->IsSpawnProtected() || kind == kOwnerUnknown102 || kind == kOwnerVegetationHull || kind == kOwnerCourseObject) {
+        if (kind == kOwnerBike) {
             if (((Vehicle*)other->ownerObject)->IsSpawnProtected())
                 return;
-        } else if (kind == 0x65) {
+        } else if (kind == kOwnerWrecker) {
             return;
         }
-        vehicle->ApplyCollisionEvent(vehicle->CanCrash() && kind != 0x3e8 ? 1 : 0, kind, other);
+        vehicle->ApplyCollisionEvent(vehicle->CanCrash() && kind != kOwnerVegetation ? 1 : 0, kind, other);
     }
 }
 
@@ -312,7 +313,7 @@ void BikeStaticCollisionCallback(CollisionObject* self, CollisionObject* other)
 {
     Vehicle* vehicle = (Vehicle*)self->ownerObject;
     int kind = other->ownerType;
-    if (!vehicle->IsSpawnProtected() && kind != 0x64 && kind != 0x65 && kind != 0x68)
+    if (!vehicle->IsSpawnProtected() && kind != kOwnerBike && kind != kOwnerWrecker && kind != kOwnerPhysicsBody)
         BikeCollisionCallback(self, other);
 }
 
@@ -1297,7 +1298,7 @@ void Bike::CreateWrecker()
     if (wrecker->SetupWrecker(GameObject::renderContext, riderCharacter, "rider.col")) {
         GameObject::AppendChild(wrecker, -1);
         wrecker->collisionModel->terrain = terrain;
-        wrecker->collisionModel->ownerType = 0x65;
+        wrecker->collisionModel->ownerType = kOwnerWrecker;
         BikeAttachBone(this, "Pelvis", 0.0f, 0.0f, -0.35f);
         BikeAttachBone(this, "UprTorso", 0.0f, 0.0f, 0.0f);
         BikeAttachBone(this, "Head", 0.0f, 0.75f, 0.0f);

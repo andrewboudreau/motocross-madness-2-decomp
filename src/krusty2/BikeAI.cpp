@@ -15,6 +15,7 @@
 #include "GearRatios.h"
 #include "Wrecker.h"
 #include "CollisionObject.h"
+#include "CollisionOwnerType.h"
 #include "Tire.h"
 #include "Quadtree.h"
 #include "Vegetation.h"
@@ -1524,8 +1525,8 @@ int KrustyBike::SimulateAIFrame(float dt)
     }
     ResolveSubstepCollisions(steps);
 
-    if (collisionObject->hasContact && lastCollisionType != 1000 &&
-        lastCollisionType != 100 && lastCollisionType != 101)
+    if (collisionObject->hasContact && lastCollisionType != kOwnerVegetation &&
+        lastCollisionType != kOwnerBike && lastCollisionType != kOwnerWrecker)
         contactTime += dt;
     else
         contactTime = 0;
@@ -1992,7 +1993,7 @@ int QuerySegmentObstacles(Vec3* seg, float radius, int skipVegetation, int ignor
                 if (ignored)
                     continue;
                 obj->queryTouched = 1;
-                if (obj->ownerType == 0x64 || obj->ownerType == 0x65) {
+                if (obj->ownerType == kOwnerBike || obj->ownerType == kOwnerWrecker) {
                     BikeAISegmentObstacle* owner = (BikeAISegmentObstacle*)obj->ownerObject;
                     d = owner->start - seg[0];
                     distSq = BikeAISquareMagnitude(d);
@@ -2011,7 +2012,7 @@ int QuerySegmentObstacles(Vec3* seg, float radius, int skipVegetation, int ignor
                         else
                             acc -= d * push;
                     }
-                } else if (obj->ownerType == 0x69) {
+                } else if (obj->ownerType == kOwnerCar) {
                     BikeAIDirectionObstacle* owner = (BikeAIDirectionObstacle*)obj->ownerObject;
                     Vec3* center = (Vec3*)&obj->boundCenter;
                     d = *center - seg[0];

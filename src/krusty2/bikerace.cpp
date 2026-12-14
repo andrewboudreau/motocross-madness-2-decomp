@@ -432,7 +432,7 @@ BikeRace* BikeRace::Create(RenderTarget* owner, ParticleManager* particles, Ligh
             arch->arcadeModel->ResetLocalMatrices();
             arch->SetPosition(&point);
             arch->SetAxes(&direction, &kVec3YAxis, 1, 0);
-            arch->BuildCollision(name, 0x6a, NULL, NULL, 0, 1);
+            arch->BuildCollision(name, 0x6a, NULL, NULL, 0, 1);  //! codegen: kOwnerCourseObject -> COLLISIONOBJECT.md#owner-types
 
             Vector3 girlOffset;
             Vector3 boxOffset;
@@ -480,7 +480,7 @@ BikeRace* BikeRace::Create(RenderTarget* owner, ParticleManager* particles, Ligh
             box->arcadeModel->SetUseLighting(1);
             box->SetPosition(&boxPosition);
             box->SetAxes(&direction, &kVec3YAxis, 1, 0);
-            box->BuildCollision(name, 0x6a, NULL, NULL, 0, 1);
+            box->BuildCollision(name, 0x6a, NULL, NULL, 0, 1);  //! codegen: kOwnerCourseObject -> COLLISIONOBJECT.md#owner-types
             LpGame->eventManager->RemoveVegetationInRect(girlPosition.x - 4.0f, girlPosition.z - 4.0f,
                                                                        girlPosition.x + 4.0f, girlPosition.z + 4.0f);
         }

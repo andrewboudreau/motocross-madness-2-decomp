@@ -19,6 +19,7 @@
 #include "SoultreePhysicsCharacter.h"
 #include "CollisionPoint.h"
 #include "Terrain.h"
+#include "CollisionOwnerType.h"
 
 #define g_Zero kVec3Zero
 
@@ -249,7 +250,7 @@ static void SoultreeCollisionCallback(CollisionObject* self, CollisionObject* ot
 // whose own callback answers for both.
 static void SoultreeStaticCollisionCallback(CollisionObject* self, CollisionObject* other)
 {
-    if (other->ownerType != 0x68)
+    if (other->ownerType != kOwnerPhysicsBody)
         SoultreeCollisionCallback(self, other);
 }
 
@@ -497,7 +498,7 @@ void SoultreePhysicsBaseObject::ApplyCollisionEvent(int notify, int eventKind, v
     int hasBody;
 
     switch (eventKind) {
-    case 0x68:
+    case kOwnerPhysicsBody:
         other = ((SoultreeCollisionEvent*)event)->other;
         otherInvMass = other->invMass;
         otherNode = other->sceneNode;
@@ -508,9 +509,9 @@ void SoultreePhysicsBaseObject::ApplyCollisionEvent(int notify, int eventKind, v
         otherInvInertia = other->invInertia;
         hasBody = 1;
         break;
-    case 0x66:
-    case 0x6a:
-    case 0x3e9:
+    case kOwnerUnknown102:
+    case kOwnerCourseObject:
+    case kOwnerVegetationHull:
         angScale = Vec3(1.0f, 1.0f, 1.0f);
         hasBody = 0;
         break;
@@ -1213,7 +1214,7 @@ void SoultreePhysicsBaseObject::RunSteps(int steps, int respawn, int refreshed)
             SoultreeMergeContacts(collisionPointCount, collisionPoints, &scale, &worldAngularVelocity,
                                   &velocity, &centerOfMass, &position, &mergedArm, &mergedNormal,
                                   &mergedVelocity);
-            ApplyStaticContactImpulse(&mergedNormal, &mergedVelocity, &mergedArm, &scale, 0x67, 0, &impulse);
+            ApplyStaticContactImpulse(&mergedNormal, &mergedVelocity, &mergedArm, &scale, kOwnerGround, 0, &impulse);
             if (prevSpeed * 5.0f < linearSpeed && linearSpeed > 5.0f) {
                 velocity *= prevSpeed / linearSpeed;
                 linearSpeed = prevSpeed;

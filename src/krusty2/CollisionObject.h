@@ -30,6 +30,7 @@ enum CollisionShapeType {
     kShapeSphere = 4
 };
 
+
 // The shape payloads CollisionObject::shape points to; shapeType says which.
 struct CollisionHullShape {                // kShapeHull, as the free function sees it
     int swept;                             // set: the shape tests use their swept variants
@@ -159,7 +160,7 @@ public:
     int hasContact;                    // the last QueryCollisions found a hit
     void* contactRecord;               // what the shape tests fill in; ResetHitState allocates it
     void* ownerObject;                 // the object this one belongs to
-    int ownerType;                     // the owner's kind, a tag the owner sets
+    int ownerType;                     // a CollisionOwnerType (CollisionOwnerType.h), which the owner sets
     int ignoreVegetation;              // QueryCollisions skips vegetation
     int collisionEnabled;              // 0: QueryCollisions finds nothing
     int collidable;                    // 0: no other object tests against this one

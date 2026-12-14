@@ -27,6 +27,7 @@
 #include "FastMath.h"
 #include "FloatToIntFistp.h"
 #include "CollisionObject.h"
+#include "CollisionOwnerType.h"
 #include "Tire.h"
 #include "Wrecker.h"
 #include "Quadtree.h"
@@ -317,12 +318,12 @@ int KrustyBike::ResolveSubstepCollisions(int steps)
 void KrustyBike::ApplyStaticContactImpulse(const Vec3* normal, const Vec3* relVel, const Vec3* arm,
                                      const Vec3* angScale, int eventKind, int scaleBits, float* impulseOut)
 {
-    if (eventKind == 1000) {
+    if (eventKind == kOwnerVegetation) {
         race->raceSound->NotifyContactImpulse(this, 0, eventKind);
         return;
     }
     Bike::ApplyStaticContactImpulse(normal, relVel, arm, angScale, eventKind, scaleBits, impulseOut);
-    if (eventKind != 0x67)
+    if (eventKind != kOwnerGround)
         race->raceSound->NotifyContactImpulse(this, *impulseOut, eventKind);
 }
 
@@ -348,16 +349,16 @@ void KrustyCollisionCallbackA(CollisionObject* self, CollisionObject* other)
     KrustyBike* bike = (KrustyBike*)self->ownerObject;
     int kind = other->ownerType;
     bike->lastCollisionType = kind;
-    if ((bike->IsSpawnProtected() || bike->hasFinished) && kind != 0x66 && kind != 0x6a)
+    if ((bike->IsSpawnProtected() || bike->hasFinished) && kind != kOwnerUnknown102 && kind != kOwnerCourseObject)
         return;
-    if (kind == 0x64) {
+    if (kind == kOwnerBike) {
         KrustyBike* otherBike = (KrustyBike*)other->ownerObject;
         if (otherBike->IsSpawnProtected() || otherBike->hasFinished)
             return;
-    } else if (kind == 0x65) {
+    } else if (kind == kOwnerWrecker) {
         return;
     }
-    bike->ApplyCollisionEvent(bike->CanCrash() && kind != 0x3e8, kind, other);
+    bike->ApplyCollisionEvent(bike->CanCrash() && kind != kOwnerVegetation, kind, other);
 }
 
 // The second ignores hits on a spawn-protected, remote or finished bike and from other
@@ -373,9 +374,9 @@ void KrustyCollisionCallbackB(CollisionObject* self, CollisionObject* other)
         return;
     if (bike->hasFinished)
         return;
-    if (kind == 0x64 || kind == 0x65)
+    if (kind == kOwnerBike || kind == kOwnerWrecker)
         return;
-    if (kind == 0x2711) {
+    if (kind == kOwnerCharacter) {
         Vec3* pos = &bike->position;
         Vec3* offset = (Vec3*)other->contactRecord;
         pos->x = pos->x + offset->x;
@@ -383,7 +384,7 @@ void KrustyCollisionCallbackB(CollisionObject* self, CollisionObject* other)
         pos->z = offset->z + pos->z;
         bike->modelNode->SetPosition(*pos);
         bike->collisionObject->UpdatePlacement();
-    } else if (kind == 0x69) {
+    } else if (kind == kOwnerCar) {
         Vec3* pos = &bike->position;
         Vec3* offset = (Vec3*)other->contactRecord;
         pos->x = offset->x + pos->x;
@@ -1374,8 +1375,8 @@ GameObject* KrustyBike::Load(RenderTarget* context, const char* engineName, cons
     bikeCollision->LoadShape(modelNode->firstChild, "Bike.col");
     GameObject::AppendChild(bikeCollision, -1);
     bikeCollision->Disable();
-    bikeAndRiderCollision->ownerType = 100;
-    bikeCollision->ownerType = 100;
+    bikeAndRiderCollision->ownerType = kOwnerBike;
+    bikeCollision->ownerType = kOwnerBike;
     bikeAndRiderCollision->ownerObject = this;
     bikeCollision->ownerObject = this;
     collisionObject = bikeAndRiderCollision;

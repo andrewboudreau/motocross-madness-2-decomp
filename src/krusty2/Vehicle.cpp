@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <float.h>
 #include "CollisionObject.h"
+#include "CollisionOwnerType.h"
 #include "SoultreePhysicsObject.h"
 #include "SoultreePhysicsCallees.h"
 #include "CollisionPoint.h"
@@ -452,7 +453,7 @@ void Vehicle::ApplyStaticContactImpulse(const Vec3* normal, const Vec3* relVel, 
         ResolveContactImpulse(restitution, invMass, modelNode, normal, relVel, arm, &invInertia, angScale,
                               &angularVelocity, &velocity, impulseOut, scaleBits);
     linearSpeed = VehLengthAcc(velocity);
-    if (eventKind != 0x67)
+    if (eventKind != kOwnerGround)
         worldAngularVelocity = modelNode->LocalToWorldDirection(angularVelocity);
 }
 
@@ -570,8 +571,8 @@ void Vehicle::ApplyCollisionEvent(int notify, int eventKind, void* event)
 
     angScale = VehOnes();
     switch (eventKind) {
-    case 0x66:
-    case 0x6a:
+    case kOwnerUnknown102:
+    case kOwnerCourseObject:
         angScale = VehOnes();
         hasBody = 0;
         if (particleManager && (particleManager->isEnabled)) {
@@ -581,7 +582,7 @@ void Vehicle::ApplyCollisionEvent(int notify, int eventKind, void* event)
             sparkEmitter->burstPending = 1;
         }
         break;
-    case 0x3e9:
+    case kOwnerVegetationHull:
         angScale = VehOnes();
         hasBody = 0;
         break;
@@ -597,7 +598,7 @@ void Vehicle::ApplyCollisionEvent(int notify, int eventKind, void* event)
         otherAngVel = &other->angularVelocity;
         otherInvInertia = other->invInertia;
         break;
-    case 0x69: {
+    case kOwnerCar: {
         otherInvMass = 0;
         CarProcedural* car = (CarProcedural*)((VehicleCollisionEvent*)event)->otherBody;
         otherNode = (int)car->carModel;
@@ -608,7 +609,7 @@ void Vehicle::ApplyCollisionEvent(int notify, int eventKind, void* event)
         hasBody = 1;
         break;
     }
-    case 0x2711: {
+    case kOwnerCharacter: {
         otherInvMass = 0;
         CollisionCharacter* character = (CollisionCharacter*)((VehicleCollisionEvent*)event)->otherBody;
         otherNode = (int)character->modelNode;
@@ -625,7 +626,7 @@ void Vehicle::ApplyCollisionEvent(int notify, int eventKind, void* event)
 
     arm = VehOffset(((VehicleContactSet*)collisionObject)->contactPoint, centerOfMass);
     if (hasBody) {
-        otherVelOrNull = (eventKind == 0x2711 || eventKind == 0x69) ? 0 : (int)otherVel;
+        otherVelOrNull = (eventKind == kOwnerCharacter || eventKind == kOwnerCar) ? 0 : (int)otherVel;
         ApplyBodyContactImpulse(&((VehicleContactSet*)collisionObject)->contactNormal, &velocity,
                             &worldAngularVelocity, &arm, eventKind, otherInvMass, otherNode,
                             otherVel, &otherWorldAngVel, &otherArm, &otherInvInertia, otherAngVel,
@@ -2199,7 +2200,7 @@ void Vehicle::SimulateFrame(float frame)
                          &worldAngularVelocity, &velocity, &centerOfMass, &position, &mergedArm,
                          &mergedNormal, &mergedVelocity);
             float impulse;
-            ApplyStaticContactImpulse(&mergedNormal, &mergedVelocity, &mergedArm, &scale, 0x67, 0, &impulse);
+            ApplyStaticContactImpulse(&mergedNormal, &mergedVelocity, &mergedArm, &scale, kOwnerGround, 0, &impulse);
             if (prevSpeed * 1.3f < linearSpeed && linearSpeed > 5.0f) {
                 float ratio = prevSpeed / linearSpeed;
                 velocity *= ratio;

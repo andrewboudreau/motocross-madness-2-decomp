@@ -29,6 +29,7 @@
 #include "D3DConstants.h"
 #include "InputModifier.h"
 #include "DIKeyCodes.h"
+#include "CollisionOwnerType.h"
 
 // The zero vector and the three unit axes.
 static const Vector3 kVec3Zero = Vector3(0.0f, 0.0f, 0.0f);
@@ -779,9 +780,9 @@ void EcoSystem::BuildCollisionObjects(VegetationDefinition* definition)
         definition->collisionObjects[i] = new(__FILE__, 941) CollisionObject(1);
         definition->collisionObjects[i]->Configure(LpGame->renderTarget, 0, 0, 1);
         AppendChild(definition->collisionObjects[i], -1);
-        definition->collisionObjects[i]->ownerType = 0x3e8;
+        definition->collisionObjects[i]->ownerType = kOwnerVegetation;
         if (shape->type == 0) {
-            definition->collisionObjects[i]->ownerType = 0x3e9;
+            definition->collisionObjects[i]->ownerType = kOwnerVegetationHull;
             Vector3* hull = new(__FILE__, 952) Vector3[definition->modelVertexCount[0]];
             int* hullIndices = new(__FILE__, 953) int[definition->modelIndexCount[0]];
             for (j = 0; j < definition->modelIndexCount[0]; j++)
@@ -791,7 +792,7 @@ void EcoSystem::BuildCollisionObjects(VegetationDefinition* definition)
                 hull[j].y = definition->modelVertices[0][j].position.y;
                 hull[j].z = definition->modelVertices[0][j].position.z;
             }
-            definition->collisionObjects[i]->ownerType = 0x3e9;
+            definition->collisionObjects[i]->ownerType = kOwnerVegetationHull;
             definition->collisionObjects[i]->SetTriangleMeshHullShape((CollisionVec3*)hull, hullIndices, definition->modelIndexCount[0] / 3,
                                                                definition->modelVertexCount[0]);
             EcoSetIdentity(&((EcoHullShape*)definition->collisionObjects[i]->shape)->transform);
@@ -802,7 +803,7 @@ void EcoSystem::BuildCollisionObjects(VegetationDefinition* definition)
         } else if (shape->type == 3) {
             definition->collisionObjects[i]->SetCapsuleShape(*(CollisionVec3*)&shape->start, *(CollisionVec3*)&shape->end, shape->radius);
         } else if (shape->type == 1) {
-            definition->collisionObjects[i]->ownerType = 0x3e9;
+            definition->collisionObjects[i]->ownerType = kOwnerVegetationHull;
             for (j = 0; j < 16; j++) {
                 float angle = j * 0.39269909f;
                 vertices[j].x = vertices[j + 16].x = (float)cos(angle) * shape->radius;
