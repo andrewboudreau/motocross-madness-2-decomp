@@ -34,10 +34,9 @@ cast preserves the primary address; the modifier argument is a GameObject pointe
 at offset zero.
 
 GhostMod1, MorphBastardModifier and D3DIMSoultreeModifier are declared in
-narrow `*Core.h` headers (GhostModCore.h, MorphBastardModifierCore.h,
-D3DIMSoultreeModifierCore.h), which GhostMod.h, MorphBastardModifier.h and
-D3DIMSoultreeModifier.h include. KrustyBike.cpp includes the first two, so it
-does not import the complete rendering SoultreeObject declaration.
+GhostMod.h, MorphBastardModifier.h and D3DIMSoultreeModifier.h, and
+KrustyBike.cpp includes the first two. Until W4 U6 (2026-12-14) each class sat
+in a narrow `*Core.h` header that the full one included.
 
 KrustyBike.cpp calls `MorphBastardModifier::LoadParameterFile` (`0x4a33b0`)
 directly; that loader is tagged `//! nonmatching` in MorphBastardModifier.cpp.

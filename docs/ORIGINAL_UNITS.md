@@ -15,10 +15,9 @@ source tree follows it:
   bindings, and the physics target manifest `targets.json`. A unit takes its
   retail file name only with strong ownership evidence; the unit manifest
   (`config/units.json`) lists the names that are not confirmed as provisional.
-- `src/krusty2/core/` keeps three headers beside the canonical ones:
-  `GameObject.h` and `MemTag.h` include them, and `DebugAlloc.h` repeats the
-  allocator declarations without `DebugCalloc`. Removing or merging them
-  changes code ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#23-practical-consequences)).
+- `src/krusty2/core/` keeps one header beside the canonical ones,
+  `MemTag.h`, which only includes `../MemTag.h`. Removing it moves two
+  sentinels ([Header arrangement](#header-arrangement)).
 - `src/sdk/` stands in for SDK headers: DirectX 7, DirectInput, EAX 1.0,
   DirectPlay, DirectShow streaming and Win32. It is not original source, and
   each header's first line says so; the build searches it after
@@ -351,6 +350,76 @@ copy, so its address names no owner; such bodies belong to their header
 | `BikeClassData.cpp` | KrustyBike.cpp's by its `.data` (strong inference); it waits for the record that follows it ([KRUSTY_BIKE_STATE.md](KRUSTY_BIKE_STATE.md#owner)). |
 | `GraphicsState.cpp` | The blade device GUID heads the DirectX GUIDs (W6 T2); no reader lies near the detail presets and the active pointer ([GRAPHICS_STATE.md](GRAPHICS_STATE.md#owners)). |
 | `BikeRaceDebugState.cpp` | The six debug lines are BikeAI.cpp's, which declares five of them as `Vec3[2]` views ([BIKE_RACE_DEBUG_STATE.md](BIKE_RACE_DEBUG_STATE.md#owners)). |
+
+## Header arrangement
+
+W4 U6 (2026-12-14). VC6 breaks some scheduling ties by how many declarations
+come before a function ([VC6_OPERAND_ORDER](VC6_OPERAND_ORDER.md#23-practical-consequences)),
+so a header edit moves every unit that includes the header by a fixed number
+of typedef-equivalents, modulo 64. A typedef, forward declaration,
+parameterless prototype or included file counts one; a one-parameter
+prototype or an inline body such as `{ return 1; }` counts two. Shifts add
+up across edits. The seven sentinels (`config/sentinels.json`) are the
+functions near an edge of their window, and each changes only at certain
+shifts. From the tree after U6:
+
+| Sentinel | Changes at (typedef-equivalents added) |
+|---|---|
+| Terrain::Render3D | 5, 27..29, 31, 32, -28, -23, -16, -1 |
+| FillFileList | 12..25 |
+| PCStartupDlg::AddCircuitRow | 19, 25, -28, -23, -21..-15, -13, -11 |
+| BikeRace::CreateRacers | 1, 2, 4..6, 8..10, 13..15, 19, 20, 22, 23, 25, 26, 28, 29, -28, -26, -20..-18, -16, -15, -10, -9, -2, -1 |
+| Scene::ReadLight | -12, -11, -4, -3 |
+| ManagedTextureGroup::DrawSelection | 1..27, -27..-25, -13..-10 |
+
+QuerySegmentObstacles, the seventh, was measured before U6 only: it changed
+at 2 alone. `tools/decl_windows.py map` measures the table for a tree,
+`shift` reads how far a variant tree moved each sentinel, and `solve` lists
+the sets of variants whose summed shifts keep every sentinel; objproof over
+every unit then decides, since a sentinel covers one function.
+
+What U6 did, each step measured that way and the set proved together (every
+other object IDENTICAL or COMDAT-ORDER):
+
+- The narrow class headers GhostModCore.h, MorphBastardModifierCore.h,
+  D3DIMSoultreeModifierCore.h and BikeNumberPainterCore.h are merged into
+  GhostMod.h, MorphBastardModifier.h, D3DIMSoultreeModifier.h and
+  BikeNumberPainter.h (D3DIMSoultreeModifier.h's alone moves CreateRacers
+  by -1).
+- `core/GameObject.h` (-1 in every unit that reached GameObject.h through it)
+  and `core/DebugAlloc.h` (-22 where a unit included both allocator headers)
+  are gone; their includers name the canonical headers.
+- So RaceSound's Disable and Enable (+2 for CreateRacers) and
+  ProjectedShadow's Render3D (+1 for CreateRacers and ReadLight), held since
+  2026-12-08, are written ([RACESOUND](RACESOUND.md#disable-and-enable),
+  [PROJECTEDSHADOW](PROJECTEDSHADOW.md#render3d)). CreateRacers ends at -21
+  from where it was, inside its window.
+
+What stays:
+
+- `core/MemTag.h`: with it gone too, Terrain::Render3D and CreateRacers
+  change.
+- KrustyBikeCore.h, BikeCore.h, VehicleCore.h, SoultreePhysicsBaseObjectCore.h
+  and SoultreePhysicsCharacterCore.h: in their full headers' units the merged
+  class meets a second `kVec3Zero` of another type (the vector views W6 T6
+  measured as blocked, [CLASS_MODEL](CLASS_MODEL.md)). BikeRaceCore.h
+  meets BikeAI.cpp's own `g_ObstacleDebugUpperLine`, and GUIManager.h brings
+  windows.h into TrackOverlay.cpp and trkgame.cpp, which declare CreateFontA
+  and LoadLibraryA themselves with other return types.
+- The bodies the held branches still carry: TextureMapManager::Render3D
+  (`w3f-held-overrides`; +1 for every sentinel but QuerySegmentObstacles,
+  and its unit is DrawSelection's), the inline BaseObject::GetRefCount and
+  GameObject::Step (+2 each, `icf-held-inline`), RenderTarget's two alpha
+  hooks (+4) and Game's OpenResources and CreateGameObjects (+4,
+  `game-held-inline`). Together they add 13 to every sentinel and change
+  FillFileList, CreateRacers and DrawSelection. Another change that moved
+  every sentinel by 17, 20..22, 27, 29, -27, -21..-18 or -13 as well would
+  let them all in; none of the merges above does, and no header in
+  DrawSelection's closure declares anything unused.
+- The pick-any vector helpers and SoultreePhysicsMethods
+  ([Files without an owning unit](#files-without-an-owning-unit)): not tried:
+  written inline in their headers, every caller may expand them where retail
+  calls them, and their types are the blocked vector views.
 
 ## Physics unit evidence
 

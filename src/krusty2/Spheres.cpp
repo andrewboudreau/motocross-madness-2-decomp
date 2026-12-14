@@ -1,8 +1,8 @@
 // Spheres.cpp
 //
 // The sphere manager, a GameObject the game creates at start-up.
-#include "core/GameObject.h"
-#include "core/DebugAlloc.h"
+#include "GameObject.h"
+#include "DebugAlloc.h"
 #include "Vec3.h"
 
 // The zero vector and the three unit axes; nothing in this file reads them.

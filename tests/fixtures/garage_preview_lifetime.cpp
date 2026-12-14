@@ -1,6 +1,6 @@
 // Exercise the actual complete BikeNumberPainter object with scripted resource
 // loading and texture Release. Rendering is outside this lifetime probe.
-#include "../../src/krusty2/BikeNumberPainterCore.h"
+#include "../../src/krusty2/BikeNumberPainter.h"
 #include "../../src/krusty2/ManagedTexture.h"
 #include "../../src/krusty2/TextureLoader.h"
 #include "../../src/krusty2/D3DIMSoultreeCharacter.h"

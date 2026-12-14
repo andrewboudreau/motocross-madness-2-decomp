@@ -9,7 +9,7 @@
 #define VISIBILITY_QUAD_TREE_H
 
 #include "Quadtree.h"
-#include "core/GameObject.h"
+#include "GameObject.h"
 
 // The render context (GameObject's, which Setup sets) is the RenderTarget the
 // tree draws through. Its current camera is the one the walks and the clipper

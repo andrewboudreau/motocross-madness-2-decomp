@@ -44,7 +44,8 @@ reason cited from the aligned listing (ROADMAP W7).
 
 | Commit | Change |
 |---|---|
-| (this) | W7 done: tools/frame_search.py (VC6's slot rule run backwards, with a calibration of the disassembly's counts), tools/register_web.py (point and web register swaps, S_REGISTER names) and tools/shift_score.py (aligned bytes, jumps by target). Over the R rows and all 161 rows they change no diagnosis: QuadTree::Insert's one frame lead is a form its doc already measured worse, every reg-only row is point swaps, and no row is hidden by a code shift ([TOOLCHAIN](TOOLCHAIN.md#frame-search-register-webs-and-the-shift-normalised-score)) |
+| (this) | W4 U6 as far as the windows allow ([ORIGINAL_UNITS](ORIGINAL_UNITS.md#header-arrangement)): GhostModCore.h, MorphBastardModifierCore.h, D3DIMSoultreeModifierCore.h and BikeNumberPainterCore.h merged into their full headers; `core/GameObject.h` and `core/DebugAlloc.h` gone (their includers name the canonical headers, now guarded); RaceSound's Disable and Enable and ProjectedShadow's Render3D, held on `w3f-held-overrides` since 2026-12-08, written and bound (vtable slots differing 6 to 3). Each edit's shift was measured per sentinel, shifts add, and the set was solved and then proved together: every object IDENTICAL or COMDAT-ORDER but racesnd.cpp's and ProjectedShadow.cpp's new functions; registry 161 rows equal; sentinels unchanged (QuerySegmentObstacles added as the seventh, 6063/6112); pins race_sound_refill (two sections) and Terrain::Load's label-name hash repinned. New `tools/decl_windows.py` (map, windows, shift, solve). |
+| 02ccd7e8..26f91334 | W7 done: tools/frame_search.py (VC6's slot rule run backwards, with a calibration of the disassembly's counts), tools/register_web.py (point and web register swaps, S_REGISTER names) and tools/shift_score.py (aligned bytes, jumps by target). Over the R rows and all 161 rows they change no diagnosis: QuadTree::Insert's one frame lead is a form its doc already measured worse, every reg-only row is point swaps, and no row is hidden by a code shift ([TOOLCHAIN](TOOLCHAIN.md#frame-search-register-webs-and-the-shift-normalised-score)) |
 | bff70d2b..75b05cc9 | W6 done. T1 leftovers and T2: PCVideoCard.cpp defines retail's whole GUID block (219 GUIDs, `0x00556040..0x00556def`, through src/sdk/SdkGuids.h under INITGUID); DirectXGuids.cpp, NetworkGuids.cpp and DXGUID.LIB go, and every GUID is bound and equal. T4: ShadowSettings, TireVehicle and SceneTextureRecord retire (Vehicle slot 47 takes the Tire its caller passes); the 22 views left each carry a tag and a NAMING row with the measured cost (CreateRacers, ReadLight and QuerySegmentObstacles windows, blocked vector types, conflicting member types, a by-value return) or the reason (no single retail class). 106 units IDENTICAL, NAME-ONLY or COMDAT-ORDER; 3 symbols rekeyed; 21 pins digest-only |
 | ae67e7f5..7892a5f6 | W6 finished but for T4's tail. T4: KbNetBike is KrustyBike and the bounds overlap tests take CollisionObjects (KbRecorder stays a view). T5: collision owner tags are `CollisionOwnerType` (its own header, because CollisionObject.h reaches bikerace.cpp). T6: five matrix types are Matrix4, and VisibilityBoxVec and five units' constant vectors are Vec3; CollisionMatrix4, TerrainMatrix and seven vector types stay with measured `//! codegen` rows ([NAMING](NAMING.md#vector-folds)); Vector3 as Vec3 still changes three functions once its duplicate operators go. T7: the 19 `UNKNOWN_*` macros and KrustyUI's garage statics are named; the remaining placeholders have no use that fixes a meaning ([NAMING](NAMING.md#placeholder-pass-w6-t7)). Every object IDENTICAL, NAME-ONLY or COMDAT-ORDER except krustyui.obj's same-size `.bss` reorder; the data comparer, registry, sentinels and vtable audit hold; 49 pins repinned (sha only). |
 | ac61a4da..e85af0f1 | W6 T4 (part) and T5: RenderTarget's draw calls take vertex and index pointers; 14 views give way to their classes (the render target views of six units, ModelObject, the vehicle's input views and KbPad, KbSink, VehicleTicker, ParticleTexture, CollisionVegetation), 41 views to 27; pixel formats in decimal. Every object IDENTICAL, NAME-ONLY or COMDAT-ORDER; 8 symbols rekeyed; sentinels hold. Hazard: dropping a declaration from any header bikerace.cpp includes moves BikeRace::CreateRacers (VehicleInputMap kept as a codegen typedef; GravityBody and SceneTextureRecord kept) |
@@ -216,32 +217,20 @@ code 0x407440 and 0x47caa0, frame 0x44b200 and 0x46a920.
 
 - **Declaration-count windows.** A header edit changes how many declarations
   each includer sees, and VC6 breaks some ties by that count: register and
-  load order in the six sentinel functions (`tools/sentinels.py`; Render3D's
+  load order in the seven sentinel functions (`tools/sentinels.py`; Render3D's
   two global loads follow the count modulo 64) and the order of `.rdata$r`
   RTTI COMDATs in some objects (NAMING.md). VC6 also lays out `.bss` statics
   by name, so renaming a static can move it; those stay placeholders.
-  Three headers are on a window's edge (2026-12-07): one more declaration in
-  TextureMapManager.h turns ManagedTextureGroup::DrawSelection (1834/1834)
-  and PCStartupDlg::AddCircuitRow (756) inexact in every placement tried,
-  and RaceSound.h's two or ProjectedShadow.h's one move
-  BikeRace::CreateRacers from 13400 to 13394 (only none or all three keep
-  it). The base-calling overrides retail's vtables show for those classes
-  wait on branch `w3f-held-overrides` until a header arrangement (U6)
-  or a decision on CreateRacers' window lets them in. So do the inline
-  bodies retail's COMDAT selections call for (2026-12-08):
-  BaseObject::GetRefCount, GameObject::Step and RenderTarget's
-  SetAlphaTest and DisableAlphaTest, on branch `icf-held-inline`. Every
-  combination of those headers' bodies moves DrawSelection and also
-  CreateRacers or AddCircuitRow
-  ([REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)). Game's
-  OpenResources and CreateGameObjects, inline as retail has them, move
-  DrawSelection alone (branch `game-held-inline`).
-  After W6 T2 (2026-12-08), counted from before it: bikerace.cpp is at
-  k = 20, so its includes may move by 0, +3..+8 or -3 but not +1 or +2;
-  ProCircuitProcs.cpp and SelectGamePicProcs.cpp are at k = 23;
-  TextureCache.cpp is at k = 0, and DrawSelection holds at 0, 28..36,
-  40..50 and 55..63; the `edit_box_draw_compare` fixture's Setup holds at
-  0..7 and 13 ([ORIGINAL_UNITS](ORIGINAL_UNITS.md#directx-interfaces)).
+  The held edits (2026-12-14, [ORIGINAL_UNITS](ORIGINAL_UNITS.md#header-arrangement)):
+  TextureMapManager::Render3D on branch `w3f-held-overrides` (its other
+  overrides landed with U6), the inline BaseObject::GetRefCount, GameObject::Step
+  and RenderTarget alpha hooks on `icf-held-inline`, and Game's inline
+  OpenResources and CreateGameObjects on `game-held-inline`. Together they add
+  13 typedef-equivalents ahead of every sentinel, which FillFileList,
+  CreateRacers and DrawSelection do not take. `tools/decl_windows.py map`
+  gives each sentinel's window for a tree, `shift` a variant's move and
+  `solve` the sets of edits that keep them all; prove the chosen set with
+  objproof over every unit.
 - **DDRAW.H.** VC98's DDRAW.H declares IDirectDrawClipper and
   IDirectDrawPalette as `RenderInterfaces.h` does, so DetectDirectX.cpp and
   the `device_setup_compare` fixture, which include DDRAW.H, must never

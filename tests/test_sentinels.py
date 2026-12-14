@@ -24,7 +24,7 @@ class TableTests(unittest.TestCase):
         from tools.run_calibration import CASES
         targets = load_targets(ROOT)
         rows = sentinels.load_table()
-        self.assertEqual(len(rows), 6)
+        self.assertEqual(len(rows), 7)
         for row in rows:
             source = ROOT / row['source']
             self.assertTrue(source.is_file(), row['name'])
@@ -111,7 +111,7 @@ class CommandLineTests(unittest.TestCase):
         names = [row['name'] for row in sentinels.load_table()]
         code, out, seen = self.run_main([])
         self.assertEqual((code, seen), (0, names))
-        self.assertTrue(out.endswith('6 sentinels, 0 changed or failed\n'), out)
+        self.assertTrue(out.endswith('7 sentinels, 0 changed or failed\n'), out)
         code, out, _ = self.run_main(['--json'], {names[3]: 'changed'})
         self.assertEqual((code, json.loads(out)['changed']), (1, 1))
         code, out, _ = self.run_main([], {names[0]: 'changed'})

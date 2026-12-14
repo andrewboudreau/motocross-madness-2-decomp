@@ -17,7 +17,7 @@
 // Game::debugOverlay prints the counts; Game::testKey turns the debug keys on.
 #include "DebugOverlay.h"
 
-#include "core/DebugAlloc.h"
+#include "DebugAlloc.h"
 #include "Quadtree.h"
 
 #include "TypeRegistry.h"   // g_TypeRegistry

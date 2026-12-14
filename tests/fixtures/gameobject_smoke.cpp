@@ -1,4 +1,4 @@
-#include "core/GameObject.h"
+#include "GameObject.h"
 #include "../../src/krusty2/GameObject.h"
 #include "../../src/krusty2/GameObjectIterator.h"
 #include <stdio.h>

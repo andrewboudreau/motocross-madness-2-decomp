@@ -3,7 +3,7 @@
 // The wheels' suspension: the Shock spring and damper, the InlineShock of the
 // front fork and the RotatingShock of the rear swing arm.
 #include "Suspension.h"
-#include "core/DebugAlloc.h"
+#include "DebugAlloc.h"
 #include "FastMath.h"
 #include <math.h>
 #include <float.h>

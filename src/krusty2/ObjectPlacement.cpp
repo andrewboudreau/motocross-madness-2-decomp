@@ -5,7 +5,7 @@
 // ObjectPlacement.h.
 #include "ObjectPlacement.h"
 #include "CollisionObject.h"
-#include "core/DebugAlloc.h"
+#include "DebugAlloc.h"
 #include "Terrain.h"   // Terrain::QueryGround
 
 // The placement area queries in PlacementQueries.cpp, which has no header.

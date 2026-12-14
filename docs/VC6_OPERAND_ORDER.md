@@ -269,19 +269,16 @@ they are source-form differences under the deterministic rules of section 1.
   DrawSelection restores all 15 strict cases, including its full 1834 bytes.
   This uses no padding declarations and leaves control flow, type layouts
   and compiler flags unchanged.
-- The number of files a unit includes is an input too. `src/krusty2/core/`
-  holds three headers that duplicate canonical ones: its `GameObject.h` and
-  `MemTag.h` only include the canonical header, and its `DebugAlloc.h`
-  repeats the canonical one without `DebugCalloc`. Spelling the canonical
-  headers directly instead (the same declarations) swaps two stack loads in
-  PCStartupDlg::AddCircuitRow (`0x004d59a0`, 747 of 756) and changes three
-  test fixtures; done one header at a time, each change also moves
-  BikeRace::CreateRacers (`0x00419970`). The
-  preprocessed text differs only by the forwarder's own lines and file
-  markers. Adding one empty header to ProCircuitProcs.cpp restores
-  AddCircuitRow; two or three empty headers do not. Dropping `DebugCalloc`
-  from the canonical header instead fails to compile the nine units that
-  call it, so the three headers stay (W4 U2).
+- The number of files a unit includes is an input too: one more included
+  file moves a unit as one typedef does. `src/krusty2/core/` held three
+  headers that duplicated canonical ones: `GameObject.h` and `MemTag.h` only
+  included the canonical header, and `DebugAlloc.h` repeated the canonical
+  one without `DebugCalloc`. Alone, spelling any of them directly moved
+  BikeRace::CreateRacers (`0x00419970`), so W4 U2 kept all three. W4 U6
+  (2026-12-14) removed `GameObject.h` and `DebugAlloc.h` together with
+  other header merges whose shifts put every window back; `MemTag.h` stays,
+  since removing it as well moves Terrain::Render3D and CreateRacers
+  ([ORIGINAL_UNITS](ORIGINAL_UNITS.md#header-arrangement)).
 - A unit's RTTI COMDAT order (`??_R0` to `??_R4`) also follows the build
   environment. ProCircuitProcs.cpp from an unchanged tree reorders them
   when the tree's root path is longer, or when one empty `/I` folder is

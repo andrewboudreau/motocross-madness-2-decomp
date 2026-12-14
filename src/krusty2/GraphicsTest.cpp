@@ -5,7 +5,7 @@
 #include <math.h>
 
 #include "GraphicsTest.h"
-#include "core/DebugAlloc.h"
+#include "DebugAlloc.h"
 #include "Math3D.h"
 #include "D3DConstants.h"
 #include "RenderTarget.h"

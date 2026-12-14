@@ -9,7 +9,7 @@
 #include "CollisionObject.h"   // QuadTreeObject
 
 // The debug allocation calls, which record the file and line.
-#include "core/DebugAlloc.h"
+#include "DebugAlloc.h"
 
 #include "BlockAllocator.h"
 

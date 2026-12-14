@@ -8,7 +8,7 @@
 // Wrecker.h includes this header for the model the wrecker creates. Math3D.h
 // stays in SelectiveGravityModel.cpp: its per-file constant vectors would clash
 // with the Vector3 set wrecker.cpp defines for itself.
-#include "core/GameObject.h"
+#include "GameObject.h"
 #include "Vec3.h"
 
 // A body the model pulls on, as the model sees it: PhysicsBody's force input

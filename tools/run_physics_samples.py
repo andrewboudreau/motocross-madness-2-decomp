@@ -4,7 +4,7 @@
 Promoted translation units live under src/krusty2/ (retail file names, backed by
 __FILE__ and link-order evidence); experimental reconstructions stay under
 samples/physics/. Both trees are scanned by default, and src/krusty2 is on the
-include path so shared headers are included as e.g. "core/GameObject.h".
+include path so shared headers are included as e.g. "core/MemTag.h".
 
 The promoted units' targets are one list, ``src/krusty2/targets.json``; a
 samples/physics subdirectory may hold its own ``targets.json``. Every entry needs

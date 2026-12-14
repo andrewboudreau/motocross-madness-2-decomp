@@ -2,7 +2,7 @@
 //
 // A tabulated bell curve, and the one the ecosystem weighs slope and altitude
 // with.
-#include "core/DebugAlloc.h"
+#include "DebugAlloc.h"
 #include "NormalDistribution.h"
 
 #include <math.h>

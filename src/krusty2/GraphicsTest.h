@@ -6,7 +6,7 @@
 #ifndef GRAPHICS_TEST_H
 #define GRAPHICS_TEST_H
 
-#include "core/GameObject.h"
+#include "GameObject.h"
 
 struct Vec3;
 struct Matrix4;

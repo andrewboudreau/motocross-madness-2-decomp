@@ -23,8 +23,8 @@ header:
   leave     a header with neither a guard nor `#pragma once` may be meant to be
             included more than once: it is reported and left alone.
   refuse    nothing is written when two headers under src/ would share a guard
-            (case ignored: Math3D.h and math3d.h, or core/DebugAlloc.h and
-            DebugAlloc.h, spell the same NAME, and the second one included would
+            (case ignored: Math3D.h and math3d.h, or core/MemTag.h and
+            MemTag.h, spell the same NAME, and the second one included would
             silently vanish), when NAME already means something else under src/,
             samples/ or tests/fixtures/, when a guard does not wrap its file, or
             when `#pragma once` sits inside a conditional or shares its line with

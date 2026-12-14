@@ -22,6 +22,7 @@
   "?Present@ProjectedShadow@@QAEXXZ": "0x004dbd30",
   "?MarkSubtreeDirty@SoultreeObject@@QAEXXZ": "0x004fdab0",
   "?RenderShadow@ProjectedShadow@@QAEXXZ": "0x004db8c0",
+  "?Render3D@ProjectedShadow@@UAEHXZ": "0x004de400",
   "?ResizeVertexBuffer@ProjectedShadow@@QAEXXZ": "0x004dac50",
   "?SetFrame@Camera@@QAEXPBUVector3@@00PBM1@Z": "0x0042e9b0",
   "?ShadowFillTriangle@@YAHHPAFFPAHH@Z": "0x00461e60",

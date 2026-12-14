@@ -84,7 +84,7 @@ def measure(row: dict, *, vc6_root: str, pe, workdir: Path) -> dict:
 
 
 def run(rows: list[dict], measure_row) -> list[dict]:
-    """measure_row(row) for every row, in table order (all six take about 2 s)."""
+    """measure_row(row) for every row, in table order (all seven take a few seconds)."""
     return [measure_row(row) for row in rows]
 
 

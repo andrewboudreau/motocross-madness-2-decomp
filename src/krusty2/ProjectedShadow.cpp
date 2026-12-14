@@ -729,3 +729,9 @@ int ProjectedShadow::RenderPre3D()
     }
     return 1;
 }
+
+//! retail-quirk: an override that only calls GameObject's -> PROJECTEDSHADOW.md#render3d
+int ProjectedShadow::Render3D()
+{
+    return GameObject::Render3D();
+}

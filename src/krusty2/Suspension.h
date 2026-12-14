@@ -6,7 +6,7 @@
 #ifndef SUSPENSION_H
 #define SUSPENSION_H
 
-#include "core/GameObject.h"
+#include "GameObject.h"
 
 // The shocks' vector, shaped like Math3D.h's Vec3. It is declared here so that
 // the files that include this header do not take in Math3D.h's per-file

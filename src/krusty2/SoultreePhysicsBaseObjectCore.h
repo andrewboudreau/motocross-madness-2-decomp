@@ -20,7 +20,7 @@ class Scene;  // SceneManager.h
 class SoultreeAttachTarget;
 class SoultreeAttachment; // entries of the attachments array
 
-#include "core/GameObject.h"   // BaseObject, GameObject
+#include "GameObject.h"   // BaseObject, GameObject
 
 class SoultreePhysicsBaseObject : public virtual GameObject {
 public:

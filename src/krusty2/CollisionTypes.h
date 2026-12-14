@@ -6,7 +6,7 @@
 #ifndef COLLISION_TYPES_H
 #define COLLISION_TYPES_H
 
-#include "core/DebugAlloc.h"
+#include "DebugAlloc.h"
 #include "FastMath.h"
 
 //! codegen: kept; its member-wise operators and out-of-line constructor -> NAMING.md#collisionvec3-fold-measured-not-applied-2026-11-30

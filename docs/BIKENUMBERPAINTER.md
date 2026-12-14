@@ -1,7 +1,7 @@
 # BikeNumberPainter.cpp
 
-The plate number painter's provisional unit: `src/krusty2/BikeNumberPainter.h`,
-`BikeNumberPainterCore.h` and `BikeNumberPainter.cpp`. [BIKERACE](BIKERACE.md)
+The plate number painter's provisional unit: `src/krusty2/BikeNumberPainter.h` and
+`BikeNumberPainter.cpp`. [BIKERACE](BIKERACE.md)
 has its extent (`0x00417500..0x00417aff`, between BikeCamera's code and
 BikeRace's at `0x00417b00`), the open question of its unit and what each
 function does; [GARAGE_PREVIEW_CONNECTIONS](GARAGE_PREVIEW_CONNECTIONS.md#painter-declaration-and-lifetime)

@@ -138,7 +138,7 @@ its comment), at most one per definition.
   reason ("the pick ray is a complete CollisionObject").
 - A source file starts with `// Name.cpp`, `//` and what the unit is for, even
   when its first line used to be an `#include`. A header in a subfolder names
-  itself by file name alone (core/GameObject.h opens with `// GameObject.h`).
+  itself by file name alone (core/MemTag.h opens with `// MemTag.h`).
   A header's comment goes above
   its `#ifndef` guard, or above `#pragma once` where it keeps one. A comment
   far from what it describes moves to it; one that covers a global and a

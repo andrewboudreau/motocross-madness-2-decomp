@@ -12,7 +12,7 @@ class ParameterBlock;
 class FileStream;
 
 #include "QuadTreeObject.h"
-#include "core/GameObject.h"
+#include "GameObject.h"
 #include "Vec3.h"
 #include "Matrix4.h"
 

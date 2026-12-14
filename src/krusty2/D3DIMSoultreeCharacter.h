@@ -6,7 +6,7 @@
 #ifndef D3DIM_SOULTREE_CHARACTER_H
 #define D3DIM_SOULTREE_CHARACTER_H
 
-#include "core/GameObject.h"
+#include "GameObject.h"
 
 class SoultreeObject;
 class ParameterBlock; // reads the sections and keys of a .slt file

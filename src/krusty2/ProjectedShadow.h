@@ -7,9 +7,9 @@
 #define PROJECTED_SHADOW_H
 
 #include "TrackGameGlobal.h"
-#include "core/GameObject.h"
+#include "GameObject.h"
 #include "FastMath.h"
-#include "core/DebugAlloc.h"
+#include "DebugAlloc.h"
 
 // The casters are soultree models.
 class D3DIMSoultreeObject;
@@ -69,6 +69,7 @@ public:
     virtual int Tick(float dt);
     virtual int PrepareGeometry();
     virtual int RenderPre3D();
+    virtual int Render3D();
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);  // returns 0
 
     ProjectedShadow* Init(PCRenderTarget* target, TextureMapManager* textures);

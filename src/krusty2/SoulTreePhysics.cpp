@@ -11,7 +11,7 @@
 #include <float.h>
 #include "SoultreePhysicsBaseObject.h"
 #include "SoultreePhysicsCallees.h"
-#include "core/DebugAlloc.h"
+#include "DebugAlloc.h"
 #include "core/MemTag.h"
 #include "SoultreePhysicsContact.h"
 #include "SceneManager.h"

@@ -4,7 +4,7 @@
 // down by its weight.
 #include "SelectiveGravityModel.h"
 #include "Math3D.h"   // Vec3 operators and the per-file constant vectors
-#include "core/DebugAlloc.h"
+#include "DebugAlloc.h"
 
 SelectiveGravityModel::SelectiveGravityModel(int flags)
     : GameObject(flags)

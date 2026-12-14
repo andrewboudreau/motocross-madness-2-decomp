@@ -1,7 +1,8 @@
 // GameObject.h
 //
 // GameObject, the node of the object tree the game updates and draws.
-#pragma once
+#ifndef GAME_OBJECT_H
+#define GAME_OBJECT_H
 
 struct ControlEvent;
 struct InputButtonState;
@@ -155,3 +156,5 @@ protected:
     unsigned char pendingRelease : 1;         // set by MarkPendingRelease; ReleaseDetached releases the marked children
     char* classNames;                         // the RTTI class names of each constructor level, each followed by a comma (AppendClassName)
 };
+
+#endif

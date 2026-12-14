@@ -35,8 +35,8 @@
 #include "Suspension.h"
 #include "core/MemTag.h"
 #include "SoultreePhysicsObject.h"
-#include "GhostModCore.h"
-#include "MorphBastardModifierCore.h"
+#include "GhostMod.h"
+#include "MorphBastardModifier.h"
 #include "RaceSound.h"
 #include "TrackOverlay.h"   // ChatOverlay
 #include "KrustyBikeCamera.h"

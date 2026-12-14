@@ -937,7 +937,7 @@
     "race_sound_refill:src/krusty2/racesnd.cpp": {
       "covers": ["src/krusty2/racesnd.cpp"],
       "tests": ["tests/test_race_sound_refill.py"],
-      "value": {"sections": 108, "relocations": 580, "sha256": "3ba19a5389abe59725243f77f6d326fd63948c361a8be39f9f63694d7debc9b2"}
+      "value": {"sections": 110, "relocations": 582, "sha256": "4ac7c9ec27c1837c705227185ce21af99f44789663f05af944ca4fa765801fba"}
     },
     "race_state:src/krusty2/bikerace.cpp:0x417ed0": {
       "covers": ["src/krusty2/bikerace.cpp"],
@@ -1602,7 +1602,7 @@
     "terrain_connections:src/krusty2/Terrain.cpp:0x5059d0": {
       "covers": ["src/krusty2/Terrain.cpp"],
       "tests": ["tests/test_terrain_connections.py"],
-      "value": {"size": 2117, "sha256": "8930055404f6e5f61871ac9f1d553746ae27c09a7e613d53488c1154f3273650"}
+      "value": {"size": 2117, "sha256": "0856de7d97c898d8528bfa025ad42fc6a863e2cdf63946e0a92645034b186daa"}
     },
     "terrain_connections:src/krusty2/Terrain.cpp:0x5059d0#raw": {
       "covers": ["src/krusty2/Terrain.cpp"],

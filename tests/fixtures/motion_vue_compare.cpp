@@ -7,7 +7,7 @@
 #include <string.h>
 #include <new>
 #include "Motnctrl.h"
-#include "core/DebugAlloc.h"
+#include "DebugAlloc.h"
 
 extern "C" void __cdecl __CxxFrameHandler();
 static unsigned char referenceSpace[0x800000];

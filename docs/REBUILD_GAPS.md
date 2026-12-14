@@ -942,7 +942,7 @@ or `__purecall` (106 slots).
   pairs, Gridbase.obj's 0x0056c0c4/0x0056c108 among them, are in units whose
   source lacks the header statics. This is the same question as the `kVec3`
   copies, and the report lists them by unit.
-- Vtables: 6 slots differ (20 before 2026-12-08). A slot compares by the
+- Vtables: 3 slots differ (6 before 2026-12-14, 20 before 2026-12-08). A slot compares by the
   binding of the function its relocation names, else by the copy our link
   keeps at its address. So a slot that names a bound function in the wrong
   COMDAT selection compares equal, as ShouldRestartSteamEffect's does (below);
@@ -1027,15 +1027,15 @@ or `__purecall` (106 slots).
     QuarryStuntEvent.cpp's code. Which copy retail's link keeps is
     unresolved.
   - MorphBastardModifier's `Render3D` override is written, and its slot
-    compares equal. The other three are written but held, because their
-    declarations move declaration-count sentinels (`tools/sentinels.py`).
+    compares equal. So, since W4 U6 (2026-12-14), are RaceSound's Disable
+    and Enable and ProjectedShadow's Render3D: their declarations moved
+    `BikeRace::CreateRacers` out of its window, and U6's header merges move
+    it back ([ORIGINAL_UNITS](ORIGINAL_UNITS.md#header-arrangement)).
+    TextureMapManager's is written but held (`w3f-held-overrides`):
     TextureMapManager.h's one declaration moves the exact
-    `ManagedTextureGroup::DrawSelection` (1834 of 1834 to 1025 of 1838) and
-    `PCStartupDlg::AddCircuitRow` (756 to 747), wherever it stands in the
-    class and also as an inline body. RaceSound.h's two declarations or
-    ProjectedShadow.h's one move `BikeRace::CreateRacers` from 13400 to
-    13394; only all three headers together put it back. They wait for an
-    accepted window or a compensating change that is not padding.
+    `ManagedTextureGroup::DrawSelection` (1834 of 1834 to 1025 of 1838),
+    wherever it stands in the class and also as an inline body, and nothing
+    in DrawSelection's headers can take it back.
 - RTTI: every record compares equal. Eleven complete object locators, mostly
   for secondary vftables (`??_R4Bike@@6BGameObject@@@`, the two-level
   `??_R4SoultreePhysicsObject@@6BGameObject@@SoultreePhysicsBaseObject@@@`),

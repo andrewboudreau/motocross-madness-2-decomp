@@ -2,8 +2,8 @@
 //
 // The steering of a wheel: setting the steering axis from a direction or from
 // two points of the model, and turning the node about it.
-#include "core/GameObject.h"
-#include "core/DebugAlloc.h"
+#include "GameObject.h"
+#include "DebugAlloc.h"
 #include "Math3D.h"
 #include "SteeringControl.h"
 #include <math.h>

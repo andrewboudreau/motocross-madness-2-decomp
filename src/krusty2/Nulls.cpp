@@ -1,8 +1,8 @@
 // Nulls.cpp
 //
 // The null manager, a game object created before main.
-#include "core/GameObject.h"
-#include "core/DebugAlloc.h"
+#include "GameObject.h"
+#include "DebugAlloc.h"
 
 // A GameObject with storage of its own that only the constructor touches.
 class NullManager : public GameObject {

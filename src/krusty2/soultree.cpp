@@ -5,7 +5,7 @@
 #include <math.h>
 #include <string.h>
 #include "Math3D.h"
-#include "core/DebugAlloc.h"
+#include "DebugAlloc.h"
 #include "Quadtree.h"
 #include "FileStream.h"
 #include "Parameterblocks.h"

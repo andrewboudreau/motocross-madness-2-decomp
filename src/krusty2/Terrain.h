@@ -8,10 +8,10 @@
 
 #include "PeakHold.h"
 
-#include "core/GameObject.h"
+#include "GameObject.h"
 #include "FastMath.h"
 #include "core/MemTag.h"
-#include "core/DebugAlloc.h"
+#include "DebugAlloc.h"
 
 #include "GroundFogableObject.h"
 

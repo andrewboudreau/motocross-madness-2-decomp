@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include "core/DebugAlloc.h"
+#include "DebugAlloc.h"
 #include "TextureLoader.h"
 #include "CollisionObject.h"
 #include "Math3D.h"

@@ -33,6 +33,17 @@
 
 #define SoundSystem() ((PCSoundInterface*)LpGame->soundInterface)
 
+//! retail-quirk: these two: overrides that only call GameObject's -> RACESOUND.md#disable-and-enable
+void RaceSound::Disable()
+{
+    GameObject::Disable();
+}
+
+void RaceSound::Enable()
+{
+    GameObject::Enable();
+}
+
 //! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
 int RaceSound::OnActivate()
 {

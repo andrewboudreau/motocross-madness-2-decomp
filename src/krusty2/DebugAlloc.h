@@ -2,7 +2,8 @@
 //
 // The debug allocator: malloc, free, calloc, realloc and operator new told
 // the caller's file and line, each charging the current allocation category.
-#pragma once
+#ifndef DEBUG_ALLOC_H
+#define DEBUG_ALLOC_H
 
 // Like malloc, with the caller's file and line; charges the current category.
 void* DebugMalloc(unsigned int size, const char* file, int line);
@@ -23,3 +24,5 @@ void operator delete(void* p, const char* file, int line);
 
 // Like realloc, with the caller's file and line.
 void* DebugRealloc(void* p, unsigned int size, const char* file, int line);
+
+#endif

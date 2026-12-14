@@ -68,6 +68,19 @@ each compared against 30 or 15 seconds. `PlayScoreSounds` `0x004e57d0` and `Play
 
 In retail order.
 
+### Disable and Enable
+
+Overrides that only call GameObject's. Retail's RaceSound vtable holds
+`0x00499ad0` (`jmp GameObject::Disable`, `0x004690a0`) in slot 4 and
+`0x00499ac0` (`jmp GameObject::Enable`, `0x004690b0`) in slot 5, where the
+base table holds GameObject's own functions. That the source had the overrides
+is strong inference from those vtable words. Camera, six other cameras and
+KrustyUI share the Disable stub and KrustyUI the Enable one: identical-code
+folding kept one copy, in krustyui.cpp's code, so their place in this file is
+not known. They were held until W4 U6 (2026-12-14), because RaceSound.h's two
+declarations move `BikeRace::CreateRacers`'s declaration-count window on their
+own ([ORIGINAL_UNITS](ORIGINAL_UNITS.md#header-arrangement)).
+
 ### UpdateRacerSounds
 
 `0x004e39b0`, exact, with two source forms worth knowing. Both "state 6"

@@ -54,6 +54,15 @@
       "symbol": "?DrawSelection@ManagedTextureGroup@@QAEHPAVPCRenderTarget@@@Z",
       "expected": [1834, 1834],
       "window": "Declaration-count window: retyping Game.h's HiResMeter global moved it to 1029, 1025 or 1828 (docs/NAMING.md, GameHiResMeterView row)."
+    },
+    {
+      "name": "QuerySegmentObstacles",
+      "source": "src/krusty2/BikeAI.cpp",
+      "va": "0x00415640",
+      "size": 6112,
+      "symbol": "?QuerySegmentObstacles@@YAHPAUVec3@@MHHPAPAVCollisionObject@@M00PAMH@Z",
+      "expected": [6063, 6112],
+      "window": "Nonexact either way (a frame-only near miss): two typedef-equivalents more ahead of it, as BaseObject::GetRefCount or GameObject::Step inline in its header give, change its frame as well (docs/ORIGINAL_UNITS.md#header-arrangement)."
     }
   ]
 }

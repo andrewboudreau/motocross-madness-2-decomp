@@ -69,7 +69,7 @@ struct KrustyUIModelRecord {                // a KrustyUI manufacturer or rider 
     int availability;                         // "Availability"
 };
 
-#include "BikeNumberPainterCore.h"
+#include "BikeNumberPainter.h"
 
 struct KrustyUIBikeRecord {
     int manufacturer;                         // index into KrustyUI's manufacturers

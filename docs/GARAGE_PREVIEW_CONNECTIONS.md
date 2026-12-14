@@ -35,11 +35,10 @@ or scene ownership; those retain separate incomplete declarations/providers.
 
 ## Painter declaration and lifetime
 
-`BikeNumberPainterCore.h` contains the existing complete 0x2c-byte painter class,
-with only pointer forward declarations. Its sheet is at zero and its ten digit
-widths begin at four. `BikeNumberPainter.h` retains its previous public includes
-and includes that core declaration. SelectGamePicProcs uses the same class
-instead of its reduced duplicate; KrustyUI's obsolete local painter class is
+`BikeNumberPainter.h` declares the complete 0x2c-byte painter class, after
+CameraRect.h and PCTextureMap.h. Its sheet is at zero and its ten digit
+widths begin at four. SelectGamePicProcs.h includes the same header (until W4 U6
+it included a `BikeNumberPainterCore.h` with only the class), not a reduced duplicate; KrustyUI's obsolete local painter class is
 removed. Constructor and destructor signatures are unchanged.
 
 The painter is nonpolymorphic and has no recovered RTTI or original class name.

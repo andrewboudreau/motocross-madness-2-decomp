@@ -6,8 +6,8 @@
 #ifndef PARTICLE_MANAGER_H
 #define PARTICLE_MANAGER_H
 
-#include "core/GameObject.h"
-#include "core/DebugAlloc.h"
+#include "GameObject.h"
+#include "DebugAlloc.h"
 
 // A COM interface (IUnknown); the destructor releases the vertex buffers
 // through it.

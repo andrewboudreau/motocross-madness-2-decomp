@@ -4363,7 +4363,7 @@ Two edits are not splits:
 
 One parameter was renamed. The first parameter of LoadParameterFile was
 `void* value` in MorphBastardModifier and `void* a` in KbMorphMod. Both are
-now `renderContext`, in MorphBastardModifierCore.h, Group0_KbMorphMod.cpp and
+now `renderContext`, in MorphBastardModifier.h, Group0_KbMorphMod.cpp and
 MorphBastardModifierNearMisses.cpp. The body passes it straight to
 D3DIMSoultreeModifier::SetRenderContext (`0x004452e0`).
 
@@ -6036,7 +6036,7 @@ Naming evidence that sat in source comments and that no row above records
 | ObjectPlacement.h, ObjectPlacement.cpp | FindObjectPlacement's parameters and its contact record | 3 | The roles come from the call sites, SoultreePhysicsBaseObject::FindPlacement (slot 11, `0x00501da0`) and KrustyBike's overrides (calls at `0x004920bb` and `0x004921b9`), beyond the decoded data flow. Tier 1: groundMask is an unsigned char, as the base caller zero-extends it with `mov al`; referenceDir and targetPoint may be null (`0x004b17f1` and `0x004b1c72` dereference targetPoint). The contact record holds the fraction first and the contact normal 8 bytes in. |
 | TextureMap.h | slots 4-20, `CreateSurface` to `DumpAllLevels` | 3 | Pure in TextureMap and named after PCTextureMap's overrides, from their DirectDraw and Direct3D calls (PCTexMap.cpp). TerrainSurfaceBase (Terrain.h) declares slots 4-11 under the same names. |
 | TextureMap.h | `averageColor` | 3 | CreateSurface stores Pixtrans's AverageColor of the converted top level there. Terrain.h's TerrainSurfaceBase view gives the field the name; Terrain's Load derives the unlit colours from it. |
-| GhostModCore.h | `timeRemaining`, `totalDuration` | 3 | Ours; only the class name is retail's (RTTI). StartFade sets both to `duration` (FLT_MAX for none); Tick counts timeRemaining down by the game's frame time, and ModifyMesh sets the vertex alpha from their ratio. |
+| GhostMod.h | `timeRemaining`, `totalDuration` | 3 | Ours; only the class name is retail's (RTTI). StartFade sets both to `duration` (FLT_MAX for none); Tick counts timeRemaining down by the game's frame time, and ModifyMesh sets the vertex alpha from their ratio. |
 | TransparencyMod.h | `appliedState`, `isTransparent`, `alpha`, `surfacesDrawn` | 3 | Ours; only the class name is retail's (RTTI). ModifyMesh latches isTransparent into appliedState after a whole level of detail, counting the surfaces drawn meanwhile, and writes `alpha` into the vertex colours while isTransparent is set; ArcadeObject's loader stores its own `alpha` there. |
 | Quantize.h | ColorMapper's members | 3 | Ours; only the class name is retail's (RTTI). The `TextureColorMapperView` rows above give the getters' offsets. |
 | BoundingBoxTreeBuild.h, BoundingBoxTreeBuild.cpp | `TreeVec3`, `TreeMatrix4`, the node, leaf, build-record and render-model types and their members; the builder's functions; `kVec3Zero`, `kVec3XAxis`, `kVec3YAxis`, `kVec3ZAxis` | 3 | Named for what the decoded code does. The unit has its `__FILE__` string but no RTTI, so no other name is attested ([BOUNDINGBOXTREE.md](BOUNDINGBOXTREE.md#box-tree-builder-evidence-and-layouts)). The render-model types are views of D3DIMSoultreeObject and its surfaces ([Wave 27](#wave-27-fields-named-by-the-view-they-share-and-the-held-back-comment-edits)). |

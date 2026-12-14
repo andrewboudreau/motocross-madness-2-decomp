@@ -22,7 +22,7 @@
 #include "PhysicsBody.h"
 #include "Terrain.h"
 
-#include "core/DebugAlloc.h"   // DebugRealloc
+#include "DebugAlloc.h"   // DebugRealloc
 #include "VectorAddAssign.h"   // Vec3AddAssignCall
 #include "CollisionOwnerType.h"
 

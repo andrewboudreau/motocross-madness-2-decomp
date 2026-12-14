@@ -57,6 +57,8 @@ class RaceSound : public GameObject {
 public:
     explicit RaceSound(int flags);
     virtual ~RaceSound();
+    virtual void Disable();
+    virtual void Enable();
     virtual int Tick(float frameTime);
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);
     virtual int OnActivate();

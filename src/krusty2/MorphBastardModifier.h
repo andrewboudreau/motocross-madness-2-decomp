@@ -76,7 +76,34 @@ struct MorphBastardObject {
     Matrix4 inverseRestMatrix;        // its inverse rest matrix
 };
 
-#include "MorphBastardModifierCore.h"
+class MorphBastardModifier : public D3DIMSoultreeModifier {
+public:
+    explicit MorphBastardModifier(int flags);
+    virtual ~MorphBastardModifier();
+    virtual int Render3D();
+    // Blends the morph targets into a copy of the mesh, which is drawn instead.
+    virtual void ModifyMesh(D3DIMSoultreeObject* object, SoultreeSurface* mesh,
+                            SoultreeSurface** out);
+
+    // Sets the render context, then loads the parameter file at `path` with the
+    // nodes of `model`.
+    MorphBastardModifier* LoadParameterFile(RenderTarget* renderContext, const char* path, SoultreeObject* model);
+    // The controller's angles from its rest pose, in degrees.
+    void ControllerAngles(MorphBastardChannel* channel, Matrix4 inverse);
+    // Updates every channel of `object`.
+    void UpdateChannels(MorphBastardObject* object);
+    // An empty hook, called with the object's index after its channels update.
+    void OnChannelsUpdated(int index);
+    // Makes meshCopy a copy of `mesh`.
+    void CopyMesh(SoultreeSurface* mesh);
+
+    SoultreeSurface* meshCopy;  // the copy ModifyMesh blends into and hands back to be drawn
+    int objectCount;                  // morph object count
+    MorphBastardObject* morphObjects;
+    Vector3* deltaSums;               // summed deltas per vertex
+    Vector3* deltaMinimums;           // smallest delta per vertex
+    Vector3* deltaMaximums;           // largest delta per vertex
+};
 
 // qsort order of MorphBastardTarget by value.
 int CompareTargets(const void* a, const void* b);

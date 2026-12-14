@@ -57,6 +57,17 @@ emits it late is open.
 
 Only the tagged definitions have an entry; the others are exact.
 
+### Render3D
+
+An override that only calls GameObject's, as MorphBastardModifier's does
+([MORPHBASTARDMODIFIER](MORPHBASTARDMODIFIER.md#render3d)): retail's slot 14
+holds the shared stub `0x004de400` (`jmp GameObject::Render3D`). Strong
+inference from that vtable word; the fold leaves its place in the file unknown,
+and the source defines it last. It was held until W4 U6 (2026-12-14), because
+ProjectedShadow.h's declaration moves `BikeRace::CreateRacers`'s
+declaration-count window on its own
+([ORIGINAL_UNITS](ORIGINAL_UNITS.md#header-arrangement)).
+
 ### The vector constants
 
 `kVec3Zero`, `kVec3XAxis`, `kVec3YAxis` and `kVec3ZAxis`: the unit's four

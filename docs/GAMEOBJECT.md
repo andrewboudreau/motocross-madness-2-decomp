@@ -6,8 +6,8 @@ overrides slot 2 (`Release`). Its constructor (`0x00468ca0`) cites
 `src/krusty2/GameObject.h` and `.cpp`; call/data bindings in
 `src/krusty2/gameobj.bindings.json`. Names are provisional.
 
-The physics include `src/krusty2/core/GameObject.h` now forwards to this
-canonical declaration. Its former duplicate classes gave identical slots
+The physics units include this header directly (until W4 U6 they reached it
+through a forwarding `core/GameObject.h`). Its former duplicate classes gave identical slots
 different symbol names and incompatible pointer/float signatures, preventing
 the implementations from satisfying physics objects at link time. Slot 11's
 float timestep is supported by physics overrides `0x0043ba70` and
