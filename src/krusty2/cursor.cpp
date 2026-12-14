@@ -114,7 +114,7 @@ failed:
 
 // A branching absolute value.
 //! codegen: not the abs intrinsic -> GAMECURSOR.md#renderpost3d
-#define UNKNOWN_ABS(x) ((x) < 0 ? -(x) : (x))
+#define BRANCHING_ABS(x) ((x) < 0 ? -(x) : (x))
 
 // RenderPost3D's drawing state.
 static RECT s_destination;
@@ -148,10 +148,10 @@ int GameCursor::RenderPost3D()
         AdjustWindowRectEx(&frame, GetWindowLongA((HWND)LpGame->windowHandle, GWL_STYLE),
                            GetMenu((HWND)LpGame->windowHandle) != NULL,
                            GetWindowLongA((HWND)LpGame->windowHandle, GWL_EXSTYLE));
-        client.left = UNKNOWN_ABS(frame.left) + window.left;
-        client.right += UNKNOWN_ABS(frame.left);
-        client.top = UNKNOWN_ABS(frame.top) + window.top;
-        client.bottom += UNKNOWN_ABS(frame.top);
+        client.left = BRANCHING_ABS(frame.left) + window.left;
+        client.right += BRANCHING_ABS(frame.left);
+        client.top = BRANCHING_ABS(frame.top) + window.top;
+        client.bottom += BRANCHING_ABS(frame.top);
         cursorX = s_mouse.x - client.left;
         cursorY = s_mouse.y - client.top;
 

@@ -23,11 +23,11 @@ static const Vector3 kVec3YAxis = Vector3(0.0f, 1.0f, 0.0f);
 static const Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 
 // A random value in [0, 1).
-#define UNKNOWN_RANDOM_UNIT() (rand() * (1.0f / 32768.0f))
+#define RANDOM_UNIT() (rand() * (1.0f / 32768.0f))
 
 // Copies as much of `source` as fits in `destination`, leaving room for
 // the terminator, and terminates it.
-#define UNKNOWN_COPY_TEXT(destination, source)                                          \
+#define COPY_FITTED_TEXT(destination, source)                                          \
     {                                                                                   \
         int length = strlen(source);                                                    \
         int count = length > (int)sizeof(destination) - 1 ? (int)sizeof(destination) - 1 : length; \
@@ -194,13 +194,13 @@ void ProCircuit::StartCareer(const char* name, int level, int classRule, int cou
         racers[i].money = startingCapital;
         racers[i].debts = 0;
         if (i > 0) {
-            int n = (int)(UNKNOWN_RANDOM_UNIT() * (racerNameCount - 1));
+            int n = (int)(RANDOM_UNIT() * (racerNameCount - 1));
             while (used[n])
-                n = (int)(UNKNOWN_RANDOM_UNIT() * (racerNameCount - 1));
-            UNKNOWN_COPY_TEXT(racers[i].racerName, racerNames[n])
+                n = (int)(RANDOM_UNIT() * (racerNameCount - 1));
+            COPY_FITTED_TEXT(racers[i].racerName, racerNames[n])
             used[n] = 1;
         } else {
-            UNKNOWN_COPY_TEXT(racers[i].racerName, LpGame->mode.profileName)
+            COPY_FITTED_TEXT(racers[i].racerName, LpGame->mode.profileName)
         }
         racers[i].raceStats = zero;
         racers[i].totalStats = zero;
@@ -212,7 +212,7 @@ void ProCircuit::StartCareer(const char* name, int level, int classRule, int cou
         if (ui->riders[rider].availability == 1)
             break;
     }
-    UNKNOWN_COPY_TEXT(racers[0].riderModel, ui->riders[rider].modelFile)
+    COPY_FITTED_TEXT(racers[0].riderModel, ui->riders[rider].modelFile)
 
     ui = LpGame->ui;
     int bike;
@@ -234,11 +234,11 @@ void ProCircuit::StartCareer(const char* name, int level, int classRule, int cou
         }
     }
 found:
-    UNKNOWN_COPY_TEXT(racers[0].bikeModel,
+    COPY_FITTED_TEXT(racers[0].bikeModel,
                       ui->manufacturers[ui->bikes[bike].manufacturer].modelFile)
-    UNKNOWN_COPY_TEXT(racers[0].bikeName,
+    COPY_FITTED_TEXT(racers[0].bikeName,
                     LpGame->ui->bikes[bike].texture)
-    UNKNOWN_COPY_TEXT(racers[0].bikeDisplayName,
+    COPY_FITTED_TEXT(racers[0].bikeDisplayName,
                     LpGame->ui->bikes[bike].displayName)
     racers[0].engineSize = LpGame->ui->bikes[bike].engineSize;
     racers[0].fourStroke = LpGame->ui->bikes[bike].fourStroke;
@@ -337,7 +337,7 @@ int ProCircuit::AdvanceAfterRace()
         sprintf(messageText, "%s\n\n%s", title, text);
         return 1;
     }
-    UNKNOWN_COPY_TEXT(messageText, text)
+    COPY_FITTED_TEXT(messageText, text)
     return 1;
 }
 
@@ -397,20 +397,20 @@ void ProCircuit::PickComputerRacers()
         KrustyUIModelRecord* rider;
         do {
             ui = LpGame->ui;
-            rider = &ui->riders[(int)(UNKNOWN_RANDOM_UNIT() * (ui->riderCount - 1))];
+            rider = &ui->riders[(int)(RANDOM_UNIT() * (ui->riderCount - 1))];
         } while (rider->uiModel || rider->availability != riderKind);
-        UNKNOWN_COPY_TEXT(racers[racer].riderModel, rider->modelFile)
+        COPY_FITTED_TEXT(racers[racer].riderModel, rider->modelFile)
 
         KrustyUIBikeRecord* bike;
         for (;;) {
             ui = LpGame->ui;
-            bike = &ui->bikes[(int)(UNKNOWN_RANDOM_UNIT() * (ui->bikeCount - 1))];
+            bike = &ui->bikes[(int)(RANDOM_UNIT() * (ui->bikeCount - 1))];
             if (bike->engineSizeSelectable)
                 continue;
             if (ui->manufacturers[bike->manufacturer].availability != bikeKind)
                 continue;
             int bikeClass = BikeClassOf(bike->engineSize);
-            float roll = UNKNOWN_RANDOM_UNIT();
+            float roll = RANDOM_UNIT();
             switch (bikeClassRule) {
             case 1:
                 if (bikeClass == 0)
@@ -432,10 +432,10 @@ void ProCircuit::PickComputerRacers()
             }
         }
     found:
-        UNKNOWN_COPY_TEXT(racers[racer].bikeModel,
+        COPY_FITTED_TEXT(racers[racer].bikeModel,
                         LpGame->ui->manufacturers[bike->manufacturer].modelFile)
-        UNKNOWN_COPY_TEXT(racers[racer].bikeName, bike->texture)
-        UNKNOWN_COPY_TEXT(racers[racer].bikeDisplayName, bike->displayName)
+        COPY_FITTED_TEXT(racers[racer].bikeName, bike->texture)
+        COPY_FITTED_TEXT(racers[racer].bikeDisplayName, bike->displayName)
         racers[racer].engineSize = bike->engineSize;
         racers[racer].fourStroke = bike->fourStroke;
     }

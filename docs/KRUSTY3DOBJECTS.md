@@ -119,7 +119,7 @@ in edi like retail and the body gives 2735 of 2796 bytes, with retail's
 three hide epilogues and its tail merges (below).
 The data flow is decoded in `tools/emu_cases/visual_cue_tick.py`.
 
-The placement block, `UNKNOWN_PLACE_CUE` (tagged `//! codegen`): retail
+The placement block, `PLACE_CUE` (tagged `//! codegen`): retail
 expands it and all its Vector3 operators in the four modes, and a macro
 reproduces that (retail's 16 calls in order, 604 of 748 instructions
 aligned); an inline member function leaves the constructor and `operator*`
@@ -138,7 +138,7 @@ Forms tried. Retail expands the placement block and every Vector3 operator
 in it in all four modes (its 16 calls are the ones below, in the same order).
 An inline member function for the block makes VC6 call the Vector3
 constructor and operator* (0x00404e60, 0x005015b0) out of line; the block
-written as a macro (UNKNOWN_PLACE_CUE) expands everything as retail does
+written as a macro (PLACE_CUE) expands everything as retail does
 (aligned instructions 299 -> 604 of 748). Retail copies the camera's third
 matrix column with integer moves into a stack vector: one function-scope
 `direction` that the placement block fills and each mode then overwrites

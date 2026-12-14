@@ -34,7 +34,7 @@ extern "C" __declspec(dllimport) void* __stdcall ShellExecuteA(void* window, con
 
 // The help files' directory, which is empty: the help files sit at the top
 // of the data directory.
-#define UNKNOWN_HELP_DIRECTORY ""
+#define HELP_DIRECTORY ""
 
 RacerSlot::RacerSlot()
 {
@@ -77,7 +77,7 @@ void RacerSlot::ClearLeft()
 }
 
 // Copies one series' track directory, cut at 255 characters.
-#define UNKNOWN_SET_DIRECTORY(index, name)                                        \
+#define SET_SERIES_DIRECTORY(index, name)                                        \
     length = strlen(name);                                                        \
     count = length > 0xff ? 0xff : length;                                        \
     strncpy(seriesDirectories[index], name, count);                                      \
@@ -123,15 +123,15 @@ TrackGameMode::TrackGameMode()
     maxOpponents = 0;
     racerCount = 0;
     championshipInProgress = 0;
-    UNKNOWN_SET_DIRECTORY(0, "Teraform\\Quarries")
-    UNKNOWN_SET_DIRECTORY(1, "Teraform\\Baja")
-    UNKNOWN_SET_DIRECTORY(2, "Teraform\\National")
-    UNKNOWN_SET_DIRECTORY(3, "Teraform\\SX")
-    UNKNOWN_SET_DIRECTORY(4, "Teraform\\Tag")
-    UNKNOWN_SET_DIRECTORY(5, "Teraform\\Enduro")
+    SET_SERIES_DIRECTORY(0, "Teraform\\Quarries")
+    SET_SERIES_DIRECTORY(1, "Teraform\\Baja")
+    SET_SERIES_DIRECTORY(2, "Teraform\\National")
+    SET_SERIES_DIRECTORY(3, "Teraform\\SX")
+    SET_SERIES_DIRECTORY(4, "Teraform\\Tag")
+    SET_SERIES_DIRECTORY(5, "Teraform\\Enduro")
 }
 
-#undef UNKNOWN_SET_DIRECTORY
+#undef SET_SERIES_DIRECTORY
 
 // Restores the default settings.
 //! nonmatching -> UIINFO.md#trackgamemoderesetdefaults
@@ -280,7 +280,7 @@ void TrackGameMode::ResetControlOptions(TrackGameControlOptions* options)
 }
 
 // Loads one resource string, cut at 127 characters.
-#define UNKNOWN_LOAD_NAME(index, id)                                              \
+#define LOAD_RESOURCE_NAME(index, id)                                              \
     LpGame->LoadResourceString(id, text, 0x80);                 \
     length = strlen(text);                                                        \
     count = length > 0x7f ? 0x7f : length;                                        \
@@ -295,19 +295,19 @@ void TrackGameMode::ReloadResourceStrings(char (*names)[0x80])
     int length;
     int count;
 
-    UNKNOWN_LOAD_NAME(1, 0x1417)
-    UNKNOWN_LOAD_NAME(2, 0x1418)
-    UNKNOWN_LOAD_NAME(3, 0x1419)
-    UNKNOWN_LOAD_NAME(4, 0x141a)
-    UNKNOWN_LOAD_NAME(5, 0x141b)
-    UNKNOWN_LOAD_NAME(6, 0x141c)
-    UNKNOWN_LOAD_NAME(7, 0x141d)
-    UNKNOWN_LOAD_NAME(8, 0x141e)
-    UNKNOWN_LOAD_NAME(9, 0x141f)
-    UNKNOWN_LOAD_NAME(0, 0x1420)
+    LOAD_RESOURCE_NAME(1, 0x1417)
+    LOAD_RESOURCE_NAME(2, 0x1418)
+    LOAD_RESOURCE_NAME(3, 0x1419)
+    LOAD_RESOURCE_NAME(4, 0x141a)
+    LOAD_RESOURCE_NAME(5, 0x141b)
+    LOAD_RESOURCE_NAME(6, 0x141c)
+    LOAD_RESOURCE_NAME(7, 0x141d)
+    LOAD_RESOURCE_NAME(8, 0x141e)
+    LOAD_RESOURCE_NAME(9, 0x141f)
+    LOAD_RESOURCE_NAME(0, 0x1420)
 }
 
-#undef UNKNOWN_LOAD_NAME
+#undef LOAD_RESOURCE_NAME
 
 // The garage tables from KrustyUI (defaults when there is none).
 void TrackGameMode::CopyGarageTables(TrackGameGarageOptions* options)
@@ -703,11 +703,11 @@ int TrackGameMode::OpenHelp(const char* topic, const char* parameters)
     char directory[0x104];
     char path[0x104];
 
-    if (FindFileDirectory((int)UNKNOWN_HELP_DIRECTORY, (char*)topic, "hlp", directory)) {
-        if (!strcmp(UNKNOWN_HELP_DIRECTORY, ""))
+    if (FindFileDirectory((int)HELP_DIRECTORY, (char*)topic, "hlp", directory)) {
+        if (!strcmp(HELP_DIRECTORY, ""))
             sprintf(name, "%s.hlp", topic);
         else
-            sprintf(name, "%s\\%s.hlp", UNKNOWN_HELP_DIRECTORY, topic);
+            sprintf(name, "%s\\%s.hlp", HELP_DIRECTORY, topic);
         if (FindDataFile(name, path)) {
             SendMessageA(LpGame->windowHandle, WM_SYSCOMMAND, SC_MINIMIZE, 0);
             ShellExecuteA(LpGame->windowHandle, NULL, path, parameters, directory, SW_SHOWNORMAL);

@@ -81,7 +81,7 @@ mismatches).
 needs `//! codegen`:
 - `COPY_TRACK_POS` copies a TrackPos field by field, so all three fields
   load before the stores, as in retail.
-- `UNKNOWN_RANDOM_UNIT`, the random number in [0, 1) (as in
+- `RANDOM_UNIT`, the random number in [0, 1) (as in
   ProCircuit.cpp), multiplies by 1/32768; its callers here and in
   UpdateGateRace then multiply by the integer 10, as retail does. A float
   scale lets VC6 fold the two constants.

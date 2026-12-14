@@ -184,9 +184,16 @@ every bike model ("Animations\UIbike\%s", "WaitB") with its plate number
 once. The characters and the shadow are their own classes; the lights use
 `LightEmitter.h`.
 
-Retail quirk: the shadow's SetLight takes the key light's vectors (`s488`,
-`s408`), not `s468` and `s478`, which are set just before it for nothing
-else.
+Retail quirk: the shadow's SetLight takes the key light's vectors
+(`keyLightPosition`, `keyLightDirection`), not `shadowLightPosition` and
+`shadowLightDirection`, which are set just before it for nothing else. The
+mirrored pair (`mirroredLightPosition`, `mirroredLightDirection`) is the key
+light's position moved 24 units along x and its direction to the focus; no
+light takes it.
+
+The six statics were named by retail offset (`s408`..`s488`) until W6 T7;
+the names follow their uses. The rename reorders them within the unit's
+`.bss` (same size); the data comparer still finds every bound symbol equal.
 
 Its six static vectors have an empty destructor (`UnknownKrustyUIVector`, a
 `Vector3` subclass), which gives the six empty exit handlers

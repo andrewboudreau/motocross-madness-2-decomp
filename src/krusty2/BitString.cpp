@@ -10,12 +10,12 @@
 // The words are stored big-endian: the first byte in memory holds the first
 // (most significant) eight bits. The shifts swap each word into host order,
 // shift it and swap it back.
-#define UNKNOWN_BIG_ENDIAN_WORD(x)                                                            \
+#define BIG_ENDIAN_WORD(x)                                                            \
     ((((((unsigned int)((unsigned char*)&(x))[0] << 8) | ((unsigned char*)&(x))[1]) << 8)     \
       | ((unsigned char*)&(x))[2]) << 8 | ((unsigned char*)&(x))[3])
 
 // Reverses the byte order of a 32-bit value.
-#define UNKNOWN_SWAP_BYTES(x) (((x) >> 24) | (((x) >> 8) & 0xff00) | (((x) << 8) & 0xff0000) | ((x) << 24))
+#define SWAP_BYTES(x) (((x) >> 24) | (((x) >> 8) & 0xff00) | (((x) << 8) & 0xff0000) | ((x) << 24))
 
 // Byte masks of the top 1..8 bits (nothing uses them).
 unsigned char g_ByteHighBitMasks[8] = {0x80, 0xc0, 0xe0, 0xf0, 0xf8, 0xfc, 0xfe, 0xff};
@@ -157,8 +157,8 @@ void GR_BitString::ShiftBitsTowardFront(int count)
     int i;
 
     value = *dst;
-    value = UNKNOWN_BIG_ENDIAN_WORD(value) << count;
-    *dst = UNKNOWN_BIG_ENDIAN_WORD(value);
+    value = BIG_ENDIAN_WORD(value) << count;
+    *dst = BIG_ENDIAN_WORD(value);
     src = dst + 1;
     for (i = words - 1; i; i--) {
         if (*src == 0) {
@@ -167,14 +167,14 @@ void GR_BitString::ShiftBitsTowardFront(int count)
             *dst++ |= ~g_WordHighBitMasks[carryShift];
             *src = g_WordHighBitMasks[carryShift];
         } else {
-            *src = UNKNOWN_BIG_ENDIAN_WORD(*src);
+            *src = BIG_ENDIAN_WORD(*src);
             value = *src >> carryShift;
             if (value)
-                *dst |= UNKNOWN_BIG_ENDIAN_WORD(value);
+                *dst |= BIG_ENDIAN_WORD(value);
             dst++;
             *src <<= count;
             if (*src)
-                *src = UNKNOWN_BIG_ENDIAN_WORD(*src);
+                *src = BIG_ENDIAN_WORD(*src);
         }
         src++;
     }
@@ -196,8 +196,8 @@ void GR_BitString::ShiftBitsTowardBack(int count)
     int i;
 
     value = *dst;
-    value = UNKNOWN_BIG_ENDIAN_WORD(value) >> count;
-    *dst++ = UNKNOWN_BIG_ENDIAN_WORD(value);
+    value = BIG_ENDIAN_WORD(value) >> count;
+    *dst++ = BIG_ENDIAN_WORD(value);
     src++;
     for (i = words - 1; i; i--) {
         src--;
@@ -207,15 +207,15 @@ void GR_BitString::ShiftBitsTowardBack(int count)
             *--dst |= g_WordHighBitMasks[count];
             *src = ~g_WordHighBitMasks[count];
         } else {
-            *src = UNKNOWN_BIG_ENDIAN_WORD(*src);
+            *src = BIG_ENDIAN_WORD(*src);
             value = *src << carryShift;
             if (value)
-                *--dst |= UNKNOWN_BIG_ENDIAN_WORD(value);
+                *--dst |= BIG_ENDIAN_WORD(value);
             else
                 dst--;
             *src >>= count;
             if (*src)
-                *src = UNKNOWN_BIG_ENDIAN_WORD(*src);
+                *src = BIG_ENDIAN_WORD(*src);
         }
     }
     if (!fillWord)
@@ -235,7 +235,7 @@ GR_BitString::GR_BitString(const void* buffer, int bits, int flag)
     field_0x14 = 0;
     g_BitReaderCursor = (unsigned int*)buffer;
     g_BitReaderBitsUsed = 0;
-    g_BitReaderWord = UNKNOWN_SWAP_BYTES(*g_BitReaderCursor);
+    g_BitReaderWord = SWAP_BYTES(*g_BitReaderCursor);
 }
 
 GR_BitString::~GR_BitString()

@@ -32,14 +32,14 @@
 #include "Parameterblocks.h"
 
 // The smaller and the larger of two ints, each operand computed once.
-//! codegen: these two are inline functions, not macros -> GAMEUI.md#minint-maxint-unknown_min-and-unknown_max
+//! codegen: these two are inline functions, not macros -> GAMEUI.md#minint-maxint-min_of-and-max_of
 static inline int MinInt(int a, int b) { return min(a, b); }
 static inline int MaxInt(int a, int b) { return max(b, a); }
 
 // The same as macros, evaluating the chosen operand twice.
-//! codegen: these two are macros -> GAMEUI.md#minint-maxint-unknown_min-and-unknown_max
-#define UNKNOWN_MIN(a, b) ((a) < (b) ? (a) : (b))
-#define UNKNOWN_MAX(a, b) ((a) < (b) ? (b) : (a))
+//! codegen: these two are macros -> GAMEUI.md#minint-maxint-min_of-and-max_of
+#define MIN_OF(a, b) ((a) < (b) ? (a) : (b))
+#define MAX_OF(a, b) ((a) < (b) ? (b) : (a))
 
 // Resizes a DebugMalloc'd block (below).
 void* ResizeDebugBlock(void* block, unsigned int size);
@@ -6413,8 +6413,8 @@ int UIDDLScrollBar::ButtonDown(int button, int position)
     if (ownerDialog->guiUser->hoverControl == this && !button && position) {
         UIListBox* list = ownerList->listPart;
         if (snapSteps) {
-            thumbOffset = (float)UNKNOWN_MIN(GetHeight() - thumbHeight,
-                                                   UNKNOWN_MAX(((int*)position)[1] - screenArea[1], 0));
+            thumbOffset = (float)MIN_OF(GetHeight() - thumbHeight,
+                                                   MAX_OF(((int*)position)[1] - screenArea[1], 0));
         } else {
             float y = (float)((int*)position)[1];
             float top = (float)screenArea[1];

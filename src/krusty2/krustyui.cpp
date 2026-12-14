@@ -85,7 +85,7 @@ int PixelFormatBytesPerPixel(int format);
 // modelFile into uiModelFile.
 
 // Copies at most size - 1 characters of `source` and terminates them.
-#define UNKNOWN_COPY_SIZED(destination, source, size)                       \
+#define COPY_SIZED(destination, source, size)                       \
     strncpy(destination, source, size);                                     \
     destination[strlen(source) < size - 1 ? strlen(source) : size - 1] = 0;
 
@@ -234,12 +234,12 @@ GameObject* KrustyUI::Create(RenderTarget* target, int showIntro)
 //! retail-quirk: the shadow's light takes the key light's vectors, not the two set just before -> KRUSTYUI.md#krustyuibuildgaragescene
 void KrustyUI::BuildGarageScene(int value)
 {
-    static UnknownKrustyUIVector s408;
-    static UnknownKrustyUIVector s438;
-    static UnknownKrustyUIVector s448;
-    static UnknownKrustyUIVector s468;
-    static UnknownKrustyUIVector s478;
-    static UnknownKrustyUIVector s488;
+    static UnknownKrustyUIVector keyLightDirection;
+    static UnknownKrustyUIVector mirroredLightDirection;
+    static UnknownKrustyUIVector mirroredLightPosition;
+    static UnknownKrustyUIVector shadowLightPosition;
+    static UnknownKrustyUIVector shadowLightDirection;
+    static UnknownKrustyUIVector keyLightPosition;
     static LightManager* lights;
     static LightEmitter* light;
     static ProjectedShadow* shadow;
@@ -284,15 +284,15 @@ void KrustyUI::BuildGarageScene(int value)
                                                NULL, NULL, 0);
         garageScene->AppendChild(light, -1);
         KrustyUIAddLight(lights, light);
-        s488 = garageFocus;
-        s488.y += 8.0f;
-        s488.x += 12.0f;
-        s408 = garageFocus - s488;
-        s448 = s488;
-        s448.x -= 24.0f;
-        s438 = garageFocus - s448;
+        keyLightPosition = garageFocus;
+        keyLightPosition.y += 8.0f;
+        keyLightPosition.x += 12.0f;
+        keyLightDirection = garageFocus - keyLightPosition;
+        mirroredLightPosition = keyLightPosition;
+        mirroredLightPosition.x -= 24.0f;
+        mirroredLightDirection = garageFocus - mirroredLightPosition;
         emitter = new(__FILE__, 304) LightEmitter(1);
-        light = emitter->Create(renderContext, 1, 0x8c8c8c, &s488, &s408, 0, 0, 0, NULL, NULL, 0);
+        light = emitter->Create(renderContext, 1, 0x8c8c8c, &keyLightPosition, &keyLightDirection, 0, 0, 0, NULL, NULL, 0);
         garageScene->AppendChild(light, -1);
         KrustyUIAddLight(lights, light);
         // The game's texture context for the garage model; halvings is set to
@@ -359,12 +359,12 @@ void KrustyUI::BuildGarageScene(int value)
         if (shadow) {
             shadow->AddCaster(static_cast<D3DIMSoultreeObject*>(manufacturers[0].uiModel->modelNode));
             shadow->AddCaster(static_cast<D3DIMSoultreeObject*>(riderPreview->modelNode));
-            s468 = garageFocus;
-            s468.y += 40.0f;
-            s468.x += 15.0f;
-            s478 = garageFocus - s468;
+            shadowLightPosition = garageFocus;
+            shadowLightPosition.y += 40.0f;
+            shadowLightPosition.x += 15.0f;
+            shadowLightDirection = garageFocus - shadowLightPosition;
             // The key light's vectors, not the two just set.
-            shadow->SetLight(reinterpret_cast<const ShadowVec3*>(&s488), reinterpret_cast<const ShadowVec3*>(&s408), 3);
+            shadow->SetLight(reinterpret_cast<const ShadowVec3*>(&keyLightPosition), reinterpret_cast<const ShadowVec3*>(&keyLightDirection), 3);
             shadow->SetShadowStrength(0x20);
             shadow->SetShadowGrey(0x20);
             pending = 0;
@@ -883,7 +883,7 @@ void KrustyUI::StepProgressBar()
 int KrustyUI::ResolveBikeFile(const char* name, char* text, int size)
 {
     char path[128];
-    UNKNOWN_COPY_SIZED(text, name, size);
+    COPY_SIZED(text, name, size);
     if (g_ResourceManager->FindItem(name, 1))
         return 1;
     if (!strrchr(name, '\\')) {
@@ -897,7 +897,7 @@ int KrustyUI::ResolveBikeFile(const char* name, char* text, int size)
     FileStream* stream = new(__FILE__, 1369) FileStream(g_ResourceManager);
     if (stream->Open(path, "r", 0)) {
         delete stream;
-        UNKNOWN_COPY_SIZED(text, path, size);
+        COPY_SIZED(text, path, size);
         return 1;
     }
     delete stream;
@@ -906,14 +906,14 @@ int KrustyUI::ResolveBikeFile(const char* name, char* text, int size)
         index = (int)(RandomUnit() * (bikeCount - 1));
     } while (bikes[index].engineSizeSelectable
              || manufacturers[bikes[index].manufacturer].availability != 3);
-    UNKNOWN_COPY_SIZED(text, bikes[index].texture, size);
+    COPY_SIZED(text, bikes[index].texture, size);
     return 0;
 }
 
 int KrustyUI::ResolveRiderFile(const char* name, char* text, int size)
 {
     char path[128];
-    UNKNOWN_COPY_SIZED(text, name, size);
+    COPY_SIZED(text, name, size);
     if (g_ResourceManager->FindItem(name, 1))
         return 1;
     if (!strrchr(name, '\\')) {
@@ -927,7 +927,7 @@ int KrustyUI::ResolveRiderFile(const char* name, char* text, int size)
     FileStream* stream = new(__FILE__, 1411) FileStream(g_ResourceManager);
     if (stream->Open(path, "r", 0)) {
         delete stream;
-        UNKNOWN_COPY_SIZED(text, path, size);
+        COPY_SIZED(text, path, size);
         return 1;
     }
     delete stream;
@@ -936,7 +936,7 @@ int KrustyUI::ResolveRiderFile(const char* name, char* text, int size)
         index = (int)(RandomUnit() * (riderCount - 1));
     } while (riders[index].uiModel
              || riders[index].availability != 3);
-    UNKNOWN_COPY_SIZED(text, riders[index].modelFile, size);
+    COPY_SIZED(text, riders[index].modelFile, size);
     return 0;
 }
 

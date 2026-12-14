@@ -64,7 +64,7 @@ class TextureChannelDifferenceBehaviorTests(unittest.TestCase):
             # the same name holding only its definition (tools/unit_source.py).
             # The unit's 16-bit pixel expansion macros precede the definition.
             text = (ROOT / 'src/krusty2/PCVideoCard.cpp').read_text(encoding='latin-1')
-            macros = source_lines(text, '#define UNKNOWN_EXPAND_555', '#define UNKNOWN_EXPAND_565')
+            macros = source_lines(text, '#define EXPAND_555', '#define EXPAND_565')
             unit = output / 'PCVideoCard.cpp'
             unit.write_text(standalone_source(ROOT / 'src/krusty2/PCVideoCard.cpp', ['MeanTextureChannelDifference'], macros), encoding='latin-1')
             for source in (str(unit), 'tests/fixtures/texture_channel_difference_compare.cpp'):

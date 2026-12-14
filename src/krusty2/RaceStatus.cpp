@@ -55,7 +55,7 @@ float g_TrackSearchBehind = 50.0f;
 
 // The C library's random number scaled to [0, 1), as in ProCircuit.cpp.
 //! codegen: callers scale it by an integer; a float scale folds the two constants -> RACESTATUS.md#updatelaprace
-#define UNKNOWN_RANDOM_UNIT() (rand() * (1.0f / 32768))
+#define RANDOM_UNIT() (rand() * (1.0f / 32768))
 
 static inline Vector3& operator-=(Vector3& a, const Vector3& b)
 {
@@ -435,11 +435,11 @@ int UpdateLapRace(RaceStatusNode** list, Track* track, float frameTime, RaceGate
                             racer->totalRunningTime = remaining * racer->lastLapTime;
                     }
                     if (previous && racer->totalRunningTime < previous->racer->totalRunningTime)
-                        racer->totalRunningTime = UNKNOWN_RANDOM_UNIT() * 10 + previous->racer->totalRunningTime + 1.0f;
+                        racer->totalRunningTime = RANDOM_UNIT() * 10 + previous->racer->totalRunningTime + 1.0f;
                     if (lapLimit == 1)
                         racer->lastLapTime = racer->totalRunningTime;
                     else if (racer->lapCount < 1)
-                        racer->lastLapTime = UNKNOWN_RANDOM_UNIT() * 10 +
+                        racer->lastLapTime = RANDOM_UNIT() * 10 +
                                              racer->race->localRacer->lastLapTime + 1.0f;
                     if (racer->lastLapTime < racer->fastestLap || racer->fastestLap <= 0.0f)
                         racer->fastestLap = racer->lastLapTime;
@@ -531,12 +531,12 @@ int UpdateGateRace(RaceStatusNode** list, RaceGate* firstGate, float frameTime, 
                         racer->totalRunningTime = remaining * racer->lastLapTime;
                 }
                 if (previous && racer->totalRunningTime < previous->racer->totalRunningTime)
-                    racer->totalRunningTime = UNKNOWN_RANDOM_UNIT() * 10 + previous->racer->totalRunningTime + 1.0f;
+                    racer->totalRunningTime = RANDOM_UNIT() * 10 + previous->racer->totalRunningTime + 1.0f;
                 if (lapLimit == 1)
                     racer->lastLapTime = racer->totalRunningTime;
                 else if (racer->lapCount < 1)
                     racer->lastLapTime =
-                        UNKNOWN_RANDOM_UNIT() * 10 + racer->race->localRacer->lastLapTime + 1.0f;
+                        RANDOM_UNIT() * 10 + racer->race->localRacer->lastLapTime + 1.0f;
                 if (racer->lastLapTime < racer->fastestLap || racer->fastestLap <= 0.0f)
                     racer->fastestLap = racer->lastLapTime;
                 racer->lapCount = lapLimit;

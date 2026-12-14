@@ -197,7 +197,7 @@ unit defines the record that follows it
 
 The header declares what the dialog procedures share.
 
-- `UNKNOWN_APPLY_BIKE_CLASS` is a macro because retail's code counts the
+- `APPLY_BIKE_CLASS` is a macro because retail's code counts the
   bands with the caller's own loop counter. The bike dialogs of
   dlgprocs.cpp, SelectGamePicProcs.cpp and ProCircuitProcs.cpp each repeat
   the block.

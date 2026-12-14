@@ -318,7 +318,7 @@ public:
     int analogAxes;                           // ChkAnalogAxes
     SessionList sessions; // enumerated sessions
     int selectedSession;                  // selected session
-    unsigned char garageOptions[0x5c];       // the garage settings (UNKNOWN_GARAGE_SETTINGS); restored from optionsBackup when a replay is left
+    unsigned char garageOptions[0x5c];       // the garage settings (GARAGE_SETTINGS); restored from optionsBackup when a replay is left
     unsigned char optionsBackup[0x5c];        // a copy of garageOptions
     unsigned char multiplayerGarageOptions[0x10ec - 0x1090]; // garage settings kept for multiplayer: saved when a multiplayer race starts, restored by MultiPlayerDlg
     int championshipInProgress;               // set when a race-mode 2 series starts (points reset); hides the race count

@@ -6139,6 +6139,46 @@ change reaches is IDENTICAL but bikerace.cpp, which is COMDAT-ORDER.
 | 3 | `kShapeCapsule` | 2 | Stored by SetCapsuleShape (`0x00432a20`) with two end points and a radius. |
 | 4 | `kShapeSphere` | 2 | Stored by SetSphereShape (`0x004329a0`) with a centre and a radius. |
 
+## Placeholder pass (W6 T7)
+
+ROADMAP W6 T7 (2026-12-13). Every remaining placeholder was checked for a
+use that fixes its meaning. Names were given only where the code says what
+the thing is.
+
+| Old | New | Evidence |
+| --- | --- | --- |
+| `UNKNOWN_GARAGE_SETTINGS`, `UNKNOWN_APPLY_BIKE_CLASS` (DialogProc.h) | `GARAGE_SETTINGS`, `APPLY_BIKE_CLASS` | The macros' own bodies: the game mode's garage options as TrackGameGarageOptions, and the bike class's garage defaults loaded into them. |
+| `UNKNOWN_BIG_ENDIAN_WORD`, `UNKNOWN_SWAP_BYTES` (BitString.cpp) | `BIG_ENDIAN_WORD`, `SWAP_BYTES` | Bodies: four bytes read most significant first; a 32-bit byte reversal. |
+| `UNKNOWN_DEGREES_TO_RADIANS`, `UNKNOWN_PLACE_CUE` (Krusty3DObjects.cpp) | `DEGREES_TO_RADIANS`, `PLACE_CUE` | `* 0.01745329f`; the cue placement block its comment describes. |
+| `UNKNOWN_SETTING_PATH` (PCGame.cpp) | `BUILD_SETTING_PATH` | Builds the registry key path of a `Sub\\Value` setting name. |
+| `UNKNOWN_EXPAND_555`, `UNKNOWN_EXPAND_565` (PCVideoCard.cpp), `UNKNOWN_ARGB` (Pixtrans.cpp) | `EXPAND_555`, `EXPAND_565`, `MAKE_ARGB` | Bodies: 555 and 565 pixels widened to 888; four channels packed a, r, g, b. |
+| `UNKNOWN_RANDOM_UNIT` (Powertrain, ProCircuit, RaceStatus) | `RANDOM_UNIT` | `rand()` scaled to [0, 1), the name wrecker.cpp's copy already has. |
+| `UNKNOWN_COPY_TEXT` (ProCircuit.cpp), `UNKNOWN_COPY_SIZED` (krustyui.cpp) | `COPY_FITTED_TEXT`, `COPY_SIZED` | Bodies: a terminated copy cut to the destination's size, and one cut to a given size. `COPY_TEXT` is already the three-argument copy in bikerace, dlgprocs and SelectGamePicProcs. |
+| `UNKNOWN_ABS` (cursor.cpp), `UNKNOWN_MIN`, `UNKNOWN_MAX` (gameui.cpp) | `BRANCHING_ABS`, `MIN_OF`, `MAX_OF` | Bodies; the abs is the branching form its tag documents. |
+| `UNKNOWN_HELP_DIRECTORY`, `UNKNOWN_SET_DIRECTORY`, `UNKNOWN_LOAD_NAME` (uiinfo.cpp) | `HELP_DIRECTORY`, `SET_SERIES_DIRECTORY`, `LOAD_RESOURCE_NAME` | Bodies: the empty help path, a series' track directory cut at 255, a resource string cut at 127. |
+| KrustyUI::BuildGarageScene's `s488`, `s408`, `s468`, `s478`, `s448`, `s438` | `keyLightPosition`, `keyLightDirection`, `shadowLightPosition`, `shadowLightDirection`, `mirroredLightPosition`, `mirroredLightDirection` | The first pair is the point light's position and direction (`emitter->Create(..., 1, 0x8c8c8c, &keyLightPosition, &keyLightDirection, ...)`) and the shadow's SetLight arguments; the second is set beside the shadow; the third is the key light moved 24 along x ([KRUSTYUI](KRUSTYUI.md#krustyuibuildgaragescene)). A local static's decorated name holds its name, so the six reorder within krustyui.obj's `.bss` (748 bytes before and after); every byte of code is the same. |
+
+The macro renames leave every object IDENTICAL or COMDAT-ORDER: a macro's
+name never reaches the object.
+
+Left, because no use fixes a meaning:
+
+- `field_0x` members: 179 names, of which 151 are only declared or stored
+  (constructor zeroing, file reads into fields nothing reads). The 28 with
+  another use are freed-only pointers (VfwDecompressor +0x00, +0x10, +0x14;
+  MediaControl +0x4c; TrackGameMode +0x25e8, a CombinedDirectoryList made
+  beside the track list and only deleted), arguments to a parameter the
+  callee ignores (UIDialog +0x180, PlayControlSound's second argument),
+  RacerStanding's two tie-breakers (CompareStandings reads them but the
+  standings code never writes them), and file fields read and never used
+  (cube faces, the scene material +0xb8, Griddraw +0x2b). Terrain +0xbe8
+  changes behaviour only when it equals 1, and every shipped terrain has 3.
+  Griddraw's +0xc9c and +0xca0 lie in the GridTerrain view.
+- The `Unknown*` types, `UnknownVirtualSlotN` slots and the statics that
+  earlier waves left, with the reasons recorded at
+  [destructor slots](#destructor-slots-the-quadtree-head-and-the-font-cache-2026-11-28) and in the wave tables
+  above; T7 found no new use for any of them.
+
 ## Vector folds
 
 ROADMAP W6 T6 (2026-12-13). The local three-float vector types that had no
@@ -6157,7 +6197,7 @@ already and stand for out-of-line copies retail calls; they keep their tags.
 | `ParticleVec3` (ParticleManager.h) | kept, `//! codegen` | Its operators are members and scale as `x * s`; with Vec3 and Vec3Ops.h (and a free LengthSquared) the exact Ticks of DustParticleEmitter, DirtChunkParticleEmitter, DirtSprayParticleEmitter and SparkParticleEmitter differ by 2, 16, 16 and 17 bytes. |
 | `ShockVec3` (Suspension.h) | kept, `//! codegen` | Re-measured: Vec3 with a free LengthSquared changes InlineShock::SolveContact 6 bytes at +0x2cb; a member LengthSquared on Vec3 moves BikeRace::CreateRacers and AddCircuitRow (2026-11-30). |
 | `CollisionVec3` (CollisionTypes.h) | kept, `//! codegen` | Member-wise operators and an out-of-line constructor ([measured](#collisionvec3-fold-measured-not-applied-2026-11-30)). |
-| `Vector3` (MatrixUtil.h) | kept, `//! codegen` | Scored 2026-12-13. Its member scale's operand order does not matter (written `scale * x`, 108 units IDENTICAL, 8 COMDAT-ORDER). `typedef Vec3 Vector3` compiles 59 of 116 units unchanged (IDENTICAL, NAME-ONLY or COMDAT-ORDER); the rest stop on SoultreeObject's paired Vec3 and Vector3 spellings of LocalToWorldPoint and SetPositionVec3 (one retail function each), and on Vector3's member `*` and `*=`, which as Vec3 need Vec3Ops.h in units that define their own: Track.cpp's file-local Vec3 operators (built through MakeVec3), FollowCam.cpp's sum (tagged `//! codegen`), and ProCircuitProcs' and SelectGamePicProcs' free `*=`, which Vec3's member `*=` makes ambiguous. That is a migration across those units and headers on the CreateRacers path, not a fold. |
+| `Vector3` (MatrixUtil.h) | kept, `//! codegen` | Scored 2026-12-13. Its member scale's operand order does not matter (written `scale * x`: 108 units IDENTICAL, 8 COMDAT-ORDER). As `typedef Vec3 Vector3` with Vec3Ops.h, SoultreeObject's paired Vector3 spellings of LocalToWorldPoint and SetPositionVec3 removed, and the 24 file-local operators that repeat Vec3Ops.h's (or Vec3's member `*=`) deleted, 127 of 135 units compile and three functions change: VehicleCamera::LookAtTargetPoint (4 bytes at +0x221, from the typedef alone), D3DIMSoultreeObject::DrawCurrentLod (22 bytes at +0x1b95) and VisualCue::Tick (2800 to 2832 bytes). Eight units still define operators of their own that differ in form (SceneManager's named temporary, Track's MakeVec3, LightEmitter's out-of-line negation, wrecker's `/`, CarProcedural's `+`) or clash with Vec3's member `-=` (FollowCam, RaceStatus, bikerace), and D3DIMPositionValue.cpp's SetPositionVec3 would become a second definition of soultree.cpp's. |
 
 ## Matrix folds
 

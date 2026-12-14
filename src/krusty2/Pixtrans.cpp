@@ -1960,7 +1960,7 @@ int ConvertPixels(void* destination, void* source, int width, int height, int de
     return 0;
 }
 
-#define UNKNOWN_ARGB(a, r, g, b) (((a) << 24) | ((r) << 16) | ((g) << 8) | (b))
+#define MAKE_ARGB(a, r, g, b) (((a) << 24) | ((r) << 16) | ((g) << 8) | (b))
 
 // The average colour of a width x height bitmap of `format` (rows of
 // `width` pixels; `stride` is unused), as 0xAARRGGBB with opaque alpha for
@@ -1989,7 +1989,7 @@ int AverageColor(void* bits, int width, int height, int stride, int format,
             }
             row += width;
         }
-        return UNKNOWN_ARGB(0xff, red * 8 / count, green * 4 / count, blue * 8 / count);
+        return MAKE_ARGB(0xff, red * 8 / count, green * 4 / count, blue * 8 / count);
     }
     case 555: {
         unsigned short* row = (unsigned short*)bits;
@@ -2002,7 +2002,7 @@ int AverageColor(void* bits, int width, int height, int stride, int format,
             }
             row += width;
         }
-        return UNKNOWN_ARGB(0xff, red * 8 / count, green * 8 / count, blue * 8 / count);
+        return MAKE_ARGB(0xff, red * 8 / count, green * 8 / count, blue * 8 / count);
     }
     case 8: {
         unsigned char* row = (unsigned char*)bits;
@@ -2015,7 +2015,7 @@ int AverageColor(void* bits, int width, int height, int stride, int format,
             }
             row += width;
         }
-        return UNKNOWN_ARGB(0xff, red / count, green / count, blue / count);
+        return MAKE_ARGB(0xff, red / count, green / count, blue / count);
     }
     case 888: {
         RgbPixel* row = (RgbPixel*)bits;
@@ -2028,7 +2028,7 @@ int AverageColor(void* bits, int width, int height, int stride, int format,
             }
             row += width;
         }
-        return UNKNOWN_ARGB(0xff, red / count, green / count, blue / count);
+        return MAKE_ARGB(0xff, red / count, green / count, blue / count);
     }
     case 8888: {
         RgbaPixel* row = (RgbaPixel*)bits;
@@ -2042,7 +2042,7 @@ int AverageColor(void* bits, int width, int height, int stride, int format,
             }
             row += width;
         }
-        return UNKNOWN_ARGB(alpha / count, red / count, green / count, blue / count);
+        return MAKE_ARGB(alpha / count, red / count, green / count, blue / count);
     }
     case 4444: {
         unsigned short* row = (unsigned short*)bits;
@@ -2056,7 +2056,7 @@ int AverageColor(void* bits, int width, int height, int stride, int format,
             }
             row += width;
         }
-        return UNKNOWN_ARGB(alpha * 16 / count, red * 16 / count, green * 16 / count, blue * 16 / count);
+        return MAKE_ARGB(alpha * 16 / count, red * 16 / count, green * 16 / count, blue * 16 / count);
     }
     default:
         return 0;

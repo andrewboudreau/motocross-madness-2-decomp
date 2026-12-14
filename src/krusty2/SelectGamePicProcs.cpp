@@ -1177,9 +1177,9 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event)
             event->handled = 1;
             LpGame->ui->OpenMenu(100);
         } else if (!_stricmp("ButRdyUser", event->controlName)) {
-            int tooBig = BikeClassOf(UNKNOWN_GARAGE_SETTINGS->engineSize) > LpGame->mode.raceSettings.maxBikeClass;
+            int tooBig = BikeClassOf(GARAGE_SETTINGS->engineSize) > LpGame->mode.raceSettings.maxBikeClass;
             if (LpGame->mode.lobbyPresetFlags)
-                tooBig = BikeClassOf(UNKNOWN_GARAGE_SETTINGS->engineSize) > 2;
+                tooBig = BikeClassOf(GARAGE_SETTINGS->engineSize) > 2;
             if (!tooBig) {
                 if (!g_LobbyReadyBlockReason)
                     g_LobbyLocalReady = !g_LobbyLocalReady;
@@ -1321,8 +1321,8 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event)
         COPY_TEXT(state.riderName, LpGame->mode.racerChoice.riderName, 0x40);
         state.bikeIndex = LpGame->mode.racerChoice.bikeIndex;
         state.requestedRacers = LpGame->mode.maxAIBikes;
-        state.engineSize = UNKNOWN_GARAGE_SETTINGS->engineSize;
-        state.fourStroke = UNKNOWN_GARAGE_SETTINGS->fourStroke;
+        state.engineSize = GARAGE_SETTINGS->engineSize;
+        state.fourStroke = GARAGE_SETTINGS->fourStroke;
         if (LpGame->mode.lobbyRank > 0 && LpGame->mode.lobbyRank < 0x65)
             LpGame->mode.plateNumber = LpGame->mode.lobbyRank;
         state.plateNumber = LpGame->mode.plateNumber;
@@ -2321,19 +2321,19 @@ void MPBikeRiderDlg::ApplyChosenBike()
     if (bike->engineSizeSelectable) {
         UIListBox* sizes = static_cast<UIDropDownList*>(FindControl("DDLEngineSize", kControlDropDownList))->listPart;
         int size = sizes->GetRowData(-1);
-        UNKNOWN_GARAGE_SETTINGS->engineSize = g_BikeClassEngineSizes[size];
-        UNKNOWN_GARAGE_SETTINGS->fourStroke = size == 2 || size == 4 ? 1 : 0;
-        UNKNOWN_APPLY_BIKE_CLASS(size, i);
+        GARAGE_SETTINGS->engineSize = g_BikeClassEngineSizes[size];
+        GARAGE_SETTINGS->fourStroke = size == 2 || size == 4 ? 1 : 0;
+        APPLY_BIKE_CLASS(size, i);
         LpGame->ui->bikes[LpGame->mode.racerChoice.bikeIndex]
-            .engineSize = UNKNOWN_GARAGE_SETTINGS->engineSize;
+            .engineSize = GARAGE_SETTINGS->engineSize;
         LpGame->ui->bikes[LpGame->mode.racerChoice.bikeIndex]
-            .fourStroke = UNKNOWN_GARAGE_SETTINGS->fourStroke;
+            .fourStroke = GARAGE_SETTINGS->fourStroke;
     } else {
         int row = bikes->GetRowData(-1);
-        UNKNOWN_GARAGE_SETTINGS->engineSize = LpGame->ui->bikes[row].engineSize;
-        UNKNOWN_GARAGE_SETTINGS->fourStroke = LpGame->ui->bikes[row].fourStroke;
-        int bikeClass = BikeClassOf(UNKNOWN_GARAGE_SETTINGS->engineSize);
-        UNKNOWN_APPLY_BIKE_CLASS(bikeClass, i);
+        GARAGE_SETTINGS->engineSize = LpGame->ui->bikes[row].engineSize;
+        GARAGE_SETTINGS->fourStroke = LpGame->ui->bikes[row].fourStroke;
+        int bikeClass = BikeClassOf(GARAGE_SETTINGS->engineSize);
+        APPLY_BIKE_CLASS(bikeClass, i);
     }
     UIEditBox* plate = static_cast<UIEditBox*>(FindControl("EditPlateNumber", kControlEditBox));
     if (LpGame->mode.lobbyRank > 0 && LpGame->mode.lobbyRank < 101) {

@@ -100,7 +100,7 @@ class BitStringShiftsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='mcm2-bitstring-shifts-') as directory:
             output=Path(directory);objects={};paths={}
             text=(ROOT/CANONICAL).read_text(encoding='latin1')
-            macro=text[text.index('#define UNKNOWN_BIG_ENDIAN_WORD'):]
+            macro=text[text.index('#define BIG_ENDIAN_WORD'):]
             macro=macro[:macro.index('\n\n')]
             unit=output/'bitstring_shifts_unit.cpp'
             unit.write_text(standalone_source(ROOT/CANONICAL,

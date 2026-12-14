@@ -907,8 +907,8 @@ int TestPartialTextureUpload(PCRenderTarget* target, Win32Rect* area, PCTextureM
 }
 
 // Expands 16-bit 5:5:5 and 5:6:5 pixels to 0xRRGGBB (low bits zero).
-#define UNKNOWN_EXPAND_555(c) (((((c) & 0x7c00) << 3 | ((c) & 0x3e0)) << 3 | ((c) & 0x1f)) << 3)
-#define UNKNOWN_EXPAND_565(c) (((((c) & 0xf800) << 3 | ((c) & 0x7e0)) << 2 | ((c) & 0x1f)) << 3)
+#define EXPAND_555(c) (((((c) & 0x7c00) << 3 | ((c) & 0x3e0)) << 3 | ((c) & 0x1f)) << 3)
+#define EXPAND_565(c) (((((c) & 0xf800) << 3 | ((c) & 0x7e0)) << 2 | ((c) & 0x1f)) << 3)
 
 // The mean absolute channel difference (1/256 units) of two
 // 16-bit textures of `first`'s size, or -1 when one cannot be locked.
@@ -938,11 +938,11 @@ float MeanTextureChannelDifference(TextureMap* first, TextureMap* second)
             int pixelB;
             count++;
             if (is555) {
-                pixelA = UNKNOWN_EXPAND_555(*a);
-                pixelB = UNKNOWN_EXPAND_555(*b);
+                pixelA = EXPAND_555(*a);
+                pixelB = EXPAND_555(*b);
             } else {
-                pixelA = UNKNOWN_EXPAND_565(*a);
-                pixelB = UNKNOWN_EXPAND_565(*b);
+                pixelA = EXPAND_565(*a);
+                pixelB = EXPAND_565(*b);
             }
             a++;
             b++;

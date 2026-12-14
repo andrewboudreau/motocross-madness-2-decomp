@@ -29,26 +29,26 @@ struct DialogEvent {
 };
 
 // The current garage settings, which the game mode keeps as bytes.
-#define UNKNOWN_GARAGE_SETTINGS ((TrackGameGarageOptions*)LpGame->mode.garageOptions)
+#define GARAGE_SETTINGS ((TrackGameGarageOptions*)LpGame->mode.garageOptions)
 
 // Loads bike class `bikeClass`'s garage defaults (KrustyUI's tables) and its
 // chosen power curve into the garage settings, counting the bands with
 // `band`. The bike dialogs of dlgprocs.cpp, SelectGamePicProcs.cpp and
 // ProCircuitProcs.cpp use it. Needs TrackGame.h and OptionProcs.h.
 //! codegen: a macro, so that the bands are counted with the caller's loop counter -> DIALOGPROCS.md#dialogproch
-#define UNKNOWN_APPLY_BIKE_CLASS(bikeClass, band)                                                     \
+#define APPLY_BIKE_CLASS(bikeClass, band)                                                     \
     {                                                                                                 \
-        UNKNOWN_GARAGE_SETTINGS->firstBand = LpGame->ui->rpmLowerLimit[bikeClass];      \
-        UNKNOWN_GARAGE_SETTINGS->lastBand = LpGame->ui->rpmUpperLimit[bikeClass];      \
-        UNKNOWN_GARAGE_SETTINGS->bandStep = LpGame->ui->rpmStep[bikeClass];      \
-        UNKNOWN_GARAGE_SETTINGS->weight = LpGame->ui->weight[bikeClass];      \
+        GARAGE_SETTINGS->firstBand = LpGame->ui->rpmLowerLimit[bikeClass];      \
+        GARAGE_SETTINGS->lastBand = LpGame->ui->rpmUpperLimit[bikeClass];      \
+        GARAGE_SETTINGS->bandStep = LpGame->ui->rpmStep[bikeClass];      \
+        GARAGE_SETTINGS->weight = LpGame->ui->weight[bikeClass];      \
         int curve = LpGame->mode.garageCurveChoice[bikeClass];                              \
         for (band = 0; band < 11; band++) {                                                           \
             if (curve < 3)                                                                            \
-                UNKNOWN_GARAGE_SETTINGS->eqBands[band] =                                           \
+                GARAGE_SETTINGS->eqBands[band] =                                           \
                     LpGame->ui->standardCurves[bikeClass][curve][band];                    \
             else                                                                                      \
-                UNKNOWN_GARAGE_SETTINGS->eqBands[band] =                                           \
+                GARAGE_SETTINGS->eqBands[band] =                                           \
                     LpGame->mode.customGarageCurves[bikeClass][curve - 3][band];             \
         }                                                                                             \
     }

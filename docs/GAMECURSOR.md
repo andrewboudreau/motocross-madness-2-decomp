@@ -34,5 +34,5 @@ Slot 15, `0x0043ed40`, exact. The two Blt branches share one
 `failed: return 0;` label (`goto failed`), and the image branch reads
 `cursorTexture` into a local; with `return 0` in each branch VC6 merges the
 two calls or turns one test into `neg/sbb/inc`. The window frame's offsets
-go through `UNKNOWN_ABS`, a branching absolute value: retail does not use
+go through `BRANCHING_ABS`, a branching absolute value: retail does not use
 the abs intrinsic here. cursor.cpp tags the macro `//! codegen`.

@@ -26,7 +26,7 @@ static inline float MaxFloat(float a, float b)
 }
 
 // A random value in [0, 1).
-#define UNKNOWN_RANDOM_UNIT() (rand() * (1.0f / 32768.0f))
+#define RANDOM_UNIT() (rand() * (1.0f / 32768.0f))
 
 EngineGearbox::EngineGearbox(const char* name, float unused, int* torqueTable, int rpmLow,
                              int rpmHigh, int rpmStep, int arg6, float riseRate, float fallRate)
@@ -178,7 +178,7 @@ EngineGearbox::EngineGearbox(const char* name, float unused, int* torqueTable, i
     throttleFraction = 0;
     shiftTimer = 0;
     driveCut = 1;
-    float random = UNKNOWN_RANDOM_UNIT();
+    float random = RANDOM_UNIT();
     upShiftRpm = random * shiftWindowWidths[currentGear] + shiftRanges[currentGear].lowerRpm;
 }
 
@@ -220,14 +220,14 @@ void EngineGearbox::AutoShift(int throttleOn, float speed)
             currentRpm = upShiftRpm;
         }
         shiftTimer = shiftTime;
-        float random = UNKNOWN_RANDOM_UNIT();
+        float random = RANDOM_UNIT();
         upShiftRpm = random * shiftWindowWidths[currentGear] + shiftRanges[currentGear].lowerRpm;
     } else if (currentGear > 0 && (currentRpm < lastUpdateRpm || currentRpm == 0.0f) && currentRpm < downShiftRpm) {
         currentGear--;
         throttleFraction = MinFloat(gearRatios[currentGear] * throttleFraction / gearRatios[currentGear + 1], 1.0f);
         currentRpm = throttleFraction * rpmHighLimit;
         shiftTimer = shiftTime;
-        float random = UNKNOWN_RANDOM_UNIT();
+        float random = RANDOM_UNIT();
         upShiftRpm = random * shiftWindowWidths[currentGear] + shiftRanges[currentGear].lowerRpm;
     } else {
         shiftTimer = 0;

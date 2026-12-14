@@ -886,7 +886,7 @@ void PCCentralBikeRiderDlg::ApplyChosenBike()
         int size = sizes->GetRowData(-1);
         LpGame->proCircuit->racers[0].engineSize = g_BikeClassEngineSizes[size];
         LpGame->proCircuit->racers[0].fourStroke = size == 2 || size == 4 ? 1 : 0;
-        UNKNOWN_APPLY_BIKE_CLASS(size, i);
+        APPLY_BIKE_CLASS(size, i);
     } else {
         int row = bikes->GetRowData(-1);
         LpGame->proCircuit->racers[0].engineSize =
@@ -894,10 +894,10 @@ void PCCentralBikeRiderDlg::ApplyChosenBike()
         LpGame->proCircuit->racers[0].fourStroke =
             LpGame->ui->bikes[row].fourStroke;
         int bikeClass = BikeClassOf(LpGame->proCircuit->racers[0].engineSize);
-        UNKNOWN_APPLY_BIKE_CLASS(bikeClass, i);
+        APPLY_BIKE_CLASS(bikeClass, i);
     }
-    UNKNOWN_GARAGE_SETTINGS->engineSize = LpGame->proCircuit->racers[0].engineSize;
-    UNKNOWN_GARAGE_SETTINGS->fourStroke = LpGame->proCircuit->racers[0].fourStroke;
+    GARAGE_SETTINGS->engineSize = LpGame->proCircuit->racers[0].engineSize;
+    GARAGE_SETTINGS->fourStroke = LpGame->proCircuit->racers[0].fourStroke;
     UIEditBox* plate = static_cast<UIEditBox*>(FindControl("EditPlateNumber", 0xb));
     _itoa(LpGame->mode.plateNumber, text, 10);
     plate->SetEditText(text);

@@ -1299,7 +1299,7 @@ void SPBikeRiderDlg::HandleEvent(DialogEvent* event)
         list->AddRow("400cc 4-stroke", BikeClassOf(400), 0);
         list->AddRow("500cc 2-stroke", BikeClassOf(500), 0);
         list->AddRow("600cc 4-stroke", BikeClassOf(600), 0);
-        list->SelectRowByData(BikeClassOf(UNKNOWN_GARAGE_SETTINGS->engineSize));
+        list->SelectRowByData(BikeClassOf(GARAGE_SETTINGS->engineSize));
         UIEditBox* edit = static_cast<UIEditBox*>(FindControl("EditPlateNumber", 0xb));
         edit->SetAcceptedCharacters("0123456789");
         LpGame->ui->ShowScene(this);
@@ -1612,22 +1612,22 @@ void SPBikeRiderDlg::ApplyChosenBike()
     if (bike->engineSizeSelectable) {
         UIListBox* sizes = static_cast<UIDropDownList*>(FindControl("DDLEngineSize", 6))->listPart;
         int size = sizes->GetRowData(-1);
-        int previous = BikeClassOf(UNKNOWN_GARAGE_SETTINGS->engineSize);
-        UNKNOWN_GARAGE_SETTINGS->engineSize = g_BikeClassEngineSizes[size];
-        UNKNOWN_GARAGE_SETTINGS->fourStroke = size == 2 || size == 4 ? 1 : 0;
-        int current = BikeClassOf(UNKNOWN_GARAGE_SETTINGS->engineSize);
+        int previous = BikeClassOf(GARAGE_SETTINGS->engineSize);
+        GARAGE_SETTINGS->engineSize = g_BikeClassEngineSizes[size];
+        GARAGE_SETTINGS->fourStroke = size == 2 || size == 4 ? 1 : 0;
+        int current = BikeClassOf(GARAGE_SETTINGS->engineSize);
         if (current != previous)
-            UNKNOWN_APPLY_BIKE_CLASS(current, i);
+            APPLY_BIKE_CLASS(current, i);
     } else {
         int row = bikes->GetRowData(-1);
-        int previous = BikeClassOf(UNKNOWN_GARAGE_SETTINGS->engineSize);
-        UNKNOWN_GARAGE_SETTINGS->engineSize =
+        int previous = BikeClassOf(GARAGE_SETTINGS->engineSize);
+        GARAGE_SETTINGS->engineSize =
             LpGame->ui->bikes[row].engineSize;
-        UNKNOWN_GARAGE_SETTINGS->fourStroke =
+        GARAGE_SETTINGS->fourStroke =
             LpGame->ui->bikes[row].fourStroke;
-        int current = BikeClassOf(UNKNOWN_GARAGE_SETTINGS->engineSize);
+        int current = BikeClassOf(GARAGE_SETTINGS->engineSize);
         if (current != previous)
-            UNKNOWN_APPLY_BIKE_CLASS(current, i);
+            APPLY_BIKE_CLASS(current, i);
     }
     UIEditBox* plate = static_cast<UIEditBox*>(FindControl("EditPlateNumber", 0xb));
     _itoa(LpGame->mode.plateNumber, text, 10);
@@ -1786,8 +1786,8 @@ void SPRaceInfoDlg::HandleEvent(DialogEvent* event)
                 LpGame->mode.SelectSeries(LpGame->mode.raceSettings.eventType);
                 LpGame->playingReplay = 1;
                 LpGame->useReplayTape = 1;
-                UNKNOWN_GARAGE_SETTINGS->engineSize = header.racers[0].engineSize;
-                UNKNOWN_GARAGE_SETTINGS->fourStroke = header.racers[0].fourStroke;
+                GARAGE_SETTINGS->engineSize = header.racers[0].engineSize;
+                GARAGE_SETTINGS->fourStroke = header.racers[0].fourStroke;
                 COPY_TEXT(LpGame->mode.replayFile, "VCRtape.dat", 0x104);
                 LeaveMenusForRace();
                 parentDialog->MarkPendingRelease();

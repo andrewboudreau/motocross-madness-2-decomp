@@ -49,7 +49,7 @@ The following are exact (35 calibration cases):
 
 The registry slots read and write values under
 `HKEY_LOCAL_MACHINE\<+0x4b8>`. A `Sub\Value` name selects a subkey.
-`UNKNOWN_SETTING_PATH` stands for the path-building code that every one of
+`BUILD_SETTING_PATH` stands for the path-building code that every one of
 them repeats. Slots 25-27 are one folded body. Names: 20
 `GetRegistryInt`, 21 `GetRegistryFloat`, 22 `GetRegistryFlag`, 23
 `GetRegistryString`, 24 `GetRegistryBinary`, 25 `SetRegistryInt` (its

@@ -91,12 +91,12 @@ The source shapes gameui.cpp and GameUi.h keep for the bytes, and the retail
 quirks they keep, in source order. Each promoted function is byte-exact only
 in its form here; the tagged definitions link their entries.
 
-### MinInt, MaxInt, UNKNOWN_MIN and UNKNOWN_MAX
+### MinInt, MaxInt, MIN_OF and MAX_OF
 
 The drag and progress code computes each operand of a minimum or maximum
 once: `MinInt` and `MaxInt` are inline functions. UIDDLScrollBar::ButtonDown
 (`0x00479a00`) calls GetHeight (slot 62) again for the chosen operand:
-`UNKNOWN_MIN` and `UNKNOWN_MAX` are macros that evaluate it twice.
+`MIN_OF` and `MAX_OF` are macros that evaluate it twice.
 
 ### g_LastMultiStateText
 

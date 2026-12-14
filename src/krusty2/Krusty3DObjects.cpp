@@ -257,14 +257,14 @@ int VisualCue::OnControlPress(ControlEvent* event, InputButtonState* entry)
     return 0;
 }
 
-#define UNKNOWN_DEGREES_TO_RADIANS(degrees) ((degrees) * 0.01745329f)
+#define DEGREES_TO_RADIANS(degrees) ((degrees) * 0.01745329f)
 
 // Places the cue at its screen position in front of the camera, rebuilding
 // the screen offsets when the field of view changed. The view direction goes
 // into the caller's `direction`, which then holds the direction to the target;
 // the cue position goes into the caller's `position`.
 //! codegen: the caller's locals, the operand order and the direct screen reads -> KRUSTY3DOBJECTS.md#visualcuetick
-#define UNKNOWN_PLACE_CUE() \
+#define PLACE_CUE() \
     { \
     direction.x = arcadeView->viewMatrix.m[0][2]; \
     direction.y = arcadeView->viewMatrix.m[1][2]; \
@@ -273,7 +273,7 @@ int VisualCue::OnControlPress(ControlEvent* event, InputButtonState* entry)
     Vector3 right = Vector3(arcadeView->viewMatrix.m[0][0], arcadeView->viewMatrix.m[1][0], arcadeView->viewMatrix.m[2][0]); \
     if (arcadeView->fieldOfView != builtFieldOfView) { \
         builtFieldOfView = arcadeView->fieldOfView; \
-        float half = (float)tan(UNKNOWN_DEGREES_TO_RADIANS(builtFieldOfView * 0.5f)) * viewDistance; \
+        float half = (float)tan(DEGREES_TO_RADIANS(builtFieldOfView * 0.5f)) * viewDistance; \
         screenOffsetX = (screenX - 0.5f) * half * 2.0f; \
         screenOffsetY = (0.5f - screenY) * arcadeView->heightWidthRatio * half * 2.0f; \
         modelScale = targetPixels * viewDistance / (arcadeView->focalLength * modelSize); \
@@ -314,7 +314,7 @@ int VisualCue::Tick(float frameTime)
                 return 1;
             }
             isVisible = 1;
-            UNKNOWN_PLACE_CUE();
+            PLACE_CUE();
             Vector3 target;
             if (cueView->raceTrack)
                 cueView->raceTrack->PointAt(cueView->localRacer->statusNode->progressPos, (Vec3*)&target);
@@ -332,7 +332,7 @@ int VisualCue::Tick(float frameTime)
     }
     case kEventBaja:
     case kEventEnduro: {
-        UNKNOWN_PLACE_CUE();
+        PLACE_CUE();
         KrustyBike* ref = LpGame->bajaEnduroEvent->raceView->raceCamera->krustyBike;
         if (!ref)
             return 1;
@@ -346,7 +346,7 @@ int VisualCue::Tick(float frameTime)
         if (!cycleCues || cueRacerCount <= 1)
             { isVisible = 0; return 1; }
         isVisible = 1;
-        UNKNOWN_PLACE_CUE();
+        PLACE_CUE();
         Vector3 target = kVec3Zero;
         for (int i = 0; i < cueRacerCount; i++) {
             if (currentRacer == i) {
@@ -363,7 +363,7 @@ int VisualCue::Tick(float frameTime)
         return 1;
     }
     case kEventTag: {
-        UNKNOWN_PLACE_CUE();
+        PLACE_CUE();
         if (LpGame->mode.raceSettings.tagBall) {
             Vector3 target;
             ((SoultreeObject*)LpGame->tagEvent->ball->sceneObject)->GetPosition((Vec3*)&target);

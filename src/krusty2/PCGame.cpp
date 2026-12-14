@@ -534,7 +534,7 @@ int PCGame::InitializeDisplay()
 
 // Builds the registry key path for a setting: the game's key, plus the
 // subkey part of a "Sub\\Value" name, which is then reduced to Value.
-#define UNKNOWN_SETTING_PATH(path, name)          \
+#define BUILD_SETTING_PATH(path, name)          \
     const char* slash = strrchr(name, '\\');      \
     strcpy(path, registryKey);                     \
     if (slash) {                                   \
@@ -840,7 +840,7 @@ int PCGame::GetRegistryInt(const char* name, int defaultValue)
 {
     unsigned long size = sizeof(int);
     char path[256];
-    UNKNOWN_SETTING_PATH(path, name)
+    BUILD_SETTING_PATH(path, name)
     void* key;
     unsigned long type;
     int value;
@@ -857,7 +857,7 @@ float PCGame::GetRegistryFloat(const char* name, float defaultValue)
 {
     unsigned long size = sizeof(float);
     char path[256];
-    UNKNOWN_SETTING_PATH(path, name)
+    BUILD_SETTING_PATH(path, name)
     void* key;
     unsigned long type;
     float value;
@@ -874,7 +874,7 @@ int PCGame::GetRegistryFlag(const char* name, int defaultValue)
 {
     unsigned long size = sizeof(int);
     char path[256];
-    UNKNOWN_SETTING_PATH(path, name)
+    BUILD_SETTING_PATH(path, name)
     void* key;
     unsigned long type;
     int value;
@@ -893,7 +893,7 @@ int PCGame::GetRegistryString(const char* name, const char* defaultValue, char* 
                               unsigned long* size)
 {
     char path[256];
-    UNKNOWN_SETTING_PATH(path, name)
+    BUILD_SETTING_PATH(path, name)
     void* key;
     unsigned long type;
     int result;
@@ -913,7 +913,7 @@ int PCGame::GetRegistryString(const char* name, const char* defaultValue, char* 
 int PCGame::GetRegistryBinary(const char* name, void* data, unsigned long* size)
 {
     char path[256];
-    UNKNOWN_SETTING_PATH(path, name)
+    BUILD_SETTING_PATH(path, name)
     void* key;
     unsigned long type;
     int result;
@@ -932,7 +932,7 @@ int PCGame::SetRegistryInt(const char* name, int value)
 {
     int result = 1;
     char path[256];
-    UNKNOWN_SETTING_PATH(path, name)
+    BUILD_SETTING_PATH(path, name)
     void* key;
     unsigned long disposition;
     if (RegCreateKeyExA(HKEY_LOCAL_MACHINE, path, 0, "", 0, KEY_ALL_ACCESS, NULL,
@@ -948,7 +948,7 @@ int PCGame::SetRegistryFloat(const char* name, int value)
 {
     int result = 1;
     char path[256];
-    UNKNOWN_SETTING_PATH(path, name)
+    BUILD_SETTING_PATH(path, name)
     void* key;
     unsigned long disposition;
     if (RegCreateKeyExA(HKEY_LOCAL_MACHINE, path, 0, "", 0, KEY_ALL_ACCESS, NULL,
@@ -964,7 +964,7 @@ int PCGame::SetRegistryFlag(const char* name, int value)
 {
     int result = 1;
     char path[256];
-    UNKNOWN_SETTING_PATH(path, name)
+    BUILD_SETTING_PATH(path, name)
     void* key;
     unsigned long disposition;
     if (RegCreateKeyExA(HKEY_LOCAL_MACHINE, path, 0, "", 0, KEY_ALL_ACCESS, NULL,
@@ -981,7 +981,7 @@ int PCGame::SetRegistryString(const char* name, const char* value)
 {
     int result = 1;
     char path[256];
-    UNKNOWN_SETTING_PATH(path, name)
+    BUILD_SETTING_PATH(path, name)
     void* key;
     unsigned long disposition;
     if (RegCreateKeyExA(HKEY_LOCAL_MACHINE, path, 0, "", 0, KEY_ALL_ACCESS, NULL,
@@ -998,7 +998,7 @@ int PCGame::SetRegistryBinary(const char* name, const void* data, unsigned long 
 {
     int result = 1;
     char path[256];
-    UNKNOWN_SETTING_PATH(path, name)
+    BUILD_SETTING_PATH(path, name)
     void* key;
     unsigned long disposition;
     if (RegCreateKeyExA(HKEY_LOCAL_MACHINE, path, 0, "", 0, KEY_ALL_ACCESS, NULL,

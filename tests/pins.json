@@ -536,7 +536,7 @@
     "eco_light:src/krusty2/krustyui.cpp": {
       "covers": ["src/krusty2/krustyui.cpp"],
       "tests": ["tests/test_eco_light_connections.py"],
-      "value": {"sections": 317, "relocations": 1847, "sha256": "c79c16eab48590137b3d8bb5c2cfb32d7444089b14a44e6902921ca5c7dc35e6"}
+      "value": {"sections": 317, "relocations": 1847, "sha256": "b742c0f9e4bab1a51f32e973f9587ecd7bf1839aab7570866721d74f7375ccc5"}
     },
     "eco_quadtree:src/krusty2/EcoSystem.cpp": {
       "covers": ["src/krusty2/EcoSystem.cpp"],
