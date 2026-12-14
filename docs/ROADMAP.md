@@ -262,7 +262,7 @@ offsets inside sentences, which S3 rewords. The 20 disagreements
 are comments about another object (18 message fields that name their source's
 offsets, one in FollowCamera.h and one in Recorder.h); S3 rewrites them.
 
-### W6. Types and names (L)
+### W6. Types and names (L; done 2026-12-13)
 
 | Batch | Work |
 |---|---|
@@ -279,7 +279,7 @@ Each batch: predict the declaration shift at the sentinels, prove with
 objproof, rekey bindings, aliases and fixtures, then build, census, vtable audit,
 `audit_bindings`, `check_signatures`.
 
-### W7. Matching (L, runs alongside)
+### W7. Matching (L, runs alongside; done 2026-12-14)
 
 170 nonexact rows on 2026-12-07 (the 168 linked bodies then, plus 0x461d60 and 0x507610): 48
 closable with a known lever, 96 register or scheduling only, 21 needing a
@@ -375,10 +375,14 @@ lever-propagation scanner (`tools/lever_scan.py`); two of the first sweep's
 eight gains held at retail's bytes (HANDOFF). Done 2026-12-08: the order
 check (a variant's stores, loads and calls in retail's order) and the loop
 and branch shape check (`tools/variant_checks.py`), which rank the mutation
-search's variants. Still to build: a frame-slot inverse search on
-`frame_layout.py`, a register-web diagnosis from /Z7 debug records and a
-shift-normalised score. The R rows need a search record and the behaviour
-proof, not more attempts.
+search's variants. Done 2026-12-14: the frame-slot inverse search
+(`tools/frame_search.py`, on `frame_layout.py`), the register-web diagnosis
+from /Z7 debug records (`tools/register_web.py`) and the shift-normalised
+score (`tools/shift_score.py`); [TOOLCHAIN](TOOLCHAIN.md#frame-search-register-webs-and-the-shift-normalised-score)
+has their results, which change no diagnosis. Every one of the 161 rows has
+a diagnosis, a search record and a passing behaviour proof, so W7's
+remaining matching is opportunistic: a row closes when a new idea or a
+tool lead holds at retail's bytes.
 
 ### W8. Docs, tests and the finish (L)
 

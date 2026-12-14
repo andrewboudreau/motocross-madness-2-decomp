@@ -108,6 +108,12 @@ before cx/cz (304). The target's note in `src/krusty2/targets.json` records
 the other sweeps: struct and split x/z forms (621 and 623) and the frame-layout
 model of the latch reloads.
 
+tools/frame_search.py (2026-12-14) agrees: after a three-use calibration of
+the disassembly's counts, its one minimal edit is x's last use after z's, the
+cz-before-cx form above (607), which moves the scheduling and not the homes.
+tools/register_web.py finds three point swaps (eax, ebx, edx at single sites),
+no variable in another register.
+
 ### QuadTree::Remove
 
 Not exact: 182/331, aligned 87/111 (re-measured 2026-12-07 with

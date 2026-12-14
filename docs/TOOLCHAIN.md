@@ -521,6 +521,54 @@ Output goes to `work/mutation-search/<VA>/`: the template, `results.jsonl`
 `tools/sweep_variants.py` command that sweeps the same template) and the best
 five as `best_<n>.cpp` and `best_<n>.diff`.
 
+## Frame search, register webs and the shift-normalised score
+
+Three diagnoses of the registry's near misses (ROADMAP W7). Each reads the
+/Z7 objects that `tools/layout_report.py` keeps in `work/layout/objects/`
+(run it first) and retail, and writes its Markdown and JSON reports under
+`work/frame_search/`, `work/register_web/` and `work/shift_score/`.
+
+```bash
+PYTHONPATH=. python tools/frame_search.py [--va 0xVA ...] [--budget 4]
+PYTHONPATH=. python tools/register_web.py [--va 0xVA ...] [--all-r]
+PYTHONPATH=. python tools/shift_score.py [--va 0xVA ...]
+```
+
+- `frame_search.py` runs VC6's slot rule ([VC6_FRAME_LAYOUT.md](VC6_FRAME_LAYOUT.md))
+  backwards: the smallest set of edits (one more or one fewer use of a
+  local, a last use moved past another local's) that gives retail's slot
+  order. The disassembly's reference counts are a proxy for VC6's use
+  counts, so when the rule does not give the candidate's own order the tool
+  first searches the smallest correction that does, and starts from there.
+  Verdicts: found, none (within the budget), in-order (the mapped locals
+  already sit in retail's order; the difference is a gap or the frame size)
+  and model-gap (no correction reproduces the candidate's order).
+- `register_web.py` aligns the two listings with registers masked and maps
+  each candidate register to the retail registers in the same operand
+  positions. A register whose other partners only appear in runs of one or
+  two operands has point swaps: a short-lived value took another scratch
+  register at that site. A longer run is a web swap: a value kept across
+  instructions lives elsewhere. S_REGISTER records name the locals VC6 kept
+  in a register for the whole function.
+- `shift_score.py` counts the retail bytes of the aligned instructions whose
+  text is equal (registers and frame offsets kept, addresses masked, the
+  candidate's relocated fields masked like retail's) and, for relative
+  jumps, whose target is the instruction aligned with retail's. One extra
+  instruction early in a function therefore costs its own bytes, not every
+  byte after it, as the strict bytes in place do. The switch tables after
+  the code are left out.
+
+Results, 2026-12-14:
+
+| Tool | Rows | Outcome |
+| --- | --- | --- |
+| frame_search | the 6 frame-shaped R rows | QuadTree::Insert: one edit after a three-use calibration, the cz-before-cx form its doc already measured (worse); Halve8: in order (two gaps differ); BoxTriangleQuery: none within 4; QuerySegmentObstacles, Scene::ReadAnimations and Terrain::QueryGround: model gaps |
+| register_web | the 57 R rows | 24 with every register on its own partner (their difference is order or frame), 18 point swaps only (every reg-only and frame+reg row), 15 with web swaps (11 scheduling, 4 spill rows) |
+| shift_score | 160 of the 161 rows (BoxCapsuleOverlap's symbol is not in its /Z7 object) | No row is hidden by a code shift: the largest rise over the census score is +0.019 (GridVertexCache::GetVertex). The census score already aligns instructions, and it gives partial credit where the shift score gives none, so 84 rows score lower here |
+
+None of the three changes a diagnosis: the R rows stay R (their webs are
+point swaps or the scheduling they already cite) and no S row moves.
+
 ## Lever scan
 
 `tools/lever_scan.py` carries levers that closed past rows to the open S rows
