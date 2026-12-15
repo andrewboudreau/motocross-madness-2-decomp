@@ -21,13 +21,15 @@ ROOT = Path(__file__).resolve().parents[1]
 SHADOW = 'src/krusty2/D3DIMSoultreeShadow.cpp'
 TREE = 'src/krusty2/soultree.cpp'
 COLLISION = 'src/krusty2/CollisionObject.cpp'
+# AccumulateBounds builds its upper corner through Vec3Call, whose body is
+# BoundingBoxTree.cpp's.
+CONSTRUCTOR = 'src/krusty2/BoundingBoxTree.cpp'
 BODIES = (
     ('void SoultreeObject::UpdateWorldMatrix(', '?UpdateWorldMatrix@SoultreeObject@@QAEXXZ', 0x4fb4f0, 858),
     ('void SoultreeObject::GetMatrixIn(', '?GetMatrixIn@SoultreeObject@@QAEXPAV1@PAUMatrix4@@@Z', 0x4fca80, 494),
     ('Vec3 SoultreeObject::LocalToWorldDirection(', '?LocalToWorldDirection@SoultreeObject@@QAE?AUVec3@@ABU2@@Z', 0x4fd5c0, 150),
     ('Vec3 SoultreeObject::LocalToWorldPoint(', '?LocalToWorldPoint@SoultreeObject@@QAE?AUVec3@@ABU2@@Z', 0x4fd660, 168),
     ('void SoultreeObject::UpdateSubtreeBounds(', '?UpdateSubtreeBounds@SoultreeObject@@QAEXXZ', 0x4fe0f0, 483),
-    ('SoultreeOolVec3::SoultreeOolVec3(', '??0SoultreeOolVec3@@QAE@MMM@Z', 0x404e60, 25),
     ('void SoultreeObject::AccumulateBounds(', '?AccumulateBounds@SoultreeObject@@QAEXPAHPAUVec3@@1PBUMatrix4@@@Z', 0x4fe2e0, 1390),
     ('void SoultreeObject::GetSubtreeBounds(', '?GetSubtreeBounds@SoultreeObject@@QAEXPAUVec3@@0@Z', 0x4fe850, 74))
 INLINE = ('static inline void SetIdentity(', 'static inline void MatrixProduct(',
@@ -71,12 +73,11 @@ class ShadowGetterConnectionsTests(unittest.TestCase):
             output = Path(directory)
             text = (ROOT / TREE).read_text()
             node = output / 'node.cpp'
-            start = text.index('struct SoultreeOolVec3 :')
-            end = text.index('\n};', start)+3
-            node.write_text('#include <string.h>\n#include "Math3D.h"\n'
+            node.write_text('#include <string.h>\n#include "Math3D.h"\n#include "Vec3Call.h"\n'
                 'void CollisionMatrixMultiply(Matrix4*,const Matrix4*,const Matrix4*);\n' +
                 '\n'.join(function_text(text, signature) for signature in INLINE) + '\n' +
-                text[start:end] + '\n' + '\n'.join(function_text(text, signature) for signature, _, _, _ in BODIES))
+                function_text((ROOT / CONSTRUCTOR).read_text(), 'Vec3Call::Vec3Call(') + '\n' +
+                '\n'.join(function_text(text, signature) for signature, _, _, _ in BODIES))
             matrix = output / 'matrix.cpp'
             matrix.write_text('#include "Math3D.h"\n' + function_text((ROOT / COLLISION).read_text(),
                               'void CollisionMatrixMultiply('))
@@ -111,7 +112,7 @@ class ShadowGetterConnectionsTests(unittest.TestCase):
             for source in (SHADOW,):
                 imports = {s.name for s in objects[source].symbols if s.section_number == 0}
                 self.assertIn(BODIES[1][1], imports)
-                self.assertIn(BODIES[7][1], imports)
+                self.assertIn(BODIES[-1][1], imports)
                 self.assertFalse(any('GetMatrixIn@D3DIMShadowCasterView' in s or 'GetBounds@D3DIMShadowCasterView' in s for s in imports))
             strict = 0
             manifest = ROOT / 'src/krusty2/targets.json'
@@ -140,7 +141,7 @@ class ShadowGetterConnectionsTests(unittest.TestCase):
             result = subprocess.run([str(exe)], capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('Shadow scene getters: 6144 real matrix, bounds, cache and alias cases passed', result.stdout)
-            print('%d strict cases, 18 dual-strict getter/helper checks, two full partial fingerprints; %s' %
+            print('%d strict cases, 16 dual-strict getter/helper checks, two full partial fingerprints; %s' %
                   (strict, result.stdout.strip()))
 
 

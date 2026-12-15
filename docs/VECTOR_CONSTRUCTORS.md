@@ -1,26 +1,34 @@
 # Out-of-line vector constructors
 
-Seven existing vector call views now have ordinary C++ constructor definitions.
-Each copies its three float arguments into `x`, `y` and `z`. Authentic VC6 SP3
-emits the complete **25-byte** retail body at `0x00404e60` for each definition.
-The views remain separate types: sharing this small body does not establish
-their original C++ identity or original translation-unit ownership.
+Retail has one out-of-line three-float vector constructor, the 25-byte body at
+`0x00404e60` (seven `mov`s and `ret 0xc`), between BackgroundImage.cpp and
+BaseObject.cpp; many units call it where the constructor would otherwise be
+expanded. The source has two definitions of it:
 
-| Existing type | Definition location |
-|---|---|
-| `CollisionVec3` | `src/krusty2/CollisionVectorConstructor.cpp` |
-| `BikeVec3Call` | `src/krusty2/Bike.cpp` |
-| `CameraVec3Call` | `src/krusty2/Camera.cpp` |
-| `CollisionVec3Call` | `src/krusty2/CollisionObject.cpp` |
-| `SoultreeOolVec3` | `src/krusty2/soultree.cpp` |
-| `Vec3Call` | `src/krusty2/BoundingBoxTree.cpp` |
-| `VehVec3Call` | `src/krusty2/Vehicle.cpp` |
+| Type | Declared in | Body |
+|---|---|---|
+| `CollisionVec3` | `src/krusty2/CollisionTypes.h` | `src/krusty2/CollisionVectorConstructor.cpp` |
+| `Vec3Call` | `src/krusty2/Vec3Call.h` | `src/krusty2/BoundingBoxTree.cpp` |
 
-Six definitions sit beside the callers' existing declarations. CollisionObject
-and CollisionPoint share the actual `CollisionVec3` declaration in
-`CollisionTypes.h`; its new provider filename and source grouping are ours.
-No declaration, inheritance, header, call-site cast or compiler pragma changes
-are required. Existing calls remain out of line under the calibrated profile.
+`Vector3Call` (below) is its Vector3 spelling, declared only and linked to
+Vec3Call's body. Authentic VC6 SP3 emits the complete retail body for each
+definition. Which unit's copy retail kept is not known: the linker keeps the
+first of identical pick-any copies, and the slot between the two units gives
+no owner. CollisionVec3 stays its own type
+([NAMING.md](NAMING.md#vector-folds)).
+
+## Vec3Call
+
+`Vec3Call.h` declares `Vec3Call`, a Vec3 whose three-float constructor is
+declared only. Bike.cpp (IntegrateSteerTorque), BikeAI.cpp, CollisionObject.cpp
+(SegmentTouchesObject), ConstraintMethodCollisionModel.cpp (ApplyContactImpulse's
+helpers), Vehicle.cpp (ApplyShockForces), soultree.cpp (AccumulateBounds) and
+BoundingBoxTreeQuery.h's helpers construct through it where retail calls
+`0x00404e60`. Until W5 S7 (2026-12-15) six of those units declared a view of
+their own (BikeVec3Call, BikeAIVec3Call, CollisionVec3Call, ConstraintVec3Call,
+VehVec3Call, SoultreeOolVec3), and four defined its body again. Each now
+includes the header where its own declaration stood; objproof finds the
+objects unchanged but for the removed copies and the renamed call targets.
 
 ## Vector3Call
 
@@ -31,7 +39,9 @@ instead of expanding the constructor: the call rounds each float argument to
 binary32, where the expanded constructor can keep a product on the x87 stack
 ([BIKERACE.md](BIKERACE.md#writerelativepositions),
 [D3DIMSOULTREE.md](D3DIMSOULTREE.md#drawcurrentlod),
-[LIGHTEMITTER.md](LIGHTEMITTER.md#helpers)). `config/game_build.json` links
+[LIGHTEMITTER.md](LIGHTEMITTER.md#helpers)). Camera.cpp (LookAt) and wrecker.cpp (SprayContactParticles and
+PushProbesOutOfBox) use it too, where they had CameraVec3Call and
+WreckerVec3Call until W5 S7. `config/game_build.json` links
 `??0Vector3Call@@QAE@MMM@Z` to Vec3Call's constructor, the same body. Each
 unit includes the header just above its first use, so the declarations
 before each function are what they were with a local copy: objproof finds
@@ -45,8 +55,7 @@ zero, four and eight, and returns the original receiver in EAX. There is no
 floating-point arithmetic or conversion. Seven NOPs separate its end at
 `0x00404e79` from the next entry at `0x00404e80`.
 
-Native layout checks confirm that all seven existing declarations occupy
-12 bytes, with the same three field offsets. Actual production COFF function
+Native layout checks confirm that both declarations occupy 12 bytes, with the same three field offsets. Actual production COFF function
 auxiliary records independently report the complete 25-byte extent; every
 provider has no body relocations. Caller relocation checks retain the expected
 constructor imports/calls. The new shared object defines only its constructor
@@ -58,20 +67,21 @@ without asserting equivalence of surrounding game classes.
 
 `tests/test_vector_constructors.py` pins the private retail image, checks the
 complete decoded extent and padding, compiles the actual sources with VC6 SP3,
-and verifies **356 strict comparisons**. It also preserves **27 complete
+and verifies **375 strict comparisons**. It also preserves **30 complete
 resolved partial-body fingerprints**, including candidate sizes and matching
 positions; these partial functions are not claimed as retail matches.
 
-The native fixture runs **72,240 cases** across all seven types. It checks the
+The native fixture runs **20,640 cases** across both types. It checks the
 entire backing storage and placement result for independent inputs, exact
 overlap and shifted overlap. Inputs include deterministic arbitrary bit
 patterns, signed zeros, infinities, normal/subnormal boundaries and NaN payloads.
 Expected values are copied as words, with no floating-point arithmetic.
 
-The shared CollisionVec3 production object executes directly. The six other
-caller translation units still depend on unfinished game functions, so the
-test extracts their unchanged declarations and constructor definitions into a
-temporary execution unit. Both the actual production objects and the extracted
+The shared CollisionVec3 production object executes directly. BoundingBoxTree.cpp
+still depends on unfinished game functions, so the test extracts Vec3Call's
+declaration and constructor definition into a temporary execution unit. The
+callers (Bike.cpp, CollisionObject.cpp, soultree.cpp, Vehicle.cpp and
+Camera.cpp) must call the shared constructor and define none of their own. Both the actual production objects and the extracted
 execution object must independently match every retail byte and full extent
 before execution. This does not substitute extracted test code in the game.
 

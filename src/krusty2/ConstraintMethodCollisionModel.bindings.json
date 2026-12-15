@@ -32,7 +32,7 @@
   "_g_ConYAxis": "0x00579850",
   "_g_ConZAxis": "0x00579820",
   "_g_ConZero": "0x00579830",
-  "??0ConstraintVec3Call@@QAE@MMM@Z": "0x00404e60",
+  "??0Vec3Call@@QAE@MMM@Z": "0x00404e60",
   "??D@YA?AUVec3@@ABU0@M@Z": "0x005015b0",
   "??D@YA?AUVec3@@MABU0@@Z": "0x00428090",
   "??H@YA?AUVec3@@ABU0@0@Z": "0x00421cb0",

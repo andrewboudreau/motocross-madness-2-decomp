@@ -221,31 +221,27 @@ static inline Vec3 ConSub(const Vec3& a, const Vec3& b)
     return r;
 }
 
-// A Vec3 built by Vec3's out-of-line constructor.
-//! codegen: the constructor called, not expanded -> CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse-helpers
-struct ConstraintVec3Call : Vec3 {
-    ConstraintVec3Call(float x_, float y_, float z_);
-};
+#include "Vec3Call.h"
 
 // a + b.
-//! codegen: built through ConstraintVec3Call -> CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse-helpers
-static inline ConstraintVec3Call ConAdd(const Vec3& a, const Vec3& b)
+//! codegen: built through Vec3Call -> CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse-helpers
+static inline Vec3Call ConAdd(const Vec3& a, const Vec3& b)
 {
-    return ConstraintVec3Call(a.x + b.x, a.y + b.y, a.z + b.z);
+    return Vec3Call(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
 // a - b.
-//! codegen: built through ConstraintVec3Call -> CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse-helpers
-static inline ConstraintVec3Call ConDiff(const Vec3& a, const Vec3& b)
+//! codegen: built through Vec3Call -> CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse-helpers
+static inline Vec3Call ConDiff(const Vec3& a, const Vec3& b)
 {
-    return ConstraintVec3Call(a.x - b.x, a.y - b.y, a.z - b.z);
+    return Vec3Call(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
 // v * s.
-//! codegen: built through ConstraintVec3Call -> CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse-helpers
-static inline ConstraintVec3Call ConScale(const Vec3& v, float s)
+//! codegen: built through Vec3Call -> CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse-helpers
+static inline Vec3Call ConScale(const Vec3& v, float s)
 {
-    return ConstraintVec3Call(v.x * s, v.y * s, v.z * s);
+    return Vec3Call(v.x * s, v.y * s, v.z * s);
 }
 
 // a x b.

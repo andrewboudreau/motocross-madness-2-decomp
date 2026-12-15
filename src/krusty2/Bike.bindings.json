@@ -6,7 +6,7 @@
   "??0DustParticleEmitter@@QAE@H@Z": "0x004b8a00",
   "??0Vec3@@QAE@MMM@Z": "0x00404e60",
   "??0SteamParticleEmitter@@QAE@H@Z": "0x004b9f40",
-  "??0BikeVec3Call@@QAE@MMM@Z": "0x00404e60",
+  "??0Vec3Call@@QAE@MMM@Z": "0x00404e60",
   "??0D3DIMSoultreeCharacter@@QAE@H@Z": "0x004455b0",
   "??0GameObject@@QAE@H@Z": "0x00468ca0",
   "??0Vehicle@@QAE@H@Z": "0x005257a0",

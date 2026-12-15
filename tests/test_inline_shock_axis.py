@@ -181,7 +181,7 @@ class InlineShockAxisTests(unittest.TestCase):
             for source,obj in [(SHOCK,shock),(BIKE,bike)]:
                 targets = json.loads(manifest.read_text())
                 selected = [t for t in targets if (manifest.parent/t['source']).resolve()==ROOT/source and t['expect']=='exact']
-                self.assertEqual(len(selected),27 if source==SHOCK else 53)
+                self.assertEqual(len(selected),27 if source==SHOCK else 52)
                 for t in selected:
                     report = compare(retail,obj,t['candidate_symbol_contains'],int(t['target_va'],0),
                                      t['target_size'],manifest.parent/t['bindings'])

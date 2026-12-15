@@ -62,7 +62,7 @@ python tools/run_physics_samples.py --strict --source src/krusty2/Bike.cpp \
 
 ## Data and views
 
-- BikeVec3Call's constructor is the 25-byte out-of-line Vec3 constructor
+- Vec3Call's constructor (Vec3Call.h) is the 25-byte out-of-line Vec3 constructor
   `0x00404e60` that several units share
   ([VECTOR_CONSTRUCTORS.md](VECTOR_CONSTRUCTORS.md)). Vec3.h's constructor is
   inline, so the view is how IntegrateSteerTorque calls the out-of-line copy
@@ -356,7 +356,7 @@ control flow;
 [PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#vehicle-and-bike-round-out)
 describes it. The shapes it needs:
 
-- BikeVec3Call and Math3D.h's out-of-line call views (Vec3SubtractCall
+- Vec3Call and Math3D.h's out-of-line call views (Vec3SubtractCall
   `0x00421d00`, Vec3ScaleCall `0x005015b0`, Vec3DotCall) give retail's
   temporary-then-copy shape; each scoped `callResult` keeps a returned
   temporary and its copy.

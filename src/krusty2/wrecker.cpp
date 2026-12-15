@@ -415,9 +415,7 @@ inline Vector3 WreckerCross(const Vector3& a, const Vector3& b)
 // PushProbesOutOfBox call.
 //! codegen: these four declared only: retail calls the out-of-line copies -> WRECKER.md#helpers
 Vector3 Vec3ScaleCall(const Vector3& v, float scale);
-struct WreckerVec3Call : Vector3 {
-    WreckerVec3Call(float x_, float y_, float z_);
-};
+#include "Vector3Call.h"
 float WreckerDotCall(const Vector3* a, const Vector3* b);
 Vector3* WreckerAddCall(Vector3* out, const Vector3* a, const Vector3* b);
 
@@ -434,7 +432,7 @@ static inline float WreckerLength(Vector3 v)
 //! codegen: the constructor called out of line -> WRECKER.md#helpers
 static inline Vector3 WreckerScaleCtorCall(const Vector3& v, float s)
 {
-    return WreckerVec3Call(v.x * s, v.y * s, v.z * s);
+    return Vector3Call(v.x * s, v.y * s, v.z * s);
 }
 
 // v / |v|, unchanged for a unit vector: the first scales in place, the
@@ -460,7 +458,7 @@ static inline Vector3 WreckerNormalizeTail(const Vector3& v)
 //! codegen: the constructor called out of line -> WRECKER.md#helpers
 static inline Vector3 WreckerAddCtorCall(const Vector3& a, const Vector3& b)
 {
-    return WreckerVec3Call(a.x + b.x, a.y + b.y, a.z + b.z);
+    return Vector3Call(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
 // The next free particle of the manager's table.

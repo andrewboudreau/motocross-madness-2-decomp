@@ -2,7 +2,7 @@
   "??0FileStream@@QAE@PAVResourceManager@@@Z": "0x00460d10",
   "??0CollisionObject@@QAE@H@Z$ehhandler": "0x00549e7b",
   "??0CollisionVec3@@QAE@MMM@Z": "0x00404e60",
-  "??0CollisionVec3Call@@QAE@MMM@Z": "0x00404e60",
+  "??0Vec3Call@@QAE@MMM@Z": "0x00404e60",
   "??0GameObjectIterator@@QAE@PAVGameObject@@HPBD@Z": "0x00469950",
   "??0GraphicsTest@@QAE@H@Z": "0x0047bc70",
   "??0Vec3@@QAE@MMM@Z": "0x00404e60",

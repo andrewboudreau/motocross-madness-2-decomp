@@ -1049,20 +1049,7 @@ void SoultreeObject::UpdateSubtreeBounds()
     subtreeBoundsHalfExtent = (hi - lo) * 0.5f;
 }
 
-// A Vec3 whose constructor is called, not expanded: AccumulateBounds builds its
-// upper corner through it.
-//! codegen: the out-of-line constructor -> SOULTREE.md#accumulatebounds
-struct SoultreeOolVec3 : public Vec3 {
-    SoultreeOolVec3(float x_, float y_, float z_);
-};
-
-// As Vec3's (x, y, z) constructor.
-SoultreeOolVec3::SoultreeOolVec3(float x_, float y_, float z_)
-{
-    x = x_;
-    y = y_;
-    z = z_;
-}
+#include "Vec3Call.h"
 
 static inline float AbsValue(float v)
 {
@@ -1115,7 +1102,7 @@ void SoultreeObject::AccumulateBounds(int* have, Vec3* lo, Vec3* hi, const Matri
         extent.z = AbsValue(ax.z) + AbsValue(ay.z) + AbsValue(az.z);
         if (*have) {
             Vec3 boxLo = center - extent;
-            Vec3 boxHi = SoultreeOolVec3(center.x + extent.x, center.y + extent.y, center.z + extent.z);
+            Vec3 boxHi = Vec3Call(center.x + extent.x, center.y + extent.y, center.z + extent.z);
             lo->x = MinValue(lo->x, boxLo.x);
             lo->y = MinValue(lo->y, boxLo.y);
             lo->z = MinValue(lo->z, boxLo.z);

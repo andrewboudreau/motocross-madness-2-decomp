@@ -24,19 +24,7 @@
 #include "FloatToIntFistp.h"
 #include "GearRatios.h"
 
-// A Vec3 built by the out-of-line constructor, at three of IntegrateSteerTorque's zero
-// pushes and for the integrator's step.
-//! codegen: the constructor is called, not expanded -> BIKE.md#integratesteertorque
-struct BikeVec3Call : Vec3 {
-    BikeVec3Call(float x_, float y_, float z_);
-};
-
-BikeVec3Call::BikeVec3Call(float x_, float y_, float z_)
-{
-    x = x_;
-    y = y_;
-    z = z_;
-}
+#include "Vec3Call.h"
 
 // What ApplyCollisionEvent reads of the collision object, the event and the other party.
 struct BikeContactSet {         // the bike's collision object after a hit
@@ -1673,7 +1661,7 @@ float Bike::IntegrateSteerTorque()
                 const Vec3& axis = (const Vec3&)rightBarContact->surfaceNormal;
                 float d = Vec3DotCall(&base, &axis);
                 if (d >= 0.0f)
-                    push = BikeVec3Call(0.0f, 0.0f, 0.0f);
+                    push = Vec3Call(0.0f, 0.0f, 0.0f);
                 else {
                     Vec3 callResult;
                     push = *Vec3ScaleCall(&callResult, &axis, -d);
@@ -1694,7 +1682,7 @@ float Bike::IntegrateSteerTorque()
             const Vec3& axis = (const Vec3&)leftBarContact->surfaceNormal;
             float d = Vec3DotCall(&base, &axis);
             if (d >= 0.0f)
-                push = BikeVec3Call(0.0f, 0.0f, 0.0f);
+                push = Vec3Call(0.0f, 0.0f, 0.0f);
             else {
                 Vec3 callResult;
                 push = *Vec3ScaleCall(&callResult, &axis, -d);
@@ -1706,7 +1694,7 @@ float Bike::IntegrateSteerTorque()
             const Vec3& axis = (const Vec3&)rightBarContact->surfaceNormal;
             float d = Vec3DotCall(&base, &axis);
             if (d >= 0.0f)
-                push = BikeVec3Call(0.0f, 0.0f, 0.0f);
+                push = Vec3Call(0.0f, 0.0f, 0.0f);
             else {
                 Vec3 callResult;
                 push = *Vec3ScaleCall(&callResult, &axis, -d);
@@ -1740,7 +1728,7 @@ float Bike::IntegrateSteerTorque()
         float gy = offset.y * steerTorqueGains.y;
         float gz = offset.z * steerTorqueGains.z;
         float k = result * stepTime;
-        Vec3 delta = BikeVec3Call(gx * k, gy * k, gz * k);
+        Vec3 delta = Vec3Call(gx * k, gy * k, gz * k);
         steerTorque += delta;
     }
 integrate:

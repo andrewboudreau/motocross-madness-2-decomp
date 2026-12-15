@@ -50,20 +50,6 @@
       "bindings": "src/krusty2/VehicleWheelAttachment.bindings.json"
     },
     {
-      "source": "src/krusty2/Vehicle.cpp",
-      "symbol": "??0VehVec3Call@@QAE@MMM@Z",
-      "va": "0x404e60",
-      "extent": 25,
-      "bindings": "src/krusty2/Vehicle.bindings.json"
-    },
-    {
-      "source": "src/krusty2/Bike.cpp",
-      "symbol": "??0BikeVec3Call@@QAE@MMM@Z",
-      "va": "0x404e60",
-      "extent": 25,
-      "bindings": "src/krusty2/Bike.bindings.json"
-    },
-    {
       "source": "src/krusty2/Bike.cpp",
       "symbol": "ComputeGroundNormalAndTurn@Bike",
       "va": "0x405db0",

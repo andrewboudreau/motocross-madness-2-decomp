@@ -85,7 +85,7 @@ defined in `Vec3.h`, `src/krusty2/CrossProduct.cpp` and
 are external definitions. `tests/test_camera_wrecker_math_connections.py`
 checks those callers, their call relocations, the providers' bytes and the
 vector and matrix layouts. SprayContactParticles and PushProbesOutOfBox build
-their vectors through a constructor of their own, `WreckerVec3Call`
+their vectors through the out-of-line constructor, `Vector3Call`
 ([Helpers](#helpers)). The math types' names and headers are provisional.
 
 Wrecker's rider pointer is a `D3DIMSoultreeCharacter`. Its primary Character
@@ -203,7 +203,7 @@ its `+0x25` byte (bitfield code: `and cl, 0xfe` and `or cl, bl`).
   expanding it. `WreckerSubtractValue`, `Vec3Normalize` and
   `CrossProductCall` serve Tick's carry-over (the last two are the shared
   definitions of [Shared model and motion calls](#shared-model-and-motion-calls));
-  `Vec3ScaleCall`, `WreckerVec3Call`, `WreckerDotCall` and `WreckerAddCall`
+  `Vec3ScaleCall`, `Vector3Call`, `WreckerDotCall` and `WreckerAddCall`
   serve SprayContactParticles and PushProbesOutOfBox. The bindings map them
   to the retail copies.
 - `WreckerScaleCtorCall` and `WreckerAddCtorCall` expand the scale and the

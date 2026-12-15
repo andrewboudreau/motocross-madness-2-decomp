@@ -204,19 +204,7 @@ int Camera::Render3D()
 struct Vec3;
 float Vec3DotCall(const Vec3* a, const Vec3* b);
 
-// A Vector3 built by the out-of-line (x, y, z) constructor.
-//! codegen: the constructor called, not expanded -> CAMERA.md#lookat
-struct CameraVec3Call : Vector3 {
-    CameraVec3Call(float x_, float y_, float z_);
-};
-
-// The constructor's out-of-line body.
-CameraVec3Call::CameraVec3Call(float x_, float y_, float z_)
-{
-    x = x_;
-    y = y_;
-    z = z_;
-}
+#include "Vector3Call.h"
 
 float FastInvSqrt(float value);
 
@@ -275,7 +263,7 @@ static inline Vector3 NormalizeInline(const Vector3& v)
     if (squared == 1.0f)
         return v;
     float scale = FastInvSqrt(squared);
-    return CameraVec3Call(scale * v.x, scale * v.y, scale * v.z);
+    return Vector3Call(scale * v.x, scale * v.y, scale * v.z);
 }
 
 // Aims the camera at `target`. Returns 0 when the target is the

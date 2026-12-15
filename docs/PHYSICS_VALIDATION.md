@@ -581,7 +581,7 @@ Large functions of the two units (all registered in `src/krusty2/targets.json`):
   pass projects the shock's spring force (+0x58) on the ground normal and a pending
   displacement impulse (+0x94 * +0x74) on the Y axis, scales both by `leanCos`, and folds
   them into the wheel's applied share, `*up` and (as a body-space x moment) `*zero`.  Its
-  inline budget is reproduced with per-site call views (`VehVec3Call` for the constructor
+  inline budget is reproduced with per-site call views (`Vec3Call` for the constructor
   `0x00404e60`, the bound `Vec3::operator+=` `0x00428060`, `Vec3DotCall`, `Vec3ScaleCall`,
   `CrossProductCall`, and the equality `0x005299e0` called at three of its four sites while
   `VehVec3EqualInline` expands the first).  The secondary-shock `*up += scratchVector2`

@@ -90,11 +90,7 @@ inline float BikeAIDotZ(const Vec3& a, const Vec3& b)
     return a.z * b.z + (a.x * b.x + (a.y * b.y));
 }
 
-// A Vec3 built by Vec3's out-of-line constructor (Math3D.h).
-//! codegen: the constructor called, not expanded -> BIKEAI.md#call-views
-struct BikeAIVec3Call : Vec3 {
-    BikeAIVec3Call(float x_, float y_, float z_);
-};
+#include "Vec3Call.h"
 
 // v normalised; returned as it is when |v|^2 is exactly 1.
 //! codegen: Vec3Normalize written inline -> BIKEAI.md#call-views
@@ -104,7 +100,7 @@ inline Vec3 BikeAINormalize(const Vec3& v)
     if (lenSq == 1.0f)
         return v;
     float invLen = FastInvSqrt(lenSq);
-    return BikeAIVec3Call(v.x * invLen, v.y * invLen, v.z * invLen);
+    return Vec3Call(v.x * invLen, v.y * invLen, v.z * invLen);
 }
 
 // Predicts the bike's motion along the AI path.
@@ -473,7 +469,7 @@ inline Vec3 BikeAINormalizeSV(const Vec3& v)
     if (lenSq == 1.0f)
         return v;
     float invLen = FastInvSqrt(lenSq);
-    return BikeAIVec3Call(invLen * v.x, invLen * v.y, invLen * v.z);
+    return Vec3Call(invLen * v.x, invLen * v.y, invLen * v.z);
 }
 
 // Squared length and dot product, summed (x + y) + z.
@@ -513,7 +509,7 @@ inline Vec3 BikeAINormalizeVS(const Vec3& v)
     if (lenSq == 1.0f)
         return v;
     float invLen = FastInvSqrt(lenSq);
-    return BikeAIVec3Call(v.x * invLen, v.y * invLen, v.z * invLen);
+    return Vec3Call(v.x * invLen, v.y * invLen, v.z * invLen);
 }
 // Vec3's out-of-line product with a float, returning by value.
 //! codegen: the product called, not expanded -> BIKEAI.md#call-views
@@ -2110,9 +2106,9 @@ int QuerySegmentObstacles(Vec3* seg, float radius, int skipVegetation, int ignor
                             } else {
                                 Vec3 p;
                                 obj->GetShapePosition((CollisionVec3*)&p);
-                                pt = BikeAIVec3Call(p.x - seg[0].x, p.y - seg[0].y, p.z - seg[0].z);
+                                pt = Vec3Call(p.x - seg[0].x, p.y - seg[0].y, p.z - seg[0].z);
                             }
-                            Vec3 step = BikeAIVec3Call(pt.x * 0.25f, pt.y * 0.25f, pt.z * 0.25f);
+                            Vec3 step = Vec3Call(pt.x * 0.25f, pt.y * 0.25f, pt.z * 0.25f);
                             *outPush += step;
                         }
                     }

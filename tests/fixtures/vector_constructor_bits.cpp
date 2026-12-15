@@ -47,11 +47,8 @@ int main() {
     for (unsigned seed = 0; seed < 2064; ++seed)
     for (int input = 0; input < 5; ++input) {
         int index = inputs[input];
-        if (!Check<CollisionVec3>(seed, index) || !Check<BikeVec3Call>(seed, index) ||
-            !Check<CameraVec3Call>(seed, index) || !Check<CollisionVec3Call>(seed, index) ||
-            !Check<SoultreeOolVec3>(seed, index) || !Check<Vec3Call>(seed, index) ||
-            !Check<VehVec3Call>(seed, index)) return 2;
-        checks += 7;
+        if (!Check<CollisionVec3>(seed, index) || !Check<Vec3Call>(seed, index)) return 2;
+        checks += 2;
     }
     printf("Vector constructors: %u raw-bit, placement and overlap cases passed\n", checks);
     return 0;

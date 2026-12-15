@@ -2306,11 +2306,7 @@ inline float CapsuleSegmentDot(const CollisionVec3& a, const CollisionVec3& b)
     return (a.x * b.x + a.y * b.y) + a.z * b.z;
 }
 
-// A Vec3 whose constructor is out of line.
-//! codegen: the segment query's arithmetic calls the constructor -> COLLISIONOBJECT.md#segmenttouchesobject
-struct CollisionVec3Call : Vec3 {
-    CollisionVec3Call(float x_, float y_, float z_);
-};
+#include "Vec3Call.h"
 
 // Does a sphere (world centre, radius and its square) touch an enabled object's
 // triangles? A hull is tested directly, a model on its bounds and then element by
@@ -2396,13 +2392,6 @@ int CapsuleTouchesObject(CollisionVec3* ends, float radius, float radiusSq, Coll
     return 0;
 }
 
-CollisionVec3Call::CollisionVec3Call(float x_, float y_, float z_)
-{
-    x = x_;
-    y = y_;
-    z = z_;
-}
-
 // Vec3 subtraction and addition, out of line.
 Vec3 SegmentSubtract(const Vec3& a, const Vec3& b);
 Vec3 SegmentAdd(const Vec3& a, const Vec3& b);
@@ -2413,15 +2402,15 @@ int SegmentBoxOverlap(const Vec3* center, const Vec3* halfExtents, Vec3 p0, Vec3
 
 static inline Vec3 SubtractCtorCall(const Vec3& a, const Vec3& b)
 {
-    return CollisionVec3Call(a.x - b.x, a.y - b.y, a.z - b.z);
+    return Vec3Call(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 static inline Vec3 AddCtorCall(const Vec3& a, const Vec3& b)
 {
-    return CollisionVec3Call(a.x + b.x, a.y + b.y, a.z + b.z);
+    return Vec3Call(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 static inline Vec3 ScaleCtorCall(const Vec3& v, float s)
 {
-    return CollisionVec3Call(v.x * s, v.y * s, v.z * s);
+    return Vec3Call(v.x * s, v.y * s, v.z * s);
 }
 
 // Distance from center to the nearest point of the segment p[0]..p[1].
@@ -2434,7 +2423,7 @@ static inline float SegmentPointDistance(const Vec3* p, const Vec3& center)
         t = 1.0f;
     else if (t <= 0.0f)
         t = 0.0f;
-    Vec3 scaled = CollisionVec3Call(d.x * t, d.y * t, d.z * t);
+    Vec3 scaled = Vec3Call(d.x * t, d.y * t, d.z * t);
     return CollisionLength(reinterpret_cast<const CollisionVec3*>(&static_cast<const Vec3&>(SegmentSubtract(center, SegmentAdd(scaled, p[0])))));
 }
 

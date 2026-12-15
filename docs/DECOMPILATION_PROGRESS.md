@@ -26,8 +26,8 @@ tractable.
 | Strict VC6 exact targets | **3062 / 3063 (100.0%)** | Unique retail address/extent pairs in the reviewed calibration run |
 | Physics runner | **1095 / 1155** strict exact | `tools/run_physics_samples.py --strict`; not part of the calibration count |
 | Canonical reconstructed implementation files | **193** | `.cpp` files under `src/krusty2/` |
-| Canonical reconstructed headers | **232** | Layout and interface declarations, including support-only headers |
-| Canonical C++ source lines | **131,044** | Physical lines in the canonical `.cpp` and `.h` files; not a completion percentage |
+| Canonical reconstructed headers | **233** | Layout and interface declarations, including support-only headers |
+| Canonical C++ source lines | **130,986** | Physical lines in the canonical `.cpp` and `.h` files; not a completion percentage |
 | Retail source-path strings | **111** | Navigation evidence; reconstructed files are not one-to-one with original TUs |
 | Recovered RTTI types | **252** | Confirmed type descriptors, not necessarily reconstructed classes |
 | Retail `.text` virtual size | **1,368,518 bytes (1.31 MiB)** | Broad code-section denominator; includes library code, thunks and padding |

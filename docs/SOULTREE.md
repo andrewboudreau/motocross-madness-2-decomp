@@ -28,8 +28,8 @@ direction transforms and their behaviour test),
 
 ## Status
 
-67 of the unit's 69 targets are strict exact under `vc6_o2_ml`, the vector
-initializers, the transpose COMDAT and SoultreeOolVec3's constructor among
+66 of the unit's 68 targets are strict exact under `vc6_o2_ml`, the vector
+initializers and the transpose COMDAT among
 them; the two `//! nonmatching` functions, SetMatrixIn and Scale, are the
 rest. [NONEXACT.md](NONEXACT.md#soultreecpp) records their scores and
 diagnoses, row 45 of [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) SetMatrixIn's
@@ -239,8 +239,8 @@ one vector as input and output: the x row reads the original, the y and z rows
 the by-value copy), hi built through Vec3's out-of-line (x, y, z) constructor,
 and MinValue and MaxValue, which keep the loaded corner on the x87 stack and
 store it unconditionally. Retail calls that constructor (`0x00404e60`,
-thiscall, `ret 0xc`); SoultreeOolVec3 declares it out of line so that VC6
-emits the call, and its body here is exact against that constructor.
+thiscall, `ret 0xc`); Vec3Call (Vec3Call.h) declares it out of line so that VC6
+emits the call ([VECTOR_CONSTRUCTORS.md](VECTOR_CONSTRUCTORS.md#vec3call)).
 
 ### GetWorldBounds
 

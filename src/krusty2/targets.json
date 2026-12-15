@@ -1270,16 +1270,6 @@
     "bindings": "BoundingBoxTree.bindings.json"
   },
   {
-    "class": "CollisionVec3Call",
-    "source": "CollisionObject.cpp",
-    "candidate_symbol_contains": "??0CollisionVec3Call@@QAE@MMM@Z",
-    "target_va": "0x00404e60",
-    "target_size": 25,
-    "expect": "exact",
-    "bindings": "CollisionObject.bindings.json",
-    "notes": "Complete xyz constructor for the existing provisional call-view type; no shared class identity or original TU ownership inferred."
-  },
-  {
     "class": "CollisionObject",
     "source": "CollisionObject.cpp",
     "candidate_symbol_contains": "CollisionHullShape_Free",
@@ -5260,16 +5250,6 @@
     "bindings": "TerrainShadow.bindings.json"
   },
   {
-    "class": "SoultreeOolVec3",
-    "source": "soultree.cpp",
-    "candidate_symbol_contains": "??0SoultreeOolVec3@@QAE@MMM@Z",
-    "target_va": "0x00404e60",
-    "target_size": 25,
-    "expect": "exact",
-    "bindings": "soultree.bindings.json",
-    "notes": "Complete xyz constructor for the existing provisional call-view type; no shared class identity or original TU ownership inferred."
-  },
-  {
     "candidate_symbol_contains": "?ResolveContactImpulse@@YAXMMPAVSoultreeObject@@",
     "target_va": "0x00500220",
     "target_size": 639,
@@ -7247,26 +7227,6 @@
     "expect": "exact",
     "notes": "Normalised cross product with fallback; strict exact once the x scale reads its component through a local stored after the FastInvSqrt call (see Tire.cpp).",
     "bindings": "Tire.bindings.json"
-  },
-  {
-    "class": "VehVec3Call",
-    "source": "Vehicle.cpp",
-    "candidate_symbol_contains": "??0VehVec3Call@@QAE@MMM@Z",
-    "target_va": "0x00404e60",
-    "target_size": 25,
-    "expect": "exact",
-    "bindings": "Vehicle.bindings.json",
-    "notes": "Complete xyz constructor for the existing provisional call-view type; no shared class identity or original TU ownership inferred."
-  },
-  {
-    "class": "BikeVec3Call",
-    "source": "Bike.cpp",
-    "candidate_symbol_contains": "??0BikeVec3Call@@QAE@MMM@Z",
-    "target_va": "0x00404e60",
-    "target_size": 25,
-    "expect": "exact",
-    "bindings": "Bike.bindings.json",
-    "notes": "Complete xyz constructor for the existing provisional call-view type; no shared class identity or original TU ownership inferred."
   },
   {
     "class": "Bike",

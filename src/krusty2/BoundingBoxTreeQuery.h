@@ -114,10 +114,7 @@ inline void InvertRigid(Matrix4* m)
 // ---------------------------------------------------------------------------------------
 
 // Vec3's constructor, out of line.
-//! codegen: the constructor called, not expanded -> BOUNDINGBOXTREEQUERY.md#helpers
-struct Vec3Call : Vec3 {
-    Vec3Call(float x_, float y_, float z_);
-};
+#include "Vec3Call.h"
 
 // Vec3's operator+=, out of line.
 #include "VectorAddAssign.h"

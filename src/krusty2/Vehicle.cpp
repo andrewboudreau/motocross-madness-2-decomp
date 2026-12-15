@@ -1569,25 +1569,13 @@ int __cdecl VehVec3Equal(const Vec3* a, const Vec3* b)
     return 0;
 }
 
-// A Vec3 built by the out-of-line constructor, as ApplyShockForces builds them.
-//! codegen: constructs through the out-of-line constructor -> VEHICLE.md#applyshockforces
-struct VehVec3Call : Vec3 {
-    VehVec3Call(float x_, float y_, float z_);
-};
-
-// The constructor's out-of-line body.
-VehVec3Call::VehVec3Call(float x_, float y_, float z_)
-{
-    x = x_;
-    y = y_;
-    z = z_;
-}
+#include "Vec3Call.h"
 
 // v * s around the out-of-line constructor.
 //! codegen: the nested expansion is the first the budget drops -> VEHICLE.md#applyshockforces
 static inline Vec3 VehScaleCtorCall(const Vec3& v, float s)
 {
-    return VehVec3Call(s * v.x, s * v.y, s * v.z);
+    return Vec3Call(s * v.x, s * v.y, s * v.z);
 }
 // VehVec3Equal written out.
 //! codegen: expanded, for the first use in ApplyShockForces -> VEHICLE.md#applyshockforces

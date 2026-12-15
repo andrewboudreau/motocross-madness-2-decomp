@@ -16,13 +16,6 @@
   "caller_strict": [
     {
       "source": "src/krusty2/Bike.cpp",
-      "symbol": "??0BikeVec3Call@@QAE@MMM@Z",
-      "target_va": "0x00404e60",
-      "target_size": 25,
-      "bindings": "src/krusty2/Bike.bindings.json"
-    },
-    {
-      "source": "src/krusty2/Bike.cpp",
       "symbol": "ComputeGroundNormalAndTurn@Bike",
       "target_va": "0x00405db0",
       "target_size": 724,
@@ -377,13 +370,6 @@
       "target_va": "0x00407980",
       "target_size": 60,
       "bindings": "src/krusty2/Bike.bindings.json"
-    },
-    {
-      "source": "src/krusty2/Vehicle.cpp",
-      "symbol": "??0VehVec3Call@@QAE@MMM@Z",
-      "target_va": "0x00404e60",
-      "target_size": 25,
-      "bindings": "src/krusty2/Vehicle.bindings.json"
     },
     {
       "source": "src/krusty2/Vehicle.cpp",

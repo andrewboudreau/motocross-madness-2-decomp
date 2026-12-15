@@ -20,14 +20,18 @@ from tools.run_calibration import CASES
 ROOT = Path(__file__).resolve().parents[1]
 VIEWS = (
     ('CollisionVec3', 'src/krusty2/CollisionVectorConstructor.cpp', 'src/krusty2/CollisionTypes.h'),
-    ('BikeVec3Call', 'src/krusty2/Bike.cpp', 'src/krusty2/Bike.cpp'),
-    ('CameraVec3Call', 'src/krusty2/Camera.cpp', 'src/krusty2/Camera.cpp'),
-    ('CollisionVec3Call', 'src/krusty2/CollisionObject.cpp', 'src/krusty2/CollisionObject.cpp'),
-    ('SoultreeOolVec3', 'src/krusty2/soultree.cpp', 'src/krusty2/soultree.cpp'),
-    ('Vec3Call', 'src/krusty2/BoundingBoxTree.cpp', 'src/krusty2/BoundingBoxTreeQuery.h'),
-    ('VehVec3Call', 'src/krusty2/Vehicle.cpp', 'src/krusty2/Vehicle.cpp'),
+    ('Vec3Call', 'src/krusty2/BoundingBoxTree.cpp', 'src/krusty2/Vec3Call.h'),
 )
-SOURCES = tuple(v[1] for v in VIEWS) + (
+# Units that construct through the shared views without defining them (W5 S7
+# folded their own copies of the body onto Vec3Call and Vector3Call).
+CALLERS = (
+    ('src/krusty2/Bike.cpp', 'Vec3Call'),
+    ('src/krusty2/CollisionObject.cpp', 'Vec3Call'),
+    ('src/krusty2/soultree.cpp', 'Vec3Call'),
+    ('src/krusty2/Vehicle.cpp', 'Vec3Call'),
+    ('src/krusty2/Camera.cpp', 'Vector3Call'),
+)
+SOURCES = tuple(v[1] for v in VIEWS) + tuple(c[0] for c in CALLERS) + (
     'src/krusty2/CollisionPoint.cpp',
 )
 # Complete resolved fingerprints captured before adding any constructor bodies, pinned
@@ -133,6 +137,12 @@ class VectorConstructorTests(unittest.TestCase):
                 if name != 'CollisionVec3':
                     self.assertIn(symbol, {objects[source].symbol_by_index[r.symbol_index].name
                                            for r in objects[source].relocations if r.type == 20})
+            for source, name in CALLERS:
+                symbol = '??0' + name + '@@QAE@MMM@Z'
+                obj = objects[source]
+                self.assertIn(symbol, {obj.symbol_by_index[r.symbol_index].name
+                                       for r in obj.relocations if r.type == 20}, source)
+                self.assertFalse(any(s.name == symbol and s.section_number > 0 for s in obj.symbols), source)
             shared = objects[VIEWS[0][1]]
             self.assertEqual({s.name for s in shared.symbols if s.storage_class == 2 and s.section_number > 0},
                              {'??0CollisionVec3@@QAE@MMM@Z'})
@@ -180,7 +190,7 @@ class VectorConstructorTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertIn('Vector constructors: 72240 raw-bit, placement and overlap cases passed', result.stdout)
+            self.assertIn('Vector constructors: 20640 raw-bit, placement and overlap cases passed', result.stdout)
             print(f'{strict_count} strict checks and {partial_count} complete partial fingerprints; ' + result.stdout.strip())
 
 

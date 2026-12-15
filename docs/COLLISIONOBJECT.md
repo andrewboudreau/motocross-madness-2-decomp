@@ -543,7 +543,7 @@ instructions; [NONEXACT.md](NONEXACT.md#collisionobjectcpp) has the diagnosis.
   length go to the out-of-line Vec3DotCall and CollisionLength.
 - The operators the pre-test calls are by-value views of the out-of-line Vec3
   operators: subtract `0x00421d00`, add `0x00421cb0`, dot `0x0040ae30`, length
-  `0x00435ec0`. The arithmetic after a hit goes through CollisionVec3Call, a
+  `0x00435ec0`. The arithmetic after a hit goes through Vec3Call (Vec3Call.h), a
   Vec3 whose constructor is the out-of-line `0x00404e60`, because retail calls
   that constructor inside the expanded operators.
 - The hull case expands the rigid inverse (CollisionInvertRigidInPlace); the

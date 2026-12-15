@@ -26,7 +26,7 @@
     "src/krusty2/Camera.h": {"placeholder-name": 6},
     "src/krusty2/CarProcedural.cpp": {"placeholder-name": 10, "reinterpret-cast": 13},
     "src/krusty2/CarProcedural.h": {"placeholder-name": 8},
-    "src/krusty2/CollisionCharacter.cpp": {"placeholder-name": 3},
+    "src/krusty2/CollisionCharacter.cpp": {"placeholder-name": 2},
     "src/krusty2/CollisionCharacter.h": {"placeholder-name": 3},
     "src/krusty2/CollisionObject.cpp": {"placeholder-name": 2, "reinterpret-cast": 119},
     "src/krusty2/CollisionObject.h": {"placeholder-name": 2},

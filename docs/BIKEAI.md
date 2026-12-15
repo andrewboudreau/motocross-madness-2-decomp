@@ -71,7 +71,7 @@ matching copy of the four near misses, which used the other forms:
 The vegetation patches in `0x00415640` are called through `Vegetation`
 (`src/krusty2/Vegetation.h`, `0x00457080`/`0x004570a0`) directly; the
 quadtree object is the vegetation's first base. The call views of the out-of-line
-Vec3 constructor (`BikeAIVec3Call`, `0x00404e60`) and of `operator*(const Vec3&,
+Vec3 constructor (`Vec3Call`, Vec3Call.h, `0x00404e60`) and of `operator*(const Vec3&,
 float)` (`BikeAIVec3Scale`, `0x005015b0`) stay declarations; `config/game_build.json`
 links them to the real definitions, and the five obstacle debug segments to
 `BikeRaceDebugState.cpp`'s `Vector3` arrays.
@@ -131,7 +131,7 @@ target speed is computed from them anyway, as in retail.
 
 ### Call views
 
-`BikeAIVec3Call` and `BikeAIVec3Scale` are declared, not defined (see
+`Vec3Call` and `BikeAIVec3Scale` are declared, not defined (see
 [Behaviour before bytes](#behaviour-before-bytes)), so VC6 calls the out-of-line
 constructor `0x00404e60` and `operator*` `0x005015b0` where retail does. The inline
 length and normalise helpers call them, and the dot product `0x0040ae30`
@@ -522,7 +522,7 @@ Tried without effect on those: `k * d` / `10.0f * d` / `push * d` in each of the
 six update statements (64 combinations, identical code), parenthesised, integer,
 named-local, per-block local and negated zero vectors; `p` and the outPoint
 temporary at function scope instead of block scope, a named `v` in the segment-
-length blocks and an inline `*outPush += BikeAIVec3Call(...)` instead of the named
+length blocks and an inline `*outPush += Vec3Call(...)` instead of the named
 step (32-variant sweep: function-scope `p` 6051, function-scope outPoint
 temporary worse, the others identical).
 0..17 dead initialised int locals at the top change nothing; nor do the single-value

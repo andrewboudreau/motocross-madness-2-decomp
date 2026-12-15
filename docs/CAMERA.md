@@ -65,7 +65,7 @@ place, in any term order, give the wrong x87 operand order.
 z is stored through the member: that gives the cross product's fld/fmul
 operand order (all three stores through the reference score 675/690, none
 659/690). The right vector is normalised through
-`CameraVec3Call`, a call of the out-of-line constructor
+`Vector3Call` (Vector3Call.h), a call of the out-of-line constructor
 ([VECTOR_CONSTRUCTORS.md](VECTOR_CONSTRUCTORS.md)).
 
 ### UpdateMatrices

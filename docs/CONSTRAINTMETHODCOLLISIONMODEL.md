@@ -101,8 +101,8 @@ the Vec3 constructor and the operators out of line
 
 - ConSub builds a named result with no constructor call: retail keeps
   vel - prev on the x87 stack.
-- ConAdd, ConDiff and ConScale return through ConstraintVec3Call, as retail
-  calls the constructor there. ConstraintVec3Call is the call view of Vec3's
+- ConAdd, ConDiff and ConScale return through Vec3Call (Vec3Call.h), as retail
+  calls the constructor there. Vec3Call is the call view of Vec3's
   out-of-line constructor `0x00404e60` (thiscall, `ret 0xc`): declared only,
   and bound to it.
 - ConCross and ConRotate are CrossProduct and the rotation `0x0043ca20`

@@ -78,9 +78,9 @@ class CameraWreckerMathConnections(unittest.TestCase):
                       '?WreckerNormalizeCall@@YA?AUVector3@@ABU1@@Z'}
             for name in ('FollowCam', 'wrecker'):
                 self.assertFalse(former & {s.name for s in objects[name].symbols})
-            # Tick uses the shared constructor; only the two near misses keep
-            # their own call-only constructor view.
-            view = '??0WreckerVec3Call@@QAE@MMM@Z'
+            # Tick uses the shared constructor; only the two near misses call
+            # it through the call-only Vector3Call view.
+            view = '??0Vector3Call@@QAE@MMM@Z'
             self.assertNotIn(view, calls('wrecker', '?Tick@Wrecker@@UAEHM@Z'))
             self.assertIn(view, calls('wrecker', '?SprayContactParticles@Wrecker@@QAEXUVector3@@00M@Z'))
 

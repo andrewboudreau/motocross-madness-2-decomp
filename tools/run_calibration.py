@@ -257,15 +257,6 @@ CASES = [
         'reason': 'complete constructor of the RTTI-identified secondary Terrain/EcoSystem base; source grouping provisional',
     },
     {
-        'name': 'Camera vector constructor call view',
-        'bindings': 'src/krusty2/Camera.bindings.json',
-        'source': 'src/krusty2/Camera.cpp',
-        'symbol': '??0CameraVec3Call@@QAE@MMM@Z',
-        'target_va': '0x00404e60',
-        'target_size': 25,
-        'reason': 'complete three-float constructor; provisional call-view type, no class-identity claim',
-    },
-    {
         'name': 'BlockAllocator constructor',
         'bindings': 'src/krusty2/BlockAllocator.bindings.json',
         'source': 'src/krusty2/BlockAllocator.cpp',
