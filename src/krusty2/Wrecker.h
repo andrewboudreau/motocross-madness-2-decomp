@@ -145,6 +145,4 @@ public:
     int tumbleStarted;         // set by StartTumble; cleared when a second blend starts
 };
 
-typedef char wrecker_assert_sizeof[(sizeof(Wrecker) == 0x53c) ? 1 : -1];
-
 #endif

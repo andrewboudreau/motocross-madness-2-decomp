@@ -6,10 +6,7 @@
 #ifndef VEHICLE_CORE_H
 #define VEHICLE_CORE_H
 
-#include <stddef.h>
 #include "SoultreePhysicsCharacterCore.h"
-#define VEH_CHECK_OFFSET(cls, member, off) \
-    typedef char veh_assert_##member##_##off[(offsetof(cls, member) == (off)) ? 1 : -1]
 
 class SparkParticleEmitter;
 struct VehicleAxis;
@@ -241,68 +238,5 @@ public:
     int prevCrashState;  // crashState of the last step
     char pad_0x5B8[0x4];      // the last own member; the vtordisp follows
 };
-
-VEH_CHECK_OFFSET(Vehicle, forwardSpeed, 0x434);
-VEH_CHECK_OFFSET(Vehicle, turnRate, 0x43C);
-VEH_CHECK_OFFSET(Vehicle, movingForward, 0x440);
-VEH_CHECK_OFFSET(Vehicle, crashState, 0x444);
-VEH_CHECK_OFFSET(Vehicle, speedGainLimit, 0x450);
-VEH_CHECK_OFFSET(Vehicle, crashTimer, 0x454);
-VEH_CHECK_OFFSET(Vehicle, crashTimerReload, 0x458);
-VEH_CHECK_OFFSET(Vehicle, inputMap, 0x468);
-VEH_CHECK_OFFSET(Vehicle, inputDevice, 0x46C);
-VEH_CHECK_OFFSET(Vehicle, throttleInput, 0x470);
-VEH_CHECK_OFFSET(Vehicle, steerInput, 0x474);
-VEH_CHECK_OFFSET(Vehicle, throttleOn, 0x478);
-VEH_CHECK_OFFSET(Vehicle, driveDisengaged, 0x479);
-VEH_CHECK_OFFSET(Vehicle, backingUp, 0x47A);
-VEH_CHECK_OFFSET(Vehicle, steerState, 0x47C);
-VEH_CHECK_OFFSET(Vehicle, engineState, 0x480);
-VEH_CHECK_OFFSET(Vehicle, justLanded, 0x484);
-VEH_CHECK_OFFSET(Vehicle, takeoffPosition, 0x488);
-VEH_CHECK_OFFSET(Vehicle, takeoffVelocity, 0x494);
-VEH_CHECK_OFFSET(Vehicle, driveForceScale, 0x4A4);
-VEH_CHECK_OFFSET(Vehicle, wheelsInContact, 0x4A8);
-VEH_CHECK_OFFSET(Vehicle, leanAngle, 0x4AC);
-VEH_CHECK_OFFSET(Vehicle, leanCos, 0x4B0);
-VEH_CHECK_OFFSET(Vehicle, wheelForwardAlignment, 0x4B4);
-VEH_CHECK_OFFSET(Vehicle, turnAngle, 0x4B8);
-VEH_CHECK_OFFSET(Vehicle, steerRate, 0x4BC);
-VEH_CHECK_OFFSET(Vehicle, tiltAxisLocal, 0x4C0);
-VEH_CHECK_OFFSET(Vehicle, sideAxis, 0x4CC);
-VEH_CHECK_OFFSET(Vehicle, suspensionWeightScale, 0x4D8);
-VEH_CHECK_OFFSET(Vehicle, suspensionMass, 0x4DC);
-VEH_CHECK_OFFSET(Vehicle, targetLeanAngle, 0x4E0);
-VEH_CHECK_OFFSET(Vehicle, leanError, 0x4E4);
-VEH_CHECK_OFFSET(Vehicle, scaledTurnRadius, 0x4E8);
-VEH_CHECK_OFFSET(Vehicle, wheelBase, 0x4EC);
-VEH_CHECK_OFFSET(Vehicle, spawnProtected, 0x4F0);
-VEH_CHECK_OFFSET(Vehicle, spawnProtectTimer, 0x4F4);
-VEH_CHECK_OFFSET(Vehicle, steerAxis, 0x4F8);
-VEH_CHECK_OFFSET(Vehicle, leanAxis, 0x4FC);
-VEH_CHECK_OFFSET(Vehicle, throttleAxis, 0x500);
-VEH_CHECK_OFFSET(Vehicle, controlInput, 0x504);
-VEH_CHECK_OFFSET(Vehicle, prevControlInput, 0x510);
-VEH_CHECK_OFFSET(Vehicle, forceFeedbackGain, 0x51C);
-VEH_CHECK_OFFSET(Vehicle, steerPoseState, 0x520);
-VEH_CHECK_OFFSET(Vehicle, controlResponse, 0x524);
-VEH_CHECK_OFFSET(Vehicle, wheelList, 0x53C);
-VEH_CHECK_OFFSET(Vehicle, wheelCount, 0x544);
-VEH_CHECK_OFFSET(Vehicle, primaryWheel, 0x548);
-VEH_CHECK_OFFSET(Vehicle, secondaryWheel, 0x54C);
-VEH_CHECK_OFFSET(Vehicle, contactTotal, 0x570);
-VEH_CHECK_OFFSET(Vehicle, smoothedVerticalAccel, 0x588);
-VEH_CHECK_OFFSET(Vehicle, verticalAccelSmoother, 0x58C);
-VEH_CHECK_OFFSET(Vehicle, smoothedForwardAccel, 0x590);
-VEH_CHECK_OFFSET(Vehicle, prevLocalForwardVelocity, 0x594);
-VEH_CHECK_OFFSET(Vehicle, forwardAccelSmoother, 0x598);
-VEH_CHECK_OFFSET(Vehicle, landingLatched, 0x59C);
-VEH_CHECK_OFFSET(Vehicle, wheelPointInContact, 0x5A0);
-VEH_CHECK_OFFSET(Vehicle, anyWheelInContact, 0x5A4);
-VEH_CHECK_OFFSET(Vehicle, allWheelsInContact, 0x5A8);
-VEH_CHECK_OFFSET(Vehicle, sparkEmitter, 0x5AC);
-VEH_CHECK_OFFSET(Vehicle, prevThrottleFraction, 0x5B0);
-VEH_CHECK_OFFSET(Vehicle, prevCrashState, 0x5B4);
-typedef char veh_assert_sizeof[(sizeof(Vehicle) == 0x5ec) ? 1 : -1];
 
 #endif

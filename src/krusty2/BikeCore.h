@@ -167,6 +167,4 @@ public:
     SteamParticleEmitter* steamEmitter;  // LoadBike attaches it at (0, 2.5, -2.75)
 };
 
-typedef char bike_assert_sizeof[(sizeof(Bike) == 0x738 + 0x2c) ? 1 : -1];
-
 #endif

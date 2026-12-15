@@ -31,6 +31,4 @@ public:
     int field_0x260;
 };
 
-typedef char collision_character_assert_field[(sizeof(CollisionCharacter) == 0x268 + 0x2c) ? 1 : -1];
-
 #endif

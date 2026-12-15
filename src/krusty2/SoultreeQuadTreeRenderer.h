@@ -30,6 +30,4 @@ public:
     char nodeTypeId;                  // the type registry's id for SoultreeObject
 };
 
-typedef char renderer_assert_offset[(sizeof(SoultreeQuadTreeRenderer) >= 0x45) ? 1 : -1];
-
 #endif

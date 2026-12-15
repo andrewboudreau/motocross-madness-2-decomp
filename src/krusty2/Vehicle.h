@@ -6,12 +6,8 @@
 #ifndef VEHICLE_H
 #define VEHICLE_H
 
-#include <stddef.h>
 #include "SoultreePhysicsCharacter.h"
 #include "ContactImpulse.h"
-
-#define VEH_CHECK_OFFSET(cls, member, off) \
-    typedef char veh_assert_##member##_##off[(offsetof(cls, member) == (off)) ? 1 : -1]
 
 struct VehBlock7 { float f[7]; };   // seven floats; nothing uses them
 

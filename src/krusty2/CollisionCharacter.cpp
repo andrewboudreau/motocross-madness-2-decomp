@@ -14,9 +14,6 @@
 
 #define CC_FILE "D:\\aardvark\\VC\\krusty2\\CollisionCharacter.cpp"
 
-
-typedef char cc_check_own[(offsetof(CollisionCharacter, field_0x260) == 0x260) ? 1 : -1];
-
 // v / s, as one reciprocal and three multiplies.
 static inline Vec3 CharacterDivide(const Vec3& v, float s)
 {

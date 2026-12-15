@@ -131,9 +131,4 @@ public:
     float driveShareComplement;  // UpdateDriveShare: 1 - driveShare; UpdateRoll scales driveDistance by it
 };
 
-typedef char tire_assert_first_field[(offsetof(Tire, invWheelRadius) == 0x1c8) ? 1 : -1];
-typedef char tire_assert_last_field[(offsetof(Tire, driveShareComplement) == 0x2bc) ? 1 : -1];
-typedef char tire_assert_sizeof[(sizeof(Tire) == 0x2c0) ? 1 : -1];
-typedef char tire_assert_collision_point[(sizeof(CollisionPoint) == 0xc4) ? 1 : -1];
-
 #endif

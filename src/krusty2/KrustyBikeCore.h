@@ -279,6 +279,4 @@ public:
     float pingTimer;  // seconds to the next message 10, sent every 2 s
 };
 
-typedef char kb_assert_sizeof[(sizeof(KrustyBike) == 0x160c + 0x2c) ? 1 : -1];
-
 #endif

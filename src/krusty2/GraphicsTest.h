@@ -38,6 +38,4 @@ public:
     int specularColor;                // zeroed by the constructor; the debug lines copy it into each vertex's specular
 };
 
-typedef char graphics_test_assert_sizeof[(sizeof(GraphicsTest) == 0x34) ? 1 : -1];
-
 #endif

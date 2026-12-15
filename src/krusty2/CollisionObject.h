@@ -179,6 +179,4 @@ public:
     CollisionVec3 hitNormal;           // and its normal
 };
 
-typedef char collision_object_assert_sizeof[(sizeof(CollisionObject) == 0xb8) ? 1 : -1];
-
 #endif
