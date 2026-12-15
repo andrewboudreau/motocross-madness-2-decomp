@@ -1,7 +1,11 @@
 # InlineShock axis setup
 
-`src/krusty2/InlineShockAxis.cpp` supplies the complete 250-byte
-`InlineShock::UpdateAxis` body at `0x004f9f90`. Authentic VC6 SP3 with
+`src/krusty2/Shock.cpp` holds the complete 250-byte
+`InlineShock::UpdateAxis` body at `0x004f9f90`, between the InlineShock
+destructor `0x004f9f80` and ClampAndStep `0x004fa090`. It was a file of its
+own, `InlineShockAxis.cpp`, that Shock.cpp included at this place; since
+2026-12-14 Shock.cpp holds the text (its three scene headers moved to the
+top), and the object is unchanged. Authentic VC6 SP3 with
 `vc6_o2_mt` reproduces every byte with resolved relocations, including both
 `ret 8` exits and all conditional branches. The following six bytes are padding;
 `ClampAndStep` starts at `0x004fa090`.
@@ -34,9 +38,9 @@ retains the primary pointer; it is not a cast to MovingPart.
 The declarations in `Suspension.h` moved unchanged from the sample directory to
 `src/krusty2/`; the old path is an include shim. The reconstructed header
 keeps the existing class, base, field and method declarations. Semantic field
-names and original header/TU ownership remain provisional. The new source
-filename is ours. Vehicle.h's older `VehicleInlineShock` view was retired on
-2026-11-30; Bike and Vehicle now use `InlineShock` directly.
+names and original header/TU ownership remain provisional. Vehicle.h's older
+`VehicleInlineShock` view was retired on 2026-11-30; Bike and Vehicle now use
+`InlineShock` directly.
 
 The two helper calls at `0x004f9fa1` and `0x004f9fb1` are actual
 `SoultreeObject::GetPositionIn` at `0x004fc9a0`. Only these calls cast the old
@@ -46,6 +50,14 @@ layout. Raw scene RTTI confirms the primary SoultreeObject offset is zero.
 
 ## Source and preservation
 
+### InlineShock::UpdateAxis
+
+The store to `axisLength` sits inside the divisor,
+`axis * (1.0f / (axisLength = len))`: retail's `fld st(0); fdivr [1.0]` (the
+only one in `.text`) needs it. A separate `axisLength = len;` statement gives
+`fld [1.0]; fdiv st(1)`, as do named inverse locals, `1.0f / axisLength` and
+parenthesised forms.
+
 The operation reads both world positions, stores their difference, calculates
 its magnitude, stores that magnitude while forming the reciprocal, normalizes
 the axis, and lowers `minLength` only when the measured magnitude is smaller.
@@ -54,7 +66,7 @@ store and rounding order; as a separate statement VC6 emits `fld [1.0]; fdiv st(
 where retail has `fld st(0); fdivr [1.0]`. It uses the inline `sqrt` instruction;
 there is no new math wrapper, forced link alias, or copied implementation bytes.
 
-`src/krusty2/Shock.cpp` includes the canonical source, and the game build
+`src/krusty2/Shock.cpp` holds the canonical source, and the game build
 compiles the body only there. All 27 registered suspension targets remain
 strict, including its constructors, other methods and private vector
 initializers. Same-path before/after proofs
@@ -71,12 +83,14 @@ exceptions. The retained whole-object fingerprints normalize only the known
 checkout prefix in source filenames and the two reviewed symbol spellings.
 Other sample methods keep their old GetPositionIn call view and binding.
 
-The new provider has exactly three nondebug sections: compiler directives,
-256 bytes of text storage containing the complete 250-byte method, and a
-four-byte read-only `1.0f` constant. The test compares that constant's bytes to
-retail and checks the section flags. There is no BSS, CRT initializer table, or
-additional function in this provider. Moving the declaration does not move the
-sample's four vectors or their startup functions into the game.
+The native test's provider is UpdateAxis taken from Shock.cpp with the five
+headers its body needs. It has exactly three nondebug sections: compiler
+directives, 256 bytes of text storage containing the complete 250-byte
+method, and a four-byte read-only `1.0f` constant. The test compares that
+constant's bytes to retail and checks the section flags. There is no BSS, CRT
+initializer table, or additional function in this provider. Moving the
+declaration does not move the sample's four vectors or their startup
+functions into the game.
 
 ## The rest of Shock.cpp
 
@@ -104,7 +118,7 @@ actual source text and is separately byte/relocation-identical to the full
 canonical object: GetPositionIn (134 bytes), UpdateWorldMatrix (858 bytes), and
 WorldToLocalPoint (285 bytes).
 
-The fixture links the actual standalone provider and those actual helpers.
+The fixture links that provider and those actual helpers.
 The hash-pinned retail comparison executes the original complete method and
 its own helpers without patches or scripted math. **149,508 cases** compare
 all prepared shock/node/guard bytes, FP status/control, and access-fault kind,

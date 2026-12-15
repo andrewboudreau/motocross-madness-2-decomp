@@ -27646,8 +27646,8 @@ CASES += [
     },
     {
         'name': 'InlineShock axis setup',
-        'source': 'src/krusty2/InlineShockAxis.cpp',
-        'bindings': 'src/krusty2/InlineShockAxis.bindings.json',
+        'source': 'src/krusty2/Shock.cpp',
+        'bindings': 'src/krusty2/Shock.bindings.json',
         'symbol': '?UpdateAxis@InlineShock@@QAEXPAVShockNode@@0@Z',
         'target_va': '0x004f9f90', 'target_size': 250,
         'includes': ['src/krusty2'],

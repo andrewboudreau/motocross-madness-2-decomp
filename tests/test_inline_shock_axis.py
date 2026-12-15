@@ -17,7 +17,9 @@ from tools.match import compare
 from test_steering_axis_from_points import signature, definition, HELPERS
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = 'src/krusty2/InlineShockAxis.cpp'
+SOURCE = 'src/krusty2/Shock.cpp'
+# UpdateAxis alone, with the headers its body needs, links into the native test.
+PROVIDER_HEADERS = ('Suspension.h', 'Vec3.h', 'Matrix4.h', 'SoultreeObject.h', '<math.h>')
 BIKE = 'src/krusty2/Bike.cpp'
 SHOCK = 'src/krusty2/Shock.cpp'
 TREE = 'src/krusty2/soultree.cpp'
@@ -145,7 +147,10 @@ class InlineShockAxisTests(unittest.TestCase):
                     cwd=ROOT,capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 return path,CoffObject(path)
-            provider_path,provider = compile_source(ROOT/SOURCE,'provider')
+            provider_source = output/'provider.cpp'
+            provider_source.write_text(''.join('#include %s\n'%(h if h[0]=='<' else '"%s"'%h) for h in PROVIDER_HEADERS)
+                                       + definition((ROOT/SOURCE).read_text(),'void InlineShock::UpdateAxis(')+'\n')
+            provider_path,provider = compile_source(provider_source,'provider')
             _,bike = compile_source(ROOT/BIKE,'bike')
             _,shock = compile_source(ROOT/SHOCK,'shock')
             _,tree = compile_source(ROOT/TREE,'tree')

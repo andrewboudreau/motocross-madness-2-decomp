@@ -79,13 +79,7 @@
     "?VehContactsB@@YAXHPAPAUVehicleContact@@PAUVec3@@1111111@Z": "?SoultreeMergeContacts@@YAHHPAPAVCollisionPoint@@PBUCollisionVec3@@11PAU2@2222@Z",
     "?VehAddContact@@YAXHPAPAVSoultreeContact@@HPAHPAX@Z": "?AddExistingCollisionPoint@@YAPAVCollisionPoint@@HPAPAV1@MPAHPAV1@@Z"
   },
-  "included_sources": [
-    {
-      "path": "src/krusty2/InlineShockAxis.cpp",
-      "included_by": "src/krusty2/Shock.cpp",
-      "reason": "InlineShock::UpdateAxis 0x004f9f90 belongs to the Shock family unit; Shock.cpp includes the body, which also stays a standalone calibration case and native-test provider (docs/INLINE_SHOCK_AXIS.md)."
-    }
-  ],
+  "included_sources": [],
   "candidate_sources": [],
   "bringup_flags": [],
   "includes": [

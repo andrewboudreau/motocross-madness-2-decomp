@@ -320,10 +320,11 @@ from or extra in the manifest, or a name that is not a retail spelling.
     `--merge` rewrites an included file's `included_sources` entry into one
     that names the owner twice, and history in NAMING.md (both restored by
     hand).
-  - InlineShockAxis into Shock: held. Shock.cpp includes the file where
-    UpdateAxis `0x004f9f90` lies, between the InlineShock destructor and
-    ClampAndStep ([INLINE_SHOCK_AXIS.md](INLINE_SHOCK_AXIS.md)). Written in,
-    its two `reinterpret_cast` lines (the ShockNode and ShockVec3 views)
-    raise Shock.cpp's count in the style baseline from 0 to 2, so it waits
-    for a decision on that count or for the views to go; `included_sources`
-    keeps the file.
+  - InlineShockAxis into Shock (done 2026-12-14): Shock.cpp included the
+    file where UpdateAxis `0x004f9f90` lies, between the InlineShock
+    destructor and ClampAndStep ([INLINE_SHOCK_AXIS.md](INLINE_SHOCK_AXIS.md)).
+    Shock.cpp now holds the text, with the three scene headers it needs at
+    the top, and its object is IDENTICAL. Shock.bindings.json already held
+    the old file's two keys; `included_sources` is empty. The two
+    `reinterpret_cast` lines (the ShockNode and ShockVec3 views) raise
+    Shock.cpp's count in the style baseline from 0 to 2.

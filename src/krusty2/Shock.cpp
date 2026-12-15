@@ -5,6 +5,9 @@
 #include "Suspension.h"
 #include "DebugAlloc.h"
 #include "FastMath.h"
+#include "Vec3.h"
+#include "Matrix4.h"
+#include "SoultreeObject.h"
 #include <math.h>
 #include <float.h>
 
@@ -123,10 +126,22 @@ static inline void ProjectInto(ShockVec3* out, const ShockVec3& v, const ShockVe
         *out = ShockScaleCall(onto, ShockDotCall(v, onto) / ShockDotCall(onto, onto));
 }
 
-// The store to axisLength is embedded in the divisor: retail's `fld st(0); fdivr [1.0]` (the
-// only one in .text) needs it; a separate `axisLength = len;` statement gives `fld [1.0];
-// fdiv st(1)`, as do named inverse locals, `1.0f / axisLength` and parenthesised forms.
-#include "InlineShockAxis.cpp"
+// Points the axis from the mount to the wheel, keeps its length and the
+// shortest length seen.
+//! codegen: the length stored inside the divisor -> INLINE_SHOCK_AXIS.md#inlineshockupdateaxis
+void InlineShock::UpdateAxis(ShockNode* wheelNode, ShockNode* mountNode)
+{
+    ShockVec3 wheelPoint;
+    ShockVec3 mountPoint;
+    reinterpret_cast<SoultreeObject*>(wheelNode)->GetPositionIn(0, reinterpret_cast<Vec3*>(&wheelPoint));
+    reinterpret_cast<SoultreeObject*>(mountNode)->GetPositionIn(0, reinterpret_cast<Vec3*>(&mountPoint));
+    axis = ShockVec3(wheelPoint.x - mountPoint.x, wheelPoint.y - mountPoint.y, wheelPoint.z - mountPoint.z);
+    float len = axis.LengthSquared();
+    len = (len == 1.0f) ? 1.0f : (float)sqrt(len);
+    axis = axis * (1.0f / (axisLength = len));
+    if (len < minLength)
+        minLength = len;
+}
 
 void InlineShock::ClampAndStep(float maxDelta, float dt, ShockVec3& pos)
 {

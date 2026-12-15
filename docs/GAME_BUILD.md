@@ -53,8 +53,6 @@ how to reproduce them are in [HANDOFF.md](HANDOFF.md)):
 
 - All 218 translation units compile and link, all from `src/krusty2`.
   No sample is linked.
-  One more source, InlineShockAxis.cpp, compiles inside Shock.cpp, which
-  includes it (`included_sources`).
 - The linked census (`tools/linked_accuracy.py --strict`) scores every bound
   function of the build; its counts are on the [progress page](DECOMPILATION_PROGRESS.md#current-indicators), and the functions
   that differ are listed in [NONEXACT.md](NONEXACT.md).
