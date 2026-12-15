@@ -245,17 +245,24 @@ from or extra in the manifest, or a name that is not a retail spelling.
     link-order count fell from 34 to 33, and no other plan changed (the
     evidence counts of nine other units fell, and Game.cpp's and
     ShadowCamera.cpp's spans no longer end or start at a fold).
-  - TerrainSupport into Terrain: held. TerrainSupport.cpp is a slice of
-    retail Terrain.cpp: AcquireOwnedObject `0x00505600` loads the unit's
-    `__FILE__`, and with the file statics (a PCCamera and ten PeakHolds,
-    initializers `0x00505480..0x005055ff`) it opens the unit, before
-    RetireOwnedObject; GetHeightRange `0x00508970` follows OnControlPress
-    ([TERRAIN_SUPPORT.md](TERRAIN_SUPPORT.md)). Merged, AcquireOwnedObject's
-    three `reinterpret_cast` lines (the TerrainSurfaceBase and surface
-    registry views, which Load writes too) raise Terrain.cpp's count in the
-    style baseline from 38 to 41. The total does not change, but the
-    ratchet is per file, so the merge waits for a decision on that count or
-    for the views to go.
+  - TerrainSupport into Terrain (done 2026-12-14): TerrainSupport.cpp was a
+    slice of retail Terrain.cpp: AcquireOwnedObject `0x00505600` loads the
+    unit's `__FILE__`. The file statics (a PCCamera and ten PeakHolds,
+    initializers `0x00505480..0x005055ff`) and AcquireOwnedObject open
+    Terrain.cpp, before RetireOwnedObject; GetHeightRange `0x00508970`
+    follows OnControlPress ([TERRAIN.md](TERRAIN.md#data)). The ten `extern`
+    peak holds before Render3D went. The bindings hold the old unit's keys
+    (`__FILE__:terrainsupport.cpp` dropped: the unit's own key binds the same
+    literal). The 26 targets point at Terrain.cpp; the vector set's eight
+    initializer targets and bindings are renamed, since the statics now take
+    `_$E1`..`_$E34` (`_$E1` became `_$E36` and so on). Three tests listed the
+    old file by position in a source tuple. Every named section of the two
+    objects is unchanged in the merged one and the initializers are
+    identical by content. `.CRT$XCU` order differs from retail's
+    ([TERRAIN.md](TERRAIN.md#data)). AcquireOwnedObject's three
+    `reinterpret_cast` lines (the TerrainSurfaceBase and surface registry
+    views, which Load writes too) raise Terrain.cpp's count in the style
+    baseline from 38 to 41; the total does not change.
   - VectorCalls into SoulTreePhysics: not done. The plan's only evidence
     (`between` 1) is Vec3ScaleCall `0x005015b0`, the out-of-line
     `Vec3 * float`. 128 retail call sites in 18 units reach it, the first
@@ -318,4 +325,5 @@ from or extra in the manifest, or a name that is not a retail spelling.
     ClampAndStep ([INLINE_SHOCK_AXIS.md](INLINE_SHOCK_AXIS.md)). Written in,
     its two `reinterpret_cast` lines (the ShockNode and ShockVec3 views)
     raise Shock.cpp's count in the style baseline from 0 to 2, so it waits
-    with TerrainSupport's; `included_sources` keeps the file.
+    for a decision on that count or for the views to go; `included_sources`
+    keeps the file.

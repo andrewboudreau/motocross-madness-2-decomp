@@ -339,22 +339,22 @@
       "value": 6
     },
     "case_count:tests/test_terrain_connections.py": {
-      "covers": ["src/krusty2/FileStream.cpp", "src/krusty2/Grid1.cpp", "src/krusty2/QuarryStuntEvent.cpp", "src/krusty2/Terrain.cpp", "src/krusty2/TerrainSupport.cpp", "src/krusty2/TrackOverlay.cpp", "src/krusty2/targets.json", "tests/test_terrain_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/FileStream.cpp", "src/krusty2/Grid1.cpp", "src/krusty2/QuarryStuntEvent.cpp", "src/krusty2/Terrain.cpp", "src/krusty2/TrackOverlay.cpp", "src/krusty2/targets.json", "tests/test_terrain_connections.py", "tools/run_calibration.py"],
       "tests": ["tests/test_terrain_connections.py"],
       "value": 204
     },
     "case_count:tests/test_terrain_draw_state.py": {
       "covers": ["src/krusty2/Griddraw.cpp", "src/krusty2/Terrain.cpp", "src/krusty2/targets.json", "tests/test_terrain_draw_state.py", "tools/run_calibration.py"],
       "tests": ["tests/test_terrain_draw_state.py"],
-      "value": 82
+      "value": 108
     },
     "case_count:tests/test_terrain_quality_state.py": {
       "covers": ["src/krusty2/Terrain.cpp", "src/krusty2/targets.json", "tests/test_terrain_quality_state.py"],
       "tests": ["tests/test_terrain_quality_state.py"],
-      "value": 24
+      "value": 50
     },
     "case_count:tests/test_terrain_texture_connections.py": {
-      "covers": ["src/krusty2/PCTexMap.cpp", "src/krusty2/Terrain.cpp", "src/krusty2/TerrainSupport.cpp", "src/krusty2/TextureCache.cpp", "src/krusty2/TextureManaged.cpp", "src/krusty2/targets.json", "tests/test_terrain_texture_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/PCTexMap.cpp", "src/krusty2/Terrain.cpp", "src/krusty2/TextureCache.cpp", "src/krusty2/TextureManaged.cpp", "src/krusty2/targets.json", "tests/test_terrain_texture_connections.py", "tools/run_calibration.py"],
       "tests": ["tests/test_terrain_texture_connections.py"],
       "value": 107
     },
@@ -446,7 +446,7 @@
     "clipper_global:src/krusty2/Terrain.cpp": {
       "covers": ["src/krusty2/Terrain.cpp"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 89, "relocations": 572, "sha256": "675a72dca239a606938a19acd34e39d202199589fa716d547a0d38d4ed37e790"}
+      "value": {"sections": 118, "relocations": 644, "sha256": "23be10728c19bf4176ddaf24a1fe67fc586e85fb8faae44e2dae95633e487cbb"}
     },
     "clipper_global:src/krusty2/TrackOverlay.cpp": {
       "covers": ["src/krusty2/TrackOverlay.cpp"],
@@ -817,7 +817,7 @@
     "object_totals:tests/test_clipper_global_connections.py": {
       "covers": ["src/krusty2/D3DIMSoultreeShadow.cpp", "src/krusty2/EcoSystem.cpp", "src/krusty2/FollowCam.cpp", "src/krusty2/Griddraw.cpp", "src/krusty2/Terrain.cpp", "src/krusty2/TrackOverlay.cpp", "src/krusty2/VisibilityQuadTree.cpp", "src/krusty2/cubedraw.cpp", "tests/test_clipper_global_connections.py"],
       "tests": ["tests/test_clipper_global_connections.py"],
-      "value": {"sections": 947, "relocations": 4672}
+      "value": {"sections": 976, "relocations": 4744}
     },
     "object_totals:tests/test_uianim_connections.py": {
       "covers": ["src/krusty2/GUIManager.cpp", "src/krusty2/dlgprocs.cpp", "tests/test_uianim_connections.py"],
@@ -1602,7 +1602,7 @@
     "terrain_connections:src/krusty2/Terrain.cpp:0x5059d0": {
       "covers": ["src/krusty2/Terrain.cpp"],
       "tests": ["tests/test_terrain_connections.py"],
-      "value": {"size": 2117, "sha256": "0856de7d97c898d8528bfa025ad42fc6a863e2cdf63946e0a92645034b186daa"}
+      "value": {"size": 2117, "sha256": "9c3d695630bac746f50032bf502cf21464a5de10b7036961423ecef9031f3ed4"}
     },
     "terrain_connections:src/krusty2/Terrain.cpp:0x5059d0#raw": {
       "covers": ["src/krusty2/Terrain.cpp"],
@@ -1617,7 +1617,7 @@
     "terrain_quality:src/krusty2/Terrain.cpp": {
       "covers": ["src/krusty2/Terrain.cpp"],
       "tests": ["tests/test_terrain_quality_state.py"],
-      "value": {"sections": 89, "relocations": 572, "sha256": "b8e68ba4eaf09c32b469cc14f09b48de5ec7739706e324532727f73c049f033e"}
+      "value": {"sections": 118, "relocations": 644, "sha256": "9fea0cba1bf587db66de2128f2bc80986d094dfb436c0b059c740f3b5de70991"}
     },
     "terrain_query:src/krusty2/Terrain.cpp:0x507c10": {
       "covers": ["src/krusty2/Terrain.cpp"],

@@ -52,7 +52,7 @@ python tests/test_terrain_connections.py -v
 ```
 
 The regression compiles the three actual caller TUs, Terrain.cpp,
-TerrainSupport.cpp, FileStream.cpp and native layout assertions. It preserves **190** strict
+FileStream.cpp and native layout assertions. It preserves **190** strict
 cases, proves the three full COFF function extents and retail bytes with
 resolved relocations, and checks that actual caller objects import the
 canonical providers rather than the retired names. It also retains complete

@@ -261,7 +261,7 @@ xrefs, else the name match.
 | 86 | `SoultreeQuadTreeRenderer.cpp` | `0x00504710..0x00504821` (xref) | 2 | src | `krusty2/SoultreeQuadTreeRenderer.cpp` |
 | 87 | `Spheres.cpp` | `0x00504969..0x0050496a` (xref) | 1 | src | `krusty2/Spheres.cpp` |
 | 88 | `SteeringControl.cpp` | `0x00504bd2..0x00504bd3` (xref) | 1 | src | `krusty2/SteeringControl.cpp` |
-| 89 | `Terrain.cpp` | `0x0050567c..0x00507b39` (xref) | 13 | src | `krusty2/TerrainSupport.cpp`, `krusty2/Terrain.cpp` |
+| 89 | `Terrain.cpp` | `0x0050567c..0x00507b39` (xref) | 13 | src | `krusty2/Terrain.cpp` |
 | 90 | `Texmap.cpp` | `0x0050a6bc..0x0050ab11` (xref) | 5 | src | `krusty2/Texmap.cpp` |
 | 91 | `TextService.cpp` | `0x0050ac4e..0x0050aea1` (xref) | 2 | src | `krusty2/TextService.cpp` |
 | 92 | `TextureCache.cpp` | `0x0050c4e2..0x0050c587` (xref) | 2 | src | `krusty2/TextureCache.cpp` |

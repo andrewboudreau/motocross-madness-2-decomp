@@ -20,7 +20,7 @@ from tools.run_calibration import CASES
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ('src/krusty2/Grid1.cpp', 'src/krusty2/QuarryStuntEvent.cpp',
            'src/krusty2/TrackOverlay.cpp', 'src/krusty2/Terrain.cpp',
-           'src/krusty2/TerrainSupport.cpp', 'src/krusty2/FileStream.cpp')
+           'src/krusty2/FileStream.cpp')
 CONSTRUCTION_PROVIDERS = (
     ('MatrixUtil', '?IdentityMatrix@@YA?AUMatrix4@@XZ', 0x4a1410, 71, '??0Terrain@@', 0x505830, 370, 1),
     ('Quantize', '??0ColorMapper@@QAE@PAVFileStream@@@Z', 0x4ddf40, 689, '?Load@Terrain@@', 0x5059d0, 2116, 1),
@@ -98,6 +98,8 @@ PARTIAL = (
     # again; the body bytes and the other 64 relocation records are identical.
     # Griddraw.h's, Grid1.h's and Terrain's render target views going (W6 T4)
     # renumber it once more; the raw body pin is unchanged.
+    # Merging TerrainSupport.cpp's statics and AcquireOwnedObject in before
+    # Load renumbers it again (U3); the raw body pin is unchanged.
     ('?Load@Terrain@@', 0x5059d0),
     # Intentional cell-conversion repair, verified at the actual first-cell
     # boundary in test_terrain_cell_conversion; full interpolation remains partial.

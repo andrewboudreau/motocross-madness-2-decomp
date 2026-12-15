@@ -95,7 +95,8 @@ The actual grid callbacks are independently covered by full strict matching.
 
 Private before/after comparison additionally retains every non-debug section,
 raw byte, relocation site/type/addend and destination in nine whole objects:
-Terrain, TerrainSupport, Griddraw, Grid1, their two grid samples, TerrainShadow,
+Terrain, TerrainSupport (since merged into Terrain), Griddraw, Grid1, their two
+grid samples, TerrainShadow,
 AgeManager and EcoSystem. Only the nine explicitly mapped external symbol
 spellings change; local targets are identified by section and offset. This
 includes the existing partial bodies without treating them as retail matches.

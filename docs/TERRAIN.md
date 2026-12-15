@@ -6,14 +6,13 @@ ground queries (QueryGround, CastSegment). The unit's `__FILE__` evidence,
 bracket and bases are in
 [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence), and its
 definition and data order in
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#definition-order). Another part of the
-retail unit sits in `TerrainSupport.cpp` ([TERRAIN_SUPPORT.md](TERRAIN_SUPPORT.md)).
-The quality tables that Load selects belong to the next unit,
-`TerrainQualityState.cpp` ([TERRAIN_QUALITY_STORAGE.md](TERRAIN_QUALITY_STORAGE.md),
-which also has the tables' layout and selector). The file's counters are in
-[Data](#data); the vector set's initializers close the unit
-([INITIALIZERS.md](INITIALIZERS.md)); their header type is unknown, and Vec3
-stands in.
+[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#definition-order). The quality tables
+that Load selects belong to the next unit, `TerrainQualityState.cpp`
+([TERRAIN_QUALITY_STORAGE.md](TERRAIN_QUALITY_STORAGE.md), which also has
+the tables' layout and selector). The file statics open the unit and the
+vector set's initializers close it ([Data](#data),
+[INITIALIZERS.md](INITIALIZERS.md)); the vectors' header type is unknown,
+and Vec3 stands in.
 
 Every function is exact but Load, PrepareGeometry and QueryGround
 ([NONEXACT.md](NONEXACT.md#terraincpp)). The `//!` tags in the source
@@ -57,7 +56,7 @@ python tools/run_physics_samples.py --strict --source src/krusty2/Terrain.cpp \
   256 entries). OnControlPress's F9 copies the render context's current
   camera into the frozen visibility camera
   ([FROZEN_CAMERA_CONNECTIONS.md](FROZEN_CAMERA_CONNECTIONS.md),
-  [TERRAIN_SUPPORT.md](TERRAIN_SUPPORT.md)).
+  [Data](#data)).
 - `TerrainDevice` is the render target's IDirect3DDevice7 at 0x50, up to
   ValidateDevice (slot 38; SetTexture is 35), whose parameter
   RenderInterfaces.h's copy does not declare. Render3D calls the render
@@ -74,8 +73,25 @@ python tools/run_physics_samples.py --strict --source src/krusty2/Terrain.cpp \
 
 ## Data
 
-The profile page's counters and the grid's memory counters are the unit's;
-they came from `TerrainDrawState.cpp`, merged in on 2026-12-07 (U3).
+The unit's code opens with the dynamic initializers of its file statics
+(`0x00505480..0x005055ff`), which the file defines first. They came from
+`TerrainSupport.cpp`, a slice of the unit merged in on 2026-12-14 (U3).
+
+- `g_terrainSharedState`, the frozen visibility camera, is a PCCamera. Its
+  initializer `0x00505490` passes 1 and the object `0x0068a090` to the
+  PCCamera constructor `0x004bed80`; the registration `0x005054a0` hands its
+  shutdown wrapper to atexit, and the wrapper calls `0x004624d0`, the
+  `~PCCamera` the unit emits (a 5-byte `jmp ~Camera`, strict exact). The
+  XCU 304 thunk `0x00505480` is `_$E4`. OnControlPress copies the camera
+  with `rep movsd` of 0x88 dwords, vptr included, so the source writes a
+  `memcpy` of `sizeof(PCCamera)`.
+- The ten peak holds of the profile page: each initializer passes 5000 to
+  the PeakHold constructor `0x004cb670` on its own object. Each thunk is bound to its own body; the
+  `_$E` numbers are per unit, so no initializer is identified by its number
+  alone.
+
+The profile page's counters and the grid's memory counters are the unit's
+too; they came from `TerrainDrawState.cpp`, merged in on 2026-12-07.
 Retail's initialised data of the unit opens with the shared grid header's
 two row tables (`0x00574688`, `0x005746cc`: the copy that Grid1.cpp,
 GridNode.cpp and Griddraw.cpp each define for themselves), then
@@ -108,9 +124,28 @@ hardware dual-texture probe done; the software branch leaves the latch
 alone. `tests/test_terrain_draw_state.py` checks the storage, the writes and
 the users in both units.
 
+`.CRT$XCU` lists the vector set (300-303) before the camera and the peak
+holds (304-314), while the vector set's code closes the unit
+(`0x005089a0..0x00508adc`). In this file VC6 emits each initializer where
+its object is defined, so with the statics at the top and the vectors before
+QueryGround the game build lists the statics first and places the vector
+initializers before QueryGround. Which source order gives both of retail's
+orders is open; the census compares neither.
+
 ## Functions
 
 In source order.
+
+### AcquireOwnedObject
+
+`0x00505600`, the unit's first function. It reuses the next pooled surface,
+or creates a PCTextureMap (`0x004c5f00`) or a ManagedTexture (`0x00510500`),
+which it registers with the ManagedTextureGroup (`0x0050c6c0`). With more
+than 60 surfaces out it first runs `AgeManager::EvictStale` (`0x004011b0`)
+with the age set back by one. Its EH prologue selects the stub `0x0054e5b8`
+(FuncInfo `0x00563c28`, magic `0x19930520`, then `0x0053471a`). Both
+allocations pass the unit's `__FILE__` (`0x00574720`) to the debug operator
+new `0x004a3010`, which puts the function in this unit.
 
 ### ScaleTerrainVec3
 
@@ -137,6 +172,9 @@ scheduling tie-break that depends on the declarations before it
 destructor at its retail place after SelectQuality, not before Render3D, and
 with FloatToIntFistp.h included after it
 ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md#second-round-the-other-18-functions)).
+With the statics and AcquireOwnedObject at the top of the file it stays exact
+under both profiles; `tools/decl_windows.py` finds it changed by prepending
+3, 7, 9, 14 or 21 declarations, or removing 23 or 29 (modulo 64).
 
 Its render states and texture-stage arguments stay numbers (9 is
 `D3DRENDERSTATE_SHADEMODE` with `D3DSHADE_FLAT` or `D3DSHADE_GOURAUD`, 0x1d
@@ -239,3 +277,10 @@ the smooth normal of triangle (0, 1, 3) blends corners 0, 1 and 2, and its
 flat-shaded branch first stores the smooth blend of 0, 1 and 3, then overwrites
 it. Each height is `(base + slope_x) + slope_z`, so each branch names the
 partial sum `h`: VC6 compiles one `a + b + c` expression to `(b + c) + a`.
+
+### GetHeightRange
+
+`0x00508970`, after OnControlPress: the last function before the vector
+set. It has no external relocations; it writes the height field's lowest
+and highest heights times the cell size through whichever pointer is not
+null and pops eight bytes. All 41 bytes match.

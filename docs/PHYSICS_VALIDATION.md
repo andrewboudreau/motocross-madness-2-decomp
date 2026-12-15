@@ -133,19 +133,21 @@ A further 41 cases pass strict VC6 SP3 comparison under the same profile:
 
 - `src/krusty2/D3DIMSoultreeShadow.cpp`: 16 cases, including the
   generated destructor core selected by its deleting wrapper.
-- `src/krusty2/TerrainSupport.cpp`: 25 cases covering global camera/timer
+- 25 cases of `src/krusty2/Terrain.cpp` covering global camera/timer
   initialization, owned-texture acquisition, and the height-range getter.
 
-These two sources have adjacent reviewed bindings. TerrainSupport is our slice
-filename, not a recovered retail TU name; the source attribution is Terrain.cpp.
-Its timers reuse the canonical PeakHold type, and the texture constructor
-arguments use TextureMapManager pointers. The remaining Terrain implementation
-is unchanged in scope and is not included in this strict claim.
+These two slices have adjacent reviewed bindings. The Terrain cases were the
+`TerrainSupport.cpp` slice until it was merged into its unit, Terrain.cpp, on
+2026-12-14 ([TERRAIN.md](TERRAIN.md#data)). Its timers reuse the canonical
+PeakHold type, and the texture constructor arguments use TextureMapManager
+pointers. The run below also compares the rest of Terrain.cpp: 69/72 strict
+exact and no required failure, with Load, PrepareGeometry and QueryGround
+partial ([NONEXACT.md](NONEXACT.md#terraincpp)).
 
 ```bash
 python tools/run_physics_samples.py --strict \
   --source src/krusty2/D3DIMSoultreeShadow.cpp \
-  --source src/krusty2/TerrainSupport.cpp \
+  --source src/krusty2/Terrain.cpp \
   --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"
 ```
 

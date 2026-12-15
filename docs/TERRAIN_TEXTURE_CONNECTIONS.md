@@ -52,7 +52,7 @@ providers/imports, and preserves **106 strict caller/provider comparisons**.
 The existing terrain regression also passes all 190 comparisons.
 
 Private before/after objects preserve all **116 non-debug sections and 587
-relocations** across Terrain.cpp and TerrainSupport.cpp. Section bytes,
+relocations** across Terrain.cpp (TerrainSupport.cpp merged in). Section bytes,
 relocation sites/types/addends and destinations remain identical under the
 three explicit external-name substitutions; compiler-local targets are
 compared by section and offset. This includes complete partial functions:

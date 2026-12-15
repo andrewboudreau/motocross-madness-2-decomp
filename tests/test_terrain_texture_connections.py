@@ -16,13 +16,13 @@ from tools.match import compare
 from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('src/krusty2/Terrain.cpp', 'src/krusty2/TerrainSupport.cpp',
+SOURCES = ('src/krusty2/Terrain.cpp',
            'src/krusty2/PCTexMap.cpp', 'src/krusty2/TextureManaged.cpp',
            'src/krusty2/TextureCache.cpp')
 PROVIDERS = (
-    ('??0PCTextureMap@@QAE@PAVTextureMapManager@@H@Z', 0x4c5f00, 46, SOURCES[2]),
-    ('??0ManagedTexture@@QAE@PAVTextureMapManager@@@Z', 0x510500, 123, SOURCES[3]),
-    ('?AddTexture@ManagedTextureGroup@@QAEXPAVManagedTexture@@@Z', 0x50c6c0, 145, SOURCES[4]),
+    ('??0PCTextureMap@@QAE@PAVTextureMapManager@@H@Z', 0x4c5f00, 46, SOURCES[1]),
+    ('??0ManagedTexture@@QAE@PAVTextureMapManager@@@Z', 0x510500, 123, SOURCES[2]),
+    ('?AddTexture@ManagedTextureGroup@@QAEXPAVManagedTexture@@@Z', 0x50c6c0, 145, SOURCES[3]),
 )
 
 
@@ -104,12 +104,12 @@ class TerrainTextureConnectionsTests(unittest.TestCase):
                 self.assertEqual(obj.find_symbol(symbol).function_size, size)
                 self.assertTrue(compare(retail, obj, symbol, va, size,
                                        ROOT / Path(source).with_suffix('.bindings.json'))['strict_exact'])
-            for source in SOURCES[:2]:
-                obj = objects[source]
-                imports = {s.name for s in obj.symbols if s.section_number == 0 and s.storage_class == 2}
-                for symbol, _, _, _ in PROVIDERS:
-                    self.assertIn(symbol, imports)
-                self.assertFalse(any('@TerrainSurface' in name for name in imports))
+            # AcquireOwnedObject and Load, the two callers, are both Terrain.cpp's.
+            obj = objects[SOURCES[0]]
+            imports = {s.name for s in obj.symbols if s.section_number == 0 and s.storage_class == 2}
+            for symbol, _, _, _ in PROVIDERS:
+                self.assertIn(symbol, imports)
+            self.assertFalse(any('@TerrainSurface' in name for name in imports))
             cases = [(c['source'], c['symbol'], int(c['target_va'], 0), c['target_size'], ROOT / c['bindings'])
                      for c in CASES if c['source'] in SOURCES]
             manifest = ROOT / 'src/krusty2/targets.json'

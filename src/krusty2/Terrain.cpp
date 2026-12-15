@@ -35,6 +35,53 @@ float Vec3DotCall(const Vec3* a, const Vec3* b);
 #define RGBA_GETGREEN(rgb) (((rgb) >> 8) & 0xff)
 #define RGBA_GETBLUE(rgb) ((rgb) & 0xff)
 
+// The visibility camera while F9 has frozen it.
+PCCamera g_terrainSharedState(1);
+// The profile page's peaks, each held for 5000 ticks.
+PeakHold g_terrainAgeTime0Peak(5000);
+PeakHold g_terrainAgeTime1Peak(5000);
+PeakHold g_terrainSetupPeak(5000);
+PeakHold g_terrainEvalPeak(5000);
+PeakHold g_terrainMeshPeak(5000);
+PeakHold g_terrainCacheCountPeak(5000);
+PeakHold g_terrainCacheBytesPeak(5000);
+PeakHold g_terrainPrepareGeometryPeak(5000);
+PeakHold g_terrainRender3DPeak(5000);
+PeakHold g_terrainTotalPeak(5000);
+
+// Takes the next surface of the pool, one RetireOwnedObject parked behind the
+// live ones, or creates a new surface and appends it. With more than 60 out, the
+// texture cache first drops what has gone stale.
+BaseObject* Terrain::AcquireOwnedObject()
+{
+    if (ownedObjectArrayCount > 0x3c) {
+        textureAgeManager->currentAge--;
+        textureAgeManager->EvictStale(0);
+        textureAgeManager->currentAge++;
+    }
+    BaseObject* object = ownedObjectArray[ownedObjectArrayCount];
+    if (object) {
+        ownedObjectArrayCount++;
+        return object;
+    }
+    TerrainSurfaceBase* surface;
+    if (surfaceRegistry) {
+        ManagedTexture* texture = new(__FILE__, 103) ManagedTexture(surfaceDesc.manager);
+        surface = reinterpret_cast<TerrainSurfaceBase*>(texture);
+        surface->CreateSurface(0, 0x100, 0x100, 0x100, 1, 0, 0, colorMapper, 2, directDrawPalette, 0, 0, 2, 1,
+                               &surfaceDesc, 0x80, 0xff00ff);
+        reinterpret_cast<ManagedTextureGroup*>(surfaceRegistry)->AddTexture(texture);
+    } else {
+        surface = reinterpret_cast<TerrainSurfaceBase*>(new(__FILE__, 120) PCTextureMap(surfaceDesc.manager, 1));
+        surface->CreateSurface(0, 0x100, 0x100, 0x100, 1, 0, 0, colorMapper, 2, directDrawPalette, 0, 0, 2, 1,
+                               &surfaceDesc, 0x80, 0xff00ff);
+    }
+    createdSurfaceCount++;
+    ownedObjectArray[ownedObjectArrayCount] = surface;
+    ownedObjectArrayCount++;
+    return surface;
+}
+
 // Moves `object` out of the live prefix of ownedObjectArray[] (swap with the last live
 // element, shrink the live count), keeping the pointer just behind the new end.
 void Terrain::RetireOwnedObject(BaseObject* object)
@@ -339,16 +386,6 @@ int g_terrainTotalTicks;     // "Total" time
 int g_terrainDualTextureProbed;     // set once Render3D has decided on single-pass dual texturing
 int g_gridDrawMemory;          // the grid's buffer bytes, which Griddraw.cpp counts
 int g_gridDrawMemoryPeak;      // and their peak
-extern PeakHold g_terrainAgeTime0Peak;          // (TerrainSupport.cpp)
-extern PeakHold g_terrainAgeTime1Peak;
-extern PeakHold g_terrainSetupPeak;
-extern PeakHold g_terrainEvalPeak;
-extern PeakHold g_terrainMeshPeak;
-extern PeakHold g_terrainCacheCountPeak;
-extern PeakHold g_terrainCacheBytesPeak;
-extern PeakHold g_terrainPrepareGeometryPeak;
-extern PeakHold g_terrainRender3DPeak;
-extern PeakHold g_terrainTotalPeak;
 unsigned int ReadClock();
 
 // Draws the height field. Once per run, unless the software renderer is in use,
@@ -1139,4 +1176,13 @@ int Terrain::OnControlPress(ControlEvent* event, InputButtonState*)
         return 1;
     }
     return 0;
+}
+
+// The lowest and highest ground of the grid in world units; either pointer may be null.
+void Terrain::GetHeightRange(float* outMin, float* outMax)
+{
+    if (outMin)
+        *outMin = heightField->minHeight * gridCellSize;
+    if (outMax)
+        *outMax = heightField->maxHeight * gridCellSize;
 }

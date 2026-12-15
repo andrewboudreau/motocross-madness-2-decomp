@@ -18,7 +18,7 @@ from tools.run_calibration import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
-    'src/krusty2/Terrain.cpp', 'src/krusty2/TerrainSupport.cpp',
+    'src/krusty2/Terrain.cpp',
     'src/krusty2/Griddraw.cpp', 'src/krusty2/Grid1.cpp',
     'src/krusty2/TerrainShadow.cpp',
     'src/krusty2/AgeManager.cpp',
@@ -64,7 +64,7 @@ class AgeManagerConnectionsTests(unittest.TestCase):
                 path = output / (Path(source).stem + '.obj')
                 args = [sys.executable, str(ROOT / 'tools/compile.py'), str(ROOT / source),
                         '-o', str(path), '--vc6-root', os.environ['VC6_ROOT'], '--profile', 'vc6_o2_mt']
-                if source == SOURCES[4]:
+                if source == SOURCES[3]:
                     args += ['--include', str(ROOT / 'src/krusty2')]
                 result = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, encoding='latin-1',
                                         env={**os.environ, 'PYTHONPATH': str(ROOT)})
@@ -86,8 +86,8 @@ class AgeManagerConnectionsTests(unittest.TestCase):
                 self.assertTrue(compare(retail, objects[source], symbol, va, size, bindings)['strict_exact'],
                                 (source, symbol))
             self.assertGreaterEqual(len(cases), 170)
-            provider = objects[SOURCES[5]]
-            provider_cases = [c for c in CASES if c['source'] == SOURCES[5]]
+            provider = objects[SOURCES[4]]
+            provider_cases = [c for c in CASES if c['source'] == SOURCES[4]]
             check_pin(self, 'case_count:tests/test_age_manager_connections.py', len(provider_cases))
             for case in provider_cases:
                 entry = provider.find_symbol(case['symbol'])
@@ -96,9 +96,9 @@ class AgeManagerConnectionsTests(unittest.TestCase):
             imports = {s.name for s in provider.symbols if s.storage_class == 2 and s.section_number == 0}
             self.assertEqual(imports, {'?DebugRealloc@@YAPAXPAXIPBDH@Z', '?DebugFree@@YAXPAXPBDH@Z', '_qsort'})
             required = {
-                SOURCES[0]: {'??0AgeManager@@QAE@XZ', '??1AgeManager@@QAE@XZ'},
-                SOURCES[1]: {EVICT}, SOURCES[2]: {REGISTER, UNREGISTER, MARK},
-                SOURCES[3]: {REGISTER, MARK}, SOURCES[4]: {MARK},
+                SOURCES[0]: {'??0AgeManager@@QAE@XZ', '??1AgeManager@@QAE@XZ', EVICT},
+                SOURCES[1]: {REGISTER, UNREGISTER, MARK},
+                SOURCES[2]: {REGISTER, MARK}, SOURCES[3]: {MARK},
             }
             for source, names in required.items():
                 obj = objects[source]
@@ -111,8 +111,8 @@ class AgeManagerConnectionsTests(unittest.TestCase):
             # Both changed callbacks are ordinary cdecl definitions. Their
             # unused context argument requires no new instruction or wrapper.
             for source, symbol, va, size in (
-                (SOURCES[2], '?EvictNodeBuffers@@YAHPAXH@Z', 0x47ecc0, 231),
-                (SOURCES[3], '?EvictNodeTexture@@YAHPAXH@Z', 0x47ca00, 56),
+                (SOURCES[1], '?EvictNodeBuffers@@YAHPAXH@Z', 0x47ecc0, 231),
+                (SOURCES[2], '?EvictNodeTexture@@YAHPAXH@Z', 0x47ca00, 56),
             ):
                 self.assertEqual(objects[source].find_symbol(symbol).function_size, size)
                 self.assertTrue(compare(retail, objects[source], symbol, va, size,
@@ -134,7 +134,7 @@ class AgeManagerConnectionsTests(unittest.TestCase):
             libraries = find_child_ci(infer_vc98_root(compiler), 'lib')
             executable = output / 'age.exe'
             result = subprocess.run([str(linker), '/nologo', '/subsystem:console', f'/out:{executable}',
-                f'/libpath:{libraries}', str(paths[SOURCES[5]]), str(paths[fixture]), 'kernel32.lib'],
+                f'/libpath:{libraries}', str(paths[SOURCES[4]]), str(paths[fixture]), 'kernel32.lib'],
                 cwd=ROOT, capture_output=True, text=True, encoding='latin-1')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)
