@@ -13,12 +13,70 @@ import os
 import pickle
 import random
 import tempfile
+import traceback
 import unittest
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from tools import emu_diff
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def diff_jobs() -> int:
+    """Processes for the differential runs: MCM2_TEST_JOBS, else the cores (at most 16)."""
+    value = os.environ.get('MCM2_TEST_JOBS')
+    return max(1, int(value)) if value else min(os.cpu_count() or 1, 16)
+
+
+def _guarded(task):
+    """(summary, None) or (None, the traceback): one case's failure is that subtest's alone."""
+    function, arguments = task
+    try:
+        return function(*arguments), None
+    except BaseException:  # SystemExit from a compile, an assertion, anything
+        return None, traceback.format_exc()
+
+
+def run_all(function, argument_lists: list[tuple]) -> list[tuple]:
+    """function(*arguments) for each, across diff_jobs() processes, in order.
+
+    The cases are independent: each loads its case module afresh and builds its own emulators.
+    """
+    tasks = [(function, arguments) for arguments in argument_lists]
+    if diff_jobs() == 1 or len(tasks) < 2:
+        return [_guarded(task) for task in tasks]
+    with ProcessPoolExecutor(min(diff_jobs(), len(tasks))) as pool:
+        return list(pool.map(_guarded, tasks))
+
+
+def diff_case(name: str, n: int, overrides: dict, obj: str, retail: str) -> emu_diff.Summary:
+    module = emu_diff.load_case(name)
+    for key, value in overrides.items():
+        setattr(module, key, value)
+    return emu_diff.run_diff(module, Path(obj), n=n, retail=Path(retail), show=3)
+
+
+def diff_pre_fix_shape(name: str, edits: list, n: int, overrides: dict, retail: str) -> emu_diff.Summary:
+    """The case run against its source with each edit undone (each current text must be there)."""
+    module = emu_diff.load_case(name)
+    overrides = dict(overrides)
+    seed = overrides.pop('seed', 1)
+    for key, value in overrides.items():
+        setattr(module, key, value)
+    path = ROOT / module.SOURCE
+    text = path.read_text(encoding='latin-1')
+    for current, previous in edits:
+        if current not in text:
+            raise AssertionError(f'{module.SOURCE} no longer has {current!r}')
+        text = text.replace(current, previous)
+    with tempfile.TemporaryDirectory(prefix='emu-diff-test-') as tmp:
+        source = Path(tmp) / path.name
+        source.write_text(text, encoding='latin-1')
+        # The copy keeps its directory's headers and its configured flags (/QIfist ...).
+        flags = ['/I' + str(path.parent)] + emu_diff.configured_flags(module.SOURCE)
+        obj = emu_diff.compile_source(str(source), Path(tmp) / 'candidate.obj', flags)
+        return emu_diff.run_diff(module, obj, n=n, seed=seed, retail=Path(retail), show=1)
 
 # Case -> random cases per control word (and module attributes to override). Sized so that each
 # previously fixed difference (TestBox 24-bit corners, ScoreBoard 53-bit eye distance,
@@ -423,6 +481,24 @@ PRE_FIX_SHAPES = [
 ]
 
 
+class RunAllTests(unittest.TestCase):
+    def test_results_keep_order_and_each_failure_stays_with_its_case(self):
+        for jobs in ('1', '3'):
+            with self.subTest(jobs=jobs):
+                saved = os.environ.get('MCM2_TEST_JOBS')
+                os.environ['MCM2_TEST_JOBS'] = jobs
+                try:
+                    results = run_all(int, [('1',), ('x',), ('3',)])
+                finally:
+                    if saved is None:
+                        del os.environ['MCM2_TEST_JOBS']
+                    else:
+                        os.environ['MCM2_TEST_JOBS'] = saved
+                self.assertEqual([r for r, _ in results], [1, None, 3])
+                self.assertIsNone(results[0][1])
+                self.assertIn('ValueError', results[1][1])
+
+
 class CaseModuleTests(unittest.TestCase):
     def test_every_case_module_declares_a_target_and_yields_cases(self):
         modules = sorted(emu_diff.CASES_DIR.glob('*.py'))
@@ -567,10 +643,15 @@ class DifferentialTests(unittest.TestCase):
         return emu_diff.run_diff(module, obj, n=n, retail=Path(os.environ['MCM2_EXE']), show=3)
 
     def test_linked_fistp_bodies_agree_with_retail(self):
+        arguments = []
         for name, spec in CLEAN_CASES.items():
             n, overrides = spec if isinstance(spec, tuple) else (spec, {})
+            source = emu_diff.load_case(name).SOURCE
+            arguments.append((name, n, overrides, str(self.compiled(source, None)), os.environ['MCM2_EXE']))
+        for (name, *_), (summary, error) in zip(arguments, run_all(diff_case, arguments)):
             with self.subTest(case=name):
-                summary = self.run_case(name, n, overrides=overrides)
+                if error:
+                    self.fail(error)
                 self.assertEqual(summary.mismatches, 0, summary.examples)
                 self.assertEqual(summary.retail_faults, 0)
                 for va, hits in summary.probes.items():
@@ -598,26 +679,12 @@ class DifferentialTests(unittest.TestCase):
         self.assertEqual(summary.retail_faults, 0)
 
     def test_pre_fix_shapes_differ(self):
-        for name, edits, n, *rest in PRE_FIX_SHAPES:
+        arguments = [(name, edits, n, dict(rest[0]) if rest else {}, os.environ['MCM2_EXE'])
+                     for name, edits, n, *rest in PRE_FIX_SHAPES]
+        for (name, *_), (summary, error) in zip(arguments, run_all(diff_pre_fix_shape, arguments)):
             with self.subTest(case=name):
-                module = emu_diff.load_case(name)
-                overrides = dict(rest[0]) if rest else {}
-                seed = overrides.pop('seed', 1)
-                for key, value in overrides.items():
-                    setattr(module, key, value)
-                path = ROOT / module.SOURCE
-                text = path.read_text(encoding='latin-1')
-                for current, previous in edits:
-                    self.assertIn(current, text)
-                    text = text.replace(current, previous)
-                with tempfile.TemporaryDirectory(prefix='emu-diff-test-') as tmp:
-                    source = Path(tmp) / path.name
-                    source.write_text(text, encoding='latin-1')
-                    # The copy keeps its directory's headers and its configured flags (/QIfist ...).
-                    flags = ['/I' + str(path.parent)] + emu_diff.configured_flags(module.SOURCE)
-                    obj = emu_diff.compile_source(str(source), Path(tmp) / 'candidate.obj', flags)
-                    summary = emu_diff.run_diff(module, obj, n=n, seed=seed,
-                                                retail=Path(os.environ['MCM2_EXE']), show=1)
+                if error:
+                    self.fail(error)
                 self.assertGreater(summary.mismatches, 0)
 
 
