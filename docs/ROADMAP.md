@@ -399,7 +399,10 @@ tool lead holds at retail's bytes.
   `config/calibration_cases.json` (one canonical layout, checked by
   `tests/test_calibration_cases.py`), read through `mcm2tool/calibration.py`;
   `tools/run_calibration.py` is only the runner, and the five tools that
-  parsed its Python now load the file. Left: `targets.json`. Doc parsers, done 2026-12-08:
+  parsed its Python now load the file. `targets.json` stays where it is: it
+  is already data, its sources are relative to its folder as in each sample's
+  and per-unit manifest, and it sits beside the units as the bindings do.
+  Doc parsers, done 2026-12-08:
   `unit_manifest.py` no longer reads ORIGINAL_UNITS' status rows (no unit
   was named by them alone; its test still checks the rows against the
   manifest, and now reads their retail strings, which its old pattern never
@@ -408,14 +411,28 @@ tool lead holds at retail's bytes.
   blocks in source, placed through the bindings (the same 30 rows; Halve555
   and Halve565, which only docs carried, now rest on their source). Left:
   `--import-legacy`'s doc extents, until the registry is the extents' source.
-- Tests: a shared compile cache, the pin registry, no hard-coded count asserts
-  (done 2026-12-07: 120 measurements of our build in 87 modules moved into the
-  registry), the 66 connection modules folded into about 12 per-subsystem
-  retail-fact tests.
+- Tests: the pin registry, no hard-coded count asserts (done 2026-12-07: 120
+  measurements of our build in 87 modules moved into the registry), the 66
+  connection modules folded into about 12 per-subsystem retail-fact tests.
+  Speed, done 2026-12-16: two emulator tests took 1,144 of the suite's 1,665
+  seconds (226 and 28 independent cases, about 34 ms an emulated run, most of
+  it building a fresh unicorn per run); `tests/test_emu_diff.py` now runs the
+  cases across processes (`MCM2_TEST_JOBS`, default the cores up to 16; 1 runs
+  them in-process), 213 seconds for the two, every assertion unchanged. A
+  shared compile cache was built and dropped: warm it saved 15 seconds of
+  28 minutes, and VC6 writes the output object's own path into `.debug$S`, so
+  a cached object is byte-exact only for the path it was compiled to.
 - Docs: from 257 files to about 110: README, BUILDING, STATUS and NONEXACT
   (generated), MATCHING, UNITS, EVIDENCE, NAMING, a compiler folder, and one doc
   per original unit. The doc lint is in static_check (2026-12-07); its
-  baseline is 0 since U3 round 2 landed.
+  baseline is 0 since U3 round 2 landed. `tools/merge_doc.py` folds a doc into
+  another as its last section (headings one level down, the destination's
+  anchors unchanged) and rewrites every reference in tracked files, anchors
+  mapped. Batch 1, 2026-12-16: 44 single-function docs went into their unit
+  docs (300 -> 256), among them the four FollowCamera function docs, the six
+  gameui widget docs and the three PCVideoCard helper docs. Left: the
+  `*_CONNECTIONS` docs with their test fold, the multi-unit topic docs, and
+  the project docs.
 - Finish: generated status, the frozen nonexact list with each row's accepted
   reason, HANDOFF reduced to "how to resume", a tagged release.
 

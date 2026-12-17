@@ -403,7 +403,7 @@ static inline void StartHiResTimer(HiResMeter* meter, int timer)
 // present, timing each. The frame time comes from ReadClock (it may wrap)
 // and is clamped to 0.2 seconds for the tick; the time-stamp counter feeds
 // only the profiling meter.
-//! retail-quirk: the frame time overwrites the profiling peak -> GAME_TICK.md#evidence-and-behavior
+//! retail-quirk: the frame time overwrites the profiling peak -> GAME.md#evidence-and-behavior
 int Game::Tick()
 {
     if (!(gameTickTimerRegistered & 1)) {

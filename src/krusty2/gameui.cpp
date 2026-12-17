@@ -3599,7 +3599,7 @@ int UIButton::ButtonUp(int button, int* position)
 }
 
 // Whether `point` is on an opaque pixel of the image.
-//! nonmatching -> CONTROL_HIT_TEST.md#forms-tried
+//! nonmatching -> GAMEUI.md#forms-tried
 int UIButton::ContainsPoint(POINT point, int state)
 {
     int opaque = 0;
@@ -3715,7 +3715,7 @@ void UIEditBox::UpdateNeedsRedraw()
 
 // Draws the image, the text scrolled to keep the caret in view, and the
 // caret.
-//! nonmatching -> EDIT_BOX_DRAW.md#forms-tried
+//! nonmatching -> GAMEUI.md#forms-tried-1
 int UIEditBox::Draw()
 {
     int width = GetWidth();
@@ -3991,7 +3991,7 @@ int UIEditBox::ButtonUp(int button, int* position)
 
 // Typed characters: Backspace, Enter (kind 10) and inserted characters,
 // double-byte ones in two steps; then measures the text and sends kind 0x13.
-//! nonmatching -> EDIT_BOX_ON_CHAR.md#forms-tried
+//! nonmatching -> GAMEUI.md#forms-tried-2
 int UIEditBox::OnChar(int character)
 {
     DialogEvent event;
@@ -5643,7 +5643,7 @@ void UIListBox::SetPartialRows(int value)
 }
 
 // Mouse selection of a row.
-//! nonmatching -> LIST_BOX_BUTTON_DOWN.md#forms-tried
+//! nonmatching -> GAMEUI.md#forms-tried-3
 int UIListBox::ButtonDown(int button, int position)
 {
     POINT* point = (POINT*)position;
@@ -5853,7 +5853,7 @@ void UIMultiState::SyncBoundValue(int value)
 }
 
 // Draws the state's image, then its text.
-//! codegen: two += for the margin, the fields in CameraRect order -> MULTI_STATE_DRAW.md#full-extent-identity-and-preservation
+//! codegen: two += for the margin, the fields in CameraRect order -> GAMEUI.md#full-extent-identity-and-preservation
 int UIMultiState::Draw()
 {
     void* dc;
@@ -6060,7 +6060,7 @@ int UIMultiState::ButtonDown(int button, int position)
 }
 
 // The same test as UIButton's, on the control's own area (no RECT copy).
-//! nonmatching -> CONTROL_HIT_TEST.md#forms-tried
+//! nonmatching -> GAMEUI.md#forms-tried
 int UIMultiState::ContainsPoint(POINT point, int state)
 {
     int opaque = 0;
@@ -6949,7 +6949,7 @@ int UICtlContainer::OnControlRelease(ControlEvent* event, InputButtonState* entr
 }
 
 // Whether `texture` has a pixel of colour `key`.
-//! nonmatching -> TEXTURE_HAS_COLOR.md#forms-tried
+//! nonmatching -> GAMEUI.md#forms-tried-4
 int TextureHasColor(TextureMap* texture, int key)
 {
     int found = 0;

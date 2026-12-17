@@ -95,8 +95,8 @@ instruction scheduling around the surface-description size store and
 Its initial admission to the build supplied `ProfileDisplays` but exposed a previously unlinked dependency,
 `int PCVideoCard::ProbePartialTextureUploads(RenderTarget*)`
 (`0x004cab00`, 1129 retail bytes). Its complete body is now independently
-reviewed and in [PCVideoCard.cpp](PARTIAL_TEXTURE_UPLOADS.md),
-along with the [non-local memory probe](NONLOCAL_TEXTURE_MEMORY.md).
+reviewed and in [PCVideoCard.cpp](PCVIDEOCARD.md#partial-texture-upload-probe),
+along with the [non-local memory probe](PCVIDEOCARD.md#non-local-texture-memory-probe).
 The profiling fixture still scripts these dependencies; their separate native
 tests establish bounded behavior, not integrated display startup.
 

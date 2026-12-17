@@ -128,7 +128,7 @@ KrustyUI::KrustyUI(int flags) : GameObject(flags)
 }
 
 // Create's three stores into the GUI manager.
-//! codegen: these three, inline setters, so that Create evaluates the value before loading `gui` -> KRUSTYUI_CREATE.md#complete-body-and-generated-support
+//! codegen: these three, inline setters, so that Create evaluates the value before loading `gui` -> KRUSTYUI.md#complete-body-and-generated-support
 static inline void SetToolTipBold(GUIManager* gui, int bold)
 {
     gui->toolTipBold = bold;

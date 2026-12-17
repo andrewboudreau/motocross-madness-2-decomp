@@ -247,7 +247,7 @@ PRIVATE = os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM
 
 @unittest.skipUnless(PRIVATE, 'needs authentic VC6 SP3 (VC6_ROOT) and retail mcm2.exe (MCM2_EXE)')
 class RetailVerdictTests(unittest.TestCase):
-    """The first sweep's not-taken edits against retail (docs/GRIDDRAW.md, AUDIO_LOADER_THREAD.md,
+    """The first sweep's not-taken edits against retail (docs/GRIDDRAW.md, PCAUDIO.md,
     OVERLAY.md, PCVIDEOCARD.md)."""
 
     @classmethod

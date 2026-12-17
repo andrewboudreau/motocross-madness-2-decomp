@@ -789,7 +789,7 @@ int PCTextureMap::BlitTo(void* destinationRect, IDirectDrawSurface7* destination
 // the destination. Every non-8-bit format takes the 16-bit path, which
 // reads a byte at the address held in the destination pixel (a low value
 // faults).
-//! nonmatching -> TEXTURE_RECT_COPY.md#source-form-and-access-order
+//! nonmatching -> PCTEXTUREMAP.md#source-form-and-access-order
 int PCTextureMap::CopyRectTo(unsigned long x, unsigned long y, IDirectDrawSurface7* destination,
                                         Win32Rect* rect, int flags, unsigned char* table)
 {

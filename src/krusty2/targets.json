@@ -946,7 +946,7 @@
     "target_va": "0x00425900",
     "target_size": 4314,
     "expect": "partial",
-    "notes": "2450/4314 (4321 B, aligned 1283/1300): one componentwise axis normalised in place, named dist/ra sums with QueryDot projections, named box-test extents and an if/return QuerySigned; left: the seventh normalisation's DotProduct stays inline, two fxch, c1z's slot and a permuted frame (docs/BOUNDINGBOXTREEQUERY.md). Local-count scan (session 25, k extra initialised int locals, dead, scratch only): not periodic, k = 0..15: 2450 2441 2435 2435 2494 2476 2477 2478 2478 2479 2474 2474 2476 2486 2485 2476, then 2467 falling to 2444 at 31; best 2494 at k = 4, far from exact Near miss in the unit (moved from samples/physics/bvh/BoundingBoxTreeQueryNearMisses.cpp).",
+    "notes": "2450/4314 (4321 B, aligned 1283/1300): one componentwise axis normalised in place, named dist/ra sums with QueryDot projections, named box-test extents and an if/return QuerySigned; left: the seventh normalisation's DotProduct stays inline, two fxch, c1z's slot and a permuted frame (docs/BOUNDINGBOXTREE.md). Local-count scan (session 25, k extra initialised int locals, dead, scratch only): not periodic, k = 0..15: 2450 2441 2435 2435 2494 2476 2477 2478 2478 2479 2474 2474 2476 2486 2485 2476, then 2467 falling to 2444 at 31; best 2494 at k = 4, far from exact Near miss in the unit (moved from samples/physics/bvh/BoundingBoxTreeQueryNearMisses.cpp).",
     "bindings": "BoundingBoxTree.bindings.json"
   },
   {
@@ -966,7 +966,7 @@
     "target_va": "0x00426be0",
     "target_size": 2576,
     "expect": "partial",
-    "notes": "13-axis SAT: every instruction and the 0x164 frame match; stack-slot assignment differs (docs/BOUNDINGBOXTREEQUERY.md). Near miss in the unit (moved from samples/physics/bvh/BoundingBoxTreeQueryNearMisses.cpp).",
+    "notes": "13-axis SAT: every instruction and the 0x164 frame match; stack-slot assignment differs (docs/BOUNDINGBOXTREE.md). Near miss in the unit (moved from samples/physics/bvh/BoundingBoxTreeQueryNearMisses.cpp).",
     "bindings": "BoundingBoxTree.bindings.json"
   },
   {
@@ -996,7 +996,7 @@
     "target_va": "0x00427c10",
     "target_size": 1101,
     "expect": "partial",
-    "notes": "natural operator form: retail's inline/out-of-line helper sequence; z-first push dot in the clear-flag arm; retail keeps 1 in ebp and loads segment[1] at entry (docs/BOUNDINGBOXTREEQUERY.md). Near miss in the unit (moved from samples/physics/bvh/BoundingBoxTreeQueryNearMisses.cpp).",
+    "notes": "natural operator form: retail's inline/out-of-line helper sequence; z-first push dot in the clear-flag arm; retail keeps 1 in ebp and loads segment[1] at entry (docs/BOUNDINGBOXTREE.md). Near miss in the unit (moved from samples/physics/bvh/BoundingBoxTreeQueryNearMisses.cpp).",
     "bindings": "BoundingBoxTree.bindings.json"
   },
   {
@@ -1006,7 +1006,7 @@
     "target_va": "0x004280e0",
     "target_size": 2160,
     "expect": "partial",
-    "notes": "inline copy of the BoxOverlap SAT; one extra expanded constructor and the recursion tails differ (docs/BOUNDINGBOXTREEQUERY.md). Near miss in the unit (moved from samples/physics/bvh/BoundingBoxTreeQueryNearMisses.cpp).",
+    "notes": "inline copy of the BoxOverlap SAT; one extra expanded constructor and the recursion tails differ (docs/BOUNDINGBOXTREE.md). Near miss in the unit (moved from samples/physics/bvh/BoundingBoxTreeQueryNearMisses.cpp).",
     "bindings": "BoundingBoxTree.bindings.json"
   },
   {
@@ -1256,7 +1256,7 @@
     "target_va": "0x0042a640",
     "target_size": 1471,
     "expect": "partial",
-    "notes": "call-view form; retail homes floats in the dead d0/d1 argument slots (frame 0x60 vs 0x80) (docs/BOUNDINGBOXTREEQUERY.md). Near miss in the unit (moved from samples/physics/bvh/BoundingBoxTreeQueryNearMisses.cpp).",
+    "notes": "call-view form; retail homes floats in the dead d0/d1 argument slots (frame 0x60 vs 0x80) (docs/BOUNDINGBOXTREE.md). Near miss in the unit (moved from samples/physics/bvh/BoundingBoxTreeQueryNearMisses.cpp).",
     "bindings": "BoundingBoxTree.bindings.json"
   },
   {
@@ -3706,7 +3706,7 @@
     "target_va": "0x004a70c0",
     "target_size": 3327,
     "expect": "partial",
-    "notes": "Complete nonexact functional candidate: 3432 emitted bytes versus 3327 retail. Playback/interpolation/extrapolation, transition and slot4/5 application match 835584 native complete-state and pose scenarios. Explicit vector call views preserve float rounding between blend extrapolation operations; playback rotation retains the integer fps in x87 while translation receives float fps. Blend rotation preserves its separate multiply order. All three existing strict helper cases remain exact. Original constructor-local counts remain inferred; register allocation and some inline decisions differ. See docs/MOTION_PLAYBACK.md for evidence and unresolved external provider boundaries. Unused CharacterPose counts in BlendPose7/BlendPose7B swept (linked masked score, 0x004a8930 ctor calls; retail calls it 6 times; current 3/5: 0.905, 5 calls): 4/5 0.904 (6 calls), 4/6 0.905 (8), 2/any 0.878-0.881, 4-5/4 0.480; 3/5 kept then. 2026-12-07: the weighted sums stored into a pose, four poses with it first in BlendPose7 and five with it second in BlendPose7B give retail's 6 calls and the blend loop's kept stores (census 0.532 -> 0.593; sweep in docs/MOTNCTRL.md).",
+    "notes": "Complete nonexact functional candidate: 3432 emitted bytes versus 3327 retail. Playback/interpolation/extrapolation, transition and slot4/5 application match 835584 native complete-state and pose scenarios. Explicit vector call views preserve float rounding between blend extrapolation operations; playback rotation retains the integer fps in x87 while translation receives float fps. Blend rotation preserves its separate multiply order. All three existing strict helper cases remain exact. Original constructor-local counts remain inferred; register allocation and some inline decisions differ. See docs/MOTNCTRL.md for evidence and unresolved external provider boundaries. Unused CharacterPose counts in BlendPose7/BlendPose7B swept (linked masked score, 0x004a8930 ctor calls; retail calls it 6 times; current 3/5: 0.905, 5 calls): 4/5 0.904 (6 calls), 4/6 0.905 (8), 2/any 0.878-0.881, 4-5/4 0.480; 3/5 kept then. 2026-12-07: the weighted sums stored into a pose, four poses with it first in BlendPose7 and five with it second in BlendPose7B give retail's 6 calls and the blend loop's kept stores (census 0.532 -> 0.593; sweep in docs/MOTNCTRL.md).",
     "bindings": "Motnctrl.bindings.json"
   },
   {

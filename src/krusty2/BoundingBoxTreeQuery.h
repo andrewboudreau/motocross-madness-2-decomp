@@ -52,12 +52,12 @@ struct QuerySegmentLeaf {
 // ---------------------------------------------------------------------------------------
 
 // Dot product and squared length.
-//! codegen: these two grouped so the sum comes out (y + x) + z -> BOUNDINGBOXTREEQUERY.md#helpers
+//! codegen: these two grouped so the sum comes out (y + x) + z -> BOUNDINGBOXTREE.md#helpers-1
 inline float QueryDot(const Vec3& a, const Vec3& b) { return a.z * b.z + (a.x * b.x + (a.y * b.y)); }
 inline float QuerySquareMagnitude(const Vec3& v) { return v.z * v.z + (v.x * v.x + v.y * v.y); }
 
 // The absolute value, as a compare and a negation.
-//! codegen: not fabs -> BOUNDINGBOXTREEQUERY.md#helpers
+//! codegen: not fabs -> BOUNDINGBOXTREE.md#helpers-1
 inline float QueryAbs(float v) { return v < 0.0f ? -v : v; }
 // The min and max the box tests use.
 inline float QueryMin(float a, float b) { return a < b ? a : b; }
@@ -65,7 +65,7 @@ inline float QueryMax(float a, float b) { return a > b ? a : b; }
 
 // p times the inverse of a rigid m: subtract the translation row, then dot with
 // each rotation row. The same arithmetic as the out-of-line InverseTransformPoint.
-//! codegen: the point by value, changed in place, so the call site copies it -> BOUNDINGBOXTREEQUERY.md#helpers
+//! codegen: the point by value, changed in place, so the call site copies it -> BOUNDINGBOXTREE.md#helpers-1
 inline void InverseTransformPointInline(Vec3* out, Vec3 p, const Matrix4* m)
 {
     p.x -= m->_41;
@@ -129,7 +129,7 @@ float Vec3LengthCall(const Vec3* v);            // length (CollisionLength)
 float Vec3Length(const Vec3& v);                // the same length, by reference
 
 // The operators expanded inline while their constructor is called out of line.
-//! codegen: these three: the nested constructor is the first expansion a low budget drops -> BOUNDINGBOXTREEQUERY.md#helpers
+//! codegen: these three: the nested constructor is the first expansion a low budget drops -> BOUNDINGBOXTREE.md#helpers-1
 inline Vec3 SubtractCtorCall(const Vec3& a, const Vec3& b)
 {
     return Vec3Call(a.x - b.x, a.y - b.y, a.z - b.z);

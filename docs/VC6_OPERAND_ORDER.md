@@ -959,7 +959,7 @@ try on similar code. None is a rule.
   VC6's. No form tried shifted it. In VC6 SP3, two arrays whose element type has
   a destructor never share a stack slot, but retail's 0x0044b200 shares one. (The
   `sub esp` before `rep movsd` in Camera `0x0042ee30` is reproduced by one extra
-  IL unit, a `(float)` cast; docs/CAMERA_UPDATE.md.)
+  IL unit, a `(float)` cast; docs/CAMERA.md#camera-matrix-update.)
 - **Assignment inside an x87 compare.** In Griddraw `0x00481b30`,
   `if ((d = a - b) > 0.0f) r = d * d;` compares a copy (`fld st(0) ; fcomp [c]`)
   and keeps `d` on the stack for the product; the same difference written as a

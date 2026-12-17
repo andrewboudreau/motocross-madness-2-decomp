@@ -7,7 +7,7 @@ buffer in turn while `*frames` is nonzero, or, once the frames are used up, the 
 region (set in the target's current frame) that overlaps `rect`, alternating between the
 back buffer and the copy, with the overlap returned in `clip` and `more` set. It keeps the
 surface whose DC it holds and releases it before getting another surface's DC. The linked
-body is src/krusty2/BackgroundImage.cpp's (docs/BACKGROUND_DC.md).
+body is src/krusty2/BackgroundImage.cpp's (docs/BACKGROUNDIMAGE.md).
 
 Offsets from retail: +0x18 render target (+0x0c/+0x10 width/height, +0x14 frame modulus,
 +0x18 frame index, +0x1c frame count, +0x48 back buffer), +0x3c off-screen copy, +0x40

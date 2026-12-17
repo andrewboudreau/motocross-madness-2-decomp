@@ -190,7 +190,7 @@ Tagged `//! nonmatching`: `0x00519a20` (standings, 1002 bytes; candidate
 1004, 605 match). Retail keeps `this` in edi and the view in ebp, here
 swapped, with the row comparison index in edx and `this` in its spill slot.
 VC6 here does that only when the index is read after the loop, which adds
-a redundant compare. See [STATS_STANDINGS_DRAW.md](STATS_STANDINGS_DRAW.md).
+a redundant compare. See [TRACKOVERLAY.md](#statsoverlay-standings-drawing).
 
 Forms tried: written like the exact 0x0051aa40, the candidate is 1004
 bytes. Retail keeps the row-comparison index in edx and `this` in its spill
@@ -462,7 +462,7 @@ local, `(*racers[index]).`, `this->racers`, a `char*` alias of `text`,
 block, a tag or width local in the width test and reordered operands of
 the sourceRect.right sum; dropping the inner `size` shadow is worse (933),
 swapping the arms of the s_UnknownGlobal68a444 test changes the block
-layout (503). See [CHAT_NAME_TAG_DRAW.md](CHAT_NAME_TAG_DRAW.md) for the
+layout (503). See [TRACKOVERLAY.md](#chatoverlay-name-tag-drawing) for the
 shared flag at `0x68a444`, the actual CRT and finite native evidence.
 
 ## Reproduce
@@ -504,7 +504,7 @@ replace are in Git history. Tier 3 unless the entry says otherwise.
 - `0x0051eaf0` `GetLineTail`
 - `0x0051eb10` `GetHistory`
 - `0x0051eb40` `AddHistory`
-- `0x00519a20` `DrawStandings` ([reviewed nonexact source provider](STATS_STANDINGS_DRAW.md),
+- `0x00519a20` `DrawStandings` ([reviewed nonexact source provider](#statsoverlay-standings-drawing),
   complete 1,002-byte retail extent; 1,004-byte candidate)
 - `0x0051baf0` `TakeRacers` and `0x0051d730` `CollectRacers`
 - `0x0051da30` `ChatOverlay::HandleChatKey`
@@ -539,3 +539,345 @@ k-scan: compiled behind 0..63 prepended typedefs, 0x00519a20,
 0x0051bed0, 0x0051c4f0, 0x0051c720, 0x0051d730, 0x0051e3f0 have the same
 code at every count, so their differences are not a declaration-count
 effect (docs/VC6_OPERAND_ORDER.md section 2).
+
+## StatsOverlay standings drawing
+
+`StatsOverlay::DrawStandings`, the race standings overlay row drawing, is in
+[TrackOverlay.cpp](../src/krusty2/TrackOverlay.cpp) (retail `TrackOverlay.cpp`), in retail order after the score comparator `0x005199f0`,
+tagged `//! nonmatching`: authentic VC6 SP3 emits 1,004 bytes
+against the complete 1,002-byte retail function at `0x00519a20`, with 605
+relocation-resolved matching positions. The semantic member names remain
+provisional.
+
+### Identity and complete extent
+
+The retained test decodes every byte through `0x00519e09`. It checks all
+three returns (`0x00519c99`, `0x00519dd9`, `0x00519e09`), all branch targets,
+ten direct calls and ten indirect calls. Six alignment NOPs follow the final
+return; they are outside the function. No extent is shortened to fit the
+candidate, and this body has no SEH registration or cleanup funclet.
+
+Raw RTTI identifies the primary StatsOverlay table at `0x00558680`, its
+COL at `0x0055f6e8`, and its zero-offset base relations. The constructor at
+`0x00519370` installs that table. `CreateOverlays` allocates `0x9b8` bytes
+at `0x004e0a39` and calls the constructor at `0x004e0a5d`; the existing
+`Redraw` calls DrawStandings at `0x005198b7`. The fixture separately pins
+the actual VC6 class size, method-pointer ABI and accessed field offsets.
+These facts establish the receiver and invocation; they do not make every
+provisional field name an original source name.
+
+The two iterator calls now use the existing `BikeRace::NextBike` provider
+at `0x004204e0`, through an explicit receiver and return-view cast. The
+primary BikeRace identity, `localRacer` at `+0x38`, and the actual iterator
+body support this narrow connection. The returned racer remains a local
+view. In particular, the enabled flag is reached through its virtual-base
+pointer, rather than treating the flag as a primary-object field. Raw
+KrustyBike constructor stores, the `0x005546ec` virtual-base table
+`(-4, 0x1608)`, and the GameObject COL at offset `0x160c` are checked.
+The prepared native racer windows reproduce that layout. This is not a
+claim of complete equivalence between all racer view declarations.
+
+### Validation unit and object preservation
+
+The behaviour test links a validation unit sliced from the canonical file
+(`tests/track_overlay_unit.py`): the unit includes, its GDI import
+declarations and `DrawStandings`. Both iterator calls (body offsets 172 and
+220) go to the existing `BikeRace::NextBike`; CollectRacers, in the same
+unit, casts to `BikeRace` at its call too.
+
+The validation object has five nondebug sections and 27 relocations:
+40 bytes of compiler directives, a 1,008-byte code section containing the
+1,004-byte body plus padding, two writable string sections of 14 and three
+bytes, and a four-byte read-only `60.0f` constant. It introduces no BSS,
+CRT initializer or duplicate runtime state, and its function has the same
+bytes and named relocations as the canonical unit. The canonical unit
+complete object (231 nondebug sections, 1031 relocations) is pinned in the
+`stats_standings` group of `tests/pins.json` and reproduced by the game
+compile command.
+
+### Executed helper graph
+
+The fixture executes the validation unit body and these source
+helpers. Each extracted helper is compared against both its complete
+retail extent and its canonical source object, including named relocation
+targets and addends.
+
+| Helper | Retail address | Bytes |
+|---|---:|---:|
+| BikeRace::NextBike | `0x004204e0` | 162 |
+| FormatMinutesSeconds | `0x00518640` | 67 |
+| CompareScoresDescending | `0x005199f0` | 43 |
+| TrackGame::LoadResourceString | `0x00521970` | 189 |
+| PCTextureMap::LockSurface | `0x004c79e0` | 99 |
+| PCTextureMap::UnlockSurface | `0x004c7a50` | 25 |
+| PCTextureMap::Upload | `0x004c7640` | 385 |
+| PixelFormatBytesPerPixel | `0x00511970` | 78 |
+| Overlay::TintRows | `0x004b6880` | 484 |
+
+The previously reviewed nonexact
+[RestoreRect](OVERLAY.md#overlay-rectangle-restoration) also executes unchanged. Its
+365-byte source body is checked at 77 matching positions. Test-only
+qualified-call adapters dispatch the three PCTextureMap virtual methods
+to their actual source bodies; they prevent accidental recursive virtual
+dispatch and do not substitute rendering algorithms.
+
+Only the validation copy of DrawStandings has its direct calls redirected
+to this shared source/helper graph and native CRT. The candidate is not
+patched. This compares whole-method behavior with common verified helpers;
+it does not execute an untouched retail rendering graph.
+
+The actual linked VC6 CRT executes sorting, formatting, conversion and
+memory/string operations in the C locale. Full `qsort` (340 bytes),
+`shortsort` (78), `swap` (44), `sprintf` (82) and `_ftol` (39) are checked
+against retail. Native checks verify qsort's internal destinations and the
+sprintf wrapper's `_output`/`_flsbuf` destinations. The formatter's entire
+internal graph is not claimed retail-identical. The two runs share the
+same linked native CRT. The test reports **30 strict comparisons**:
+18 dual helper comparisons, seven constructor/loader/caller comparisons,
+and five CRT comparisons.
+
+### Native behavior and limits
+
+`tests/fixtures/stats_standings_compare.cpp` compares complete prepared
+state, pixels, guard windows, global selection, callback transcripts,
+return/completion state, access-violation address and kind, and floating
+point control/status. State is captured at callback boundaries as well as
+on return or exception. Ordinary cases explicitly require completion
+without exceptions; intentional faults have independent classification
+and partial-state assertions.
+
+There are **3,228 scenarios**, including **78 access violations** and
+**26 scripted exceptions**:
+
+| Matrix | Cases |
+|---|---:|
+| 1–11 racers, every local position, score order, disabled nonlocal racer, cached/changed rows | 2,024 |
+| Seven race modes, resource/GDI return statuses and cached rows | 56 |
+| Three pixel formats, three pitches, whole/strided copy and 0–4 rows | 90 |
+| DC/release statuses, upload failure returns, color key and extra mip level | 72 |
+| Lock/unlock failure masks | 256 |
+| Two prepared backing-buffer aliases and copy shapes | 4 |
+| Ties, finite fractional scores, three precisions and four rounding modes | 168 |
+| Callback-discovery baseline | 1 |
+| Fifteen mutations at each of 26 reached boundaries | 390 |
+| Scripted exception at each boundary | 26 |
+| Invalid receiver/global/owner/virtual-base/texture pointers | 6 |
+| Progressive source/destination copy faults | 16 |
+| Progressive sprintf destination faults | 11 |
+| Nine finite time values across precision/rounding controls | 108 |
+
+Independent row oracles build expected decimal strings without using
+qsort or sprintf, verify ordering, the six-row cap, local-racer inclusion
+and cached early returns. Independent pixel oracles model copy, scripted
+text marks, actual tint conversion and upload. Additional assertions check
+rectangles, fonts, DC arguments, resource fallback, partial DWORD copy
+prefixes, formatting prefixes and locks retained when execution faults.
+Global-pointer mutation switches to safely different race-mode/time fields;
+an independent expected row/count assertion exposes subsequent reloads.
+
+The platform boundary is scripted. GetDC always writes its prepared output,
+including when returning nonzero or `0x80004005`. LoadString and text
+measurement always write prepared text/SIZE even when returning failure.
+SelectObject has a successful prepared font lifecycle. DrawText records
+arguments and writes a deterministic white pixel; it does not rasterize
+real fonts. DirectDraw surfaces implement finite lock, DC, blit, color-key
+and attached-surface contracts. Actual source upload and tint code run
+against those surfaces. These tests do not establish real GDI, device,
+resource loading or a complete rendered game frame.
+
+Inputs have at most eleven returned racers, at least one enabled local
+racer, bounded initialized strings and finite scores/times. The complete
+StatsOverlay, TrackGame and texture windows and the relevant racer storage
+are prepared directly; constructors and lifetime are not exercised by the
+native fixture. Floating-point exceptions are masked, with three precision
+and four rounding settings. Missing-local, empty, oversized, NaN, infinite,
+unmasked-FP and unbounded copy/string cases are not validated. The two
+overlap cases describe finite emitted VC6 behavior, not portable overlapping
+memcpy semantics. Fault comparisons cover observed partial memory, lock,
+font and DC state, not arbitrary register context or resumption.
+
+### Functional build review
+
+DrawStandings compiles as part of TrackOverlay.cpp in the functional
+build; it agrees with retail under `tools/emu_diff.py stats_draw_standings`
+(400 runs). No playable-race claim follows.
+
+Reproduce on Windows with the private toolchain and retail image:
+
+```powershell
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+$env:PYTHONPATH = '.;tests'
+python -m unittest test_stats_standings_draw -v
+```
+
+## ChatOverlay name-tag drawing
+
+`ChatOverlay::DrawNameTag(void*, int)` is in [TrackOverlay.cpp](../src/krusty2/TrackOverlay.cpp) (retail `TrackOverlay.cpp`), in retail
+order after `0x0051e390`, and is a calibration case. It draws the
+cue/racer text and updates the corresponding
+`NameOverlay` width and source rectangle. The source emits **974 bytes**,
+all **974 matching retail** with relocations resolved.
+
+### Complete extent and receiver
+
+Retail begins at `0x51e3f0`, ends with `RET 8` at `0x51e7bb`, and includes its
+last two return-immediate bytes through `0x51e7bd`. All decoded branches land
+inside this full extent. Two padding bytes precede the independent strict
+50-byte `CycleNameTagShade` at `0x51e7c0`. The method has no local exception
+registration or cleanup funclet. The eight byte differences are register
+choices around the racer-value and position formatting branches; no source
+rewrite was made to improve that score.
+
+This nonvirtual method is identified through its actual calls, not a shared
+vtable address. Complete strict `RedrawNameTags` (`0x51e910`, 308 bytes) calls it
+at `0x51e9d2` and `0x51e9ec`, passing the same primary `ChatOverlay` receiver.
+That caller obtains and releases the surface DC. `DrawNameTag` itself only
+selects/restores its font; it does not acquire or release a DC.
+
+The raw `ChatOverlay` table is `0x558854`, with COL `0x55f838`, object offset
+zero and literal name `.?AVChatOverlay@@`. Its strict 282-byte constructor
+writes that table at `0x51cdfc`. The allocation sequence in `CreateOverlays`
+pushes `0x3e0` at `0x4e08e4`, calls the allocator at `0x4e08eb`, and calls the
+constructor on the returned primary pointer at `0x4e090a`.
+
+`NameOverlay` has primary table `0x55860c` and COL `0x55f690`. Its 117-byte
+constructor and 242-byte `Create` method are strict. The decoded
+`CollectRacers` producer allocates `0x174`, calls those methods, and stores the
+returned primary pointer into `nameTags`, starting at `ChatOverlay+0x2d8`.
+The extra cue-tag chain stores the same kind of pointer at the count index.
+`CollectRacers` (586 bytes) is exact in TrackOverlay.cpp too; these
+instruction/producer facts are checked independently of it.
+Field names and the partial racer view remain provisional; the regression
+pins the actual used layouts independently.
+
+### One shared mutable flag
+
+The DWORD at retail `0x68a444` is in the zero-filled virtual tail of writable
+`.data`, with no file-backed bytes. `DrawNameTag` reads it to select the numeric
+value branch; canonical `ChatOverlay::RenderPre3D` also reads it. The existing
+canonical definition now has ordinary C++ external linkage at its original
+position:
+
+```cpp
+int s_UnknownGlobal68a444;
+```
+
+Its original `.bss+0x40` offset remains unchanged in the 72-byte section with
+flags `0xc0400080`. Only the visibility and decorated name change, from local
+`_s_UnknownGlobal68a444` to external `?s_UnknownGlobal68a444@@3HA`. It remains
+writable storage, not a constant false branch or a new duplicate flag.
+
+The behaviour test links a validation unit sliced from the canonical file
+(`tests/track_overlay_unit.py`): the unit's includes, its GDI import
+declarations, this flag definition and `DrawNameTag`. The unit therefore
+carries the flag as four private zeroed `.bss` bytes; there are no
+include-context macros or linker aliases.
+
+The validation unit's `DrawNameTag` has the same complete bytes and named
+relocations as the canonical unit's. The canonical unit's complete object
+(**231 nondebug sections, 1031 relocations**, with `TrackOverlay.cpp`
+literals named by path) is pinned and reproduced by the game compile
+command.
+
+### Actual CRT and platform boundaries
+
+The three direct calls, `0x51e439`, `0x51e568` and `0x51e5a1`, call `sprintf`
+at `0x534aaf`. Copies, concatenations and length scans elsewhere are emitted
+inside the complete candidate body. There are no other direct game helpers.
+The six indirect calls use exactly three PE imports: GDI32 `SelectObject` and
+`GetTextExtentPoint32A`, and USER32 `DrawTextA`.
+
+The native fixture runs the real linked VC6 `sprintf`. The `LIBCMT.LIB` member
+`build/intel/mt_obj/sprintf.obj` is independently checked over its complete
+82-byte wrapper, with its named `__output` and `__flsbuf` relocations resolving
+to retail `0x539359` and `0x539241`. At runtime, all 82 wrapper bytes are checked
+apart from those two relocation operands, whose actual native destinations
+are checked against the linked `_output` and `_flsbuf` symbols. The reference
+redirects only its three verified `sprintf` calls to this same native routine.
+This establishes the wrapper and a shared actual CRT formatting boundary;
+it does not claim byte identity of the entire internal CRT formatting graph.
+The finite tests set the C locale explicitly.
+
+Both sides use the same scripted GDI callbacks. The fixture verifies original
+retail call/IAT targets before installing them. `GetTextExtentPoint32A` always
+writes both `SIZE` fields, including scripted failure returns. `DrawTextA`
+records text, flags and rectangle values and can mutate the rectangle.
+`SelectObject` tracks the selected font and supports scripted null/error
+returns. These explicit initialized-output contracts do not establish arbitrary
+unwritten Win32 failure outputs, real glyph measurement or real GDI handles.
+
+### Native validation
+
+`tests/test_chat_name_tag_draw.py` protects **97 strict game cases**, the
+additional strict CRT wrapper, the canonical object and **5,864 native scenarios**.
+The matrix includes 64 access-violation outcomes and eight scripted exceptions:
+
+| Cases | Contract |
+| --- | --- |
+| 1,008 | Cue/racer branches, counts 0/1/3/10/11, name/position options, seven signed positions and four finite string lengths |
+| 2,250 | Signed source/measured/prior widths, equality thresholds, odd margins, signed extrema and rectangle origins |
+| 18 | Two branches, three font-selection outcomes and three measurement/draw statuses |
+| 201 | Numeric branch, exact quarter values from -25 to 25, independent decimal-string oracle |
+| 2 | DrawText rectangle mutation: cue local rectangle versus racer stored rectangle |
+| 144 | Twelve finite raw float patterns, three x87 precisions and four rounding controls, exceptions masked |
+| 6 | Prepared writable overlaps between tag fields and overlay rectangles |
+| 120 | Fifteen mutations at each of four reached callbacks in both branches |
+| 8 | An exception at each reached callback in both branches |
+| 55 | Null/invalid receivers, game/racer/tag pointers and progressive guarded field/string availability; two valid guard endpoints complete |
+| 4 | Progressive source-rectangle writes reaching a guard page after 0/4/8/12 bytes |
+| 2,048 | Deterministic varied finite positions, widths and strings, with independent output oracles |
+
+The independent string oracle builds integers and exact quarter decimals using
+integer arithmetic rather than `sprintf`. It checks the cue/racer DrawText
+flags `0x8124`/`0x8125`, text, lengths, width clamping, strict `width+4 < sourceWidth`
+threshold and signed half-margin behavior. Unsigned arithmetic models the
+observed x86 wrap for the bounded extreme-width checks. This does not assert
+portable C++ behavior for every possible overflowing signed input.
+
+The cue branch draws before measuring and uses a local rectangle. The racer
+branch measures first and passes its stored rectangle to DrawText. Separate
+mutation oracles protect that distinction and the resulting stored source
+rectangle. Font oracles check restoration of the initially returned font even
+when the member or selected-font state changes during a later callback.
+
+Every requested callback mutation must be reached. Invalid replacement tag or
+racer pointers have explicit fault-versus-completion, access-kind/address and
+font-state oracles. Ordinary prepared cases must complete without an exception.
+Guard comparisons include all accessible memory and the exact AV address/kind.
+The progressive-write oracle independently checks the entire 4KB accessible
+page, including the valid rectangle prefix and untouched bytes. Exceptions do
+not invent font restoration or the outer caller's DC release.
+
+The fixture snapshots full declared `ChatOverlay` and `NameOverlay` storage,
+the full prepared `TrackGame` buffers, the declared partial racer views, both
+guard pages, global game pointer/flag, and selected-font state at callbacks and
+completion. The actual used sizes/offsets are separately compiled against the
+real headers. Raw prepared storage does not establish constructors, lifetimes
+or full class equivalence for provisional views. The validation unit's copy
+of the canonical flag definition is checked as zeroed writable 4-byte BSS.
+Actual game storage ownership is covered by the canonical-object pin above.
+
+All local strings stay within the two 128-byte method buffers; the longer cue
+member does not justify unbounded formatting. Access-fault cases stop at guarded
+reads rather than claiming arbitrary overflowing buffers. FP status/control are
+compared without tolerances, with exceptions masked; NaNs, infinities, unmasked
+FP exceptions and exception resumption are not established. Scripted GDI and
+prepared state do not demonstrate integrated HUD rendering, startup or racing.
+
+### Functional build review
+
+DrawNameTag is exact and compiles as part of TrackOverlay.cpp in the
+functional build. Its game dependencies are the canonical flag and
+`LpGame`; the other imports are the actual CRT and OS functions listed
+above. This is not integrated HUD or racing validation.
+
+```powershell
+$env:PYTHONPATH='.;tests'
+$env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
+python -m unittest test_chat_name_tag_draw -v
+```
+
+No private objects, retail bytes, compiler libraries or native executables are
+part of the source distribution.

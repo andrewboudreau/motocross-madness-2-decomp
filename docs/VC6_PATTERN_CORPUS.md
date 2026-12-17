@@ -133,7 +133,7 @@ In both, the copy it passes writes a member or a global. Camera::UpdateMatrices
 a stack argument slot (`mov edi, esp`): the `sub` fills the delay slot after
 `mov edi, esp` when the block before the call holds one more IL unit, here a
 no-op `(float)` cast on a float product argument of the earlier call
-(docs/CAMERA_UPDATE.md). Size such a gap with the probe-store ruler first. TerrainShadow slot 28 `0x005097d0`
+(docs/CAMERA.md#camera-matrix-update). Size such a gap with the probe-store ruler first. TerrainShadow slot 28 `0x005097d0`
 (exact) has that case: in both matrix arms the `sub esp, 0x40` for
 MatrixMultiply's first matrix (0x005098f2) sits above the `rep movsd` of the
 camera matrix into the second argument's slot, set up by `mov edi, esp` at

@@ -31,7 +31,7 @@ SOURCES = (
 # tests/pins.json as resolved:SOURCE:0xVA. These preserve partial functions; they do
 # not assert retail byte identity. The picker (0x004a9d20) left this list when it
 # matched and moved into MPFollow.cpp; its calibration case now checks it strictly
-# (docs/FOLLOWED_RACER_PICKER.md). All other rows retain their prior hashes.
+# (docs/FOLLOWRACER.md). All other rows retain their prior hashes.
 PARTIAL = [
     ('src/krusty2/MPFollow.cpp', '?SetFollowedRacer@TrackGameViewOwner@@QAEXPAVKrustyBike@@0H@Z', 4890240, 272),
     ('src/krusty2/KrustyBike.cpp', 'IsSpeedGainBelowLimit@KrustyBike', 4790688, 229),

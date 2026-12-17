@@ -1148,7 +1148,7 @@ static int __cdecl CompareSounds(const void* a, const void* b)
 // Loads queued streamed sounds until the stop event: makes room
 // within the budget, creates and fills the buffer, and plays the sound
 // unless it was stopped meanwhile.
-//! nonmatching -> AUDIO_LOADER_THREAD.md#forms-tried
+//! nonmatching -> PCAUDIO.md#forms-tried
 unsigned __stdcall SoundMemoryManager::LoaderThreadProc(void* context)
 {
     SoundMemoryManager* audio = (SoundMemoryManager*)context;

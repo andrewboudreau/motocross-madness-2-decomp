@@ -5,9 +5,9 @@ characters are nodes, and each physics body moves one. A node keeps its place
 in the hierarchy, its local and world matrices, its bounds and its quadtree
 cell, and reads hierarchies from model files and parameter blocks. The layout is
 SoultreeObject.h's; the method names come from behaviour (tier 3). Related
-pages: [SOULTREE_TRANSFORMS.md](SOULTREE_TRANSFORMS.md) (the matrix and
+pages: [SOULTREE.md](#soultree-transform-candidates) (the matrix and
 direction transforms and their behaviour test),
-[SOULTREE_SCALE.md](SOULTREE_SCALE.md) (Scale's behaviour review),
+[SOULTREE.md](#rendering-scene-scale) (Scale's behaviour review),
 [SOULTREE_HIERARCHY_CONNECTIONS.md](SOULTREE_HIERARCHY_CONNECTIONS.md) and
 [the wave-10 slice](PHYSICS_VALIDATION.md#wave-10-soultree-and-box-tree-query-slice).
 
@@ -124,7 +124,7 @@ early: before the delta.y store, where retail has it before the delta.z
 store. Building delta with the Vec3 constructor makes VC6 call
 TransposeRotation3x3's out-of-line copy for both transposes and puts the two
 matrices in retail's slots; that and the main forms tried are in
-[SOULTREE_TRANSFORMS.md](SOULTREE_TRANSFORMS.md) (passing `&localMatrix`
+[SOULTREE.md](#soultree-transform-candidates) (passing `&localMatrix`
 without the `local` pointer also keeps `this` in ebp). Also worse: delta taken
 from `*m` before the copy (224), parentWorld declared after transposed (107).
 With three component stores (262) these change nothing: `operator-` on
@@ -142,7 +142,7 @@ without the brackets VC6 stores the y and z copies before the r.y and r.z
 ### SetAxesIn
 
 Exact with one `Vec3 x` for the orthogonalising cross product and row 0
-([SOULTREE_TRANSFORMS.md](SOULTREE_TRANSFORMS.md)). Retail's frame, from esp:
+([SOULTREE.md](#soultree-transform-candidates)). Retail's frame, from esp:
 z, y, the slot x has, one slot for all five call results and the inline
 cross's result, then pos. With a separate `normal` in the orthogonalize block
 VC6 colours normal with the later call results, and the slots come out as
@@ -171,7 +171,7 @@ products.
 
 ### Scale
 
-Not exact: 618/630, size exact; [SOULTREE_SCALE.md](SOULTREE_SCALE.md) is the
+Not exact: 618/630, size exact; [SOULTREE.md](#rendering-scene-scale) is the
 behaviour review. Retail writes localMatrix = diag(x, y, z, 1) * localMatrix
 in place from a copy, 13 of the 16 elements (the translation stays), then
 invalidates the world matrix. The prologue, the frame, the copy through
@@ -227,7 +227,7 @@ inverse needs the same form
 Exact. It inverts its copy of the world matrix with InvertRigid, like
 WorldToLocalPoint. VC6 deletes the translation row, which nothing reads, but
 those products still decide the x row's load order (v.x before m._11), which a
-bare transpose does not give ([SOULTREE_TRANSFORMS.md](SOULTREE_TRANSFORMS.md),
+bare transpose does not give ([SOULTREE.md](#soultree-transform-candidates),
 [VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#levers-from-session-14)).
 RotateDirection takes v by value, as retail copies it to the stack, and groups
 the y row's x and y products: the flat sum loads them in the other order.
@@ -245,7 +245,7 @@ emits the call ([VECTOR_CONSTRUCTORS.md](VECTOR_CONSTRUCTORS.md#vec3call)).
 ### GetWorldBounds
 
 Exact. The row groupings of w are in
-[SOULTREE_TRANSFORMS.md](SOULTREE_TRANSFORMS.md). The rest: the Math3D Vec3
+[SOULTREE.md](#soultree-transform-candidates). The rest: the Math3D Vec3
 axis locals (their zero stores are dead) give retail's frame (c, the axes, w,
 a); w built with the Vec3 constructor makes VC6 consume w in the hi adds and
 pop ext at the end; the nine |a| terms as float locals avoid the `fxch` pairs
@@ -261,3 +261,175 @@ of plain sums.
 - UpdateLocalBounds is empty in the base node, and the linker folded it into
   a shared empty body (`0x00464e90`, /OPT:ICF), so its place in the unit is
   unknown; it follows CreateNode, the slot before it.
+
+## Rendering scene scale
+
+### Functional build review
+
+`src/krusty2/soultree.cpp` supplies the existing rendering call view of
+the complete scale operation at `0x004fd340`. VC6 SP3 `vc6_o2_mt` emits 630
+bytes, with 618 resolved matching positions. It remains reviewed nonexact:
+floating-point operand ordering differs in twelve byte positions. No flags,
+link aliases, wrappers, or reference patches compensate for that difference.
+
+The body uses the thirteen-store matrix product `ScaleProduct`, a file-static
+inline in soultree.cpp next to `Scale`. The test cuts the method and its inline out of the unit into a standalone object
+for the console harness; that object's body and relocations equal the unit's.
+Original TU ownership and the semantic naming of shared layout fields remain
+inferred.
+
+### Receiver and operation
+
+The two unchanged real callers construct a D3DIM model through `0x0043f160`
+and retain its primary pointer: Arcade stores it at `+0x2c`, LightSource at
+`+0x98`. Their calls at `0x0040146c` and `0x0049e2eb` pass that pointer directly
+to scale. The complete 275-byte constructor and both complete caller target
+sets remain strict. Raw model RTTI confirms primary object offset zero and a
+distinct GameObject view at offset twelve; no secondary-pointer adjustment is
+introduced. The retained regression checks the constructor, stores, reloads,
+argument preparation and direct call instructions.
+
+The method snapshots all 64 matrix bytes, forms a diagonal scale matrix, then
+writes offsets 0 through 44 and offset 60 in the observed order. Translation
+bytes at offsets 48 through 59 remain untouched. Zero products remain explicit
+because removing them would change exceptional floating-point behavior.
+The method invokes the actual cache invalidation operation at `0x004fb850`.
+
+### Validation and limits
+
+`tests/test_soultree_scale.py` passes 43 strict caller/helper comparisons and
+99,827 native comparisons against the hash-pinned retail operation. Both sides
+execute their own actual invalidation, sibling and subtree helpers. Extracted
+helpers are independently strict and equal their complete canonical emissions.
+The test also independently recompiles the candidate with the game command
+and compares every nondebug section and relocation.
+
+The native cases include ordinary and finite edge inputs, selected infinities
+and NaNs, deterministic raw finite values, all four rounding modes and three
+precision modes, cache masks, matrix-derived arguments, protected node/storage
+pages, and individually unmasked exception classes. It compares prepared
+node/guard bytes, cache state, floating-point control/status, and fault kind,
+address and observable memory. Independent oracles check diagonal scaling,
+cache propagation, a progressive write fault, and the null-receiver read fault.
+
+These finite cases do not prove all floating-point inputs equivalent. Fault
+instruction addresses, the saved x87 register stack/TOP, and exception resumption
+are outside the comparison. Prepared raw storage does not exercise construction,
+destruction, scene loading or gameplay. The game still must link before startup,
+menus and racing can be tested.
+
+```powershell
+$env:PYTHONPATH='.;tests'
+$env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
+python -m unittest test_soultree_scale -v
+```
+
+## Soultree transform candidates
+
+SetMatrixIn, SetAxesIn, WorldToLocalDirection and GetWorldBounds are in
+`src/krusty2/soultree.cpp`. SetMatrixIn is a
+reviewed nonexact candidate; the others are strict exact.
+
+| Method | Retail VA | Retail / VC6 bytes | Remaining difference |
+| --- | --- | ---: | --- |
+| WorldToLocalDirection | `0x004fd710` | 209 / 209 | Strict exact in `soultree.cpp` |
+| SetMatrixIn | `0x004fb8c0` | 1096 / 1096 | 1075/1096: one lea/push of the first transpose argument scheduled two x87 instructions early |
+| SetAxesIn | `0x004fc050` | 1171 / 1171 | Strict exact in `soultree.cpp` (one `x` local for both cross products) |
+| TransposeRotation3x3 | `0x004fefb0` | 41 / 41 | Strict exact helper, unchanged |
+| GetWorldBounds | `0x004fe8a0` | 618 / 618 | Strict exact in `soultree.cpp` (per-row sum shapes, below) |
+
+The class is confirmed by SoultreeObject RTTI, its two vtable writes and the
+`+0/+0xc` base offsets. Attribution of these nonvirtual methods follows the
+decoded field offsets and calls to UpdateWorldMatrix within the unit bracket
+([SOULTREE.md](#unit-evidence)). Method names remain inferred.
+The existing physics view receives the complete node pointer without a base
+adjustment. Local and world matrices are at `+0xb8/+0xf8`, world validity at
+`+0x138` and the parent pointer at `+0x13c`.
+
+WorldToLocalDirection updates the world matrix, copies it, inverts the copy
+with the same InvertRigid as WorldToLocalPoint and returns the rotated direction
+through the x86 hidden result buffer. VC6 removes the inverse's translation row,
+which nothing reads, so the code is a transpose of the rotation. The removed
+products still decide retail's x87 load order: the `m._11` leaf is created before
+`v` is copied, so the x row loads `v.x` first. The y row groups its x and y
+products (`v.z * m._32 + (v.x * m._12 + v.y * m._22)`, the best of the twelve
+order-and-grouping shapes of a three-term sum).
+
+GetWorldBounds writes the centre's x row flat (`c.x * _11 + c.y * _21 + c.z *
+_31 + _41`) while the y and z rows group their last two products; that moves
+`pop esi` before the a[2][2] store as in retail. Grouping all three rows alike
+does not; a per-row sweep of the twelve sum shapes found the mixed form. The
+other source shapes it needs are in [SOULTREE.md](#getworldbounds).
+
+SetMatrixIn delegates to SetLocalMatrix when the frame is the node itself.
+Otherwise it converts the caller's matrix in place through a nonnull frame,
+then expresses that matrix relative to the parent and invalidates the node's
+world matrix. Both the caller's input matrix and the node's local matrix may
+change. The collision-area matrix product now uses its existing canonical
+`CollisionMatrixMultiply` spelling and definition at `0x00436500`; no adapter
+or additional matrix implementation is supplied.
+
+SetMatrixIn builds the parent-relative translation with the Vec3 constructor
+(`Vec3 delta(transposed._41 - parentWorld._41, ...)`). With three component
+stores instead, VC6 expands the first transpose inline and gives the two
+matrices the opposite stack slots (262/1096, 1134 bytes); the constructor form
+calls `0x004fefb0` twice like retail and reaches 1075/1096 at retail size. The
+one remaining difference is the scheduling of the first transpose's
+`lea ecx,[esp+0x50]; push ecx` (two x87 instructions early). Assigning
+`Vec3(...)` (255, frame 0x9c), `TranslationOf(transposed) - TranslationOf(parentWorld)`
+(870, three extra calls) and passing `&localMatrix` without the `local` pointer (122:
+the tail is duplicated) are worse. `emu_diff.py soultree_set_matrix_in` runs 800
+cases with 0 mismatches.
+
+SetAxesIn constructs the rotation from the supplied axes, optionally rebuilds
+one axis through cross products and normalizes both. The initial cross product
+is axisY cross axisZ. For `frame == this`, it multiplies by the previous local
+matrix and returns after invalidation. Other frame/parent paths restore the
+saved local translation before invalidating. This distinction and the mutation
+order are retained from the full decoded retail body.
+One `Vec3 x` at the block's scope holds the orthogonalising cross product and
+later row 0, where an earlier candidate had a separate `normal` in the
+orthogonalize block (1137/1171 with the same instructions). Retail keeps the
+two in one 12-byte slot and every call result in another; blocks, inline
+helpers and scope changes did not make VC6 colour two locals that way, the
+reused variable does. BikeAI `0x0040e510` needed the same lever
+([BIKEAI](BIKEAI.md)).
+
+### Functional build review
+
+`tests/test_soultree_transform_behavior.py` links the actual standalone VC6
+candidate objects and executes all three complete methods against the
+hash-pinned retail image. It checks their COFF function extents independently,
+the strict 41-byte transpose, the strict WorldToLocalDirection (cut out of
+`soultree.cpp` with its inline helpers), all external direct-call destinations and the
+nine node-cache call sites instrumented by the private fixture. No production
+instructions or production linker behavior are changed for the test.
+
+The 86,016 scenarios compare every byte of four node objects, external matrix
+and vector storage, result storage, and ordered cache-call events. They vary
+null/self/other frames, null/self/other parents, cache-valid flags, rigid and
+general matrices, finite fractional values with varied exponents, zero and
+parallel axes, and all orthogonalization flag combinations. The hidden return
+buffer must also be returned in EAX. Vector results include exact input/output
+aliasing and four/eight-byte overlap in both directions; axis inputs include
+identical, overlapping and independently selected buffers. Matrix inputs can
+overlap local/world storage in each participating node.
+
+UpdateWorldMatrix, InvalidateWorldMatrix and SetLocalMatrix are scripted in
+this differential test. The arithmetic dependencies execute the same retail
+bodies in both runs; their actual canonical source providers remain covered
+by the separate strict physics checks and the real game link. This establishes
+the candidate callers' behavior under the tested cache actions and finite
+inputs. It does not prove recursive scene-cache integration, universal NaN
+payload behavior, or running gameplay. The reference mapping and dependency
+substitution exist only in the private test fixture.
+
+```powershell
+$env:PYTHONPATH = '.'
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python -m unittest discover -s tests -p test_soultree_transform_behavior.py -v
+python tools/run_physics_samples.py --compiler vc6 --vc6-root $env:VC6_ROOT --profile vc6_o2_mt --strict --source src/krusty2/soultree.cpp --root src/krusty2
+python tools/build_game.py -j6
+```

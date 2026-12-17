@@ -7,7 +7,7 @@ in the KrustyBike near-miss sample use the same boundary. The provisional
 five calls cross explicitly to the primary Character receiver.
 
 The provider remains the reviewed **nonexact** implementation described in
-[CHARACTER_MOTION_START.md](CHARACTER_MOTION_START.md): 93 emitted bytes against
+[MOTNCTRL.md](MOTNCTRL.md#character-motion-start-and-its-inline-asm-conversion): 93 emitted bytes against
 the complete 81-byte retail method, with its required per-source `/QIfist`
 conversion behavior. This connection changes no provider, compiler flag,
 initialization or target extent.

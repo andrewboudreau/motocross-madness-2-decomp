@@ -60,7 +60,7 @@ with a `//! nonmatching` tag that links its entry under
 [FollowCamera functions](#followcamera-functions), where the forms tried are
 listed. The per-frame Tick's nonexact build review, initializer proof and
 native behavioral boundary are documented in
-[FOLLOW_CAMERA_TICK.md](FOLLOW_CAMERA_TICK.md#functional-build-review).
+[FOLLOW_CAMERA.md](#functional-build-review-3).
 
 ## Field behavior
 
@@ -369,7 +369,7 @@ statements emit `mov al, 1`). Slot 10 uses its `al`.
 
 Nonmatching: 100 of 564 bytes (569 compiled). The canonical body keeps
 volatile accesses that model retail's decoded write order before a guarded
-destination faults ([FOLLOW_CAMERA_CONSTRUCTOR.md](FOLLOW_CAMERA_CONSTRUCTOR.md));
+destination faults ([FOLLOW_CAMERA.md](#followcamera-construction));
 the plain store list reaches 511 of 564 but writes later fields first.
 
 Left in the canonical body (15 of 110 instructions differ in the strict
@@ -441,7 +441,7 @@ Slot 45 (`0x00463a30`) is strict exact since 2026-12-04 (4058/4058; was
 4,046 bytes and 927 positions). Its full retail extent is 4,058 bytes,
 including the final `ret 8` at `0x00464a07`; the old 4,055-byte estimate
 omitted that return. Its complete behavioral and extraction evidence is in
-[FOLLOW_CAMERA_CONTROLS.md](FOLLOW_CAMERA_CONTROLS.md#functional-build-review).
+[FOLLOW_CAMERA.md](#functional-build-review-1).
 Confirmed from retail: every exit returns `moved` from bl (`mov al, bl`), the
 early exits jump to the shared exit 0x004649fe, and each joystick test reads a
 copy (`mov edx, [ecx+0xc]`) and reloads the pointer for the call
@@ -492,7 +492,7 @@ Nonmatching: 483 of 1014 bytes (962 compiled), 219 of 283 instructions
 aligned. It keeps the access-order
 model: the matrix stores follow retail's interleaved order through a volatile
 view. Native evidence corrects first-cross float rounding and progressive
-matrix-store faults; see [FOLLOW_CAMERA_LOAD_FILE.md](FOLLOW_CAMERA_LOAD_FILE.md),
+matrix-store faults; see [FOLLOW_CAMERA.md](#followcamera-camera-file-loader),
 which also lists every inline spelling tried. The previous candidate was 952
 bytes / 519 positions. Retail keeps the cross products' components in memory.
 The candidate's first side cross (upHint x direction) goes through
@@ -772,3 +772,595 @@ zero-offset upcast of the event argument in either or both calls stays at
 337; a function-local static flag is worse (29 differing instructions).
 0x004210f0 has no absolute reference in the image, so it is in no vtable;
 retail's direct call is not a qualified virtual call.
+
+## FollowCamera construction
+
+`FollowCamera::FollowCamera(int)` is the first function of [FollowCam.cpp](../src/krusty2/FollowCam.cpp) (retail `FollowCam.cpp`),
+with a `//! nonmatching` tag ([FOLLOW_CAMERA.md](#followcamera-constructor)).
+It preserves the existing class
+declaration and fixes an observable partial-write ordering discrepancy.
+
+### Identity, extent and source status
+
+The complete retail function occupies 564 bytes at `0x00462ee0`, ending with
+`RET 4` at `0x00463111` through `0x00463113`. Twelve padding NOPs precede the
+next function at `0x00463120`; they are not part of this constructor. The two
+direct calls are `0x00462f03 -> 0x004bed80` (PCCamera construction) and
+`0x0046302e -> 0x00466e50` (FollowCamera slot 71).
+
+Raw COL type names and base descriptors establish the zero-offset,
+nonvirtual chain VehicleCamera, FollowCamera, PCCamera, Camera, GameObject,
+BaseObject. The FollowCamera primary table is `0x0055282c`; the existing
+declaration has size `0x384`. The complete strict 137-byte VehicleCamera
+constructor at `0x0052b920` passes its unchanged primary receiver and flags
+to this constructor, then installs its own table at `0x00558c30`.
+This supports the constructor call boundary independently of a shared address.
+Individual semantic field names remain reconstructed names.
+
+The plain store list, kept as the negative control
+`tests/fixtures/follow_camera_constructor_plain.cpp`, emits 564 bytes with
+511 matching resolved positions. The canonical body emits **569 bytes with
+100 matching resolved positions** against the complete 564-byte retail
+function. Neither is strict.
+
+The retained negative control compiles that plain constructor and runs the
+same current fixture. It must fail with exit 36 at the independent partial-write
+oracle for `0x2c4` writable receiver bytes. The original compiler schedule
+writes later fields before the retail `points` write at `+0x2e4`, changing both
+the first fault and the object prefix left behind. The new source uses a small
+set of explicit volatile accesses to model the decoded write order. This is
+an observed-behavior reconstruction, **not evidence that the original members
+had volatile types**. The stored values are unchanged.
+
+### Actual initialization and unwind closure
+
+The native test compiles actual GameObject, BaseObject, MemTag, MatrixUtil,
+GraphicsState, FastMath and VectorCalls source. Camera, PCCamera and FollowCamera
+validation units retain the actual constructor, destructor and reached slot
+bodies. Their unrelated virtual bodies terminate the test immediately if
+reached; these validation-only boundaries are not game implementations.
+
+The 27 complete strict checks comprise:
+
+| Source behavior | Retail extents |
+| --- | --- |
+| Camera constructor/destructor | 402 / 37 bytes |
+| PCCamera constructor/destructor | 25 / 5 bytes |
+| GameObject constructor/destructor/AppendClassName | 149 / 97 / 201 bytes |
+| BaseObject constructor/destructor | 16 / 7 bytes |
+| DebugMalloc/DebugFree/DebugRealloc/DebugMemcpy | 57 / 96 / 256 / 35 bytes |
+| IdentityMatrix | 71 bytes |
+| VehicleCamera constructor caller | 137 bytes |
+| FollowCamera slots 58, 61, 66, 71 | 1 / 1 / 41 / 192 bytes |
+| Four initializer wrappers and their four bodies | 5 / 60 bytes each |
+
+Extracted helper comparisons retain complete bytes, relocation destinations
+and associated EH data. Compiler-local labels are compared by actual section
+contents and offsets, not accepted merely because their names differ.
+
+The reference constructor runs from the hash-pinned retail image in the private
+test executable. Its two direct calls and three relevant virtual entries are
+redirected to the same verified source helpers used by the candidate. Its EH
+handler jump is checked before redirection to the linked VC6 runtime, and its
+cleanup jump is checked before redirection to the actual PCCamera destructor.
+The test flushes the instruction cache after these reference-only patches.
+This is a shared-strict-helper differential test, not an untouched retail
+helper graph. Production source performs no retail mapping or dispatch.
+
+The raw retail unwind record has one state. The first `isPlaced` write at
+`+0x275` occurs before the state becomes zero. A fault on that write leaves
+the allocated name and FollowCamera vptr in place. Later tested write faults
+run the actual destructor chain, free the name and end with the BaseObject
+vptr. Both outcomes have independent ownership and prefix-state assertions.
+
+### Allocator boundary and known excluded hazard
+
+The complete MemTag object is checked against a validation build under exactly
+three CRT import substitutions: `malloc`, `free` and `_msize`. The wrappers call
+the actual linked native CRT for successful allocations, frees and size queries;
+they record requests and ownership and can return NULL or throw at a selected
+allocation boundary. They do not enlarge allocations or replace game allocator
+logic. Full game helper bytes and relocations remain unchanged under those
+three substitutions.
+
+Normal construction requests 1 byte, then 12 bytes for `GameObject,` and its
+terminator, frees the first block and retains the second. Requested-size versus
+actual-size accounting is compared as implemented, including negative deltas
+where applicable. Test cleanup releases surviving allocations only after the
+observable state has been captured.
+
+The finite failure matrix covers first-allocation NULL and exceptions at each
+of the two allocation boundaries. A throw at the second boundary leaves the
+first allocation alive; that observed leak is preserved and independently
+checked. These throws are scripted CRT-boundary behavior, not a claim about
+ordinary native `malloc` throwing this exception.
+
+**Second-allocation NULL is excluded from native execution.** The actual
+DebugRealloc failure path returns the original allocation. AppendClassName then
+needs 12 bytes, whereas the actual CRT extent of the initial 1-byte request can
+be only 8 bytes. Running that path would overwrite the CRT heap. This is a
+decoded hazard in the existing behavior, not a validated successful allocation
+case. No oversized replacement allocator or production repair hides it.
+
+The linked CRT backend is shared by both sides. Complete identity of the retail
+CRT allocation, string and exception-runtime internals is not claimed.
+
+### Native validation
+
+The retained test passes **7,392 scenarios** across all twelve combinations of
+masked x87 exceptions, 24/53/64-bit precision and nearest/down/up/chop rounding:
+
+| Matrix | Cases | Independent assertions |
+| --- | ---: | --- |
+| 32 prepared byte patterns and eight flag values | 3,072 | Complete initialized/unwritten object bytes, return value, vptr, name and allocation lifecycle |
+| Every writable size from `0x220` through `0x384` | 4,284 | Full guarded page, decoded store prefix, exact first fault address and access kind, completion and unwind ownership |
+| First allocation NULL; throws at first and second allocations | 36 | Partial base state, exact failure classification, vptr, allocation requests/events, retained/leaked blocks and accounting |
+
+The guarded-size matrix contains 3,504 access violations. First-allocation NULL
+adds twelve access violations; the other allocation cases produce 24 scripted
+C++ exceptions. Ordinary successful cases explicitly require completion.
+
+The independent expected object is built from field values and the decoded
+store sequence, without executing either constructor. Whole prepared object
+storage and the complete 4 KiB guarded page are compared. Pointer observations
+that identify native versus retail vtables or separately allocated name blocks
+are classified explicitly; this is not raw heap-address identity. Allocation
+events also capture the accessible object prefix at each boundary.
+
+The guarded domain guarantees at least `0x220` writable bytes, so the base
+camera initialization prefix is available. It does not establish arbitrary
+invalid receiver behavior, arbitrary allocator failures, or full object lifetime
+outside the reached graph. `_fpreset` and the selected precision/rounding mode
+are applied before each run to prevent fault-abandoned x87 temporaries from
+affecting the next scenario. Unmasked floating-point exceptions, full fault
+register/x87-stack context and exception resumption are not compared. The
+constructor's reached arithmetic uses the tested fixed initialization constants;
+this is not arbitrary floating-point gameplay coverage.
+
+### Object and storage preservation
+
+The canonical unit's complete object (**120 nondebug sections, 469
+relocations**) is pinned and reproduced by the ordinary game compile
+command. Its filename normalization covers only `FollowCam.cpp`.
+
+The validation unit (the unit's includes, the four file-scope vector
+statics and the constructor) has **31 nondebug sections and 139
+relocations**: the FollowCamera table/RTTI and constructor EH artifacts,
+60 bytes of writable private BSS and 16 bytes of `.CRT$XCU`. The four
+vector objects are at BSS offsets 0, 32, 48 and 16 for zero, X, Y and Z.
+All eight initializer functions are strict; their CRT entry targets and
+destination offsets are checked. The constructor body is compared with the
+canonical unit's. No compiler profile override or matching-only code
+arrangement is used.
+
+### Reproduction
+
+With `VC6_ROOT` and `MCM2_EXE` pointing to authentic local inputs:
+
+```powershell
+$env:PYTHONPATH='.;tests'
+python tests/test_follow_camera_constructor.py
+```
+
+The retail SHA-256 is
+`31fde4cc686a5ee89ef9095b90235325b195596867ecacefe511263e1509b874`.
+
+#### Functional build review
+
+The constructor compiles as part of FollowCam.cpp in the functional
+build.
+
+Actual-path constructor, loader, tick, controls and D3DIM connection tests pass.
+Evidence covers the complete constructor and finite helper, allocator, guard
+and unwind domains above; it does not establish a linked game, integrated camera
+startup, menus or racing.
+
+## FollowCamera control handler
+
+`FollowCamera::ProcessCameraInput(bool, float)` (slot 45) is in [FollowCam.cpp](../src/krusty2/FollowCam.cpp) (retail `FollowCam.cpp`),
+in retail order. It is strict exact (4,058/4,058) since 2026-12-04; its
+`//! codegen` tag links the inferred forms
+([FOLLOW_CAMERA.md](#followcameraprocesscamerainput)). The input macros
+(`FOLLOWCAMERA_KEY`, `FOLLOWCAMERA_CONTROLS`) and the turn/tilt angle helpers
+sit just above it. The slot name remains provisional.
+
+### Complete extent and preserved source
+
+FollowCamera's primary vtable at `0x0055282c` names `0x00463a30` in slot 45.
+Complete retail decoding ends at `0x00464a0a`: **4,058 bytes**, including the
+final `ret 8` at `0x00464a07`. Six NOPs separate it from the next function at
+`0x00464a10`. Every branch reaches an instruction boundary inside the full
+body. The older 4,055-byte estimate stopped immediately before that final
+return and is not used as the behavioral extent.
+
+The function makes **33 indirect calls**: 30 call sites for ControlInterface
+slot 3 and three for the active joystick's slot 4. It has no direct calls,
+local EH registration or cleanup funclet. All camera/vector arithmetic is
+inside the compiled body and its inlined helpers.
+
+VC6 SP3 emits **4,058 bytes**, strict exact against the full 4,058-byte
+retail body (it was 4,046 bytes with 927 matching positions). The historical
+truncated 4,055-byte comparison reports 4,055 positions; the regression
+records that comparison separately. No function extent is shortened to match
+the candidate.
+
+The persistent test compares the validation unit's complete body (the
+unit's includes, the vector operators, the input helpers and the handler)
+with the canonical unit's, including named relocation sites, types and
+addends, and checks every emitted floating-point constant against retail.
+The validation unit defines only the handler, has no CRT initializer, and
+imports only `LpGame` and the normal CRT floating-point marker.
+
+### Functional build review
+
+Inactive calls clear the settled flag and return false without accessing the
+game's controls. Active non-override calls in camera states 3, 6 and 7 set
+settled and return false. With override and target movement enabled, keyboard
+and joystick input translate the cached target. Otherwise state 5 moves the
+camera position, while the remaining states adjust pitch, yaw and follow
+distance. Input follows the observed short-circuit order for alternate keys.
+
+The handler retains the 0 and 6.5 target-distance guards, the change in turn
+rate below distance 50, the minimum follow distance of 7, pitch clamps at
+approximately ±1.55, and the single-step yaw wrap by approximately 2π.
+Successful nonzero joystick axes return before the two joystick-button
+queries. Override target movement deliberately still returns false; this is
+the retail behavior, not a newly inferred success convention.
+
+`tests/test_follow_camera_controls_behavior.py` runs **195,339 native
+scenarios** against the hash-pinned complete retail body. The validation unit and the
+canonical unit are compiled with authentic VC6 SP3 `/O2`. The separate fixture uses
+`/Od` because VC6's optimizer crashes on its callback setup. The production
+candidate and mapped retail body are not patched or wrapped with replacement
+implementations; virtual input tables are the only scripted dependencies.
+
+The test compares all 0x384 camera bytes, all scripted game/control/joystick
+storage, ordered callback arguments and receiver identity, callback-entry and
+final state, return values, exception/fault details and final x87 status. Its
+bounded storage views do not claim complete runtime objects for the external
+input interfaces. Coverage includes:
+
+- Every 10-bit input mask, all four override/moving-target combinations,
+  camera states -1 through 8, and absent, failed, zero-axis and nonzero-axis
+  joystick cases.
+- Exceptions and mutations at every callback in representative complete
+  branch traces. Mutations change camera parameters and branch fields,
+  switch the global game/control pointer, replace or remove the active
+  joystick, and clear the global game pointer.
+- Distance and angular thresholds, signed zero, varied finite time steps,
+  minimum/maximum subnormals, minimum normals, maximum finite values and
+  masked arithmetic overflow, under all four x87 rounding modes. An additional
+  16,384 deterministic finite cases vary the input masks and float bit patterns.
+- Invalid game/control pointers and invalid control/joystick vtables, comparing
+  read-fault addresses `0x14`, zero, `0x0c` and `0x10` respectively.
+
+Independent assertions establish inactive and excluded-state behavior even
+with an invalid global game pointer. Separate cases require an upward
+state-5 movement to add exactly 300 and return true, while upward override
+target movement adds exactly 300 and returns false. These assertions protect
+against an inert or identically miswired comparison.
+
+This finite evidence supports explicit **reviewed-nonexact** functional build
+admission. No actual DirectInput devices, concurrent input updates, rendering
+or complete camera lifecycle are exercised. NaN-payload equivalence for
+arbitrary input states is not established.
+
+```powershell
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python -m unittest discover -s tests -p test_follow_camera_controls_behavior.py -v
+```
+
+## FollowCamera camera-file loader
+
+`FollowCamera::LoadCameraFile` supplies the flyby camera resource path reached by
+`KrustyBikeCamera::SetupFlyby`. It is in [FollowCam.cpp](../src/krusty2/FollowCam.cpp) (retail `FollowCam.cpp`), in retail
+order, with a `//! nonmatching` tag
+([FOLLOW_CAMERA.md](#followcameraloadcamerafile)): its behavior has finite native
+evidence, but it is not byte-exact.
+
+### Identity and complete extent
+
+The complete retail method is **0x004650e0, 1,014 bytes**. Its final `ret 4` spans
+0x4654d3..0x4654d5; the following ten NOPs precede the next function at 0x4654e0.
+The retained regression decodes all instructions, all 18 direct calls and every
+branch destination. No indirect call occurs in this method.
+
+The independently strict 81-byte `KrustyBikeCamera::SetupFlyby` at 0x497d90 calls
+`SetupBikeCamera` first. On success it pushes the literal `FlybyCam.vue`, restores
+its saved primary receiver to ECX, and calls 0x4650e0. Raw COL/type names and base
+PMDs for FollowCamera and KrustyBikeCamera corroborate the zero-offset inherited
+receiver. This is stronger than identifying a method from address proximity.
+The test compiles the actual headers: FollowCamera size 0x384, frameCount+0x334,
+frames+0x338, trailing-values pointer+0x33c, Matrix4 size 64, stream size 0x134,
+and four-byte LoadCameraFile member pointer. Semantic field names remain inferred.
+
+The loader counts lines with a case-insensitive six-byte `CAMERA` prefix, allocates
+64 bytes per matrix and four bytes per trailing value, seeks to the stream's slice
+start, and parses each matching line in a second pass. It constructs a basis from
+two input vectors, reads input coordinates in x/z/y order, stores the position and
+trailing scalar, then destroys the temporary stream. Successfully replacing old
+frame/value pointers does not free those old arrays. The source preserves this
+retail behavior rather than introducing an ownership policy.
+
+### Two observed behavior corrections
+
+The old candidate emitted 952 bytes with 519 resolved matching positions
+against the full 1,014-byte target. Connecting its local Vector3 math values to the
+existing Vec3 normalization/cross providers preserved every old raw instruction
+byte and call offset under those two proved math-name changes.
+
+That candidate nevertheless retained extra x87 precision in its first inline cross
+product. Retail stores the three first-cross components to float at 0x4652e0,
+0x46530d and 0x46532e, then reloads those values for the second cross. The retained
+old-math negative control reproduces seed 2's second matrix m[0][0]: retail
+`0xbd180a5c`, old candidate `0xbd180a57`. The correction calls the existing strict
+`CrossProductCall(upHint, direction)` to materialize the three float components.
+The math-only candidate emitted 976 bytes with 439 matching positions.
+
+A progressive output guard exposed another difference: when only the first matrix
+float is writable, retail next faults at frame+4, while the math-only candidate
+faults at frame+8. The final source explicitly models retail's 16 matrix-store
+order through a volatile output view. **This is reconstructed observable access
+ordering, not evidence that the original matrix type was volatile.** Both the
+fault address and every readable output-page byte are checked independently.
+Normal successful matrix values remain unchanged.
+
+The final body is **962 bytes with 483 resolved matching positions**, still compared
+against all 1,014 retail bytes (980 and 429 before the up vector was normalised in
+place, [FOLLOW_CAMERA.md](#followcameraloadcamerafile)). The score decrease is disclosed and justified by
+observed behavior; no extent is shortened and no match-score source contortion,
+assembly, machine-code embedding or production retail dispatch is used. The test
+retains both negative controls and requires their exact known failures under the
+current harness. A failing control stops early; it does not execute every case.
+
+#### Inline first-cross forms ruled out
+
+Retail expands the first cross inline: it stores each component to float in a
+temporary, copies the temporary into the side vector, and reads the temporary
+for the second cross. It calls 0x515600 only for the final `cross(up, forward)`.
+Every inline form tried leaves the first cross on the x87 stack, or drops its
+stores as dead, which brings back the extra precision. None of these forms is
+retained (952-960 bytes, 489-520 strict positions):
+
+- **Helper bodies:**
+  - the constructor-return helper, with or without parenthesised first
+    products
+  - a named `Vec3 r` filled component by component
+  - d3dvec.inl's `result[0..2]` indexed form
+  - an out-reference `CrossInto(r, a, b)` helper
+- **Call sites:**
+  - `side` declared at the call versus assigned later
+  - the forward copy placed before versus after the cross
+  - crossing with `forward` instead of `direction`
+  - `up` as a separate local normalised in place
+
+### Source helpers, CRT and exception boundaries
+
+The native test executes actual source stream construction (77 bytes) and destruction (15 bytes),
+Open (957 bytes), FindArchive (57 bytes), IsValidFile (209 bytes), SetBufferSize (39 bytes), Tell (63 bytes), ReadByte (224 bytes)
+and ReadLine (229 bytes). Complete extracted bodies equal their full canonical objects,
+including relocation destinations, and are strict against retail. ResourceManager
+FindItem (133 bytes), IsEncoded (20 bytes) and ReadXorDecoded (115 bytes) are also strict linked closure;
+the plain-file/null-resource-manager cases do not exercise their archive/encoding
+branches. AddArchive and WriteHeader are explicit fail-fast *unreached* fixture
+boundaries; no executed game helper returns a scripted result.
+
+The graph uses the already reviewed nonexact stream CheckHeader (176 versus 186 bytes)
+and Seek (695 versus 702 bytes). Their complete source bytes and named relocations equal
+the canonical stream source. Both loader runs share these helpers; this is not an
+untouched retail stream graph. Vec3Normalize (150 bytes), CrossProductCall (91 bytes),
+FastInvSqrt (107 bytes) and its table initializer (74 bytes) execute as strict actual source.
+The table is initialized by its real initializer before loading.
+
+Real native VC6 file I/O and `sscanf`/`_strnicmp` execute on a temporary private
+file. Full 52-byte sscanf and 257-byte strnicmp bodies are relocation-strict against
+retail; their complete linked native bodies and destinations are checked in each
+executable. This identifies those bodies, not the entire CRT parser, locale,
+allocator or filesystem implementation. Both reference and candidate use the same
+actual native CRT. The private reference alone redirects verified direct calls to
+these source/CRT helpers and native EH runtime; the candidate remains separately
+compiled and unpatched. Constructor/destructor adapters invoke the actual source
+members and do not replace their behavior.
+
+Retail has one constructor unwind state, no try blocks. FuncInfo 0x560cf8 points to
+the 26-byte action at 0x54aba0, which calls diagnostic delete with the allocated
+stream, FollowCam.cpp and line 0x3c7. Handler 0x54abba is 10 bytes and jumps to
+`__CxxFrameHandler`. Progressive constructor guards execute this actual cleanup:
+partial initialized bytes are preserved, diagnostic delete runs once, allocation
+is released, and the camera remains unchanged. Later allocation faults/throws
+have no stream-cleanup state and retain the open stream. The fixture snapshots
+that state before closing the FILE solely for test isolation.
+
+Debug allocation is the explicit scripted boundary: four deterministic 8,192-byte
+blocks, selected NULL/C++ failures, and guard-page destinations. Allocation line
+arguments and complete source/retail diagnostic filenames are validated before
+normalizing their different path identities. Allocation/delete event snapshots
+record ownership fields; final snapshots cover all prepared camera/heap/page and
+preexisting-buffer bytes. They are not a transcript at every internal instruction.
+
+### Finite native matrix
+
+The retained test passes **1,551 cases**:
+
+- 1,000 deterministic moderate finite files with zero through four CAMERA records.
+- 12 exact unit-basis/position/scalar oracles across three x87 precision settings
+  and four rounding modes, plus 384 varied files across those same 12 settings.
+- One successful overwrite of preexisting frame/value buffers; three Open failures
+  (missing/empty/null path), plus one failed Open preserving preexisting buffers.
+- Three NULL allocations and three C++ allocation throws, one at each allocation.
+- 97 progressive guards: 78 constructor boundaries, 17 matrix boundaries and two
+  trailing-value boundaries. The 94 faulting cases assert write address and full
+  readable-page prefix independently; the three full-size cases complete normally.
+- 44 well-formed text-shape cases: case-insensitive prefixes, skipped/blank lines,
+  CRLF/LF/no final newline, and long ignored suffixes across ReadLine boundaries.
+- Three reached allocator mutations that alter frameCount or the matrix destination;
+  independent oracles verify the subsequent allocation size, pointer and writes.
+
+Ordinary cases require completion with no exception. Independent oracles check
+frame count, exact unit basis, position (1.25, 2.75, -3.5), trailing value 4.5, zero/one matrix
+slots, allocation sizes/order, ownership and preservation of old buffers. The
+three NULL-allocation cases independently assert AV and ownership, while their
+precise fault addresses are compared differentially. Progressive guards provide
+the stronger independent access-address and partial-write oracles. The same two
+runs compare all prepared storage, exception kind/access/address, final x87 status
+and control word without float tolerance.
+
+All floating-point exceptions are masked. Random components are moderate finite
+decimals (approximately [-327, +327]); this does not prove arbitrary raw bits,
+NaNs/infinities, overflow, unmasked exceptions, full exception register context or
+resumption. Each CAMERA record supplies all ten parsed floats. Malformed/truncated
+records with unwritten sscanf outputs are excluded. The second pass sees a fixed
+file and bounded record count; concurrent file changes are not modeled. Archive,
+encoded and write paths are excluded. Prepared raw camera storage does not prove
+full camera construction, integrated flyby startup, menus or rendered frames.
+
+### Validation unit and compiler artifacts
+
+The behaviour test links a validation unit named `FollowCam.cpp`: the
+unit's includes, the `CrossProductCall` declaration, the loader's vector
+helpers and LoadCameraFile, all sliced from the canonical file. It has nine
+nondebug sections and 37 relocations, including the normal emitted 48-byte
+vector-constructor iterator COMDAT and constructor EH metadata; the iterator
+is a compiler artifact, not a recovered retail method. No initializer or
+global runtime storage is introduced. The canonical unit's complete object
+(120 nondebug sections, 469 relocations) is pinned as well and reproduced by
+the game compile command. Only verified `FollowCam.cpp` filename
+identities are made portable.
+
+The clipper and visibility regressions pin the complete FollowCam.cpp
+object too.
+
+### Functional build review
+
+Native behavior evidence is finite; the function remains nonexact.
+
+Reproduce from repository root with private inputs:
+
+```powershell
+$env:VC6_ROOT = "$PWD/work/vc6sp3-disc"
+$env:MCM2_EXE = "$PWD/work/game/mcm2.exe"
+$env:PYTHONPATH = '.;tests'
+python -m unittest discover -s tests -p test_follow_camera_load_file.py -v
+```
+
+## FollowCamera per-frame update
+
+`FollowCamera::Tick(float)` (slot 10) is in [FollowCam.cpp](../src/krusty2/FollowCam.cpp) (retail `FollowCam.cpp`), in retail
+order, with a `//! nonmatching` tag
+([FOLLOW_CAMERA.md](#followcameratick)). The behaviour test links a
+validation unit named `FollowCam.cpp` holding the file's vector statics,
+the vector operators and Tick, all sliced from the canonical file.
+
+### Retail extent and source preservation
+
+The primary FollowCamera vtable at `0x0055282c` has `0x00465c20` in slot 10.
+Full decoding of that function reaches `ret 4` at `0x00466a75`, ending at
+`0x00466a78`: **3,672 bytes**. Eight alignment NOPs follow it. Every branch
+destination is an instruction boundary inside the full extent. Sixteen direct
+calls reach terrain sampling, Direct3DRM rotation, camera frame/FOV setters,
+`FastSqrt`, debug allocation and the base camera tick. Other calls use the
+decoded camera slots and ControlInterface slot 3. The function has no local
+EH registration or allocation cleanup funclet.
+
+Authentic VC6 SP3 emits 3,672 bytes with **3,659 matching positions**. The
+remaining 13 bytes are the existing instruction-scheduling differences near
+the second rotation argument setup and the state-5 square-root argument setup.
+The candidate's arithmetic and control flow were not rewritten to improve the
+score. The test checks the full extent and the exact set of differing offsets.
+
+Forms that leave the 13 bytes in place (3659) or are worse: a pointer local for
+either argument of the second `D3DRMVectorRotate` (3659), the first rotation's
+result passed as the second one's argument (677), scaling through the returned
+pointer (3553), a `yaw` local (497), a `float sum` local for the whole
+square-root argument (966), and partial-sum locals, regrouped or reordered
+terms in that argument (3659). Retail's two differences are both argument
+scheduling: `lea ecx, [esp + N]` ahead of `push eax` in the second rotation,
+and the square-root argument's `push ecx` after the two squares.
+
+The regression compares the validation unit's complete Tick bytes and named
+relocations, including addends, with the canonical unit's. Only the
+`__FILE__` literal, identified by its contents, is named portably: its
+mangled name encodes the unit's path.
+
+The validation unit's eight axis initializers (wrappers and bodies
+`0x00466f10`..`0x004670c0`, 5/60 bytes each pair) are strict. The regression
+checks the four ordered CRT entries and every emitted four-byte floating
+constant against its retail value.
+
+### Functional build review
+
+The operation places an unplaced camera, obtains heading and followed target,
+handles crash-view restoration, and asks the virtual camera controls for the
+desired aim and position. It allocates the six missing easing objects, updates
+target and position easing, blends transitions, applies camera modes and FOV
+limits, and invokes the base camera tick only when this camera was current at
+entry. The state-5 distance expression intentionally adds **unsquared `dy`**
+to the two squared horizontal deltas, as retail does. Mode restoration,
+one-byte virtual results, global input-pointer reloads and the ordering of
+allocation/ownership stores remain unchanged.
+
+`tests/test_follow_camera_tick_behavior.py` compiles the validation unit
+and actual `FastMath.cpp` with `/O2`. It separately compiles the
+private fixture with `/Od` because VC6's optimizer crashes on that fixture's
+large callback-table setup. Both `FastSqrt` and `InitFastSqrtTable` are checked
+strict before the source implementations execute with the initialized table
+on both sides. They are not numerical approximations supplied by the fixture.
+
+**674,335 native scenarios** compare all camera bytes, all easing and allocated
+storage, ordered callback arguments, callback-entry and final storage, return
+values, access-violation details and final x87 status. Scripted render-target,
+subject, game and control storage is compared in full within the declared
+fixture bounds; this does not claim complete runtime objects for those views.
+Coverage includes:
+
+- State values -1 through 8, current/inactive cameras, all 512 tested flag
+  combinations and all 64 virtual-result masks, with initial placement and
+  allocation paths.
+- Mutations and C++ exceptions at every callback in representative complete
+  branch traces, including all six allocations. Mutations switch the global
+  game/control pointer and the render target's current camera, exercising the
+  observed reloads and the cached entry-time current-camera decision.
+- All four x87 rounding modes; zero, negative, near-boundary and large finite
+  time steps, easing rates, yaw, blend clock, distance and FOV inputs; and
+  8,192 deterministic additional finite floating-point cases. Zero rates and
+  resulting masked floating exceptions are retained and compared.
+- Failure of each allocation and invalid render-context, FOV-easing,
+  target-easing and global game pointers. Allocation failures preserve the
+  retail null dereference and already-stored ownership state; no cleanup or
+  error recovery is invented.
+
+Independent assertions verify ordered complete traces for current and inactive
+cameras, the six allocation pointers' Z/X/Y then X/Y/Z ownership order,
+allocation canaries, final return and base-tick count. The private mapper checks
+each original direct-call opcode/displacement before redirecting its dependency
+call. It executes the complete Tick body; production contains no mapped-retail
+dispatch or instrumentation.
+
+Terrain `QueryGround`, Direct3DRM rotation, other camera methods, allocation and
+virtual/input callbacks are scripted boundaries. In particular, it does not
+validate `Terrain::QueryGround` itself (the camera's subject is the Terrain),
+nor the default virtual implementations or rendered
+camera behavior. The rotation callback is a deterministic test transformation,
+not a replacement Direct3DRM implementation. Finite full-state equivalence under
+these boundary scripts supports explicit **reviewed-nonexact** build admission;
+it does not establish end-to-end camera operation or whole-game readiness.
+
+```powershell
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python -m unittest discover -s tests -p test_follow_camera_tick_behavior.py -v
+```
+
+### Forms tried (2026-11-28)
+
+Still 3659/3672: the differences are push order and `lea` scheduling (the
+second D3DRMVectorRotate builds its argument with `lea ecx` before
+`push eax` in retail; the FastSqrt `push ecx` moves in state 5). Rewrites
+of `targetDistance = FastSqrt(dz*dz + dx*dx + dy)` with `(float)` casts on
+the argument, the products or the partial sum, a named `distance` local
+and `(float)followYaw` all stay at 3659; assigning the sum before the call
+drops to 1022. 2026-12-07, also 3659: `direction` declared at function
+scope and assigned in the first-use block, or declared there and assigned
+on the next line, each with the second rotation in its own braces; a `yaw`
+local for its angle is 497.

@@ -2,7 +2,7 @@
 (tools/emu_diff.py case).
 
 The linked body is in src/krusty2/PCAudio.cpp. Offsets from the retail body (see
-docs/AUDIO_LOADER_THREAD.md): the audio object's stop event +0x04, queued event +0x08, queue lock
+docs/PCAUDIO.md): the audio object's stop event +0x04, queued event +0x08, queue lock
 +0x0c and queued sounds (count +0x2c, data +0x30); a sound's pending buffers +0x18/+0x1c, buffer
 lock +0x48, byte count +0x198, flags +0x1e8 (4: streamed), state bytes +0x1f4 (bit 7 cleared on
 load) and +0x1f5 (bit 0 buffer ready, bit 1 stopped). WaitForMultipleObjects (IAT 0x005500d8)

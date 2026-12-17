@@ -214,46 +214,46 @@
       "measured": {"symbol": "?ShiftBitsTowardBack@GR_BitString@@QAEXH@Z", "object": "BitString.obj", "score": 0.741, "size": 442, "first_divergence": {"offset": 33, "retail": "lea edx, [eax + edi*4 - 4]", "built": "lea esi, [eax + edi*4 - 4]"}, "shape": {"kind": "scheduling", "insns": [158, 158], "diffs": [49, 49, 8, 8], "calls": true, "misreads": 0}}
     },
     "0x00424690": {
-      "extent": {"end": "0x0042ad30", "docs": ["BOUNDINGBOXTREEQUERY.md#boundingboxtreecpp"]}
+      "extent": {"end": "0x0042ad30", "docs": ["BOUNDINGBOXTREE.md#boundingboxtreecpp"]}
     },
     "0x00425900": {
       "unit": "src/krusty2/BoundingBoxTree.cpp",
       "diagnosis": "S",
       "reason": "inline boundary: retail calls DotProduct 0x40ae30 for the seventh normalisation's length (+0xf51..+0xf72) where ours expands it (+0xf58..+0xf70): 26 calls against 27; ours also has two extra `fxch st(1)` (+0xc4e, +0xe85), and the rest is the permuted frame",
-      "doc": "BOUNDINGBOXTREEQUERY.md#boxcapsuleoverlap",
-      "note": "aligned 1283/1300: corner distances as float locals squared through QuerySquares, corner signs through an if/return QuerySigned, one componentwise axis normalised in place with a named result, each axis test as named `dist`/`ra` (QueryDot projections) plus the z-first half-segment dot, box tests reading a named extent first; left: retail also calls DotProduct in the seventh normalisation, two fxch, c1z's slot and a permuted frame (ruled-out forms in the unit doc); round 7 (2026-12-07): a named-result projection dot gives retail's calls and 1300/1300 aligned (2448) but breaks PointSegmentDistance in the shared helper, not kept ([BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#boxcapsuleoverlap))",
+      "doc": "BOUNDINGBOXTREE.md#boxcapsuleoverlap",
+      "note": "aligned 1283/1300: corner distances as float locals squared through QuerySquares, corner signs through an if/return QuerySigned, one componentwise axis normalised in place with a named result, each axis test as named `dist`/`ra` (QueryDot projections) plus the z-first half-segment dot, box tests reading a named extent first; left: retail also calls DotProduct in the seventh normalisation, two fxch, c1z's slot and a permuted frame (ruled-out forms in the unit doc); round 7 (2026-12-07): a named-result projection dot gives retail's calls and 1300/1300 aligned (2448) but breaks PointSegmentDistance in the shared helper, not kept ([BOUNDINGBOXTREE.md](BOUNDINGBOXTREE.md#boxcapsuleoverlap))",
       "measured": {"symbol": "?BoxCapsuleOverlap@@YAHPBUCollisionVec3@@00MMPBUMatrix4@@@Z", "object": "BoundingBoxTree.obj", "score": 0.759, "size": 4314, "first_divergence": {"offset": 20, "retail": "mov dword ptr [esp + 0x6c], edx", "built": "mov dword ptr [esp + 0x60], edx"}, "shape": {"kind": "structural", "insns": [1301, 1300], "diffs": [408, 25, 408, 8], "calls": false, "misreads": null}}
     },
     "0x00426be0": {
       "unit": "src/krusty2/BoundingBoxTree.cpp",
       "diagnosis": "R",
       "reason": "frame slots only: 266 of 626 instructions differ, none once frame offsets are masked",
-      "doc": "BOUNDINGBOXTREEQUERY.md#boxtrianglequery",
-      "note": "every instruction aligns in the masked comparison and the frame (0x164) matches; left: the stack slots of the transformed vertices and of the case 1..3 temporaries ([BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#boxtrianglequery))",
+      "doc": "BOUNDINGBOXTREE.md#boxtrianglequery",
+      "note": "every instruction aligns in the masked comparison and the frame (0x164) matches; left: the stack slots of the transformed vertices and of the case 1..3 temporaries ([BOUNDINGBOXTREE.md](BOUNDINGBOXTREE.md#boxtrianglequery))",
       "measured": {"symbol": "?BoxTriangleQuery@@YAHPBUVec3@@0PBUQueryTriangle@@PBUMatrix4@@@Z", "object": "BoundingBoxTree.obj", "score": 0.709, "size": 2576, "first_divergence": {"offset": 101, "retail": "fstp dword ptr [esp + 0x50]", "built": "fstp dword ptr [esp + 0x38]"}, "shape": {"kind": "frame-only", "insns": [626, 626], "diffs": [266, 0, 284, 0], "calls": true, "misreads": 0}}
     },
     "0x00427c10": {
       "unit": "src/krusty2/BoundingBoxTree.cpp",
       "diagnosis": "R",
       "reason": "scheduling only: 15 of 352 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order",
-      "doc": "BOUNDINGBOXTREEQUERY.md#segmenttrianglequery",
-      "note": "natural operator form: retail's helper call sequence; one shared `return 1` and a `found` flag give retail's ebp constant and loop exit; the entry copy of segment[1] is scheduled differently ([BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#segmenttrianglequery))",
+      "doc": "BOUNDINGBOXTREE.md#segmenttrianglequery",
+      "note": "natural operator form: retail's helper call sequence; one shared `return 1` and a `found` flag give retail's ebp constant and loop exit; the entry copy of segment[1] is scheduled differently ([BOUNDINGBOXTREE.md](BOUNDINGBOXTREE.md#segmenttrianglequery))",
       "measured": {"symbol": "?SegmentTriangleQuery@@YAHPBUQueryTriangle@@PBUVec3@@PBUMatrix4@@@Z", "object": "BoundingBoxTree.obj", "score": 0.963, "size": 1101, "first_divergence": {"offset": 23, "retail": "mov dword ptr [esp + 0x28], esi", "built": "push edi"}, "shape": {"kind": "scheduling", "insns": [352, 352], "diffs": [20, 15, 20, 15], "calls": true, "misreads": 0}}
     },
     "0x004280e0": {
       "unit": "src/krusty2/BoundingBoxTree.cpp",
       "diagnosis": "S",
       "reason": "block layout: retail cross-jumps the two leaf arms' second recursion into the box branch's tail (`jmp` +0x801, +0x822) where ours keeps a copy of the call and return in each (+0x812..+0x830, +0x84d..+0x86a), and ours expands the Vec3 constructor 0x404e60 that retail calls at +0x183: 633 instructions against 614, 43 calls against 42",
-      "doc": "BOUNDINGBOXTREEQUERY.md#treetreequerynodes",
-      "note": "inline BoxOverlap copy: one constructor still expanded and the recursion tails cross-jumped differently (retail's leaf arms jump into the box branch's b-children tail; `else if` and an early `return 0` leaf layout ruled out) ([BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#treetreequerynodes))",
+      "doc": "BOUNDINGBOXTREE.md#treetreequerynodes",
+      "note": "inline BoxOverlap copy: one constructor still expanded and the recursion tails cross-jumped differently (retail's leaf arms jump into the box branch's b-children tail; `else if` and an early `return 0` leaf layout ruled out) ([BOUNDINGBOXTREE.md](BOUNDINGBOXTREE.md#treetreequerynodes))",
       "measured": {"symbol": "?TreeTreeQueryNodes@@YAHPAUQueryTreeNode@@0H@Z", "object": "BoundingBoxTree.obj", "score": 0.908, "size": 2160, "first_divergence": {"offset": 372, "retail": "mov edx, dword ptr [esi + 0x10]", "built": "fld dword ptr [esi + 0x10]"}, "shape": {"kind": "structural", "insns": [633, 614], "diffs": [87, 71, 126, 82], "calls": false, "misreads": null}}
     },
     "0x0042a640": {
       "unit": "src/krusty2/BoundingBoxTree.cpp",
       "diagnosis": "S",
       "reason": "frame: retail homes the plane parameters, clamps and the first length in the dead d0/d1 argument slots ([esp + 0x78..0x88]) in a 0x60 frame where ours uses a 0x80 frame, and copies the 0x5015b0 product twice (+0x13a..+0x179) where ours copies it once; x87 stack order: retail sums the offset dot as (x + y) + z with z loaded first (+0x292), ours with z loaded last (+0x2ab)",
-      "doc": "BOUNDINGBOXTREEQUERY.md#segmentsegmentdistance",
-      "note": "retail homes floats in the dead d0/d1 argument slots (frame 0x60 vs 0x80); cross-product operand order of the x term ([BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#segmentsegmentdistance))",
+      "doc": "BOUNDINGBOXTREE.md#segmentsegmentdistance",
+      "note": "retail homes floats in the dead d0/d1 argument slots (frame 0x60 vs 0x80); cross-product operand order of the x term ([BOUNDINGBOXTREE.md](BOUNDINGBOXTREE.md#segmentsegmentdistance))",
       "measured": {"symbol": "?SegmentSegmentDistance@@YAMPBUVec3@@000@Z", "object": "BoundingBoxTree.obj", "score": 0.622, "size": 1471, "first_divergence": {"offset": 0, "retail": "sub esp, 0x60", "built": "sub esp, 0x80"}, "shape": {"kind": "structural", "insns": [462, 468], "diffs": [192, 55, 315, 206], "calls": true, "misreads": null}}
     },
     "0x0042c260": {
@@ -550,15 +550,15 @@
       "unit": "src/krusty2/gameui.cpp",
       "diagnosis": "S",
       "reason": "temporary and block layout: retail keeps a separate result copy of the address-exposed `opaque` in edi (+0x101, +0x11f, with a dead `test eax, eax; mov eax, edi` after Unlock at +0x131), so its Lock-failure exit (+0xd4) keeps its own `return opaque` epilogue (+0x151..+0x15f), where ours returns [esp + 0x10] once (+0x128): 101 instructions against 111",
-      "doc": "CONTROL_HIT_TEST.md#forms-tried",
-      "note": "retail's `opaque` is an address-exposed int with a separate result copy; two probe forms give 354/354 (a never-executed call taking `&opaque`, or a struct with the RECT) but need a redundant `else opaque = 0`, so they are recorded in [CONTROL_HIT_TEST.md](CONTROL_HIT_TEST.md#the-exposed-flag) and not applied",
+      "doc": "GAMEUI.md#forms-tried",
+      "note": "retail's `opaque` is an address-exposed int with a separate result copy; two probe forms give 354/354 (a never-executed call taking `&opaque`, or a struct with the RECT) but need a redundant `else opaque = 0`, so they are recorded in [GAMEUI.md](GAMEUI.md#the-exposed-flag) and not applied",
       "measured": {"symbol": "?ContainsPoint@UIButton@@UAEHUtagPOINT@@H@Z", "object": "gameui.obj", "score": 0.943, "size": 354, "first_divergence": {"offset": 257, "retail": "mov edi, 1", "built": null}, "shape": {"kind": "structural", "insns": [101, 111], "diffs": [11, 11, 11, 11], "calls": true, "misreads": null}}
     },
     "0x004738a0": {
       "unit": "src/krusty2/gameui.cpp",
       "diagnosis": "S",
       "reason": "frame and code placement: retail's 0x40 frame keeps the width ([esp + 0x14]) and the saved redraw count ([esp + 0x20]) in memory where ours holds them in ebx/edi (0x38); retail stores `redrawFrames = redraw` in each texture arm (+0x94..+0x9c, +0xc5..+0xcb) where ours stores it once (+0xb8), and cross-jumps the centred arm's +0x200 store into the setg arm (+0x105 to +0x137)",
-      "doc": "EDIT_BOX_DRAW.md#forms-tried",
+      "doc": "GAMEUI.md#forms-tried-1",
       "note": "one `redrawFrames = redraw` after the texture block (linked 0.873, aligned 215/310; the per-arm stores gave 206/975 strict but 0.830 linked); retail keeps the width and the redraw count in memory; the caret store now writes the member (the old 440 stored through a self-initialised pointer)",
       "measured": {"symbol": "?Draw@UIEditBox@@UAEHXZ", "object": "gameui.obj", "score": 0.643, "size": 973, "first_divergence": {"offset": 0, "retail": "sub esp, 0x40", "built": "sub esp, 0x38"}, "shape": {"kind": "structural", "insns": [306, 310], "diffs": [154, 141, 83, 60], "calls": true, "misreads": null}}
     },
@@ -566,7 +566,7 @@
       "unit": "src/krusty2/gameui.cpp",
       "diagnosis": "R",
       "reason": "scheduling only: 4 of 287 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order",
-      "doc": "EDIT_BOX_ON_CHAR.md#forms-tried",
+      "doc": "GAMEUI.md#forms-tried-2",
       "note": "Backspace: retail gives the cursor eax, VC6 here edx; retail's cursor read is an in-arm read hoisted between the test and the branch (as the 1004 form has it), but that form builds the count before loading the text. Enter's eventCode register follows the Backspace form (eax only with the 339 form). One local (1004 length / 351 cursor), no locals (339), call as condition and swapped decrements (1002) are worse; every local placement, accessor and helper form lands on one of those four",
       "measured": {"symbol": "?OnChar@UIEditBox@@UAEHH@Z", "object": "gameui.obj", "score": 0.97, "size": 1005, "first_divergence": {"offset": 197, "retail": null, "built": "mov edx, dword ptr [esi + 0x1ec]"}, "shape": {"kind": "scheduling", "insns": [287, 287], "diffs": [10, 10, 4, 4], "calls": true, "misreads": 0}}
     },
@@ -574,15 +574,15 @@
       "unit": "src/krusty2/gameui.cpp",
       "diagnosis": "R",
       "reason": "scheduling only: 3 of 114 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order",
-      "doc": "LIST_BOX_BUTTON_DOWN.md#forms-tried",
-      "note": "explicit y-before-x reads correct the old 322-position candidate's invalid-point fault order; full extent remains 342 bytes; see [behavior proof](LIST_BOX_BUTTON_DOWN.md)",
+      "doc": "GAMEUI.md#forms-tried-3",
+      "note": "explicit y-before-x reads correct the old 322-position candidate's invalid-point fault order; full extent remains 342 bytes; see [behavior proof](GAMEUI.md)",
       "measured": {"symbol": "?ButtonDown@UIListBox@@UAEHHH@Z", "object": "gameui.obj", "score": 0.912, "size": 342, "first_divergence": {"offset": 148, "retail": "mov edx, dword ptr [ebx + 4]", "built": "lea edx, [esp + 0x10]"}, "shape": {"kind": "scheduling", "insns": [114, 114], "diffs": [12, 11, 4, 3], "calls": true, "misreads": 0}}
     },
     "0x00478e10": {
       "unit": "src/krusty2/gameui.cpp",
       "diagnosis": "S",
       "reason": "temporary and block layout: as at 0x004734c0, retail keeps a separate result copy of the exposed `opaque` in edi (+0xe8, +0x106, a dead `test eax, eax; mov eax, edi` at +0x118) and its own Lock-failure epilogue (+0x138..+0x146), where ours returns [esp + 0x10] once (+0x10f): 94 instructions against 104",
-      "doc": "CONTROL_HIT_TEST.md#forms-tried",
+      "doc": "GAMEUI.md#forms-tried",
       "note": "frame and head are retail's (the area is tested in place, no RECT copy); the opaque-result tail differs as in UIButton slot 28 `0x004734c0`; the same exposed-flag probe gives 318/329 (flag and format stores swapped), not applied",
       "measured": {"symbol": "?ContainsPoint@UIMultiState@@UAEHUtagPOINT@@H@Z", "object": "gameui.obj", "score": 0.939, "size": 329, "first_divergence": {"offset": 232, "retail": "mov edi, 1", "built": null}, "shape": {"kind": "structural", "insns": [94, 104], "diffs": [11, 11, 11, 11], "calls": true, "misreads": null}}
     },
@@ -598,8 +598,8 @@
       "unit": "src/krusty2/gameui.cpp",
       "diagnosis": "S",
       "reason": "block layout: retail ORs red with green (+0x70), then blue (+0x75), and tests with `test esi, esi` (+0x77), where VC6 ORs green with blue first (+0x73) and branches on the last or; retail also branches on Unlock's result (+0xcb) to its own `return found` block (+0xd5..+0xdb) beside a shared `return 0` (+0xd0), where ours selects with neg/sbb/and (+0xce..+0xd3)",
-      "doc": "TEXTURE_HAS_COLOR.md#forms-tried",
-      "note": "75/84 insns aligned; the indexed row loop (`row = bits + y * width`) is retail's; left: VC6 ORs green and blue first and branches on the last `or` where retail ORs red and green, then blue, and tests; Unlock's result as neg/sbb/and where retail branches to a shared `return 0` (TEXTURE_HAS_COLOR.md)",
+      "doc": "GAMEUI.md#forms-tried-4",
+      "note": "75/84 insns aligned; the indexed row loop (`row = bits + y * width`) is retail's; left: VC6 ORs green and blue first and branches on the last `or` where retail ORs red and green, then blue, and tests; Unlock's result as neg/sbb/and where retail branches to a shared `return 0` (GAMEUI.md)",
       "measured": {"symbol": "?TextureHasColor@@YAHPAVTextureMap@@H@Z", "object": "gameui.obj", "score": 0.881, "size": 220, "first_divergence": {"offset": 112, "retail": "or esi, edx", "built": null}, "shape": {"kind": "structural", "insns": [84, 84], "diffs": [16, 16, 13, 13], "calls": true, "misreads": null}}
     },
     "0x0047bd10": {
@@ -679,7 +679,7 @@
       "diagnosis": "S",
       "reason": "block layout: retail tests the materialised `device ? owner : 0` for zero first (`test edx, edx; je`, +0x12) and then compares it with this (+0x16), where VC6 threads the ternary's null arm and compares with this first, testing zero after",
       "doc": "GUIMANAGER.md#guiusersetpointerdevice",
-      "note": "retail materialises `device ? owner : 0` before the zero test, VC6 threads the ternary's null arm (src/krusty2/GUIManager.cpp; docs/GUI_POINTER_HELPERS.md lists the forms tried)",
+      "note": "retail materialises `device ? owner : 0` before the zero test, VC6 threads the ternary's null arm (src/krusty2/GUIManager.cpp; docs/GUIMANAGER.md lists the forms tried)",
       "measured": {"symbol": "?SetPointerDevice@GUIUser@@QAEHPAVGUIInputDevice@@@Z", "object": "GUIManager.obj", "score": 0.889, "size": 52, "first_divergence": {"offset": 18, "retail": "test edx, edx", "built": null}, "shape": {"kind": "structural", "insns": [18, 18], "diffs": [4, 4, 4, 4], "calls": true, "misreads": null}}
     },
     "0x0048a5b0": {
@@ -882,7 +882,7 @@
       "unit": "src/krusty2/PCAudio.cpp",
       "diagnosis": "S",
       "reason": "constant register: ours loads the import at [0x5500d0] (retail's [0x55025c]) into ebx at the queue loop's entry (+0x48) and calls through ebx (+0x52, +0xbf), where retail calls through the import slot each time (+0x48, +0xb5) and keeps the bit `[esi + 0x1f5] & 1` in a slot (`mov [esp + 0x14], edx` +0xc5) where ours keeps it in ebx (+0xc1, +0xd1)",
-      "doc": "AUDIO_LOADER_THREAD.md#forms-tried",
+      "doc": "PCAUDIO.md#forms-tried",
       "note": "retail extent 483; `while (1)` gives retail's top-tested queue loop (155 insns)",
       "measured": {"symbol": "?LoaderThreadProc@SoundMemoryManager@@SGIPAX@Z", "object": "PCAudio.obj", "score": 0.761, "size": 483, "first_divergence": {"offset": 68, "retail": null, "built": "mov ebp, dword ptr [esp + 0x20]"}, "shape": {"kind": "structural", "insns": [155, 155], "diffs": [50, 50, 34, 34], "calls": true, "misreads": null}}
     },
@@ -938,8 +938,8 @@
       "unit": "src/krusty2/PCTexMap.cpp",
       "diagnosis": "S",
       "reason": "code placement: ours forms the 8-bit row pointer `line = from - left` (+0x18c) above the inner loop's `cmp ebp, edx; jg` guard (+0x190), where retail forms it after the guard with `left - to` (+0x192..+0x198), spills it, and enters the loop past its reload with an extra jmp (+0x19e)",
-      "doc": "TEXTURE_RECT_COPY.md#source-form-and-access-order",
-      "note": "199/232 insns aligned (746 compiled); a walking source pointer (16-bit) and a `from - left` row pointer (8-bit) give retail's loops without volatile; left: `top`/`bottom` in edi/ebx where retail has ebx/edi, and the 8-bit loop spills `left - to` where retail spills the row pointer (TEXTURE_RECT_COPY.md)",
+      "doc": "PCTEXTUREMAP.md#source-form-and-access-order",
+      "note": "199/232 insns aligned (746 compiled); a walking source pointer (16-bit) and a `from - left` row pointer (8-bit) give retail's loops without volatile; left: `top`/`bottom` in edi/ebx where retail has ebx/edi, and the 8-bit loop spills `left - to` where retail spills the row pointer (PCTEXTUREMAP.md)",
       "measured": {"symbol": "?CopyRectTo@PCTextureMap@@QAEHKKPAUIDirectDrawSurface7@@PAUWin32Rect@@HPAE@Z", "object": "PCTexMap.obj", "score": 0.861, "size": 750, "first_divergence": {"offset": 226, "retail": "mov ebx, dword ptr [eax + 4]", "built": "mov edi, dword ptr [eax + 4]"}, "shape": {"kind": "structural", "insns": [230, 232], "diffs": [39, 39, 16, 16], "calls": true, "misreads": null}}
     },
     "0x004ca520": {
@@ -947,7 +947,7 @@
       "diagnosis": "S",
       "reason": "code placement: retail loads the mode fields and the budget above the fullScreen test (+0xb, +0x14, +0x1e, before the je at +0x25) where ours loads them after it (+0x21, +0x36); expression shape: retail forms width*height once and reuses it (`imul eax, edi; mov edi, eax`) where ours recomputes it; block layout: retail shares one return-1 epilogue (+0x69) where ours duplicates it",
       "doc": "PCVIDEOCARD.md#pcvideocardcreatemodesurfaces",
-      "note": "Complete native-reviewed candidate; register allocation and load scheduling differ: retail forms `width * height` once and loads every field and the budget before the test (2026-12-07: 5 more forms, none closer). See DISPLAY_SURFACE_HELPERS.md.",
+      "note": "Complete native-reviewed candidate; register allocation and load scheduling differ: retail forms `width * height` once and loads every field and the budget before the test (2026-12-07: 5 more forms, none closer). See PCVIDEOCARD.md.",
       "measured": {"symbol": "?CreateModeSurfaces@PCVideoCard@@QAEHH@Z", "object": "PCVideoCard.obj", "score": 0.547, "size": 116, "first_divergence": {"offset": 7, "retail": "push ebp", "built": "mov ebx, dword ptr [esp + 8]"}, "shape": {"kind": "structural", "insns": [55, 51], "diffs": [30, 30, 19, 19], "calls": true, "misreads": null}}
     },
     "0x004ca5a0": {
@@ -955,7 +955,7 @@
       "diagnosis": "S",
       "reason": "block layout: the mode search's bottom test branches back with `jl` and jumps out in retail (+0x6d, +0x6f) where ours leaves with `jge` and jumps back; after the loop the surface description takes edx and ecx where ours takes ecx and eax (+0xff..+0x107), and retail adds 8 to esp before loading 0x80 and stores the two 0x80 fields after `push 0` (+0x113..+0x129), ours the other way round",
       "doc": "PCVIDEOCARD.md#pcvideocardprobenonlocaltexturememory",
-      "note": "Corrected full RET extent; complete native-reviewed candidate. See NONLOCAL_TEXTURE_MEMORY.md.",
+      "note": "Corrected full RET extent; complete native-reviewed candidate. See PCVIDEOCARD.md.",
       "measured": {"symbol": "?ProbeNonLocalTextureMemory@PCVideoCard@@QAEHPAHPAVRenderTarget@@@Z", "object": "PCVideoCard.obj", "score": 0.77, "size": 486, "first_divergence": {"offset": 109, "retail": "jl X", "built": "jge X"}, "shape": {"kind": "structural", "insns": [148, 148], "diffs": [50, 48, 9, 9], "calls": true, "misreads": null}}
     },
     "0x004cab00": {
@@ -963,7 +963,7 @@
       "diagnosis": "S",
       "reason": "block layout: retail places the cleanup and the `ret 4` epilogue (+0x342..+0x3ae) before the CreateTextureSurface success arm (+0x3b1) and jumps back to them (+0x457), where ours places the success arm first and the cleanup last (+0x3e5..+0x450); zero register: ours caches the first texture in ebx (+0x194), so it pushes three immediate 0s and tests the cleanup pointers with `test`, where retail keeps ebx as its zero register (+0x34c..+0x366)",
       "doc": "PCVIDEOCARD.md#pcvideocardprobepartialtextureuploads",
-      "note": "Complete native-reviewed standalone candidate; 425 since `expected = 0` precedes `rendered = 0` (prologue store order, 2026-11-28). See PARTIAL_TEXTURE_UPLOADS.md. Linked 0.826 (was 0.786): `int` return (single epilogue), created target assigned straight to `render` (esi shared with the mode index) and the cleanup after `if (render)` match retail to 0x4cac5c. Left: `this`/texture frame slots swapped, the first texture cached in ebx instead of the zero register, CreateTextureSurface success arm after the `ret`. Swapped arms 150, one FreeFile 397",
+      "note": "Complete native-reviewed standalone candidate; 425 since `expected = 0` precedes `rendered = 0` (prologue store order, 2026-11-28). See PCVIDEOCARD.md. Linked 0.826 (was 0.786): `int` return (single epilogue), created target assigned straight to `render` (esi shared with the mode index) and the cleanup after `if (render)` match retail to 0x4cac5c. Left: `this`/texture frame slots swapped, the first texture cached in ebx instead of the zero register, CreateTextureSurface success arm after the `ret`. Swapped arms 150, one FreeFile 397",
       "measured": {"symbol": "?ProbePartialTextureUploads@PCVideoCard@@QAEHPAVRenderTarget@@@Z", "object": "PCVideoCard.obj", "score": 0.786, "size": 1129, "first_divergence": {"offset": 44, "retail": "mov dword ptr [esp + 0x20], ebp", "built": "mov dword ptr [esp + 0x24], ebp"}, "shape": {"kind": "structural", "insns": [353, 352], "diffs": [136, 127, 127, 117], "calls": true, "misreads": null}}
     },
     "0x004cb330": {
@@ -971,7 +971,7 @@
       "diagnosis": "R",
       "reason": "scheduling only: 21 of 205 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order",
       "doc": "PCVIDEOCARD.md#meantexturechanneldifference",
-      "note": "182/205 aligned, frame identical (2026-12-07; was 35/629): the three sums as `total += (float)fabs(...)` with the products parenthesised, untyped lock results walked by typed pointers and `textureWidth` read in place give retail's x87 sequence, frame and loops; the set-up block colours mapFormat, width and the two skips into other registers and the row latch reloads the skips into ecx/edx (retail edx/ebx). See DISPLAY_SURFACE_HELPERS.md.",
+      "note": "182/205 aligned, frame identical (2026-12-07; was 35/629): the three sums as `total += (float)fabs(...)` with the products parenthesised, untyped lock results walked by typed pointers and `textureWidth` read in place give retail's x87 sequence, frame and loops; the set-up block colours mapFormat, width and the two skips into other registers and the row latch reloads the skips into ecx/edx (retail edx/ebx). See PCVIDEOCARD.md.",
       "measured": {"symbol": "?MeanTextureChannelDifference@@YAMPAVTextureMap@@0@Z", "object": "PCVideoCard.obj", "score": 0.868, "size": 629, "first_divergence": {"offset": 97, "retail": "mov edx, dword ptr [ebp + 0x20]", "built": "mov ecx, dword ptr [esp + 0x14]"}, "shape": {"kind": "scheduling", "insns": [205, 205], "diffs": [33, 33, 18, 21], "calls": true, "misreads": 0}}
     },
     "0x004cde20": {

@@ -214,7 +214,7 @@ Frame slots:
   [TRACKOVERLAY](TRACKOVERLAY.md)).
 - Two named vectors with disjoint lives in one retail slot, and the
   temporaries apart: one reused variable (SoultreeObject::SetAxesIn
-  `0x004fc050`, [SOULTREE_TRANSFORMS](SOULTREE_TRANSFORMS.md)). A named local
+  `0x004fc050`, [SOULTREE](SOULTREE.md#soultree-transform-candidates)). A named local
   that VC6 packs into a dead argument slot while retail has it in a frame slot
   is the same sign (BikeAI `0x0040e510`, [BIKEAI](BIKEAI.md)).
 - Three float scalars with disjoint lives in one retail slot: one scratch
@@ -282,7 +282,7 @@ Scheduling:
   (k dead stores to an extern int array): look for no-op casts and
   conversions first, then for accessors the original probably called.
   `(float)` casts closed Camera::UpdateMatrices `0x0042ee30`
-  ([CAMERA_UPDATE](CAMERA_UPDATE.md)), PCCentralBikeRiderDlg::Tick
+  ([CAMERA](CAMERA.md#camera-matrix-update)), PCCentralBikeRiderDlg::Tick
   `0x004d72c0` ([PROCIRCUIT](PROCIRCUIT.md)), DlgProcs `0x0044fae0` and
   SelectGamePicProcs `0x004f8820`; `RectWidth(cell)` closed
   TextService::LayoutText `0x0050ba00` ([TEXTSERVICE](TEXTSERVICE.md)).
@@ -315,7 +315,7 @@ Scheduling:
   the value as the helper's argument expression and leave the destination
   uninitialised, only the out-target. A named value or a destination that
   holds the operand first loads it first (Character::ApplyMotionAtPhase
-  `0x004a8bf0`, 65 to 81 of 81, [CHARACTER_MOTION_START](CHARACTER_MOTION_START.md)).
+  `0x004a8bf0`, 65 to 81 of 81, [MOTNCTRL](MOTNCTRL.md#character-motion-start-and-its-inline-asm-conversion)).
 - A `c ? &a : &b` argument is evaluated whole ahead of the pushes; retail's
   in-place `lea/jne/lea` comes from one call per arm
   (Vehicle::ApplyBodyContactImpulse `0x005265d0`).
@@ -323,7 +323,7 @@ Scheduling:
   earlier code; retail adding `a` and then `b` to `x` is two `+=` statements.
   The rest of UIMultiState::Draw `0x00478570` closed with the rectangle's
   fields adjusted in declaration order and `dc`/`more` at function scope as
-  in its sibling UIListBox::Draw ([MULTI_STATE_DRAW](MULTI_STATE_DRAW.md)).
+  in its sibling UIListBox::Draw ([GAMEUI](GAMEUI.md#multistate-menu-drawing)).
 
 Register choice:
 - VC6 hands expression temporaries eax, ecx and edx in turn, in source

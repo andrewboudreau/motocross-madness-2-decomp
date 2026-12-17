@@ -1881,7 +1881,7 @@ the body was run with `tools/emu_diff.py` under control words 0x027f and
 | VA | Function | Method | Behaviour difference | Linked score |
 |---|---|---|---|---|
 | 0x0041f1d0 | `BikeRace::NextCameraTarget` | static, all paths | none | 0.829 |
-| 0x004650e0 | `FollowCamera::LoadCameraFile` | static (see FOLLOW_CAMERA_LOAD_FILE.md) | none | 0.842 |
+| 0x004650e0 | `FollowCamera::LoadCameraFile` | static (see FOLLOW_CAMERA.md#followcamera-camera-file-loader) | none | 0.842 |
 | 0x00459ce0 | `EcoSystem::GenerateObjects` | static | none | 0.918 |
 | 0x0048b100 | `VisualCue::Tick` | static | none | 0.932 |
 | 0x0042fd80 | `CarProcedural::Tick` | emulation, 400 cases (`car_procedural_tick`) | none | 0.941 |

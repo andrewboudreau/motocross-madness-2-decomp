@@ -13,7 +13,7 @@ bodies in [PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#soultreephysics-round-ou
 Related pages: [SOULTREE_PHYSICS_METHODS.md](SOULTREE_PHYSICS_METHODS.md) and
 [SOULTREE_DRAG.md](SOULTREE_DRAG.md) (base methods compiled in other units),
 [SOULTREE_ATTACHMENT_EMITTERS.md](SOULTREE_ATTACHMENT_EMITTERS.md),
-[COLLISION_POINT_CONSUMERS.md](COLLISION_POINT_CONSUMERS.md) and
+[COLLISIONPOINT.md](COLLISIONPOINT.md#collision-point-consumers) and
 [SOULTREE_STATE.md](SOULTREE_STATE.md).
 
 ## Status
@@ -139,7 +139,7 @@ its arrays point to; the other members are pads. The names are tier 3
   `0x00501260` deletes each point that has an owner with `push 1; call [vptr]`
   (confirmed). Slot 1 is ComputeFrictionForce, which AccumulateContactForces
   calls with no arguments. A point without an owner is a wheel's
-  ([COLLISION_POINT_CONSUMERS.md](COLLISION_POINT_CONSUMERS.md)); the body
+  ([COLLISIONPOINT.md](COLLISIONPOINT.md#collision-point-consumers)); the body
   neither updates nor deletes it. The view's surfacePosition, contactNormal
   and penetration are CollisionPoint's surfacePosition, surfaceNormal and
   penetration.

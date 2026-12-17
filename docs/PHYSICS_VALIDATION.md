@@ -482,7 +482,7 @@ rotated into itself through a by-value inline helper, so VC6 copies it as retail
 - the matrix and point helpers.
 
 Dot products need `z*z + (x*x + y*y)`. The five near misses sit in the unit in retail
-order ([BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md)).
+order ([BOUNDINGBOXTREE.md](BOUNDINGBOXTREE.md#boundingboxtreecpp)).
 
 ```bash
 python tools/run_physics_samples.py --strict \
@@ -845,7 +845,7 @@ Strict exact with the units' existing sources (registration pending):
   capsule's end points go through two transforms (registration notes in
   `src/krusty2/targets.json`).
 - BoundingBoxTree.cpp: SegmentTreeQuery `0x00429e90`, LeafNodeQuery `0x004269e0` and
-  LeafPairQuery `0x004275f0` (see [BOUNDINGBOXTREEQUERY.md](BOUNDINGBOXTREEQUERY.md#functions)).
+  LeafPairQuery `0x004275f0` (see [BOUNDINGBOXTREE.md](BOUNDINGBOXTREE.md#functions-1)).
 - VisibilityQuadTree.cpp: the unit's 18 initializer functions (see the
   [wave-4 binding evidence](#wave-4-binding-evidence)) and the
   five VisibilityClipper helpers 0x0052f0a0, 0x0052f140, 0x0052f340, 0x0052f4d0,

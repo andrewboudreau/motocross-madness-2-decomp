@@ -1490,7 +1490,7 @@ HiResMeter::~HiResMeter()
 // Waits one second of QueryPerformanceCounter time (the accumulated
 // interval is compared signed against the frequency) and scales the time-stamp counter
 // cycles that passed meanwhile to milliseconds per cycle.
-//! asm: the two RDTSC reads -> GAME_TICK.md#inline-assembly-and-validation
+//! asm: the two RDTSC reads -> GAME.md#inline-assembly-and-validation
 GameObject* HiResMeter::SetRenderContext(RenderTarget* context)
 {
     GameObject::SetRenderContext(context);

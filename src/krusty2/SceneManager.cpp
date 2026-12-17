@@ -303,7 +303,7 @@ void Scene::LogParameter(const char*, const char*, const char*) {}
 void Scene::LogParameter(const char*, const char*, float) {}
 void Scene::LogParameter(const char*, const char*, int) {}
 void Scene::LogParameter(const char*, const char*, const Vector3*) {}
-//! codegen: its own function, so its calls stay apart from LogParameter's -> SCENE_CALLBACKS.md#logdefaultparameter
+//! codegen: its own function, so its calls stay apart from LogParameter's -> SCENEMANAGER.md#logdefaultparameter
 void Scene::LogDefaultParameter(const char*, const char*, const char*) {}
 //! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
 void Scene::LogMessage(const char*) {}

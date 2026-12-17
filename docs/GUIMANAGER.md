@@ -57,7 +57,7 @@ dialog's `Sound*`. Near misses, in retail order in GUIManager.cpp and tagged
 [CopyScreenToTexture](#guimanagercopyscreentotexture) and
 [SetPointerDevice](#guiusersetpointerdevice). HiResMeter slot 8
 `0x00488440` uses `rdtsc` in retail. The unit reads the counter with inline
-assembly ([GAME_TICK.md](GAME_TICK.md)), and the body, before ClearTickTimes
+assembly ([GAME.md](GAME.md#game-tick-and-profiling-calibration)), and the body, before ClearTickTimes
 `0x00488510`, is strict exact; GUIManager.cpp tags it `//! asm`.
 
 ## Functions
@@ -78,7 +78,7 @@ font-size store and the pointer takes `target`'s slot
 aligned, 888 bytes compiled (re-measured 2026-12-07), tagged
 `//! nonmatching`. Retail keeps three more stack locals and returns the new
 texture from edi. The extent, the behaviour review and the forms tried are
-in [GUI_SCREEN_TEXTURE.md](GUI_SCREEN_TEXTURE.md#forms-tried).
+in [GUIMANAGER.md](#forms-tried-1).
 
 ### ToolTip::ShowControlToolTip
 
@@ -89,7 +89,7 @@ its scratch-register rotation: the control's bottom then loads into eax
 after the x store, and the call gets the text in eax and `&position` in
 edx, as in retail. Component assignments (ternaries or if/else) hoist the
 bottom load into edx and swap the two (89/106;
-[GUI_POINTER_HELPERS.md](GUI_POINTER_HELPERS.md#retail-and-source-evidence)).
+[GUIMANAGER.md](#retail-and-source-evidence)).
 GUIManager.cpp tags it `//! codegen`.
 
 ### ToolTip::ShowText
@@ -106,7 +106,7 @@ repeated expression is CSE'd as `add eax, -2`).
 aligned, equal size (re-measured 2026-12-07), tagged `//! nonmatching`.
 Retail materialises `device ? owner : 0` before the zero test; VC6 threads
 the ternary's null arm into it. The forms tried are in
-[GUI_POINTER_HELPERS.md](GUI_POINTER_HELPERS.md#forms-tried).
+[GUIMANAGER.md](#forms-tried).
 
 ## Shared caller connections
 
@@ -184,6 +184,285 @@ null/non-null caller rectangles and multiple screen dimensions.
 This is finite behavioral evidence with scripted dependencies. It does not
 exercise actual rendering, dialog resources or message-loop interaction.
 The complete CopyScreenToTexture candidate has a separate
-[capture and pixel-buffer comparison](GUI_SCREEN_TEXTURE.md#functional-build-review).
+[capture and pixel-buffer comparison](#functional-build-review-1).
 Its surface and texture dependencies remain scripted, so these tests do not
 establish working modal menus or startup.
+
+## GUI pointer helpers
+
+`ToolTip::ShowControlToolTip` is exact in `src/krusty2/GUIManager.cpp`;
+`GUIUser::SetPointerDevice` `0x00488120` sits in the same unit between
+`0x00488110` and `0x00488160`, tagged `//! nonmatching`
+([GUIMANAGER.md](#guiusersetpointerdevice)). The test
+links a validation unit holding only these two definitions.
+
+### Retail and source evidence
+
+The pinned executable SHA-256 is
+`31fde4cc686a5ee89ef9095b90235325b195596867ecacefe511263e1509b874`.
+The complete decoded tooltip body is `0x486b10..0x486b79` (106 bytes), ending in
+`ret 4` followed by six alignment NOPs before `ShowText` at `0x486b80`.
+Its only call is that existing canonical provider. The pointer ownership body
+is `0x488120..0x488153` (52 bytes), with returns at `0x48813c` and `0x488151`,
+followed by twelve NOPs before the next function at `0x488160`. Every branch
+target is inside these complete extents; neither body has an EH frame.
+
+Authentic VC6 SP3 `/O2 /GR /GX /MT /Z7` emits 106 and 52 bytes, with 106 and 46
+relocation-resolved matching positions respectively. The tooltip is exact with
+the pointer branch written as a `POINT` copy followed by `position.y += 16`;
+component-wise stores scheduled the bottom load early and swapped the call
+registers (89). Ownership differences reorder the owner-null and owner-this
+checks; that method remains nonexact.
+The object the test compiles (the candidate plus the canonical tooltip body)
+defines only those two public methods and imports
+only canonical `ToolTip::ShowText` plus CRT `__fltused`. No new game dependency
+is introduced. Existing `GUIManager.h` declarations preserve the field offsets;
+these direct methods do not require a new vtable or class-layout claim.
+
+The tooltip uses the device position plus 16 in y when present. Otherwise it
+uses signed integer division toward zero to center the control horizontally,
+with its bottom as y. It passes the original text pointer and duration 1.0.
+The ownership method rejects another user, returns success without any write
+for a device already owned by this user, and assigns a free device. Clearing
+this user's pointer does not clear the former device's owner. The candidate
+preserves these behaviors, including inconsistent preexisting ownership state.
+
+### Functional build review
+
+```powershell
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python -m unittest discover -s tests -p test_gui_pointer_helpers.py -v
+```
+
+The test compiles the actual candidate (with the canonical tooltip body) and fixture as separate objects and
+compares 19,606 native scenarios against the hash-pinned retail functions.
+It compares complete user, device, tooltip, control and dialog storage, return
+values, text-pointer identity, callback arguments, state at the call boundary,
+callback side effects and exceptions. Ownership cases vary old and new devices,
+null/free/same/other owners, seeded surrounding state, and an invalid device.
+Tooltip cases cover signed odd/even/inverted rectangle widths, integer extremes,
+8,192 deterministic varied coordinates, pointer/no-pointer placement, null and
+non-null text, mutation and C++ exception callbacks, and four null/invalid
+pointer-chain faults including access kind and address.
+
+Only the tooltip's direct `ShowText` call is redirected to a scripted boundary;
+that renderer's behavior and real input devices are outside this fixture.
+All retail execution and patching remain private validation code. A separate
+check compiles the aggregate and compares both complete emitted bodies and
+all relocation sites/types/names against the standalone object. The original
+aggregate before extraction was also checked locally: both bodies and their
+one total relocation were byte-identical after extraction. This is finite
+behavioral evidence, not arbitrary invalid-object guarantees or a running game.
+
+### Forms tried
+
+0x00488120 (52 bytes, 46/52): retail keeps the `device ? owner : 0` branch
+  (jmp + xor) and tests the owner for zero before comparing it with
+  `this`. VC6 threads the xor arm into the next test whenever that test is
+  the zero test (inline helper, if/else assignment, early-return layouts,
+  `owner == 0` first, a result variable, a switch, an assignment in the
+  condition, an int-cast ternary, `owner && owner != this`, an `owned`
+  flag, nested if/else, goto, a `const` or `void*` owner, a `self` local,
+  `!device ? 0 : owner`, `this == owner`); comparing with `this` first
+  (below) keeps the branch, so only the order of the two tests differs.
+  Also threaded (15/52): an inline owner helper (early returns or a
+  ternary) with nested `if (owner) { if (owner == this) ... }`, `!= this`
+  or `return owner == this;`, a `(GUIUser*)0` or `device != 0` ternary,
+  a parenthesised ternary and an extra `hasOwner` local. Also threaded
+  (6-18/52): `owner = 0; if (device) owner = ...` with nested tests, a
+  `result` or `same` local, `return owner == this;` after a zero test, a
+  nested ternary and a `while (owner)` wrapper.
+  Session 14, all threaded (6-17/52): `if (owner) { if (owner != this)
+  return 0; return 1; }` before the store block, `if (!owner) {...} else
+  if (owner != this) return 0;`, a `result` local over if/else, and
+  `owner && owner != this` followed by a second `if (!owner)` store block
+  (the duplicated test that matches 0x004705d0 does not help here).
+  Session 21, all threaded (6-25/52): a `__forceinline` or early-return
+  static OwnerOf helper, the ternary repeated in both tests, the ternary
+  as the `if` condition with `device->ownerUser != this` inside, an
+  `int busy` flag, a `(int)owner` test, `owner != 0 ? owner != this : 0`,
+  a goto to a shared `return 1`, dead `previous`/`old` locals, a copied
+  owner local and `return owner == this ? 1 : 0` after the store block;
+  /G6 and /ML keep 46, /O1 gives 36. Retail evidence: the unthreaded
+  `jmp +2 ; xor r, r ; test r, r` occurs 31 times in .text; at the 13
+  other sites inspected the merge also holds a memory store (the value
+  stored to a member, as CollisionPoint's `inContact = cond ? 1 : 0`, or
+  an inlined `new`'s EH state), where this function merges into a bare
+  test, so no matched idiom carries over.
+  Session 24, threaded (13-18/52) or unchanged: inline OwnerOf helpers with
+  a by-reference or by-pointer out parameter, `(unsigned)owner > 0`,
+  `owner != 0 && owner != this` followed by `== this`, a bool HasOwner
+  helper, a `bool owned` local, `!owner || owner == this` nesting,
+  `device ? owner : (GUIUser*)device`, `owner = (GUIUser*)device; if
+  (device) ...`, `owner && owner == this`, `return owner == this` and the
+  store block first.
+  2026-11-14, threaded or worse (17-35/52), 46 unchanged: inline helpers
+  that take the ternary's result as a parameter (an OwnedByOther test, a
+  Claim helper holding both blocks, a three-way State helper under a
+  switch), a `volatile` owner local, plain nested if/else, a bool result,
+  the zero test written twice and the owner slot through a reference.
+  Tried on 2026-12-07, threaded or worse (6-19/52), 46 unchanged: the
+  file's own AcceptDevice shape (`if (owner) { if (owner != this) return
+  0; } else { pointerDevice = device; ... } return 1;`), the same with
+  the two stores swapped, `if (owner) { if (owner == this) return 1;
+  return 0; }` before the store block, a `result` local over the nesting,
+  the ternary as the condition with `device->ownerUser` read again, and
+  an if/else whose arms both return. A scan of .text for the exact
+  `jmp +2 ; xor r, r ; test r, r` triple finds 23 sites: at the 22
+  others an EH-state or member store sits between the test and its
+  branch, so this function is the only unthreaded merge into a bare test.
+0x00488120 SetPointerDevice (46/52 bytes, 16 vs retail's 18 instructions): retail materialises
+the ternary (`xor edx, edx` arm, then `test edx, edx`); VC6 threads the null arm straight to the
+assign path in every spelling tried: owner-first and this-first nesting, `owner != this` early
+return, `owner != 0 && owner != this`, if/else instead of `?:`, `owner = 0; if (device) ...`, and a
+static inline OwnerOf(device) helper (48-49 bytes, all 16 instructions).
+
+## Capturing the menu background
+
+`GUIManager::CopyScreenToTexture` `0x00486170`, demanded by GameUi's background
+grab path, is in [GUIManager.cpp](../src/krusty2/GUIManager.cpp) between
+`SetGuiPalette` `0x00486150` and `0x004864f0`, tagged `//! nonmatching`
+([GUIMANAGER.md](#guimanagercopyscreentotexture)). The class is identified by RTTI; the semantic method name remains
+provisional. The behaviour test links a validation unit named `GUIManager.cpp`
+holding only this definition, so the fixture checks retail's file name.
+
+### Extent and preservation
+
+The complete retail body is **896 bytes**, `0x00486170..0x004864f0`.
+Its final `ret 8` is at `0x004864ed`; the next function starts immediately
+at `0x004864f0`. All direct branch destinations are decoded instruction
+boundaries in the body. Its single-state unwind map at `0x00561898` points
+to the complete 26-byte allocation cleanup at `0x0054b870`; the 10-byte
+handler at `0x0054b88a` uses FuncInfo `0x00561878`.
+
+VC6 SP3 `/O2` emits **888 bytes**, with **284 matching positions** after
+relocation resolution. No extent is shortened. The regression checks the
+validation unit's complete emitted body and relocation roles against the
+canonical unit's.
+
+### Functional build review
+
+The function releases a held background DC, hides the cursor and tooltip,
+renders/presents a frame, advances its index, then shows those objects again.
+It locks the render surface, falling back to the primary surface when absent.
+On lock success it copies the selected rectangle row by row into a raw buffer,
+unlocks the same surface, optionally dims pixels, creates a PCTextureMap,
+passes the buffer to its virtual CreateSurface operation, frees the raw buffer
+and returns the texture. A nonzero lock result returns null without allocating
+or unlocking. CreateSurface's return value is ignored.
+
+The 8-bit dim path zeros alternating pixels on alternating rows. The 16-bit
+path uses the format-specific 555/565 mask; the 24- and 32-bit paths halve
+three channels and retain the fourth byte for 32-bit pixels. Row copying
+preserves the distinction between surface pitch and packed destination width,
+including negative surface pitch in the tested valid-memory cases.
+
+Allocation and exception behavior is retained exactly. If the texture
+constructor throws, placement delete frees that allocation but the earlier
+raw capture buffer remains live. An exception from CreateSurface retains both
+allocations. Null texture allocation faults while loading its vptr before the
+EH state is cleared, so unwind invokes placement delete with null. No cleanup
+absent from the retail body is added.
+
+`tests/test_gui_screen_texture_behavior.py` passes **8,237 native scenarios**
+against the hash-pinned complete retail body and the separately compiled
+candidate. The fixture is compiled with `/Od`; the candidate retains `/O2`.
+Only thirteen audited direct call/jump sites in the private reference mapping
+are redirected, including the allocation cleanup and CRT exception handler.
+All five indirect dispatch sites retain the retail ABI and execute scripted
+render, surface and texture boundaries.
+
+The comparison checks return identity, all tracked object/storage bytes,
+ordered arguments, allocation lifetime, exception/fault details, and state at
+every callback boundary. Coverage includes:
+
+- Pixel widths 0 through selected 15-pixel edges, heights through 6, byte widths
+  0 through 5, both 16-bit masks, optional cropping, negative/positive pitches,
+  primary/render surfaces, and dimming. An independent per-pixel oracle checks
+  every format/crop/pitch grid case, including unchanged guard bytes and alpha.
+- Zero, positive and negative lock/callback results, ignored returns, null
+  raw/texture allocations, and independent successful/failure/unwind outcomes.
+- Mutations at every boundary in four representative pixel paths, including
+  replacement global game, target/display/child pointers, rectangle/format,
+  manager, surface selection and pixel data. Distinct objects expose cached
+  values versus later reloads.
+- Exceptions at each boundary, actual null-pointer faults, and signed-dimension
+  extremes observed through allocation arguments before a scripted exception.
+  Additional finite nonpositive-height cases reach later operations.
+
+All ten direct game-owned dependencies already have strict canonical source
+providers in `build-kioe61ys`: class-name enable/disable (308 bytes each),
+ReleaseDc (41), AdvanceFrame (40), PCTextureMap constructor (46), bytes-per-pixel
+lookup (78), DebugMalloc (57), DebugFree (96), debug new (70) and its placement
+delete (96). Complete object comparisons are recorded in
+`work/game-build/gui-screen-provider-proof.json`. The global TrackGame pointer
+and VC6 CRT exception support are existing providers. PCTextureMap::CreateSurface
+has a separate [reviewed candidate](PCTEXTUREMAP.md#functional-build-review-2);
+this capture fixture continues to script that virtual boundary.
+
+The fixture's minimal class declarations are private ABI boundary views, not
+replacement production types. Rendering, format lookup, COM surfaces, allocator
+accounting and texture creation are scripted. It does not test actual DirectDraw,
+real screen capture, modal-menu rendering, full texture ownership or arbitrary
+overlapping buffers. The private allocator raises on requests above 8 KiB;
+extreme/overflowing dimensions are tested only through that bounded dependency
+or a scripted allocation exception, not by executing unbounded memory loops.
+These are finite behavioral checks, not universal equivalence for invalid inputs.
+
+```powershell
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python -m unittest discover -s tests -p test_gui_screen_texture_behavior.py -v
+```
+
+### Forms tried
+
+0x00486170 (896 bytes): same logic; retail keeps three more stack locals
+  (frame 0xb0 against 0xa4) and allocates registers differently around
+  the row copy and the 8-bit dim loop. Retail has two return tails
+  (`mov eax, edi` for the new texture, `mov eax, ebx` with ebx cleared
+  at the top for the Lock failure) and never uses that zero for the
+  null tests or `push 0`; VC6 here caches 0 in ebx for both. A
+  `return texture` in the success branch gives the two tails (304, 73
+  instruction diffs) but folds the failure return to `xor eax, eax`;
+  the texture's zero assigned at its declaration, after the format
+  read or just before the Lock test does not change that; an early
+  `return texture` or `return 0` on a Lock failure gives 294. The row
+  copy written without the row pointer (`memcpy(bits + y * width *
+  bytesPerPixel, ...)`) reproduces retail's copy loop instruction for
+  instruction (38 instruction diffs against 70) but scores 249/901;
+  the 8-bit dim loop as `for (x = line & 1; x < width; x += 2)
+  bits[line * width + x] = 0;` gives 68.
+  Session 14: `texture = 0` after the bytes-per-pixel read puts the
+  `xor` after that call as retail does (strict 300, same hunks), but the
+  zero still serves the null tests. Retail returns the new texture from
+  edi, which it zeroes before the new-result test and shares with the EH
+  state store; here ebx holds the texture and the null arm is
+  `xor ebx, ebx` after the branch.
+  2026-11-29 (far14): retail's 0xb0 frame holds a 16-byte rectangle at
+  L+0x24 of which only `top` (L+0x28) is ever stored; the other fields
+  stay in registers. That is how VC6 treats a struct local whose fields
+  it enregisters: the whole struct keeps its frame slot. A `CameraRect
+  area` local gives retail's exact 0xb0 frame, but scores 282 strict
+  with the row pointer, 253 (aligned 252/286) without it and 297 with
+  `texture = 0` after the bytes-per-pixel read; copying `*rect` field by
+  field in five orders gives 296-300. None beats the scalar form with
+  the late `texture = 0` (300), so the scalars stay. Retail's other
+  slots: bits L+0, height +4, bytes per pixel +8, row +0xc, surface
+  +0x10, format +0x14, width / `new` temporary +0x18, this +0x1c and
+  `left * bytesPerPixel` +0x20. Still open: the ebx zero serving the
+  null tests, `area.left` spilled where retail keeps it in edi, and the
+  height in a register where retail reads it from memory.
+
+Left in the canonical body (110 of 286 instructions differ in the strict
+census, 61 with registers and frame offsets masked):
+
+- VC6 caches 0 in ebx from ours +0x2c for the three null tests
+  (`cmp ecx, ebx`, ours +0x41, +0xe0, +0x118), the Lock call's two
+  `push ebx` and a zero store. Retail tests with `test ecx, ecx`, pushes 0
+  and keeps its zero in edi (+0x139).
+- Retail's frame is 0xb0 against 0xa4: it takes the row-stride products
+  from memory and spills them (+0x182..+0x18c).
+- In the dim loop retail recomputes each row's end (+0x20c..+0x21a), where
+  ours steps it (ours +0x233).

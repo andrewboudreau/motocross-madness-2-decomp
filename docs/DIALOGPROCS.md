@@ -191,7 +191,7 @@ checks all 20 retail bytes, writable COFF data storage, the exported symbol
 and absence of dynamic initialization. In retail the table lies inside
 KrustyBike.cpp's `.data` (strong inference); the file keeps it until that
 unit defines the record that follows it
-([KRUSTY_BIKE_STATE.md](KRUSTY_BIKE_STATE.md#owner)).
+([KRUSTYBIKE.md](KRUSTYBIKE.md#owner)).
 
 ## DialogProc.h
 

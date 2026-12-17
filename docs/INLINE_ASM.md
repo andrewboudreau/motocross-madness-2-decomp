@@ -241,7 +241,7 @@ The sites above are the ones the bytes support. The rest fall into four groups:
   0x00446c30, have no assembler markers. They are documented as compiler near
   misses. FastMath's `InitFastInvSqrtTable` 0x00460bb0 and `FastInvSqrt`
   0x00460c00 are compiled C and already strict
-  ([CHARACTER_MOTION_BLEND.md](CHARACTER_MOTION_BLEND.md)). The Pixtrans
+  ([MOTNCTRL.md](MOTNCTRL.md#character-two-motion-pose-blending)). The Pixtrans
   blitters (0x004cdf10, 0x004cf2a0, ...) are register and ordering near misses;
   only Halve555, Halve565 and Convert555To8Fast (sites above) have asm markers.
 - **A separate assembler module.** The perspective span loops at 0x00548b60

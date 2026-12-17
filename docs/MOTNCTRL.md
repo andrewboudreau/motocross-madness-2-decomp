@@ -10,10 +10,10 @@ initializers in [INITIALIZERS.md](INITIALIZERS.md): the motion manager's
 first, then mid-file the vector set of Math3D.h, which `MotionPose.h` brings
 in. The definitions follow retail order.
 
-Native evidence: [MOTION_PLAYBACK.md](MOTION_PLAYBACK.md) (playback, the pose
+Native evidence: [MOTNCTRL.md](#character-playback-and-vue-loading) (playback, the pose
 helpers and the .VUE loader),
-[CHARACTER_MOTION_START.md](CHARACTER_MOTION_START.md),
-[CHARACTER_MOTION_BLEND.md](CHARACTER_MOTION_BLEND.md) and
+[MOTNCTRL.md](#character-motion-start-and-its-inline-asm-conversion),
+[MOTNCTRL.md](#character-two-motion-pose-blending) and
 [GAME_BUILD.md](GAME_BUILD.md#four-pose-motion-blend).
 
 The `//!` tags in the source point at the entries below, which hold the
@@ -172,7 +172,7 @@ The blend loop writes the same steps out: retail expands them there with
 budget is spent. The rotation takes `(double)fps`: retail keeps FILD's integer
 value on the x87 stack for the rotation, while the translation operators
 receive the separately rounded float fps
-([MOTION_PLAYBACK.md](MOTION_PLAYBACK.md#functional-build-review)).
+([MOTNCTRL.md](#functional-build-review-2)).
 
 ### AdvanceMotionInterpolated
 
@@ -193,7 +193,7 @@ spellings change neither); the extrapolation's angle (retail `fild; fst ffps;
 fmul angle; fmul t`, ours `fild; fstp ffps; fld angle; fimul fps`); the frame.
 The blend loop's extrapolation calls the vector operators through the explicit
 call views, so that each step rounds to float as retail's does
-([MOTION_PLAYBACK.md](MOTION_PLAYBACK.md#functional-build-review), which also
+([MOTNCTRL.md](#functional-build-review-2), which also
 has the native comparison). Row 22 of [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md)
 has the frame and the call counts.
 
@@ -297,20 +297,20 @@ Retail computes the three weighted sums at the end into a temporary, calling
 the out-of-line copy of the blend that AdvanceMotion expands as
 [BlendPose](#blendpose); the two spellings are separate reconstructions of one
 retail operation (tier 3), not one inline, and
-[CHARACTER_MOTION_BLEND.md](CHARACTER_MOTION_BLEND.md#characterpose-constructor-and-the-shared-inline)
+[MOTNCTRL.md](#characterpose-constructor-and-the-shared-inline)
 measures the unification. The two unused pose locals reproduce the inline
 budget of this body (retail emits no CharacterPose constructor calls here);
 their original declaration is unproven. InterpolatedLengthSquared and
 InterpolatedUnitVector call the dot product `0x0040ae30` through Vec3DotCall
 as [UnitVector](#unitvector) does, one inline level less deep
-([CHARACTER_MOTION_BLEND.md](CHARACTER_MOTION_BLEND.md#actual-helper-closure-and-separate-dot-repair)).
+([MOTNCTRL.md](#actual-helper-closure-and-separate-dot-repair)).
 
 ### ApplyMotionAtPhase
 
 `0x004a8bf0`. The frame position is the conversion helper's argument and
 `frame` only its destination, which gives retail's `&frame` first; the other
 spellings and the native evidence are in
-[CHARACTER_MOTION_START.md](CHARACTER_MOTION_START.md#the-conversion).
+[MOTNCTRL.md](#the-conversion).
 
 ### BlendFirst
 
@@ -323,14 +323,14 @@ reproduce retail's constructor calls there, so the two cannot be one definition
 without changing one caller's bytes. An audit (2026-11-11) found no
 behavioural difference between them. Each unused weighted sum has its own
 three temporaries
-([CHARACTER_MOTION_BLEND.md](CHARACTER_MOTION_BLEND.md#character-two-motion-pose-blending)).
+([MOTNCTRL.md](#character-two-motion-pose-blending)).
 
 ### ApplyMotionBlendAtPhase
 
 `0x004a8c50`. Not exact: 112/1011; 988 bytes compiled. Left: retail's two
 CharacterPose constructor calls in the first interpolation, which come from
 InterpolatePose's inline expansion. The diagnosis, the forms tried and the
-native evidence are in [CHARACTER_MOTION_BLEND.md](CHARACTER_MOTION_BLEND.md);
+native evidence are in [MOTNCTRL.md](#character-two-motion-pose-blending);
 the scratch copy that gave retail's frame is in
 [INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md#second-round-the-other-18-functions).
 
@@ -375,7 +375,7 @@ before the nine sum temporaries added twelve Vec3 slots, 0x90; the other
 UpdateRiderPose `0x0048eea0` calls it on the rider and on the bike. Retail's
 two expansions are of InterpolatePose itself, whose last five sites call
 `0x004a8470`
-([CHARACTER_MOTION_BLEND.md](CHARACTER_MOTION_BLEND.md#characterpose-constructor-and-the-shared-inline)).
+([MOTNCTRL.md](#characterpose-constructor-and-the-shared-inline)).
 Left: the constructor calls of [BlendFirst4](#blendfirst4) and the frame they
 make; a scratch copy with an out-of-line constructor overshoots by one pose
 ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md#second-round-the-other-18-functions)).
@@ -390,3 +390,371 @@ On 2026-12-07 the nine sum temporaries above were kept;
 score as the base did (census 0.412, strict 98); natural operators under
 `__forceinline` expand (census 0.281, 2771 bytes); plain `inline` calls
 BlendFirst4 out of line at the second site.
+
+## Character two-motion pose blending
+
+`Character::ApplyMotionBlendAtPhase(int, int, float, float)` is a reviewed-nonexact source implementation. The complete retail body is 1,011 bytes, ending with RET 16 at 0x004a9040..0x004a9042. The following 13 NOPs precede the next function at 0x004a9050. Every decoded branch stays inside that extent. Method naming and original translation-unit ownership remain provisional.
+
+Authentic VC6 emits a 988-byte method (strict 112/1011, aligned 296/341) with no extra compiler flag (the private first-interpolation helper `BlendFirst` is `inline` and expands in place, as retail's does). Both frame indices are rounded with retail's inline-asm helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)), which also gives the method retail's EBP frame; it replaced a 368-byte out-of-line conversion helper compiled with `/QIfist`. The missing CharacterPose constructor calls (retail calls 0x004a8930 twice) still change code layout and stack allocation. Before `BlendFirst` was inlined, the method was 441 bytes plus a 652-byte out-of-line helper; inlining raised match_one's aligned instructions from 34 to 128 of 341 without changing any harness result. No production source contains copied retail instructions or retail dispatch.
+
+Retail's two 0x004a8930 calls sit right after the hasPose store at the top of the pose loop, the same shape as Motnctrl.cpp's BlendPose7 unused locals. Tried and rejected (linked masked score 0.793 unchanged unless noted): one to four unused CharacterPose locals in the call-form `BlendFirst` (VC6 still emits no constructor call) and `BlendFirst` rewritten in BlendPose7's operator form (0.575, 390 instructions).
+
+`BlendFirst`'s three unused weighted sums give each operator result its own temporary (nine Vec3 locals), because retail's scale/add calls at 0x004a8f31..0x004a8fc2 pass nine distinct stack addresses; reusing three temporaries scored strict 102. The same change in 0x004a9050's `BlendFirst4` (whose retail expansions also use nine distinct slots each) scored strict 109 against 146 (aligned 504 against 472 of 677), so it was not kept there.
+
+### CharacterPose constructor and the shared inline
+
+0x004a8930 (`mov eax, ecx; ret`, exact in config/vc6_calibration.json) is CharacterPose's implicit constructor, non-trivial only because `Vec3() {}` is user-declared. All 15 retail calls are in Motnctrl.cpp's extent: slot 7 0x004a70c0 (0x004a71ef, 0x004a71fb, 0x004a77f1, 0x004a77fd, 0x004a7809, 0x004a7815), this method (0x004a8dc7, 0x004a8dd2) and 0x004a9050 (0x004a92b0, 0x004a92bb, 0x004a92c6, 0x004a9546, 0x004a9551, 0x004a955c, 0x004a9567). The only other aligned `8b c1 c3` body, 0x0051eae0 (ChatInput::GetLine), is a separate copy, so the body is not folded across units. Confirmed by compilation: a declared, out-of-line `CharacterPose()` defined in Motnctrl.cpp is wrong. AdvanceMotion 0x004a6bb0 and InterpolatePose 0x004a8470 construct their pose locals without a call, and that variant drops AdvanceMotion from exact 1293/1293 to 164/1295. An explicitly `inline` constructor defined later in the unit is byte-identical to the implicit one. So retail's calls are the inline constructor emitted out of line once the caller's inline budget ([VC6_INLINE_BUDGET](VC6_INLINE_BUDGET.md)) runs out.
+
+Strong inference: retail's first interpolation here, 0x004a9050's two, and slot 7's BlendPose7/BlendPose7B are in-place expansions of one inline function, InterpolatePose. The evidence is that each caller expands its first site or sites and calls the out-of-line copy 0x004a8470 for the rest. This method expands 1 of 3 sites, 0x004a9050 2 of 7, slot 7 2 of 5 and AdvanceMotion 1 of 1. The expansions call 0x005087b0 for normalisation (InterpolatedUnitVector out of line). The expansions' pose locals are where the constructor calls come from:
+
+- This method: two calls.
+- 0x004a9050: three calls in the first expansion and four in the second.
+- The second four-pose expansion stores the weighted sums into its first pose, at ebp-0x13c, +8/+0x14/+0x20.
+
+One caveat: the harness's first negative control (below) shows that the current InterpolatePose body, substituted here, differs from retail at PC24.
+
+Making InterpolatePose `inline` and using it for every site was measured (2026-11-29, strict/aligned):
+
+- With two pose locals: this method 103/1011, aligned 333/341 (8 differences, 1 constructor call, frame 0x1f8).
+- With three pose locals: 123/1011, aligned 337/341 (5 differences, retail's 2 calls and frame 0x224). But 0x004a8470 itself drops from exact to 138/1205.
+- Any pose-local count other than two (1 to 4, leading or trailing) breaks exact 0x004a8470.
+- With two, also unifying 0x004a9050 and slot 7 gives 147/2138 and 164/3934, against 307/3333 for slot 7 today.
+- A separate inline copy of InterpolatePose's body as `BlendFirst` scores 31-52 strict.
+
+So the unification that would explain all three callers cannot land without losing InterpolatePose and slot 7. The near miss is the budget split between the expansion's pose locals and the failed InterpolatePose sites.
+
+### Receiver and call boundary
+
+The genuine Character declaration retains its virtual GameObject base. Raw D3DIMSoultreeCharacter primary COL/type descriptors place Character at nonvirtual offset zero; GameObject is a separate virtual-base view. Bike's rider producer calls the actual D3DIM constructor at 0x00407c6c and stores its returned pointer at Bike +0x5c4 at 0x00407c84. Calls at 0x004075b7 and 0x004075da pass that retained rider pointer and the embedded Character/D3DIM view at Bike +0x21c, respectively.
+
+The narrow rider call cast is applied in Bike and its existing KrustyBike sample caller. This does not establish complete equivalence of BikeA5C4 and Character. The complete Bike caller remains nonexact.
+
+VC6 probes pin Character size 0x1cc, Motion size 0xcc, frame-record size 12 and pose size 44, with pose fields at offsets 0/4/8/20/32. Character's member-pointer representation is 12 bytes. The fixture uses a separate four-byte zero-adjustment thiscall entry for the retail address, rather than copying a raw address into a genuine Character member pointer. The candidate itself uses the genuine class declaration.
+
+### Operation and conversion
+
+The method selects frame pairs using `(frameCount-1)*phase`, a binary32 spill, subtraction of 0.5, another binary32 spill and current-rounding signed FISTP32. It stores the first motion/current-frame fields, caches both frame pairs, interpolates each pose and blends their results with `1-weight`. The loop reloads currentFrame/count after every primary slot-4 callback. Cached frame pointers and subsequently reloaded pose pointers remain distinct. There are no argument clamps or handle checks before frame selection; the individual pose interpolation weights are clamped.
+
+Both conversions reuse one integer destination. The second does not initialize its old destination from the second frame count. Each conversion is retail's `fld; mov eax; fistp dword ptr [eax]`, so rounding, FP exceptions and the unmasked-invalid no-store come from the instruction itself. A plain `(int)` cast instead truncates through `__ftol`; the retained control shows the resulting frame-selection mismatch.
+
+The start candidate's complete object (13 sections, 22 relocations) is pinned as well; its 320,999-case regression still passes. FP exception status excludes x87 TOP bits. Full saved register-stack contents, instruction pointer identity and exception resumption are not claimed equivalent.
+
+### Actual helper closure and separate dot repair
+
+Retail's first interpolation expands through out-of-line vector operations. Replacing it with a third InterpolatePose call produces an observable PC24 mismatch. `BlendFirst` therefore retains the actual subtract, scale, add, normalize and cross providers. Its 22 direct calls (now emitted in the method, like retail's 22 calls to 0x00421d00/0x005015b0/0x00421cb0/0x005087b0/0x00515600) are three subtractions, nine scales, six additions, two normalizations and two cross products. The final three add results are unused, but their six scales and three additions remain emitted; possible FP/read side effects are not deleted.
+
+The second interpolation and final blend call the existing full 1,205-byte InterpolatePose. Its old header-inline DotProduct emitted 29 bytes with a different addition association. The retained PC24 control demonstrates the resulting mismatch despite the strict calling body. Interpolation-specific inline length/unit helpers now call the actual strict Vec3DotCall. Exactly two relocation destinations change in InterpolatePose; all instruction bytes and its full extent remain identical. Every other Motion aggregate section is unchanged, including the old inline DotProduct used elsewhere. This is not a general repair/acceptance claim for those other methods.
+
+| Actual provider | Retail VA | Full bytes |
+|---|---:|---:|
+| Vec3 constructor | 0x00404e60 | 25 |
+| Add / Subtract / Scale | 0x00421cb0 / 0x00421d00 / 0x005015b0 | 69 each |
+| Dot call view | 0x0040ae30 | 29 |
+| Cross call/value views | 0x00515600 | 91 |
+| Vec3Normalize | 0x005087b0 | 150 |
+| FastInvSqrt | 0x00460c00 | 107 |
+| InitFastInvSqrtTable | 0x00460bb0 | 74 |
+| InterpolatePose | 0x004a8470 | 1,205 |
+
+Fourteen strict comparisons cover ten distinct target addresses, including repeated call/value and extracted/full-aggregate checks. The extracted pose object's four non-initializer COMDAT helpers are Vec3 construction, add, scale and cross; each complete body is checked. Vec3Normalize calls actual FastInvSqrt. No nonexact length/dot helper is substituted in the tested blend graph.
+
+The fixture separately executes actual source and untouched retail table initializers and requires equality of all 128 table bytes. Both blend/helper graphs then execute without reference branch/call/table patches. Only the primary virtual application boundary is scripted.
+
+Math3D header inclusion adds ordinary reconstructed-TU startup overhead: 60 bytes of aligned private vector BSS, 16 bytes of CRT entries and eight initializer bodies (5/60 bytes per pair). Their full bodies/relocations are compared with canonical Math3D's emission. This is not evidence of original TU ownership. The new candidate has 17 nondebug sections and 54 relocations. Every game import already has an actual source provider; the conversion also uses the existing native CRT control-word routine.
+
+### Native evidence and limits
+
+The retained native fixture compares 576,692 scenarios:
+
+- 570,240 pose cases: eight prepared pose sets, both frame counts 1..6, 33 finite phases, five weights and twelve masked PC/RC combinations.
+- 48 callback/alias cases: four alias arrangements and twelve modes covering current-frame/count changes, cached versus reloaded frame/pose pointers, current-motion replacement, deliberate throws and invalid pointer mutations. Completion/count or specific exception/access oracles accompany differential comparison.
+- 180 progressive pose-boundary cases, four nonpositive pose-count cases, 72 finite weight-clamp cases and four progressive Character-output cases.
+- 6,144 exception cases: all combinations of six exception masks, twelve PC/RC combinations and eight specified phase bit patterns. This does not cover arbitrary phases, NaN payloads, frame counts or FP inputs.
+
+Independent oracles check 51,240 frame-boundary AVs, 176 progressive pose-read AVs and three Character write AVs, plus selected-frame state, no-extra-write behavior, callback counts and partial Character state for unmasked inexact/invalid conversions. Callback mutations and the exception matrix contain additional exceptions. Progressive read oracles use the decoded first failing load, including DWORD accesses starting beyond the first guard-page byte.
+
+The full prepared World, both frame pages, callback records and Character guard page are compared. Captured temporary CharacterPose padding bytes +1..3 are normalized because neither body defines them; semantic fields remain compared. Independent pose values use seed-zero identity axes and binary-fraction positions. Varied finite sets receive differential checks, not a claimed independent normalization oracle. `/Od /Op` applies only to the fixture's independent float-store oracle; game sources/helpers retain their ordinary profiles.
+
+Prepared storage is not a constructed object lifetime. The callback models application, not scene-tree updates or rider rendering. Aliases cover shared motion arguments, frame arrays and pose arrays, not arbitrary overlapping Character/Motion objects. Bounded callback counts exclude unbounded corrupted loops. Full exception register context, asynchronous mutation, allocation/cleanup and whole-game startup/racing are outside this experiment.
+
+Three current-harness negative controls must fail at known comparisons: replace the first path with InterpolatePose; restore inline DotProduct; replace both `FloatToIntFistp` calls with `(int)` casts. The first two fail specific PC24 pose comparisons, and the third fails a frame-selection comparison (seed 0, phase 5), where truncation picks another frame.
+
+### Whole objects and portable pins
+
+Bike's full 242-section/1,089-relocation object and the KrustyBike sample's 271/1,443 object are preserved under the rider-call name alone. The Motion sample's 37/249 object changes only two InterpolatePose callee relocations. InterpolatePose has since moved to the canonical `src/krusty2/Motnctrl.cpp`; the sample object is now 36/218, the same sections less InterpolatePose, with slot 7's three calls to it external. The start object's 14/24 contents remain identical. Data, CRT, EH and other methods remain intact; no extent is shortened.
+
+Filename normalization enumerates only Bike.cpp, the actually emitted KrustyBike.cpp spelling and the Motion sample. Fresh actual-checkout baseline objects equal their private baseline views under those strings. All four changed objects plus the new candidate also compare completely across two independently compiled private roots. No arbitrary path collapsing, header wildcard, payload exclusion or discarded relocation is used.
+
+Seven existing pin files receive narrow transitions after reproducing every old affected value from the accepted emitter composition, including its repaired Rider pin. Five whole-object fixtures, the gearbox named partials and the Rider test change only for the proven blend-call name. Resolved model fingerprints and 35 additional resolved Bike partial pins remain unchanged. The private composed run passes ten focused tests; it is not a whole-game validation run.
+
+### Functional build review
+
+The actual build compiles 271/271 translation units and removes exactly the
+Character method and provisional rider name (195 to 193), with none added.
+All 270 old objects preserve their complete sections and relocations under the
+rider name except the two independently verified InterpolatePose dot-call
+destinations. The new 17-section/54-relocation object equals the reviewed
+private candidate. All source/header hashes, configuration and compiler flags
+are checked in `work/game-build/round60-blend-link-proof.json`.
+
+At this slice, calibration remained 3,023/3,034 strict and physics 1,086/1,162
+strict, with all prior scores and full extents unchanged. Existing Vehicle
+records in the two shared fixture files are preserved; only reviewed Bike
+records are combined. Three additional pins in the newer Vehicle/Soultree tests
+were reproduced from actual link and test objects before their sole name
+transition. Six combined affected tests pass at the actual checkout path. This
+is separate from the private ten-suite proof above. Bounded native proof does
+not establish complete startup, integrated animation or racing.
+
+```powershell
+$env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
+$env:PYTHONPATH='.;tests'
+python -m unittest test_character_motion_blend -v
+```
+
+## Character motion start and its inline-asm conversion
+
+`src/krusty2/Motnctrl.cpp` reconstructs the complete
+`Character::ApplyMotionAtPhase(int, float)` body at `0x004a8bf0`. The retail
+extent is **81 bytes**, ending with `ret 8` at `0x4a8c3e`; fifteen NOPs separate
+it from the next method at `0x4a8c50`. The method name remains provisional.
+The source is **strict exact**: authentic VC6 SP3 emits all 81 bytes and
+relocations of retail. It needs no extra compiler flag. Its conversion is retail's inline-asm `fistp`
+helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)).
+
+### Behavior and receiver
+
+The method treats the integer handle as a Motion pointer. It reads
+`frameCount` at `+0xa8`, subtracts one, multiplies by the phase argument,
+subtracts `0.5f`, and stores/reloads the intermediate as binary32. Retail then
+converts that value with signed-32 `FISTP` under the current rounding mode.
+There is no clamping or null validation.
+
+It stores the Motion pointer to `Character::currentMotion` (`+0x18`) before
+reading the Motion frame-array pointer (`+0xa4`). The selected frame is a
+12-byte MotionPoseList. It stores that pointer in `currentFrame` (`+0x1c`)
+and invokes the existing `ApplyPoseList` at `0x4a8a80` with mask zero.
+The complete 59-byte helper walks the list and calls virtual slot 4 for each
+pose. Callback changes to the list can affect subsequent iterations.
+
+The retained test reads the primary D3DIMSoultreeCharacter COL/type descriptor
+and its Character base PMD directly from the pinned retail image. Character is
+at offset zero; the virtual GameObject base is distinct. The native fixture
+uses the actual source declarations on prepared raw storage. It does not run
+constructors or establish complete object lifetime. The separate BikeA5C4 and
+KbA5C4 call views retain their declarations. Their five motion-start calls now
+use explicit primary Character conversions, with independent receiver-production
+and complete-caller evidence in [RIDER_MOTION_START.md](RIDER_MOTION_START.md).
+
+### The conversion
+
+Retail's `fld dword ptr [ebp+0xc]; mov eax, dword ptr [ebp-4]; fistp dword
+ptr [eax]` is the expansion of the developers' inline-asm helper, written here
+as `FloatToIntFistp((motion->frameCount - 1) * phase - 0.5f, &frame)`. The helper
+is shared with 24 other retail functions; its evidence and the measurements are in
+[INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md).
+
+The position is the helper's argument expression and `frame` is only its
+destination, so VC6 takes `&frame` (retail's `lea eax, [ebp + 8]`) before it
+loads the count. That this was the original spelling is inferred from the
+bytes. A named `frame = count - 1` rounded in place (the blend sibling's form)
+and a `phase = ...` assignment both stay at 65 of 81; a float position local
+gives 59 and storing `currentMotion` first 45.
+
+The candidate's conversion is retail's instruction, so its behavior follows
+from the x87 semantics directly. It rounds a binary32 value under the current
+control word. A signed-32 overflow or NaN raises invalid. Masked, it stores
+the integer indefinite `0x80000000`; unmasked, **it does not store its
+destination**. Retail's `frameCount-1` temporary shares that destination's
+slot, so the old value survives an unmasked invalid conversion, and the
+pending exception can let later integer stores and helper calls run before it
+is delivered. The native comparison below covers all of these.
+
+An ordinary cast would not do: VC6 sends it through `__ftol`, which truncates
+and switches the control word temporarily. `/QIfist` would emit a 64-bit
+integer store instead. The earlier candidate used a 368-byte local
+conversion helper compiled with `/QIfist` to reproduce the 32-bit behavior; it
+was replaced by `FloatToIntFistp`.
+
+### Native and object evidence
+
+`tests/test_character_motion_start.py` executes the actual standalone candidate
+object. It extracts the unchanged ApplyPoseList source solely to link a
+small native executable, then requires both that extracted body and the full
+canonical Motnctrl TU's body to match all 59 retail bytes and relocations.
+The only scripted game dependency is virtual slot 4; no source math or frame
+selection helper is mocked.
+
+The fixture maps the hash-pinned private retail image only for comparison and
+redirects its sole verified direct call to that same strict pose-list helper.
+No copied code or retail dispatch is used in production. A second compilation
+through the actual game builder's source-compilation path, include inventory
+and configured command must preserve **every nondebug section byte and relocation
+identity** of the tested object, including the ordinary header-emitted vector
+initializers. Those private initializers do not establish retail TU ownership.
+The candidate imports only the existing pose-list helper and the ordinary CRT
+floating-point marker, and its one `fistp` is retail's `dword ptr [eax]`.
+
+**320,999 native scenarios** compare the guarded Character storage, Motion,
+frame lists and their complete committed page, pose storage, ordered callback
+payloads and callback-visible state, final floating-point status/control,
+exception code, and access-violation kind/address:
+
+- 34,560 combinations cover 18 frame counts, 20 phase bit patterns, all four
+  rounding modes and three precision modes, and eight callback behaviors.
+- 276,480 cases cover every combination of the six floating-point exception
+  masks, the same rounding/precision modes, counts and phase patterns.
+- 1,440 cases add negative counts, INT_MIN, INT_MAX and binary32 integer-precision
+  boundaries. The emitted subtraction wraps as retail's DEC does.
+- 8,192 deterministic finite raw phase cases broaden exponent/significand input.
+- 320 cases exercise null and invalid Motion, frame-array and receiver pointers.
+- Seven independent outcomes check nearest-even versus upward selection,
+  actual pose order, callback list mutation and thrown exceptions, unmasked
+  invalid destination retention, and before/after-write null faults.
+
+The frame array resides in a committed page within a 64MB reserved guard
+region. An arbitrary invalid index can nevertheless land on unrelated readable
+memory elsewhere in the process. If the actual pose walker reaches the callback
+with such a frame, the callback records only its arguments, receiver and frame
+pointer, then raises a labeled scripted exception **before** dereferencing or
+mutating that foreign frame. A separate callback cap raises after eight events.
+These are bounded callback comparisons, not claims about real invalid-memory
+gameplay behavior. The range check uses unsigned subtraction, with direct tests
+for null, a wrapping high pointer, and both valid page boundaries.
+
+The fixture resets the x87 state between scenarios because an unmasked fault
+may leave stack entries unpopped. At a floating-point fault it compares the
+control word and all status bits **except TOP**, the transient x87 register-stack
+index. Floating-register contents, tags, instruction/data pointers, arbitrary
+incoming x87 stacks and exception-resume behavior are not compared. Faults are
+caught and execution is not resumed inside either body. These finite checks do
+not establish universal exception-context or whole-game equivalence.
+
+### Functional build review
+
+The complete method is strict exact; the limits above still apply to the
+native checks. Existing source
+bodies, headers and matching targets are unchanged by its extraction. The later
+rider connections preserve complete caller bytes under the two documented
+symbol substitutions. The blend
+method at `0x4a8c50` ([the blend](#character-two-motion-pose-blending)) and
+the four-pose method at `0x4a9050`
+([GAME_BUILD](GAME_BUILD.md#four-pose-motion-blend)) are separate candidates.
+Startup, full animation and racing remain separate validation gates.
+
+```powershell
+$env:PYTHONPATH='.;tests'
+$env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
+python -m unittest discover -s tests -p test_character_motion_start.py -v
+```
+
+## Character playback and VUE loading
+
+### Functional build review
+
+`Character::AdvanceMotionInterpolated` and `MotionManager::LoadVue` are
+complete, reviewed nonexact bodies in the canonical unit
+`src/krusty2/Motnctrl.cpp` (moved in from their sample in retail order,
+with the slot 7 helpers `RotatePose` and `PoseRotation`). The native tests
+link them through a validation unit extracted from the canonical file
+(`playback_source` in `tests/test_character_motion_blend.py`).
+The retail source path and loader diagnostic references support Motnctrl.cpp
+ownership; the neighboring pose helpers have bracket evidence only. Semantic
+names and reconstructed types remain provisional.
+
+| Body | Retail VA | Retail bytes | Candidate bytes | Status |
+| --- | --- | ---: | ---: | --- |
+| LoadVue | `0x004a5e40` | 1090 | 1088 | Nonexact |
+| Character slot 7 | `0x004a70c0` | 3327 | 3333 | Nonexact |
+| RotatePose | `0x004a7dc0` | 523 | 523 | Nonexact |
+| PoseRotation | `0x004a7fd0` | 1121 | 1121 | Strict exact (sample; local identities provisional) |
+| ClampFloat | `0x004a8440` | 44 | 44 | Strict exact |
+| InterpolatePose | `0x004a8470` | 1205 | 1205 | Strict exact (canonical `src/krusty2/Motnctrl.cpp`) |
+| CharacterPose constructor | `0x004a8930` | 3 | 3 | Strict exact |
+
+Slot 7 advances the current motion, interpolates or extrapolates its poses,
+applies them through virtual slot 4 or 5, and handles blend completion,
+loop restart and stopped motion. The blend path preserves retail's repeated
+interpolation call and the node translation override. Two native comparisons
+exposed precision differences in the earlier candidate:
+
+- The blend extrapolation must round the subtraction, both scales and addition
+  separately. Existing `Vec3SubtractCall`, `Vec3ScaleCall` and `Vec3AddCall`
+  declarations preserve the decoded call boundaries. Inlining the arithmetic
+  produced a one-bit position difference even at 15 fps.
+- Playback rotation retains the integer frame rate in x87 while translation
+  receives its rounded float copy. An explicit double conversion preserves the
+  integer above `2^24`; the earlier float conversion changed the rotation.
+  The blend rotation also preserves its different `(angle * time) * fps` order.
+
+`AxisAngleMatrix` takes the shared `Matrix4`, so the call passes the local
+rotation matrix directly.
+The three explicit vector call views also occur in canonical motion,
+Soultree, Vehicle and BVH source. Their complete strict implementations now
+live in `src/krusty2/VectorCalls.cpp`; both native playback and pose
+tests link that actual production object. See [the provider proof](VECTOR_CALLS.md).
+
+### Native comparison
+
+`tests/test_character_motion_behavior.py` compiles the actual standalone
+candidate with VC6 SP3 `/O2 /GR /GX /MT /Z7` and checks its complete COFF extent
+and three strict helper matches. It executes both the candidate and the
+hash-pinned retail bodies in 835,584 scenarios, comparing complete Character,
+motion, frame, input-pose and node-table state, the return value, and ordered
+applied poses with Character state at each callback. Only the pose's three
+uninitialized padding bytes are normalized.
+
+Coverage includes zero through three poses in four-frame motions, stopped and
+looping states, both application slots, translation flags, blend weights below,
+inside and above the transition, interpolation and extrapolation, fractional
+time steps, fps 1 through 120 at selected rates and 16777215/16777217/16777219.
+Another 16,384 of those scenarios vary finite axes, positions and times with a
+deterministic generator. Candidate pose helpers execute unchanged. External
+math other than the explicit vector calls, frame advancement and restart use retail dependencies; application
+slots are observers. Four decoded CRT call sites use native VC6 CRT functions.
+
+`tests/test_character_pose_helpers.py` separately exercises 159,744 complete
+state comparisons: 43,008 RotatePose, 9,216 PoseRotation and 107,520
+InterpolatePose cases. It checks separate buffers, in-place rotation,
+interpolation into either input, identical inputs, and axis/angle output
+aliases into input storage. Finite random axes span zero through 1024 scale;
+parameters include signed zero, negative angles and values on both sides of
+the interpolation clamp boundaries. Input/output storage and guard bytes are
+compared without normalization. Other external math dependencies still use retail.
+
+`tests/test_motion_vue_behavior.py` checks the standalone 1088-byte loader and
+its one-state C++ unwind metadata, then compares 33,280 scenarios. It observes
+complete Motion, Character and manager storage, heap bytes and liveness, and
+ordered stream/allocation/node-lookup calls. Cases include mixed-case text,
+signed fractional and exponent values, y/z conversion, frame/transform counts,
+known-node subsets, truncation, open failure, seek return failure, allocation
+throw/null paths, read and node-lookup exceptions, and constructor unwind.
+The native CRT parses both sides; streams, allocation and node lookup are
+scripted. The test preserves the retail early-open-failure leak and checks
+constructor placement-delete behavior. Unrelated dependencies fail immediately
+if accidentally reached.
+
+These are bounded differential tests of real compiled bodies, not proof for
+every float bit pattern, malformed asset or hierarchy. They do not establish
+working source-built animation, asset loading or racing. Private retail mapping
+exists only in tests; production contains ordinary C++ and no retail dispatch.
+
+```powershell
+$env:PYTHONPATH = '.'
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python -m unittest discover -s tests -p test_character_motion_behavior.py -v
+python -m unittest discover -s tests -p test_character_pose_helpers.py -v
+python -m unittest discover -s tests -p test_motion_vue_behavior.py -v
+python tools/build_game.py -j6
+```
+
+Before the game linked, the motion unit removed two missing names and introduced
+none. Its admission and the later vector-provider integration preserved all
+prior strict matches; both near-miss comparisons reported zero drops. The
+current composition is in [GAME_BUILD.md](GAME_BUILD.md#current-state).
+
+The status, the source shapes and the forms tried of each function, among them
+SmoothStep's float copy and RotatePose's forms, are in the sections above.

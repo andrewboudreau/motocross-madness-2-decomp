@@ -46,7 +46,7 @@ QueryHit* g_CollisionBoxResult;
 // the motion xfA: A's half extents rotated by xfA give the moved box's extents, the union of
 // the box before and after the move (relative to aCenter) gives the swept centre offset and
 // half extents, then BoxOverlap.
-//! codegen: the two centres in sibling blocks, the centre read through a pointer -> BOUNDINGBOXTREEQUERY.md#sweptboxoverlap
+//! codegen: the two centres in sibling blocks, the centre read through a pointer -> BOUNDINGBOXTREE.md#sweptboxoverlap
 int SweptBoxOverlap(Vec3 aCenter, Vec3 aHalf, const Vec3* bCenter, const Vec3* bHalf,
                     const Matrix4* rel, const Matrix4* xfA)
 {
@@ -92,7 +92,7 @@ int SweptBoxOverlap(Vec3 aCenter, Vec3 aHalf, const Vec3* bCenter, const Vec3* b
 // Box A (aCenter, aHalfExtents) against box B (bCenter, bHalfExtents, given in
 // A's frame through bToA): the separating-axis test on A's three axes, B's three axes and
 // their nine cross products.
-//! codegen: the seven dots through Vec3DotCall -> BOUNDINGBOXTREEQUERY.md#boxoverlap
+//! codegen: the seven dots through Vec3DotCall -> BOUNDINGBOXTREE.md#boxoverlap
 int BoxOverlap(const Vec3* aCenter, const Vec3* aHalfExtents, Vec3 bCenter, Vec3 bHalfExtents,
                const Matrix4* bToA)
 {
@@ -195,7 +195,7 @@ int BoxSphereOverlap(const Vec3* center, const Vec3* halfExtents, Vec3 sphereCen
 
 // v / |v|, or v itself when |v|^2 is 1: Math3D.h's Vec3Normalize, with |v|^2
 // through Vec3Dot.
-//! codegen: a named result, and the dot called -> BOUNDINGBOXTREEQUERY.md#boxcapsuleoverlap
+//! codegen: a named result, and the dot called -> BOUNDINGBOXTREE.md#boxcapsuleoverlap
 inline Vec3 Vec3NormalizeInline(const Vec3& v)
 {
     Vec3 r;
@@ -210,7 +210,7 @@ inline Vec3 Vec3NormalizeInline(const Vec3& v)
 }
 
 // The same with the inline DotProduct, for BoxCapsuleOverlap's last axis.
-//! codegen: the dot expanded, which equals the call there as x is 0 -> BOUNDINGBOXTREEQUERY.md#boxcapsuleoverlap
+//! codegen: the dot expanded, which equals the call there as x is 0 -> BOUNDINGBOXTREE.md#boxcapsuleoverlap
 inline Vec3 Vec3NormalizeDotInline(const Vec3& v)
 {
     Vec3 r;
@@ -235,7 +235,7 @@ inline Vec3 QuerySquares(float x, float y, float z)
 // by the inverse of xf, radius): the box axes, the three axes crossed with the normalised
 // segment direction, then for the xy, xz and yz planes the direction towards the corner
 // nearer to one of the segment's ends (squared distances, signed by that end's position).
-//! nonmatching -> BOUNDINGBOXTREEQUERY.md#boxcapsuleoverlap
+//! nonmatching -> BOUNDINGBOXTREE.md#boxcapsuleoverlap
 int BoxCapsuleOverlap(const Vec3* center, const Vec3* halfExtents, const Vec3* ends,
                       float radius, float radiusSq, const Matrix4* xf)
 {
@@ -375,7 +375,7 @@ int LeafNodeQuery(QueryTreeNode* a, QueryTreeNode* b, int useMotion)
 
 // The min and max of BoxTriangleQuery's two edge projections, reading the
 // second operand first.
-//! codegen: these two test b first, so the first difference stays unrounded -> BOUNDINGBOXTREEQUERY.md#boxtrianglequery
+//! codegen: these two test b first, so the first difference stays unrounded -> BOUNDINGBOXTREE.md#boxtrianglequery
 inline float QueryMinBFirst(float a, float b) { return b < a ? b : a; }
 inline float QueryMaxBFirst(float a, float b) { return b > a ? b : a; }
 
@@ -384,7 +384,7 @@ inline float QueryMaxBFirst(float a, float b) { return b > a ? b : a; }
 // with the normalised third edge). The third edge is v[2] - v[0], the second
 // one reversed: that direction is tested twice, and the edge from v[1] to v[2]
 // never.
-//! nonmatching -> BOUNDINGBOXTREEQUERY.md#boxtrianglequery
+//! nonmatching -> BOUNDINGBOXTREE.md#boxtrianglequery
 int BoxTriangleQuery(const Vec3* center, const Vec3* halfExtents, const QueryTriangle* tri,
                      const Matrix4* m)
 {
@@ -442,7 +442,7 @@ int BoxTriangleQuery(const Vec3* center, const Vec3* halfExtents, const QueryTri
 
 // Leaf against leaf: a segment leaf of tree A (mode 1: its two points; mode 2:
 // its first point and where the motion matrix moves it) against a triangle leaf of tree B.
-//! codegen: case 2's segment declared at function scope -> BOUNDINGBOXTREEQUERY.md#leafpairquery
+//! codegen: case 2's segment declared at function scope -> BOUNDINGBOXTREE.md#leafpairquery
 int LeafPairQuery(QuerySegmentLeaf* a, QueryTriangleLeaf* b)
 {
     QueryTriangle* tri = &b->tri;
@@ -525,20 +525,20 @@ struct QuerySweepRecord {
     int count;
 };
 // The record through g_CollisionBoxResult, read again at every use.
-//! codegen: a macro, so each use reloads the pointer without spending inline budget -> BOUNDINGBOXTREEQUERY.md#segmenttrianglequery
+//! codegen: a macro, so each use reloads the pointer without spending inline budget -> BOUNDINGBOXTREE.md#segmenttrianglequery
 #define g_SweepRecord ((QuerySweepRecord*)g_CollisionBoxResult)
 
 int Vec3Equal(const Vec3* a, const Vec3* b);
 
 // The clear-flag arm's push dot, z first.
-//! codegen: z first, for the arm's load order -> BOUNDINGBOXTREEQUERY.md#segmenttrianglequery
+//! codegen: z first, for the arm's load order -> BOUNDINGBOXTREE.md#segmenttrianglequery
 static inline float QueryDotZFirst(const Vec3& a, const Vec3& b)
 {
     return a.z * b.z + (a.x * b.x + a.y * b.y);
 }
 
 // The set-flag arm's push dot: the z product first, added to x + y last.
-//! codegen: the z product kept for the end of the sum -> BOUNDINGBOXTREEQUERY.md#segmenttrianglequery
+//! codegen: the z product kept for the end of the sum -> BOUNDINGBOXTREE.md#segmenttrianglequery
 static inline float QueryDotZKept(const Vec3& a, const Vec3& b)
 {
     float z = a.z * b.z;
@@ -546,7 +546,7 @@ static inline float QueryDotZKept(const Vec3& a, const Vec3& b)
 }
 
 // The transform of the segment's second point, its y row summed (y + z) + x.
-//! codegen: the y row's grouping -> BOUNDINGBOXTREEQUERY.md#segmenttrianglequery
+//! codegen: the y row's grouping -> BOUNDINGBOXTREE.md#segmenttrianglequery
 inline void TransformPointYZX(Vec3* out, Vec3 v, const Matrix4* m)
 {
     out->x = v.x * m->_11 + v.y * m->_21 + v.z * m->_31 + m->_41;
@@ -555,7 +555,7 @@ inline void TransformPointYZX(Vec3* out, Vec3 v, const Matrix4* m)
 }
 
 // Segment (moved by m) against a triangle, accumulating into the sweep record.
-//! nonmatching -> BOUNDINGBOXTREEQUERY.md#segmenttrianglequery
+//! nonmatching -> BOUNDINGBOXTREE.md#segmenttrianglequery
 int SegmentTriangleQuery(const QueryTriangle* tri, const Vec3* segment, const Matrix4* m)
 {
     Vec3 start;
@@ -603,7 +603,7 @@ int SegmentTriangleQuery(const QueryTriangle* tri, const Vec3* segment, const Ma
 
 // The box/box test as TreeTreeQueryNodes expands it: the BoxOverlap body, with
 // the arrays declared first and A's radius summed |a0| + (|a1| + |a2|).
-//! codegen: BoxOverlap written inline -> BOUNDINGBOXTREEQUERY.md#treetreequerynodes
+//! codegen: BoxOverlap written inline -> BOUNDINGBOXTREE.md#treetreequerynodes
 inline int BoxOverlapInline(const Vec3* aCenter, const Vec3* aHalfExtents, Vec3 bCenter,
                             Vec3 bHalfExtents, const Matrix4* bToA)
 {
@@ -649,7 +649,7 @@ inline int BoxOverlapInline(const Vec3* aCenter, const Vec3* aHalfExtents, Vec3 
 // Walks two trees: leaf against leaf (LeafPairQuery), leaf against node
 // (LeafNodeQuery, then the node's children), node against node (box overlap, swept by the
 // motion matrix when useMotion is set, then the children of the larger node).
-//! nonmatching -> BOUNDINGBOXTREEQUERY.md#treetreequerynodes
+//! nonmatching -> BOUNDINGBOXTREE.md#treetreequerynodes
 int TreeTreeQueryNodes(QueryTreeNode* a, QueryTreeNode* b, int useMotion)
 {
     if (a->volume < 0.0f && b->volume < 0.0f)
@@ -772,7 +772,7 @@ void MoveBox(Vec3* center, Vec3* halfExtents, const Matrix4* m)
 }
 
 // v * m with the translation row, as GrowBoxByTransformedBox expands it.
-//! codegen: the x and z rows bracketed -> BOUNDINGBOXTREEQUERY.md#growboxbytransformedbox
+//! codegen: the x and z rows bracketed -> BOUNDINGBOXTREE.md#growboxbytransformedbox
 inline void TransformPointGB(Vec3* out, Vec3 v, const Matrix4* m)
 {
     out->x = v.x * m->_11 + (v.y * m->_21 + v.z * m->_31) + m->_41;
@@ -782,7 +782,7 @@ inline void TransformPointGB(Vec3* out, Vec3 v, const Matrix4* m)
 
 // Grows the box (outCenter, outHalfExtents) to contain the box (center,
 // halfExtents) moved by m.
-//! codegen: the loop writes a new local, mid -> BOUNDINGBOXTREEQUERY.md#growboxbytransformedbox
+//! codegen: the loop writes a new local, mid -> BOUNDINGBOXTREE.md#growboxbytransformedbox
 void GrowBoxByTransformedBox(Vec3* outCenter, Vec3* outHalfExtents, Vec3 center,
                              Vec3 halfExtents, const Matrix4* m)
 {
@@ -832,7 +832,7 @@ int SphereTreeQueryWithVertices(const Vec3* center, float radius, float radiusSq
 // triangles != 0 (the vertices are in s_vertices), else a point tree.  A triangle hits when
 // the centre is within radius of its plane and either projects inside it or lies within
 // radius of an edge; a point hits within radiusSq (squared).
-//! codegen: one shared return 0, the second child's call not returned, the point branch's block -> BOUNDINGBOXTREEQUERY.md#spheretreequery
+//! codegen: one shared return 0, the second child's call not returned, the point branch's block -> BOUNDINGBOXTREE.md#spheretreequery
 int SphereTreeQuery(const Vec3* center, float radius, float radiusSq, QueryTreeNode* node,
                     const Matrix4* xf, int triangles)
 {
@@ -890,7 +890,7 @@ int CapsuleTreeQueryWithVertices(const Vec3* ends, float radius, float radiusSq,
 // Capsule (segment ends[0]..ends[1], radius) against the tree; the triangle
 // branch clips the segment against the face plane, the point branch measures the distance
 // from the transformed point to the segment.
-//! codegen: SphereTreeQuery's tails; q and e declared with the branch -> BOUNDINGBOXTREEQUERY.md#capsuletreequery
+//! codegen: SphereTreeQuery's tails; q and e declared with the branch -> BOUNDINGBOXTREE.md#capsuletreequery
 int CapsuleTreeQuery(const Vec3* ends, float radius, float radiusSq, QueryTreeNode* node,
                      const Matrix4* xf, int triangles)
 {
@@ -1097,7 +1097,7 @@ void InverseTransformPoint(Vec3* out, Vec3 p, const Matrix4* m)
 }
 
 // Helpers of SegmentSegmentDistance, written against the call views.
-//! codegen: these three, as the operators expand more than the original's calls -> BOUNDINGBOXTREEQUERY.md#segmentsegmentdistance
+//! codegen: these three, as the operators expand more than the original's calls -> BOUNDINGBOXTREE.md#segmentsegmentdistance
 inline Vec3 SegCross(const Vec3& a, const Vec3& b)
 {
     return Vec3((a.y * b.z) - a.z * b.y, (a.z * b.x) - a.x * b.z, (a.x * b.y) - a.y * b.x);
@@ -1121,7 +1121,7 @@ inline float SegLength(const Vec3& v)
 }
 
 // v clamped to 0..1: the min, then the max.
-//! codegen: min, then max -> BOUNDINGBOXTREEQUERY.md#segmentsegmentdistance
+//! codegen: min, then max -> BOUNDINGBOXTREE.md#segmentsegmentdistance
 inline float SegClamp01(float v) { return QueryMax(QueryMin(v, 1.0f), 0.0f); }
 
 float Vec3LengthRef(const Vec3& v);   // call view of the length helper
@@ -1138,7 +1138,7 @@ inline float SegPointDistance(const Vec3& p, const Vec3& a, const Vec3& d)
 // parallel): each line is cut with the plane through the other segment that contains the
 // common normal; when both cuts lie on the segments the distance between the two points,
 // otherwise the larger (QueryMax) of the two point-to-segment distances.
-//! nonmatching -> BOUNDINGBOXTREEQUERY.md#segmentsegmentdistance
+//! nonmatching -> BOUNDINGBOXTREE.md#segmentsegmentdistance
 float SegmentSegmentDistance(const Vec3* p0, const Vec3* d0, const Vec3* p1, const Vec3* d1)
 {
     Vec3 n = SegCross(*d0, *d1);
