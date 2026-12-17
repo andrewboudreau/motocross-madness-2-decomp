@@ -311,7 +311,7 @@ void CacheTexture::RemoveTexture(ManagedTexture* texture)
 
 // Blits the occupant's mip levels into its region, then uploads
 // the page or marks it dirty.
-//! nonmatching -> CACHE_TEXTURE_MIPS.md#forms-tried
+//! nonmatching -> TEXTURECACHEPAGE.md#forms-tried
 int CacheTexture::CopyMipLevels(CacheTextureRegion* region, int level)
 {
     region->occupant->UpdatePageCoords(level);

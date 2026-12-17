@@ -305,7 +305,7 @@ inline int PCJoystickDevice::FilterAxisSpike(int axis, unsigned long value)
 // Buttons are queued on the ControlInterface; gamepads store raw axes,
 // other joysticks filter spikes, apply the X/Y dead zone and feed the
 // bindings; POV values are kept.
-//! nonmatching -> JOYSTICK_BUFFERED_STATE.md#identity-and-complete-extent
+//! nonmatching -> INPUT_DEVICES.md#identity-and-complete-extent-1
 int PCJoystickDevice::ReadBufferedState(int)
 {
     DIDeviceObjectData events[16];
@@ -426,7 +426,7 @@ int PCJoystickDevice::ReadBufferedState(int)
 // Reads the immediate state. Non-gamepads feed the six axes to
 // their bindings (axis 1 flipped by the JoyDirectionFlipped bit, axis 2
 // always); button changes are queued as events, and the POV values kept.
-//! nonmatching -> JOYSTICK_IMMEDIATE_STATE.md#identity-and-complete-extent
+//! nonmatching -> INPUT_DEVICES.md#identity-and-complete-extent-2
 int PCJoystickDevice::ReadImmediateState(int value)
 {
     DIJoyState state;

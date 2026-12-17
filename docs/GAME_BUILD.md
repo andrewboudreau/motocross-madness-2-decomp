@@ -1832,7 +1832,7 @@ Coverage and results:
   because a later branch overwrote them. The committed case does reach them,
   and they agree (500 seeds in each of six modes). `kVec3YAxis` is a file
   static with a constructor, so the case binds it to retail's 0x0068a058.
-  The [two repairs](TERRAIN_CELL_CONVERSION.md) are the corner set of the
+  The [two repairs](TERRAIN.md#terrain-cell-conversion) are the corner set of the
   smooth (0, 1, 3) normal and the height addition order. 431 cases differed
   before them and none after. That includes the x87 status flags, control
   word and callee-saved registers.

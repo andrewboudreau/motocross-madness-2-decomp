@@ -157,7 +157,7 @@ declaration per retail address, in the pointer or reference form its
 callers use (the ABI is the same). VectorCalls.cpp
 ([VECTOR_CALLS.md](VECTOR_CALLS.md)) and CrossProduct.cpp define them; the
 names and their header and unit ownership are ours. The Vec3 constructor's
-out-of-line copy is `0x00404e60` ([VECTOR_CONSTRUCTORS.md](VECTOR_CONSTRUCTORS.md)).
+out-of-line copy is `0x00404e60` ([BOUNDINGBOXTREE.md](BOUNDINGBOXTREE.md#out-of-line-vector-constructors)).
 
 ## Functions
 

@@ -12,7 +12,7 @@ places. The unit's `__FILE__` evidence and bracket are in
 bodies in [PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#soultreephysics-round-out).
 Related pages: [SOULTREE_PHYSICS_METHODS.md](SOULTREE_PHYSICS_METHODS.md) and
 [SOULTREE_DRAG.md](SOULTREE_DRAG.md) (base methods compiled in other units),
-[SOULTREE_ATTACHMENT_EMITTERS.md](SOULTREE_ATTACHMENT_EMITTERS.md),
+[PARTICLES.md](PARTICLES.md#soultree-attachment-emitter-connections),
 [COLLISIONPOINT.md](COLLISIONPOINT.md#collision-point-consumers) and
 [SOULTREEPHYSICS.md](#soultree-instance-counter-storage).
 
@@ -152,7 +152,7 @@ its arrays point to; the other members are pads. The names are tier 3
   (type 4); `SoultreePadObject` reads only the active flag (+0x60) of the
   slide and scrape emitters (types 2 and 3). The calls go through the
   ParticleEmitters.h declarations
-  ([SOULTREE_ATTACHMENT_EMITTERS.md](SOULTREE_ATTACHMENT_EMITTERS.md)), so the
+  ([PARTICLES.md](PARTICLES.md#soultree-attachment-emitter-connections)), so the
   views' own setter declarations (SoultreeAttachedObject's two,
   SoultreeSinkObject's five) are not called; removing a declaration is left to
   the view cleanup (ROADMAP W6).

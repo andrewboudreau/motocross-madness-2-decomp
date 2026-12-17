@@ -215,7 +215,7 @@ The executable links those bodies to the actual production VectorCalls,
 VectorScaleLeft and FastMath objects. It runs the real strict square-root-table
 initializer. VectorScaleLeft is a separately reconstructed strict provider;
 its scalar-first parameter order is not interchangeable with Vec3ScaleCall's
-vector-first order. See [its independent evidence](VECTOR_SCALE_LEFT.md).
+vector-first order. See [its independent evidence](VECTORSCALELEFT.md).
 
 The private hash-pinned retail image is used only as a reference. Decoded
 vector and length call sites in the reference CapsuleTreeQuery are redirected

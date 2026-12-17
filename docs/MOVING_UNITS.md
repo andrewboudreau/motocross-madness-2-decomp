@@ -220,7 +220,7 @@ from or extra in the manifest, or a name that is not a retail spelling.
     ([UNATTRIBUTED.md](UNATTRIBUTED.md)); the manifest lists it as unnamed.
   - VehicleMethods into KrustyBike (part, done 2026-12-07): only Vehicle
     slots 78 and 79 moved, to their retail place between FindPlacement and
-    IsThrottleRequested ([VEHICLE_METHODS.md](VEHICLE_METHODS.md)). The
+    IsThrottleRequested ([BIKE.md](BIKE.md#vehicle-primary-vtable-methods)). The
     plan's whole-file merge rested on those two of the file's twelve
     counted functions. Ten lie among Bike.cpp's functions after its last
     `__FILE__` load (`0x0040c4c0..0x0040cb9b`) and wait for Bike.cpp; slot

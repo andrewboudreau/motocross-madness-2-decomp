@@ -1,4 +1,4 @@
-# In-place vector addition
+# VectorAddAssign.cpp: in-place vector addition
 
 This slice supplies the existing BVH `Vec3AddAssignCall::operator+=` call view
 with ordinary C++, and connects Vehicle's two addition sites to the canonical

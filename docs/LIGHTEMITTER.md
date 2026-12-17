@@ -104,7 +104,7 @@ inlined rotation in LightAmbientPlusOne adds x*m11 + z*m31 first), and each
 grouping rounds differently in the last bit, which can move a colour by one.
 LightEmitter.cpp declares the vector functions, and takes `Vector3Call` for
 the constructor from Vector3Call.h
-([VECTOR_CONSTRUCTORS.md](VECTOR_CONSTRUCTORS.md#vector3call));
+([BOUNDINGBOXTREE.md](BOUNDINGBOXTREE.md#vector3call));
 `config/game_build.json` links each declaration to its definition.
 
 LightEmitter.cpp tags the helpers below `//! codegen`; adjacent helpers kept

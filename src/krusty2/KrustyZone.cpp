@@ -18,7 +18,7 @@ unsigned int ReadClock();   // milliseconds
 // settings. `*flags` gets a bit per tag found (1 event type, 2 location, 4
 // manufacturer, 8 bike type), cleared again when ConvertLobbyNumbering cannot
 // map them.
-//! codegen: the body inside `if (...) { ... return 1; } return 0;` -> ZONEREPORT.md#mszoneinterfacereadlobbypreset
+//! codegen: the body inside `if (...) { ... return 1; } return 0;` -> KRUSTYZONE.md#mszoneinterfacereadlobbypreset
 int MSZoneInterface::ReadLobbyPreset(int* flags)
 {
     char response[0x800];
@@ -92,7 +92,7 @@ int MSZoneInterface::ReadLobbyPreset(int* flags)
 // value keyed by the player's name is "%d,%d,%d,%d"; the first number is the
 // player's lobbyRank. -1 means not ready yet; it returns 0 on failure, -1 or
 // -2.
-//! codegen: `else return 0` inside the loop, for one shared epilogue -> ZONEREPORT.md#mszoneinterfacewaitforlobbyrank
+//! codegen: `else return 0` inside the loop, for one shared epilogue -> KRUSTYZONE.md#mszoneinterfacewaitforlobbyrank
 int MSZoneInterface::WaitForLobbyRank()
 {
     int value;
@@ -126,7 +126,7 @@ int MSZoneInterface::WaitForLobbyRank()
 // Fills the race status from the event results and sends it to the Zone
 // (SubmitScores); EventManager calls it. Returns 1 without a lobby
 // connection.
-//! codegen: raceStatus.records[i] indexed directly, for the induction register -> ZONEREPORT.md#mszoneinterfacereportracetozone
+//! codegen: raceStatus.records[i] indexed directly, for the induction register -> KRUSTYZONE.md#mszoneinterfacereportracetozone
 int MSZoneInterface::ReportRaceToZone()
 {
     int longest;
@@ -196,7 +196,7 @@ struct LobbyTrackList {
 // track's name and variant; direction 2: the reverse, and
 // raceStatus.trackEntry gets the track's entry number (1-based; 0 when not
 // found).
-//! codegen: six separate tables in this order; the 1-based type in its own local -> ZONEREPORT.md#mszoneinterfaceconvertlobbynumbering
+//! codegen: six separate tables in this order; the 1-based type in its own local -> KRUSTYZONE.md#mszoneinterfaceconvertlobbynumbering
 void MSZoneInterface::ConvertLobbyNumbering(int direction)
 {
     LobbyTrackEntry quarry[5] = {

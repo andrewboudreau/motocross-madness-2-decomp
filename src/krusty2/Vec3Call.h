@@ -7,7 +7,7 @@
 
 #include "Vec3.h"
 
-//! codegen: the constructor called, not expanded -> VECTOR_CONSTRUCTORS.md#vec3call
+//! codegen: the constructor called, not expanded -> BOUNDINGBOXTREE.md#vec3call
 struct Vec3Call : Vec3 {
     Vec3Call(float x_, float y_, float z_);
 };

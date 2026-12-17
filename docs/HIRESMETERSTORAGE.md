@@ -1,4 +1,4 @@
-# HiResMeter pointer storage
+# HiResMeterStorage.cpp: the HiResMeter pointer
 
 `src/krusty2/HiResMeterStorage.cpp` supplies the initialized writable
 pointer `g_HiResMeter` at retail `0x0056c470`. Its initial value is

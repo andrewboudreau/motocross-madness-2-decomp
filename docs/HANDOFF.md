@@ -44,7 +44,8 @@ reason cited from the aligned listing (ROADMAP W7).
 
 | Commit | Change |
 |---|---|
-| (this) | W8 docs batch 3: the 53 connection docs folded into the unit docs of their providers (249 -> 196 docs); references rewritten, the doc lint and registry pass. |
+| (this) | W8 docs batch 4: eight topic docs took their unit's name, 17 folded into unit docs (196 -> 179). |
+| 8f503ed4 | W8 docs batch 3: the 53 connection docs folded into the unit docs of their providers (249 -> 196 docs); references rewritten, the doc lint and registry pass. |
 | fc1f0e95 | W8 docs batch 2: the merge tool's rename mode; nine topic docs took their unit's name, eight folded in (256 -> 249). |
 | 06bdac42, a448ddf8 | W8 docs batch 1 and test speed: `tools/merge_doc.py` folded 44 single-function docs into their unit docs (300 -> 256 docs; every reference in docs, source comments, `config/functions.json` and `targets.json` rewritten, anchors mapped; the doc lint and registry pass). The two slow emulator tests run their independent cases across processes: 1,144 -> 213 seconds. A compile cache was measured and dropped (15 s of 28 min, and objects embed their output path). |
 | f98a2902 | W8 registry slice 2: the 3,113 calibration cases moved from `tools/run_calibration.py` (27,868 lines of Python) to `config/calibration_cases.json`, read through `mcm2tool/calibration.py`, which refuses a case with a repeated key. The census, stale-bindings, address-comment, vtable-audit and coverage tools load the file instead of parsing the runner's AST; the census is identical to the one before. |

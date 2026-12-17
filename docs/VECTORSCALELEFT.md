@@ -1,4 +1,4 @@
-# Scalar-first vector scale
+# VectorScaleLeft.cpp: the scalar-first vector scale
 
 `src/krusty2/VectorScaleLeft.cpp` supplies the previously missing
 `Vec3ScaleLeft(float, const Vec3&)` implementation. Authentic VC6 SP3 emits all

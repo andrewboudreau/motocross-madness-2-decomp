@@ -66,7 +66,7 @@ z is stored through the member: that gives the cross product's fld/fmul
 operand order (all three stores through the reference score 675/690, none
 659/690). The right vector is normalised through
 `Vector3Call` (Vector3Call.h), a call of the out-of-line constructor
-([VECTOR_CONSTRUCTORS.md](VECTOR_CONSTRUCTORS.md)).
+([BOUNDINGBOXTREE.md](BOUNDINGBOXTREE.md#out-of-line-vector-constructors)).
 
 ### UpdateMatrices
 

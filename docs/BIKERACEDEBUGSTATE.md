@@ -1,4 +1,4 @@
-# Race debug state
+# BikeRaceDebugState.cpp: the race debug state
 
 `src/krusty2/BikeRaceDebugState.cpp` supplies the six debug lines that the
 AI's obstacle and path tests write and `BikeRace` draws. It uses the existing

@@ -300,8 +300,8 @@ Diagnosed: R 57, S 104, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004c3100` | PCJoystickDevice::ReadBufferedState | 0.979 | 1525 | S | code placement: in axis cases 0 and 1 ours hoists `mov ebx, [edi]` above the joystickFilter test (+0x279, +0x2f9) where retail loads it after the fld inside the filtered arm (+0x283, +0x307), and retail's unfiltered arm re-reads [edi] behind an extra jmp (+0x2ac, +0x330) | [JOYSTICK_BUFFERED_STATE.md#identity-and-complete-extent](JOYSTICK_BUFFERED_STATE.md#identity-and-complete-extent) |
-| `0x004c3790` | PCJoystickDevice::ReadImmediateState | 0.993 | 454 | R | registers only: 1 of 150 instructions differ, none once registers are masked | [JOYSTICK_IMMEDIATE_STATE.md#identity-and-complete-extent](JOYSTICK_IMMEDIATE_STATE.md#identity-and-complete-extent) |
+| `0x004c3100` | PCJoystickDevice::ReadBufferedState | 0.979 | 1525 | S | code placement: in axis cases 0 and 1 ours hoists `mov ebx, [edi]` above the joystickFilter test (+0x279, +0x2f9) where retail loads it after the fld inside the filtered arm (+0x283, +0x307), and retail's unfiltered arm re-reads [edi] behind an extra jmp (+0x2ac, +0x330) | [INPUT_DEVICES.md#identity-and-complete-extent-1](INPUT_DEVICES.md#identity-and-complete-extent-1) |
+| `0x004c3790` | PCJoystickDevice::ReadImmediateState | 0.993 | 454 | R | registers only: 1 of 150 instructions differ, none once registers are masked | [INPUT_DEVICES.md#identity-and-complete-extent-2](INPUT_DEVICES.md#identity-and-complete-extent-2) |
 
 ## PCTexMap.cpp
 
@@ -442,7 +442,7 @@ Diagnosed: R 57, S 104, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x005102d0` | CacheTexture::CopyMipLevels | 0.954 | 558 | S | block layout: retail closes the second loop with jle past it and jmp back to the top (+0x1d1, +0x1d3) and places the shared return-0 epilogue right after it (+0x1d8..+0x1e1), where ours closes it with jg to the top (+0x1d1) and places that epilogue among the others (+0x20b..+0x216); the same 7 epilogue instructions | [CACHE_TEXTURE_MIPS.md#forms-tried](CACHE_TEXTURE_MIPS.md#forms-tried) |
+| `0x005102d0` | CacheTexture::CopyMipLevels | 0.954 | 558 | S | block layout: retail closes the second loop with jle past it and jmp back to the top (+0x1d1, +0x1d3) and places the shared return-0 epilogue right after it (+0x1d8..+0x1e1), where ours closes it with jg to the top (+0x1d1) and places that epilogue among the others (+0x20b..+0x216); the same 7 epilogue instructions | [TEXTURECACHEPAGE.md#forms-tried](TEXTURECACHEPAGE.md#forms-tried) |
 
 ## Tgafile.cpp
 

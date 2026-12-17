@@ -303,7 +303,7 @@ the unit out identical.
 In the other 24 units with `gap_missing`, the only strict-exact owners in a
 gap were the `BikeRace` vector helpers and `Vehicle` slots 78 and 79 (at
 `0x00492220`/`0x00492270` inside `KrustyBike.cpp`). The two slots moved into
-`src/krusty2/KrustyBike.cpp` with U3 ([VEHICLE_METHODS.md](VEHICLE_METHODS.md));
+`src/krusty2/KrustyBike.cpp` with U3 ([BIKE.md](BIKE.md#vehicle-primary-vtable-methods));
 `KrustyBike.cpp` also has near-miss gaps, `order` and `unregistered`
 findings, so it is still not identical.
 

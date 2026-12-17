@@ -906,16 +906,16 @@
       "unit": "src/krusty2/PCInputDeviceType.cpp",
       "diagnosis": "S",
       "reason": "code placement: in axis cases 0 and 1 ours hoists `mov ebx, [edi]` above the joystickFilter test (+0x279, +0x2f9) where retail loads it after the fld inside the filtered arm (+0x283, +0x307), and retail's unfiltered arm re-reads [edi] behind an extra jmp (+0x2ac, +0x330)",
-      "doc": "JOYSTICK_BUFFERED_STATE.md#identity-and-complete-extent",
-      "note": "FilterAxisSpike returns the spike value from inside the filter test (`return (...) ? current : value;`), which removed an extra `push ebp`/`xor ebp, ebp` (102/1449 masked before). Before: Linked 0.915. Retail's arm-local spike temporaries (ebx/ebp, a separate `mov eax, [edi]` on the unfiltered path) leave no register for VC6's zero; FilterAxisSpike taking `const unsigned long&` gives aligned 314 of 416 (from 356); [JOYSTICK_BUFFERED_STATE.md](JOYSTICK_BUFFERED_STATE.md#identity-and-complete-extent)",
+      "doc": "INPUT_DEVICES.md#identity-and-complete-extent-1",
+      "note": "FilterAxisSpike returns the spike value from inside the filter test (`return (...) ? current : value;`), which removed an extra `push ebp`/`xor ebp, ebp` (102/1449 masked before). Before: Linked 0.915. Retail's arm-local spike temporaries (ebx/ebp, a separate `mov eax, [edi]` on the unfiltered path) leave no register for VC6's zero; FilterAxisSpike taking `const unsigned long&` gives aligned 314 of 416 (from 356); [INPUT_DEVICES.md](INPUT_DEVICES.md#identity-and-complete-extent-1)",
       "measured": {"symbol": "?ReadBufferedState@PCJoystickDevice@@QAEHH@Z", "object": "PCInputDeviceType.obj", "score": 0.979, "size": 1525, "first_divergence": {"offset": 633, "retail": null, "built": "mov ebx, dword ptr [edi]"}, "shape": {"kind": "structural", "insns": [412, 416], "diffs": [14, 14, 14, 14], "calls": true, "misreads": null}}
     },
     "0x004c3790": {
       "unit": "src/krusty2/PCInputDeviceType.cpp",
       "diagnosis": "R",
       "reason": "registers only: 1 of 150 instructions differ, none once registers are masked",
-      "doc": "JOYSTICK_IMMEDIATE_STATE.md#identity-and-complete-extent",
-      "note": "one instruction: retail pushes the zero register (`push ebp`) for the release arm's QueueEvent argument, the candidate pushes eax; `int pressed = buttonStates[i].state = state.buttons[i] >> 7;` took it from 373 (src/krusty2/PCInputDeviceType.cpp). The scratch rotation runs on from the axis block: retail's release arm starts one turn later than any form found (round 9 list in JoystickImmediateState.cpp); [JOYSTICK_IMMEDIATE_STATE.md](JOYSTICK_IMMEDIATE_STATE.md#identity-and-complete-extent)",
+      "doc": "INPUT_DEVICES.md#identity-and-complete-extent-2",
+      "note": "one instruction: retail pushes the zero register (`push ebp`) for the release arm's QueueEvent argument, the candidate pushes eax; `int pressed = buttonStates[i].state = state.buttons[i] >> 7;` took it from 373 (src/krusty2/PCInputDeviceType.cpp). The scratch rotation runs on from the axis block: retail's release arm starts one turn later than any form found (round 9 list in JoystickImmediateState.cpp); [INPUT_DEVICES.md](INPUT_DEVICES.md#identity-and-complete-extent-2)",
       "measured": {"symbol": "?ReadImmediateState@PCJoystickDevice@@QAEHH@Z", "object": "PCInputDeviceType.obj", "score": 0.993, "size": 454, "first_divergence": {"offset": 356, "retail": "push ebp", "built": "push eax"}, "shape": {"kind": "reg-only", "insns": [150, 150], "diffs": [1, 1, 0, 0], "calls": true, "misreads": 0}}
     },
     "0x004c69c0": {
@@ -1306,7 +1306,7 @@
       "unit": "src/krusty2/TextureCachePage.cpp",
       "diagnosis": "S",
       "reason": "block layout: retail closes the second loop with jle past it and jmp back to the top (+0x1d1, +0x1d3) and places the shared return-0 epilogue right after it (+0x1d8..+0x1e1), where ours closes it with jg to the top (+0x1d1) and places that epilogue among the others (+0x20b..+0x216); the same 7 epilogue instructions",
-      "doc": "CACHE_TEXTURE_MIPS.md#forms-tried",
+      "doc": "TEXTURECACHEPAGE.md#forms-tried",
       "note": "the failed Blt returns 0 from inside the second loop, so its result is no longer spilled and retested; every instruction up to the second loop's latch is retail's; left: retail places the shared `return 0` block right after that loop (`jle; jmp top`), VC6 among the epilogues (`jg top`)",
       "measured": {"symbol": "?CopyMipLevels@CacheTexture@@QAEHPAUCacheTextureRegion@@H@Z", "object": "TextureCachePage.obj", "score": 0.954, "size": 558, "first_divergence": {"offset": 465, "retail": "jle X", "built": "jg X"}, "shape": {"kind": "structural", "insns": [183, 184], "diffs": [16, 16, 16, 16], "calls": true, "misreads": null}}
     },

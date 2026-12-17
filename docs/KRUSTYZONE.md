@@ -1,4 +1,4 @@
-# Zone reporting (Kr..Li unit)
+# KrustyZone.cpp: zone reporting
 
 Canonical reconstruction: `src/krusty2/KrustyZone.cpp`. The gap is
 `0x0049c2f0..0x0049dd30`, between KrustyVCR and LightEmitter.cpp. No

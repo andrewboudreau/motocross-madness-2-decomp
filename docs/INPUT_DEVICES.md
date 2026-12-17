@@ -172,7 +172,7 @@ zero-initialized storage.
   button changes on the ControlInterface, and keeps the POV values. The complete
   retail extent is 454 bytes; the earlier 452-byte extent cut the final return.
   The standalone candidate emits 454 bytes with 453 matching positions.
-  Its [functional review](JOYSTICK_IMMEDIATE_STATE.md#functional-build-review)
+  Its [functional review](#functional-build-review-2)
   uses the actual strict binding/queue helpers and a scripted COM boundary.
 
   Device setup and helpers:
@@ -187,7 +187,7 @@ zero-initialized storage.
   - The buffered reader `0x004c3100` remains nonexact: the unchanged candidate
     emits 1,641 bytes with 128 matching positions against the full 1,665-byte
     extent. The former 1,652-byte extent omitted the final 13-byte POV remap.
-    Its [functional review](JOYSTICK_BUFFERED_STATE.md#functional-build-review)
+    Its [functional review](#functional-build-review-1)
     uses actual strict input helpers and a bounded COM fixture. It filters
     spikes over 10000 and applies the dead zone to X and Y only.
   - Slot 20 uses the "BufferedJoystick" setting through `0x004c3a10`.
@@ -223,8 +223,8 @@ ControlInterface +0xcc0.
 
 The `//!` tags in `PCInputDeviceType.cpp` and the PC device headers point at
 the entries below; the two nonmatching joystick readers have docs of their
-own ([JOYSTICK_BUFFERED_STATE.md](JOYSTICK_BUFFERED_STATE.md),
-[JOYSTICK_IMMEDIATE_STATE.md](JOYSTICK_IMMEDIATE_STATE.md)).
+own ([INPUT_DEVICES.md](#buffered-joystick-state),
+[INPUT_DEVICES.md](#immediate-joystick-state)).
 
 `PCInputDevice.h` declares DirectInput's interfaces as the code calls them,
 under the SDK's names. IDirectInputDevice7A (the interface CreateDeviceEx
@@ -349,7 +349,7 @@ reporter `//! retail-quirk`, as the text is never output.
 
 All are strict exact, including the **slot 3** device query at `0x004bf4f0`
 (104 bytes with its switch table, in PCControl.cpp). Its
-[functional review](DEVICE_BUTTON_QUERY.md#functional-build-review) uses the
+[functional review](#functional-build-review) uses the
 actual strict device-query/modifier helpers.
 
 ## ContainerList.h
@@ -460,3 +460,561 @@ Shared declarations change Terrain Load's compiler-local EH label to
 `$L6028`, still section 29 offset 182. The named fingerprint is refreshed only
 after the complete object audit proves unchanged bytes and destination.
 The nonexact Load and QueryGround bodies remain partial reconstructions.
+
+## Vehicle input subtype connection
+
+Vehicle's steering binding now calls the existing `InputDevice::IsDeviceSubtype(int)` declaration. The obsolete `VehicleAxisSource::Method_004897E0` declaration is removed; the provisional prefix, fields, null guard and steering arithmetic remain unchanged. This connects one existing method and adds no provider, storage or initialization.
+
+The canonical getter at `0x4897e0` is the complete 17-byte method: compare the DWORD at receiver +0x10 with the integer argument, return 0 or 1, and pop four argument bytes. The complete 209-byte Vehicle slot63 at `0x528d70` calls it at `0x528de3` with argument 4. Both caller and provider remain strict matches. The declared prefix at +0x0c is not enlarged to pretend that every VehicleAxisSource is a fully recovered InputDevice.
+
+### Receiver evidence
+
+Actual ControlInterface bindings contain an `InputDevice* owner` at +0 and a current value at +0x24. The complete joystick, keyboard and mouse binding producers store their receiver into that owner at `0x489a34`, `0x489f95` and `0x48a429`. The retained test decodes those stores and DeviceSetup::BindAxis's device loads and actual calls. Raw primary COLs, decorated type names and nonvirtual InputDevice base descriptors establish offset zero for all seven inspected input classes; this is not an inference from a shared method address.
+
+TrackGame embeds steering, lean and throttle bindings at +0x3344, +0x3380 and +0x33bc. Their addresses propagate through KrustyBike::Load, Bike::LoadBike and Vehicle::LoadVehicle. The retained test checks the actual outgoing argument order, incoming stack slots after prologue adjustments, and stores into Vehicle +0x4f8, +0x4fc and +0x500. Slot63 follows the steering binding's owner pointer and passes 4 without adjusting the primary receiver. Real header layout assertions independently check the binding, interface and vehicle offsets.
+
+### Preservation
+
+The reviewed connection preserves all ten affected canonical and aggregate objects: 1,083 nondebug sections and 5,239 relocation records under exactly one external-name substitution:
+
+```
+?Method_004897E0@VehicleAxisSource@@QAEHH@Z
+?IsDeviceSubtype@InputDevice@@QAEHH@Z
+```
+
+Same-path comparison excludes no filename sections. Separate fresh actual-root and mirror compilations validate the retained pins' explicit filename normalization. All 233 retained full-body strict checks pass. The complete existing LoadBike and KrustyBike loader bodies are covered by object equality, without claiming that their pre-existing partial retail matches are strict.
+
+Three existing Vehicle whole-object pins (gameplay defaults, particle emitters and vector add-assign) change only through that external name. Each old pin was reproduced before deriving its replacement; all other records are unchanged. Six existing Vehicle gearbox partial fingerprints were independently rechecked and remain unchanged. The legacy vector add-assign serializer retains a public filename symbol spelling; its proof explicitly uses the independently compiled actual-root filename identity, and the retained test passes in the actual checkout.
+
+### Native evidence and limits
+
+`test_vehicle_input_subtype.py` links the actual complete InputDevice source object and executes its getter against the complete mapped retail getter. The retail image is hash-pinned and receives no patches or redirected helpers. The fixture verifies the four-byte member-pointer representation, return value, completion or exact read-fault address/type, and every byte of the prepared 4 KiB page after each call.
+
+The finite matrix contains 11,264 cases: 8,192 successful calls and 3,072 independently modeled access faults. It varies 256 raw subtype values and four arguments, read-only/writable storage, an ordinary receiver, a final readable DWORD, an inaccessible unused receiver prefix, and a non-straddling unaligned DWORD. Fault cases cover null and subtype addresses immediately before or after the readable page. Every successful result independently equals the raw DWORD comparison; every fault leaves the return sentinel and whole page unchanged.
+
+These are prepared raw-storage VC6 observations, not constructed input-device lifetimes or portable out-of-object pointer arithmetic. The fixture does not execute full Vehicle input polling, setup cleanup or gameplay, and does not claim split-access fault behavior. Those boundaries are instead supported by strict complete methods, raw producer tracing and unchanged full objects.
+
+Reproduce on Windows with authentic VC6 SP3 and the private retail image:
+
+```
+python -m unittest tests.test_vehicle_input_subtype -v
+```
+
+Set `VC6_ROOT` and `MCM2_EXE` as described in TOOLCHAIN.md. Before the game linked, the actual source build compiled 270/270 translation units and removed exactly this missing name (203 to 202), with none added. All 270 prior objects preserved 10,816 nondebug sections and 46,075 relocations under the one name, without filename exclusions. Calibration remained 3,023/3,034 strict and physics 1,086/1,162 strict, with every prior full extent and score unchanged. Six affected regression tests passed. Evidence is in `work/game-build/round59-input-link-proof.json`, `connections-round59-preservation.json` and `round59-input-retained-final.log`. This does not establish startup, integrated menus or racing.
+
+## Per-device button query
+
+### Identity and complete extent
+
+`PCControlInterface::IsDeviceButtonDown(int,int,int,int)` is the missing
+primary slot 3 of the PCControlInterface vtable at `0x00555e2c`. Retail RTTI
+identifies the class and its zero-offset, nonvirtual ControlInterface base.
+The actual compiled PCControl object references the candidate's named symbol
+in that slot. Callers include Game hotkeys, Camera and BikeRace, and the
+reviewed FollowCamera tick/control sources.
+
+The retail body at `0x004bf4f0` occupies **104 bytes**: 85 bytes of instructions,
+three alignment bytes, then four switch-table DWORDs at `0x004bf548..0x004bf557`.
+The table targets are `0x004bf500`, `0x004bf51b`, `0x004bf520`, `0x004bf520`.
+All direct branches land within the decoded code; `ret 16` occurs at
+`0x004bf518`, `0x004bf53d` and `0x004bf542`. Eight NOPs follow the table.
+There is no EH registration, direct helper call, allocation or global access.
+
+Kind 0 reads the keyboard pointer at +0x34; kind 1 reads the mouse at +0x30.
+Both invoke device slot 5. Kinds 2 and 3 index the eight joystick pointers at
++0x10 and invoke device slot 2. The call passes the original control and
+modifier values plus a null entry-output pointer, and forwards the complete
+integer result. Null selected devices return zero. Other kinds return zero
+before accessing the receiver. No joystick-index bounds check is present.
+
+These target roles are independently checked against RTTI-bound primary tables:
+PCKeyboardDevice `0x00555f58` slot 5, PCMouseDevice `0x00555f78` slot 5,
+JoystickDevice `0x005541fc` slot 2 and PCJoystickDevice `0x00555ef8` slot 2.
+The canonical source vtables select the same existing query implementations.
+
+### Source and strict match
+
+The body lives in canonical [PCControl.cpp](../src/krusty2/PCControl.cpp)
+between `SetDevicesAcquired` (`0x004bf490`) and `IsControlDown` (`0x004bf560`),
+the gap its address occupies among that unit's other PCControlInterface
+methods; the placement is by address. Compiled there under authentic VC6 SP3
+`vc6_o2_mt`, it emits the complete **104-byte extent strictly exact** with
+resolved relocations, including the switch table. Every other function in
+PCControl.cpp keeps its bytes.
+
+Each case returns its own zero. A `break` to a shared `return 0` places the
+mouse load after the keyboard load (76 positions), where retail places it after
+the keyboard tail's `ret` and jumps back into the shared call. The keyboard
+and mouse calls share one tail only when the body is compiled inside
+PCControl.cpp; alone, with only the headers, the same source keeps both tails
+(108 bytes). The cause of that context difference is not isolated.
+
+### Functional build review
+
+[The retained test](../tests/test_device_button_query_behavior.py) compiles
+PCControl.cpp and requires the strict match, then links the canonical body,
+extracted alone, with the private fixture under authentic VC6. It pins the
+retail SHA-256, checks the complete extent/table and both indirect call sites, and verifies the primary vtable identities and actual
+source layouts. Production contains no retail mapping or dispatch.
+
+**45,489 native source/reference scenarios pass.** The private reference body
+is executed without call-site patches. Both sides use prepared device vtables
+for the observed calls. The fixture compares the complete control, keyboard,
+mouse, eight joystick and game storage, global-pointer identity, callback
+arguments and before/after state, return value, exception code and access-
+violation kind/address. Qualified source calls invoke the whole candidate;
+the reference executes the complete retail entry.
+
+Scripted cases cover all eight valid joystick indices, all 1,024 device-presence
+masks with varied indices, invalid kind extremes, null selected devices,
+signed control/modifier/result extremes, aliased devices, callback mutations
+and callback exceptions. The callback must receive the selected receiver,
+correct slot, unchanged integer arguments and null output pointer. Independent
+assertions verify exact dispatch, arbitrary integer return forwarding, zero
+returns on missing devices and unchanged whole storage when callbacks do not
+mutate it. Invalid receiver/device/vtable pointers compare fault ordering;
+invalid kinds also verify the early zero return with a null or invalid receiver.
+
+The integration cases execute unchanged source bodies of the actual providers,
+not simulated key or modifier results:
+
+| Provider | Retail VA | Complete strict bytes |
+| --- | --- | --- |
+| PCKeyboardDevice::IsButtonDown | 0x004c4570 | 110 |
+| PCMouseDevice::IsButtonDown | 0x004c4a90 | 125 |
+| JoystickDevice::IsButtonDown | 0x00489980 | 145 |
+| KeyboardDevice::ModifierHolds | 0x0048a240 | 139 |
+
+Each canonical body and its separately compiled validation body matches its
+complete retail extent strictly, with resolved relocations. The three private
+query methods have distinct nonvirtual names solely for direct invocation by
+the observing callback; the production definitions are unchanged. Integration
+cases cover key/button states 0, 1 and 2, all 256 modifier-state bytes, thirteen
+requested modifier masks, debug-key conditions, and keyboard-present/absent
+rules. Independent expected modifier results supplement full state comparison.
+The dispatcher always supplies a null entry, so the providers' optional entry-
+copy branches are outside this integration path; their bytes remain covered by
+strict comparison.
+
+The normal joystick-index contract is bounded to 0..7 and real helper button
+indices stay within their allocated device storage. No index clamping is added,
+and this does not validate arbitrary out-of-bounds array access. Prepared raw
+storage and scripted vtables do not establish a constructed-device lifecycle,
+real DirectInput polling, concurrent callbacks or working gameplay. No cleanup
+is invented for thrown callbacks or faults. The game itself still needs
+runtime validation.
+
+The game build compiles the body as part of PCControl.cpp.
+
+```powershell
+$env:PYTHONPATH='.'
+$env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
+python -m unittest discover -s tests -p test_device_button_query_behavior.py -v
+```
+
+## Buffered joystick state
+
+### Identity and complete extent
+
+`PCJoystickDevice::Update` at `0x004c3960` calls the buffered reader at
+`0x004c39d2`. The constructor and the `BufferedJoystick` registry setting both
+default to buffered mode. The primary receiver has the zero-offset,
+nonvirtual PCJoystickDevice/JoystickDevice/PCInputDevice/InputDevice base
+relations independently present in retail RTTI.
+
+The complete retail function at `0x004c3100` occupies **1,665 bytes**, including
+its referenced switch data. Executable instructions end with `ret 4` at
+`0x004c36f2..0x004c36f4`. The other returns begin at `0x004c311c`, `0x004c317d`
+and `0x004c31ad`. All direct branches stay inside the decoded instruction range;
+three indirect branches use the following tables:
+
+| Dispatch | Pointer table | Byte remap | Bound |
+| --- | --- | --- | --- |
+| Gamepad axis | 0x004c36f8, 7 DWORDs | 0x004c3714, 21 bytes | offset <= 20 |
+| Other axis | 0x004c372c, 7 DWORDs | 0x004c3748, 21 bytes | offset <= 20 |
+| POV | 0x004c3760, 5 DWORDs | 0x004c3774, 13 bytes | offset - 32 <= 12 |
+
+The final remap ends at `0x004c3780`; fifteen NOPs follow before the immediate
+reader at `0x004c3790`. The former **1,652-byte** extent stopped at
+`0x004c3773`, omitting that entire final remap. The corrected extent is derived
+from the decoded bounds and table references, not from candidate length.
+There is no SEH registration, owned allocation or cleanup funclet.
+
+The reader (with its `AxisAbs` and inline `FilterAxisSpike` helpers) sits in
+[PCInputDeviceType.cpp](../src/krusty2/PCInputDeviceType.cpp) after
+`ApplyAxisDeadZone` `0x004c3090`, in retail order. It loads
+`D:\aardvark\VC\krusty2\PCInputDeviceType.cpp` as its `__FILE__`, so that file is
+retail's `PCInputDeviceType.cpp` ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md)). It
+emits **1,657 bytes with 754 matching positions against 1,665 retail bytes**
+under authentic VC6 SP3 `vc6_o2_mt`. Comparing against the former truncated
+1,652-byte range also gave 128 positions; that old result is not a complete
+function comparison. It is not exact.
+
+FilterAxisSpike returns the spike-filtered value from inside its
+`joystickFilter` test (`return (AxisAbs(current - value) > 10000 && previous ==
+current) ? current : value;`, then `return value;`). Assigning the result back to
+`value` made VC6 keep a zero in ebp, push ebp and
+skip the tail merge, which is the 1,641-byte/128-position form and one extra
+FeedAxis call; returning it gives retail's call count and 754 positions. Forms
+that score the same: if/else returns, `!cond` returning `value` first, an early
+return with the ternary. Worse (84 strict): a result local, and
+`if (!joystickFilter) return value;` before the test. No change: the dead-zone call as a separate statement,
+`(unsigned long)` casts, reading `events[i].data` into `value` first, an `int`
+value local. What is left is the place of the `mov reg, [edi]` load in axis
+cases 0 and 1 (retail loads after the `fld`, and its unfiltered arm reloads
+`[edi]`) and the order of the frame locals. `tools/emu_diff.py
+joystick_read_buffered_state` runs 800 cases with 0 mismatches.
+
+### Behavior and dependency closure
+
+The reader requests up to sixteen 16-byte records using COM slot 10,
+`GetDeviceData`, with flags zero. On either input-lost/not-acquired HRESULT
+(`0x8007001e` or `0x8007000c`), it calls slot 7, `Acquire`, then retries once
+on success. It reuses the first call's count without resetting it. A failed
+Acquire reports the **original GetDeviceData HRESULT**, diagnostic source file
+and line 317, then returns zero. Other negative results also return zero;
+nonnegative results process a positive count and return one.
+
+Every button record queues an event, including repeated unchanged states.
+The previous press/release timestamp receives the old corresponding timestamp
+before the new record timestamp is stored. Gamepad subtype 4 stores unsigned
+DWORD axis values as floats. Other subtypes optionally reject spikes greater
+than 10,000 when the previous raw value converts to the current filtered value.
+X/Y then use the dead-zone helper; all six axes feed bindings with the existing
+Y-option/Z-always direction rules. Raw and filtered values remain separate.
+POV records copy their DWORD payload, and unrecognized offsets are ignored.
+
+All imported game providers already exist; the retained test proves their
+complete canonical and validation-helper bodies independently:
+
+| Provider | Retail VA | Strict bytes |
+| --- | --- | --- |
+| ButtonIndexFromOffset | 0x004c2ef0 | 412 |
+| ApplyAxisDeadZone | 0x004c3090 | 102 |
+| ReportDirectInputError | 0x004bf6a0 | 978 |
+| JoystickDevice::FeedAxis | 0x00489c00 | 84 |
+| ControlBinding::SetFromAxis | 0x0043cd20 | 104 |
+| ControlInterface::QueueEvent | 0x0043cea0 | 82 |
+| PCJoystickDevice::Update caller | 0x004c3960 | 172 |
+
+The remaining imports are existing `LpGame` and CRT `__ftol`/`__fltused`.
+The fixture compares all **39 bytes** of its linked VC6 `__ftol` with the pinned
+retail body at `0x00534a88..0x00534aae` before executing scenarios. Both sides
+then execute that actual CRT implementation, including its rounding-control
+save/restore and integer conversion. The candidate adds no initializer or EH
+section and no extra game-owned dependency.
+
+### Functional build review
+
+[The retained native test](../tests/test_joystick_buffered_behavior.py) passes
+**4,520 scenarios**. It compiles the complete standalone candidate separately
+with authentic VC6 and proves its full bytes and relocation destinations equal
+to the aggregate version. It pins the private image SHA-256, checks all nineteen
+direct call sites, three COM sites, three indirect jumps and complete switch
+maps, and independently verifies the actual Update caller and source layouts.
+
+Both sides execute the real six game-helper bodies listed above. Observing
+wrappers record arguments and whole state, inject callback changes or exceptions,
+then call separately compiled unchanged helper source; those helper bodies are
+strictly checked, rather than replaced by arithmetic or queue simulations.
+Only the private retail reference's audited E8 operands are redirected to these
+wrappers or the proven CRT conversion. Production source contains no retail
+mapping or dispatch.
+
+The fixture compares complete joystick, game/control, binding/list and scripted
+record storage, current global identity, ordered boundary arguments, return
+value, FP status and exception/fault state. Initialized local records and count
+are compared while their stack lifetime is active, never after return or unwind.
+Cases cover counts -2 through 16, success/positive/error HRESULTs, both retry
+errors and failed acquisition, all low-byte offsets plus extreme unknown
+offsets, repeated button records, timestamps near the DWORD limit, unsigned axis precision edges,
+spike thresholds 9,999/10,000/10,001, current/previous equality, four rounding
+modes, zero/negative/infinite/NaN scales and maxima, aliased bindings and bounded
+queue occupancy. Callback changes include the device, global game/control,
+index, subtype, later records and timestamps, count, axis settings and bindings.
+Every reached boundary in normal, gamepad, successful-retry and failed-Acquire
+paths is tested with a thrown exception. Invalid receiver dependencies also
+compare access-violation kind and address. There is no invented cleanup.
+
+Independent assertions check normal axis/binding/POV values, ordered queued
+records and both timestamp pairs, unsigned gamepad conversion, sixteen repeated
+presses, spike acceptance versus rejection, ignored offsets, and exact
+retry/report order and original HRESULT. These supplement source/reference
+comparison so identical fixture behavior cannot alone establish the result.
+
+The COM contract is finite: successful calls initialize every returned record;
+returned positive counts never exceed sixteen or the supplied capacity. The
+script clamps a configured success count to the caller's reduced capacity.
+Negative counts exercise the finite zero-iteration branch, with no record reads.
+The fixture does not validate oversized counts, success with unwritten records,
+queue overflow, physical DirectInput devices, real acquisition or concurrent
+scheduling. Callback changes establish sequencing at explicit boundaries only.
+
+The diagnostic filename differs intentionally. Retail passes
+`D:\aardvark\VC\krusty2\PCInputDeviceType.cpp`; the test's validation unit
+(`tools/unit_source.py`) passes its temporary build path. The fixture validates
+each complete expected path before normalizing that one argument in the
+transcript, then executes the real reporter, which formats a local diagnostic
+buffer. It does not claim that those diagnostic strings are byte-identical.
+
+### Aggregate preservation and reproduction
+
+The test builds a validation unit holding only `AxisAbs`, `FilterAxisSpike`
+and the reader, and requires its body and named relocations to equal the
+whole unit's compile; only the `__FILE__` literal's mangled name differs.
+The extraction history below predates the move into the unit.
+
+Private `work/joystick31/check_extraction.py` and `extraction-proof.json`
+compare against commit `6503e588`: both complete aggregate functions (immediate
+453 bytes, buffered 1,641 bytes) and all three other nondebug COFF sections retain
+their bytes, characteristics and named relocation destinations/addends. Local
+compiler label spellings are normalized by section and offset. Only explicitly
+recognized `__FILE__` string storage is excluded: the temporary baseline path
+ends in `_JoystickBufferedBaseline.cpp`, while the extracted body now names
+`JoystickBufferedState.cpp`. Unlike the prior immediate-reader extraction,
+this extraction changes the buffered body's diagnostic filename as described
+above. No other data, switch table or code section is omitted.
+
+```powershell
+$env:PYTHONPATH='.'
+$env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
+python -m unittest discover -s tests -p test_joystick_buffered_behavior.py -v
+```
+
+This is a bounded review of the buffered input operation. It does not establish
+complete controller startup, a linked game or a tested race.
+
+Before the game linked, the real build
+`work/game-build/build-1vwzypi6/report.json` compiled all 224 translation units.
+Adding the reader removed exactly its missing definition, **347 → 346**
+unresolved names, without adding any new ones. This does not establish startup,
+menus or racing.
+
+## Immediate joystick state
+
+### Identity and complete extent
+
+`PCJoystickDevice::ReadImmediateState` is called at `0x004c39d9` by the
+independently strict 172-byte `PCJoystickDevice::Update` at `0x004c3960`.
+The retail reader occupies **454 bytes**, `0x004c3790` through `0x004c3955`.
+Its three `ret 4` instructions begin at `0x004c37aa`, `0x004c37c5` and
+`0x004c3953`; ten following NOPs precede Update. The former 452-byte sample
+extent cut the last return instruction. Complete decoding finds only internal
+branch destinations, seven direct calls and one indirect COM call, with no
+SEH registration or cleanup funclet. No registered calibration target used the
+old extent.
+
+Retail RTTI records PCJoystickDevice, JoystickDevice, PCInputDevice and
+InputDevice with zero-offset, nonvirtual PMDs. The source's inherited helper
+calls therefore use the same primary pointer. This does not establish original
+translation-unit ownership.
+
+The reader sits in [PCInputDeviceType.cpp](../src/krusty2/PCInputDeviceType.cpp)
+after the buffered reader, in retail order (retail `PCInputDeviceType.cpp`).
+Authentic VC6 SP3 `vc6_o2_mt` emits **454 bytes, 453 matching positions**
+against the complete 454-byte reference; it is not exact. The forms tried
+are listed under [Forms tried](#forms-tried).
+
+The one differing instruction is the release block's `pressed` argument:
+retail pushes the zero register (`push ebp`), the candidate pushes eax. The
+candidate assigns and copies the new state in one statement
+(`int pressed = buttonStates[i].state = state.buttons[i] >> 7;`) and passes
+that copy in the release block. The copy stays in eax while the arguments are
+loaded, so the release block loads `joystickIndex` and `LpGame` into
+ecx/edx as retail does, and the press block and the POV copy follow in
+retail's eax, ecx, edx cycle. With `pressed` stored by its own statement VC6
+replaces it by 0 after the `== 0` test, whether the argument is written
+`pressed` or `0`; eax is then free, every later scratch register is one step
+behind and the function is one byte short (453 bytes, 373 matching). Retail
+shows both effects at once, the propagated zero and the busy eax; no form
+tried gives both.
+
+Before the chained copy, none of these forms moved the register cycle:
+- **Pressed value:** `/128`; an unsigned type; casts to uchar, int and uint;
+  `(x & 0x80) >> 7`; and a `& 0x80` test (worse, 321).
+- **Branches:** `if (pressed)` with the arms swapped (356); `!pressed`; one
+  QueueEvent call taking `pressed ? 1 : 0` (341).
+- **Previous state:** reading it before `pressed`; dropping the `previous`
+  local (368); copying it from the member (369).
+- **Stores:** chained timestamp zero stores in either order (369).
+- **Locals:** `joystickIndex` and ControlInterface* locals.
+- **Loop counters:** one shared `i` for both loops; `i`/`j` declared at the
+  top.
+- **Probes:** dead int locals at the loop head, in the release block or before
+  the loop.
+- **POV copy:** a struct copy (371) or unrolled assignments (460 bytes).
+- **Axes:** chained axis assignments, for each axis and for all of them;
+  unchaining axis 1 (109) or writing it in member form (116) is much worse.
+- **With the chained copy:** the release or changed test on
+  `buttonStates[i].state`; `!pressed`, `pressed < 1`, `pressed != 1`, a
+  `switch`, `if (previous)`, `continue` on no change, a `changed` local; the
+  argument as `pressed != 0`, `pressed ? 1 : 0`, `!!pressed`, `pressed & 1`
+  (457 bytes), `pressed == 1` (461 bytes) or `buttonStates[i].state`; the press
+  block passing `pressed` (433 bytes, one merged call); zero stores from an
+  `int time = 0` local, chained, or storing `pressed` (452 matching); a
+  ControlInterface* local at loop, changed-block or arm scope.
+
+### Forms tried
+
+453 of 454 (454 bytes): the new state is assigned and copied in one
+statement (`int pressed = buttonStates[i].state = ...`) and the release
+arm passes that copy, which keeps eax busy while the arguments are
+loaded and gives retail's ecx/edx, eax/ecx rotation through the loop and
+the POV copy. Left: retail pushes the zero register (`push ebp`) for that
+argument where this pushes eax. A plain `pressed` local stored by its own
+statement is replaced by 0 after the `== 0` test, so eax is free again
+(373, whether the argument is `pressed` or 0); the chained copy is not.
+Unchanged or worse (2026-11-13): a result local, a subtype local, the
+previous/pressed order and either inlined, an unsigned char pressed
+(309), joystick index and ControlInterface locals (function, loop or
+arm scope), explicit POV stores (460 bytes), a shared loop index,
+chained zero stores (369), swapped branches (356), `!pressed` and a
+button pointer; and with the chained copy: the release test or the
+changed test on `buttonStates[i].state`, `!pressed`, `pressed < 1`,
+`pressed != 1`, a `switch`, `if (previous)`, `continue` on no change, a
+`changed` local (`!=` or `^`), the argument as `pressed != 0`,
+`pressed ? 1 : 0`, `!!pressed`, `pressed & 1` (457), `pressed == 1`
+(461) or `buttonStates[i].state`, the press arm passing `pressed` (433,
+one merged call), zero stores from an `int time = 0` local, chained, or
+storing `pressed` (452).
+Round 9 (2026-11-14): the scratch rotation runs on from the axis block
+(its last temporary is edx) into the loop. Retail's release arm loads its
+arguments into ecx, edx and the press arm into eax, ecx; with a literal 0
+VC6 gives eax, ecx and edx, eax, one turn early (373). So retail spends
+one more turn before the release arm, and the chained copy only imitates
+that. All 373 or worse: the chained copy with a literal 0, the assignment
+inside the condition, store then test the member, an empty else, the
+subtype test inverted (`== 4`) or a goto around the axis block, `i` or
+`axis` at function scope, static inline QueueButton helpers (three
+shapes), inline ButtonDown helpers, a `continue` loop body, re-testing
+`(state.buttons[i] >> 7) == 0` or `& 0x80` (321-326), a `changed` local
+first (328), `if (previous)` (370), pressed before previous (372) and
+the member as the argument (348).
+Round 15, all 453 or worse (retail's rotation is ecx, edx in the release
+arm, eax, ecx in the press arm and edx, eax, ecx, edx for the POV copies):
+dead statements take no turn (dead int, member, global or parameter reads
+before the loop, in it or in the release arm: 373); the axis block and/or
+the button loop as static inline helpers 373; the tail duplicated with a
+return in the subtype arm 16 (602 bytes); the two release-time stores
+chained, the stored zero as the argument (`releaseTime = 0` or an `int
+time` chain) and the times stored from `pressed` 371-372 (451 with
+`pressed` as the argument); `pressed` spelled `(b & 0x80) >> 7`, `/ 128`,
+through casts or a byte/unsigned/int temporary, reassigned, declared
+before `previous` or with the declaration split 373; `previous != pressed`
+372, xor/sub compares 332, a `changed` local 328; argument expressions on
+the chained copy: `-pressed` 354, `<< 1`/`* 2` 348, `pressed | 0`/`+ 0`
+453, `pressed - pressed`, `^` or a comparison 373; release tests `<= 0`
+372/452, `< 1` 400/337, `0 == pressed`, `!(pressed != 0)`, `== false`
+373/453, `(pressed & 1) == 0` 371/451.
+2026-11-28, all 453 unless noted: `const int pressed` on the chained copy
+(373 with the store as its own statement, `pressed` or `0` passed), an
+`int&` alias of the member in the chain and an `(unsigned char)` cast on
+the button byte; one to three dead global probe stores after the release
+or press arm's time stores or at the loop head do not move the push
+(1-5 differing instructions with the probe stores stripped).
+
+### Behavior and existing providers
+
+A null device returns zero. COM slot 9 receives the device pointer, size 80
+and a local DIJOYSTATE-shaped output buffer. A negative HRESULT returns zero;
+any nonnegative HRESULT consumes that complete output. The reader does not
+initialize the output before the call.
+
+Except for subtype 4, the reader converts six signed axes to floats, stores
+the unflipped values at +0x4e4 and feeds the binding lists. Axis 1 is optionally
+flipped around its maximum; axis 2 is always flipped. The button loop stores
+each high-bit state before comparing its previous value, clears the matching
+press or release timestamp pair, and queues changes in ascending button order.
+Each event reloads the current global game/control pointer. Four POV DWORDs
+are copied without interpretation. The argument is unused.
+
+| Dependency | Retail VA | Complete strict extent |
+| --- | --- | --- |
+| JoystickDevice::FeedAxis | 0x00489c00 | 84 bytes |
+| ControlBinding::SetFromAxis | 0x0043cd20 | 104 bytes |
+| ControlInterface::QueueEvent | 0x0043cea0 | 82 bytes |
+| PCJoystickDevice::Update caller | 0x004c3960 | 172 bytes |
+
+The native test independently proves these canonical bodies with relocations
+resolved. The separately compiled candidate imports only FeedAxis, QueueEvent,
+the existing `LpGame` pointer and CRT `__fltused`; it has no static
+initializer or EH data. SetFromAxis is a transitive dependency of FeedAxis.
+The test also proves the exact retail Update-to-reader call site. No new
+provider or alias is needed for these dependencies.
+
+### Functional build review
+
+[The retained test](../tests/test_joystick_immediate_behavior.py) compiles the
+whole standalone candidate, the original aggregate and a private native
+fixture with authentic VC6. It pins the retail image SHA-256, decodes the
+complete extent and checks all seven direct sites plus the slot-9 COM site.
+The candidate and aggregate reader have identical complete bytes and named
+relocations. Layout probes use the actual headers: device +0x25c, index +0x260,
+32 button records +0x264, axis values +0x4e4, binding lists +0x4fc, maxima +0x58c,
+POV +0x5d8, total object size 0x5ec, and game control pointer +0x14.
+
+**5,014 native source/reference scenarios pass.** Both sides execute the real
+strict FeedAxis, SetFromAxis and QueueEvent source bodies. Observing wrappers
+record entry/exit state and permit callback mutations or exceptions; their
+compiled helper bodies are separately checked against their complete retail
+extents. Only the private reference's seven verified E8 call operands are
+redirected to these wrappers. COM uses a scripted device vtable on both sides.
+No retail image or dispatch is used by production source.
+
+Comparisons cover the complete joystick, two game/control objects, binding
+objects/lists, input bytes, global pointer identity, ordered event arguments,
+return value, FP status and failure state at every scripted boundary and exit.
+Cases exercise all subtype bytes, positive and negative HRESULTs, all button
+byte values across previous states, signed-axis precision boundaries, four
+rounding modes, zero/negative/infinite/NaN maxima, optional direction flips,
+aliased bindings, nonpositive list counts, arbitrary POV bit patterns and
+bounded queue occupancy. Callbacks change the current game, control pointer,
+index, subtype, flip bit, later maxima, later buttons, binding lists or queue
+count. Every reached boundary is tested with an exception; invalid pointers
+also compare AV read/write kind and address. Independent assertions check
+axis/binding results, all 32 ordered events and timestamp pairs, gamepad bypass,
+unchanged-button suppression, ignored argument, flipped-axis storage, null
+device and failed-COM short circuits even with a null game pointer.
+
+The COM contract is deliberately bounded: on success it writes all 80 output
+bytes, and on failure it leaves them untouched and unobserved. Success with an
+unwritten or partially initialized output is not validated. Queue occupancy
+stays within the declared 160-event storage, and positive binding counts stay
+within allocated lists. The test does not assert out-of-bounds queue behavior,
+real DirectInput acquisition, physical controller behavior or concurrent
+mutation. Callback mutation/fault cases establish observable sequencing at the
+scripted boundaries, not actual device scheduling. No exception cleanup is
+invented; this function has no owned resources or EH registration.
+
+The constructor and registry lookup default `BufferedJoystick` to 1. The
+separate [buffered reader](#buffered-joystick-state) has its own reviewed
+nonexact implementation. This review establishes only the immediate-input
+operation; complete device startup remains unverified.
+
+Before the game linked, the real build
+`work/game-build/build-x_vk5ibp/report.json` compiled all 222 translation units.
+Adding this reader removed exactly its missing definition, reducing unresolved
+symbols from 359 to 358 without adding any. This does not establish startup,
+menus or racing.
+
+### Extraction preservation and reproduction
+
+Private `work/joystick30/check_extraction.py` and `extraction-proof.json`
+compare the aggregate against commit `ffc9f7e5`: both complete functions
+(immediate 453 bytes at that commit and buffered 1,641 bytes) and all three remaining nondebug
+COFF sections retain their full bytes, characteristics and named relocations.
+The one excluded string section on each side is explicitly identified as the
+compiler's absolute `__FILE__` path: `_JoystickImmediateBaseline.cpp` versus
+`PCJoystickDeviceNearMisses.cpp`. That difference arises solely from compiling
+the private baseline under a different filename; production keeps the original
+buffered reader's diagnostic path. No EH, initializer or other data section is
+dropped from the comparison.
+
+```powershell
+$env:PYTHONPATH='.'
+$env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
+python -m unittest discover -s tests -p test_joystick_immediate_behavior.py -v
+```

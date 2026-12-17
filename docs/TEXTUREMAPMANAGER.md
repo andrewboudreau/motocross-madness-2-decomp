@@ -190,9 +190,9 @@ Not exact, in TextureCachePage.cpp and tagged `//! nonmatching`: `0x005102d0`
 occupant's mip levels into its region (DirectDraw
 `GetAttachedSurface`/`Blt`, then slot 9 or +0x188). Retail places the
 shared `return 0` block right after the second loop, VC6 among the
-epilogues. [CACHE_TEXTURE_MIPS.md](CACHE_TEXTURE_MIPS.md#forms-tried) has
+epilogues. [TEXTURECACHEPAGE.md](TEXTURECACHEPAGE.md#forms-tried) has
 the forms tried and the
-[functional build review](CACHE_TEXTURE_MIPS.md#functional-build-review),
+[functional build review](TEXTURECACHEPAGE.md#functional-build-review),
 with the complete extent, provider proof and native COM-chain and FP tests.
 
 ## Functions

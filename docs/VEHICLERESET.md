@@ -1,4 +1,4 @@
-# Vehicle orientation reset
+# VehicleReset.cpp: the vehicle orientation reset
 
 `src/krusty2/VehicleReset.cpp` defines the **368-byte**
 `Vehicle::ResetBodyOrientation` at `0x0040c710`. The primary Vehicle, Bike and

@@ -1,4 +1,4 @@
-# CacheTexture mip copying
+# TextureCachePage.cpp: CacheTexture mip copying
 
 `CacheTexture::CopyMipLevels` is in
 [TextureCachePage.cpp](../src/krusty2/TextureCachePage.cpp) after `RemoveTexture`
