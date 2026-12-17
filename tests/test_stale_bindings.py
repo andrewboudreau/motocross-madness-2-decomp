@@ -129,9 +129,8 @@ def synthetic_tree(root: Path) -> Path:
                              '    float x, y, z;\n};\n')
     for name in ('A.cpp', 'B.cpp', 'C.cpp', 'Inc.cpp'):
         (x / name).write_text('#include "A.h"\n')
-    (root / 'tools').mkdir()
-    (root / 'tools/run_calibration.py').write_text(f'CASES = {CASES!r}\n')
     (root / 'config').mkdir()
+    (root / 'config/calibration_cases.json').write_text(json.dumps(CASES))
     (root / 'config/game_build.json').write_text(json.dumps(
         {'included_sources': [{'path': 'src/x/Inc.cpp', 'included_by': 'src/x/A.cpp'}]}))
     build = root / 'work/game-build/build-test'
@@ -248,8 +247,8 @@ class StaleBindingsTests(unittest.TestCase):
             keep = {k: v for k, v in data.items()
                     if k in ('?Defined@@YAXXZ', '?Framed@@YAXXZ$ehhandler', '__FILE__:a.cpp')}
             path.write_text(json.dumps(keep))
-        calibration = self.root / 'tools/run_calibration.py'
-        calibration.write_text(f'CASES = {CASES[:1]!r}\n')
+        calibration = self.root / 'config/calibration_cases.json'
+        calibration.write_text(json.dumps(CASES[:1]))
         (self.root / 'src/x/targets.json').write_text(json.dumps(TARGETS[:1]))
         code, report, _ = self.run_tool('--fail')
         self.assertEqual(code, 0, [r for r in report['keys'] if r['status'] == 'stale'])

@@ -110,13 +110,11 @@ class StripAddressCommentTests(unittest.TestCase):
         from pathlib import Path
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / 'tools').mkdir()
+            (root / 'config').mkdir()
             (root / 'src').mkdir()
-            (root / 'tools/run_calibration.py').write_text(
-                "CASES = [\n"
-                "    {'source': 'src/a.cpp', 'symbol': '?Enable@KrustyUI@@UAEXXZ', 'target_va': '0x00499ac0'},\n"
-                "    {'source': 'src/b.cpp', 'symbol': '?NoAddress@@YAXXZ'},\n"
-                "]\n", encoding='utf-8')
+            (root / 'config/calibration_cases.json').write_text(
+                '[{"source": "src/a.cpp", "symbol": "?Enable@KrustyUI@@UAEXXZ", "target_va": "0x00499ac0"},'
+                ' {"source": "src/b.cpp", "symbol": "?NoAddress@@YAXXZ"}]', encoding='utf-8')
             (root / 'src/a.bindings.json').write_text('{"?OnActivate@BackgroundImage@@UAEHXZ": "0x00404de0"}',
                                                       encoding='utf-8')
             by_va = S.load_bindings(root)

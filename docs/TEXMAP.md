@@ -5,7 +5,7 @@ is fully matched: 13 functions. The unit opens with its four kVec3
 `$E` pairs; Terrain.cpp's last function ends at `0x0050a392`. Its
 `__FILE__` literal at `0x00574b0c` has xrefs `0x0050a6bc..0x0050ab10`, and
 TextService.cpp starts at `0x0050ac30`. All 13 functions are calibration
-cases (tools/run_calibration.py), the eight `$E` and the 1442-byte texture
+cases (config/calibration_cases.json), the eight `$E` and the 1442-byte texture
 loader `0x0050a590` among them. The loader needs one `goto failed`
 ([TerrainLoadTexture](#terrainloadtexture)).
 

@@ -104,8 +104,8 @@ compiled layouts and imports against the real provider object.
   [IntersectLineCircle](#radaroverlayintersectlinecircle)).
 - ChatInput: `0x0051ea50`..`0x0051eb40`, 7 functions.
 
-Their calibration cases are under `# TrackOverlay.cpp` in
-`tools/run_calibration.py`.
+Their calibration cases are those of `config/calibration_cases.json` whose
+source is `src/krusty2/TrackOverlay.cpp`.
 
 `0x0051e910` (redraws one name tag or all) is exact now that
 `Overlay::TintRows` (0x004b6880) takes an `unsigned short` colour. Retail

@@ -9,7 +9,7 @@ key (``tools/audit_bindings.py``, ``tools/check_signatures.py``) still read it,
 and they then check a declaration the build no longer has.
 
 The keys are those of every ``src``/``samples`` ``*.bindings.json``, the
-``symbol`` of each calibration case in ``tools/run_calibration.py`` and the
+``symbol`` of each calibration case in ``config/calibration_cases.json`` and the
 ``candidate_symbol_contains`` of each ``targets.json`` entry
 (``tools/run_physics_samples.py``); the last two are resolved like
 ``CoffObject.find_symbol`` (the exact name, else the one symbol that contains
@@ -66,7 +66,6 @@ Without ``--build`` the newest ``work/game-build/build-*`` is read. With
 from __future__ import annotations
 
 import argparse
-import ast
 import json
 import os
 import re
@@ -127,15 +126,9 @@ def binding_files(root: Path = ROOT) -> dict[str, dict[str, int]]:
 
 
 def calibration_cases(root: Path = ROOT) -> list[dict]:
-    """``CASES`` of ``tools/run_calibration.py``, read without importing it."""
-    path = root / 'tools/run_calibration.py'
-    if not path.is_file():
-        return []
-    for node in ast.parse(path.read_text(encoding='utf-8')).body:
-        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'CASES'
-                                                for t in node.targets):
-            return list(ast.literal_eval(node.value))
-    return []
+    """The cases of ``config/calibration_cases.json``."""
+    from mcm2tool.calibration import load_cases
+    return load_cases(root)
 
 
 def physics_targets(root: Path = ROOT) -> list[dict]:

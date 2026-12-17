@@ -10,7 +10,7 @@ functions exact.  This tool compiles each source once per flag set (always
 plus the unmodified `vc6_o2_mt` baseline) and strictly scores, with
 relocations resolved, every target of that source:
 
-- calibration cases (tools/run_calibration.py CASES) naming the source;
+- calibration cases (config/calibration_cases.json) naming the source;
 - targets.json entries under src/ and samples/ naming it (physics trees are
   compiled with src/krusty2 on the include path, as run_physics_samples does);
 - with explicit SRC arguments also every function symbol the source's

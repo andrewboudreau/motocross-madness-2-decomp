@@ -345,8 +345,9 @@ class TableTests(unittest.TestCase):
             # A unit's own manifest falls back to that unit's functions.
             (root / 'src/Model.targets.json').write_text(json.dumps([
                 {'candidate_symbol_contains': 'Tick@', 'target_va': '0x00446100'}]))
-            (root / 'tools/run_calibration.py').write_text(
-                "CASES = [{'symbol': '?Step@Model', 'source': 'src/Model.cpp', 'target_va': '0x00448000'}]\n")
+            (root / 'config').mkdir(exist_ok=True)
+            (root / 'config/calibration_cases.json').write_text(json.dumps(
+                [{'symbol': '?Step@Model', 'source': 'src/Model.cpp', 'target_va': '0x00448000'}]))
             map_text = '\n'.join(
                 f' 0001:{va - 0x401000:08x}       {sym:26} {va:08x} f   {obj}'
                 for va, sym, obj in ((0x401000, '?Build@Model@@UAEXXZ', 'Model.obj'),

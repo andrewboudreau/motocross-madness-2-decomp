@@ -42,7 +42,6 @@ directory name and source revision and the comparison settings.
 from __future__ import annotations
 
 import argparse
-import ast
 import difflib
 import json
 import re
@@ -83,17 +82,11 @@ def retail_sizes(root: Path = ROOT) -> dict[int, int]:
     Reviewed extents come first: a disassembly walk runs past a tail ``jmp``.
     """
     out: dict[int, int] = {}
-    calibration = root / 'tools/run_calibration.py'
-    if calibration.is_file():
-        for node in ast.walk(ast.parse(calibration.read_text(encoding='utf-8'))):
-            if isinstance(node, ast.Dict):
-                keys = [k.value for k in node.keys if isinstance(k, ast.Constant)]
-                if 'target_va' in keys and 'target_size' in keys:
-                    try:
-                        case = ast.literal_eval(node)
-                        out.setdefault(int(case['target_va'], 16), int(case['target_size']))
-                    except (ValueError, TypeError):
-                        pass
+    for case in calibration_cases(root):
+        try:
+            out.setdefault(int(case['target_va'], 16), int(case['target_size']))
+        except (KeyError, ValueError, TypeError):
+            pass
     # Promoted units keep their reviewed extents in their manifests.
     for path in manifest_paths(root):
         try:

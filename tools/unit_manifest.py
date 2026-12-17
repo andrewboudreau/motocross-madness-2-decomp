@@ -16,7 +16,7 @@ any count that fell; the check fails while a plan is out of date.
 
 ``--write`` derives every field from data, never from names: the retail
 ``__FILE__`` strings and their loads (analysis/source_xrefs.json), the
-functions each unit registers (tools/run_calibration.py cases and
+functions each unit registers (config/calibration_cases.json cases and
 ``*targets.json`` entries whose source is a unit, an included source counting
 for its includer) and the units' ``__FILE__:`` binding keys; it reads no doc.
 Evidence tiers (AGENTS.md, ORIGINAL_UNITS.md):

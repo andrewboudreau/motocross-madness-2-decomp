@@ -126,5 +126,5 @@ python tools/run_calibration.py --compiler vc6 --profile vc6_o2_mt \
   --vc6-root "$VC6_ROOT" --exe work/game/mcm2.exe --jobs 8
 ```
 
-The `# TrackRecord.cpp` block at the end of `CASES` in
-`tools/run_calibration.py` lists the TrackRecord cases.
+The TrackRecord cases are those of `config/calibration_cases.json` whose
+source is `src/krusty2/TrackRecord.cpp`.

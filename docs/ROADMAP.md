@@ -394,8 +394,12 @@ tool lead holds at retail's bytes.
   against the census in prepush, and [NONEXACT.md](NONEXACT.md) is its page.
   The cut-over is done 2026-12-07: the registry and NONEXACT.md are the one
   list of the nonexact functions, NEAR_MISS_INDEX.md is gone, and
-  FAR_MISS_TRIAGE keeps only its ranking and next steps. Calibration cases
-  and `targets.json` are slice 2. Doc parsers, done 2026-12-08:
+  FAR_MISS_TRIAGE keeps only its ranking and next steps. Slice 2, the
+  calibration cases, done 2026-12-16: the 3,113 cases are
+  `config/calibration_cases.json` (one canonical layout, checked by
+  `tests/test_calibration_cases.py`), read through `mcm2tool/calibration.py`;
+  `tools/run_calibration.py` is only the runner, and the five tools that
+  parsed its Python now load the file. Left: `targets.json`. Doc parsers, done 2026-12-08:
   `unit_manifest.py` no longer reads ORIGINAL_UNITS' status rows (no unit
   was named by them alone; its test still checks the rows against the
   manifest, and now reads their retail strings, which its old pattern never

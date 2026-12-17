@@ -20,7 +20,7 @@ and only when the address is bound to what the comment is about. The subject of
 a whole-line comment is the first code line after its comment block (no blank
 line in between); the subject of a trailing comment is its own line. Some
 `*.bindings.json` under src/ must map the address to a symbol that the subject
-line names (or a calibration case in tools/run_calibration.py, which the linked
+line names (or a calibration case in config/calibration_cases.json, which the linked
 census reads the same way): `Scope::Name` (or `Name` on a line without `::`) for a member,
 `Scope::Scope`/`~Scope` for constructors and destructors, the plain name for
 free functions and data. Everything else stays: ranges, prose that mentions an
@@ -33,7 +33,6 @@ the files in place (line endings kept). Prove the result with
 from __future__ import annotations
 
 import argparse
-import ast
 import json
 import re
 import subprocess
@@ -42,6 +41,8 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 ADDR = r'0x(?:00)?[4-6][0-9a-fA-F]{5}'
 ONLY = re.compile(r'^(?P<indent>\s*)//\s*(?P<va>' + ADDR + r')\s*[.:]?\s*$')
@@ -52,18 +53,10 @@ IDENT = r'[A-Za-z_][A-Za-z0-9_]*'
 
 
 def calibration_cases(root: Path = ROOT) -> list[tuple[str, str]]:
-    """(symbol, target_va) of every calibration case in tools/run_calibration.py."""
-    path = root / 'tools/run_calibration.py'
-    if not path.is_file():
-        return []
-    out = []
-    for node in ast.parse(path.read_text(encoding='utf-8')).body:
-        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'CASES'
-                                                for t in node.targets):
-            for case in ast.literal_eval(node.value):
-                if case.get('symbol') and case.get('target_va'):
-                    out.append((case['symbol'], case['target_va']))
-    return out
+    """(symbol, target_va) of every case in config/calibration_cases.json."""
+    from mcm2tool.calibration import load_cases
+    return [(case['symbol'], case['target_va']) for case in load_cases(root)
+            if case.get('symbol') and case.get('target_va')]
 
 
 def load_bindings(root: Path = ROOT) -> dict[int, set[str]]:

@@ -46,10 +46,10 @@ FILES = {
     'src/core/Lap.cpp': '#include "garage/Scooter.h"\nint race;\n',
     'samples/menuui/targets.json': '[\n  {"source": "../../src/game/MenuUi.cpp"}\n]\n',
     'samples/menuui/Probe.cpp': '#include "MenuUi.h"\n// a probe of src/game/MenuUi.cpp\n',
-    'tools/run_calibration.py': (
-        "CASES = [\n"
-        "    {'source': 'src/game/MenuUi.cpp', 'bindings': 'src/game/MenuUi.bindings.json'},\n"
-        "]\n"),
+    'config/calibration_cases.json': (
+        '[\n'
+        '  {"source": "src/game/MenuUi.cpp", "bindings": "src/game/MenuUi.bindings.json"}\n'
+        ']\n'),
     'tools/emu_cases/menu_case.py': "SOURCE = 'src/game/MenuUi.cpp'\n",
     'tests/test_menuui.py': (
         "SOURCE = ROOT / 'src/game' / 'MenuUi.cpp'\n"
@@ -165,8 +165,8 @@ class PlanTest(unittest.TestCase):
             ('manifest', 'samples/menuui/targets.json', '../../src/game/MenuUi.cpp',
              '../../src/game/menuui.cpp'),
             ('doc-link', 'docs/MENU.md', '../src/game/MenuUi.cpp', '../src/game/menuui.cpp'),
-            ('repo-path', 'tools/run_calibration.py', 'src/game/MenuUi.cpp', 'src/game/menuui.cpp'),
-            ('repo-path', 'tools/run_calibration.py', 'src/game/MenuUi.bindings.json',
+            ('repo-path', 'config/calibration_cases.json', 'src/game/MenuUi.cpp', 'src/game/menuui.cpp'),
+            ('repo-path', 'config/calibration_cases.json', 'src/game/MenuUi.bindings.json',
              'src/game/menuui.bindings.json'),
             ('repo-path', 'tools/emu_cases/menu_case.py', 'src/game/MenuUi.cpp',
              'src/game/menuui.cpp'),

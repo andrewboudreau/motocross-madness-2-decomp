@@ -94,7 +94,7 @@
       "value": [[".drectve", 40], [".text", 640]]
     },
     "case_count:tests/test_age_manager_connections.py": {
-      "covers": ["src/krusty2/AgeManager.cpp", "tests/test_age_manager_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/AgeManager.cpp", "tests/test_age_manager_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_age_manager_connections.py"],
       "value": 9
     },
@@ -104,7 +104,7 @@
       "value": 7
     },
     "case_count:tests/test_bike_modifier_connections.py": {
-      "covers": ["src/krusty2/KrustyBike.cpp", "src/krusty2/targets.json", "tests/test_bike_modifier_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/KrustyBike.cpp", "src/krusty2/targets.json", "tests/test_bike_modifier_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_bike_modifier_connections.py"],
       "value": 6
     },
@@ -114,12 +114,12 @@
       "value": 51
     },
     "case_count:tests/test_bitstring_read.py": {
-      "covers": ["src/krusty2/BitString.cpp", "src/krusty2/Lzw.cpp", "src/krusty2/MemTag.cpp", "tests/test_bitstring_read.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/BitString.cpp", "src/krusty2/Lzw.cpp", "src/krusty2/MemTag.cpp", "tests/test_bitstring_read.py", "config/calibration_cases.json"],
       "tests": ["tests/test_bitstring_read.py"],
       "value": 43
     },
     "case_count:tests/test_bitstring_shifts.py": {
-      "covers": ["src/krusty2/BitString.cpp", "tests/test_bitstring_shifts.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/BitString.cpp", "tests/test_bitstring_shifts.py", "config/calibration_cases.json"],
       "tests": ["tests/test_bitstring_shifts.py"],
       "value": 10
     },
@@ -129,12 +129,12 @@
       "value": 14
     },
     "case_count:tests/test_character_motion_connections.py": {
-      "covers": ["src/krusty2/Bike.cpp", "src/krusty2/Motnctrl.cpp", "src/krusty2/bikerace.cpp", "src/krusty2/targets.json", "tests/test_character_motion_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/Bike.cpp", "src/krusty2/Motnctrl.cpp", "src/krusty2/bikerace.cpp", "src/krusty2/targets.json", "tests/test_character_motion_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_character_motion_connections.py"],
       "value": 15
     },
     "case_count:tests/test_chat_name_tag_draw.py": {
-      "covers": ["src/krusty2/TrackOverlay.cpp", "tests/test_chat_name_tag_draw.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/TrackOverlay.cpp", "tests/test_chat_name_tag_draw.py", "config/calibration_cases.json"],
       "tests": ["tests/test_chat_name_tag_draw.py"],
       "value": 103
     },
@@ -149,12 +149,12 @@
       "value": 18
     },
     "case_count:tests/test_collision_query_connections.py#checked_callers": {
-      "covers": ["src/krusty2/BoundingBoxTree.cpp", "src/krusty2/BoundingBoxTreeBuild.cpp", "src/krusty2/CollisionCharacter.cpp", "src/krusty2/CollisionObject.cpp", "src/krusty2/soultree.cpp", "src/krusty2/targets.json", "tests/test_collision_query_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/BoundingBoxTree.cpp", "src/krusty2/BoundingBoxTreeBuild.cpp", "src/krusty2/CollisionCharacter.cpp", "src/krusty2/CollisionObject.cpp", "src/krusty2/soultree.cpp", "src/krusty2/targets.json", "tests/test_collision_query_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_collision_query_connections.py"],
       "value": 18
     },
     "case_count:tests/test_collision_query_connections.py#preserved": {
-      "covers": ["src/krusty2/BoundingBoxTree.cpp", "src/krusty2/BoundingBoxTreeBuild.cpp", "src/krusty2/CollisionCharacter.cpp", "src/krusty2/CollisionObject.cpp", "src/krusty2/targets.json", "tests/fixtures/collision_query_partials.json", "tests/test_collision_query_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/BoundingBoxTree.cpp", "src/krusty2/BoundingBoxTreeBuild.cpp", "src/krusty2/CollisionCharacter.cpp", "src/krusty2/CollisionObject.cpp", "src/krusty2/targets.json", "tests/fixtures/collision_query_partials.json", "tests/test_collision_query_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_collision_query_connections.py"],
       "value": 16
     },
@@ -164,22 +164,22 @@
       "value": 59
     },
     "case_count:tests/test_eco_light_connections.py": {
-      "covers": ["src/krusty2/EcoSystem.cpp", "src/krusty2/LightEmitter.cpp", "src/krusty2/SceneManager.cpp", "tests/fixtures/eco_light_objects.json", "tests/test_eco_light_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/EcoSystem.cpp", "src/krusty2/LightEmitter.cpp", "src/krusty2/SceneManager.cpp", "tests/fixtures/eco_light_objects.json", "tests/test_eco_light_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_eco_light_connections.py"],
       "value": 75
     },
     "case_count:tests/test_eco_quadtree_connections.py": {
-      "covers": ["src/krusty2/BlockAllocator.cpp", "src/krusty2/EcoSystem.cpp", "src/krusty2/Quadtree.cpp", "src/krusty2/VisibilityQuadTree.cpp", "src/krusty2/targets.json", "tests/test_eco_quadtree_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/BlockAllocator.cpp", "src/krusty2/EcoSystem.cpp", "src/krusty2/Quadtree.cpp", "src/krusty2/VisibilityQuadTree.cpp", "src/krusty2/targets.json", "tests/test_eco_quadtree_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_eco_quadtree_connections.py"],
       "value": 121
     },
     "case_count:tests/test_empty_lifecycle_providers.py": {
-      "covers": ["src/krusty2/GUIManager.cpp", "src/krusty2/SceneManager.cpp", "src/krusty2/gameui.cpp", "src/krusty2/trkgame.cpp", "tests/test_empty_lifecycle_providers.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/GUIManager.cpp", "src/krusty2/SceneManager.cpp", "src/krusty2/gameui.cpp", "src/krusty2/trkgame.cpp", "tests/test_empty_lifecycle_providers.py", "config/calibration_cases.json"],
       "tests": ["tests/test_empty_lifecycle_providers.py"],
       "value": 530
     },
     "case_count:tests/test_file_printf_connection.py": {
-      "covers": ["src/krusty2/EcoSystem.cpp", "src/krusty2/FileStream.cpp", "src/krusty2/TextureCache.cpp", "tests/test_file_printf_connection.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/EcoSystem.cpp", "src/krusty2/FileStream.cpp", "src/krusty2/TextureCache.cpp", "tests/test_file_printf_connection.py", "config/calibration_cases.json"],
       "tests": ["tests/test_file_printf_connection.py"],
       "value": 76
     },
@@ -189,12 +189,12 @@
       "value": 27
     },
     "case_count:tests/test_follow_camera_load_file.py": {
-      "covers": ["src/krusty2/CrossProduct.cpp", "src/krusty2/EcoSystem.cpp", "src/krusty2/FastMath.cpp", "src/krusty2/FileStream.cpp", "src/krusty2/KrustyBikeCamera.cpp", "src/krusty2/Mechanics.cpp", "src/krusty2/ResourceManager.cpp", "tests/test_follow_camera_load_file.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/CrossProduct.cpp", "src/krusty2/EcoSystem.cpp", "src/krusty2/FastMath.cpp", "src/krusty2/FileStream.cpp", "src/krusty2/KrustyBikeCamera.cpp", "src/krusty2/Mechanics.cpp", "src/krusty2/ResourceManager.cpp", "tests/test_follow_camera_load_file.py", "config/calibration_cases.json"],
       "tests": ["tests/test_follow_camera_load_file.py"],
       "value": 43
     },
     "case_count:tests/test_followed_racer_collisions.py": {
-      "covers": ["src/krusty2/CollisionObject.cpp", "src/krusty2/KrustyBike.cpp", "src/krusty2/MPFollow.cpp", "src/krusty2/MemTag.cpp", "tests/fixtures/followed_racer_collisions_objects.json", "tests/test_followed_racer_collisions.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/CollisionObject.cpp", "src/krusty2/KrustyBike.cpp", "src/krusty2/MPFollow.cpp", "src/krusty2/MemTag.cpp", "tests/fixtures/followed_racer_collisions_objects.json", "tests/test_followed_racer_collisions.py", "config/calibration_cases.json"],
       "tests": ["tests/test_followed_racer_collisions.py"],
       "value": 18
     },
@@ -214,17 +214,17 @@
       "value": 245
     },
     "case_count:tests/test_garage_material_connections.py": {
-      "covers": ["src/krusty2/D3DIMSoulTree.cpp", "src/krusty2/D3DIMSoultreeMotnctrl.cpp", "src/krusty2/ProCircuitProcs.cpp", "src/krusty2/SoultreeMaterial.cpp", "src/krusty2/dlgprocs.cpp", "src/krusty2/krustyui.cpp", "tests/test_garage_material_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/D3DIMSoulTree.cpp", "src/krusty2/D3DIMSoultreeMotnctrl.cpp", "src/krusty2/ProCircuitProcs.cpp", "src/krusty2/SoultreeMaterial.cpp", "src/krusty2/dlgprocs.cpp", "src/krusty2/krustyui.cpp", "tests/test_garage_material_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_garage_material_connections.py"],
       "value": 141
     },
     "case_count:tests/test_garage_preview_connections.py#partial": {
-      "covers": ["src/krusty2/Motnctrl.cpp", "src/krusty2/bikerace.cpp", "src/krusty2/targets.json", "tests/test_garage_preview_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/Motnctrl.cpp", "src/krusty2/bikerace.cpp", "src/krusty2/targets.json", "tests/test_garage_preview_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_garage_preview_connections.py"],
       "value": 8
     },
     "case_count:tests/test_garage_preview_connections.py#strict": {
-      "covers": ["src/krusty2/BikeNumberPainter.cpp", "src/krusty2/D3DIMSoultreeMotnctrl.cpp", "src/krusty2/Motnctrl.cpp", "src/krusty2/ProCircuit.cpp", "src/krusty2/ProCircuitProcs.cpp", "src/krusty2/SelectGamePicProcs.cpp", "src/krusty2/bikerace.cpp", "src/krusty2/dlgprocs.cpp", "src/krusty2/krustyui.cpp", "src/krusty2/targets.json", "tests/test_garage_preview_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/BikeNumberPainter.cpp", "src/krusty2/D3DIMSoultreeMotnctrl.cpp", "src/krusty2/Motnctrl.cpp", "src/krusty2/ProCircuit.cpp", "src/krusty2/ProCircuitProcs.cpp", "src/krusty2/SelectGamePicProcs.cpp", "src/krusty2/bikerace.cpp", "src/krusty2/dlgprocs.cpp", "src/krusty2/krustyui.cpp", "src/krusty2/targets.json", "tests/test_garage_preview_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_garage_preview_connections.py"],
       "value": 378
     },
@@ -234,7 +234,7 @@
       "value": 80
     },
     "case_count:tests/test_model_render_state_connections.py": {
-      "covers": ["src/krusty2/Bike.cpp", "src/krusty2/KrustyBike.cpp", "src/krusty2/SoulTreePhysics.cpp", "src/krusty2/Vehicle.cpp", "src/krusty2/bikerace.cpp", "src/krusty2/soultree.cpp", "src/krusty2/targets.json", "tests/fixtures/model_render_state_partials.json", "tests/test_model_render_state_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/Bike.cpp", "src/krusty2/KrustyBike.cpp", "src/krusty2/SoulTreePhysics.cpp", "src/krusty2/Vehicle.cpp", "src/krusty2/bikerace.cpp", "src/krusty2/soultree.cpp", "src/krusty2/targets.json", "tests/fixtures/model_render_state_partials.json", "tests/test_model_render_state_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_model_render_state_connections.py"],
       "value": 27
     },
@@ -249,7 +249,7 @@
       "value": 17
     },
     "case_count:tests/test_palette_getter_connections.py": {
-      "covers": ["src/krusty2/PCTexMap.cpp", "src/krusty2/Palette8.cpp", "src/krusty2/Pixtrans.cpp", "src/krusty2/Quantize.cpp", "src/krusty2/Texmap.cpp", "tests/test_palette_getter_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/PCTexMap.cpp", "src/krusty2/Palette8.cpp", "src/krusty2/Pixtrans.cpp", "src/krusty2/Quantize.cpp", "src/krusty2/Texmap.cpp", "tests/test_palette_getter_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_palette_getter_connections.py"],
       "value": 104
     },
@@ -269,37 +269,37 @@
       "value": 41
     },
     "case_count:tests/test_quaternion_storage.py": {
-      "covers": ["src/krusty2/Mechanics.cpp", "src/krusty2/PhysicsRigidBody.cpp", "tests/test_quaternion_storage.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/Mechanics.cpp", "src/krusty2/PhysicsRigidBody.cpp", "tests/test_quaternion_storage.py", "config/calibration_cases.json"],
       "tests": ["tests/test_quaternion_storage.py"],
       "value": 14
     },
     "case_count:tests/test_race_control_connections.py": {
-      "covers": ["src/krusty2/EventManager.cpp", "src/krusty2/InGameProcs.cpp", "src/krusty2/QuarryStuntEvent.cpp", "src/krusty2/bikerace.cpp", "src/krusty2/dlgprocs.cpp", "tests/test_race_control_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/EventManager.cpp", "src/krusty2/InGameProcs.cpp", "src/krusty2/QuarryStuntEvent.cpp", "src/krusty2/bikerace.cpp", "src/krusty2/dlgprocs.cpp", "tests/test_race_control_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_race_control_connections.py"],
       "value": 213
     },
     "case_count:tests/test_race_detail_connections.py": {
-      "covers": ["src/krusty2/D3DIMSoulTree.cpp", "src/krusty2/QuarryStuntEvent.cpp", "src/krusty2/bikerace.cpp", "tests/test_race_detail_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/D3DIMSoulTree.cpp", "src/krusty2/QuarryStuntEvent.cpp", "src/krusty2/bikerace.cpp", "tests/test_race_detail_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_race_detail_connections.py"],
       "value": 36
     },
     "case_count:tests/test_race_sound_refill.py": {
-      "covers": ["src/krusty2/racesnd.cpp", "tests/test_race_sound_refill.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/racesnd.cpp", "tests/test_race_sound_refill.py", "config/calibration_cases.json"],
       "tests": ["tests/test_race_sound_refill.py"],
       "value": 27
     },
     "case_count:tests/test_scene_callbacks.py": {
-      "covers": ["src/krusty2/SceneManager.cpp", "tests/test_scene_callbacks.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/SceneManager.cpp", "tests/test_scene_callbacks.py", "config/calibration_cases.json"],
       "tests": ["tests/test_scene_callbacks.py"],
       "value": 54
     },
     "case_count:tests/test_scene_motion_connections.py": {
-      "covers": ["src/krusty2/SceneManager.cpp", "tests/test_scene_motion_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/SceneManager.cpp", "tests/test_scene_motion_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_scene_motion_connections.py"],
       "value": 60
     },
     "case_count:tests/test_serial_address.py": {
-      "covers": ["src/krusty2/NetComPort.cpp", "tests/test_serial_address.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/NetComPort.cpp", "tests/test_serial_address.py", "config/calibration_cases.json"],
       "tests": ["tests/test_serial_address.py"],
       "value": 5
     },
@@ -314,7 +314,7 @@
       "value": 59
     },
     "case_count:tests/test_startup_list_constructors.py": {
-      "covers": ["src/krusty2/KrustyZone.cpp", "src/krusty2/Parser.cpp", "src/krusty2/dirlist.cpp", "src/krusty2/trkgame.cpp", "src/krusty2/uiinfo.cpp", "tests/test_startup_list_constructors.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/KrustyZone.cpp", "src/krusty2/Parser.cpp", "src/krusty2/dirlist.cpp", "src/krusty2/trkgame.cpp", "src/krusty2/uiinfo.cpp", "tests/test_startup_list_constructors.py", "config/calibration_cases.json"],
       "tests": ["tests/test_startup_list_constructors.py"],
       "value": 103
     },
@@ -329,7 +329,7 @@
       "value": 22
     },
     "case_count:tests/test_surface_map_provider.py#consumer": {
-      "covers": ["src/krusty2/SoultreeMaterial.cpp", "tests/test_surface_map_provider.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/SoultreeMaterial.cpp", "tests/test_surface_map_provider.py", "config/calibration_cases.json"],
       "tests": ["tests/test_surface_map_provider.py"],
       "value": 11
     },
@@ -339,12 +339,12 @@
       "value": 6
     },
     "case_count:tests/test_terrain_connections.py": {
-      "covers": ["src/krusty2/FileStream.cpp", "src/krusty2/Grid1.cpp", "src/krusty2/QuarryStuntEvent.cpp", "src/krusty2/Terrain.cpp", "src/krusty2/TrackOverlay.cpp", "src/krusty2/targets.json", "tests/test_terrain_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/FileStream.cpp", "src/krusty2/Grid1.cpp", "src/krusty2/QuarryStuntEvent.cpp", "src/krusty2/Terrain.cpp", "src/krusty2/TrackOverlay.cpp", "src/krusty2/targets.json", "tests/test_terrain_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_terrain_connections.py"],
       "value": 204
     },
     "case_count:tests/test_terrain_draw_state.py": {
-      "covers": ["src/krusty2/Griddraw.cpp", "src/krusty2/Terrain.cpp", "src/krusty2/targets.json", "tests/test_terrain_draw_state.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/Griddraw.cpp", "src/krusty2/Terrain.cpp", "src/krusty2/targets.json", "tests/test_terrain_draw_state.py", "config/calibration_cases.json"],
       "tests": ["tests/test_terrain_draw_state.py"],
       "value": 108
     },
@@ -354,7 +354,7 @@
       "value": 50
     },
     "case_count:tests/test_terrain_texture_connections.py": {
-      "covers": ["src/krusty2/PCTexMap.cpp", "src/krusty2/Terrain.cpp", "src/krusty2/TextureCache.cpp", "src/krusty2/TextureManaged.cpp", "src/krusty2/targets.json", "tests/test_terrain_texture_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/PCTexMap.cpp", "src/krusty2/Terrain.cpp", "src/krusty2/TextureCache.cpp", "src/krusty2/TextureManaged.cpp", "src/krusty2/targets.json", "tests/test_terrain_texture_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_terrain_texture_connections.py"],
       "value": 107
     },
@@ -364,22 +364,22 @@
       "value": 7
     },
     "case_count:tests/test_texture_lzw_connection.py": {
-      "covers": ["src/krusty2/Lzw.cpp", "src/krusty2/PCTexMap.cpp", "tests/test_texture_lzw_connection.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/Lzw.cpp", "src/krusty2/PCTexMap.cpp", "tests/test_texture_lzw_connection.py", "config/calibration_cases.json"],
       "tests": ["tests/test_texture_lzw_connection.py"],
       "value": 38
     },
     "case_count:tests/test_uianim_connections.py": {
-      "covers": ["src/krusty2/GUIManager.cpp", "src/krusty2/dlgprocs.cpp", "src/krusty2/gameui.cpp", "tests/test_uianim_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/GUIManager.cpp", "src/krusty2/dlgprocs.cpp", "src/krusty2/gameui.cpp", "tests/test_uianim_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_uianim_connections.py"],
       "value": 206
     },
     "case_count:tests/test_vector_constructors.py#partial": {
-      "covers": ["src/krusty2/Bike.cpp", "src/krusty2/BoundingBoxTree.cpp", "src/krusty2/CollisionObject.cpp", "src/krusty2/Vehicle.cpp", "src/krusty2/soultree.cpp", "src/krusty2/targets.json", "tests/test_vector_constructors.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/Bike.cpp", "src/krusty2/BoundingBoxTree.cpp", "src/krusty2/CollisionObject.cpp", "src/krusty2/Vehicle.cpp", "src/krusty2/soultree.cpp", "src/krusty2/targets.json", "tests/test_vector_constructors.py", "config/calibration_cases.json"],
       "tests": ["tests/test_vector_constructors.py"],
       "value": 30
     },
     "case_count:tests/test_vector_constructors.py#strict": {
-      "covers": ["samples/physics/helpers/targets.json", "src/krusty2/Bike.cpp", "src/krusty2/BoundingBoxTree.cpp", "src/krusty2/Camera.cpp", "src/krusty2/CollisionObject.cpp", "src/krusty2/CollisionPoint.cpp", "src/krusty2/CollisionVectorConstructor.cpp", "src/krusty2/Vehicle.cpp", "src/krusty2/soultree.cpp", "src/krusty2/targets.json", "tests/test_vector_constructors.py", "tools/run_calibration.py"],
+      "covers": ["samples/physics/helpers/targets.json", "src/krusty2/Bike.cpp", "src/krusty2/BoundingBoxTree.cpp", "src/krusty2/Camera.cpp", "src/krusty2/CollisionObject.cpp", "src/krusty2/CollisionPoint.cpp", "src/krusty2/CollisionVectorConstructor.cpp", "src/krusty2/Vehicle.cpp", "src/krusty2/soultree.cpp", "src/krusty2/targets.json", "tests/test_vector_constructors.py", "config/calibration_cases.json"],
       "tests": ["tests/test_vector_constructors.py"],
       "value": 375
     },
@@ -389,7 +389,7 @@
       "value": 13
     },
     "case_count:tests/test_vegetation_connections.py": {
-      "covers": ["src/krusty2/CollisionObject.cpp", "src/krusty2/EcoSystem.cpp", "src/krusty2/targets.json", "tests/test_vegetation_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/CollisionObject.cpp", "src/krusty2/EcoSystem.cpp", "src/krusty2/targets.json", "tests/test_vegetation_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_vegetation_connections.py"],
       "value": 121
     },
@@ -399,7 +399,7 @@
       "value": 231
     },
     "case_count:tests/test_wrecker_constraint_connections.py": {
-      "covers": ["src/krusty2/Bike.cpp", "src/krusty2/ConstraintMethodCollisionModel.cpp", "src/krusty2/MemTag.cpp", "src/krusty2/PhysicsBody.cpp", "src/krusty2/PhysicsRigidBody.cpp", "src/krusty2/soultree.cpp", "src/krusty2/targets.json", "src/krusty2/wrecker.cpp", "tests/test_wrecker_constraint_connections.py", "tools/run_calibration.py"],
+      "covers": ["src/krusty2/Bike.cpp", "src/krusty2/ConstraintMethodCollisionModel.cpp", "src/krusty2/MemTag.cpp", "src/krusty2/PhysicsBody.cpp", "src/krusty2/PhysicsRigidBody.cpp", "src/krusty2/soultree.cpp", "src/krusty2/targets.json", "src/krusty2/wrecker.cpp", "tests/test_wrecker_constraint_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_wrecker_constraint_connections.py"],
       "value": 59
     },

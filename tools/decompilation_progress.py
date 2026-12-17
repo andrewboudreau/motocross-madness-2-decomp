@@ -182,7 +182,7 @@ CRT, thunks and padding.
 
 “Exact” means all bytes in a defensible function extent match after independently
 supported relocations are resolved. The calibration snapshot covers
-`tools/run_calibration.py` under `{config['vc6_profile']}`. Relocation-masked
+the cases of `config/calibration_cases.json` under `{config['vc6_profile']}`. Relocation-masked
 matches, near matches, clang-only checks and skeletons do not qualify.
 See [the match contract](VC6_MATCHING.md#match-contract) for details.
 

@@ -76,16 +76,16 @@ class LinkedAccuracyTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / 'src').mkdir()
-            (root / 'tools').mkdir()
+            (root / 'config').mkdir()
             (root / 'src' / 'Foo.targets.json').write_text(json.dumps([
                 {'target_va': '0x4a0000', 'candidate_symbol_contains': '?Draw@'}]), encoding='utf-8')
-            (root / 'tools' / 'run_calibration.py').write_text(
-                "CASES = [{'symbol': '?Draw@', 'source': 'src/Bar.cpp', 'target_va': '0x4a0100'}]\n"
-                "CASES += [{'symbol': '?Step@Bar', 'source': 'src/Bar.cpp', 'target_va': '0x4a0200'},\n"
-                "          {'symbol': '?Full@Bar@@QAEXXZ', 'source': 'src/Bar.cpp', 'target_va': '0x4a0300'}]\n",
+            (root / 'config' / 'calibration_cases.json').write_text(json.dumps([
+                {'symbol': '?Draw@', 'source': 'src/Bar.cpp', 'target_va': '0x4a0100'},
+                {'symbol': '?Step@Bar', 'source': 'src/Bar.cpp', 'target_va': '0x4a0200'},
+                {'symbol': '?Full@Bar@@QAEXXZ', 'source': 'src/Bar.cpp', 'target_va': '0x4a0300'}]),
                 encoding='utf-8')
             bindings = load_bindings(root)
-            self.assertEqual(bindings['?Full@Bar@@QAEXXZ'], {0x4a0300})     # the second block counts too
+            self.assertEqual(bindings['?Full@Bar@@QAEXXZ'], {0x4a0300})
             self.assertEqual(target_symbols(funcs, bindings, root), {'?Draw@Foo@@QAEXXZ': 0x4a0000})
             self.assertEqual(case_symbols(funcs, bindings, root),
                              {'?Draw@Bar@@QAEXXZ': 0x4a0100, '?Step@Bar@@QAEXXZ': 0x4a0200})

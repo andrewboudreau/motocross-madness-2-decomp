@@ -1,7 +1,7 @@
 # Dynamic initializers (`$E`) and unit attribution
 
 This page lists every registered `$E` case and the unit it belongs to. That
-covers 580 cases: `_$E*` symbols in `tools/run_calibration.py`, and `$E`
+covers 580 cases: `_$E*` symbols in `config/calibration_cases.json`, and `$E`
 entries in `src/krusty2/targets.json` and the `targets.json` files under `samples/physics`.
 Most of them are the per-file vector sets. Each set is four thunk/body pairs
 that build (0,0,0), (1,0,0), (0,1,0) and (0,0,1) into four 12-byte `.bss`

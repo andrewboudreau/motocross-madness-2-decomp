@@ -32,7 +32,6 @@ Output goes to ``work/vtable-audit/`` (ignored).
 from __future__ import annotations
 
 import argparse
-import ast
 import json
 import re
 import sys
@@ -127,17 +126,9 @@ def load_bindings(root: Path = ROOT) -> dict[str, set[int]]:
 
 
 def calibration_cases(root: Path = ROOT) -> list[dict]:
-    """Every case of tools/run_calibration.py, from its ``CASES = [...]`` and ``CASES += [...]``."""
-    path = root / 'tools/run_calibration.py'
-    if not path.is_file():
-        return []
-    cases = []
-    for node in ast.parse(path.read_text(encoding='utf-8')).body:
-        targets = (node.targets if isinstance(node, ast.Assign)
-                   else [node.target] if isinstance(node, ast.AugAssign) else [])
-        if any(isinstance(t, ast.Name) and t.id == 'CASES' for t in targets):
-            cases += [c for c in ast.literal_eval(node.value) if isinstance(c, dict)]
-    return cases
+    """Every case of config/calibration_cases.json."""
+    from mcm2tool.calibration import load_cases
+    return load_cases(root)
 
 
 def manifest_paths(root: Path = ROOT) -> list[Path]:

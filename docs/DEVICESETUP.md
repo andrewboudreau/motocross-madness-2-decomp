@@ -123,7 +123,7 @@ tags the first two `//! codegen`):
 
 The functional source build compiles the probe from `src/`; its
 calibration case is `DetectDirectX.cpp 0x448560 GetDXVersion` in
-`tools/run_calibration.py`. Byte identity does not claim translation-unit
+`config/calibration_cases.json`. Byte identity does not claim translation-unit
 ownership.
 
 `tests/test_device_setup_behavior.py` compiles a native VC6 differential
