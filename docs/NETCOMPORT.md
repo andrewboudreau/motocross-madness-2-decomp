@@ -1,4 +1,4 @@
-# Serial address conversion
+# NetComPort.cpp: serial address conversion
 
 `src/krusty2/NetComPort.cpp` supplies the missing serial-popup address
 builder and its four lookup helpers. The five complete bodies match all 339

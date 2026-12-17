@@ -1,4 +1,4 @@
-# Terrain quality table storage
+# TerrainQualityState.cpp: the terrain quality tables
 
 The two existing `TerrainQualityEntry[10]` declarations now have ordinary
 writable, statically initialized storage. The full 160 bytes at `0x574920`

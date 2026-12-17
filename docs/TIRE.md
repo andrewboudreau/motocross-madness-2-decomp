@@ -7,7 +7,7 @@ from. The unit's evidence is in
 ours), the bindings in
 [PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#krustybike-and-tire-with-bindings),
 and UpdateAttachment's identity and checks in
-[WHEEL_ATTACHMENT.md](WHEEL_ATTACHMENT.md).
+[VEHICLEWHEELATTACHMENT.md](VEHICLEWHEELATTACHMENT.md).
 
 The `//!` tags in the source point at the entries below. Reproduce:
 
@@ -19,7 +19,7 @@ python tools/run_physics_samples.py --strict --source src/krusty2/Tire.cpp \
 ## Class layout
 
 - RTTI, vtables, thunks and vptr writes: `python3 tools/find_class.py Tire`.
-  WHEEL_ATTACHMENT.md decodes the constructor's table writes and the base
+  VEHICLEWHEELATTACHMENT.md decodes the constructor's table writes and the base
   offsets.
 - The direct bases, in declaration order, are CollisionObject, MovingPart and
   CollisionPoint, all non-virtual (tier 1). VC6 lays the polymorphic

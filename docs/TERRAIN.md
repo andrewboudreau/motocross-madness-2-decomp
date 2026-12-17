@@ -8,7 +8,7 @@ bracket and bases are in
 definition and data order in
 [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#definition-order). The quality tables
 that Load selects belong to the next unit, `TerrainQualityState.cpp`
-([TERRAIN_QUALITY_STORAGE.md](TERRAIN_QUALITY_STORAGE.md), which also has
+([TERRAINQUALITYSTATE.md](TERRAINQUALITYSTATE.md), which also has
 the tables' layout and selector). The file statics open the unit and the
 vector set's initializers close it ([Data](#data),
 [INITIALIZERS.md](INITIALIZERS.md)); the vectors' header type is unknown,

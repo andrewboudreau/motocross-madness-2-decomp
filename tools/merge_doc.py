@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Fold one doc into another as a section, and point every reference at it.
+"""Fold one doc into another as a section, or rename it, and point every reference at it.
 
 usage:
   PYTHONPATH=. python tools/merge_doc.py docs/SRC.md docs/DST.md [--title TEXT] [--write]
+
+When DST does not exist the doc is renamed (git mv): its text and anchors are
+unchanged and every reference names DST, anchors kept.
 
 The source's text becomes the destination's last section: its title (the
 source's first heading, or --title) a level-2 heading, its other headings one
@@ -113,7 +116,7 @@ def substitute(text: str, src_name: str, dst_name: str, mapping: dict[str, str],
         anchor = m.group(1)
         if anchor:
             return f'{dst_name}#{mapping.get(anchor[1:], anchor[1:])}'
-        return dst_name if path_only else f'{dst_name}#{section}'
+        return dst_name if path_only or section is None else f'{dst_name}#{section}'
 
     def fix(m: re.Match) -> str:
         nonlocal count
@@ -155,6 +158,26 @@ def rewrite_references(src_name: str, dst_name: str, mapping: dict[str, str], se
     return changed
 
 
+def rename(src: Path, dst: Path, apply: bool) -> int:
+    text, newline = read(src)
+    mapping = {anchor: anchor for anchor in anchors(text.split('\n'))}
+    changed = rewrite_references(src.name, dst.name, mapping, None, {src})
+    text, _ = substitute(text, src.name, dst.name, mapping, None, False)
+    text = self_links(text, dst.name)
+    print(f'{src.relative_to(ROOT).as_posix()} -> {dst.relative_to(ROOT).as_posix()} (renamed)')
+    for path, (_, _, count) in sorted(changed.items()):
+        print(f'  {path.relative_to(ROOT).as_posix()}: {count} reference(s)')
+    if not apply:
+        print('(dry run; --write applies)')
+        return 0
+    subprocess.run(['git', 'mv', '-f', src.relative_to(ROOT).as_posix(), dst.relative_to(ROOT).as_posix()],
+                   cwd=ROOT, check=True)
+    write(dst, text, newline)
+    for path, (new_text, nl, _) in changed.items():
+        write(path, new_text, nl)
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description='Fold one doc into another as a section; rewrite references.')
     ap.add_argument('source')
@@ -163,8 +186,10 @@ def main(argv=None) -> int:
     ap.add_argument('--write', action='store_true', help='apply (default: print the plan)')
     a = ap.parse_args(argv)
     src, dst = (ROOT / a.source).resolve(), (ROOT / a.destination).resolve()
-    if src == dst or not src.is_file() or not dst.is_file():
-        raise SystemExit('give two different existing docs')
+    if src == dst or not src.is_file():
+        raise SystemExit('give an existing doc and another name')
+    if not dst.exists():
+        return rename(src, dst, a.write)
     merged, newline, mapping, section = plan(src, dst, a.title)
     changed = rewrite_references(src.name, dst.name, mapping, section, {src, dst})
     # The destination's own references to the source become anchors within it.

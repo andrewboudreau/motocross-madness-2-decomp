@@ -41,9 +41,9 @@ its deleting wrapper, slots 0-3, and the whole-word shifts `0x004238c0`
 (`ShiftTowardFront`) and `0x00423940` (`ShiftTowardBack`; provisional names). In `0x004238c0` the fill-only branch counts a separate
 `remaining = words` down (counting `words` itself swaps esi and edi). GR_BitString.h drops the inline `~GR_PixelString`. With it,
 VC6 gives `~GR_BitString` an EH frame that retail lacks. The two sub-word
-helpers are not exact; see [the shifts](BITSTRING_SHIFTS.md). The complete
+helpers are not exact; see [the shifts](BITSTRING.md#bit-string-sub-word-shifts). The complete
 125-byte reader at `0x00423ef0` sits last in the same file and is strict exact
-as inline assembly; see [reader and source LZW validation](BITSTRING_READ.md)
+as inline assembly; see [reader and source LZW validation](BITSTRING.md)
 and [INLINE_ASM.md](INLINE_ASM.md).
 
 ## Box-tree builder evidence and layouts

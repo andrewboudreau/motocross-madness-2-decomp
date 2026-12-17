@@ -1,4 +1,4 @@
-# InlineShock axis setup
+# Shock.cpp: InlineShock axis setup
 
 `src/krusty2/Shock.cpp` holds the complete 250-byte
 `InlineShock::UpdateAxis` body at `0x004f9f90`, between the InlineShock

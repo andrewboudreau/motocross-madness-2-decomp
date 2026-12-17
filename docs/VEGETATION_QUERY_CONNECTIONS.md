@@ -2,7 +2,7 @@
 
 This slice connects the vegetation count and radius calls in
 `CollisionObject::QueryCollisions` to existing strict implementations, and uses
-the existing `g_EcoSystem` pointer storage. The later [placement slice](VEGETATION_COLLISION_OBJECT.md) separately connects
+the existing `g_EcoSystem` pointer storage. The later [placement slice](ECOSYSTEM.md#vegetation-collision-object-placement) separately connects
 the fourth GetObject call and admits its reviewed nonexact implementation; the
 three existing-provider connections described here retain their original scope.
 

@@ -1,4 +1,4 @@
-# Texture-history timers
+# PeakHold.cpp: texture-history timers
 
 `ManagedTextureGroup` embeds three 12-byte `PeakHold` histories (TextureMapManager.h).
 PeakHold.cpp supplies the bodies: the constructor at `0x004cb670` (30 bytes,

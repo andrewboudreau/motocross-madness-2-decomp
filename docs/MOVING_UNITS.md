@@ -301,7 +301,7 @@ from or extra in the manifest, or a name that is not a retail spelling.
     tables, which opens another object; that object has no code, so the
     tables are a data-only unit's, linked between Terrain.cpp and the
     TerrainShadow unit, where `TerrainQualityState.cpp` already links
-    ([TERRAIN_QUALITY_STORAGE.md](TERRAIN_QUALITY_STORAGE.md#placement)).
+    ([TERRAINQUALITYSTATE.md](TERRAINQUALITYSTATE.md#placement)).
   - CollisionVectorHelpers into ConstraintMethodCollisionModel (done
     2026-12-07): the divide and the rotation lie after the unit's last
     method, on either side of its vector initialisers, and the earlier
@@ -322,7 +322,7 @@ from or extra in the manifest, or a name that is not a retail spelling.
     hand).
   - InlineShockAxis into Shock (done 2026-12-14): Shock.cpp included the
     file where UpdateAxis `0x004f9f90` lies, between the InlineShock
-    destructor and ClampAndStep ([INLINE_SHOCK_AXIS.md](INLINE_SHOCK_AXIS.md)).
+    destructor and ClampAndStep ([SHOCK.md](SHOCK.md)).
     Shock.cpp now holds the text, with the three scene headers it needs at
     the top, and its object is IDENTICAL. Shock.bindings.json already held
     the old file's two keys; `included_sources` is empty. The two

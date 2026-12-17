@@ -69,7 +69,7 @@ reloaded into eax. `this` (ecx) is never read.
 
 **Inferred:** the whole body is one `__asm` block that ends with
 `mov result, esi`, followed by a compiled `return result;`. The
-[reader notes](BITSTRING_READ.md) attributed it to assembly before this
+[reader notes](BITSTRING.md) attributed it to assembly before this
 conversion; the exact match supports that.
 
 **Emu:** `bitstring_read --compile -n 400` gives 0 of 400 at 0x27f. The body is
@@ -204,7 +204,7 @@ to eax on entry and returns with it in eax (`ret 0xc`).
 twice. The function is a constructor: VC6 returns `this` from a constructor,
 which is the eax copy that no `SetUp` member form reproduced (masked 15..28 of
 251). The edge is Chris Hecker's integer-DDA edge (strong inference, see
-[SHADOWFILL.md](SHADOWFILL.md#unit)). The initial numerator is a named local;
+[FILLTRIANGLE.md](FILLTRIANGLE.md#unit)). The initial numerator is a named local;
 passed to FloorDivMod as an expression, VC6 forms `&errorTerm` before the
 products (223/251).
 

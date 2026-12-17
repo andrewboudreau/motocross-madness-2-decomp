@@ -715,7 +715,7 @@ with the bracketed cross product
   src/krusty2/SteeringControl.cpp: a per-component difference with y and z read
   through copies taken after the inverse length keeps `d.x` on the x87 stack across the
   scale (`fld st(0); fmul st(3)`) like retail; see
-  [the behavior review](STEERING_AXIS_FROM_POINTS.md).
+  [the behavior review](STEERINGCONTROL.md).
 
 ```bash
 python tools/run_physics_samples.py --strict --source src/krusty2/SoulTreePhysics.cpp \

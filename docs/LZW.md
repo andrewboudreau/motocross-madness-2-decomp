@@ -85,7 +85,7 @@ retail does. Writing through `output` itself spills the cursor and keeps
 Function, variable and field names are provisional (tier 3). The decoded
 instruction behavior is tier 1. `GR_BitString` now has canonical constructor,
 destructor, shared reader state and table definitions; its original TU filename
-remains unknown. The [reader](BITSTRING_READ.md), strict exact as inline
+remains unknown. The [reader](BITSTRING.md), strict exact as inline
 assembly, has native retail comparisons and source-only decoder integration
 using the actual allocator. Those finite checks do not establish decoding of every real asset.
 The [texture-loader connection](TEXTURE_LZW_CONNECTION.md) preserves both

@@ -27704,7 +27704,7 @@
     "includes": [
       "src/krusty2"
     ],
-    "reason": "Primary InlineShock constructor and Bike receiver chain; see docs/INLINE_SHOCK_AXIS.md"
+    "reason": "Primary InlineShock constructor and Bike receiver chain; see docs/SHOCK.md"
   },
   {
     "name": "UIDialog tick 0x46ef00",

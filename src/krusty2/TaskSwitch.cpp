@@ -25,7 +25,7 @@ void SetTaskSwitchAllowed(int allowed)
 }
 
 // The WH_KEYBOARD hook procedure; the key flags are the high word of lParam.
-//! codegen: `(WORD)` of the signed shift, and not static, so it keeps its place -> KEYBOARD_HOOK.md#taskswitchhookproc
+//! codegen: `(WORD)` of the signed shift, and not static, so it keeps its place -> TASKSWITCH.md#taskswitchhookproc
 LRESULT CALLBACK TaskSwitchHookProc(int code, WPARAM wParam, LPARAM lParam)
 {
     if (!g_taskSwitchAllowed && code >= 0 && (wParam == VK_TAB || wParam == VK_ESCAPE)) {

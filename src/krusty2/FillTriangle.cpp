@@ -59,7 +59,7 @@ static inline void FloorDivMod(int dividend, int divisor, int* quotient, int* re
 // Sets the edge up from corner `top` down to corner `bottom`: the first row,
 // the row count and, for a nonzero height, the start x, its step per row and
 // the error term.
-//! codegen: the initial numerator in a named local -> SHADOWFILL.md#shadowedge-constructor
+//! codegen: the initial numerator in a named local -> FILLTRIANGLE.md#shadowedge-constructor
 ShadowEdge::ShadowEdge(const int* points, int top, int bottom)
 {
     y = points[top * 2 + 1];
@@ -135,7 +135,7 @@ static inline void FillSpan(short* cell, int count, unsigned long pair, short va
 // (1 << shift)-wide buffer with the top-left fill convention; with `plotVertices`
 // the three corners are written first. A single-row triangle fills [min x, max x].
 // Returns 1; no caller reads it.
-//! nonmatching -> SHADOWFILL.md#shadowfilltriangle
+//! nonmatching -> FILLTRIANGLE.md#shadowfilltriangle
 int ShadowFillTriangle(int shift, short* buffer, short value, int* points, int plotVertices)
 {
     int top, middle, bottom, middleForCompare, bottomForCompare;

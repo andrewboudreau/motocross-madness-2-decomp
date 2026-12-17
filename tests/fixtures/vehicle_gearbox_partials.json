@@ -1,5 +1,5 @@
 {
-  "baseline": "10b30382fa90ad5abfad91fb14df9e29c7907bb5 plus the verified InlineShock connection documented in docs/INLINE_SHOCK_AXIS.md. Complete prior Bike sections and LoadBike bytes are preserved; exactly one external UpdateAxis destination now names the primary InlineShock implementation. All other partial fingerprints are unchanged. Local labels retain stable section identities and exact offsets; anonymous destinations retain ordinal, payload and relocation identity.",
+  "baseline": "10b30382fa90ad5abfad91fb14df9e29c7907bb5 plus the verified InlineShock connection documented in docs/SHOCK.md. Complete prior Bike sections and LoadBike bytes are preserved; exactly one external UpdateAxis destination now names the primary InlineShock implementation. All other partial fingerprints are unchanged. Local labels retain stable section identities and exact offsets; anonymous destinations retain ordinal, payload and relocation identity.",
   "partials": [
     [
       "src/krusty2/Bike.cpp",

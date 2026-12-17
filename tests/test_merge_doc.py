@@ -95,6 +95,18 @@ class MergeDocTest(unittest.TestCase):
         self.assertIn('## Tick\n', merged)
         self.assertIn('FOLLOW.md#tick', self.read('docs/OTHER.md'))
 
+    def test_rename(self):
+        merge_doc.main(['docs/FOLLOW_TICK.md', 'docs/TICK.md', '--write'])
+        self.assertFalse((self.root / 'docs' / 'FOLLOW_TICK.md').exists())
+        self.assertEqual(self.read('docs/TICK.md'), SRC)
+        self.assertEqual(
+            self.read('docs/OTHER.md'),
+            '[TICK.md](TICK.md), [x](docs/TICK.md#overview), [TICK](TICK.md), '
+            'FOLLOW_TICK.mdx stays, OLD_FOLLOW_TICK.md stays.\n')
+        merged = self.read('docs/FOLLOW.md').replace('\r\n', '\n')
+        self.assertIn('See [the tick](TICK.md#functional-build-review) and TICK.md.', merged)
+        self.assertEqual(self.read('tools/reader.py'), "DOC = 'docs/TICK.md'\n")
+
     def test_refuses_same_doc(self):
         with self.assertRaises(SystemExit):
             merge_doc.main(['docs/FOLLOW.md', 'docs/FOLLOW.md'])

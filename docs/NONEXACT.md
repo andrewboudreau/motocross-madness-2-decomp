@@ -56,8 +56,8 @@ Diagnosed: R 57, S 104, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004239c0` | GR_BitString::ShiftBitsTowardFront | 0.893 | 420 | R | scheduling only: 8 of 150 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BITSTRING_SHIFTS.md#shiftbitstowardfront](BITSTRING_SHIFTS.md#shiftbitstowardfront) |
-| `0x00423b70` | GR_BitString::ShiftBitsTowardBack | 0.741 | 442 | R | scheduling only: 8 of 158 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BITSTRING_SHIFTS.md#shiftbitstowardback](BITSTRING_SHIFTS.md#shiftbitstowardback) |
+| `0x004239c0` | GR_BitString::ShiftBitsTowardFront | 0.893 | 420 | R | scheduling only: 8 of 150 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BITSTRING.md#shiftbitstowardfront](BITSTRING.md#shiftbitstowardfront) |
+| `0x00423b70` | GR_BitString::ShiftBitsTowardBack | 0.741 | 442 | R | scheduling only: 8 of 158 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BITSTRING.md#shiftbitstowardback](BITSTRING.md#shiftbitstowardback) |
 
 ## BoundingBoxTree.cpp
 
@@ -147,7 +147,7 @@ Diagnosed: R 57, S 104, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00461e60` | ShadowFillTriangle | 0.700 | 1453 | S | expression order: each of the three inlined span fills forms the block count (pairs + 15) >> 4 with `lea` into another register before the switch index pairs - 1 in ours (`lea ecx, [eax + 0xf]` +0x16c, `lea edi, [eax + 0xf]` +0x320, +0x499), where retail forms the index first and the block count in place in the pair count's register (`add ecx, 0xf` +0x16f, `add edx, 0xf` +0x322, +0x49b) | [SHADOWFILL.md#shadowfilltriangle](SHADOWFILL.md#shadowfilltriangle) |
+| `0x00461e60` | ShadowFillTriangle | 0.700 | 1453 | S | expression order: each of the three inlined span fills forms the block count (pairs + 15) >> 4 with `lea` into another register before the switch index pairs - 1 in ours (`lea ecx, [eax + 0xf]` +0x16c, `lea edi, [eax + 0xf]` +0x320, +0x499), where retail forms the index first and the block count in place in the pair count's register (`add ecx, 0xf` +0x16f, `add edx, 0xf` +0x322, +0x49b) | [FILLTRIANGLE.md#shadowfilltriangle](FILLTRIANGLE.md#shadowfilltriangle) |
 
 ## FollowCam.cpp
 

@@ -146,7 +146,7 @@ void GR_BitString::ShiftTowardBack(int count)
 
 // Shifts the words toward the front by 1..31 bits (the caller
 // moves whole words); zero and all-ones words take short paths.
-//! nonmatching -> BITSTRING_SHIFTS.md#shiftbitstowardfront
+//! nonmatching -> BITSTRING.md#shiftbitstowardfront
 void GR_BitString::ShiftBitsTowardFront(int count)
 {
     unsigned int* dst = (unsigned int*)data;
@@ -185,7 +185,7 @@ void GR_BitString::ShiftBitsTowardFront(int count)
 }
 
 // Shifts the words toward the back by 1..31 bits, last word first.
-//! nonmatching -> BITSTRING_SHIFTS.md#shiftbitstowardback
+//! nonmatching -> BITSTRING.md#shiftbitstowardback
 void GR_BitString::ShiftBitsTowardBack(int count)
 {
     int words = (bitCount + 31) / 32;

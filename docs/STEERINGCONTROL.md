@@ -1,4 +1,4 @@
-# Steering axis from scene points
+# SteeringControl.cpp: the steering axis from scene points
 
 `SteeringControl::SetAxisFromPoints` is a `Bike::LoadBike` dependency. It is
 strict exact (234/234) in the canonical `src/krusty2/SteeringControl.cpp`,

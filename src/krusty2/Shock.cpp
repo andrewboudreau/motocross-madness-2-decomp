@@ -128,7 +128,7 @@ static inline void ProjectInto(ShockVec3* out, const ShockVec3& v, const ShockVe
 
 // Points the axis from the mount to the wheel, keeps its length and the
 // shortest length seen.
-//! codegen: the length stored inside the divisor -> INLINE_SHOCK_AXIS.md#inlineshockupdateaxis
+//! codegen: the length stored inside the divisor -> SHOCK.md#inlineshockupdateaxis
 void InlineShock::UpdateAxis(ShockNode* wheelNode, ShockNode* mountNode)
 {
     ShockVec3 wheelPoint;

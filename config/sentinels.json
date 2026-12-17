@@ -44,7 +44,7 @@
       "size": 2102,
       "symbol": "?ReadLight@Scene@@QAEHH@Z",
       "expected": [2102, 2102],
-      "window": "Declaration-count window: an UnknownTimer alias moved it to 2065 (docs/TEXTURE_HISTORY_TIMER.md)."
+      "window": "Declaration-count window: an UnknownTimer alias moved it to 2065 (docs/PEAKHOLD.md)."
     },
     {
       "name": "ManagedTextureGroup::DrawSelection",

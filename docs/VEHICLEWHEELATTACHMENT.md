@@ -1,4 +1,4 @@
-# Wheel attachment update
+# VehicleWheelAttachment.cpp: the wheel attachment update
 
 `src/krusty2/VehicleWheelAttachment.cpp` defines
 `VehicleWheel::UpdateAttachment()`, which Bike's per-wheel update calls. VC6 SP3

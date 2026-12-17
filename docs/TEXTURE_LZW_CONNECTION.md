@@ -40,7 +40,7 @@ Before the game linked, the isolated real build `build-otes7syr` compiled all
 250 translation units and removed only this obsolete decoder symbol: **263 to
 262 unresolved names**. This connection does not establish integrated texture
 loading, DirectDraw surfaces or game startup. The separately reviewed
-[bit reader](BITSTRING_READ.md) supplies native reader and source-only LZW
+[bit reader](BITSTRING.md) supplies native reader and source-only LZW
 decoding evidence within its stated input and allocation limits.
 
 ```powershell

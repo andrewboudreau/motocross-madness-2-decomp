@@ -9,7 +9,7 @@
 #include <math.h>
 
 // Absolute value.
-//! codegen: compare and negate, not fabs -> STEERING_AXIS_FROM_POINTS.md#abs
+//! codegen: compare and negate, not fabs -> STEERINGCONTROL.md#abs
 static inline float Abs(float v) { return v < 0.0f ? -v : v; }
 
 // A second set of the vector constants (zero and the three axes), besides
@@ -58,7 +58,7 @@ int SteeringControl::SetAxisFromDirection(const Vec3* worldDir, SoultreeObject* 
 }
 
 // The axis from `to` to `from`, in the frame's space.
-//! codegen: the difference per component, y and z through copies after the inverse length -> STEERING_AXIS_FROM_POINTS.md#source-helper-and-object-evidence
+//! codegen: the difference per component, y and z through copies after the inverse length -> STEERINGCONTROL.md#source-helper-and-object-evidence
 int SteeringControl::SetAxisFromPoints(SoultreeObject* from, SoultreeObject* to, SoultreeObject* frame)
 {
     Vec3 fromPos;
