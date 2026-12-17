@@ -438,7 +438,7 @@ Create calls read `renderContext` in the argument list. Through the
 inline Target() accessor VC6 loaded it ahead of the other arguments, which
 swapped ebx/ebp for the zero and the count and made the body 587 bytes
 (261 matching). Its iterator call casts to `BikeRace` like the other
-callers ([NEXTBIKE_CONNECTIONS.md](NEXTBIKE_CONNECTIONS.md)).
+callers ([BIKERACE.md](BIKERACE.md#race-iterator-connections)).
 
 ### ChatOverlay::DrawNameTag
 

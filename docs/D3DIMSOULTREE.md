@@ -19,7 +19,7 @@ false.
 
 In this tree, SoultreeObject is the RTTI class with its real bases
 (`QuadTreeObject` from src/krusty2/QuadTreeObject.h, GameObject). Its primary hierarchy methods
-now share the [loading and cloning declarations](SOULTREE_HIERARCHY_CONNECTIONS.md)
+now share the [loading and cloning declarations](SOULTREE.md#soultree-hierarchy-loading-cloning-and-reset-connections)
 with the canonical soultree provider. Their slots remain 2, 3, 6, 7 and 8;
 the separate GameObject base remains at offset `+0xc`.
 
@@ -432,4 +432,389 @@ $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_render_node_connections.py -v
 python -m unittest discover -s tests -p test_vehicle_model_connections.py -v
+```
+
+## D3DIM primary virtual declarations in the physics view
+
+Seven existing virtual dependencies of `SoultreePhysicsObject` now use the
+implemented `D3DIMSoultreeObject` primary-slot declarations. No implementation,
+object layout, initializer, or vtable order changes. The physics header still
+contains its existing folded SoultreeObject view; this change does not unify
+that entire class definition with the rendering view. Slot 9 remains excluded.
+The reconstructed file names and higher-level semantic names do not establish
+original translation-unit ownership.
+
+| Slot | Existing provider | Retail entry | Complete bytes | Stack cleanup |
+| --- | --- | --- | --- | --- |
+| 2 | LoadHierarchy(stream) | 0x43f950 | 1257 | 4 |
+| 3 | LoadHierarchyFromParameters() | 0x43fe40 | 543 | 0 |
+| 4 | CreateNode(out) | 0x4440a0 | 146 | 4 |
+| 5 | UpdateLocalBounds() | 0x444140 | 763 | 0 |
+| 6 | ResetLocalMatrices() | 0x4450c0 | 280 | 0 |
+| 7 | CloneFrom(source) | 0x444560 | 1234 | 4 |
+| 8 | CopySubtree(source, target) | 0x444b60 | 263 | 8 |
+
+The stream, output-pointer and source/target pointer declarations are the
+existing rendering interface, corroborated by the complete provider bodies and
+retail return instructions. In particular, slot 4 writes a newly allocated model
+through its output pointer; slot 7 reads the source primary model; slot 8 passes
+both primary node pointers to the base subtree operation. There is no new
+forwarding method, copied provider, symbol alias, or adjusted target extent.
+
+Raw primary table 0x5513ec and the physics owner's secondary table 0x557f28
+contain these same seven addresses at slots 2 through 8. Their COLs place them
+at offsets 0 and 0x21c respectively. The full 275-byte D3DIM constructor writes
+its primary and GameObject vptrs at 0 and 0xc. The full 194-byte physics
+constructor calls that constructor at `this + 0x21c`, writes the corresponding
+secondary table, and retains this same primary model pointer in `sceneNode` at
++8. Its separate nonvirtual GameObject is +0x228; its virtual GameObject is
++0x4f8. Those pointers are not interchangeable. Raw RTTI base records and all
+six relevant COL/vtable pairs are asserted in the retained regression.
+
+Nine complete source/aggregate objects preserve 1,384 nondebug sections and
+6,689 relocation records under exactly seven external method-name mappings.
+Only the seven entries in SoulTreePhysics's emitted D3DIM primary table use
+those mappings. All instruction bytes, section flags, storage, initializer
+bodies, addends and defined relocation destinations remain identical. Compiler
+local label spellings change with declaration visibility; their complete
+section identities and exact offsets are preserved. Both registered physics
+partial bodies keep their complete resolved fingerprints and existing scores.
+No partial extent or score is relaxed.
+
+The regression pins all nine objects, 50 complete strict physics bodies and
+nine complete rendering bodies (the seven providers, constructor and existing
+ComputeAllBounds caller). Its 896 native cases compile dispatch functions
+against each genuine header independently. Fixture-only nonvirtual observers
+check the selected slot, +0x21c conversion, raw argument bits/order, return
+stack balance and unchanged prepared storage. These are ABI observations, not
+native execution of the seven hierarchy/material providers. Their retail
+fidelity is established by the full strict comparisons; allocation, file,
+material and hierarchy behavior is not simulated or newly validated here.
+No constructed game-object lifetime or complete class equivalence is claimed.
+
+The prior attachment-emitter whole-object pin is updated only after reproducing
+its published value and applying these exact seven names. Its partial pins are
+unchanged. Twenty-five affected whole-object records and 75 applicable
+Python-literal/partial records were independently checked. Other records need
+no update. Known source filename literals are enumerated explicitly for
+cross-checkout portability; the same-path proof excludes no sections or paths.
+The older VectorAddAssign serializer retains a checkout-dependent filename
+COMDAT name: its actual-path published pin and private same-path equality were
+checked separately, without changing that test or pin.
+
+Run with authentic VC6 and the private retail image configured:
+
+```powershell
+python -m unittest test_d3dim_vtable_connections -v
+python -m unittest test_soultree_attachment_emitters test_rider_motion_start_connections -v
+```
+
+The focused result is 59 strict checks, nine complete objects, two unchanged
+partials and 896 dispatch cases. The existing attachment suite also retains
+its 66 strict checks and 130,816 native cases; the rider suite retains its three
+complete objects and two strict callers. The isolated actual build
+`work/game-build/build-63c535mu` compiles 271/271 sources and removes exactly
+seven unresolved names: **192 -> 185**, none added. All 271 previous objects
+preserve 10,833 nondebug sections and 46,129 relocations under those names,
+with no exclusions. Every prior global calibration and physics result retains
+its complete extent, score and strict status. Startup and gameplay are unverified.
+
+## Garage material texture connection
+
+`SPBikeRiderDlg::RenderPre3D` and `PCCentralBikeRiderDlg::RenderPre3D` call the existing
+`D3DIMSoultreeObject::ReplaceMaterialTexture` provider for the selected bike and
+rider model. The old `DialogSoultreeObjectView` and `UnknownProCircuitSkinned` method
+spellings are retired from both canonical callers and their aggregate bindings.
+The provisional record views and all other interfaces remain unchanged.
+
+The complete 257-byte caller at `0x0044ffc0` calls the complete strict 133-byte
+provider at `0x00444c70` from `0x00450042` and `0x004500ac`. The complete strict
+236-byte ProCircuit caller at `0x004d77d0` calls the same provider from `0x004d7839` and `0x004d78a3`. All four calls pass
+index zero, the same texture-name pointer, and the address of TrackGame's
+`+0x1c` texture-context cell. The existing canonical declaration has an unused
+integer third parameter; the explicit pointer-to-int cast retains its 32-bit
+address. All three provider exits use `RET 12`. The caller ignores the integer
+return, just as it ignored the old void declaration. No argument is removed or
+reinterpreted as a pointee value.
+
+### Receiver evidence
+
+The old `plateTexture` field name is misleading at this boundary: the value at
+character `+0x1a0` is the primary model-node pointer. The garage builder's
+complete strict 3,114-byte body allocates `0x240`-byte characters, calls the
+strict 195-byte D3DIMSoultreeCharacter constructor, and stores the primary
+results at the rider-preview field `+0x46c` or manufacturer-row field `+0xc0`.
+The character's model producer is the complete strict 1,021-byte virtual-slot0
+body. It calls the strict 275-byte D3DIMSoultreeObject constructor at
+`0x00445b29`, then stores returned EAX at character `+0x1a0` at `0x00445b45`.
+The separate GameObject attachment path adds `0x0c`; these texture calls do not.
+
+Raw RTTI identifies primary D3DIMSoultreeObject/SoultreeObject at offset zero
+and its secondary GameObject at `+0x0c`. The retained test checks both model
+COL/type records, the character primary table, constructor/storage instructions,
+and all four caller receiver loads. Native compiled layout assertions check the
+actual caller's `plateTexture` and manufacturer `uiModel` offsets as well as
+canonical material-table/count and material-name/flag fields. This establishes
+these pointer boundaries, not whole-class equivalence of provisional views.
+
+### Complete preservation
+
+Authentic VC6 SP3 `vc6_o2_mt` compilation preserves all 420 canonical DlgProcs
+nondebug sections and 3,040 relocations, plus all 557 aggregate sections and
+4,152 relocations, under the first external-name mapping below. The ProCircuit
+pair additionally preserves all 334 canonical sections/2,083 relocations and 364 aggregate
+sections/2,321 relocations under the second mapping. Together the four objects
+retain 1,675 sections and 11,596 relocations:
+
+```
+?ReplaceMaterialTexture@DialogSoultreeObjectView@@QAEXHPBDPAPAVTextureMapManager@@@Z
+  -> ?ReplaceMaterialTexture@D3DIMSoultreeObject@@QAEHHPBDPAUTextureContext@@@Z
+?ReplaceMaterialTexture@UnknownProCircuitSkinned@@QAEXHPBDPAPAVTextureMapManager@@@Z
+  -> ?ReplaceMaterialTexture@D3DIMSoultreeObject@@QAEHHPBDPAUTextureContext@@@Z
+```
+
+The same-path before/after proof retains every section byte, flag, relocation
+kind/addend and defined destination. No filename or partial function is omitted.
+Portable retained pins normalize only the source paths already enumerated by
+the UIAnim object checker, extended explicitly for the two ProCircuit paths.
+Its two affected old DlgProcs pins were independently reproduced from published-baseline objects before advancing them under this
+single DlgProcs mapping; its two GUIManager pins are unchanged. The LZW regression
+includes a transitive canonical ProCircuit object pin: that published pin was
+independently reproduced before advancing only that record under the second
+method mapping. Its two texture-loader objects are unchanged.
+
+`tests/test_garage_material_connections.py` retains 136 full strict comparisons,
+four complete-object pins and four direct call sites. The provider is extracted
+unchanged into the native test object and checked against both the complete
+production object and retail's entire 133-byte extent. It imports only
+`strncpy` and `SoultreeMaterial::LoadTexture`, with no data or CRT initializer.
+The complete 948-byte LoadTexture provider is separately strict-checked.
+
+The ProCircuit source includes the genuine canonical model declaration at global
+scope immediately before its first complete-type consumer, RenderPre3D. Earlier
+functions only pass forward-declared model pointers and do not need this class
+layout. This limits declaration visibility without duplicate classes, wrappers,
+flags or matching-only declarations; original include order is not claimed.
+A private top-level-include control changed two unrelated stack reloads in the
+756-byte AddCircuitRow. That changed object was rejected. The retained complete
+canonical/aggregate object pins require its original bytes and targets too.
+
+### Native validation scope
+
+The retained fixture executes the actual replacement body on prepared raw model,
+material and name storage. It does not construct those classes or execute the
+full garage, texture-resource or driver lifetime. Two verified retail direct
+calls are redirected privately:
+
+- `0x00444cc5`, originally retail `strncpy` at `0x00534b10`, uses the same native
+  VC6 CRT `strncpy` that the source calls. CRT-internal byte identity is not claimed.
+- `0x00444ce4`, originally `SoultreeMaterial::LoadTexture` at `0x004ff620`, uses
+  an explicitly scripted member boundary. The actual LoadTexture body is not
+  executed by this fixture.
+
+Each patch verifies its original opcode and destination. The source replacement
+body has no instruction patches. Its member-pointer representation and zero
+adjustor are asserted before the reference address is installed. The fixture
+compares all three accessible 4-KiB pages, the complete pre-helper snapshot,
+helper receiver/count, return value, exception kind/access/address, and final
+state between source and reference. Independent oracles also check truncation,
+terminator position, unchanged guards and early-return purity.
+
+The finite matrix contains 11,589 cases:
+
+- 11,520 combinations: six signed material counts, five indices including
+  prepared negative-index slots, four material flags, eight name lengths
+  spanning the 63-byte truncation boundary, four helper behaviors and three
+  untouched opaque argument bit patterns. All ordinary cases must complete
+  successfully with the independently expected result. The helper modes are
+  return, material-flag mutation, a labeled exception, or clearing the model's
+  material-table pointer. The 1,080 labeled exceptions preserve the verified
+  name write and pre-call state.
+- Four invalid model/table/material/name pointer cases and 65 unterminated
+  guarded name prefixes. All 69 access violations require independently
+  expected read addresses, zero helper calls and unchanged storage.
+
+Input names occupy separate storage; overlapping `strncpy` inputs are not
+claimed. The existing `index > materialCount` check, including its equality
+case, is preserved. Prepared negative indices remain within the fixture's
+backing table; the test does not assert arbitrary invalid-index safety or
+portable object-lifetime semantics.
+
+### Reproduction and build result
+
+```powershell
+$env:PYTHONPATH = '.;tests'
+python tests/test_garage_material_connections.py -v
+python tests/test_uianim_connections.py -v
+python tests/test_texture_lzw_connection.py -v
+```
+
+Set `VC6_ROOT` and `MCM2_EXE` to the verified private inputs. The new regression
+passes 136 strict checks and 11,589 native cases; the existing UIAnim regression
+passes 199 strict checks and 3,067 native cases after the precise pin update.
+The isolated actual build `build-pejzjcw7` compiles 261/261 translation units and
+removes only the obsolete method spelling, reducing unresolved symbols from
+222 to 221. All 260 pre-round objects preserve 10,693 nondebug sections and
+45,776 relocations under this mapping.
+
+Before the game linked, the ProCircuit isolated build `build-hblrwy96`
+compiled 261/261 translation units, reducing 221 to 220 unresolved symbols by
+removing only its obsolete method spelling, with no additions. All 261 prior
+objects preserved 10,695 nondebug sections and 45,776 relocations under the
+ProCircuit mapping. This does not establish startup, menus or racing.
+
+## Model construction and scene-node connections
+
+CarProcedural and D3DIMSoultreeCharacter now allocate the existing canonical
+D3DIMSoultreeObject implementation. Car setup also calls the existing
+SoultreeObject lookup, position and local-bounds providers. The rendering
+declaration of GetLocalBounds uses the same Vec3 pointer signature. This removes
+six missing call-view names without adding implementation bodies or wrappers.
+
+| Provider | Retail entry | Complete bytes | Connected callers |
+| --- | --- | ---: | --- |
+| D3DIMSoultreeObject constructor | `0x43f160` | 275 | Car slot 27 once; Character slot 0 twice and slot 9 once |
+| SoultreeObject::FindByName | `0x4fdae0` | 84 | Car slot 27, seven named-node lookups |
+| SoultreeObject::GetPosition | `0x4fc970` | 33 | Car slot 27, body translation |
+| SoultreeObject::GetLocalBounds | `0x4fe0a0` | 74 | Car slot 27 and model ComputeSubtreeBounds |
+
+All four providers are complete strict matches with resolved relocations.
+The affected complete callers are Car slot 27 (`0x42f600`, 1,020 bytes),
+Character slot 0 (`0x445a70`, 1,021 bytes), Character slot 9 (`0x445ec0`,
+248 bytes), and ComputeSubtreeBounds (`0x4434b0`, 243 bytes).
+
+### Receiver and ownership evidence
+
+Each of the four model allocations remains `0x2d8` bytes with the same debug
+allocator arguments, constructor argument and failure path. Retail model RTTI
+at primary table `0x5513ec` and secondary table `0x55137c` places SoultreeObject
+at zero and GameObject at `+0xc`. The constructor writes the corresponding
+primary and secondary vptrs. The compiler still uses the primary model address
+for construction, lookup and geometry calls. Existing GameObject child-list
+insertion retains its separate `+0xc` conversion.
+
+CarProcedural keeps the canonical model: `carModel` is a `D3DIMSoultreeObject*`
+and its wheel nodes are `SoultreeObject*`. The motion source uses the same
+class for its model. Its allocation size and
+base conversion agree with the canonical declarations. The motion
+view's texture manager, LOD count and LOD table remain at `+0x240`, `+0x274`
+and `+0x28c`. Its existing virtual CopyFrom/Load calls and ownership transfers
+are unchanged. This does not assert equivalence of every provisional method
+signature or consolidate the complete rendering and physics class views.
+
+FindByName returns the primary scene pointer and compares names without case,
+visiting siblings before children. GetPosition returns its explicit output
+pointer after copying three DWORDs from local translation `+0xe8`. Car ignores
+this return, just as its former void declaration did. GetLocalBounds calls
+primary virtual slot 5 when the cache flag at `+0x154` is zero, then copies
+the vectors at `+0x158/+0x164` to its two writable output pointers. Vector3 and
+Vec3 have identical 12-byte xyz storage; explicit casts preserve these output
+addresses and their alias behavior.
+
+### Verification
+
+`tests/test_model_construction_connections.py` compiles the real sources with
+VC6 SP3 and checks 158 complete strict cases, all four constructor call sites
+and allocations, both RTTI offsets, and both existing rendering near-miss
+functions' complete resolved candidate fingerprints. Those two candidates
+remain nonexact. Compile-time layout guards include the motion source
+itself rather than a copied fixture declaration. Both builds emit the same
+`+0xc` GameObject conversion.
+
+The native fixture executes the unchanged lookup, position and bounds helper
+source extracted into a separate object. Each extracted body and its actual
+production object independently match the full retail extent before execution.
+The 17,416 cases cover lookup order/case/misses, explicit return-pointer identity,
+raw DWORD vector payloads, cached and uncached bounds, the primary virtual cache
+callback, identical outputs, and overlapping outputs/source fields. Entire node
+and output storage is compared. The cache callback is a fixture dependency;
+this is not an end-to-end model loader or rendering test.
+
+The private same-path before/after audit covers CarProcedural,
+D3DIMSoultreeMotnctrl, D3DIMSoulTree, soultree and D3DIMSoulTreeNearMisses (since merged into D3DIMSoulTree.cpp):
+all 362 nondebug sections and 1,512 relocations retain their raw bytes,
+attributes and destinations under only the six verified external renames.
+Local labels are identified by destination section and offset. No function
+extent, instruction bytes or relocation addend is normalized away.
+The isolated real-build objects also preserve all 211 pre-existing objects,
+10,449 nondebug sections and 45,229 relocations under those same six renames,
+covering every compiled header consumer.
+
+Before the game linked, the isolated real build compiled 211/211 translation
+units and reduced missing symbols from 429 to 423, exactly six removed and none
+added. This does not establish startup, menus or racing.
+
+```powershell
+$env:PYTHONPATH='.'
+$env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
+python tests/test_model_construction_connections.py
+python tools/build_game.py -j6
+```
+
+## Model LOD, lighting and screen-cache connections
+
+Five D3DIMSoultreeObject methods set a model's lighting, level of detail and
+screen cache. Their callers reach them through the class's own declarations:
+
+| Provider | Retail entry | Complete bytes | Callers |
+| --- | --- | ---: | --- |
+| SetUseLighting(int) | `0x4444c0` | 23 | Bike.cpp, bikerace.cpp, EventManager.cpp, krustyui.cpp, SceneManager.cpp, SoulTreePhysics.cpp |
+| ClearScreenRects() | `0x4444e0` | 55 | Bike.cpp, BikeCamera.cpp, Krusty3DObjects.cpp, Vehicle.cpp |
+| SetLod(int) | `0x444d00` | 56 | KrustyBike.cpp |
+| SetLowestLod(int) | `0x444d40` | 32 | KrustyBike.cpp |
+| ApplyLodSettings(int) | `0x4451e0` | 81 | bikerace.cpp, SceneManager.cpp |
+
+All five match retail strictly with resolved relocations. They depend on
+SoultreeObject::SetFlag14c (`0x4fdb40`, 11 bytes),
+D3DIMSoultreeObject::SetLodThreshold (`0x444d60`, 19 bytes) and the shared
+LOD settings pointer and tables.
+
+### Caller and receiver evidence
+
+The calls include Bike's rider lighting and screen-cache cleanup, Vehicle's
+model cleanup, KrustyBike's bike and rider LOD selection, the race's and the
+scene's detail settings, the KrustyUI garage models, and both physics model
+loaders. KrustyBike's two source branches share one emitted SetLod call.
+
+These are primary model pointers. D3DIMSoultreeObject RTTI places SoultreeObject
+at zero and GameObject at `+0xc`; none of these calls requires the secondary
+GameObject adjustment. Character stores its model at `+0x1a0`, reached at
+`+0x3bc` within Vehicle, and Bike's rider pointer is at `+0x5c4`. Scene's
+character and procedural-object paths read their model pointers at `+0x1a0`
+and `+0x34`, respectively.
+
+The physics object constructor stores its own D3DIMSoultreeObject base, at
+object offset `+0x21c`, into sceneNode; the character loader copies its
+loaded modelNode there instead. The methods are nonvirtual, so neither path
+changes that base relationship. Explicit casts keep the observed pointer
+values.
+
+SetUseLighting stores any integer value at `+0x1a4` and sets the dirty flag
+at `+0x18c`. ClearScreenRects zeroes both rectangles at `+0x298/+0x2a8`, then
+sets the node flag at `+0x14c`. SetLod and SetLowestLod clamp in retail's
+order, zero and negative LOD counts included, and SetLod marks dirty only
+when the selected level changes. ApplyLodSettings reads the active 16-byte
+settings row, stores the reciprocal threshold at `+0x284`, copies the
+perspective, shading and lighting values, and marks dirty.
+
+### Native checks
+
+`tests/test_model_render_state_connections.py` checks 511 complete strict
+cases, 28 complete candidate fingerprints, primary/secondary retail RTTI,
+the actual pointer-field layouts, and compiled base conversions. Seven
+unchanged helper bodies are extracted for native execution; both their
+production objects and extracted objects must match their complete retail
+extents before linking the fixture. Its 29,040 cases compare all model bytes
+and surrounding guards across LOD clamp/change paths, integer lighting values,
+screen clearing, and both selected settings-table pointers. No model is
+constructed and no rendering dependency is mocked inside a tested helper.
+This is a provider and call-boundary test, not integrated rendering or racing.
+
+```powershell
+$env:PYTHONPATH='.'
+$env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
+python tests/test_model_render_state_connections.py
+python tools/build_game.py -j6
 ```

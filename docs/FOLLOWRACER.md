@@ -184,7 +184,7 @@ The picker's two iterator invocations call the canonical `BikeRace`
 provider (the provisional `EventBikeRaceView` view they used to name has been
 retired). This uses the same boundary already established in canonical
 `MPFollow.cpp`; it does not establish complete equivalence between the
-partial race/racer types. The [iterator evidence](NEXTBIKE_CONNECTIONS.md)
+partial race/racer types. The [iterator evidence](BIKERACE.md#race-iterator-connections)
 includes lifecycle, raw RTTI, layouts, full callers and returned-pointer
 checks, including KrustyBike's separate secondary and virtual bases.
 

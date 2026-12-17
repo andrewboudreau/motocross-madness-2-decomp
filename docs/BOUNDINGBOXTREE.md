@@ -570,3 +570,306 @@ first (+0x292..+0x2e3), where VC6 loads z last (ours +0x2ab).
   kept; without the z temporary VC6 compiled ((x + y) + z) + off, which rounds
   differently at 24-bit precision. [GAME_BUILD.md](GAME_BUILD.md#x87-sum-order-sweep) has
   retail's addresses for both sums and the scores before and after.
+
+## Collision shape construction connections
+
+Related [ownership and scene-traversal connections](COLLISIONOBJECT.md#collision-ownership-and-scene-traversal)
+cover tree destruction, model enumeration and class-name logging.
+
+CollisionObject's hull, model and mesh setup now calls five existing source
+providers: IdentityMatrix (`0x4a1410`, 71 bytes), BuildModelTriangleTree
+(`0x42c8c0`, 928 bytes), BuildTriangleMeshTree (`0x42cc60`, 831 bytes),
+BuildModelPointTree (`0x42d390`, 1,608 bytes) and BuildModelBoxTree
+(`0x42dc90`, 501 bytes). All five complete provider bodies match retail with
+relocations resolved. No implementation body changed.
+
+`BoundingBoxTreeFunctions.h` shares those declarations between the provider
+and physics caller using forward-declared pointer types. The full tree header
+contains a different TU's vector constants; importing it into CollisionObject
+would conflate those constants with the physics TU's existing initializer set.
+This interface header does not introduce another class definition or wrapper.
+
+### Boundary evidence
+
+The six affected caller bodies are complete strict matches:
+
+| Caller | Retail entry | Bytes | Connected calls |
+| --- | --- | ---: | --- |
+| SetModelShape | `0x4324b0` | 615 | identity, model triangles, model points |
+| SetHullShape | `0x432720` | 214 | identity, model triangles, model points |
+| SetTriangleMeshHullShape | `0x4328b0` | 231 | identity, mesh triangles |
+| SetMeshShape | `0x432ab0` | 122 | model boxes |
+| ReadShape | `0x439e10` | 178 | identity |
+| ReadModelShape | `0x43a050` | 387 | identity |
+
+Each root still uses the original `0x24` allocation. BoxTreeNode and the
+collision bounds view have their center at `+4`, half-extents at `+0x10` and
+children at `+0x1c/+0x20`. Hull local and relative matrices remain at `+0x88`
+and `+0x148`; triangle roots, point roots and vertex arrays remain at
+`+0x188/+0x18c/+0x190`. Vectors are 12 bytes and matrices 64 bytes with the
+translation row at byte 48.
+
+Model and frame pointers retain their primary scene addresses. Retail RTTI for
+D3DIMSoultreeObject places SoultreeObject at zero and GameObject at `+0xc`;
+no secondary-base adjustment belongs on these calls. The builder's model fields
+at `+0x1a4/+0x27c/+0x28c` agree with the corresponding canonical model fields.
+These selected accesses do not establish whole-class equivalence for the
+remaining provisional views.
+
+Model triangle construction returns its allocated vertices through the same
+pointer-to-pointer argument. Mesh triangle construction receives the same
+writable copied vertex array and integer indices. Point-tree construction keeps
+the optional frame pointer. Box-tree construction intentionally transforms
+`2 * count` consecutive corner vectors in place, using a copied inverse of the
+const input matrix; its mutable vector pointer preserves this contract.
+
+The five IdentityMatrix calls now express the canonical by-value Matrix4
+return. VC6 supplies the same hidden output pointer and copies the same sixteen
+DWORDs from the returned address. Complete caller identity covers the allocation,
+argument order, calls and exception metadata around these operations.
+
+### Verification
+
+The point-tree builder also uses the supplied TransformVertexGroups
+(`0x440d40`, 486 bytes) and GetMatrixIn (`0x4fca80`, 494 bytes) methods.
+Both complete providers and the 1,608-byte caller match strictly. Its three
+direct calls preserve the primary scene pointer and the 64-byte matrix output.
+The isolated real link removes these two obsolete names, reducing 423 to 421
+unresolved symbols without additions. All 40 production tree sections and
+268 relocations remain identical under these two verified name substitutions.
+
+The same declarations update the nonadmitted GatherModelTriangles sample.
+Its complete 1,627-byte body improves from 1,618 to 1,622 matching positions:
+two independent stack-local MOV reloads exchange order at offsets 1257–1264,
+now matching retail. All other bytes and relocation records are unchanged;
+neither reload changes flags or memory, and no branch or symbol targets the
+interior of that window. This remains a partial match outside the game build.
+
+`tests/test_collision_builder_connections.py` checks the thirteen complete
+caller/provider bodies, fourteen direct call sites, primary/secondary model RTTI
+and both independently compiled layout views, plus the complete partial sample.
+The private before/after audit
+preserves all 199 nondebug sections and 1,044 relocations across CollisionObject,
+BoundingBoxTreeBuild and MatrixUtil under the five verified external renames.
+No bytes or relocation addends are normalized, and no extent is shortened.
+
+Before the game linked, the isolated real build compiled 211/211 translation
+units and reduced missing symbols from 434 to 429, removing exactly these five
+names with no additions. This supplied the real collision constructors'
+dependencies; it does not establish scene loading or racing.
+
+```powershell
+$env:PYTHONPATH='.'
+$env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
+python tests/test_collision_builder_connections.py
+python tools/build_game.py -j6
+```
+
+## Collision query connections
+
+CollisionObject now calls eleven existing source providers through their canonical
+declarations. The declarations live in
+`src/krusty2/BoundingBoxTreeQueryFunctions.h`; it imports no query implementation,
+inline arithmetic, vector constants or alternative class definition. The query
+provider header shares those declarations. Collision payloads retain their
+existing provisional types and layouts, with explicit casts at the call boundary.
+
+| Provider | Retail VA | Complete bytes | Production call sites |
+| --- | --- | ---: | ---: |
+| TreeTreeQuery | `0x00428950` | 708 | 5 |
+| TreeBoxOverlap | `0x00428c20` | 395 | 4 |
+| SphereTreeQuery | `0x00429570` | 789 | 2 |
+| SphereTreeQueryWithVertices | `0x00429540` | 48 | 2 |
+| CapsuleTreeQueryWithVertices | `0x00429890` | 48 | 4 |
+| SoultreeObject::GetPositionIn | `0x004fc9a0` | 134 | 3 |
+| SweptBoxOverlap | `0x00424730` | 891 | 6 |
+| BoxSphereOverlap | `0x00425750` | 419 | 2 |
+| GrowBoxByTransformedBox | `0x004290d0` | 805 | 2 |
+| Vec3TransformNormal | `0x0042a450` | 91 | 5 |
+| Vec3TransformPoint | `0x0042a510` | 100 | 3 |
+
+All eleven providers already exist in `BoundingBoxTree.cpp` or
+`soultree.cpp` and match their complete retail extents with resolved relocations.
+The 38 emitted calls belong to 18 CollisionObject methods, including two
+in the capsule query `0x00439600` (moved from a sample aggregate into
+`CollisionObject.cpp`); its complete 532-byte body remains strict with the
+canonical CollisionObject bindings.
+
+### Boundary evidence
+
+The query's interior node and collision bounds view both place the center at
+`+4`, half extents at `+0x10`, and children at `+0x1c/+0x20`, with size `0x24`.
+Point and segment leaves are shorter (`0x10` and `0x1c`); the query discriminates
+them using the marker at zero. This is a boundary/layout observation, not proof
+that every provisional payload represents one original C++ class.
+`TreeBoxOverlap` reads only center/half extents from its two node arguments.
+Consequently, the existing stack bounds whose marker/children are uninitialized
+remain valid for that specific call.
+
+`TreeTreeQuery` receives two tree pointers, two 64-byte input matrices, a mode,
+a vertex-array pointer and an optional **input motion matrix**. Its last argument
+was previously named `out`; the provider copies it and selects motion traversal.
+The collision callers retain the exact addresses: hull `+8`, relative frame
+`+0x148`, or null. Vertex pointers retain their original addresses and mutability.
+Capsule calls still pass two consecutive 12-byte endpoints. No arrays become
+pointer storage, and no temporary geometry is substituted.
+
+Vectors passed by value remain three stack DWORDs. Reference casts expose those
+same bits to the existing by-value parameters; they do not change those
+parameters into references or perform floating-point conversion. This also
+preserves negated temporaries and the in-place normal/point transforms.
+`GrowBoxByTransformedBox` reads the existing center and half extents before
+updating their union with the transformed box. The connection retains this
+input/output behavior, including alias relationships.
+
+The three node-position calls retain the primary scene pointer, null frame and
+12-byte destination. Retail primary D3DIMSoultreeObject RTTI places SoultreeObject
+at zero and its separate GameObject base at `+0xc`; no GameObject adjustment is
+introduced. Direct caller bytes and the complete `ret 8` provider establish the
+specific call boundary. Whole provisional-class identity is not claimed.
+
+### Preservation and native checks
+
+Both the six pointer-only connections and the subsequent five by-value
+connections were compiled privately against `799f6e9d` before production changes.
+Across CollisionObject, the query provider, CollisionCharacter and the two BVH
+sample aggregates, all **315 nondebug sections and 2,116 relocation destinations**
+remain identical under the eleven named external substitutions. The collision
+sample aggregate that then held the capsule query preserved all **136 sections and
+732 relocations**; that is now the canonical CollisionObject.cpp object.
+Comparisons use defined destination section/offset identity for local symbols;
+there are no instruction, extent, filename or other data exceptions.
+
+The isolated authentic source build compiled **214/214 TUs**, reducing unresolved
+names **404 → 393**: exactly those eleven imports disappeared and none appeared.
+All **214 pre-existing production objects, 10,460 nondebug sections and 45,294
+relocations** are preserved under the same substitutions.
+This connects supplied implementations; it does not complete the collision
+subsystem or the game link.
+
+`tests/test_collision_query_connections.py` checks **195 strict cases**, **17
+complete partial fingerprints**, all eleven providers and the 38 retail direct
+call boundaries. Partial fingerprints come from the published
+baseline; no partial result is promoted to exactness. Registered target windows
+can contain jump-table data after code and are not asserted to be new CFG proofs.
+
+The native fixture checks both actual header layouts and executes four unchanged
+production helper bodies extracted into a temporary test TU. Both the original
+production object and the extracted object must match each complete retail body
+before execution. **10,535 cases** cover overlapping inputs/outputs, by-value
+snapshots, negated temporaries, in-place transforms, signed zero, subnormal and
+nonfinite input bits, and existing bounds that participate in a union. Independent
+finite geometry checks distinguish points from directions, compare unions against
+eight transformed corners, and verify the sphere test's exclusion of tangency.
+No helper implementation is replaced by a mock.
+
+The native checks cover these helpers and call boundaries, not recursive tree
+traversal, complete collision behavior or gameplay. Other dependencies, including
+`TreeTreeQueryNodes`, `BoxCapsuleOverlap` and provisional shared-global views,
+remain unresolved as matches (the game build links their near-miss bodies; see
+`docs/GAME_BUILD.md#collision-and-contact-near-miss-bodies`).
+Query TU attribution remains the documented inference in
+`BoundingBoxTree.cpp`.
+
+```powershell
+$env:PYTHONPATH = '.;tests'
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python -m unittest test_collision_query_connections
+```
+
+## Collision query state and scene matrices
+
+Three provisional CollisionObject imports now connect to existing source
+definitions. No provider algorithm or storage allocation changes.
+
+| Previous boundary | Existing provider | Evidence |
+| --- | --- | --- |
+| `CollisionSceneNode::GetMatrixIn` | `SoultreeObject::GetMatrixIn` | `0x4fca80`, complete 494 bytes; four direct calls |
+| `SegmentTreeQueryWithVertices` with `void*` node | Same function with `QueryTreeNode*` | `0x429e60`, complete 33 bytes; two direct calls |
+| `g_CollisionBoxResult` as `CollisionBoxResult*` | Existing `QueryHit*` global | Writable pointer at `0x579058`; setter and query producer agree on record fields |
+
+The scene calls retain the primary receiver, null frame and 64-byte destination.
+The hull/model/mesh payload offsets and the model-element destination remain
+unchanged. The canonical scene provider updates/copies its world matrix; these
+calls introduce no GameObject secondary-base adjustment. The existing primary
+RTTI and caller evidence described in [the query connections](#collision-query-connections)
+applies to this same SoultreeObject boundary.
+
+The segment entry receives two contiguous 12-byte endpoints, the unchanged tree
+pointer, the caller's inverse matrix and its mutable vertex array. Its complete
+body stores that array for the leaf tests and calls the existing segment query.
+The two calls remain inside the complete nonexact SegmentTouchesObject candidate;
+their connection does not promote that candidate to exactness.
+
+### Shared hit record
+
+`BoundingBoxTreeQueryState.h` contains the existing `QueryHit` declaration moved
+verbatim from the query header. It declares the existing shared pointer and
+scratch count. Their definitions remain in `BoundingBoxTree.cpp`.
+
+The pointer occupies four bytes of writable zero-initialized storage. Retail's
+complete ten-byte setter writes the unchanged argument address to `0x579058`;
+the source setter now casts the existing provisional record pointer to `QueryHit*`
+before that same store. The global remains a pointer, not inline record storage.
+
+Both record views are 20 bytes: fraction at `+0`, point pointer at `+4`, and three
+normal components at `+8/+0xc/+0x10`. The query updates the fraction, endpoint
+pointer and face normal after accepting a closer hit. Collision retains its
+existing stack/contact records and casts only when storing the pointer or
+accessing its provisional normal field. No object is copied, constructed or
+replaced at this boundary. These field and access facts do not establish complete
+original class identity.
+
+The separate `g_CollisionScratchPoints` array connection remains deferred.
+Changing its provisional element view altered a partial caller's inline decisions
+and complete body. This slice preserves that array's declaration and accesses;
+it supplies no alias or substitute array.
+
+### Verification
+
+Same-path VC6 compilations of published `eb470e53` and this change preserve all
+**451 nondebug sections and 2,848 relocations** across CollisionObject, the query
+provider, CollisionCharacter and all three collision/BVH sample aggregates.
+Only the three external decorated names change. All raw bytes, relocation
+addends and defined destination identities remain unchanged; no instruction,
+filename or data normalization is needed.
+
+The isolated real source build compiles **215/215 TUs** and reduces unresolved
+names **386 → 383**, with exactly three removals and no additions. All **215 old
+objects, 10,465 nondebug sections and 45,316 relocations** are identical under
+those three substitutions. Private evidence is retained in
+`work/game-build/collision27/{objects,renames,all-production-objects}.json`.
+
+The existing query connection regression retains **193 strict cases and 31
+complete partial fingerprints**, including the canonical bodies emitted again
+inside the collision sample aggregate. The new state test checks the provider
+storage, four-byte setter write, actual record layouts, canonical imports and
+complete scene/query bodies.
+
+Its native test executes the unchanged production setter and five query/helper
+bodies in separate temporary objects. Both the production and extracted objects
+must match their complete retail bodies before execution. Actual canonical
+CrossProduct and VectorCalls objects supply the remaining math dependencies.
+There are no scripted query workers or replacement helper implementations.
+
+**56,448 native cases** compare against independent triangle/segment expectations:
+front/back faces, translated coordinates, scaled normals, boundary points, misses,
+pre-existing closest fractions, both child orders, repeated leaf pointers and
+separate vertex arrays. They verify the complete guarded destination record,
+untouched alternate record, shared pointer identity and unchanged geometry,
+matrices and endpoints. Null setter calls and alternating caller-owned records
+exercise pointer storage independently from query execution.
+
+These tests establish the bounded source connections and hit-record behavior.
+They do not establish complete collision handling or gameplay. Other query
+workers, scratch-array imports and segment math dependencies still prevent the
+complete game link.
+
+```powershell
+$env:PYTHONPATH = '.;tests'
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python -m unittest test_collision_query_state_connections test_collision_query_connections
+```

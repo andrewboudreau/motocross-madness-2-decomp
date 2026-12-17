@@ -176,7 +176,7 @@ and retiring the podium views moved them back (13400); typing the scene
 model nodes in SceneManager.h swapped them again (13394); replacing the
 Scene views with CollisionCharacter, CarProcedural and SoultreePhysicsObject
 moved them back (13400); retiring BikeRace.h's own scene views swapped
-them again (13394; BIKE_RACE_STATE_CONNECTIONS.md); replacing the
+them again (13394; KRUSTYBIKE.md#bikerace-received-state-and-recorder-connections); replacing the
 Krusty3DObjects camera views with `Camera` moved them back (13400);
 retiring `SoultreeLoadDesc` swapped them again (13394); typing
 Scene::Load's particle and texture managers moved them back (13400);
@@ -349,3 +349,307 @@ grid, keeps its earlier name `WriteRelativePositions`; KrustyBikeCamera.cpp
 calls it as well. The ground shadow's `0x004dab00`
 `AddCaster` and `0x004dab90` `ClearCasters` take the names krusty2 gives
 those addresses.
+
+## Race iterator connections
+
+Seven production callers now call the existing `BikeRace::NextBike(int*)`
+provider at **0x004204e0, 162 bytes**. The callers are EventManager, FollowRacer,
+RaceSound, RaceStatus, TrackOverlay, Krusty3DObjects and KrustyBike. Each now
+holds the race as `BikeRace*`, and the results are `KrustyBike*`, so no call
+needs a cast. There is no forwarding implementation or linker alias.
+
+| Retired production method name | Existing caller view |
+| --- | --- |
+| `EventBikeRaceView::NextBike` | EventManager, FollowRacer, RaceSound, RaceStatus, TrackOverlay |
+| `VisualCueBikeRaceView::NextBike` | Krusty3DObjects (VisualCue's race is now `BikeRace*`, its racers `KrustyBike*`) |
+| `KbRace::NextBike` | KrustyBike (its race is now `BikeRace*`) |
+
+StatsOverlay's stats source and ChatOverlay's race are now typed `BikeRace*`
+(the `StatsBikeRaceView` and `ChatBikeRaceView` views are retired), so those
+calls need no cast.
+
+### Receiver and result evidence
+
+Confirmed retail instructions use ECX for the receiver, a stack pointer to the
+integer cursor, EAX for the returned pointer, and `ret 4`. The complete provider
+reads the race's local racer at +0x38, slot array at +0x3c and AI array at +0x40.
+It returns their pointer values directly, without a base adjustment. Complete
+caller byte comparisons preserve the instructions supplying ECX and consuming
+EAX, including the callers' virtual-base accesses.
+
+BikeRace's primary COL at 0x0055ac68 and its hierarchy at 0x0055ac58 identify
+BikeRace, GraphicsTest, GameObject and BaseObject at displacement zero. This
+confirms BikeRace's own inheritance; it does not independently identify every
+provisional receiver view. That connection also uses the callers and lifecycle:
+EventManager's `FindRaceView` at 0x0045d2f0 returns the event's race pointer;
+QuarryStuntEvent's loader constructs that object with 0x00417c30 and supplies it
+to VisualCue and the statistics overlay. `StatsOverlay::SetStatsSource` at
+0x00519880 stores the same pointer. KrustyBike's loader stores its race argument
+at +0x740. The accessed receiver fields agree with the canonical race layout.
+
+The returned racer boundary remains deliberately narrow. BikeRace's racer
+creation uses the KrustyBike constructor at 0x0048fa60 and the 0x1638-byte
+allocation. KrustyBike has a primary subobject at zero, a character subobject
+at +0x21c and a virtual GameObject at +0x160c (retail COLs 0x0055d078,
+0x0055d008 and 0x0055cff0). These secondary pointers must not replace the
+primary pointer returned by the iterator. KrustyBike's position at +0x0c and
+race pointer at +0x740, and VisualCue's race (+0xa8) and racer array (+0xcc),
+are checked under native VC6. BikeRace itself returns the canonical
+`KrustyBike*`; the racer views EventManager and VisualCue used are retired for
+it.
+
+### Shared declaration
+
+`BikeRaceCore.h` contains the existing complete canonical BikeRace declaration;
+`BikeRaceNode.h` contains its existing 0x3c-byte embedded gate/probe declaration.
+`BikeRace.h` includes both and continues to expose the original helper types.
+The extraction preserves the 0x400-byte race, fields, virtual slots and method
+signatures. Pointer-only helper dependencies are forward-declared in the core.
+`FreeGateList` remains inline in `BikeRace.h`, including the
+original `__FILE__` diagnostic context.
+
+This split lets callers include the actual class without importing unrelated
+collision, input and platform helper declarations from the broad header.
+It is a source dependency change, not evidence that these were separate
+original retail headers. Existing source attribution to bikerace.cpp and
+bikerace.h is unchanged.
+
+### Verification
+
+With native `VC6_ROOT` and the hash-pinned private `MCM2_EXE` configured:
+
+```powershell
+$env:PYTHONPATH = '.'
+python tests/test_nextbike_connections.py -v
+```
+
+The regression checks:
+
+- All **338** registered strict cases in the seven caller TUs and BikeRace.
+- The complete relocation-resolved hashes of **eight** existing partial bodies
+  in FollowRacerNearMisses and KrustyBike.cpp (then KrustyBikeNearMisses), without claiming those
+  partial bodies match retail. The picker's fingerprint now records its
+  separately demonstrated [saved-view correction](FOLLOWRACER.md#followed-racer-selection);
+  the other seven retain their original fingerprints.
+- Actual COFF direct-call imports of the canonical provider and absence of the
+  four retired imports; the provider's full 162-byte COFF function extent and
+  strict relocation-resolved bytes. Its only referenced external is the
+  existing `LpGame` pointer.
+- Native layouts for the receiver/result boundaries and raw retail RTTI
+  displacement evidence.
+- **14,400** iterator cases using the unchanged function extracted from
+  canonical bikerace.cpp. Both that execution object and the actual full
+  production TU independently match all 162 retail bytes. The fixture covers
+  zero/single/multiple players, blocked state, mode 4, AI counts, null AI arrays,
+  null racer slots, cursor termination/reset and repeated calls, comparing
+  returned identity, cursor and complete race/game storage. The blocked path
+  also accepts a null cursor. The executable constructs no game or racer
+  objects and makes no whole-game claim.
+
+Retail loads a slot before testing whether the advanced cursor exceeds the
+limit; the fixture allocates valid storage for these sentinel reads. It does
+not claim that arbitrary invalid cursor or array pointers are safe.
+
+Before the game linked, the isolated real source build compiled **195/195**
+translation units and reduced unresolved names **558 to 554**, exactly the four
+names above, with none added. This does not establish startup, menus or racing.
+
+## Race control calls
+
+Five race-control calls reach the `BikeRace` implementations. The callers
+used to hold a provisional `EventBikeRaceView` and cast it; that view has been
+retired, and FindRaceView now returns `BikeRace*`, so the calls need no cast.
+
+| Canonical provider | Retail VA | Complete strict bytes | Callers |
+|---|---:|---:|---|
+| `HandlePlayerLeft(int)` | `0x00420590` | 189 | EventManager, QuarryStuntEvent |
+| `ToggleReplayPause(int)` | `0x0041f550` | 60 | InGameProcs |
+| `RestartRace(int, char*, char*)` | `0x00420650` | 1,194 | InGameProcs |
+| `SaveReplay(char*, char*)` | `0x00420b00` | 207 | EventManager |
+| `ResetStartCountdown()` | `0x00421050` | 158 | DlgProcs |
+
+All five providers already reside in `src/krusty2/bikerace.cpp` and
+match their complete retail extents with relocations resolved. Their emitted
+COFF function extents agree with the retail extents. This slice adds no
+implementations, forwarding wrappers, linker aliases or candidate admissions.
+Consumers use the existing complete declaration in `BikeRaceCore.h`.
+
+### Receiver and argument evidence
+
+The retail event loader calls the BikeRace constructor `0x00417c30` at
+`0x004df9ff` and stores its returned pointer at event+`0x34` at `0x004dfa08`.
+It loads that field into ECX at `0x004dfabb`, calls BikeRace's setup at
+`0x004dfabf`, and stores its returned pointer back at `0x004dfac6`.
+EventManager's complete 78-byte `FindRaceView` at `0x0045d2f0` chooses the
+first present mode event among TrackGame+`0x558/0x55c/0x560/0x564/0x568` and
+returns event+`0x34` unchanged. A present event with a null race pointer
+returns null; it does not continue searching.
+
+BikeRace's COL `0x0055ac68` and hierarchy `0x0055ac58` identify its own
+BikeRace/GraphicsTest/GameObject/BaseObject chain at displacement zero.
+That inheritance record does not establish the complete identity of the
+provisional race declaration. The constructor/setup stores, getter, actual
+direct callers and shared field offsets supply the narrower receiver proof.
+Native VC6 checks the canonical size `0x400`, provisional size `0x3fc`,
+local racer offset `0x38`, and replay-paused offset `0x3f8`. The different
+sizes remain explicit; complete type equivalence is not claimed.
+
+Fifteen retail direct call sites are checked. The methods use the same ECX
+receiver and ordinary 32-bit stack arguments. In particular, ExitDlg's only
+`RestartRace` call at `0x004888b5` pushes `0`, `0`, `1` and moves the original
+pointer from EAX to ECX. The old three-int declaration was a provisional
+description of those bits. The canonical signature retains the mode integer
+and gives the two literal nulls their actual pointer types. The provider
+passes those pointers to `SaveReplay`; that method treats them as a path
+and optional description. EventManager's save call already supplies two
+character buffers. No nonzero integer is reinterpreted as a string pointer.
+
+### Verification and remaining scope
+
+`tests/test_race_control_connections.py` compiles the actual five production
+translation units without an extra physics include directory and checks all
+206 registered comparisons. All remain strict. It also checks the consumers'
+actual COFF calls/imports against the five unique existing provider symbols.
+
+The native fixture executes the unchanged `FindRaceView` and
+`ToggleReplayPause` bodies, extracted only to avoid linking unrelated missing
+game functions. Both execution objects independently match the full retail
+bytes, as do their original production objects. Its 993 cases exercise all
+event-presence combinations, first-event precedence, null race pointers,
+pause/toggle values, and full race/game storage. In particular, an already
+paused race with a nonzero pause-only argument returns without synchronizing
+the global pause field; the test retains that behavior. No game constructors
+or uninitialized virtual methods execute.
+
+`DlgProcsNearMisses.cpp` (since merged into dlgprocs.cpp) included the changed
+canonical DlgProcs file. Before this work it failed compilation because one
+`ShowDialog` parent argument still used `(int)this` despite the canonical
+`UIDialog*` parameter. Only that cast is repaired to `(UIDialog*)this`.
+MainDlg directly derives from UIDialog; retail saves the receiver in EBP at
+`0x0044b226` and pushes that unchanged pointer as the parent at `0x0044b360`.
+The four sample bodies' complete resolved hashes remain identical to a private
+baseline with this mandatory type correction applied **before** the
+race-control changes. This is not byte-preservation evidence for the
+unmodified, uncompilable old sample. The four bodies remain nonexact; they
+now build in dlgprocs.cpp with the same resolved hashes.
+
+These connections resolve declaration mismatches; they do not establish
+working race restarts, replay files, network play or game startup.
+
+Before the game linked, the isolated authentic source build `build-wjtz79k7`
+compiled all 201 translation units. Compared with `build-ev5772um`, unresolved
+symbols fell from 509 to 504: exactly the five provisional methods above
+disappeared, with no added unresolved names.
+
+```powershell
+$env:PYTHONPATH = '.'
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python tests/test_race_control_connections.py -v
+```
+
+## Race detail connection
+
+The two detail-key branches in `BaseQuarryEvent::OnControlPress` now call the
+existing `BikeRace::SetDetailLevel(int)` definition through an explicit primary
+pointer cast. The existing `BikeRaceCore.h` include supplies the declaration.
+No class layout, provider body, allocation, shared header or table changes.
+(The provisional `EventBikeRaceView` was later retired; the event's race
+view is `BikeRace*`.)
+
+### Receiver and ABI evidence
+
+The complete 7,952-byte retail loader at `0x4de590` is decoded from its actual
+entry. Its allocation at `0x4df9db` requests `0x400` bytes; the result is the
+unchanged ECX receiver of the constructor call at `0x4df9ff`. The primary result
+is stored at event `+0x34`, reloaded for `BikeRace::Create` at `0x4dfabf`, and its
+returned primary pointer is stored back at `0x4dfac6`. The constructor's complete
+632-byte source body is strict and writes vtable `0x550d24`. Its raw COL at
+`0x55ac68` names BikeRace and records offset zero. The setup's raw entry saves
+ECX in EBP and its successful return moves EBP to EAX. Setup is not promoted or
+claimed strict by this change.
+
+Both direct calls (`0x4e128e`, `0x4e139f`) reload event `+0x34` into ECX and push
+the existing EDI integer. The complete 1,980-byte caller remains strict. The
+240-byte provider at `0x423790` reads that stack integer and returns with
+`RET 4`. No secondary GameObject conversion occurs at either boundary.
+
+The provider reaches the bike model through racer `+0x3bc`, and its rider model
+through racer `+0x5c4` then rider `+0x1a0`. These existing layout views remain
+bounded declarations. Actual-header layout assertions and full provider bytes
+protect their offsets. Local racer processing always occurs; race mode 4 skips
+AI models, while network models follow the network-player byte count.
+
+### Complete preservation
+
+The canonical object preserves all 86 nondebug sections and 393 relocations
+under exactly one external name replacement:
+
+```
+?SetDetailLevel@EventBikeRaceView@@QAEXH@Z
+?SetDetailLevel@BikeRace@@QAEXH@Z
+```
+
+The standalone `QuarryStuntEventNearMisses.cpp` sample, pinned here until its
+slot 12 body moved into `QuarryStuntEvent.cpp`, had no changed calls; its pin
+is gone and the unit's pin was renewed for the merge. No filename regions are
+excluded. The retained whole-object pin enumerates only the unit's source
+filename spelling. The caller is compiled without project include paths in the
+retained test, as required by standalone calibration.
+
+The existing Eco light test's canonical QuarryStuntEvent pin is updated only
+after reproducing the published old pin and applying the exact method-name
+mapping. Its other records, including the standalone sample, are unchanged.
+The six existing race-event partial/default fingerprints are independently
+reproduced before and after without any changes to their pins.
+
+### Native validation
+
+`test_race_detail_connections.py` makes 35 strict comparisons: all 26 canonical
+caller cases, the constructor, and both canonical and extracted copies of the
+four complete runtime bodies. The executable uses actual extracted source for
+SetDetailLevel and the three real model helpers: ApplyLodSettings (81 bytes),
+SetLodThreshold (19), and SetUseLighting (23). Extraction preserves every body
+byte and named relocation. It links the actual `GraphicsState.cpp`; both
+160-byte writable preset tables match retail initialized data, and the active
+pointer is actual zero-filled shared storage. No model helper is scripted.
+
+Native execution compares source behavior with independent state and fault
+oracles; it does not execute a mapped retail graph. Full strict comparisons
+supply the separate retail-byte evidence. The 4,320 successful cases cover all
+ten valid levels, both renderer selections, three race modes, four AI counts
+(including a negative count), three network counts, separate and shared model
+pointers, and three initial byte patterns. The oracle uses independently pinned
+reciprocal result bits and expected fields rather than repeating provider calls.
+It compares complete prepared race, game, racer, rider, model and pointer-array
+storage with guards. Unselected models and both tables must remain unchanged.
+
+Another 200 cases place the first model-field store on a protected page, once
+at each of ten visit positions for each level and renderer. Independent oracles
+require a write access violation at that exact address, the selected active
+pointer, all prior completed model updates, and no later updates. The accessible
+guard page is compared completely. Ordinary cases must not fault.
+
+These are prepared-storage tests, not constructed object lifetimes or complete
+keyboard/event execution. Level inputs are restricted to the real table range
+0..9, with bounded valid arrays and counts. Floating-point exceptions are masked,
+rounding is nearest and precision is 64-bit. Each isolated case resets x87 state:
+a write access violation can leave a temporary on the register stack. Control
+bits are checked, but TOP, saved exception context, unmasked traps and resumption
+are not claimed equivalent. No rendering or full race session is simulated.
+
+Run with authentic VC6 and the hash-pinned private image:
+
+```
+python -m unittest test_race_detail_connections -v
+```
+
+Before the game linked, build `work/game-build/build-vnogj0uu` compiled 274/274
+translation units and removed exactly the provisional detail method spelling:
+**178 -> 177**, none added. All 274 production objects preserved their complete
+10,868 nondebug sections and 46,268 relocations under this single name
+replacement, without filename exclusions. Source/header hashes and compiler
+inputs were checked; no translation unit, layout or dependency was added. Every
+prior calibration and physics score, full extent and strict result remained
+unchanged. Actual-path race-detail, Eco light and race-event tests passed. This
+does not establish startup, menus or racing.

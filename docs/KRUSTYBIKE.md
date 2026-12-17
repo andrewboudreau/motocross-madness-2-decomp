@@ -710,3 +710,463 @@ words, four bytes each. It checks that the unit's code names every one, the
 retail bytes and zero-fill provenance and each independently decoded write
 destination, and retains all **76 complete strict KrustyBike comparisons**.
 These include the loader and pad-latch methods.
+
+## Bike modifier connections
+
+KrustyBike's ghost and rider-modifier paths call six providers in other
+units:
+
+| Provider | Retail entry / complete bytes | KrustyBike.cpp use |
+| --- | --- | --- |
+| `GhostMod1` constructor | `0x47bb20` / 33 | the ghost modifier |
+| `MorphBastardModifier` constructor | `0x4a3150` / 48 | the rider morph |
+| `GhostMod1::StartFade` | `0x47bbf0` / 46 | the ghost's fade |
+| `D3DIMSoultreeObject::AddModifier` | `0x444d80` / 84 | the ghost on the bike and rider models |
+| `D3DIMSoultreeObject::RemoveModifier` | `0x444de0` / 145 | the ghost taken off both models |
+| `D3DIMSoultreeObject::AddSecondModifier` | `0x444eb0` / 84 | the morph on the rider model |
+
+### Receiver and lifetime evidence
+
+The complete retail KrustyBike loader at `0x48fc80` allocates `0x48` bytes before
+calling the GhostMod1 constructor and `0x58` before calling the morph constructor.
+Those constructors install the corresponding retail vtables. RTTI from the
+GhostMod1 table `0x553d70` and MorphBastardModifier table `0x555230` places their
+GraphicsTest, D3DIMSoultreeModifier and GameObject bases at offset zero. The
+fields and child-list calls therefore keep the original primary pointer when
+the allocation uses the canonical class.
+
+KrustyBike slot 50 attaches the same ghost modifier to the bike model and rider
+model, then starts its fade. Tick removes it from both models. The loader attaches
+the morph through the second list after loading its parameters and appending it
+as a GameObject child. These eleven direct call sites keep every retail
+instruction and stack argument with the six providers.
+
+The model receiver is the primary D3DIMSoultreeObject pointer. Its RTTI table
+`0x5513ec` identifies a distinct GameObject subobject at `+0xc`. The explicit model
+cast preserves the primary address; the modifier argument is a GameObject pointer
+at offset zero.
+
+GhostMod1, MorphBastardModifier and D3DIMSoultreeModifier are declared in
+GhostMod.h, MorphBastardModifier.h and D3DIMSoultreeModifier.h, and
+KrustyBike.cpp includes the first two. Until W4 U6 (2026-12-14) each class sat
+in a narrow `*Core.h` header that the full one included.
+
+KrustyBike.cpp calls `MorphBastardModifier::LoadParameterFile` (`0x4a33b0`)
+directly; that loader is tagged `//! nonmatching` in MorphBastardModifier.cpp.
+The checks below do not establish complete rider deformation, ghost rendering
+or racing.
+
+### Validation
+
+`tests/test_bike_modifier_connections.py` verifies the retail RTTI and the
+loader's constructor calls and allocation sizes, the offset-zero modifier
+conversions and the model's `+0xc` GameObject conversion. KrustyBike.obj must
+import each provider once and none of the KrustyBike-local spellings
+(`KbGhostMod`, `KbMorphMod`, `KbObj128::StartFade`, `KbXform`'s modifier
+methods). Compiled with authentic VC6 SP3, every calibration and target case of
+KrustyBike.cpp, GhostMod.cpp, MorphBastardModifier.cpp, D3DIMSoultreeModifier.cpp
+and D3DIMSoulTree.cpp must be strict exact, except six KrustyBike near misses
+whose resolved fingerprints are pinned in `tests/pins.json`.
+
+The native fixture executes seven production methods extracted into
+temporary units. Each extracted body and its body in its own unit must
+independently match the entire retail extent with relocations resolved (**14
+checks**). The fixture covers **3,712 attachment, removal and fade cases**:
+first/second lists, multiple models and modifiers, removal from either end,
+reverse model order, bidirectional owner pointers/counts, list cleanup and
+unchanged surrounding object storage. Fade cases include signed zero, positive
+and negative values, infinities and a subnormal. Only the debug allocator boundary
+is supplied by the fixture. Allocation failures, malformed or duplicate lists,
+rendering and parameter loading are outside this native check.
+
+```powershell
+$env:PYTHONPATH='.'
+$env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
+python tests/test_bike_modifier_connections.py
+```
+
+## Bike network and recorder connections
+
+KrustyBike now calls the existing NetworkInterface, VCRInterface and
+EventManager implementations at eight production sites. The included
+KrustyBike near-miss aggregate has four additional Send/QueueRecord sites.
+These are direct, typed call-boundary conversions; no forwarding implementation,
+linker alias, alternate object or replacement storage was added.
+
+| Retired call view | Existing provider | Retail VA / complete extent |
+|---|---|---|
+| `KbGameCfg::Send` | `NetworkInterface::Send` | `0x004ac830` / 145 bytes |
+| `KbRecorder::QueueRecord` | `VCRInterface::QueueRecord` | `0x004e8720` / 240 bytes |
+| `KbSession::FindRaceMode` | `EventManager::FindRaceMode` | `0x0045d2b0` / 53 bytes |
+
+All three providers are complete strict VC6 SP3 matches. Before the game
+linked, the isolated source link compiled 219 translation units and removed
+these three missing names, changing 370 unresolved names to 367 without new
+unresolved names. This does not establish network play or replay playback.
+
+### Pointer provenance and argument meaning
+
+`Game::CreateNetworkInterface` (`0x00468ae0`) constructs NetworkInterface and
+stores its pointer at Game `+8`. The bike's `KbGame::network` view reads that
+same pointer. Its `field_0x10` overlaps NetworkInterface's `isHost` field.
+NetworkInterface's primary RTTI record has offset zero. Send's five arguments
+retain their types, values and order, with `RET 20`; the final arguments are
+the sender and destination identities, not generic flags.
+
+BikeRace constructs KrustyVCR replay/ghost recorders and passes them to racers.
+The complete setter at `0x00496e20` stores its pointer argument unchanged at
+KrustyBike `+0x13fc`. Retail RTTI places VCRInterface and GameObject at offset
+zero in KrustyVCR. QueueRecord's final argument is an unsigned byte count;
+changing the declaration from signed int and mutable data to unsigned int and
+const data retains the existing 32-bit argument representation and `RET 16`.
+In particular, `SendFollowedRacer` continues to send a twelve-byte packet and queue
+only **one byte** when its recorder branch executes. This observed behavior is
+preserved, not reinterpreted as a flag or repaired speculatively.
+
+TrackGame constructs EventManager and stores its primary pointer at `+0x570`.
+FindRaceMode reads the existing event-owner pointers in the order supercross,
+quarry, baja/enduro, national, then tag, and returns the selected raw pointer.
+The bike uses only the established owner fields at `+0xa8` and `+0xdc`.
+The returned pointer is the TrackGameViewOwner itself (`followedRacer` +0xa8,
+`ball` +0xdc); the KbPlayer field view it was once converted to is retired.
+
+### Preservation and native checks
+
+Before/after authentic VC6 objects for KrustyBike, its sample aggregate, Net,
+Recorder and EventManager preserve all **829 nondebug sections and 3,594
+relocations** under the three explicit external-name substitutions. Raw section
+bytes, flags and relocation kinds/addends are unchanged. Defined local targets
+are compared by section identity and offset, rather than compiler-generated
+label spelling. The normal `WIN32_LEAN_AND_MEAN` include boundary brings in
+Recorder's Win32 synchronization types without unrelated OLE default libraries;
+the original `.drectve` bytes are preserved too.
+
+The regression checks 311 strict bodies, ten complete partial fingerprints,
+all eight production and twelve aggregate direct-call destinations, primary
+RTTI offsets, caller/provider field layouts, stack cleanup, and the recorder
+setter and one-byte argument instructions. Five older gearbox fingerprints
+were refreshed because the newly visible declarations renumbered local labels
+and the external names changed. Their function extents, comparison scores,
+complete raw section bytes and all relocation section/offset destinations were
+proved unchanged; no partial implementation was promoted.
+
+The native fixture extracts the exact three current function texts into
+temporary translation units. Both these emitted bodies and the complete
+production-TU bodies must independently match the full retail extents before
+execution. The fixture also links the actual complete VCR ring source object,
+whose registered bodies are checked strictly. Its **4,896 cases** cover:
+
+- 1,728 Send cases: guaranteed/raw selection, sender defaulting, host/client
+  relay, target payload, failure/success return values and unchanged storage.
+- 3,072 QueueRecord cases: null/stopped/full rings, cursor wrap, zero/one-byte
+  and larger payloads, exact capacity, growth and allocation failure, complete
+  ring and backing-byte results, event signaling and released locks.
+- 96 race-owner cases: every combination of five owner pointers, selection
+  priority, returned pointer identity and unchanged owner/game storage.
+
+Transport calls and debug allocation are scripted test dependencies. Locks and
+events use real Win32 APIs. No worker runs during these cases, so concurrent
+producer/consumer scheduling, real network delivery and full recorder lifecycle
+behavior are outside this proof.
+
+```powershell
+$env:PYTHONPATH = '.;tests'
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python -m unittest test_bike_network_connections test_vehicle_gearbox_connections -v
+```
+
+## BikeRace received-state and recorder connections
+
+Eight production calls now use three existing KrustyBike implementations. The
+BikeRace view declarations now carry the provider names (docs/NAMING.md, wave 2);
+no new implementation, thunk or alias is introduced.
+
+| BikeRace view method | Existing provider | Retail extent | Sites |
+|---|---|---|---:|
+| `ReceivedPositionChanged()` | `KrustyBike::ReceivedPositionChanged()` | `0x00495c00`, 151 bytes | 1 |
+| `ApplyStateDelta(message, state)` | `KrustyBike::ApplyStateDelta(const KbNetDelta*, KbNetState*)` | `0x004933e0`, 634 bytes | 3 |
+| `SetNetRecorder(recorder)` | `KrustyBike::SetNetRecorder(KbRecorder*)` | `0x00496e20`, 13 bytes | 4 |
+
+The calls serve AnyRacerRemote, incoming network messages, race/replay restart
+and recorded frames. Create's ghost-VCR call went through the bring-up
+`BikeRaceKrustyBikeView::SetNetRecorder` forwarder until bikerace.cpp moved to
+direct canonical calls; it now calls KrustyBike's method like the other three. Each provider is present in the actual production COFF
+object and matches its complete retail extent with resolved relocations.
+Before the game linked, the isolated source build removed precisely these
+three missing names (314 to 311 after the separate Bike placement connection).
+
+### Receiver and argument boundaries
+
+CreateRacers has nine constructor routes through `0x0048fa60`, each using a
+`0x1638`-byte allocation. Retail passes the allocator result unchanged as ECX;
+the constructor preserves that value in ESI and returns it in EAX. Each branch
+stores that primary pointer directly, or through unchanged EDI, into the local
+racer pointer or the racer/AI arrays. The regression decodes these allocation,
+constructor and store instructions and the seven consumer destinations.
+
+KrustyBike's three COLs identify offsets zero, `0x21c` and `0x160c`. The latter
+two are the Character and virtual GameObject subobjects; these calls use the
+primary pointer at zero. Native layout checks also retain the receiver fields
+at `0x735`, `0x11c8`, `0x1358` and `0x1388`. This proves these specific pointer
+routes, not complete equivalence of the provisional racer declaration.
+
+The message decoder consumes a packed `0x16`-byte prefix of the caller's
+`0x17`-byte packet. Its signed byte deltas start at offsets 1, 5, 8 and 11;
+the unsigned step byte is at 4 and the two unaligned dwords are at `0x0e` and
+`0x12`. The caller's racer index at `0x16` is outside that prefix.
+The decoder writes selected fields through `0x50` in the output's `0x54`-byte
+prefix. The actual received record is `0x60` bytes: its state occupies `0x58`,
+followed by flags and freshness at `0x58` and `0x5c`. These records and the
+callers' rotation/freshness logic retain their existing types and behavior.
+
+The recorder method only stores the raw pointer at receiver offset `0x13fc`.
+The cast does not assert recorder class equivalence, ownership transfer, or
+network/replay functionality beyond that store.
+
+### Shared declarations and preservation
+
+Five Core headers contain the unchanged actual class declarations for
+SoultreePhysicsBaseObject, SoultreePhysicsCharacter, Vehicle, Bike and
+KrustyBike. Vehicle/Bike collaborator views stay in their existing headers.
+The embedded loader record and bike value records have shared headers.
+Existing implementation headers retain their dependency ordering, while
+BikeRace can include the class declarations without the conflicting rendering
+Soultree declaration or extra Math3D per-unit constants. These are shared
+canonical declarations, not alternative class layouts.
+
+The private canonical caller/provider comparison preserved all 379 nondebug
+sections and 2,030 relocations under the three external-name substitutions.
+The composed build comparison independently preserved all 231 pre-existing
+objects, 10,548 sections and 45,478 relocations under these three names plus
+the separate Bike placement name. No new initializer or storage sections were
+introduced. Full calibration and physics matrices retained every strict case.
+
+CreateRacers (then in the BikeRaceNearMisses aggregate sample, now in
+`bikerace.cpp`) has one explicit exception. In its complete 13,428-byte CreateRacers body, offsets `[538,545)` exchange independent
+`XOR EDI,EDI` and `MOV EBX,1`. Both orders leave EDI zero, EBX one and the XOR
+flags, without memory access. Independent full decoding found no interior
+branch entry, label or relocation. All other body bytes and all 1,929 aggregate
+relocation destinations are preserved; 205 of 206 nondebug sections are
+unchanged. Its strict matching-position count changes from 13,396 to 13,390;
+it remains a nonexact, unadmitted candidate.
+The schedule depends on the number of declarations before CreateRacers, modulo 64
+typedef units (VC6_OPERAND_ORDER.md section 2; measured weights in NAMING.md
+Wave 18). Replacing the sample's own `UnknownBikeRaceDemoDlg` stand-in with the
+canonical `DemoDlg` (`DemoDlg.h`) gave the 13,390 order, and an extra class with
+an inline constructor restores 13,396, but so do other counts; the
+CursorUIAnimView-to-UIAnim merge alone also restored 13,396 at that point (the merge has since landed
+without moving the window). CreateRacers never uses that class, so the unit
+keeps the canonical class rather than a matching-only declaration.
+The count of initialised locals inside CreateRacers moves the same six bytes (13,396 at 1..4, 6, 7
+and 10..14 extra locals, 13,390 otherwise). The sample now names the "Res" directory it spells nine
+times (`resources`), which is one such local and gives the 13,396 order; the bytes support the
+count, not that constant, and a later change of the unit's declaration count can move the window again.
+
+A later source change raised the sample's count to 13,400 (the fingerprints below predate it): the
+replay player block and the replay AI block read the tape into one function-scope
+`recordedBike`/`recordedRider` pair, and each network player loop declares its own `for (int k`.
+Retail keeps both replay blocks' buffers in the same two frame slots; block-scope pairs came out
+crossed. The six count-dependent bytes above are unchanged by it, and the count scans were not
+repeated with the new form.
+
+Removing the no-op `*(float*)&screenX`/`screenY` casts from the VisualCue accessors in
+Krusty3DObjects.h (included by the sample) moved the window again: the sample is now 13,394
+(XOR EDI/MOV EBX at +538 swapped). Forms that only shift this count are not applied.
+
+Dropping the `QueryGround` forwarder from Krusty3DObjects.h's `RunwayTerrainView` (VisualCue::Tick
+and the runway lights call Terrain::QueryGround directly, which test_terrain_query_connections
+requires) moved it back: the sample is 13,400 again with retail's XOR EDI/MOV EBX order. That change
+was made for the call graph, not for this count, and the window can move with the next header edit.
+
+Retiring the last bring-up forwarder (`BikeRaceKrustyBikeView::Load`) moved it once more. CreateRacers
+now calls `KrustyBike::Load` directly, and KrustyBikeCore.h forward-declares the eight game types that
+Load's parameters now use. That gives 13,394 (XOR EDI/MOV EBX at +538 swapped). The proof over the 26
+affected units found only those six bytes changed, with all 406 CreateRacers relocations unchanged.
+
+Retiring the podium views moved it back to 13,400 with retail's order. EventManager.h dropped its two
+podium view structs, and `EventAiRacerRecord` moved from BikeRace.h into EventManager.h as the typed
+tail `aiRacers[11]` (+0x444; eleven 0xcc-byte records reach 0xd08). Dropping the structs alone also
+swapped one load pair in SelectGamePicProcs.cpp's exact FillFileList (0x004f17a0), which the record
+declaration restores. The record was moved because EventManager owns that storage, not for this
+count. The proof over the 33 affected units found only CreateRacers' six bytes changed.
+
+Retiring `SoultreeLoadDesc` (the loaders' light-manager view, now `LightManager`) swapped them
+again: 13,394, XOR EDI/MOV EBX at +538 in the opposite order from retail. Keeping the unused struct
+restores retail's order, so the declaration count alone moves them. The view was retired for its
+types, not for this count. The proof over the 102 affected units found only those six bytes changed
+(plus one load pair in the character-motion test harness).
+
+Retiring SceneManager's model node view swapped it again (13,394). SceneManager.h now types the
+character and car model nodes as `D3DIMSoultreeObject*` (a forward declaration) in place of the
+two-method `SceneSoultreeObjectView`. The proof over the 32 affected units found only CreateRacers'
+six bytes changed; the pins carry the 13,394 fingerprints again.
+
+Replacing the remaining Scene views with the real classes moved it back to 13,400 with retail's
+order. SceneManager.h's entries now point at `CollisionCharacter` and `CarProcedural`, and the
+scene loader constructs `SoultreePhysicsObject`. The proof found CreateRacers' six bytes as the only
+bikerace.cpp change, and the resolved digests are again the earlier 13,400 ones.
+
+Retiring BikeRace.h's scene views swapped it again (13,394). The start gate, 30-second man and
+camera targets are now `CollisionCharacter*` and `CarProcedural*`, and their colliders
+`CollisionObject*`. The proof over the 23 units including BikeRace.h found the two instructions
+at +538 as the only change; the pins carry the 13,394 fingerprints of the Scene-view step again.
+
+Typing Scene::Load's particle and texture managers moved it back (13,400) with retail's order.
+SceneManager.h and BaseQuarryEvent.h forward-declare `ParticleManager` and `TextureMapManager` for
+the retyped parameters and member. The proof over the 44 affected units found the two
+instructions at +538 as the only change in bikerace.cpp.
+
+Typing BikeRace's particle manager swapped it again (13,394). BikeRaceCore.h and KrustyBikeCore.h
+forward-declare `ParticleManager` for BikeRace::Create, the +0x54 member and KrustyBike::Load.
+The proof over the 35 affected units found the two instructions at +538 as the only change
+in bikerace.cpp.
+
+| Complete CreateRacers fingerprint | Before | After |
+|---|---|---|
+| Raw body SHA-256 | `1a2b16687fa89e9a0ed33dba31a1e46452caaaefa3ad73ce630b317a32bf07c4` | `9c7483a4d5ff8514f8a350f528dbe11d8d82d4d694439f87d069fd6fbf9e748b` |
+| Resolved body SHA-256 | `a6159f61caafc2347d11f9ef24dfc6956a1da5b180cd6749c63609a4716f8482` | `dfc0ee81775e2529319f4644466baacd436755506630b8d402b6621e29cea48c` |
+
+Only this explained instruction schedule updates the previous resolved-body
+pins. The race-event OnNetworkMessage pin also changes its named-relocation
+fingerprint for the verified decoder-name substitution; its complete bytes and
+resolved target are unchanged. Five previously missing ChatOverlay keys in the
+aggregate bindings now match the existing production bindings, allowing the
+expanded included-body checks. The aggregate retains its old recorder binding
+for its own unadmitted call.
+
+### Native verification
+
+`test_race_state_connections.py` performs 160 strict body checks and five complete
+partial fingerprints, plus both production and extracted execution objects for
+all three providers. The native extraction uses unchanged source bodies and
+normal VC6 `/O2`; its only undefined dependencies are the real CRT `_ftol` and
+floating-point marker. No dependency is scripted.
+
+The fixture runs 50,496 guarded cases: 768 null/non-null recorder stores, 576
+remote/cell comparison cases, and 49,152 decoded packet cases. Packet cases
+cover signed byte extrema, every unsigned step value, unaligned input,
+independent output and both embedded received-record locations. Whole receiver,
+packet and output storage is compared, including untouched bytes. Cell cases
+cover zero, signed zero, fractional truncation, negative values and equal or
+unequal integer coordinates. The arithmetic oracle alone uses `/Op` so its
+explicit intermediate float rounding is honored; all three executed provider
+bodies remain independently strict under the usual profile.
+
+The fixture prepares raw data storage; it does not construct racers or test
+their lifetimes, network transport, replay scheduling, arbitrary overlapping
+buffers, or all floating-point exceptional modes. Finite bounded arithmetic
+checks supplement complete provider byte proof; they are not a claim that
+racing works.
+
+```powershell
+$env:PYTHONPATH = '.;tests'
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python -m unittest test_race_state_connections test_character_motion_connections test_garage_preview_connections test_model_render_state_connections test_race_event_connections -v
+```
+
+## Bike text-message implementation connections
+
+The bike's lap, finish and stunt notices now call existing message, overlay,
+event-manager and resource-string implementations. Four obsolete external
+names are removed at 18 production call sites. The isolated authentic VC6
+source link compiles 220 translation units and changes **366 to 362 unresolved
+names**, with no added unresolved names. This connects existing source; it
+does not establish a working game or visible race notices.
+
+| Old view | Existing definition | Retail VA / complete bytes |
+|---|---|---|
+| `KbMessage` constructor | `TextQueueMessage(const char*, float)` | `0x0051b200` / 68 |
+| `KbMsgSink::ReplaceHeadMessage` | `TextQueueOverlay::ReplaceHeadMessage(TextQueueMessage*)` | `0x0051b540` / 146 |
+| `KbSession::FindTextQueue` | `EventManager::FindTextQueue()` | `0x0045d340` / 78 |
+| `KbGame::GetStringText` | `TrackGame::LoadResourceString(int, char*, int)` | `0x00521970` / 189 |
+
+These complete provider bodies match strictly, with relocations resolved.
+The complete production callers are KrustyBike slot 49 at `0x00496790`
+(1,400 bytes, 12 sites) and `AwardTrickScore` (895 bytes, six sites). The included
+near-miss aggregate uses the same connections; its existing partial status
+and full fingerprints are retained. No method implementation, thunk, wrapper
+or alternate storage was added.
+
+### Receiver and lifetime evidence
+
+The shared `LpGame` is already a TrackGame pointer. Its resource loader
+reads the existing resource-instance member and calls LoadStringA. The former
+view declared a void return; the canonical method returns int. These callers
+ignore the result, retain the three argument values and order, and preserve
+the full emitted caller bytes. EventManager is the object already constructed
+and stored at TrackGame `+0x570`.
+
+FindTextQueue selects the first present event owner in the existing priority
+order and returns its `+0x6c` pointer, even when that pointer is null. The overlay
+creation path calls TextQueueOverlay's constructor at `0x004e0af8`, stores the
+primary result at owner `+0x6c`, calls Setup at `0x004e0b28`, and stores Setup's
+returned pointer there again. TextQueueOverlay's RTTI places GameObject at
+offset zero. The connection does not establish complete identity of all
+provisional owner or sink declarations.
+
+Each temporary message is independently heap allocated with the same `0x8c`
+size and original source/line arguments. TextQueueMessage has a 128-byte text
+array, duration at `+0x80`, elapsed duration at `+0x84`, and next pointer at
+`+0x88`; it has no virtual destructor. The old KbMessage declaration was opaque
+byte storage. No equivalence of embedded-object alignment is asserted: these
+particular allocations already supply suitably aligned storage.
+
+ReplaceHeadMessage copies the supplied message and retains the old queue tail
+before releasing the previous head. The caller then deletes its temporary.
+The canonical copy constructor at `0x0051b250` (74 bytes, also strict) copies
+the text and duration, resets elapsed time, and initially clears next. No
+ownership transfer of the supplied temporary is introduced. Existing
+allocation-failure behavior is preserved: an empty queue can remain null;
+replacement of a nonempty queue faults when the failed allocation is written
+at address `0x88`, leaving its old head unreleased.
+
+### Complete preservation and bounded native execution
+
+Private before/after authentic VC6 objects cover KrustyBike, its near-miss
+aggregate and all three provider translation units: **878 nondebug sections
+and 4,165 relocations**. Every raw section byte, flag and relocation
+kind/addend/destination is unchanged under exactly the four external-name
+substitutions. This includes the allocation and EH paths and source-file
+diagnostic storage. No header extraction or provider change was required.
+
+The focused regression checks 301 strict bodies, ten complete partial
+fingerprints, all 18 production and 18 aggregate call destinations, primary
+RTTI relationships, field layouts and the overlay creation/storage path.
+Four older gearbox metadata digests were refreshed after comparing their old
+values against the private baseline and proving all new relocation targets.
+Only external spellings and compiler-local label names changed; extents,
+comparison scores and complete section bytes did not change. The prior bike
+network and gearbox native regressions also pass on the composed headers.
+
+The native test extracts the exact current function text for the four providers
+and the message copy constructor. Temporary-source location directives retain
+the actual production `__FILE__` allocator argument. Each extracted body and
+the corresponding full production-TU body must independently match the complete
+retail extent before the test executes it. The test scripts only allocation
+and the named LoadStringA import cell; no candidate instructions are patched.
+
+Its **4,704 native cases** comprise:
+
+- 1,024 message constructions with guarded full storage, text lengths through
+  127 bytes, and duration bit patterns including negative zero and a quiet NaN.
+- 2,048 queue replacements, including supplied-message aliasing with the head
+  or tail, preserved tail links, full guarded storage, allocation failure and
+  the observed access-violation kind/address.
+- 96 event-owner selections, including an earlier owner with a null queue
+  ahead of a later owner with a nonnull queue.
+- 1,536 resource loads, including missing instance, failed lookup, truncation,
+  capacity zero/one and unchanged surrounding storage and receiver state.
+
+This is bounded single-threaded behavior evidence. It does not test real
+resource bundles, rendering or oversized input to the existing unbounded
+`strcpy` calls. Allocation failure is observed rather than repaired.
+
+```powershell
+$env:PYTHONPATH = '.;tests'
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python -m unittest test_bike_text_connections test_bike_network_connections test_vehicle_gearbox_connections -v
+```

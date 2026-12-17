@@ -187,7 +187,7 @@ check one function at a time on random and edge inputs, not integrated play.
 6. **Placeholder globals and guessed initial values** (C that they exist, P
    for effect): `g_visibilityClipper` (defined in `VisibilityQuadTree.cpp`)
    points at an empty static (retail gives no size or type, see
-   `CLIPPER_GLOBAL_CONNECTIONS.md`); the KrustyBike stall thresholds
+   `VISIBILITYQUADTREE.md#shared-visibility-clipper-pointer`); the KrustyBike stall thresholds
    and trick tables are file-local copies; `k = 0` in `DrawCurrentLod`.
    `audit_bindings.py` lists 47 `data/unknown` names no object defines and 63
    placeholders (CRT helpers only, benign).

@@ -1,5 +1,5 @@
 {
-  "note": "Whole before/after objects preserve all bytes and relocation destinations under three names except unadmitted CreateRacers offsets538..545: independent XOR EDI/MOV EBX instructions exchange. All full extents retained; see BIKE_RACE_STATE_CONNECTIONS.md. The five KrustyBike.cpp near misses (shared with vehicle_gearbox_partials.json) keep their full extents too. The BikeRaceNearMisses aggregate sample was retired: Create, CreateRacers, NextCameraTarget and WriteRelativePositions are pinned in bikerace.cpp, and AimCamera is exact there.",
+  "note": "Whole before/after objects preserve all bytes and relocation destinations under three names except unadmitted CreateRacers offsets538..545: independent XOR EDI/MOV EBX instructions exchange. All full extents retained; see KRUSTYBIKE.md. The five KrustyBike.cpp near misses (shared with vehicle_gearbox_partials.json) keep their full extents too. The BikeRaceNearMisses aggregate sample was retired: Create, CreateRacers, NextCameraTarget and WriteRelativePositions are pinned in bikerace.cpp, and AimCamera is exact there.",
   "partials": [
     [
       "src/krusty2/bikerace.cpp",

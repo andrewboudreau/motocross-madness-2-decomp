@@ -178,7 +178,7 @@
       "diagnosis": "R",
       "reason": "scheduling only: 2 of 3557 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order",
       "doc": "BIKERACE.md#createracers",
-      "note": "CreateRacers, in the unit: every scalar slot is retail's (XOR EDI/MOV EBX at +538 depend on a TU-wide declaration count, currently in retail's order, BIKE_RACE_STATE_CONNECTIONS.md) and one function-scope recorded bike/rider pair serves both replay blocks; left are a prologue store slot, two early register choices, one load/store order, one SIB order and the own-texture 0x40-byte pair swapped (a use-count tie)",
+      "note": "CreateRacers, in the unit: every scalar slot is retail's (XOR EDI/MOV EBX at +538 depend on a TU-wide declaration count, currently in retail's order, KRUSTYBIKE.md) and one function-scope recorded bike/rider pair serves both replay blocks; left are a prologue store slot, two early register choices, one load/store order, one SIB order and the own-texture 0x40-byte pair swapped (a use-count tie)",
       "measured": {"symbol": "?CreateRacers@BikeRace@@QAEHPAVRenderTarget@@PAVLightManager@@PAUTextureContext@@PAVTerrain@@PAURaceGateEvent@@@Z", "object": "bikerace.obj", "score": 0.995, "size": 13428, "first_divergence": {"offset": 61, "retail": "mov dword ptr [esp + 0x28], edi", "built": null}, "shape": {"kind": "scheduling", "insns": [3557, 3557], "diffs": [20, 8, 14, 2], "calls": true, "misreads": 0}}
     },
     "0x0041f1d0": {

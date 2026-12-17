@@ -10,7 +10,7 @@ D3DIMSoultreeMotnctrl.cpp's last xref `0x00445feb` to DebugOverlay.cpp's first,
 `0x00447a67`. Its RTTI and binding evidence are in
 [PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#d3dimsoultreeshadow-binding-evidence),
 and the scene getters its visibility slots call in
-[SHADOW_SCENE_GETTER_CONNECTIONS.md](SHADOW_SCENE_GETTER_CONNECTIONS.md).
+[SOULTREE.md](SOULTREE.md#shadow-scene-getter-connections).
 TerrainShadow ([TERRAINSHADOW.md](TERRAINSHADOW.md)) is the same receiver for
 the terrain.
 

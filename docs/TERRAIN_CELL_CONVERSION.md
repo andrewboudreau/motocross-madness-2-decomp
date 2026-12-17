@@ -74,7 +74,7 @@ Load's 2117-byte body is also unchanged. The additional local helper renumbers
 its EH relocation target from `$L4895` to `$L4924`, both section 29 at offset
 182. The complete object comparison confirms identical bytes and relocation
 destinations before the named fingerprint is refreshed. The affected terrain
-regression passes on rerun. Subsequent [sampling-provider connections](TERRAIN_SAMPLING_CONNECTIONS.md)
+regression passes on rerun. Subsequent [sampling-provider connections](TERRAIN.md#terrain-and-collision-tree-sampling-providers)
 preserve both bodies, refreshing named fingerprints for canonical callees and
 Load's next compiler-local EH label.
 

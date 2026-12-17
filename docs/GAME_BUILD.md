@@ -522,7 +522,7 @@ body was unregistered:
   keep their bytes. An alias binds a call to the code at one retail address. It
   does not prove that the receivers have the same class: the `Vec3` setter
   receiver is still unresolved
-  ([particle emitters](PARTICLE_EMITTER_CONNECTIONS.md#excluded-mixed-receiver)).
+  ([particle emitters](PARTICLES.md#excluded-mixed-receiver)).
 - The other bring-up bodies that match a registered exact body (masked) are
   left in place:
   - the compiler-generated `??_GInfoType` (0x0044d720);

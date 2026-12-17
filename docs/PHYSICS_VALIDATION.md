@@ -121,7 +121,7 @@ agree with those functions' own reconstructions.
   runs, 0 mismatches).
 - CullQuad `0x0052f4d0` needs the per-component copy of its points; it
   forwards the unchanged receiver to CullPolygon
-  ([VISIBILITY_CONNECTIONS.md](VISIBILITY_CONNECTIONS.md)). ProjectPoint
+  ([VISIBILITYQUADTREE.md](VISIBILITYQUADTREE.md#visibility-call-connections)). ProjectPoint
   `0x0052f340` takes the camera first (viewport size at `+0x1a8`/`+0x1ac`) and
   the matrix second, and needs the 0x20-byte clip-point local
   (`VisibilityClipPoint`) for retail's frame size; ProjectVertices `0x0052f190`
@@ -659,7 +659,7 @@ python tools/run_physics_samples.py --strict \
 
 This run reports `139/164 strict exact` with no required failures (`0x409420` is
 strict exact with its canonical Wrecker constructor call bound to `0x0052ff90`;
-see [Bike/Wrecker connections](BIKE_WRECKER_CONNECTIONS.md)).
+see [Bike/Wrecker connections](WRECKER.md#bike-and-wrecker-connections)).
 
 ## SoulTreePhysics round-out
 

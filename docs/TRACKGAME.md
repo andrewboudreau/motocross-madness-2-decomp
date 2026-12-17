@@ -92,7 +92,7 @@ Three shapes in `TrackGame.h` are there for the bytes. Each has a
 - `TrackGameViewOwner::ShowOnOffMessage` and `ResetClock` are declared and
   never called. Removing them reorders instructions in BikeRace's
   CreateRacers; see
-  [RACE_EVENT_CONNECTIONS](RACE_EVENT_CONNECTIONS.md#receiver-evidence-and-declaration-scope).
+  [QUARRYSTUNTEVENT](QUARRYSTUNTEVENT.md#receiver-evidence-and-declaration-scope).
 - `TrackGameViewOwner::gateCount` stays an `int`. The tag event keeps a float
   in the same place (5.0 when the followed racer changes), and
   `SetFollowedRacer` stores it through a cast. A float member there moves

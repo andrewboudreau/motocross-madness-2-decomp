@@ -829,3 +829,339 @@ $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_character_defaults.py -v
 ```
+
+## Bike rider-motion and local zero-vector connections
+
+KrustyBike now calls the existing Character motion methods through the rider's
+primary Character pointer. Three obsolete external names are removed across
+41 production sites. The isolated source build compiles 222 translation units
+and changes **358 to 355 unresolved names** without new unresolved names.
+
+| Retired view | Existing provider | Retail VA / complete bytes |
+|---|---|---|
+| `KbA5C4::FindMotion` | `Character::FindMotion(const char*, int)` | `0x004a6b30` / 24 |
+| `KbA5C4::SetMotion(int)` | `Character::SetMotion(Motion*)` | `0x004a8b40` / 27 |
+| `KbA5C4::ApplyRestPose` | `Character::ApplyRestPose()` | `0x004a8b00` / 15 |
+
+All three supplied bodies match strictly with relocations resolved. The
+converted production sites are 37 FindMotion calls, three SetMotion calls and
+one ApplyRestPose call. Their complete callers also match strictly:
+
+| Caller | Retail VA / bytes | Converted sites |
+|---|---|---:|
+| Slot 97 | `0x004912d0` / 624 | 15 |
+| Load | `0x0048fc80` / 5,384 | 23 |
+| Slot 49 | `0x00496790` / 1,400 | 1 |
+| StartTrick | `0x0048d910` / 123 | 1 |
+| StartAltTrick | `0x0048d990` / 98 | 1 |
+
+There were already 24 calls to these canonical methods in the same object;
+the current total is 65. The included sample aggregate has one additional
+SetMotion call in its partial slot 102, for a total of 66. No partial method
+was promoted. The genuinely missing `KbA5C4::ApplyMotionAtPhase` and the provisional
+field view remain unchanged.
+
+### Receiver and handle boundaries
+
+Bike::Load constructs D3DIMSoultreeCharacter and stores its primary pointer
+at Bike `+0x5c4`. Existing Bike methods already pass this pointer to Character
+methods. Retail RTTI places Character at nonvirtual offset zero within
+D3DIMSoultreeCharacter; its virtual GameObject base is a separate subobject.
+These calls use the primary pointer, with no GameObject conversion.
+
+FindMotion returns a Motion pointer through the existing global manager. The
+callers retain that pointer's 32 bits in their current integer handle arrays.
+SetMotion now explicitly converts the handle back to Motion*. Its complete
+body clears stopped, stores the pointer, loads the first frame through
+Motion `+0xa4`, and clears blending. Missing motions retain the observed fault
+after the first two stores; no speculative null guard was added.
+
+ApplyRestPose passes the receiver's pose list at `+0x190` and mask zero to the
+existing 59-byte ApplyFullPoseList method. That method visits the 0x2c-byte
+records and invokes primary virtual slot 6. It does not call through the
+virtual GameObject base or substitute a guessed pose operation.
+
+The three-provider trial preserves all **611 nondebug sections and 2,815
+relocations** across KrustyBike, its sample aggregate and Motnctrl under only
+the three verified external-name substitutions. Raw section bytes, flags,
+relocation kinds/addends and defined section/offset targets remain unchanged.
+
+### Reusing the existing local zero vector
+
+Six production reads formerly imported `g_kbZeroVec`. They now use this
+translation unit's already emitted `kVec3Zero`, declared by Math3D.h. No new
+storage or initializer was introduced. The original local COFF symbol is
+`_kVec3Zero`, storage class 3, in writable `.bss`. Its complete 60-byte
+initializer at `0x004911a0` writes zero to `0x0067c348`, `0x0067c34c` and
+`0x0067c350`. The five-byte thunk at `0x00491190` is the corresponding
+`.CRT$XCU` entry. Both bodies match strictly; the exact relocation chain is
+retained in the test.
+
+This data connection preserves all **514 nondebug sections and 2,497
+relocations** in the two caller objects. The one changed identity is the
+former external reference becoming a reference to the existing local
+section/offset. Initializer, CRT-registration and storage bytes are unchanged.
+The isolated link after the separately reviewed UI-default additions changes
+**348 to 347 unresolved names**, compiling 223 translation units.
+
+Slot 11 (FindPlacement), formerly a sample that read the provisional
+`g_kbZeroVec`, now sits in KrustyBike.cpp and reads `kVec3Zero` too; the old
+binding was retired with the sample.
+No whole-class or translation-unit ownership claim follows from this local
+data connection.
+
+### Retained regression
+
+`tests/test_bike_motion_connections.py` checks 189 strict bodies and ten complete
+partial fingerprints, all 65 current production and 66 aggregate motion calls,
+the primary Character relationship, and the zero-vector initializer/storage
+chain. Four historical aggregate fingerprints were refreshed only after their
+old digests were checked against the private baseline and complete byte/target
+preservation was proved. Function extents and scores did not change.
+
+The native fixture extracts unchanged current source and independently requires
+strict matches for both the full production-TU and extracted bodies. It executes
+the actual MotionManager::Find, FindMotion, SetMotionByName, SetMotion,
+ApplyRestPose and ApplyFullPoseList bodies. Only virtual pose application is
+observed through a synthetic primary vtable; no direct motion helper is mocked.
+
+The **4,928 native cases** comprise 3,840 lookup/state/missing-name cases,
+576 rest-pose iterations and ordered callback checks, 256 direct pointer-handle
+round trips, and 256 zero-vector branch cases. The last group executes the
+complete strict 103-byte KrustyBike slot 76 body against its own normally
+initialized TU-local constant, checking input/receiver/return guards. Its
+opposite Bike branch is a fail-fast dependency outside that bounded test.
+The test-only address accessor exposes the actual local constant, not another
+zero-vector object.
+
+The earlier character, text, network and gearbox regressions also pass on the
+composed headers. These results do not establish a full animation lifecycle,
+working rendering or a linked game.
+
+```powershell
+$env:PYTHONPATH = '.;tests'
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python -m unittest test_bike_motion_connections test_character_motion_connections test_bike_text_connections test_bike_network_connections test_vehicle_gearbox_connections -v
+```
+
+## Character motion caller connections
+
+Bike's rider-motion lookup and BikeRace/KrustyUI's named-motion selection now
+call the existing Character implementations. Explicit casts occur at those
+boundaries; the provisional caller views, fields and virtual declarations
+remain unchanged. No new provider, wrapper, linker alias or shared class
+declaration is introduced.
+
+| Retired call view | Existing provider | Complete strict extent |
+|---|---|---:|
+| `BikeA5C4::FindMotion` | `Character::FindMotion`, `0x004a6b30` | 24 bytes |
+| `BikeRaceD3DIMSoultreeCharacterView::SetMotionByName` | `Character::SetMotionByName`, `0x004a8b10` | 33 bytes |
+| `KrustyUID3DIMSoultreeCharacterView::SetMotionByName` | Same Character provider | 33 bytes |
+
+The Bike calls retain their motion names and lookup arguments. The canonical
+lookup returns `Motion*`; an explicit pointer-to-int cast preserves the pointer
+bits in Bike's existing 32-bit pose-handle fields. This is not a numeric motion
+index or an ownership transfer. The flag character retains its `Stand`,
+`FlagStart` and `FlagLoop` selections, and the garage previews retain `Spin`,
+`WaitR` and `WaitB`. The BikeRace sample's setup call uses the same boundary.
+
+The BikeRace, KrustyUI and selection-dialog character views have since been
+retired: the flag girl, garage character, rider preview and per-manufacturer
+bike models are typed `D3DIMSoultreeCharacter*` (each is constructed as one),
+so these calls no longer need a cast.
+
+### Receiver and provider evidence
+
+The retail D3DIMSoultreeCharacter primary vtable is `0x00551530`. Its RTTI
+hierarchy identifies Character as a nonvirtual base at offset zero; GameObject
+is a distinct virtual base. The canonical C++ conversion from
+D3DIMSoultreeCharacter to Character emits an unchanged-pointer return. None of
+these calls passes the virtual GameObject pointer.
+
+Bike's loader constructs D3DIMSoultreeCharacter at `0x004455b0` and retains the
+primary result in its rider field at `+0x5c4`. The garage builder contains three
+calls to that same constructor, for its garage, rider and bike previews. Race
+setup constructs the flag character there too. The preserved complete callers
+establish the actual receiver addresses and argument sequences; the provisional
+view names alone are not evidence of complete class equivalence. Constructor
+calls and the primary hierarchy are independently decoded from the pinned
+retail image in the regression.
+
+All providers are in `src/krusty2/Motnctrl.cpp`:
+
+- FindMotion forwards the name and integer argument to the global MotionManager.
+- MotionManager::Find (`0x004a6290`, 63 strict bytes) searches its stored entries
+  case-insensitively and returns the first match or null. Its second argument
+  is unused.
+- SetMotionByName looks up the name with argument one, then calls SetMotion.
+- SetMotion (`0x004a8b40`, 27 strict bytes) clears `motionStopped`, stores the
+  motion pointer, takes its first frame and clears `blendActive`.
+
+The last two methods do not guard missing names. A null result is stored before
+the frame-pointer read faults. The connection preserves that behavior; it does
+not silently supply a fallback animation or reset unrelated timing fields.
+
+### Preservation and native checks
+
+`tests/test_character_motion_connections.py` passes **181 strict comparisons**
+and preserves **12 complete resolved partial-function fingerprints**: seven
+Bike methods and five BikeRace sample methods. These fingerprints include full
+candidate lengths, matching-position counts and resolved byte hashes. They
+guard unchanged partial reconstructions, not retail fidelity.
+
+Terrain's canonical input-header dependency changes VC6 scheduling in the nonexact
+`CreateRacers` sample: its 13,428-byte body now has 13,390 matching positions,
+previously 13,396. At offset 538, `xor edi, edi` and `mov ebx, 1` exchange order;
+all other bytes and all relocation destinations remain unchanged. Both orders
+leave the same registers and flags, access no memory, and change no unwind
+state. No decoded direct branch, symbol or relocated pointer enters the changed
+window. The two caller regressions retain the complete updated fingerprint;
+this sample remains nonexact, and no production body was changed to influence
+its scheduling.
+
+The regression compiles actual caller and provider translation units with VC6
+SP3, checks canonical imports and complete provider extents, and rejects the
+three retired imports. The native fixture executes **3,840 cases** covering
+case-insensitive lookup, missing names, varying cache counts and unused lookup
+arguments, null and non-null first-frame pointers, and all Character storage.
+It verifies that unrelated bytes remain unchanged and that missing-name faults
+leave exactly the writes that precede the failing frame read.
+
+For this bounded execution test, the four unchanged function definitions are
+extracted from the actual Motnctrl source into a temporary unit. Both the
+production object and extracted execution object must independently match each
+complete retail body and relocation. The native test uses the real extracted
+MotionManager lookup and CRT string comparison, with a privately populated
+cache; there are no scripted lookup/playback replacements. It does not exercise
+resource loading, scene construction, frame advancement or rendered animation.
+
+Private before/after object comparison in
+`work/game-build/character-round19/object-preservation.json` preserves all
+**674 non-debug sections and 3,787 relocations** across the three canonical
+callers. KrustyUI's added Character header changes RTTI record order, so that
+comparison associates sections and local targets by defined symbol identity;
+their contents and referenced identities are unchanged. BikeRace also contains
+the separately validated Terrain query rename in this composed comparison.
+No instruction changes are hidden by those external-name substitutions.
+
+Before the game linked, the isolated real build `build-pclfp8jr` compiled
+**204/204 translation units** and removed exactly these three unresolved names:
+**487 to 484**, with none added. Character's other pose methods, the remaining
+rider render-view connections and actual animated gameplay are outside this
+slice.
+
+```powershell
+$env:PYTHONPATH = '.'
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python tests/test_character_motion_connections.py -v
+```
+
+## Scene motion connections
+
+`Scene::RestartEntry` now calls the existing `Character::SetMotion(Motion*)`
+and `Character::AdvanceMotion(float,int,const int*)` implementations through explicit
+primary-receiver casts. The provisional Scene entry and object declarations
+retain their layouts. No provider body, virtual slot or object allocation changes.
+
+| Boundary | Retail address | Complete extent |
+|---|---:|---:|
+| Scene::RestartEntry | `0x004eb040` | 280 bytes |
+| Character::SetMotion | `0x004a8b40` | 27 bytes |
+| Character::AdvanceMotion | `0x004a6bb0` | 1,293 bytes |
+| AdvanceLooping | `0x004a56d0` | 121 bytes |
+
+All four complete source bodies match retail strictly. RestartEntry calls the
+providers in `src/krusty2/Motnctrl.cpp` directly on the entry's
+`CollisionCharacter`; no aliases or additional provider definitions are
+introduced.
+
+### Receiver and argument evidence
+
+The retail animation reader at `0x004edfe0` constructs a CollisionCharacter
+at call `0x004ee6de` and stores the constructor's primary result in entry `+4`
+at `0x004ee704`. Entries have a `0x44` stride. Later, `FindMotion` at
+`0x004eeaee` receives that primary pointer and its returned Motion pointer is
+stored in the entry's motion array at `0x004eeb00`. This is decoded producer
+evidence; the full 5,335-byte source animation reader remains nonexact.
+
+CollisionCharacter's primary table `0x0055110c` has COL `0x0055af38`, offset
+zero and raw type name `.?AVCollisionCharacter@@`. CollisionCharacter,
+D3DIMSoultreeCharacter and Character have PMD `(0,-1,0)` in this hierarchy.
+GameObject and BaseObject are virtual, PMD `(0,4,4)`; the separate GameObject
+table `0x0055109c` has COL `0x0055aeb0`, offset `0x268`. The entry holds the
+primary Character pointer, rather than this secondary view.
+
+RestartEntry loads entry `+4` into EDI at `0x004eb08e`. The call at
+`0x004eb0f1` passes the selected pointer from the motion array and restores
+ECX from EDI. The call at `0x004eb108` uses the same receiver with binary32
+time and two integer zeros. Its integer result is stored in entry `+0x18`.
+SetMotion clears the stopped flag and blend flag, installs the Motion pointer
+and reads its frame-list pointer at `+0xa4`. This establishes the particular
+pointer and argument boundaries without equating all provisional class fields.
+
+### Complete-object preservation
+
+The Scene object preserves all **335 nondebug sections and 1,757
+relocations** under exactly the two external-name substitutions (pinned again when
+ReadStaticModels and ReadAnimations moved in from their sample).
+
+Same-path before/after proof retains all bytes, relocation locations, kinds,
+addends and resolved section/offset destinations, including all partial bodies.
+The retained full-object pins normalize only complete recognized `__FILE__`
+checkout prefixes and their compiler-generated string names for portability.
+Local relocation labels retain the destination section and exact offset.
+Private before/after evidence is `work/connections42/trial/proof.json`.
+
+The focused regression checks **68 strict comparisons**: all 60 registered
+SceneManager.cpp cases, plus independent full-TU and extracted-body checks for each of
+the four bodies above. Each extracted function has identical complete bytes and
+relocation records to its canonical definition before native execution. The
+test also retains both direct call sites, constructor/store evidence and raw
+RTTI. No partial comparison score or extent changes.
+
+### Native validation
+
+The native fixture runs the unchanged extracted RestartEntry, SetMotion,
+AdvanceMotion and AdvanceLooping source bodies under authentic VC6. It links
+the actual vector, cross-product and FastMath source dependencies. The retail
+reference executes its own unchanged four bodies; its single looping-helper
+CRT call is redirected, after checking the original target, to native VC6
+`_ftol`. Candidate instructions and imports are not patched.
+
+The test passes **62,215 cases**: 62,208 matrix cases and seven independently
+asserted outcomes. The matrix varies eight seeded states, three entry indices,
+three sequence lengths, six receiver/motion scenarios, two force values, four
+requested sequence positions, six finite times and three callback modes.
+Frame counts are 1, 3 and 5; pose counts are 0 through 3. It covers looping and
+nonlooping motion, time clamping, stopped/forced restart, procedural entries,
+missing animation tables, null primary receivers and null motion pointers.
+Selected x87 rounding/precision combinations run with FP exceptions masked.
+
+Only virtual pose application and procedural Tick are scripted. At every
+callback the fixture observes the full prepared Scene, primary receiver,
+procedural object, entries, Motion records, frame lists, poses and guard bytes.
+Callbacks either observe, mutate a bounded field or raise a labeled exception.
+Final state, return, callback order/payload, access-fault kind/address and FP
+status/control are compared. Independent outcomes check motion installation,
+frame result, stopped-state behavior, the procedural path and null-motion
+partial writes before the actual fault.
+
+These are prepared raw objects, not constructed Scene assets or a running
+animation session. SetMotion clears blending, so this fixture does not exercise
+the blend branch or prove its vector calculations. It does not establish
+unmasked FP traps, transient x87 register-stack context, arbitrary invalid
+indices or all malformed asset behavior. It does not execute the complete
+animation reader or replace the remaining scene/runtime dependencies.
+
+Before the game linked, the isolated real build `work/game-build/build-eoo9_oaw`
+compiled all 240 translation units and removed exactly the two obsolete names,
+**280 to 278**, with no added unresolved symbols.
+
+```powershell
+$env:PYTHONPATH='.;tests'
+$env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
+python -m unittest test_scene_motion_connections -v
+```

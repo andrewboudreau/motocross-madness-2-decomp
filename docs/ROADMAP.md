@@ -430,9 +430,15 @@ tool lead holds at retail's bytes.
   anchors unchanged) and rewrites every reference in tracked files, anchors
   mapped. Batch 1, 2026-12-16: 44 single-function docs went into their unit
   docs (300 -> 256), among them the four FollowCamera function docs, the six
-  gameui widget docs and the three PCVideoCard helper docs. Left: the
-  `*_CONNECTIONS` docs with their test fold, the multi-unit topic docs, and
-  the project docs.
+  gameui widget docs and the three PCVideoCard helper docs. Batch 2: nine
+  topic docs that were their unit's only doc took its name (the tool's rename
+  mode: `git mv`, anchors kept), eight more folded in (256 -> 249). Batch 3:
+  the 53 `*_CONNECTIONS` docs each folded into the doc of the unit that owns
+  the provider they connect callers to, or of the one caller unit when the
+  providers are spread over several (249 -> 196). Left: the multi-unit topic
+  docs and the project docs; the connection test modules still stand alone
+  (they import helpers from one another and `tests/pins.json` names them, so
+  their fold starts with a shared helper module).
 - Finish: generated status, the frozen nonexact list with each row's accepted
   reason, HANDOFF reduced to "how to resume", a tagged release.
 

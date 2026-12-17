@@ -8,7 +8,7 @@ SoultreeObject.h's; the method names come from behaviour (tier 3). Related
 pages: [SOULTREE.md](#soultree-transform-candidates) (the matrix and
 direction transforms and their behaviour test),
 [SOULTREE.md](#rendering-scene-scale) (Scale's behaviour review),
-[SOULTREE_HIERARCHY_CONNECTIONS.md](SOULTREE_HIERARCHY_CONNECTIONS.md) and
+[SOULTREE.md](#soultree-hierarchy-loading-cloning-and-reset-connections) and
 [the wave-10 slice](PHYSICS_VALIDATION.md#wave-10-soultree-and-box-tree-query-slice).
 
 ## Unit evidence
@@ -431,5 +431,519 @@ $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_soultree_transform_behavior.py -v
 python tools/run_physics_samples.py --compiler vc6 --vc6-root $env:VC6_ROOT --profile vc6_o2_mt --strict --source src/krusty2/soultree.cpp --root src/krusty2
+python tools/build_game.py -j6
+```
+
+## Bike rider-node connections
+
+Bike and KrustyBike now call three existing SoultreeObject implementations
+through the rider's model pointer. The `BikeA1A0` partial view has since been
+retired too (docs/NAMING.md); the calls now go through `D3DIMSoultreeCharacter::modelNode`.
+No wrapper, alias implementation, new provider or header change was introduced.
+
+| Retired call view | Existing provider | Evidence status |
+| --- | --- | --- |
+| `BikeA1A0::FindByName(const char*)` | `SoultreeObject::FindByName`, 0x004fdae0 | Full 84 bytes strict exact |
+| `BikeA1A0::GetSubtreeBounds(Vec3*, Vec3*)` | `SoultreeObject::GetSubtreeBounds`, 0x004fe850 | Full 74 bytes strict exact |
+| `BikeA1A0::SetMatrixIn(int, Matrix4*)` | `SoultreeObject::SetMatrixIn`, 0x004fb8c0 | Previously admitted reviewed nonexact body; 1096 candidate bytes versus 1096 retail (1075 matching) |
+
+The first two providers belong to the existing soultree.cpp reconstruction.
+SetMatrixIn remains in `src/krusty2/soultree.cpp` with its
+existing explicit functional-build admission. This connection does not upgrade
+its byte-match status or establish its original source layout.
+
+### Receiver, return and parameter evidence
+
+Bike's loader calls the D3DIMSoultreeCharacter constructor at 0x004455b0
+(direct call 0x00407c6c), then stores the returned primary pointer at Bike+0x5c4
+(0x00407c84). The existing character declaration holds its model node at
++0x1a0 (`D3DIMSoultreeCharacter::modelNode`), the offset the retired `BikeA5C4`
+and `BikeA34` views also read. The character's node-building methods allocate a rendered
+Soultree model and retain its primary pointer in that field.
+
+Retail D3DIMSoultreeObject RTTI has primary object offset zero and a distinct
+GameObject subobject at +0x0c (COLs 0x0055b2b8 and 0x0055b248). The selected
+methods require the primary node pointer, not a conversion to GameObject.
+Native layout checks preserve the partial view's child pointer at +0x140,
+matching `SoultreeObject::firstChild`, and the local matrix at +0xb8.
+The casts add no receiver adjustment; complete caller comparisons preserve
+the supplying and consuming instructions.
+
+`FindByName` returns a node pointer in EAX, recursively searching siblings
+before children. Bike's bone-attachment sequence still carries that pointer
+through its existing 32-bit integer parameter to `Wrecker::AddProbe`; an explicit
+pointer-to-int cast replaces the old incorrectly integer-typed return. The
+native regression requires equal pointer/int widths. No bone-index conversion
+or new ownership behavior is introduced.
+
+`GetSubtreeBounds` retains its two writable 12-byte Vec3 outputs, updating the
+cached subtree bounds when dirty. SetMatrixIn retains its writable 64-byte
+Matrix4 parameter. Every converted call supplies zero for the first parameter;
+the canonical declaration identifies this as a null reference-frame pointer,
+with the same stack value as the old integer zero. The existing calls' matrix
+storage and lifetimes are unchanged. The corresponding KrustyBike near-miss
+sample uses the same canonical call and binding.
+
+### Verification
+
+With native `VC6_ROOT` and the hash-pinned private `MCM2_EXE` configured:
+
+```powershell
+$env:PYTHONPATH = '.'
+python tests/test_bike_node_connections.py -v
+python tests/test_soultree_transform_behavior.py -v
+```
+
+The focused connection regression checks actual caller/provider COFF objects,
+canonical direct-call imports and absence of the three retired names. It
+preserves **189 strict cases** (51 Bike, 76 KrustyBike and 62 soultree), the
+exact **41-byte** transpose helper, and complete relocation-resolved hashes of
+**15 registered nonexact bodies**: seven Bike methods, six KrustyBike sample
+methods and the two existing matrix methods. Partial hashes guard preservation;
+they do not claim retail identity. Native layout and compile-only receiver
+probes accompany raw retail constructor/RTTI checks.
+
+The existing full standalone transform differential test was rerun and passed
+**86,016** state and alias scenarios, including SetMatrixIn. Its existing
+limitation remains: node-cache dependencies are scripted and shared retail math
+is privately executed for both sides; this is not a whole scene-graph or racing
+integration test.
+
+Before the game linked, the isolated real source build compiled **200/200**
+translation units and reduced unresolved names **519 to 516**, exactly these
+three names, with none added.
+
+### Deferred candidates
+
+The render-specific `SetUseLighting` and `ClearScreenRects` view calls remain
+separate pending compatible render/physics declarations. The canonical
+Character methods at 0x004a8bf0 and 0x004a8c50 are themselves still missing, so
+renaming their rider-view callers would not supply implementations. Scale at
+0x004fd340 also lacks an admitted provider; its existing nonexact sample was
+not promoted by this slice. QueryGround's known rounding defect is outside
+this work and remains unchanged.
+
+## Constraint scene connections
+
+The constraint solver now calls three existing `SoultreeObject` implementations
+through its observed primary node pointers, which are typed `SoultreeObject*`
+(the former `ConNode` view had no data members). Bodies are `PhysicsBody*` and
+vectors the shared `Vec3`.
+
+| Previous call view | Existing provider | Retail extent | Production sites |
+| --- | --- | --- | --- |
+| `ConNode::GetPositionIn` | `SoultreeObject::GetPositionIn` | `0x4fc9a0`, 134 bytes | 2 |
+| `ConNode::SetPositionIn` | `SoultreeObject::SetPositionInFrame` | `0x4fc740`, 265 bytes | 2 |
+| `ConNode::LocalToWorldPoint` | `SoultreeObject::LocalToWorldPoint` | `0x4fd660`, 168 bytes | 1 |
+
+These providers are emitted by the actual canonical `soultree.cpp` object and
+match their complete retail bodies. The setter deliberately uses
+`SetPositionInFrame`: the similarly named canonical `SetPositionIn` at
+`0x4fc890` translates instead of setting the position. Both getter/setter pairs
+in the constraint solver pass a null frame. The third call transforms a probe
+point and returns a 12-byte vector through the VC6 hidden result pointer.
+The temporary is assigned straight into the `Vec3` local.
+
+The receiving pointer has independent producer evidence:
+
+- Bike slot 97 (`0x409420/1516`) finds each of fifteen bones through the rider's
+  primary scene node and passes the returned pointer through the existing
+  integer argument of `Wrecker::AddProbe`.
+- `AddProbe` (`0x532900/210`) forwards that argument unchanged to
+  `AddProbePoint` at `0x532924`. The latter stores it into offset `0xc` of a
+  32-byte probe record at `0x43c82a`; the solver loads that same field for the
+  point-transform receiver at `0x43bb8d`.
+- `Wrecker::CreateBodies` (`0x5301c0/995`) passes the character model pointer at
+  `+0x1a0` to rigid-body slot 28. The retail `PhysicsBody::SetNode` body
+  (`0x4cbdf0/17`) stores the unchanged pointer at `+0x234`, which is the field
+  the solver reads for its body-node receiver.
+
+The model RTTI records `SoultreeObject` at primary offset zero and `GameObject`
+at secondary offset `0xc`. These scene calls use the former; no secondary-base
+adjustment is introduced. The constraint model's own secondary caller pointer
+and the remaining provisional body declarations are unchanged.
+
+Before and after the connection, the complete canonical object and its
+near-miss aggregate preserve **89 nondebug sections and 271 relocations**:
+all bytes, section properties, and relocation destinations match under the
+three documented external symbol substitutions. No initializer or storage
+section is added. In particular, the full 829-byte solver remains strict.
+The aggregate's `ApplyContactImpulse` (now linked as a reviewed near-miss body, see
+`docs/GAME_BUILD.md#collision-and-contact-near-miss-bodies`) still calls provisional node
+methods of its own, so its bindings retain those mappings alongside the new
+canonical names. Its complete 2619-byte body and resolved fingerprint remain
+unchanged, with 2515 matching positions; it is not promoted.
+
+`tests/test_constraint_scene_connections.py` checks **41 strict caller/producer
+bodies**, including both canonical and aggregate copies, and the unchanged
+complete partial. It also checks the five direct call destinations, decoded
+pointer stores/loads, primary RTTI offsets, and native vector/body/probe
+layouts. Nine unchanged node functions plus the existing matrix multiplier
+are extracted for execution; each is checked against both its canonical
+full-source object and the complete retail extent (**20 strict comparisons**).
+The fixture links those actual functions without scripted helper replacements.
+
+The native fixture executes **32,768 cases** over finite integer transforms
+with signed orthonormal rotations, root/parent configurations, independent
+cache flags, output and input aliases, and guarded storage. It checks all
+object and output bytes, ancestor dirty flags, descendant invalidation,
+untouched siblings, and setter/getter sequences against independent matrix
+arithmetic. The executed getter/setter paths use the caller's null frame;
+other frame branches remain covered by complete strict byte proof. Prepared
+objects support these bounded method tests, not a claim of full construction,
+physics-solver behavior, or working racing.
+
+```powershell
+$env:PYTHONPATH='.;tests'
+$env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
+python -m unittest test_constraint_scene_connections -v
+```
+
+## Garage scene setter connections
+
+`KrustyUI::BuildGarageScene` uses the existing `SoultreeObject` setters for the
+three garage, rider and manufacturer-bike model nodes. Six direct calls now
+resolve to two complete source providers. No setter body, wrapper or alternate
+node class is added. The remaining provisional character view is unchanged.
+
+| Existing provider in `src/krusty2/soultree.cpp` | Retail VA | Complete extent |
+| --- | --- | --- |
+| `SoultreeObject::SetPosition(const Vec3&)` | `0x004fc660` | 38 bytes |
+| `SoultreeObject::SetAxes(float,float,float,float,float,float,int,int)` | `0x004fbd10` | 82 bytes |
+
+Both providers and the complete 3,114-byte garage caller match retail strictly,
+with relocations resolved. `D3DIMSoulTree.h` already exposes the canonical
+rendering declaration of `SoultreeObject` to this caller. It now also declares
+its nonvirtual `SetAxes` method with the same signature as the physics view;
+this does not change the class layout or virtual slots. `Vec3.h` supplies the
+value layout without introducing Math3D.h's separate per-unit vector constants.
+
+### Receiver and arguments
+
+The garage's primary character slot 11 loads each model. The model creation
+path in `D3DIMSoultreeCharacter::BuildModel` calls the actual
+`D3DIMSoultreeObject` constructor at `0x00445b29`, then stores its returned
+primary address at character `+0x1a0` (`0x00445b45`). Only the subsequent,
+separate `GameObject` attachment adds `0x0c` (`0x00445b74`). Clone construction
+also stores the primary model pointer. Retail RTTI confirms
+`D3DIMSoultreeObject -> SoultreeObject` at offset zero and its `GameObject`
+base at offset `0x0c`. The setter calls retain the primary address loaded from
+`+0x1a0`; no secondary-base adjustment belongs at these boundaries.
+
+The three position calls are at `0x00499414`, `0x004995dc`, and `0x00499774`.
+`Vector3` and `Vec3` are twelve-byte xyz records with components at `0/4/8`.
+The old pointer and canonical reference pass the same address; the explicit
+cast does not copy the value or broaden the provisional class identity claim.
+
+The axes calls are at `0x0049943b`, `0x00499603`, and `0x00499795`. The old
+view declared seven floats followed by an integer. The actual provider takes
+six floats followed by **two integers**, `orthogonalize` and `keepZ`. At all
+three callers the seventh old argument was literal `+0.0f`, represented by the
+same four zero bytes as canonical integer `0`. The calls now pass `0, 1` for
+those two flags. The full eight-word argument sequence and `ret 0x20` remain
+unchanged. This evidence does not imply arbitrary float and integer arguments
+are interchangeable.
+
+### Validation
+
+Run with the private retail image and authentic VC6 SP3 available:
+
+```powershell
+$env:PYTHONPATH = '.;tests'
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python -m unittest test_garage_setter_connections -v
+```
+
+The regression checks 202 complete strict caller/provider cases, including
+all 26 registered character-model producer methods and `KrustyUI::Create`
+(exact in krustyui.cpp). Reconstructed callers
+compile without an extra project include directory, as in their normal gate.
+
+The native fixture executes unchanged extracted production definitions of
+`SetPosition`, `SetAxes`, `SetAxesPtr`, `InvalidateWorldMatrix`,
+`InvalidateSiblingChain`, and `MarkSubtreeDirty`. Each extracted body and its
+actual full-production-TU body independently matches its complete retail
+extent, making twelve strict checks. Their math dependencies are the actual
+production `VectorCalls.cpp`, `CrossProduct.cpp`, and `FastMath.cpp`, including
+initialization of the reciprocal-square-root table. No dependency is scripted.
+
+The 8,192 native cases cover external and overlapping position input,
+translation preservation, unit and nonunit axes, both flags, independent
+numerical rotation checks, and cache invalidation across ancestors, children,
+a grandchild and siblings. Full raw node storage is compared, including the
+receiver's sibling that must remain untouched. Native declarations check
+both scene views' field offsets, the actual provisional character's model
+pointer offset, vector layout, and primary versus secondary conversions.
+These are bounded setter tests, not an end-to-end garage loading test.
+
+Private baseline/current comparisons also preserve every nondebug section and
+relocation destination of `krustyui.cpp` and the then-standalone `KrustyUI::Create` sample:
+326 sections and 1,853 relocations, under only the two external name changes.
+Generated objects and comparison reports remain private under
+`work/game-build/garage-setters32`.
+
+The isolated real link in `work/game-build/build-8rs279x_` removes exactly
+these two missing names (344 to 342). The final composition preserves all
+224 prior production objects: 10,504 nondebug sections and 45,410 relocations,
+under only these two substitutions. This includes every shared-header consumer.
+
+The extra declaration also renumbers thirteen compiler-local labels in the
+unadmitted BikeRace aggregate's Tick. An old-header/current-header comparison
+preserves its complete 5,980-byte body, all 253 relocation destinations, and
+all 206 nondebug aggregate sections with 1,929 relocations. The race-event
+regression identifies defined local labels by their COFF section and offset;
+label spelling is not destination identity. Bytes, addends and destinations
+remain part of the fingerprint. Private evidence is
+`work/game-build/garage-setters32/race-header-preservation.json`.
+
+### Remaining boundary
+
+The garage now calls `ProjectedShadow::Init` directly (the `UnknownKrustyUIShadow`
+view is retired). That body remains an unadmitted nonexact sample
+(src/krusty2/ProjectedShadow.cpp). Its texture/camera allocation,
+renderer-state changes and cleanup paths require their own complete review.
+Neither these setter connections nor strict neighboring shadow methods prove
+that initialization path or complete startup, menus and racing.
+
+## Shadow scene getter connections
+
+`D3DIMSoultreeShadow` now queries its caster through the existing canonical
+scene-node getters. The production visibility method and the separate
+nonadmitted sample each contain one call to each getter. The changes replace
+two unresolved provisional method names without adding bodies or wrappers.
+
+| Existing `SoultreeObject` provider | Retail VA | Full VC6 extent |
+| --- | --- | --- |
+| `GetMatrixIn(SoultreeObject*, Matrix4*)` | `0x004fca80` | 494 bytes |
+| `GetSubtreeBounds(Vec3*, Vec3*)` | `0x004fe850` | 74 bytes |
+
+Both complete providers and the production shadow slot 27 at
+`0x004468f0` / 767 bytes match retail strictly with relocations resolved.
+Their source ownership remains the existing `soultree.cpp`; the shadow methods
+remain in the existing `D3DIMSoultreeShadow.cpp` reconstruction. Semantic method
+names are inferred from their behavior, not recovered original declarations.
+
+### Pointer and argument evidence
+
+The garage loads a character's model pointer from `+0x1a0` at `0x00499504`,
+passes that unchanged pointer to `D3DIMSoultreeShadow::Attach` at `0x00499511`,
+and Attach stores it to the receiver's caster field `+0x2c` at `0x004468db`.
+The model producer and RTTI evidence described in
+[SOULTREE.md](#garage-scene-setter-connections) identify this as
+the primary `D3DIMSoultreeObject` address. Its `SoultreeObject` base is at zero;
+its distinct `GameObject` base is at `+0x0c`. These getter calls must retain the
+primary address, with no secondary-base adjustment.
+
+Production calls at `0x0044691f` and `0x00446937` pass a null reference frame,
+a writable 64-byte matrix buffer, and two writable twelve-byte xyz buffers.
+The matrix is an explicit output argument, not a hidden aggregate return.
+Native checks compile the actual local matrix/caster declarations extracted
+from the production caller and verify matrix size, translation/final-component
+offsets, and the caster's `+0x14c` flag. Vector layout and the receiver's
+`+0x2c` caster offset are also checked. The casts connect these specific
+boundaries; they do not assert complete equivalence of every provisional view.
+
+The source adds only narrow `Vec3`, `Matrix4` and scene-node declarations.
+It retains the local matrix product and its operand order, private constants,
+other camera/clipper declarations, and the existing caster flag access.
+
+### Preservation and native checks
+
+The private before/after comparison covers both complete objects:
+`src/krusty2/D3DIMSoultreeShadow.cpp` and the independently written
+`src/krusty2/D3DIMSoultreeShadow.cpp`. All 54 nondebug
+sections and 183 relocation records retain their raw bytes and destination
+section/offsets under only the two documented external name changes.
+
+The retained regression checks 83 full strict functions, including all
+registered source shadow and scene-node methods. Both nonadmitted sample
+fingerprints remain identical before/after relocation resolution:
+
+| Sample | Retail extent | Candidate extent | Matching positions |
+| --- | --- | --- | --- |
+| Slot 29, `0x00446c30` | 771 | 771 | 739 |
+| Slot 30, `0x00446f40` | 1,524 | 1,485 | 180 |
+
+Neither sample is promoted or repaired. In particular, slot 30's conversion
+behavior and slot 29's matrix scheduling remain separate open work.
+
+**6,144 native cases pass.** The fixture executes unchanged extracted production
+getters and their real scene/math dependencies: `UpdateWorldMatrix`,
+`LocalToWorldDirection`, `LocalToWorldPoint`, `UpdateSubtreeBounds`,
+`AccumulateBounds`, the out-of-line vector constructor and
+`CollisionMatrixMultiply`. Each of these nine bodies is independently strict
+in its complete production object and its extracted test object (18 checks).
+No helper is scripted and no retail machine code is embedded in the fixture.
+
+Tests cover the null-frame matrix path used by the shadow, valid and invalid
+world caches, parent/child/grandchild traversal, empty and populated subtree
+bounds, cached versus refreshed bounds, matrix output aliasing its source,
+and shared center/extent output storage. Independent matrix multiplication
+and corner-based bounding-box expectations check the results for bounded
+integer translations and signed diagonal rotations. All node and output bytes,
+including guards, are compared. The fixture preserves the provider's observed
+behavior of leaving `subtreeDirty` set after refresh. It does not claim arbitrary
+floating-point coverage or execution of GetMatrixIn's nonnull-frame path.
+
+```powershell
+$env:PYTHONPATH='.;tests'
+$env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
+python -m unittest test_shadow_getter_connections -v
+```
+
+Private evidence remains under `work/game-build/shadow-getters33`; it is not a
+committed game asset or substitute implementation. Shadow initialization,
+visibility clipper `TestBox`, and the unfinished shadow update methods remain
+unresolved or nonadmitted. These two connections do not establish complete
+shadow rendering, menus or racing.
+
+Before the game linked, the isolated real link in
+`work/game-build/build-_0ekrczz` compiled 226 translation units and removed
+exactly these two missing names: 341 to 339, with no new unresolved symbols.
+
+## Soultree hierarchy loading, cloning and reset connections
+
+The rendering declaration of SoultreeObject now names five primary virtual
+methods consistently with the existing soultree.cpp implementations. Its
+D3DIMSoultreeObject overrides use the same names, preserving the override
+relationships and slot order. These are declaration and call connections;
+none of the provider algorithms changes. Semantic names remain inferred.
+
+| Primary slot | Shared method | Base entry / complete bytes | Rendering override / complete bytes |
+| ---: | --- | --- | --- |
+| 2 | LoadHierarchy | `0x4fdc00` / 433 | `0x43f950` / 1,257 |
+| 3 | LoadHierarchyFromParameters | `0x4fddc0` / 605 | `0x43fe40` / 543 |
+| 6 | ResetLocalMatrices | `0x4fec70` / 83 | `0x4450c0` / 280 |
+| 7 | CloneFrom | `0x4feb10` / 24 | `0x444560` / 1,234 |
+| 8 | CopySubtree | `0x4feb30` / 252 | `0x444b60` / 263 |
+
+All ten complete bodies match retail strictly with relocations resolved.
+Each override has one direct call to the corresponding base implementation.
+Retail primary tables `0x557c18` and `0x5513ec`, emitted table relocations,
+constructor layouts and RTTI agree on these slots and the unchanged primary
+receiver. GameObject is a separate base at `+0xc`; it is not the receiver for
+these hierarchy operations. No adjustor thunk or forwarding wrapper is added.
+
+### Stream boundary and retained behavior
+
+LoadHierarchy now accepts the existing FileStream declaration and
+its eleven Read sites call the supplied provider at `0x461640`. The stream
+pointer, destination buffers, item sizes and counts remain unchanged. The
+private SoultreeFileStream stand-in is removed. This does not make Read exact:
+its existing [reviewed nonexact implementation](FILESTREAM.md#functional-build-review)
+is in `src/krusty2/FileStream.cpp`, tagged `//! nonmatching`. The separate native stream suite checks
+12,390 scenarios, including nested streams, buffering, decoding and failures.
+
+Binary loading retains its 256-entry local node array, virtual node factory,
+field reads, parent-index allocation and hierarchy attachment. It still
+ignores the Read return values; no new input validation or cleanup is implied.
+Parameter loading retains its row order, parent-name matching and saved-parent
+restoration. Cloning clears the destination's parent, copies node fields and
+recurses through later siblings and children using the same virtual factory.
+Reset clears world validity and installs local identity matrices recursively;
+the rendering override still rebuilds the LOD vertex positions before invoking
+the base reset. The nonadmitted race sample's virtual reset call uses the same
+slot and receiver after the name change.
+
+### Verification
+
+Fresh same-path VC6 compilations of published `799f6e9d` and the changed source
+preserve all **448 nondebug sections and 2,939 relocations** in the canonical
+scene/model units and both D3DIM and BikeRace sample aggregates. Bytes, section
+attributes, relocation addends and destinations are unchanged under the
+explicit method/stream name substitutions. No instruction or filename
+normalization is needed. Private evidence is in
+`work/game-build/soultree26/{objects,renames}.json`.
+
+`tests/test_soultree_hierarchy_connections.py` checks **116 complete strict
+bodies**, all five direct base calls, eleven stream reads, both primary table
+slot sets, RTTI and actual header layouts. Separately compiled rendering and
+physics views produce identical dispatch code for all five slots and preserve
+the `+0xc` GameObject conversion. Two complete nonexact rendering sample bodies
+retain their independently captured resolved fingerprints.
+
+Before the game linked, the isolated real build `build-jkbvgguc` compiled
+**214/214** translation units and removed exactly six unresolved names, reducing
+**393 to 387**, without adding new unresolved names. This establishes source
+linkage connections, not integrated scene loading, menus or racing.
+
+```powershell
+$env:PYTHONPATH='.'
+$env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
+python tests/test_soultree_hierarchy_connections.py
+python tests/test_filestream_behavior.py
+python tools/build_game.py -j6
+```
+
+## Vehicle camera and audio model connections
+
+The former `UnknownVehiclePart` view in `VehicleCamera.h` duplicated six
+existing scene-node providers. VehicleCamera, BikeCamera, KrustyBikeCamera,
+AuralScape, RaceSound and TrackOverlay now use `SoultreeObject` pointers.
+The pointer-only headers forward-declare the class; the caller implementations
+include the render-side declaration in `D3DIMSoulTree.h`.
+RaceView retains `UnknownVehiclePart` as a typedef to `SoultreeObject`, not a
+second class. Keeping this local compatibility name preserves VC6's code
+generation for ProCircuitProcs through TrackGame.h: replacing the race-view
+name directly changed nine positions in the 756-byte `AddCircuitRow` body
+at `0x004d59a0`. The alias restores its complete strict match and emits the
+same canonical scene-node method symbols.
+
+| Existing provider | Retail VA | Complete bytes | Source |
+| --- | --- | ---: | --- |
+| `SoultreeObject::GetAxes` | `0x004fc4f0` | 71 | `src/krusty2/soultree.cpp` |
+| `SoultreeObject::GetPosition` | `0x004fc970` | 33 | same |
+| `SoultreeObject::GetPositionIn` | `0x004fc9a0` | 134 | same |
+| `SoultreeObject::FindByName` | `0x004fdae0` | 84 | same |
+| `SoultreeObject::ClearFlag14c` | `0x004fdb50` | 11 | same |
+| `D3DIMSoultreeObject::ClearScreenRects` | `0x004444e0` | 55 | `src/krusty2/D3DIMSoulTree.cpp` |
+
+The identity evidence is the full decoded caller/provider behavior and resolved
+direct calls, supported by retail RTTI and layouts. The node's first-child link
+is at `+0x140`. Its local/world matrices are at `+0xb8/+0xf8`.
+`GetPositionIn` takes a node-relative frame pointer, not an integer index; these
+callers pass null for world space. `GetPosition` writes the local translation
+to its explicit output buffer and returns that same pointer in EAX. The callers
+ignore the return. `GetAxes` writes local matrix rows three and two, accepting
+null output pointers independently. Existing `Vector3` locals remain in place
+and cross the `Vec3*` interface through explicit casts; both representations
+contain the same three consecutive floats.
+
+`ClearScreenRects` is a derived render helper. Only BikeCamera's two model-root
+calls cast to `D3DIMSoultreeObject*`; the helper clears the two rectangles at
+`+0x298/+0x2a8` and calls `SetFlag14c`. Retail RTTI gives the derived class's
+SoultreeObject/QuadTreeObject bases at zero and its GameObject base at `+0x0c`:
+COLs `0x0055b2b8/0x0055b248`, vtables `0x005513ec/0x0055137c`. SoultreeObject's
+own COLs are `0x0055f030/0x0055eff0`, vtables `0x00557c18/0x00557c40`, with the
+same object offsets. The existing render declaration preserves this multiple
+inheritance. The separate flat physics declaration in
+`src/krusty2/SoultreeObject.h` is not included in these render callers;
+unifying the two complete class views remains separate work.
+
+The local containing vehicle, rider and racer views remain provisional. This
+connection does not establish their full types or original translation-unit
+ownership. Semantic helper names are reconstructed names. The complete node
+pointer parameter also rekeys `SoultreeSoundEmitter::CreateFollowing` at
+`0x004029f0`; canonical and partial SceneManager sample bindings follow that
+same provider. The SceneManager near misses remain samples.
+
+`test_vehicle_model_connections.py` compiles the six callers, D3DIMSoulTree,
+SceneManager, soultree.cpp and layout assertions with authentic VC6 SP3. It
+also compiles ProCircuitProcs to cover the indirect header consumer. It
+checks 405 complete calibration cases with relocation resolution, all six
+provider extents above, real COFF definitions/imports, and independently parsed
+retail RTTI. It additionally compiles the partial SceneManager sample to check
+its `CreateFollowing` relocation without claiming its bodies exact. No provider
+body, object lifetime or runtime fallback is added. Before the game linked,
+this removed six missing link names.
+
+```powershell
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python -m unittest discover -s tests -p test_vehicle_model_connections.py -v
 python tools/build_game.py -j6
 ```

@@ -33,7 +33,7 @@ constructor at `0x00445cf4`, Attach at `0x00445d46`, and CopyFrom at
 `0x005000f0`; the existing providers match all 164, 103 and 295 bytes.
 The controller passes the model's D3DIMSoultreeObject members (render
 context, texture manager and options) into the typed material interface; allocation size and ownership
-operations are unchanged. See [the shared loader connection](TEXTURE_LOADER_CONNECTIONS.md)
+operations are unchanged. See [the shared loader connection](TEXMAP.md#shared-texture-loader-declaration)
 for the caller and layout regression checks.
 
 ## Function names

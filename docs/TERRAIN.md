@@ -38,7 +38,7 @@ python tools/run_physics_samples.py --strict --source src/krusty2/Terrain.cpp \
   targets are tier 1 (Seek `0x00461340`, Read `0x00461640`), the names tier 3.
 - `TerrainSurfaceBase` and `TerrainSurface` are views of PCTextureMap and
   ManagedTexture, and `TerrainSurfaceRegistry` of ManagedTextureGroup
-  ([TERRAIN_TEXTURE_CONNECTIONS.md](TERRAIN_TEXTURE_CONNECTIONS.md)).
+  ([TERRAIN.md](#terrain-texture-construction)).
   CreateSurface (slot 4) takes seventeen stack arguments and LoadSurface
   (slot 5) fifteen; their parameter names come from PCTextureMap.h's
   CreateSurface and TextureMap.h's LoadSurface, the other slot names from
@@ -55,7 +55,7 @@ python tools/run_physics_samples.py --strict --source src/krusty2/Terrain.cpp \
   is CreatePalette (Load passes 0x44, DDPCAPS_8BIT | DDPCAPS_ALLOW256, and
   256 entries). OnControlPress's F9 copies the render context's current
   camera into the frozen visibility camera
-  ([FROZEN_CAMERA_CONNECTIONS.md](FROZEN_CAMERA_CONNECTIONS.md),
+  ([VISIBILITYQUADTREE.md](VISIBILITYQUADTREE.md#frozen-visibility-camera-lifecycle),
   [Data](#data)).
 - `TerrainDevice` is the render target's IDirect3DDevice7 at 0x50, up to
   ValidateDevice (slot 38; SetTexture is 35), whose parameter
@@ -284,3 +284,446 @@ partial sum `h`: VC6 compiles one `a + b + c` expression to `(b + c) + a`.
 set. It has no external relocations; it writes the height field's lowest
 and highest heights times the cell size through whichever pointer is not
 null and pops eight bytes. All 41 bytes match.
+
+## Terrain caller connections
+
+Three provisional method names now call the existing canonical Terrain
+definitions. Each caller includes `src/krusty2/Terrain.h` and casts
+only at the evidenced call boundary; partial views and all other operations
+remain unchanged. No wrapper, replacement provider or alternate Terrain class
+was added.
+
+| Caller | Retired method view | Canonical provider | Full extent |
+| --- | --- | --- | --- |
+| Grid1 texture eviction callbacks | `Grid1Terrain::RetireOwnedObject` | `Terrain::RetireOwnedObject`, 0x005057d0 | 83 bytes |
+| QuarryStuntEvent detail controls | `OverlayTerrainView::SelectQuality` | `Terrain::SelectQuality`, 0x00507960 | 129 bytes |
+| NameOverlay visibility test in TrackOverlay | `OverlayTerrainView::CastSegment` | `Terrain::CastSegment`, 0x00506e90 | 1654 bytes |
+
+### Boundary evidence
+
+Confirmed retail RTTI identifies Terrain's primary GameObject base at zero and
+its GroundFogableObject base at +0x2c (COL 0x0055f338). That establishes the
+canonical inheritance, not the identity of every provisional view by itself.
+The connections also use the original receiver-producing instructions, direct
+calls and complete caller byte matches:
+
+- Grid1's callbacks at 0x0047ca00 and 0x0047ca40 obtain the node's terrain,
+  retire its built texture and clear the texture/age fields. The node constructor
+  retains its supplied terrain pointer. The view's focal length at +0x70 and
+  texture table at +0x544 match Terrain. The actual provider searches the live
+  pointer array at +0xcb8, shrinks its count at +0xcbc, swaps in the last live
+  entry, and keeps the retired pointer immediately after the live prefix.
+- QuarryStuntEvent's control handler at 0x004e0ce0 changes the detail setting
+  and supplies its `eventTerrain` directly. The event loader creates Terrain
+  with 0x00505830 and loads it with 0x005059d0. The provider preserves the
+  existing quality table, detail override and dirty-distance behavior.
+- NameOverlay's 0x00519000 visibility test supplies the event's terrain, the
+  camera eye position, target point and a local hit vector. Its integer return
+  remains the hit/occlusion result. `Vector3` and `Vec3` are each three
+  floats at offsets 0/4/8; the two input pointers remain const and the third
+  remains writable. The thiscall receiver and all six stack arguments are
+  unchanged. Terrain's segment cast scales and clips the segment, calls its
+  height-field interface and writes the world-space hit on success.
+
+These are specific method-boundary connections. They do not merge the whole
+`Grid1Terrain` or `OverlayTerrainView` declarations with Terrain or infer equivalence
+of unrelated virtual slots.
+
+### Verification and remaining dependencies
+
+With native `VC6_ROOT` and the hash-pinned private `MCM2_EXE` configured:
+
+```powershell
+$env:PYTHONPATH = '.'
+python tests/test_terrain_connections.py -v
+```
+
+The regression compiles the three actual caller TUs, Terrain.cpp,
+FileStream.cpp and native layout assertions. It preserves **190** strict
+cases, proves the three full COFF function extents and retail bytes with
+resolved relocations, and checks that actual caller objects import the
+canonical providers rather than the retired names. It also retains complete
+COFF-body/named-relocation hashes for the two existing partial Terrain functions
+(`Load` and `QueryGround`); these hashes are preservation checks, not retail
+matches. Retail RTTI and native layout checks protect the selected base,
+receiver-field and vector boundaries.
+
+Reconstructed consumers and the layout fixture compile without an added physics
+include search path, matching the calibration driver. Terrain.h uses relative
+paths for its core/math dependencies, with their original include order intact.
+
+The isolated source build compiled **198/198** translation units and reduced
+unresolved names **527 to 524**, exactly these three names, with none added.
+This is not full terrain dependency closure. CastSegment's former missing
+`Vec3::operator*=` (0x0040ae00) is emitted out of line by Terrain.cpp itself,
+but its runtime height-field object still depends on the remaining game
+reconstruction. No terrain runtime integration or completed game is claimed.
+
+### Terrain stream calls
+
+Terrain::Load now calls the existing FileStream `Read`, `Seek` and
+`Tell` methods at its stream boundary. The provisional TerrainStream layout
+and Load signature remain unchanged. Both stream views are 0x134 bytes, with
+their nested stream at +0x1c and slice offset at +0x130. Load's existing
+receiver-producing instructions, all 14 reads, three seeks and one tell match
+the corresponding retail call sites. The complete retail loader is 2116 bytes;
+the current 2117-byte source loader remains nonexact.
+
+Before/after VC6 objects preserve all 84 non-debug sections' bytes, sizes,
+attributes and relocation destinations, allowing only the three externally
+renamed providers. Compiler-local labels retain their section and offset.
+Adding the stream header renumbers an EH label in Load, so its full named
+relocation fingerprint was refreshed after that comparison; its raw instruction
+hash and the complete QueryGround fingerprint are unchanged. The committed
+test checks those fingerprints, all 18 actual imports, decoded retail call
+counts, stream layouts and the existing strict caller/provider cases.
+
+Read and Seek remain the already reviewed nonexact bodies, now in
+`src/krusty2/FileStream.cpp`; Tell's complete 63-byte body is strict exact.
+The [stream differential test](FILESTREAM.md#functional-build-review) still
+passes 12,390 cases. This boundary change does not newly validate the complete
+terrain loader or claim a fully reconstructed stream hierarchy. The isolated
+real build compiles 200/200 units and removes exactly these three obsolete
+names: **522 to 519**, with no new unresolved names.
+
+### QueryGround behavior remains incomplete
+
+The five production QueryGround view names now use the canonical declaration;
+see [the caller connection proof](#terrain-query-caller-connections). That change
+preserves caller bytes and does not accept the provider's behavior.
+The existing provider at 0x00507c10 is registered as partial. Its current native
+COFF extent is **3544 bytes**, against the complete **2963-byte** retail body,
+with a separate 370-byte local conversion helper. Unresolved helper bindings
+still prevent a complete strict comparison.
+
+The [cell conversion repair](TERRAIN_CELL_CONVERSION.md) corrects the former
+truncation defect: a scaled coordinate of 1.25 now selects cell one under
+nearest rounding. It passes 278,411 native comparisons through the first
+GetCellCorners request, with masked exceptions. The complete QueryGround
+fingerprint was intentionally refreshed for that repair; it is not preserved
+from the earlier connection-only slice. A later differential run over the whole
+body repaired the smooth normal of triangle (0, 1, 3) and the height addition
+order; see [the cell conversion notes](TERRAIN_CELL_CONVERSION.md). Unmasked
+exception behavior still needs independent validation.
+
+## Terrain construction and rendering connections
+
+Terrain now calls eight existing implementations through their canonical
+declarations. No provider body changed.
+
+| Former declaration | Existing implementation | Retail entry / complete bytes |
+| --- | --- | --- |
+| `GetIdentityMatrix(TerrainMatrix*)` | `IdentityMatrix()` | `0x4a1410` / 71 |
+| `TerrainColorMapper` constructor | `ColorMapper` constructor | `0x4ddf40` / 689 |
+| `TerrainColorMapper::GetColors` | `ColorMapper::GetColors` | `0x4de270` / 4 |
+| `TerrainGridBlock` constructor | `GridBaseBlock` constructor | `0x47dc20` / 382 |
+| `TerrainShutdownObject` constructor | `DrawableGridNodeSharedTextures` constructor | `0x47c880` / 176 |
+| `TerrainShutdownObject::DrawVisible` | `DrawableGridNode::DrawVisible` | `0x480900` / 23 |
+| `TerrainShutdownObject::DrawVisibleWithDetail` | `DrawableGridNode::DrawVisibleWithDetail` | `0x480920` / 26 |
+| `TerrainShutdownObject::Shutdown` | `DrawableGridNode::ReleaseVertexBuffers` | `0x47edb0` / 441 |
+
+### Identity and call boundaries
+
+The loader's allocations retain sizes `0x18b10`, `0xd50` and `0x5c`, their
+original debug source lines, and all stack arguments. ColorMapper's constructor
+installs vtable `0x557658`; its primary BaseObject base and RGB entries at `+0x10`
+agree with the loader's stored palette pointer and 256-entry palette copy.
+GridBaseBlock's three streamed arrays and base-height member account for the
+complete `0xd50` allocation. Its constructor takes the same stream already used
+by Terrain's canonical Read/Seek/Tell calls.
+
+The shared-texture constructor installs vtable `0x553e54`. Retail RTTI puts
+DrawableGridNode and GridNode at offset zero. The stored height-field pointer
+therefore supplies the primary receiver for drawing and recursive buffer release.
+The eleven constructor arguments retain the stream, host, null parent, Terrain
+pointer, dimensions, indices and bounds pointers in their original order.
+The detail texture remains the same 32-bit argument in DrawVisibleWithDetail's
+currently provisional integer parameter. The TerrainShutdownObject view is retired:
+Terrain::heightField is now the GridNode root itself (docs/NAMING.md).
+
+The identity helper returns a 64-byte Matrix4 by value through VC6's hidden
+output argument. The Terrain constructor now expresses that return convention
+using the canonical helper and a Matrix4 view of its 64-byte matrix storage.
+The complete caller still matches all 370 bytes, including its copy from the
+returned pointer. Matrix names and complete original source ownership remain
+inferences as documented in MatrixUtil.h.
+
+### Validation
+
+The extended `tests/test_terrain_connections.py` checks all eight complete
+providers strictly, ten direct caller sites against retail, and the existing
+190 strict terrain/dependency cases. The layout fixture checks allocation sizes,
+palette offset, stream fields, grid level/shift offsets and matrix extent.
+Retail RTTI checks cover ColorMapper's BaseObject base and the shared node's
+DrawableGridNode/GridNode bases, all at offset zero.
+
+Terrain's complete constructor (370 bytes), render slot (3,173 bytes) and
+destructor (441 bytes) retain strict matches. Load remains nonexact: its complete
+2,117-byte candidate, all exception sections and relocation destinations are
+unchanged under four external-name substitutions. Its named-relocation
+fingerprint changes for those names; this is not promotion of the loader to a
+retail-byte match.
+
+The private object audit preserves all 85 Terrain nondebug sections and 517
+relocations. Across the combined terrain and bike-modifier changes, all 210
+previous production objects retain their 10,447 sections and 45,217 relocations
+under the fourteen verified external renames. This is before/after preservation,
+not proof that every production object matches retail.
+
+Before the game linked, the isolated real link compiled 210/210 translation
+units and reduced unresolved names from 447 to 439, removing exactly these eight
+with no additions. This does not establish live terrain loading, rendering or
+racing.
+
+```powershell
+$env:PYTHONPATH='.'
+$env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
+python tests/test_terrain_connections.py
+python tests/test_terrain_sampling_connections.py
+python tools/build_game.py -j6
+```
+
+## Terrain query caller connections
+
+Nine translation units now call the existing `Terrain::QueryGround` through
+its canonical declaration instead of five unresolved provisional method names.
+The complete caller bodies retain their instructions and argument order; the
+change replaces the external COFF destination names at 23 call sites.
+
+| Consumer | Calls |
+|---|---:|
+| FollowCamera slot 47 | 1 |
+| VehicleCamera slots 35 and 68 | 2 |
+| KrustyBikeCamera slot 52 | 1 |
+| AuralScape tick | 1 |
+| EcoSystem authored placement | 1 |
+| RunwayLights tick | 5 |
+| Placement square clamp | 4 |
+| BikeRace track drawing | 6 |
+| FollowCamera tick candidate | 2 |
+
+Each retail call targets `0x00507c10`. The receiver is the primary Terrain
+pointer; explicit boundary casts preserve its address. The existing vector
+views retain their separate declarations and three-float layouts. The first
+argument is writable position storage; the second is an optional normal
+output, followed by the flat-shading integer and optional material-byte output.
+AuralScape now passes its material pointer directly instead of casting it to
+an integer. All four arguments occupy the same stack slots as before.
+
+Terrain and EcoSystem previously declared `GroundFogableObject` independently.
+Their identical four-byte declaration now lives in one header so the actual
+Terrain declaration can be included by EcoSystem. Both primary RTTI hierarchies
+identify this nonpolymorphic base at `+0x2c`; its complete nine-byte constructor
+at `0x004aae20` stores one zero word. The field's semantic role remains
+provisional. Other partial views and class ownership claims are unchanged.
+
+### Evidence and limits
+
+`tests/test_terrain_query_connections.py` checks both RTTI hierarchies, the
+constructor bytes, native layouts, all 23 retail call destinations and COFF
+imports, and **289 strict caller comparisons**. It also pins the complete
+3,255-byte QueryGround candidate and its named relocations. That provider
+remains nonexact; this connection does not establish correct terrain behavior
+or a functioning source-built game.
+The original connection-only slice preserved a 3,321-byte provider with a
+truncating cell conversion. A separate [conversion repair](TERRAIN_CELL_CONVERSION.md)
+now passes 278,411 native cases through the first cell request and refreshes
+that fingerprint. Full interpolation and unmasked exceptions remain unverified.
+The separate FollowCamera tick regression continues to script the terrain
+boundary, now through the canonical method signature.
+
+The private `work/game-build/ground19-objects.json` comparison preserves every
+non-debug section and relocation across all nine callers under the five
+explicit external-name substitutions. Defined local targets are compared by
+section and offset. This includes partial candidate bodies, not only registered
+strict functions. No provider code, runtime dispatch shim or linker alias is
+introduced.
+The shared header renumbers Load's compiler-generated EH target from `$L4894`
+to `$L4895` at relocation offset 3. Its target section and offset, and every
+instruction byte, remain unchanged. The named fingerprint was refreshed only
+after the complete object comparison verified that identity.
+
+Before the game linked, the isolated real build `build-pyjmj3h2` compiled
+**204/204 translation units** and removed exactly those five unresolved names:
+**492 to 487**, with none added. This does not establish actual terrain loading,
+normals/materials or camera/audio/placement integration.
+
+```powershell
+$env:PYTHONPATH = '.'
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python tests/test_terrain_query_connections.py -v
+```
+
+## Terrain and collision-tree sampling providers
+
+Terrain's cell query now calls the existing GridNode corner sampler, vector
+dot product and triangle-normal providers. Both collision-tree builders use
+the same triangle-normal declaration. These connections replace four missing
+call-view names while preserving every instruction and relocation addend in
+the complete caller objects.
+
+| Existing provider | Retail VA | Complete strict extent |
+| --- | --- | --- |
+| `GridNode::GetCellCorners` | `0x00483910` | 1067 bytes |
+| `Vec3DotCall` (QueryGround: `TerrainDotInline`, through TerrainNormalize) | `0x0040ae30` | 29 bytes |
+| `TriangleNormal` | `0x004a11e0` | 281 bytes |
+
+Terrain's loader constructs DrawableGridNodeSharedTextures, whose retail RTTI
+places GridNode at primary offset zero. The existing height-field pointer is
+passed unchanged to GetCellCorners. Its five stack arguments are the two cell
+indices and three output arrays. The provider returns an integer; QueryGround
+continues to ignore it. heightField is the GridNode root, so the call needs no view.
+
+The terrain code uses the shared Vec3 (TerrainVec3, which GridVec3 had folded into,
+was folded into Vec3 in turn). TreeVec3, Vector3 and Vec3 retain
+their separate layouts and inline arithmetic. All are three consecutive floats. Explicit boundary
+casts preserve the original pointers, including null normal outputs.
+MatrixUtil and Griddraw declarations introduce no additional dynamic
+initializers in either caller. Original type names remain unproven.
+
+The private `terrain-math-round21-preservation.json` report preserves **125
+complete nondebug sections and 785 relocations** across Terrain.cpp and
+BoundingBoxTreeBuild.cpp under the four external-name substitutions. Local
+targets retain their section identity and offset. This includes the entire
+**3587-byte nonexact QueryGround** and **2117-byte nonexact Load**. Load's EH
+label changes from `$L4924` to `$L5863`, both section 29 at offset 182; named
+fingerprints are refreshed only after verifying that identity.
+
+Real build `build-sn4odjja` compiles **207/207 units** and removes exactly those
+four names: **475 to 471**, with none added.
+
+### Missing in-place scale operators
+
+`src/krusty2/VectorScaleAssign.cpp` supplies the two existing out-of-line
+call signatures used by Bike steering and Terrain's segment-hit conversion.
+Both complete **33-byte** bodies match `0x0040ae00`. They multiply each float
+component in place and return the receiver reference, preserving the thiscall
+receiver and four-byte scalar argument. There are no wrappers, linker aliases
+or dynamic initializers.
+
+The source grouping and Bike/Terrain call-view names remain provisional.
+Identity rests on the three decoded Bike steering calls and Terrain's decoded
+segment-hit call, their input/output behavior and complete provider matches;
+the shared retail address alone does not establish an original class identity.
+Bike's unchanged declaration now lives in a shared header. All **242 nondebug
+sections and 1089 relocations** in its object remain identical.
+
+After the garage shadow connections, real build `build-l99te5t5` compiles
+**208/208 units** and removes only these two names: **464 to 462**.
+
+### Native evidence and limits
+
+`tests/test_terrain_sampling_connections.py` passes **51 strict provider/BVH
+comparisons**, decoded caller checks, retail RTTI and native layout assertions.
+It links the actual complete GridNode and VectorScaleAssign production objects
+into its native fixture. Reference methods execute unpatched. The sampler has
+no scripted callees; its unexercised segment virtual fails immediately.
+
+The **69,699 sampler cases** cover leaves, two levels of descent, missing child
+tables/entries, positive upper-bound clamping, optional output arrays, signed
+normal bytes, relief/height scales and full storage preservation. Four x87
+rounding modes and three precision modes include zero, subnormal, infinity
+and NaN scales. Return values, access-fault details, control words and sticky
+flags are compared. Independent expectations check corner order, heights,
+surface values and missing-cell defaults. Retail's missing-cell branch writes
+through a null surface output; that existing fault is retained and checked.
+Arbitrary negative child indices and unmasked FP traps are outside this proof.
+
+The **48,792 scale comparisons** exercise both actual providers with edge and
+deterministic raw float patterns under all rounding/precision modes. They
+compare surrounding storage, returned receiver pointers and FP state; an
+independent ordinary scaling example also checks both definitions.
+
+The existing **278,411 first-cell conversion cases** still pass through the
+canonical sampler signature, with production/extracted body identity checked.
+Neither regression executes the complete QueryGround interpolation pipeline.
+Full interpolation, normals/material selection, actual terrain loading and
+rendering still require validation. The executable continues to fail its link.
+
+```powershell
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+$env:PYTHONPATH = '.'
+python -m unittest discover -s tests -p test_terrain_sampling_connections.py -v
+```
+
+## Terrain texture construction
+
+Terrain's loader and pooled-surface allocator now construct the existing
+`PCTextureMap` and `ManagedTexture` classes and register managed textures
+through `ManagedTextureGroup::AddTexture`. These replace three unresolved
+constructor/method names belonging to provisional terrain views.
+
+| Provider | Retail address | Complete strict bytes |
+|---|---:|---:|
+| `PCTextureMap(TextureMapManager*, int)` | `0x004c5f00` | 46 |
+| `ManagedTexture(TextureMapManager*)` | `0x00510500` | 123 |
+| `ManagedTextureGroup::AddTexture(ManagedTexture*)` | `0x0050c6c0` | 145 |
+
+All three implementations already exist in canonical source. This change
+adds no provider bodies or aliases. Allocation expressions use the complete
+canonical classes; explicit casts retain Terrain's partial surface view for
+its existing virtual calls. No shared header, vtable, inheritance declaration
+or virtual-call signature changes.
+
+### Identity and call boundary
+
+The PCTextureMap constructor writes vtable `0x00555fec`, whose COL at
+`0x0055e440` identifies PCTextureMap, TextureMap and BaseObject at offset zero.
+The ManagedTexture constructor writes `0x00558430`; COL `0x0055f4c8` adds
+ManagedTexture above the same chain, also at offset zero. Native VC6 checks
+the canonical and provisional sizes, `0x80` and `0xbc`, and the common
+average-color and texture-surface fields at `0x3c` and `0x74`.
+
+The complete retail `Terrain::AcquireOwnedObject` (`0x00505600`, 455 bytes)
+and `Terrain::Load` (`0x005059d0`, 2,116 bytes) each allocate both sizes and
+call the corresponding constructors. Each calls `0x0050c6c0` once for the
+managed branch. They pass the original manager pointer and unchanged group
+receiver/texture pointer. Constructor results need no base adjustment.
+
+`TerrainSurfaceDesc` remains a partial view of the 24-byte texture choice:
+its manager and registry at offsets zero and four correspond to
+`TextureContext::manager` and `opaqueGroup`. Terrain copies that
+registry pointer to its `+0x38` field. ManagedTextureGroup's own RTTI
+(`0x0055f418`, vtable `0x005583c0`) identifies its BaseObject base at offset
+zero. Its actual AddTexture implementation manages the texture list, shares
+the first 8-bit palette with cache pages, stores the current frame, and sets
+the texture's `+0x90` group pointer. The connection preserves that complete
+provider and its existing dependencies. Semantic names and the incomplete
+terrain views do not become complete original source declarations.
+
+### Validation
+
+`tests/test_terrain_texture_connections.py` decodes the retail COLs, base
+descriptors, constructor vptr writes and both callers' allocation/call
+sequences. It compiles the native layouts, checks all three actual COFF
+providers/imports, and preserves **106 strict caller/provider comparisons**.
+The existing terrain regression also passes all 190 comparisons.
+
+Private before/after objects preserve all **116 non-debug sections and 587
+relocations** across Terrain.cpp (TerrainSupport.cpp merged in). Section bytes,
+relocation sites/types/addends and destinations remain identical under the
+three explicit external-name substitutions; compiler-local targets are
+compared by section and offset. This includes complete partial functions:
+the 2,117-byte Load candidate and then-3,321-byte QueryGround candidate are
+unchanged by these connections, without being claimed as retail matches.
+The subsequent [cell-conversion repair](TERRAIN_CELL_CONVERSION.md) intentionally
+changes QueryGround and refreshes its fingerprint. Load's retained named
+relocation fingerprint changes only to reflect the canonical provider names.
+Private evidence is in `work/game-build/texture-round18-preservation.json`,
+`texture-renames.json` and `check_texture_objects.py`.
+
+Before the game linked, the isolated real build `build-pcc4h93e` compiled all
+202 translation units and removed exactly these three unresolved names:
+**503 → 500**, with none added. These checks establish the narrow construction
+and registration connections, not actual DirectDraw surfaces, resource lifetime
+or rendered terrain.
+
+```powershell
+$env:PYTHONPATH = '.'
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python -m unittest discover -s tests -p test_terrain_texture_connections.py -v
+```

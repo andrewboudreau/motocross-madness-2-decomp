@@ -27,7 +27,7 @@ public:
     void UpdateThrottle(float dt, int engaged, unsigned char disengaged);
     void AutoShift(int throttleOn, float speed);
     // Counts the shift timer down to zero (inline in Vehicle::SimulateFrame).
-    //! codegen: an inline taking dt, so dt loads before the timer -> VEHICLE_GEARBOX_CONNECTIONS.md#tickshifttimer
+    //! codegen: an inline taking dt, so dt loads before the timer -> VEHICLE.md#tickshifttimer
     void TickShiftTimer(float dt)
     {
         if (shiftTimer != 0.0f) {
@@ -41,7 +41,7 @@ public:
                                float reverseForce, Vector3* force, float* magnitude);
 
     // The curve values at currentRpm.
-    //! codegen: these two inline, as in retail -> VEHICLE_GEARBOX_CONNECTIONS.md#the-curve-lookups
+    //! codegen: these two inline, as in retail -> VEHICLE.md#the-curve-lookups
     float TorqueAtCurrentRpm() const
     {
         int i = 0;
