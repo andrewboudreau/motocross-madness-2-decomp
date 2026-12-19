@@ -14,7 +14,7 @@ and library identity are separate claims).
 
 | # | Claim | Check |
 |---|---|---|
-| 1 | **Complete.** Every retail game function and game data object has canonical source in its original unit. Nothing links from `samples/` or a bring-up folder, and there are no link aliases. | `rebuild_coverage` unattributed 0; `config/game_build.json` has no `candidate_sources`, bring-up units or `link_aliases`; `.CRT$XCU` 351 entries in retail order; `.rsrc` built; bound data 0 differing bytes |
+| 1 | **Complete.** Every retail game function and game data object has canonical source in its original unit. Nothing links from `samples/` or a bring-up folder, and there are no link aliases. | `rebuild_coverage` unattributed 0; `config/game_build.json` has no `candidate_sources`, bring-up units or `link_aliases`; `.CRT$XCU` 352 entries in retail order; `.rsrc` built; bound data 0 differing bytes |
 | 2 | **Faithful.** Every function is strict-exact or an *accepted near miss* (defined below). | linked census: every nonexact body has a registry row with diagnosis R or S, a search record and a passing behaviour proof; calibration, physics, audit and sentinels green |
 | 3 | **Working.** The source-built game plays like retail. | both trial tracks state-identical to retail under the fixed clock (`runtime/d3drm/replay.c`); 20 race-to-menu round trips without a fault; #36 closed |
 | 4 | **Reads like the original.** One flat `krusty2` folder of retail-named units in retail link order, period C++ in the developers' voice, names from evidence. | style lint baseline 0; unit manifest checks (exact names, link order, function order); no view types or vector puns except rows the bytes block, each with a `//! codegen` tag and a doc row |

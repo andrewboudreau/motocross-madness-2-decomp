@@ -665,8 +665,9 @@ how to reproduce them are in [HANDOFF.md](HANDOFF.md)):
 - The linked census (`tools/linked_accuracy.py --strict`) scores every bound
   function of the build; its counts are on the [progress page](STATUS.md#current-indicators), and the functions
   that differ are listed in [NONEXACT.md](NONEXACT.md).
-- Still open ([ROADMAP.md](ROADMAP.md) W3): 76 link aliases and 390 static
-  initializers (`.CRT$XCU` entries) against retail's 351.
+- Still open ([ROADMAP.md](ROADMAP.md) W3): 71 link aliases and 358 static
+  initializers (`.CRT$XCU` entries) against retail's 352
+  ([the count against retail](UNITS.md#count-against-retail)).
 - With a game copy to take the icon from, the build links retail's resources;
   the `.rsrc` section equals retail's apart from its address
   ([Resources](#resources)).
