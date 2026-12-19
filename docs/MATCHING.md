@@ -183,8 +183,10 @@ definition counts), [PATTERN_CORPUS](compiler/PATTERN_CORPUS.md) (x87 forms),
 [ZERO_REGISTER](compiler/ZERO_REGISTER.md), [SHRINK_WRAP](compiler/SHRINK_WRAP.md),
 [CROSS_JUMP](compiler/CROSS_JUMP.md) (which copy of a merged tail survives),
 [INLINE_BUDGET](compiler/INLINE_BUDGET.md) (when VC6 calls an inline helper
-out of line) and [DATA_ORDER](compiler/DATA_ORDER.md) (where a static sits in
-`.bss` and `.data`, from its name). Current near misses are listed in
+out of line), [DATA_ORDER](compiler/DATA_ORDER.md) (where a static sits in
+`.bss` and `.data`, from its name) and [COMDAT_ORDER](compiler/COMDAT_ORDER.md)
+(the order of an object's RTTI records, vtables and vtordisp thunks, and why
+a member rename can move it). Current near misses are listed in
 [NONEXACT](NONEXACT.md), with the linked census's diagnosis of each.
 
 Before changing the source:

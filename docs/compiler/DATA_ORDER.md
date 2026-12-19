@@ -15,7 +15,9 @@ holds a probe of each `.bss` and `.data` row, and
 `tests/test_vc6_data_order.py` compiles it and checks the layout.
 `tools/data_order.py` predicts an object's `.bss` order from its symbol
 names (`tests/test_data_order.py`). The other probes were scratch units and
-are not committed.
+are not committed. The order of RTTI, vtable and thunk COMDATs is a different
+mechanism, keyed by addresses in the compiler's memory rather than by a name
+hash: [COMDAT_ORDER](COMDAT_ORDER.md).
 
 ## The rule
 

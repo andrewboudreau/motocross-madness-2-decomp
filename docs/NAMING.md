@@ -6467,6 +6467,11 @@ order in which VC6 emits COMDATs in an object whose include closure reaches
 the header. So these placeholders stay, as the earlier
 [RacerStateMessage case](#held-back-racerstatemessage-field_0x50) did, and
 choosing a name that keeps the order would be naming for the compiler.
+[COMDAT_ORDER](compiler/COMDAT_ORDER.md#the-three-kept-placeholders) gives
+the mechanism. The order is keyed by the addresses of class records in the
+compiler's memory, so any change before a class can move it, and so can the
+build's paths. It explains each move and says nothing about the original
+names.
 
 | Member | Role | Evidence | What moved |
 | --- | --- | --- | --- |
