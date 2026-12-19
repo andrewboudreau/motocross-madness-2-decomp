@@ -411,8 +411,9 @@ tool lead holds at retail's bytes.
   matched); `--import-legacy` lost its NEAR_MISS_INDEX branch; and
   `rebuild_coverage.py` takes its inline-asm evidence from the `__asm`
   blocks in source, placed through the bindings (the same 30 rows; Halve555
-  and Halve565, which only docs carried, now rest on their source). Left:
-  `--import-legacy`'s doc extents, until the registry is the extents' source.
+  and Halve565, which only docs carried, now rest on their source). Extents,
+  done 2026-12-19: the registry is their source; `--import-legacy` no longer
+  reads them, and `--check` fails when an extent a doc quotes is not a row's.
 - Tests: the pin registry, no hard-coded count asserts (done 2026-12-07: 120
   measurements of our build in 87 modules moved into the registry), the 66
   connection modules folded into about 12 per-subsystem retail-fact tests.

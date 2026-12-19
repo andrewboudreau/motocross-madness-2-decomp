@@ -80,10 +80,10 @@ that tools/rank_near_misses.py and tools/reference_diff.py group and filter rows
                    sources: the `//! nonmatching [-> DOC.md#anchor]` tags in src/ (doc; a tag is
                    placed through the definition after it and its unit's bindings, or the census
                    symbol of a body the unit links, and must sit in the unit that links the
-                   body); the census objects (unit); and the "Extent: `a..b`" statements of
-                   docs/*.md but REBUILD_GAPS.md (extent,
-                   cited by the heading the statement sits under). Function rows come from the
-                   census, so run --update first; the import adds extent rows only. It prints what
+                   body); and the census objects (unit). Extents are not imported: the registry
+                   is their source, and --check fails when an "Extent: `a..b`" a doc quotes is
+                   not a row's, cited from that heading. Function rows come from the census, so
+                   run --update first. It prints what
                    it filled, what it could not place and why, and every set field whose source
                    now says something else. A second run changes nothing unless a source gained
                    something.
@@ -743,6 +743,19 @@ def check(root: Path = ROOT) -> CheckResult:
     for unit in sorted(data.get('lanes') or {}):
         if not (root / unit).is_file():
             errors.append(f'lanes: unit {unit} does not exist')
+    # The registry is the extents' source: an extent a doc quotes must be a row's, cited from there.
+    for item in doc_extents(root):
+        key = va_key(item['start'])
+        extent = data['functions'].get(key, {}).get('extent')
+        if not extent:
+            errors.append(f'{item["where"]}: quotes extent {key}..{va_key(item["end"])}, which no registry row '
+                          'records')
+        elif int(extent['end'], 16) != item['end']:
+            errors.append(f'{item["where"]}: quotes extent {key}..{va_key(item["end"])}; the registry row ends '
+                          f'at {extent["end"]}')
+        elif item['citation'] not in extent['docs']:
+            errors.append(f'{item["where"]}: quotes extent {key}, but the row\'s docs do not cite '
+                          f'{item["citation"]}')
     page = root / PAGE
     expected = render_page(data)
     actual = page.read_text(encoding='utf-8') if page.is_file() else ''
@@ -1018,17 +1031,16 @@ class ImportReport:
     filled: Counter = field(default_factory=Counter)        # (source, field) -> rows filled
     unplaced: list[str] = field(default_factory=list)       # what could not be placed, and why
     kept: list[str] = field(default_factory=list)           # set fields whose source says otherwise
-    new_extent_rows: int = 0
     seen: Counter = field(default_factory=Counter)          # source -> items read
 
     @property
     def changed(self) -> bool:
-        return bool(self.filled) or bool(self.new_extent_rows)
+        return bool(self.filled)
 
     def lines(self) -> list[str]:
         filled = ', '.join(f'{source} -> {name} {n}' for (source, name), n in sorted(self.filled.items())) or 'nothing'
         out = ['read: ' + ', '.join(f'{n} {source}' for source, n in sorted(self.seen.items())),
-               f'filled: {filled}; new extent rows {self.new_extent_rows}']
+               f'filled: {filled}']
         out += [f'not placed: {line}' for line in self.unplaced]
         out += [f'kept: {line}' for line in self.kept]
         return out
@@ -1047,7 +1059,8 @@ def fill(row: dict, name: str, value, report: ImportReport, source: str, key: st
 
 
 def import_legacy(data: dict, root: Path = ROOT) -> ImportReport:
-    """Fill null hand fields from tags, census objects and doc extents."""
+    """Fill null hand fields from tags and census objects. Extents are not imported: the registry is
+    their source, and --check holds every extent a doc quotes to its row."""
     report = ImportReport()
     functions = data['functions']
 
@@ -1089,29 +1102,6 @@ def import_legacy(data: dict, root: Path = ROOT) -> ImportReport:
                                    + ('no unit has its name' if not paths else f'units {", ".join(paths)} share its name'))
             continue
         fill(row, 'unit', paths[0], report, 'census objects', va_key(va))
-
-    # Extents quoted by docs, by start VA.
-    quoted: dict[int, dict[int, list[dict]]] = defaultdict(lambda: defaultdict(list))
-    for item in doc_extents(root):
-        report.seen['quoted extents'] += 1
-        quoted[item['start']][item['end']].append(item)
-    for start, ends in sorted(quoted.items()):
-        key = va_key(start)
-        if len(ends) > 1:
-            report.unplaced.append(f'extent at {key}: the docs quote {len(ends)} ends ('
-                                   + '; '.join(f'{va_key(e)} in {", ".join(i["where"] for i in items)}'
-                                               for e, items in sorted(ends.items())) + ')')
-            continue
-        end, items = next(iter(ends.items()))
-        citations = list(dict.fromkeys(i['citation'] for i in items))
-        value = {'end': va_key(end), 'docs': citations}
-        row = functions.get(key)
-        if row is None:
-            functions[key] = {'extent': value}
-            report.new_extent_rows += 1
-            report.filled[('doc extents', 'extent')] += 1
-            continue
-        fill(row, 'extent', value, report, 'doc extents', key)
     return report
 
 

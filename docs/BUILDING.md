@@ -287,7 +287,9 @@ to bind a body; the check names the rows a manifest entry binds); every unit
 present; every `doc` and extent citation a
 tracked doc and one of its headings, with the anchors of
 [doc lint](#doc-lint); every diagnosis what its measured shape allows (below);
-and the page what `--page` writes.
+every "Extent: `a..b`" a doc quotes (but REBUILD_GAPS.md) a row's extent, with
+that doc's heading among its citations, since the registry is the extents'
+source; and the page what `--page` writes.
 `tools/linked_accuracy.py` writes `census.json` beside its report (the build,
 its source revision and the settings). `--check-census` refuses a masked census
 and reports a nonexact body without a row (`missing`), measured fields that
@@ -298,8 +300,8 @@ null hand fields for each new nonexact body and drops a row whose body became
 exact (an extent stays), printing each change. `--import-legacy` fills null
 hand fields from the `//! nonmatching -> DOC.md#anchor` tags in `src/` (placed
 through the definition after the tag and the unit's bindings, or the census
-symbol of a nonexact body the unit links), the census objects (`unit`) and
-the "Extent:" ranges quoted in `docs/*.md` but REBUILD_GAPS.md. The notes
+symbol of a nonexact body the unit links) and the census objects (`unit`);
+an extent is written in the registry by hand, never imported. The notes
 and the lanes came from the near-miss index (deleted on 2026-12-07), which
 the import reads only where a checkout still has it. It prints what it could not place
 and every set field its source now contradicts; a second run changes nothing.

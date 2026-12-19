@@ -94,11 +94,17 @@ class RegistryTestCase(unittest.TestCase):
         self.addCleanup(self.checkout.close)
 
     def imported(self) -> dict:
-        """--update from the first census, then --import-legacy."""
+        """--update from the first census, --import-legacy, then the two extents the docs quote, which
+        the registry records by hand."""
         code, out = run(self.root, '--update', self.checkout.census(FIRST_CENSUS))
         self.assertEqual(code, 0, out)
         code, out = run(self.root, '--import-legacy')
         self.assertEqual(code, 0, out)
+        data = self.checkout.registry()
+        data['functions']['0x00401000']['extent'] = {'end': '0x00401200', 'docs': ['UNIT.md#unitcpp']}
+        data['functions']['0x00409000'] = {'extent': {'end': '0x00409100', 'docs': ['GAPS.md#the-gap']}}
+        FR.save(data, self.root)
+        FR.write_page(data, self.root)
         return self.checkout.registry()
 
 
@@ -243,11 +249,16 @@ class ImportTests(RegistryTestCase):
         self.assertEqual(first['doc'], 'UNIT.md#dothing')                    # the tag
         self.assertIsNone(first['note'])                                     # notes are written by hand
         self.assertEqual(first['unit'], UNIT)
-        self.assertEqual(first['extent'], {'end': '0x00401200', 'docs': ['UNIT.md#unitcpp']})
         self.assertIsNone(other['doc'])                                      # no tag
         self.assertEqual(data['lanes'], {})                                  # lanes too
-        # an inclusive odd end, under the heading that quotes it, at a VA no binding names
-        self.assertEqual(data['functions']['0x00409000'], {'extent': {'end': '0x00409100', 'docs': ['GAPS.md#the-gap']}})
+
+    def test_import_takes_no_extent_from_the_docs(self):
+        run(self.root, '--update', self.checkout.census(FIRST_CENSUS))
+        code, out = run(self.root, '--import-legacy')
+        self.assertEqual(code, 0, out)
+        data = self.checkout.registry()
+        self.assertIsNone(data['functions']['0x00401000'].get('extent'))
+        self.assertNotIn('0x00409000', data['functions'])
 
     def test_import_reports_what_it_cannot_place(self):
         self.imported()
@@ -259,7 +270,7 @@ class ImportTests(RegistryTestCase):
         before = self.checkout.text()
         code, out = run(self.root, '--import-legacy')
         self.assertEqual(code, 0)
-        self.assertIn('filled: nothing; new extent rows 0', out)
+        self.assertIn('filled: nothing', out)
         self.assertEqual(self.checkout.text(), before)
         data = self.checkout.registry()
         data['functions']['0x00401000']['doc'] = 'UNIT.md#other'
@@ -322,6 +333,11 @@ class CheckTests(RegistryTestCase):
              '0x00402000: no src/ or samples/ *.bindings.json binds it'),
             (lambda d: d['functions']['0x00409000']['extent'].update(docs=['GAPS.md#nosuch']),
              'extent GAPS.md#nosuch names #nosuch'),
+            # the registry is the extents' source: a doc that quotes another end, or an extent no row has
+            (lambda d: d['functions']['0x00409000']['extent'].update(end='0x00409200'),
+             'quotes extent 0x00409000..0x00409100; the registry row ends at 0x00409200'),
+            (lambda d: d['functions']['0x00401000'].update(extent=None),
+             'quotes extent 0x00401000..0x00401200, which no registry row records'),
         ]
         for change, expected in cases:
             with self.subTest(expected=expected):
@@ -357,6 +373,11 @@ class DiagnosisTests(RegistryTestCase):
         for argv in (('--update', self.report), ('--import-legacy',)):
             code, out = run(self.root, *argv)
             self.assertEqual(code, 0, out)
+        data = self.checkout.registry()                      # the extents the fixture docs quote
+        data['functions']['0x00401000']['extent'] = {'end': '0x00401200', 'docs': ['UNIT.md#unitcpp']}
+        data['functions']['0x00409000'] = {'extent': {'end': '0x00409100', 'docs': ['GAPS.md#the-gap']}}
+        FR.save(data, self.root)
+        FR.write_page(data, self.root)
 
     def errors(self, change) -> list[str]:
         data = self.checkout.registry()
