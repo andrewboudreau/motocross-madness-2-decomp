@@ -101,6 +101,28 @@ names still needs the bytes to single it out
   and its else block after the advance; the shared inline predicate does
   not. The head-turn arms still merge the other way
   ([KRUSTYBIKE.md](../KRUSTYBIKE.md#updateriderpose)).
+- KrustyBike::SendStateDelta `0x00492ad0`, near miss. The record and
+  network tests meet at the delta code, a block with code, so the rule
+  keeps the first full-send copy, as VC6 does with per-arm copies; retail
+  keeps the end block. The rows that keep the last copy need a jump block
+  or a folded test after the arms, which this code does not have
+  ([KRUSTYBIKE.md](../KRUSTYBIKE.md#sendstatedelta)).
+- KrustyBike::FindPlacement `0x00491d10`, near miss. Both builds home the
+  shared query-call tail in the tag case; the nationals call joins another
+  copy because its pushes are scheduled differently, not because another
+  copy survives ([KRUSTYBIKE.md](../KRUSTYBIKE.md#findplacement)).
+- RaceSound::RefillStream `0x004e4d10`, near miss. The un-merged
+  `sampleOffset = rest` store is a register choice: the two copies differ,
+  so there is no survivor to choose
+  ([RACESOUND.md](../RACESOUND.md#forms-tried)).
+- VisualCue::Tick `0x0048b100`, near miss. Retail's hides follow the first
+  row (each early `return 1` keeps its epilogue); the merges in the build
+  follow from the zero register
+  ([KRUSTY3DOBJECTS.md](../KRUSTY3DOBJECTS.md#visualcuetick)).
+- CacheTexture::CopyMipLevels `0x005102d0`, near miss. The one `return 0`
+  is reached only by branches; the rule names no layout for it, and every
+  placement has been compiled
+  ([TEXTURECACHEPAGE.md](../TEXTURECACHEPAGE.md#forms-tried)).
 
 ## Reproduce
 

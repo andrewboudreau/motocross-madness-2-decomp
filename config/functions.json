@@ -720,9 +720,9 @@
     "0x00491d10": {
       "unit": "src/krusty2/KrustyBike.cpp",
       "diagnosis": "S",
-      "reason": "block layout: the mode 2/3 normalise join (the 14-argument query call setup) follows the zero arm in retail (+0x1e7..+0x225) and the invsqrt arm in ours (+0x20a..+0x24b); retail keeps a separate `lea ecx, [esi + 0x10c]; jmp` block after the first `ret 0x14` (+0x2a3..+0x2a9), one more jmp, and homes the shared case 0/4 call in case 4 where ours homes it in case 0",
+      "reason": "block layout: the mode 2/3 normalise join (the 14-argument query call setup) follows the zero arm in retail (+0x1e7..+0x225) and the invsqrt arm in ours (+0x20a..+0x24b); retail keeps a separate `lea ecx, [esi + 0x10c]; jmp` block after the first `ret 0x14` (+0x2a3..+0x2a9), one more jmp, and cuts the mode 2/3 query call into case 4's tail (+0x226, `jmp` to +0x399) where ours cuts it into case 1/5's (+0x24c, to +0x499)",
       "doc": "KRUSTYBIKE.md#findplacement",
-      "note": "every game read through LpGame (retail reloads it after case 4's `*a3` store; aligned 275 -> 309); prologue, frame 0x20 and lim in ebp match (if/else flag/lim, mode 2/3 copy path breaks); the 2/3 normalise join sits after the invsqrt arm (retail after the zero arm), its query call is not cross-jumped into the shared call, and retail homes the case 0/4 call in case 4 (candidate in case 0); candidate 1288 bytes",
+      "note": "every game read through LpGame (retail reloads it after case 4's `*a3` store; aligned 275 -> 309); prologue, frame 0x20 and lim in ebp match (if/else flag/lim, mode 2/3 copy path breaks); the 2/3 normalise join sits after the invsqrt arm (retail after the zero arm), and its query call is cross-jumped into case 1/5's call where retail's goes into case 4's (the case 0/4 call is homed in case 4 in both); candidate 1296 bytes",
       "measured": {"symbol": "?FindPlacement@KrustyBike@@UAEHHPAUVec3@@00PAH@Z", "object": "KrustyBike.obj", "score": 0.867, "size": 1296, "first_divergence": {"offset": 487, "retail": "mov ecx, dword ptr [esp + 0x44]", "built": null}, "shape": {"kind": "structural", "insns": [399, 397], "diffs": [96, 96, 43, 42], "calls": true, "misreads": null}}
     },
     "0x00492ad0": {

@@ -184,6 +184,19 @@ other three wrap paths have) gives 802/2046. Writing `half - avail` in
 place of `rest` in the first half's looping path gives 230/2036, alone
 or with that change in the second half (237/2044).
 
+2026-12-19, by the [cross-jump rule](compiler/CROSS_JUMP.md#the-rule):
+block 1 is not a choice of surviving copy. Retail's first half has one
+`half <= avail` block for both sample kinds (both `jle` to it) and its
+`sampleOffset += half` store is the home that the two wrapping paths'
+`sampleOffset = rest` stores jump into (`mov eax, channel; mov ecx, [rest];
+jmp`). Both wrapping copies exist in VC6's code too; only the
+next-sample path's register choice differs (rest kept in eax after the
+second copy's count load, channel in edi), so its store is not identical
+and is not merged. In that path: `half - avail` for the count or the store
+799/2038; for both 1231 of 2032 bytes (a 0x1c frame, not retail's); the
+store before the last copy 809/2038 (statement order with no evidence);
+a `default: break;` 806.
+
 ### Functional build review
 
 `tests/test_race_sound_refill.py` extracts the definition from the unit

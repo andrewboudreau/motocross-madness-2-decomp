@@ -224,3 +224,11 @@ and `if (sourceSide > 0) goto next;` behind an early `if (result) return 0;`
 `if (!result && sourceSide > 0) do { ... } while (sourceSide > 0);` 294/586
 (the loop head is copied again); the body as `if (Blt == 0) { ...;
 continue; } return 0;` 466.
+
+2026-12-19, by the [cross-jump rule](compiler/CROSS_JUMP.md#the-rule): retail's
+one `return 0` is reached only by branches (the first loop's failure, the
+test after it and the Blt), so the row for whole blocks reached by a branch
+applies: the copy written last survives wherever it is laid out. The rule
+does not decide the layout, and every placement of that copy listed above
+(after the loop, in an else arm, behind `failed:` or `goto upload`) has been
+compiled: 466 at best. Nothing new to try from the rule.

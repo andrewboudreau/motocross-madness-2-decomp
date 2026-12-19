@@ -273,6 +273,9 @@ written last), and the - side's hold block into the + side's after `fld
 head`; VC6 merges the - side's retarget into the + side's and keeps both
 hold blocks. Every order of the two retarget stores in the four retarget
 arms (16) and of the three hold stores on each side (36): 1396 at best.
+The - side written first moves the layout (aligned 646); `head` or `target`
+declared once for both sides 911-971 (2848-2904 bytes); `angle` or
+`toRival` declared once: unchanged.
 
 The head turn's members: headTurnAngle (`+0x1554`) is the current head angle
 and rivalBearingScaled (`+0x1550`) its target, rivalBearing (`+0x1558`) scaled
@@ -409,9 +412,9 @@ ranges.
 - The tag ball's position is its soultree physics base's (`+0x0c`).
 
 Left: the mode 2/3 normalise joins after its invsqrt arm (retail: after the
-zero arm, the invsqrt arm jumps back) and its query call is not cross-jumped
-into the shared call; the case 0/4 call is homed in case 0 where retail homes
-it in case 4 (case 0 jumps to it).
+zero arm, the invsqrt arm jumps back) and its query call is cross-jumped
+into the case 1/5 call's tail where retail's goes into case 4's (the shared
+case 0/4 call is homed in case 4 in both).
 
 Tried:
 
@@ -423,6 +426,16 @@ Tried:
   arm falls into the call, the invsqrt arm jumps back to it), but the call's
   register choice then differs from case 4's tail, so it is not cross-jumped
   (1392 bytes; 271 aligned instructions against 275, 341 strict against 523).
+- 2026-12-19, by the [cross-jump rule](compiler/CROSS_JUMP.md#the-rule)
+  (548/1296, aligned 353 of 408): the shared query-call tail is homed in
+  the tag case in both builds now; what differs is the nationals call,
+  which retail cuts at the tag tail's `mov ecx, [esi + 0x1f4]` (its
+  `&position` push comes after the two member loads) and ours at the
+  baja tail's (the push scheduled first). The normalise as `!= 0.0f`
+  first 526; a return per arm 342 (VC6 then interleaves the invsqrt arm's
+  call with its multiplies, where retail's arm ends `add esp, 4` before
+  the jump back), the same with `!=` 341; the tag case after the baja
+  case 518/1324, with `!=` 475/1320.
 
 ### SendStateDelta
 
@@ -466,6 +479,18 @@ conditionally instead of duplicating the push.
   `if (full) SendFullState(..); else` around the delta code (2339-2347 bytes,
   109-128 strict), or tested before the deltas (2358 bytes, 360 strict but
   617 aligned), keeps VC6's layout too.
+- 2026-12-19, by the [cross-jump rule](compiler/CROSS_JUMP.md#the-rule):
+  retail's end block (`push ebx` at `0x004933c1`) falls into the epilogue
+  every early `return` jumps to, and the network copy's `push 0; jmp`
+  enters it after its first push, which is why retail pushes `record`
+  before the frame-time load: the cut splits the block before scheduling.
+  The record and network tests meet at the delta code, a block with code,
+  and for that shape the rule keeps the first copy, which is what VC6 does
+  with per-arm copies (152/2295, aligned 629). The rows that keep the last
+  copy need a jump block or a folded test after the arms; the chain as the
+  then-arm of `if (LpNetworkInterface || (record && netRecorder))` with
+  `else return;` is the same code (152/2295), and the network copy passing
+  0 explicitly too.
 
 Shapes that matter:
 

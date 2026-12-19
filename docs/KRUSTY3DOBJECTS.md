@@ -205,6 +205,12 @@ probe before the switch and a 0..63 typedef prefix: flat. A linear scan of
 retail found no other function with 0 in a non-byte register, a load/test
 byte check and ebx unused, so there is no calibrated precedent for the form.
 
+
+2026-12-19, by the [cross-jump rule](compiler/CROSS_JUMP.md#the-rule): retail's
+hides follow its first row. They are early `return 1` arms of the function's
+final value, and each early one keeps its own epilogue. That is what the
+`== 2` diagnostic gives as well, so the hide merges follow from the zero
+register, and no spelling of the hides is left to try.
 ### NumberObjectManager::SetupDigits
 
 `0x0048bd00`: the local name table is declared after slot 8 and the racer
