@@ -14699,6 +14699,15 @@
     "reason": "vtable 0x550d24 slot 0"
   },
   {
+    "name": "bikerace.cpp BikeRace setup 0x417ed0",
+    "source": "src/krusty2/bikerace.cpp",
+    "bindings": "src/krusty2/bikerace.bindings.json",
+    "symbol": "?Create@BikeRace@@QAEPAV1@PAVRenderTarget@@PAVParticleManager@@PAVLightManager@@PAUTextureContext@@PAVTerrain@@PAVKrustyBikeCamera@@PAVScene@@PAURaceGateEvent@@PAVProjectedShadow@@@Z",
+    "target_va": "0x00417ed0",
+    "target_size": 6768,
+    "reason": "ret 0x24, EH states 0..0x10, new lines 0x193..0x367; 6745 bytes of code, 3 of padding and the 5-entry jump table at 0x0041992c"
+  },
+  {
     "name": "bikerace.cpp KrustyVCR destructor",
     "source": "src/krusty2/bikerace.cpp",
     "bindings": "src/krusty2/bikerace.bindings.json",

@@ -244,7 +244,7 @@ static inline Vector3 ScaledVector(const Vector3& v, float scale)
     return Vector3(v.x * scale, v.y * scale, v.z * scale);
 }
 
-//! nonmatching -> BIKERACE.md#create
+//! codegen: the arch scale's width ratio bracketed (inferred from the bytes) -> BIKERACE.md#create
 BikeRace* BikeRace::Create(RenderTarget* owner, ParticleManager* particles, LightManager* lights,
                                           TextureContext* textures,
                                           Terrain* terrain, KrustyBikeCamera* camera,
@@ -427,7 +427,7 @@ BikeRace* BikeRace::Create(RenderTarget* owner, ParticleManager* particles, Ligh
                                                2.0f, 0.5f, 0.5f, 0);
             AppendChild(arch, -1);
             arch->arcadeModel->SetUseLighting(1);
-            float scale = finishProbe.width / arch->modelWidth * 1.111f;
+            float scale = (finishProbe.width / arch->modelWidth) * 1.111f;
             arch->arcadeModel->Scale(scale, scale, scale);
             arch->arcadeModel->ResetLocalMatrices();
             arch->SetPosition(&point);

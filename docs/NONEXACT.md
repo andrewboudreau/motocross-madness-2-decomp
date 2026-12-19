@@ -13,9 +13,9 @@ which `--check` holds it to. Until a row has a reason, the reason column gives i
 a line on what differs.
 Census: build-lda39hij at 871c35f3+dirty, bodies of 0 bytes or more.
 
-158 nonexact functions in 63 units, 313,771 retail bytes, 158 with a search record.
+157 nonexact functions in 63 units, 307,026 retail bytes, 157 with a search record.
 
-Diagnosed: R 56, S 102, not yet 0.
+Diagnosed: R 55, S 102, not yet 0.
 
 ## BackgroundImage.cpp
 
@@ -47,7 +47,6 @@ Diagnosed: R 56, S 102, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00417ed0` | BikeRace::Create | 0.999 | 6745 | R | scheduling only: 2 of 1812 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BIKERACE.md#create](BIKERACE.md#create) |
 | `0x00419970` | BikeRace::CreateRacers | 0.995 | 13428 | R | scheduling only: 2 of 3557 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BIKERACE.md#createracers](BIKERACE.md#createracers) |
 | `0x0041f1d0` | BikeRace::NextCameraTarget | 0.633 | 881 | S | block layout: retail gives the racers loop's exit its own `AimCamera(caster); return` copy (+0x165..+0x175) where ours jumps into the shared tail call (+0x15b), and lays out the objects scan's flag tests with inverted branches (+0x223..+0x2b1); zero register: retail keeps 0 in edx from the entry (`xor edx, edx` +0xa) where ours tests with `test reg, reg` | [BIKERACE.md#nextcameratarget](BIKERACE.md#nextcameratarget) |
 | `0x004210f0` | BikeRace::WriteRelativePositions | 0.998 | 2981 | R | scheduling only: 2 of 885 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BIKERACE.md#writerelativepositions](BIKERACE.md#writerelativepositions) |

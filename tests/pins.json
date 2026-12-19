@@ -221,7 +221,7 @@
     "case_count:tests/test_garage_connections.py:garage_preview#strict": {
       "covers": ["src/krusty2/BikeNumberPainter.cpp", "src/krusty2/D3DIMSoultreeMotnctrl.cpp", "src/krusty2/Motnctrl.cpp", "src/krusty2/ProCircuit.cpp", "src/krusty2/ProCircuitProcs.cpp", "src/krusty2/SelectGamePicProcs.cpp", "src/krusty2/bikerace.cpp", "src/krusty2/dlgprocs.cpp", "src/krusty2/krustyui.cpp", "src/krusty2/targets.json", "tests/test_garage_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_garage_connections.py"],
-      "value": 378
+      "value": 379
     },
     "case_count:tests/test_krusty_bike_state.py": {
       "covers": ["src/krusty2/KrustyBike.cpp", "src/krusty2/targets.json", "tests/test_krusty_bike_state.py"],
@@ -246,7 +246,7 @@
     "case_count:tests/test_race_connections.py:race_control": {
       "covers": ["src/krusty2/EventManager.cpp", "src/krusty2/InGameProcs.cpp", "src/krusty2/QuarryStuntEvent.cpp", "src/krusty2/bikerace.cpp", "src/krusty2/dlgprocs.cpp", "tests/test_race_connections.py", "config/calibration_cases.json"],
       "tests": ["tests/test_race_connections.py"],
-      "value": 213
+      "value": 214
     },
     "case_count:tests/test_race_connections.py:race_detail": {
       "covers": ["src/krusty2/D3DIMSoulTree.cpp", "src/krusty2/QuarryStuntEvent.cpp", "src/krusty2/bikerace.cpp", "tests/test_race_connections.py", "config/calibration_cases.json"],
@@ -942,7 +942,7 @@
     "race_state:src/krusty2/bikerace.cpp:0x417ed0": {
       "covers": ["src/krusty2/bikerace.cpp"],
       "tests": ["tests/test_race_connections.py"],
-      "value": {"candidate_size": 6768, "matching_positions": 6735, "sha256": "6621d86260e8a1e2dd5ae65433436d632ae5da7738e17a6fc170daa85d803775"}
+      "value": {"candidate_size": 6768, "matching_positions": 6745, "sha256": "fb3cd1c2cdc847b4ade6197d5868ccf9db55860fe7f9af5d1a7e2b80bd638425"}
     },
     "race_state:src/krusty2/bikerace.cpp:0x419970": {
       "covers": ["src/krusty2/bikerace.cpp"],
@@ -1187,7 +1187,7 @@
     "resolved:src/krusty2/bikerace.cpp:0x417ed0": {
       "covers": ["src/krusty2/bikerace.cpp"],
       "tests": ["tests/test_garage_connections.py", "tests/test_scene_connections.py"],
-      "value": {"candidate_size": 6768, "matching_positions": 6735, "sha256": "dcf796bb5705cc6c09064bd1801774910593a3dc53a95991429188b19211a42c"}
+      "value": {"candidate_size": 6768, "matching_positions": 6745, "sha256": "db71e898c0b2345e6176aeb96c64f1eac2a78596ac1a47fd0339dbf16383f7e1"}
     },
     "resolved:src/krusty2/bikerace.cpp:0x419970": {
       "covers": ["src/krusty2/bikerace.cpp"],

@@ -165,14 +165,6 @@
     "0x00417b00": {
       "extent": {"end": "0x004238bc", "docs": ["BIKERACE.md#bikeracecpp"]}
     },
-    "0x00417ed0": {
-      "unit": "src/krusty2/bikerace.cpp",
-      "diagnosis": "R",
-      "reason": "scheduling only: 2 of 1812 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order",
-      "doc": "BIKERACE.md#create",
-      "note": "Create, in src/krusty2/bikerace.cpp (extent with the jump table; 6746 against the former 6756): every instruction is retail's; the girlOffset.z copy store at +0x98d sits after the box offset's fadd where retail has it before. The vector lengths spill z*z as retail through named squares and a named x + y partial sum (docs/BIKERACE.md)",
-      "measured": {"symbol": "?Create@BikeRace@@QAEPAV1@PAVRenderTarget@@PAVParticleManager@@PAVLightManager@@PAUTextureContext@@PAVTerrain@@PAVKrustyBikeCamera@@PAVScene@@PAURaceGateEvent@@PAVProjectedShadow@@@Z", "object": "bikerace.obj", "score": 0.999, "size": 6745, "first_divergence": {"offset": 2445, "retail": "mov dword ptr [esp + 0x58], eax", "built": null}, "shape": {"kind": "scheduling", "insns": [1812, 1812], "diffs": [2, 2, 2, 2], "calls": true, "misreads": 0}}
-    },
     "0x00419970": {
       "unit": "src/krusty2/bikerace.cpp",
       "diagnosis": "R",

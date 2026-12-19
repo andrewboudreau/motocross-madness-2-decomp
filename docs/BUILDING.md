@@ -2753,7 +2753,7 @@ Score is the masked linked score from `linked_accuracy.py`. "Emu" means a
 | `Terrain::PrepareGeometry` | 0x507610 | bring-up, unscored (unbound) | Has an emu case. |
 | `BaseQuarryEvent::PrepareGeometry` | 0x4e14a0 | exact | Emu: 0 mismatches. |
 | `EcoSystem::GenerateObjects` | 0x459ce0 | bring-up 0.914 | Uses a private `NormalDistribution(100)` in place of the retail shared one. |
-| `BikeRace::Create` | 0x417ed0 | bring-up 0.998 | Emu: 0 mismatches. |
+| `BikeRace::Create` | 0x417ed0 | exact | Emu: 0 mismatches. |
 | `BikeRace::CreateRacers` | 0x419970 | bring-up 0.999 (13,428 B) | Emu case `bike_race_create_racers` (replay mode) agrees with retail in 400 of 400 runs, all 19 load paths reached. |
 | `LoadBike` | 0x4079c0 | bring-up 0.987 | Emu: 0 mismatches. |
 | `EventManager::Tick`, `BikeRace::Tick`, `KrustyBike::Tick` | 0x45f200, 0x41d2b0, 0x4977a0 | exact | |

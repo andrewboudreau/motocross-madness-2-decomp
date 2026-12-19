@@ -244,7 +244,8 @@ x87 operand and term order:
   before the adds (`fstp [t]; faddp; fadd [t]`): name the squares and the
   partial sum (`float xy = xx + yy; float s = xy + zz;`). Summed in one
   expression, VC6 reassociates the stacked values instead of spilling
-  (BikeRace::Create `0x00417ed0`, 2805 -> 6758/6768, [BIKERACE](BIKERACE.md)).
+  (BikeRace::Create `0x00417ed0`, 2805 -> 6758/6768, exact since,
+  [BIKERACE](BIKERACE.md#create)).
   Where the components themselves sit on the x87 stack (`fld; fld st(0);
   fmulp`), the all-float form keeps y*y live across the x + y add (`fxch;
   fadd st(1); fxch; fstp st(0)` for retail's `faddp`); x*x held in a
@@ -808,7 +809,7 @@ the function were wrong, not a finding that it is.
 | 1 | `0x00493660` | KrustyBike::InterpolateNetworkState | src/krusty2/KrustyBike.cpp | 2351/8558 (2026-12-07; was 2349) | low | yes, same file (0.989) | 625 | 2260/2260 insns, frame and slots exact, same 53 calls and 235 stores; 44 masked diffs (`c` widened through its stack home, `(len+50)^2` store order, fld/fmul order). Round 7: the fld/fmul order was the wheel roll's squared speed, fixed by a z*z + (x*x + y*y) \|v\| helper (aligned 2203, 70 differing); the `(len+50)^2` store already precedes the test. |
 | 2 | `0x00492ad0` | KrustyBike::SendStateDelta | src/krusty2/KrustyBike.cpp | 192/2315 | low | yes, same file (0.992) | 531 | 640/642 insns, frame 0x34 exact, 5 hunks: the record-interval test is `je end` where retail has `jne deltas ; push 0 ; jmp end+1`, and the push order of the final call. |
 | 4 | `0x0040eca0` | SimulateLookAhead | src/krusty2/BikeAI.cpp | 1751/17585 (2026-12-07, was 1763; aligned 3658 of 3966; sample form 1542, emu-divergent) | med | yes, same file (0.957) | 481 | 17480 B compiled, frame 0x954 vs 0x93c, 132 calls as in retail; since the lean's scaled acceleration is a named step (2026-12-07) all are retail's, in retail's order, but the end site `contact = sideF * frontS + front` (calls 0x5015b0/0x421cb0 where retail inlines it with two ctor calls). The loop-head drag is `accR -= vR * drag` with `float drag = 0.0f` (retail's unfolded zero subtractions at 0x40f5fb) and `up` is set up in the `!side` arm. Left: retail loads up.x/up.z from a copy of the zero temporary (folded in the candidate), a few temporary/store orders, the frame. |
-| 5 | `0x00417ed0` | BikeRace::Create | src/krusty2/bikerace.cpp | 6758/6768 strict (was 2805/6756) | low, emu 0/800 differ | yes, the unit | 5 | 1818/1819 insns, frame 0x4e8 equal; the two vector-length spills are retail's. Left: one store (girlOffset.z at +0x98d) scheduled after the box offset's fadd where retail has it before. |
+| 5 | `0x00417ed0` | BikeRace::Create | src/krusty2/bikerace.cpp | exact (2026-12-19; was 6758/6768, 2805/6756 first) | low, emu 0/800 differ | yes, the unit | 0 | Done: the last store (girlOffset.z at +0x98d) followed the arch scale's bracketing, `(finishProbe.width / arch->modelWidth) * 1.111f` ([BIKERACE](BIKERACE.md#create)). |
 | 6 | `0x004db0d0` | ProjectedShadow::ComputeBounds | src/krusty2/ProjectedShadow.cpp:395 | 227/2020 | low, emu 0/800 differ | yes, same file (0.996) | 452 | Same instruction sequence except the frame size (0xa8 against 0xc0) and one load schedule; the products are now a float[3][3] at retail's homes (131/189 frame accesses at retail's offsets, was 24). Left: retail splits the extent copy by field over three 12-byte regions and gives `hi` and the mode-3 eye their own slots. |
 | 7 | `0x004de590` | BaseQuarryEvent::LoadEventObjects | src/krusty2/QuarryStuntEvent.cpp | 6140/7952 strict (2026-12-07; was 5876, first 2044) | low, emu 0/1600 differ | yes, the unit | 138 | 2160 of 2209 insns align, 7947 bytes, frame 0x650 and spill homes equal; identical up to the car arm's inner loop except one register in the `needed` sum. Left: register allocation (that loop's entry pointer against retail's full-path shape, registers after the animation loop). Round 7 (2026-12-07): 11 forms (`needed` sum spellings, initialised estimates, entry pointer and table locals) inert or worse (QUARRYSTUNTEVENT.md). |
 | 9 | `0x00413200` | KrustyBike::SimulateAIFrame | src/krusty2/BikeAI.cpp | 4073/4112 (was 2044; 2153 before the frame-layout pass) | low, emu kb_ai_step/kb_simulate_frame 0 mismatches | yes, same file (0.991) | 207 | 1121/1120 insns (1115 aligned), frame and slots equal, same size, 6 instruction diffs: ground lean clamp kept on the x87 stack (0x488), scalar-first loads of the angular-velocity cross's y/z scale (0x5a9), the rear lever's x row operand order (0x6e0). |
@@ -985,11 +986,11 @@ would plausibly write, singled out by the bytes).
    13400 (the helper's three new locals moved it to 13394; docs/BIKERACE.md).
    The extent is 6768 with the 5-entry jump table at 0x0041992c (code 6745,
    3 bytes of padding); against the old 6756 the score is 6746.
-   Left (10 bytes): the girlOffset.z copy store at +0x98d. Box offset
-   spellings (operand order, member-wise, from named scalars, from
-   girlOffset +/- a constant vector), statement orders around atan2, the 720
-   declaration orders of the girl block's vectors and 0..12 prepended
-   typedefs leave it unchanged or worse.
+   Exact since 2026-12-19: the last 10 bytes, the girlOffset.z copy store at
+   +0x98d, follow the arch scale written `(finishProbe.width /
+   arch->modelWidth) * 1.111f` (BIKERACE.md#create); box offset spellings,
+   statement orders around atan2, the 720 declaration orders of the girl
+   block's vectors and 0..12 prepended typedefs had left it in place.
    The podium's lengths (EventManager 0x0045d480) have the same retail
    pattern with the components CSE'd into registers; there the helper
    shape with x*x held in a double is exact (EVENTMANAGER.md), and here

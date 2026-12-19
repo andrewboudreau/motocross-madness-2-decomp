@@ -34,7 +34,8 @@ material (scale 1/0.75/0.65, offsets by digit count). From `0x004238c0` the code
 starts at `0x00423f70`. The four kVec3 `$E` pairs sit mid-file at
 `0x0041cdf0..0x0041cf2b`.
 
-Exact: 42 functions:
+Exact: 43 functions:
+- Create, the setup.
 - The constructor, the destructor and its deleting wrapper.
 - Slots 10, 14, 16, 20, 22, 23 and 24.
 - Network, replay, restart, ghost, racer and debug-draw helpers.
@@ -43,9 +44,9 @@ Exact: 42 functions:
 - KrustyVCR's implicit destructor and its deleting wrapper.
 - The eight `$E`.
 
-Not exact: Create, CreateRacers, NextCameraTarget and
-WriteRelativePositions, each tagged `//! nonmatching`. They and AimCamera
-each have an emu_diff case that runs them against retail (600 runs with 0
+Not exact: CreateRacers, NextCameraTarget and
+WriteRelativePositions, each tagged `//! nonmatching`. They, Create and
+AimCamera each have an emu_diff case that runs them against retail (600 runs with 0
 mismatches).
 
 Facts the two loaders establish:
@@ -84,12 +85,11 @@ declarations. The source tags the defines `//! codegen`.
 
 `0x00417ed0`, the setup (6768 bytes: 6745 of code, 3 of padding and the
 5-entry jump table at `0x0041992c`; ret 0x24; QuarryStuntEvent.cpp's loader
-calls it after the constructor): 6758 of 6768 positions (6746 against the
-6756 recorded before the extent was corrected). All 166 calls are in retail
+calls it after the constructor): exact, all 6768 bytes (2026-12-19; 6758
+before, 2805 before the length helper). All 166 calls are in retail
 order, with EH states 0..0x10 (`new` lines 0x193..0x367) and the 0x4e8-byte
-frame with the buffers at retail's offsets; every instruction is retail's.
-bikerace.cpp tags it `//! nonmatching`, and the `VectorLength` helper
-`//! codegen`.
+frame with the buffers at retail's offsets. bikerace.cpp tags it and the
+`VectorLength` helper `//! codegen`.
 
 - **The vector length.** Retail squares x, y and z in that order, stores
   z*z to a stack temporary (`angle`'s dead `[esp+0x34]`, then
@@ -121,13 +121,22 @@ bikerace.cpp tags it `//! nonmatching`, and the `VectorLength` helper
   `AppendChild((GameObject*)raceSound, -1)` call stays: VC6 schedules
   CreateRacers differently when an odd number of the casts above it are
   dropped.
-- **Left.** The girlOffset.z copy store (`mov [esp+0x58], eax` at +0x98d,
-  `0x0041885d`) is scheduled after the box offset's `fadd [1.2f]`; retail
-  has it between the `fld` and the `fadd`. Box offset spellings (operand
-  order, member-wise, from named scalars, girlOffset plus or minus a
-  constant vector), statement orders around `atan2`, the 720 declaration
-  orders of the girl block's vectors and 0..12 prepended typedefs leave it
-  in place or are worse.
+- **The arch scale.** `scale = (finishProbe.width / arch->modelWidth) *
+  1.111f`, the width ratio in parentheses (inferred from the bytes). Written
+  `finishProbe.width / arch->modelWidth * 1.111f`, VC6 scheduled the
+  girlOffset.z copy store (`mov [esp+0x58], eax` at +0x98d, `0x0041885d`),
+  which reads the girl block's `scale * -1.8f`, after the box offset's
+  `fadd [1.2f]`; retail has it between the `fld` and the `fadd`. The
+  bracket is a node of its own
+  ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#3-redundant-parentheses-around-a-product));
+  `1.111f * (finishProbe.width / arch->modelWidth)` gives the same code,
+  and `1.111f * finishProbe.width / arch->modelWidth` or `finishProbe.width
+  * 1.111f / arch->modelWidth` 6747. `tools/mutation_search.py` (120
+  variants) found the commuted form. Before it, box offset spellings
+  (operand order, member-wise, from named scalars, girlOffset plus or minus
+  a constant vector), statement orders around `atan2`, the 720 declaration
+  orders of the girl block's vectors and 0..12 prepended typedefs left the
+  store in place or were worse.
 
 ### CreateRacers
 
