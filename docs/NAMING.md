@@ -6366,6 +6366,14 @@ the declarations' comments:
 - `UnknownZoneLobbyGuid0`..`3`, `UnknownZoneScoreGuid`: no code or data
   reference, and the VC6 headers do not hold their values. `GUID_Unknown` is
   DirectInput's own name.
+- `UnknownKrustyUIVector`, `UnknownSoultreeStaticVector` and
+  `UnknownFilterKeys` are the types of named `.bss` statics. A static's
+  decorated name spells its type, so a type rename changes the names VC6
+  orders `.bss` by, as a static's rename does (not tried here). `g_FilterKeys` is only cleared and given
+  its size, 24, by the PCGame constructor (0x004bfbd9, 0x004bfbe5); nothing
+  passes it to SystemParametersInfo.
+- `kOwnerUnknown102`, the `UnknownVirtualSlotN` slots and the `Unknown*`
+  view types are not data; the reasons earlier waves recorded stand.
 - Members: of the 318 pairs, 159 have no access through a typed register,
   112 are only written, 15 share their storage with named members (union
   arms and bitfields) and are read, and 32 have a read or an address use.
