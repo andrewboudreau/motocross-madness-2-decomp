@@ -331,6 +331,11 @@ address. 2026-11-29, all 91/483 unless noted:
   is a byte register where retail spills an int.
 - `if (sound->bufferReady)` tested under the lock: 64/483.
 - `for (;;)` for the drain loop: 95/491.
+- 2026-12-19, `tools/mutation_search.py` (19 variants, every kind): two
+  statement swaps in the queue loop raise the census score 0.761 to 0.796
+  and aligned 120 to 126 with strict flat at 91; no retail operation
+  anchors either order (`inert` and `mixed`), so neither is kept. The
+  `tail` kind's goto form for the loop exit is flat.
 
 Earlier: spelling the inner queue loop `while (1)` instead of `for (;;)`
 keeps it top-tested like retail (155 instructions, as retail, in 478

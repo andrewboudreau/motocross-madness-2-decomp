@@ -1079,6 +1079,13 @@ width/frames/redraw and dc/more/rect declaration orders, an inverted
 `if (!dialogBackground)` arm order and per-field caret stores; none beat
 aligned 215.
 
+2026-12-19: the two-store form, a DrawImage arm with its own store and an
+`else` holding the Blit test and the shared store, scores 208/975 strict,
+aligned 215: VC6 tests drawnTexture a second time in the `else`, where
+retail falls through. The `GetWidth()` accessor written in place and every
+`tools/mutation_search.py` kind (95 variants, including `accessor`,
+`tail` and `declplace`) leave 76/973. Not kept.
+
 ## Edit-box character input
 
 `src/krusty2/gameui.cpp` reconstructs the complete

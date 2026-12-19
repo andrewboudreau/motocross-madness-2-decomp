@@ -185,6 +185,10 @@ forced inlines, groupings and inline colour cast are under
 Which of the candidate's locals take the frame's extra 0x1c bytes is not
 established.
 
+2026-12-19 (`tools/mutation_search.py`, accessor kind): LightingPackOpaque
+written in place at its uses raises the census score 0.553 to 0.569 but
+lowers strict 382 to 374; not kept. The other accessors are flat.
+
 ### LightManager::LightOne
 
 `0x0049f1c0`, near miss: strict 53 of 1808 bytes (code and a 6-entry jump
@@ -204,6 +208,9 @@ candidate is 1624 bytes, 184 short of retail (554 instructions against
 
 LightEmitter.cpp tags it `//! nonmatching`. A retail quirk: a directional
 light writes back-facing vertices with negative terms, unclamped.
+
+2026-12-19 (`tools/mutation_search.py`, accessor kind): LightingPackOpaque
+in place gives census 0.477 to 0.486 but strict 53 to 49; not kept.
 
 ### LightManager::LightAmbientPlusOne
 

@@ -59,6 +59,9 @@ registers. Forms tried: [Near misses: forms tried](#near-misses-forms-tried).
 aligned (re-measured 2026-12-07): the same glyphWidth/srcY register and
 stack-slot swap as DrawTextInto. Forms tried, among them all 720 orders of
 the six top declarations: [Near misses: forms tried](#near-misses-forms-tried).
+2026-12-19, `tools/mutation_search.py` (69 variants, every kind): flat at
+398. Here and in DrawText1555, `GetRect()` and the RectWidth/RectHeight
+accessors written in place are worse.
 
 ### DrawText1555
 
