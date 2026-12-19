@@ -1127,7 +1127,8 @@ try on similar code. None is a rule.
   right = rearCross;` gives retail's stack result and int-move copy. `right = Vec3(...)`,
   a constructed named copy and a CrossProduct call all lose aligned instructions.
 - **One trailing failure after a nested success path keeps an earlier early return apart.**
-  ProjectedShadow Init (`0x004da7b0`, 130 to 153 of 777, 844 to 841 bytes): retail has two
+  ProjectedShadow Init (`0x004da7b0`, 130 to 153 of 777, 844 to 841 bytes; exact since
+  2026-12-19, [PROJECTEDSHADOW](../PROJECTEDSHADOW.md#init)): retail has two
   copies of the release-and-return-0 block, one for the surface-format failure and one shared
   by the caps, texture, pixels and camera failures. Four early returns merge differently
   (the format and camera failures share a block placed mid-function). Nesting the texture,
