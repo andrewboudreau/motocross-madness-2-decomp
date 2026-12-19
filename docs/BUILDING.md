@@ -546,12 +546,14 @@ definition for ProjectPoints. The rest are flat.
 A scratch sweep that puts one product or partial sum in parentheses at a
 time ([OPERAND_ORDER](compiler/OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)),
 over 39 rows' bodies and then the inline helpers of their units that they
-call, found three improvements, each in an x87 term order: PrepareGeometry
-802 -> 806 ([D3DIMSOULTREE.md](D3DIMSOULTREE.md#preparegeometry)),
+call, found three improvements, each in an x87 term order. Only
+CarProcedural::Tick 2840 -> 2893 is applied, where every product of its
+dot product is bracketed
+([CARPROCEDURAL.md](CARPROCEDURAL.md#carproceduraltick)). PrepareGeometry
+802 -> 806 ([D3DIMSOULTREE.md](D3DIMSOULTREE.md#preparegeometry)) and
 NeedsShadowRender 739 -> 758
-([D3DIMSOULTREESHADOW.md](D3DIMSOULTREESHADOW.md#needsshadowrender)) and
-CarProcedural::Tick 2840 -> 2893
-([CARPROCEDURAL.md](CARPROCEDURAL.md#carproceduraltick)). In the bodies,
+([D3DIMSOULTREESHADOW.md](D3DIMSOULTREESHADOW.md#needsshadowrender)) need
+one bracket on a single term, which is recorded, not applied. In the bodies,
 FollowCamera::Tick's and DrawRacers' `(dx * dx)` add strict bytes but
 lower the census; ApplyContactImpulse's helpers give at most 2533
 ([CONSTRAINTMETHODCOLLISIONMODEL.md](CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse)),

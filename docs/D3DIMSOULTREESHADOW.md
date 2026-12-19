@@ -121,6 +121,14 @@ differ between slots 27 and 29 (for `_11` slot 27 sums 12,14,13,11 and slot 29
 brackets `_22`/`_23` in retail's sum order. The flat sums round differently at
 24-bit precision (`tools/emu_cases/d3dim_shadow_slot29.py`).
 
+Not taken (2026-12-19, the same one-bracket sweep): one product in
+parentheses in each of `_21` (`(a._22 * b._21)`), `_24`
+(`(a._22 * right._24)`) and `_41` (`(a._41 * b._11)`) gives 758 of 771
+(census 0.970 -> 0.987); left is where the box test's two `push 0` fall.
+The three brackets sit at different terms of their sums, which is no
+pattern a person follows, and the function stays nonexact, so they are
+recorded and not applied.
+
 History (scores of slot 29): slot 27's helper with `b` read through `right` in
 `_24` gave 724 (712 without); a camera local 730 (721 once `_22`/`_23` summed
 as retail); the `host` local 739. That local is one more initialised local

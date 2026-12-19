@@ -19,9 +19,9 @@ tractable.
 
 | Indicator | Current value | What it means |
 |---|---:|---|
-| Linked census, bodies of 32 bytes or more | **2703 / 2860 strict exact; 880,272 of 1,187,298 bytes (74.1%)** | Bound functions the build links, each compared with retail's body (2026-12-19, revision `910aa57a+dirty`) |
+| Linked census, bodies of 32 bytes or more | **2703 / 2860 strict exact; 880,272 of 1,187,298 bytes (74.1%)** | Bound functions the build links, each compared with retail's body (2026-12-19, revision `07114cfe+dirty`) |
 | Linked census, all sizes | **3401 / 3558; 893,755 of 1,200,781 bytes (74.4%)** | The same at every size; most small bodies are trivial virtual functions and forwarders |
-| Nonexact linked functions | **157**: 100 structural, 40 scheduling, 6 spill, 5 reg-only, 3 frame+reg, 3 frame-only | The function registry's rows, each with its doc ([NONEXACT.md](NONEXACT.md)) |
+| Nonexact linked functions | **157**: 102 structural, 38 scheduling, 6 spill, 5 reg-only, 3 frame+reg, 3 frame-only | The function registry's rows, each with its doc ([NONEXACT.md](NONEXACT.md)) |
 | Translation units | **193** | Every `.cpp` under `src/krusty2/` but those another unit includes (`config/game_build.json`); no sample or bring-up code |
 | Strict VC6 exact targets | **3062 / 3063 (100.0%)** | Unique retail address/extent pairs in the reviewed calibration run |
 | Physics runner | **1095 / 1155** strict exact | `tools/run_physics_samples.py --strict`; not part of the calibration count |

@@ -254,6 +254,14 @@ canonicalises each sum by the kind of its leaves and destination, not by the
 source order. `_21`, `_23` and `_24` are bracketed in retail's addition order
 (`0x00443bac..0x00443c3a`), which the emu case shows at 24-bit precision.
 
+Not taken (2026-12-19, a sweep putting one product in parentheses at a
+time over 90 sites): `(world.m[1][1] * projection.m[1][1])`, the second
+product of `_22` alone, gives 806 of 832 (census 0.988 -> 0.996), the
+only gain. It is one bracket on one term of one of sixteen sums, not
+retail's pattern of a bracketed first product
+([OPERAND_ORDER](compiler/OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)),
+and the function stays nonexact, so it is recorded and not applied.
+
 Left (2026-11-28; the old 799 was the sample's score): in `_22` retail
 multiplies `world.m[1][1]` first (terms t1, t0, t3, t2) where every other row
 uses t0, t1, t3, t2, and `lea edx, [esi + 0x28c]` sits after `_41`'s second
