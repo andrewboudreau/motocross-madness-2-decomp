@@ -178,6 +178,11 @@ class EditTests(unittest.TestCase):
                               'if (c > 1) {', '    k = c * 3;', '    r += k;', '}', 'return r;',
                               head='int F(int c)'))
 
+    def test_no_narrowing_an_address_taken_local(self):
+        text = body('int v;', 'int* q = 0;', 'if (c) {', '    v = 1;', '    q = &v;', '}', 'return q ? *q : 0;',
+                    head='int F(int c)')
+        self.assertEqual([s for s in sites(text, 'declplace') if s.note.startswith('v:')], [])
+
     def test_no_declaration_past_a_label(self):
         text = body('int n = 0;', 'if (c) {', '    if (a) goto out;', '    n = 1;', 'out:', '    return n;', '}',
                     'return 0;', head='int F(int a, int c)')
@@ -204,6 +209,18 @@ class AccessorTests(unittest.TestCase):
         got = {(a.name, a.cls, tuple(a.params), a.expr) for a in parse_accessors(self.UNIT)}
         self.assertEqual(got, {('HandleOf', '', ('f',), 'f->handle'), ('Twice', '', ('v',), 'v + v'),
                                ('Host', 'Box', (), '(Foo*)context')})
+
+    def test_virtual_and_constant_bodies_are_not_accessors(self):
+        text = ('struct Q { virtual int Size(); int Code(); int n; };\n'
+                'int Q::Size() { return n; }\nint Q::Code() { return 7; }\n')
+        self.assertEqual(parse_accessors(text), [a for a in parse_accessors(text) if a.name == 'Size'])
+        import tools.mutation_search as M
+        from pathlib import Path
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            unit = Path(d) / 'q.cpp'
+            unit.write_text(text, encoding='latin-1')
+            self.assertEqual(M.unit_accessors(unit), [])
 
     def test_read_in_place_at_every_use_or_one(self):
         text, found = self.finder('int a = Host()->handle;', 'return a + Host()->handle;')

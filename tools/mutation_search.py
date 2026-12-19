@@ -1531,8 +1531,8 @@ def parse_accessors(text: str, origin: str = '') -> list[Accessor]:
             continue
         calls = [i for i, t in enumerate(toks[:-1]) if t.kind == 'id' and toks[i + 1].text == '(' and
                  t.text not in _ACCESSOR_WORDS and t.text not in PURE_CALLS]
-        if calls:
-            continue
+        if calls or not any(t.kind == 'id' for t in toks):
+            continue                    # a call, or a constant stub rather than an accessor
         params, types = [], []
         for piece in [p.strip() for p in m.group('params').split(',') if p.strip() and p.strip() != 'void']:
             words = re.findall(r'[A-Za-z_]\w*', piece.split('=')[0])
@@ -1551,10 +1551,11 @@ def parse_accessors(text: str, origin: str = '') -> list[Accessor]:
 def unit_accessors(unit: Path, text: str | None = None) -> list[Accessor]:
     """The accessors the unit defines or its quoted includes define (transitively, under src/)."""
     text = unit.read_text(encoding='latin-1') if text is None else text
-    seen, out, todo = set(), [], [(unit, text)]
+    seen, out, todo, virtual = set(), [], [(unit, text)], set()
     while todo:
         path, body = todo.pop(0)
         out.extend(parse_accessors(body, path.name))
+        virtual.update(re.findall(r'\bvirtual\b[^;{}()]*?\b([A-Za-z_]\w*)\s*\(', body))
         for inc in re.findall(r'^\s*#\s*include\s+"([^"]+)"', body, re.M):
             for base in (path.parent, ROOT / 'src/krusty2', ROOT / 'src'):
                 cand = (base / inc).resolve()
@@ -1563,7 +1564,8 @@ def unit_accessors(unit: Path, text: str | None = None) -> list[Accessor]:
                         seen.add(cand)
                         todo.append((cand, cand.read_text(encoding='latin-1')))
                     break
-    return out
+    # a member defined out of line whose class declares it virtual dispatches: not an accessor
+    return [a for a in out if not (a.member and a.name in virtual)]
 
 
 def _simple_expr(n: Node) -> bool:
@@ -2032,6 +2034,8 @@ class SiteFinder:
             return
         if d.init is not None and self.an.expr_effects(d.init).side:
             return
+        if d.name in self.an.addr_taken:
+            return                          # a pointer to it may outlive the narrower block
         holders = [_child_of(block, x) for x in stmts]
         holder = min(holders, key=block.kids.index)
         if holder.kind == 'decl' or not self.src.owns_lines(holder.start, holder.end):
