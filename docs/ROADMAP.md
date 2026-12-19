@@ -467,7 +467,16 @@ tool lead holds at retail's bytes.
   so the count rests near 150, not 110: one doc per unit was the measure.
   The connection test modules are folded (Tests, above).
 - Finish: generated status, the frozen nonexact list with each row's accepted
-  reason, HANDOFF reduced to "how to resume", a tagged release.
+  reason, HANDOFF reduced to "how to resume", a tagged release. Status, done:
+  STATUS.md and the README's status are generated (`make progress`) and
+  static_check and prepush fail when either is stale. The nonexact list, done:
+  NONEXACT.md is generated from the registry, all 161 rows carry a diagnosis,
+  a reason, a search record and a behaviour proof, and `--check-census` holds
+  every census near miss to its row (a new one, or a row the census finds
+  exact, fails prepush). HANDOFF, done 2026-12-18: how to resume, the gates,
+  the reproduction and pre-push routine and the hazards; its next targets went
+  to [MATCHING](MATCHING.md#next-targets), its dated log to Git history. Left:
+  the release tag, on the user's word.
 
 ## Order
 

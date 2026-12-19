@@ -2341,3 +2341,66 @@ python tools/run_physics_samples.py --strict \
 
 KrustyBike.cpp gives 80 of 86 strict exact (2026-12-07); the 6 partials are
 the unit's rows in [NONEXACT.md](NONEXACT.md#krustybikecpp).
+
+## Next targets
+
+ROADMAP W7 gives the order. The registry's diagnoses say where attempts can
+pay: an S row's reason names the structure to change, and an R row
+(registers, frame slots or scheduling only) needs no more attempts. Start an
+S row with `tools/lever_scan.py --va VA` and `tools/mutation_search.py VA`
+([BUILDING.md](BUILDING.md#mutation-search)). The search checks each
+variant at retail's bytes (`tools/variant_checks.py`, 2026-12-08): a
+statement swap, fold or introduce must put retail's stores, loads and calls
+in the new order, and a loop or branch form must give retail's guard, back
+edge, counter and arm order; a contradicted variant ranks below the sound
+ones. `--try NAME[=K],...` prints one assignment's evidence and
+`variant_checks.py VA` a unit's loops and branches against retail. A gain is
+also a coincidence when its frame- or register-masked count rises, and no
+evidence for one form when unrelated edits give the same bytes. Of the first
+sweep's leads, Track::PlaceNear 0x517340 is taken (the order check supports
+its swap, 0.626 to 0.630); TerrainShadow 0x509aa0 and CarProcedural::Tick
+0x42fd80 are tie-breaks the bytes do not single out; SimulateLookAhead
+0x40eca0's edits lose strict bytes and have no anchor in retail, and its
+200-variant sweep found no keeper. ReadDialogResource 0x46a920's
+200-variant sweep found one supported swap, now taken: the dialog font's
+flags are written bold first, which VC6 stores in retail's order
+([GAMEUI](GAMEUI.md#uidialogreaddialogresource)). Levers the whitelist cannot express: one shared return
+(0x4ca520), bool exits through the result register (0x47b490, 0x4734c0),
+zero-register caching (0x4049d0, 0x5329e0).
+PickFollowedRacer 0x4a9d20 and CreatePodiumScene
+0x45d480 became exact on 2026-12-07; SetFollowedRacer 0x4a9e80, the ProCircuit
+dialogs 0x4d8fc0/0x4d9860 and the camera ticks 0x497e20/0x465c20 were probed
+the same day without a match. Next come the reload and guard-local levers
+(ROADMAP W7 item 3). For each target, read the full `match_one` diff and fix the first divergence. The largest
+shift-recoverable gaps in the 2026-12-07 census (masked minus strict, difflib
+ratios times bytes; `match_one` byte counts are lower) are:
+
+| Function | Gap | Strict-equivalent / bytes |
+|---|---:|---|
+| SimulateLookAhead 0x40eca0 | 7508 | 9173/17585 |
+| DrawCurrentLod 0x440f30 | 2645 | 4903/7851 |
+| ReadDialogResource 0x46a920 | 2087 | 13493/16120 |
+| LightAmbientPlusOne 0x49f8d0 | 1257 | 635/2235 |
+| AdvanceMotionInterpolated 0x4a70c0 | 1239 | 1771/3327 |
+| IntersectSegment 0x483d40 | 1165 | 2863/4140 |
+| GenerateObjects 0x459ce0 | 1058 | 2062/3257 |
+| ApplyFourMotionBlendAtPhase 0x4a9050 | 1022 | 880/2138 |
+| BoxCapsuleOverlap 0x425900 | 1018 | 3274/4314 |
+
+### Worked recently; little left without a new idea
+
+- FollowRacer pair
+- SelectRiderPose (fld/mov/mov/fcom scheduling)
+- Motion blends
+- TestBox
+- TintCasterVertices 350/352
+- QuadTree Insert and Remove
+- Scene::ReadAnimations 5289/5335
+- AccumulateContactForces 460/483
+- DistributeContactForce (SIB order)
+- Physics rows close to exact: Scale, the Vehicle constructor, CollisionRelativeFrame, the HullVsHull family, ApplyWheelDriveAndFriction, ResolveContactImpulse, RotatePose, SetMatrixIn and UpdateLeanFromNormal
+
+[Far near-miss triage](#far-near-miss-triage), "Not worth another attempt", lists seven rows whose
+exhaustive sweeps found no plausible form; the registry diagnoses all seven
+S: constant register 0x457480 and 0x5059d0, zero register 0x4049d0, dead
+code 0x407440 and 0x47caa0, frame 0x44b200 and 0x46a920.
