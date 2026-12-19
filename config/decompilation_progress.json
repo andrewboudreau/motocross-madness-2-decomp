@@ -17,20 +17,20 @@
   "live_runs": "A source build last ran on 2026-11-05: boot, menus, a race on the Donner Pass stunt quarry (rider, standings, radar and speedometer drawn), back to the menu, exit (640x480x16, hardware Direct3D under the runtime shim). The current build has not been run live since, and gameplay beyond that run is unverified.",
   "linked_census": {
     "as_of": "2026-12-19",
-    "build": "build-07nm8upb",
-    "revision": "e8d0f4f9",
+    "build": "build-ehwa1e90",
+    "revision": "fa3262ca",
     "functions": 2860,
-    "exact": 2699,
+    "exact": 2700,
     "bytes": 1187275,
-    "exact_bytes": 870386
+    "exact_bytes": 872176
   },
   "linked_census_all_sizes": {
     "as_of": "2026-12-19",
-    "build": "build-07nm8upb",
-    "revision": "e8d0f4f9",
+    "build": "build-ehwa1e90",
+    "revision": "fa3262ca",
     "functions": 3558,
-    "exact": 3397,
+    "exact": 3398,
     "bytes": 1200758,
-    "exact_bytes": 883869
+    "exact_bytes": 885659
   }
 }
