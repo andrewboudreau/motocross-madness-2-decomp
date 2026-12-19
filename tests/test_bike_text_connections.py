@@ -17,6 +17,7 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
 from test_vehicle_gearbox_connections import cases as gearbox_cases, fingerprint
+from object_views import extract
 
 ROOT = Path(__file__).resolve().parents[1]
 CALLERS = ('src/krusty2/KrustyBike.cpp',)
@@ -28,17 +29,6 @@ PROVIDERS = (
     ('trkgame', 'int TrackGame::LoadResourceString(int id, char* buffer, int size)', '?LoadResourceString@TrackGame@@', 0x521970, 189))
 
 
-def extract(source, signature):
-    text = source.read_text()
-    start = text.index(signature)
-    end = text.index('{', start) + 1
-    depth = 1
-    while depth:
-        depth += (text[end] == '{') - (text[end] == '}')
-        end += 1
-    # Preserve the real production source location for __FILE__, which is an
-    # observed allocator diagnostic argument, not a substituted method body.
-    return '#line %d %s\n%s\n' % (text[:start].count('\n') + 1, json.dumps(str(source)), text[start:end])
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),

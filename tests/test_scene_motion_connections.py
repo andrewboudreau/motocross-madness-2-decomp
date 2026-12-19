@@ -16,7 +16,7 @@ from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
-from test_bike_text_connections import extract
+from object_views import extract
 from test_character_motion_start import complete
 
 ROOT = Path(__file__).resolve().parents[1]

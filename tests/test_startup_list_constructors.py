@@ -7,7 +7,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
@@ -16,7 +15,8 @@ from mcm2tool.provenance import import_records
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
-import test_eco_quadtree_connections as objects
+from object_views import whole_object
+from object_views import function_text
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ('src/krusty2/trkgame.cpp', 'src/krusty2/KrustyZone.cpp',
@@ -27,13 +27,6 @@ PROVIDERS = (('??0ParserList@@QAE@XZ', 0x4aae20, 9, 'src/krusty2/Parser.cpp', 'P
              ('??0DriveList@@QAE@XZ', 0x4676a0, 16, 'src/krusty2/dirlist.cpp', 'DriveList::DriveList('))
 
 
-def function_text(source, signature):
-    start = source.index(signature)
-    end, depth = source.index('{', start) + 1, 1
-    while depth:
-        depth += (source[end] == '{') - (source[end] == '}')
-        end += 1
-    return source[start:end]
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -136,8 +129,7 @@ class StartupListConstructorTests(unittest.TestCase):
                 self.assertEqual(obj.symbol_extent(obj.find_symbol(symbol))[2], [])
             self.assertFalse([s for s in provider.symbols if s.storage_class == 2 and s.section_number == 0])
             for source in SOURCES:
-                with patch.object(objects, 'FILENAMES', SOURCES):
-                    rows = objects.whole_object(compiled[source], roots=(ROOT,))
+                rows = whole_object(compiled[source], SOURCES, (ROOT,))
                 actual = dict(sections=len(rows), relocations=sum(len(r[-1]) for r in rows),
                               sha256=hashlib.sha256(json.dumps(rows, separators=(',', ':')).encode()).hexdigest())
                 check_pin(self, 'startup_list:' + source, actual)

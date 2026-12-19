@@ -12,6 +12,7 @@ from mcm2tool.pe import PEImage
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
+from object_views import function_text
 
 ROOT = Path(__file__).resolve().parents[1]
 COLLISION = 'src/krusty2/CollisionObject.cpp'
@@ -20,13 +21,6 @@ GAME = 'src/krusty2/gameobj.cpp'
 TICK = '?Tick@CollisionObject@@UAEHM@Z'
 
 
-def function_text(source, signature):
-    start = source.index(signature)
-    end, depth = source.index('{', start) + 1, 1
-    while depth:
-        depth += (source[end] == '{') - (source[end] == '}')
-        end += 1
-    return source[start:end]
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),

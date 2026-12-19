@@ -15,7 +15,7 @@ from mcm2tool.pe import PEImage
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.build_game import compile_source as build_compile_source
 from tools.match import compare
-from test_bike_text_connections import extract
+from object_views import extract
 
 ROOT = Path(__file__).resolve().parents[1]
 CANONICAL = 'src/krusty2/Motnctrl.cpp'

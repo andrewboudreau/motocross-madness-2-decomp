@@ -10,7 +10,7 @@ from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root
 from tools.match import compare
 from test_edit_box_on_char import extract
-import test_eco_quadtree_connections as views
+from object_views import whole_object
 ROOT=Path(__file__).resolve().parents[1]
 SOUL='src/krusty2/SoulTreePhysics.cpp'
 
@@ -32,7 +32,7 @@ class SoultreeAttachmentEmitters(unittest.TestCase):
     compiled[source]=CoffObject(obj);paths[source]=obj;return compiled[source]
    for source in pins['objects']:
     obj=compile_source(source)
-    with patch.object(views,'FILENAMES',tuple(pins['objects'])+('src/krusty2/ContainerList.h',)):rows=views.whole_object(obj,(ROOT,))
+    rows = whole_object(obj, tuple(pins['objects'])+('src/krusty2/ContainerList.h',), (ROOT,))
     check_pin(self,'soultree_attachment_emitters:'+source,dict(sections=len(rows),relocations=sum(len(r[-1])for r in rows),sha256=hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest()))
    strict=0
    for row in pins['strict']:

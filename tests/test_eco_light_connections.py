@@ -8,7 +8,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
@@ -18,7 +17,7 @@ from tools.match import compare
 from tools.run_calibration import CASES
 from test_edit_box_on_char import extract
 from test_edit_box_draw import signature
-import test_eco_quadtree_connections as objects
+from object_views import whole_object
 
 ROOT = Path(__file__).resolve().parents[1]
 OLD = '?FindLightOfType@LightManager@@QAEPAVEcoLightEmitterView@@H@Z'
@@ -92,9 +91,8 @@ class EcoLightConnections(unittest.TestCase):
                 return compiled[key]
             for source in pins['objects']:
                 obj = compile_source(source, ROOT/source)
-                with patch.object(objects, 'FILENAMES',
-                                  tuple(pins['objects']) + ('src/krusty2/ContainerList.h',)):
-                    rows = objects.whole_object(obj, (ROOT,))
+                rows = whole_object(obj, 
+                                  tuple(pins['objects']) + ('src/krusty2/ContainerList.h',), (ROOT,))
                 actual = dict(sections=len(rows), relocations=sum(len(x[-1]) for x in rows),
                     sha256=hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest())
                 check_pin(self, 'eco_light:' + source, actual)

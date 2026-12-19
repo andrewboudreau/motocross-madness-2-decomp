@@ -1,14 +1,13 @@
 """The texture group's embedded PeakHold members, constructor and actual clock closure."""
 from pathlib import Path
 import sys,subprocess,os,json,hashlib,tempfile,unittest,struct
-from unittest.mock import patch
 from test_edit_box_on_char import extract
-import test_eco_quadtree_connections as views
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
 from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root
 from tools.match import compare
+from object_views import whole_object
 ROOT=Path(__file__).resolve().parents[1]
 FILENAMES=(
  'src/krusty2/TextureCache.cpp',
@@ -65,7 +64,7 @@ class TextureHistoryTimerTests(unittest.TestCase):
     objpath=P/('whole%d.obj'%index)
     run=subprocess.run([sys.executable,str(ROOT/'tools/compile.py'),str(ROOT/source),'-o',str(objpath),'--vc6-root',str(VC),'--profile','vc6_o2_mt','--include',str(ROOT/'src/krusty2')],capture_output=True,text=True,encoding='latin1',env={**os.environ,'PYTHONPATH':str(ROOT)})
     self.assertEqual(run.returncode,0,run.stdout+run.stderr)
-    with patch.object(views,'FILENAMES',FILENAMES):rows=views.whole_object(CoffObject(objpath),(ROOT,))
+    rows = whole_object(CoffObject(objpath), FILENAMES, (ROOT,))
     actual=dict(sections=len(rows),relocations=sum(len(z[-1])for z in rows),sha256=hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest())
     check_pin(self,'texture_history_timer:'+source,actual)
    print(f'{len(proofs)} complete strict checks; three old objects; real WinMM and controlled platform boundaries')

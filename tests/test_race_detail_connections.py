@@ -8,7 +8,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
@@ -18,8 +17,8 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.build_game import ROOT as TOOL_ROOT
 from tools.match import compare
 from tools.run_calibration import CASES
-from test_garage_shadow_connections import function_text
-import test_eco_quadtree_connections as whole
+from object_views import function_text
+from object_views import whole_object
 
 ROOT=Path(__file__).resolve().parents[1]
 CALLER='src/krusty2/QuarryStuntEvent.cpp'
@@ -35,7 +34,7 @@ PROVIDERS=((RACE,NEW,0x423790,240,'void BikeRace::SetDetailLevel('),
 FILENAMES=(CALLER,)
 
 def object_pin(obj):
- with patch.object(whole,'FILENAMES',FILENAMES):rows=whole.whole_object(obj,(ROOT,))
+ rows = whole_object(obj, FILENAMES, (ROOT,))
  return dict(sections=len(rows),relocations=sum(len(r[-1])for r in rows),sha256=hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest())
 
 def function(obj,symbol):

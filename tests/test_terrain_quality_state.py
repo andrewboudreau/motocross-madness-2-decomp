@@ -8,15 +8,14 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
 from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.build_game import ROOT as TOOL_ROOT
 from tools.match import compare
-from test_garage_shadow_connections import function_text
-import test_eco_quadtree_connections as views
+from object_views import function_text
+from object_views import whole_object
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE = 'src/krusty2/TerrainQualityState.cpp'
@@ -29,8 +28,7 @@ ARRAYS = (('g_terrainQualityHardware', 0x574920,
 
 
 def whole(obj):
-    with patch.object(views, 'FILENAMES', FILENAMES):
-        return views.whole_object(obj, (ROOT,))
+    return whole_object(obj, FILENAMES, (ROOT,))
 
 
 def pin(obj):

@@ -2,7 +2,6 @@
 import hashlib
 import json
 import os
-import posixpath
 from pathlib import Path
 import struct
 import subprocess
@@ -19,6 +18,7 @@ from tools.match import compare
 from tools.run_calibration import CASES
 from test_edit_box_on_char import extract
 from test_edit_box_draw import signature
+from object_views import whole_object
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ('src/krusty2/GUIManager.cpp', 'src/krusty2/dlgprocs.cpp')
@@ -34,52 +34,6 @@ def pin(rows):
                 sha256=hashlib.sha256(json.dumps(rows).encode()).hexdigest())
 
 
-def whole_object(obj, roots=(ROOT,)):
-    """Keep all nondebug contents; normalize only the enumerated source paths."""
-    sections = [s for s in obj.sections if not s.name.startswith('.debug')]
-    prefixes = [str(root).replace('\\', '/') + '/' for root in roots]
-
-    def filename(data):
-        value, nul, tail = data.partition(b'\0')
-        path = posixpath.normpath(value.decode('latin1').replace('\\', '/'))
-        for prefix in prefixes:
-            if nul and path.lower().startswith(prefix.lower()) and path[len(prefix):] in FILENAMES:
-                return ('source:' + path[len(prefix):]).encode() + nul + tail
-        return data
-
-    def name(symbol):
-        if symbol.name.startswith('??_C@') and symbol.section_number > 0:
-            section = obj.section(symbol.section_number)
-            data = obj.data[section.raw_ptr + symbol.value:section.raw_ptr + section.raw_size]
-            normalized = filename(data)
-            if normalized != data:
-                return normalized.split(b'\0')[0].decode()
-        return symbol.name
-
-    keys, anonymous = {}, {}
-    for section in sections:
-        labels = tuple(sorted((name(s), s.value) for s in obj.symbols
-                       if s.section_number == section.index and (s.storage_class == 2 or s.type == 32)))
-        if labels:
-            keys[section.index] = ('named', labels)
-        else:
-            ordinal = anonymous.get(section.name, 0)
-            anonymous[section.name] = ordinal + 1
-            keys[section.index] = ('anonymous', section.name, ordinal)
-    assert len(set(keys.values())) == len(keys)
-
-    def target(symbol):
-        if symbol.section_number > 0:
-            return ('defined', keys[symbol.section_number], symbol.value)
-        return ('external', symbol.name, symbol.value, symbol.section_number)
-
-    rows = []
-    for section in sections:
-        data = obj.data[section.raw_ptr:section.raw_ptr + section.raw_size] if section.raw_ptr else bytes(section.raw_size)
-        relocations = [(r.virtual_address, r.type, target(obj.symbol_by_index[r.symbol_index]))
-                       for r in obj.relocations if r.section_number == section.index]
-        rows.append((keys[section.index], section.characteristics, filename(data).hex(), relocations))
-    return sorted(rows, key=lambda row: repr(row[0]))
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),
@@ -163,7 +117,7 @@ class UIAnimConnectionsTests(unittest.TestCase):
             strict = sections = relocations = 0
             for n, source in enumerate(SOURCES):
                 _, obj = compile_source(ROOT/source, 'consumer'+str(n))
-                rows = whole_object(obj)
+                rows = whole_object(obj, FILENAMES, normalize_paths=True)
                 check_pin(self, 'uianim:' + source, pin(rows))
                 sections += len(rows)
                 relocations += sum(len(row[3]) for row in rows)

@@ -8,14 +8,13 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
 from mcm2tool.pin_registry import check_pin
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.unit_source import definition_at
-import test_eco_quadtree_connections as views
+from object_views import whole_object
 
 ROOT = Path(__file__).resolve().parents[1]
 # Each default's unit, with the code its definition starts with, and the
@@ -130,7 +129,7 @@ class GameplayDefaultTests(unittest.TestCase):
                 self.assertEqual((extent,entry.extent_source),(size,'coff_function_aux'))
                 self.assertEqual(raw,pe.bytes_at_va(address,size));self.assertFalse(rels);strict+=1
             for source in OBJECTS:
-                with patch.object(views,'FILENAMES',OBJECTS):rows=views.whole_object(compiled[source],(ROOT,))
+                rows = whole_object(compiled[source], OBJECTS, (ROOT,))
                 check_pin(self,'gameplay_defaults:'+source,{'sections':len(rows),'relocations':sum(len(x[-1])for x in rows),
                     'sha256':hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest()})
             manifest=ROOT/'src/krusty2/targets.json'

@@ -10,7 +10,7 @@ from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root
 from tools.match import compare
 from tools.build_game import ROOT as TOOL_ROOT
-import test_eco_quadtree_connections as views
+from object_views import whole_object
 ROOT=Path(__file__).resolve().parents[1]
 SOUL='src/krusty2/SoulTreePhysics.cpp'
 PROVIDERS=(0x43f950,0x43fe40,0x4440a0,0x444140,0x4450c0,0x444560,0x444b60)
@@ -45,7 +45,7 @@ class D3dimVtableConnections(unittest.TestCase):
     self.assertEqual(r.returncode,0,r.stdout+r.stderr);compiled[key]=CoffObject(obj);paths[key]=obj;return compiled[key]
    for source in pins['objects']:
     obj=compile_source(source)
-    with patch.object(views,'FILENAMES',tuple(pins['filenames'])):rows=views.whole_object(obj,(ROOT,))
+    rows = whole_object(obj, tuple(pins['filenames']), (ROOT,))
     actual=dict(sections=len(rows),relocations=sum(len(r[-1])for r in rows),sha256=hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest())
     check_pin(self,'d3dim_vtable:'+source,actual)
    strict=0

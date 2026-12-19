@@ -8,14 +8,13 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
 from mcm2tool.pin_registry import check_pin
 from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
-import test_eco_quadtree_connections as views
+from object_views import whole_object
 
 ROOT = Path(__file__).resolve().parents[1]
 GETTER = '?IsDeviceSubtype@InputDevice@@QAEHH@Z'
@@ -56,8 +55,7 @@ class VehicleInputSubtypeTests(unittest.TestCase):
 
             for source in pins['filename_paths']:
                 obj = compile_source(source)
-                with patch.object(views, 'FILENAMES', tuple(pins['filename_paths'])):
-                    rows = views.whole_object(obj, (ROOT,))
+                rows = whole_object(obj, tuple(pins['filename_paths']), (ROOT,))
                 check_pin(self, 'vehicle_input:' + source, dict(sections=len(rows), relocations=sum(len(row[-1]) for row in rows),
                     sha256=hashlib.sha256(json.dumps(rows, separators=(',', ':')).encode()).hexdigest()))
             strict = 0

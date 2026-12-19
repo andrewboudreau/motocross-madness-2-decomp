@@ -17,6 +17,7 @@ from mcm2tool.resolved_match import match_object
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
+from object_views import function_text
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ('src/krusty2/KrustyBike.cpp',
@@ -39,14 +40,6 @@ PARTIAL = [
     ('src/krusty2/KrustyBike.cpp', 'SelectRiderPose@KrustyBike', 4776928, 2744),
 ]
 
-def function_text(text, signature):
-    start = text.index(signature)
-    end = text.index('{', start) + 1
-    depth = 1
-    while depth:
-        depth += (text[end] == '{') - (text[end] == '}')
-        end += 1
-    return text[start:end]
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),

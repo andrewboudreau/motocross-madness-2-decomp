@@ -8,7 +8,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
@@ -19,7 +18,8 @@ from tools.match import compare
 from tools.run_calibration import CASES
 from test_edit_box_on_char import extract
 from test_edit_box_draw import signature
-from test_uianim_connections import whole_object, pin, FILENAMES
+from test_uianim_connections import pin, FILENAMES
+from object_views import whole_object
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ('src/krusty2/dlgprocs.cpp', 'src/krusty2/ProCircuitProcs.cpp')
@@ -37,8 +37,7 @@ OTHER_CALLER = '?RenderPre3D@PCCentralBikeRiderDlg@@UAEHXZ'
 def material_object(obj):
     # Reuse the complete-section representation, extending only its explicit
     # filename allowlist for the two added caller paths.
-    with patch('test_uianim_connections.FILENAMES', FILENAMES + SOURCES[1:]):
-        return whole_object(obj)
+    return whole_object(obj, FILENAMES + SOURCES[1:], normalize_paths=True)
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),

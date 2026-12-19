@@ -19,8 +19,8 @@ from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.build_game import ROOT as TOOL_ROOT
 from tools.match import compare
 from tools.run_calibration import CASES
-from test_garage_shadow_connections import function_text
-import test_eco_quadtree_connections as whole
+from object_views import function_text
+from object_views import whole_object
 
 ROOT = Path(__file__).resolve().parents[1]
 CALLER = 'src/krusty2/wrecker.cpp'
@@ -45,8 +45,7 @@ def rewrite(value, names):
 
 
 def object_view(obj):
-    with patch.object(whole, 'FILENAMES', FILENAMES):
-        return whole.whole_object(obj, (ROOT,))
+    return whole_object(obj, FILENAMES, (ROOT,))
 
 
 def pin(obj):

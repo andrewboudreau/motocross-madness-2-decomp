@@ -17,7 +17,7 @@ from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root, sha256_file
 from tools.match import compare
-from test_garage_shadow_connections import function_text
+from object_views import function_text
 
 ROOT = Path(__file__).resolve().parents[1]
 SYMBOL = '?Create@KrustyUI@@QAEPAVGameObject@@PAVRenderTarget@@H@Z'

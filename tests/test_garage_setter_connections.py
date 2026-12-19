@@ -14,7 +14,7 @@ from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
-from test_garage_shadow_connections import function_text
+from object_views import function_text
 
 ROOT = Path(__file__).resolve().parents[1]
 GARAGE = 'src/krusty2/krustyui.cpp'

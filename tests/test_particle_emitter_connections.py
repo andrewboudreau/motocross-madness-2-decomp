@@ -1,7 +1,6 @@
 """Genuine particle-emitter construction and primary Spark setter connections."""
 import hashlib,json,os,struct,subprocess,sys,tempfile,unittest
 from pathlib import Path
-from unittest.mock import patch
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
 from mcm2tool.pin_registry import check_pin
@@ -9,7 +8,7 @@ from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root
 from tools.match import compare
 from test_edit_box_on_char import extract
-import test_eco_quadtree_connections as views
+from object_views import whole_object
 ROOT=Path(__file__).resolve().parents[1]
 def unit(name):
  """The source file of an emitter class: Steam keeps its own, ParticleEmitterSteam.cpp; the other four share ParticleEmitter.cpp."""
@@ -32,7 +31,7 @@ class ParticleEmitterConnections(unittest.TestCase):
     compiled[source]=CoffObject(obj);paths[source]=obj;return compiled[source]
    for source in pins['objects']:
     o=compile_source(source)
-    with patch.object(views,'FILENAMES',tuple(pins['objects'])):rows=views.whole_object(o,(ROOT,))
+    rows = whole_object(o, tuple(pins['objects']), (ROOT,))
     check_pin(self,'particle_emitter:'+source,dict(sections=len(rows),relocations=sum(len(x[-1])for x in rows),sha256=hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest()))
    strict=0
    for row in targets:

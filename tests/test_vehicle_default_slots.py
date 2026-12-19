@@ -12,18 +12,12 @@ from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
+from object_views import function_text
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULTS = ('void Vehicle::ApplyCrashedControl(', 'void Vehicle::UpdateForceFeedback(')
 
 
-def function_text(source, signature):
-    start = source.index(signature)
-    end, depth = source.index('{', start) + 1, 1
-    while depth:
-        depth += (source[end] == '{') - (source[end] == '}')
-        end += 1
-    return source[start:end]
 TABLES = {
     'Vehicle': ((0x558a84, 0), (0x558a50, 540), (0x5589e0, 1472)),
     'Bike': ((0x550900, 0), (0x5508cc, 540), (0x55085c, 1848)),

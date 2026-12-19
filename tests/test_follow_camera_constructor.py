@@ -9,7 +9,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
 from mcm2tool.pin_registry import check_pin, key as pin_key
@@ -18,7 +17,7 @@ from tools.match import compare
 from tools.build_game import ROOT as TOOL_ROOT, compile_source as game_compile
 from test_edit_box_on_char import extract
 from follow_camera_unit import write_unit
-import test_eco_quadtree_connections as views
+from object_views import whole_object
 
 ROOT = Path(__file__).resolve().parents[1]
 # The constructor lives in FollowCam.cpp (retail FollowCam.cpp). The
@@ -51,8 +50,7 @@ def function(obj, query):
 
 
 def whole(obj, root=ROOT):
-    with patch.object(views, 'FILENAMES', FILENAMES):
-        return views.whole_object(obj, (root,))
+    return whole_object(obj, FILENAMES, (root,))
 
 
 def canonical_aliases(value):

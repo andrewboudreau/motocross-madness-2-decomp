@@ -1,7 +1,6 @@
 """Private retained prototype: actual vegetation getters and unchanged query consumers."""
 import hashlib,json,os,struct,subprocess,sys,tempfile,unittest
 from pathlib import Path
-from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from mcm2tool.coff import CoffObject
@@ -11,7 +10,7 @@ from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
-import test_eco_quadtree_connections as object_view
+from object_views import whole_object
 SOURCES=('src/krusty2/CollisionObject.cpp',
          'src/krusty2/EcoSystem.cpp')
 RENAMES={'?GetObjectCount@CollisionVegetation@@QAEHXZ':'?GetCollisionCount@Vegetation@@QAEHXZ',
@@ -78,8 +77,7 @@ class VegetationConnectionsTests(unittest.TestCase):
                 self.assertEqual(r.returncode,0,r.stdout+r.stderr);return path,CoffObject(path)
             for n,source in enumerate(SOURCES):
                 _,obj=compile_source(ROOT/source,'whole'+str(n));objects[source]=obj
-                with patch.object(object_view,'FILENAMES',SOURCES):
-                    view=object_view.whole_object(obj,(ROOT,))
+                view = whole_object(obj, SOURCES, (ROOT,))
                 pin={'sections':len(view),'relocations':sum(len(r[-1])for r in view),'sha256':hashlib.sha256(json.dumps(view,separators=(',',':')).encode()).hexdigest()}
                 check_pin(self,'vegetation_connections:'+source,pin)
             cases=[(c['source'],c['symbol'],int(c['target_va'],0),c['target_size'],ROOT/c['bindings'])for c in CASES if c['source']in SOURCES]

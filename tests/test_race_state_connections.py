@@ -15,7 +15,7 @@ from mcm2tool.pin_registry import check_pin, key as pin_key, near_miss
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
-from test_bike_text_connections import extract
+from object_views import extract
 from test_vehicle_gearbox_connections import cases as physics_cases, fingerprint as physics_fingerprint
 from test_race_event_connections import fingerprint as race_fingerprint
 from test_character_motion_connections import PARTIAL as previous_partials

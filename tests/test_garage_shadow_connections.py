@@ -14,6 +14,7 @@ from mcm2tool.pe import PEImage
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
+from object_views import function_text
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ('src/krusty2/krustyui.cpp',
@@ -38,15 +39,6 @@ NATIVE = (
     ('GameObject* GameObject::SetRenderContext(', '?SetRenderContext@GameObject@@', 0x4692f0, 12, SOURCES[3]))
 
 
-def function_text(source, signature):
-    start = source.index(signature)
-    opening = source.index('{', start)
-    depth = 1
-    end = opening + 1
-    while depth:
-        depth += (source[end] == '{') - (source[end] == '}')
-        end += 1
-    return source[start:end]
 
 
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('VC6_ROOT') and os.environ.get('MCM2_EXE'),

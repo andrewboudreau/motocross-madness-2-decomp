@@ -9,7 +9,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 from mcm2tool.coff import CoffObject
 from mcm2tool.pe import PEImage
 from mcm2tool.pin_registry import check_pin
@@ -18,7 +17,7 @@ from tools.match import compare
 from tools.build_game import compile_source as game_compile
 from test_edit_box_on_char import extract
 from tools.unit_source import function_definition, include_lines
-import test_eco_quadtree_connections as views
+from object_views import whole_object
 ROOT = Path(__file__).resolve().parents[1]
 CANONICAL = 'src/krusty2/Motnctrl.cpp'
 BINDINGS = 'src/krusty2/Motnctrl.bindings.json'
@@ -155,7 +154,7 @@ class CharacterMotionBlendTests(unittest.TestCase):
                 return objects[name]
             for index, source in enumerate(FILENAMES):
                 obj = compile_file(source, 'old'+str(index))
-                with patch.object(views, 'FILENAMES', FILENAMES): rows = views.whole_object(obj, (ROOT,))
+                rows = whole_object(obj, FILENAMES, (ROOT,))
                 check_pin(self, 'character_motion_blend:' + source, dict(sections=len(rows), relocations=sum(len(row[-1]) for row in rows),
                     sha256=hashlib.sha256(json.dumps(rows, separators=(',', ':')).encode()).hexdigest()))
             blend = output/'blend.cpp'
