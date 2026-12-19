@@ -180,7 +180,8 @@ status comments hold the details and the forms that did not work; the general
 rules are in [FRAME_LAYOUT](compiler/FRAME_LAYOUT.md) (slots),
 [OPERAND_ORDER](compiler/OPERAND_ORDER.md) (operand order, register rotation,
 definition counts), [PATTERN_CORPUS](compiler/PATTERN_CORPUS.md) (x87 forms),
-[ZERO_REGISTER](compiler/ZERO_REGISTER.md), [SHRINK_WRAP](compiler/SHRINK_WRAP.md)
+[ZERO_REGISTER](compiler/ZERO_REGISTER.md), [SHRINK_WRAP](compiler/SHRINK_WRAP.md),
+[CROSS_JUMP](compiler/CROSS_JUMP.md) (which copy of a merged tail survives)
 and [INLINE_BUDGET](compiler/INLINE_BUDGET.md) (when VC6 calls an inline helper
 out of line). Current near misses are listed in
 [NONEXACT](NONEXACT.md), with the linked census's diagnosis of each.

@@ -219,6 +219,17 @@ negated ifs with a list per case is 504 at 2080 bytes.
 Earlier forms (shared array): if/else, nested negated ifs, switch,
 goto-to-label, return/goto mixes, aggregate initializers and an inline
 helper all kept VC6's order.
+Found but not applied (2026-12-19, [CROSS_JUMP](compiler/CROSS_JUMP.md#the-rule)):
+ending the non-mip chain with `goto created;` and putting `created:` on the
+`if (shared)` test that follows gives 2033 of 2033. VC6 then treats the
+chain as meeting an explicit jump and keeps the last (565) case's copy, as
+retail does. It is the only one of fifteen measured forms that does
+(`goto created` after every case or only in the device arm: 455; success as
+`if (call) goto created;`: 639; `return 0`: 569; the chain in an inline
+helper: 339). But the jump goes to the next statement and the label exists
+only for it, the no-op form the [match contract](MATCHING.md#match-contract)
+rules out unless a person plausibly wrote it, so CreateSurface stays a
+near miss.
 
 `tools/reference_diff.py` reads the DDSCAPS values 0x401008 and 0x401808
 (the mipmapped caps) as `.text` addresses; they are flags, not pointers.
