@@ -346,7 +346,7 @@ Register choice:
   again (TrackRecordDlg::ListHighScoreTracks `0x0051ffe0`,
   [TRACKRECORD](TRACKRECORD.md)).
 - Index arithmetic: a named row offset keeps `i + j` grouped (`int j = row *
-  16;`, DrawableGridNode::WalkSlot4Block `0x00481300`); when two mirrored
+  16;`, DrawableGridNode::RequestBlockTextures `0x00481300`); when two mirrored
   induction-variable spills swap, name one and negate it for the other
   (BuildFaceGeometry `0x0043dc60`, [CUBE](CUBE.md)); a running cell index
   gives retail's row-exit pointer (LoadTexturesAndCoords `0x0043e0b0`).

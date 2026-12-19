@@ -171,5 +171,5 @@
   "?CountEdgeDifferences@DrawableGridNode@@QAEXXZ": "0x004813e0",
   "?g_gridDrawFrameCount@@3HA": "0x0068a304",
   "?WalkVisibleFromRoot@DrawableGridNode@@QAEHXZ": "0x0047ef70",
-  "?WalkSlot4FromRoot@DrawableGridNode@@QAEHXZ": "0x00481170"
+  "?RequestTexturesFromRoot@DrawableGridNode@@QAEHXZ": "0x00481170"
 }

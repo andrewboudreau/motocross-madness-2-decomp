@@ -868,7 +868,7 @@ int Terrain::PrepareGeometry()
     profileMesh = now - last;
     last = now;
 
-    GridRoot()->WalkSlot4FromRoot();
+    GridRoot()->RequestTexturesFromRoot();
     now = ReadClock();
     g_terrainCacheCount = now - last;
     g_terrainPrepareGeometryTicks = now - start;

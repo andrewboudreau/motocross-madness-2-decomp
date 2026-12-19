@@ -249,7 +249,7 @@ or a 6-byte triangle struct make VC6 scale by 6.
 
 Assigns all four range values in each arm and computes the counts from the
 range records (`ranges[block].end - ranges[block - 1].end`), as
-WalkSlot4Block does. Subtracting the start locals instead keeps retail's zero
+RequestBlockTextures does. Subtracting the start locals instead keeps retail's zero
 in eax but gives VC6 a different register plan (395 of 438).
 
 ### DrawableGridNode::SubmitUnlitRange
@@ -263,7 +263,7 @@ pointer on `packed` (+0xc) as retail does.
 
 Tests `block >= 0` first for the slot 7/6 choice.
 
-### DrawableGridNode::WalkSlot4Block
+### DrawableGridNode::RequestBlockTextures
 
 Steps a row counter and names the row offset, `int j = row * 16;`, so VC6
 adds `i + j` first (`lea ecx, [edi + ebp]`) and the table entry last, as

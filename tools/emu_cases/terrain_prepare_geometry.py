@@ -54,7 +54,7 @@ CALLEES = [
     ('DrawableGridNode::TestDroppableVertices', 0x00481580, 0),
     ('DrawableGridNode::CountEdgeDifferences', 0x004813e0, 0),
     ('DrawableGridNode::WalkVisibleFromRoot', 0x0047ef70, 0),
-    ('DrawableGridNode::WalkSlot4FromRoot', 0x00481170, 0),
+    ('DrawableGridNode::RequestTexturesFromRoot', 0x00481170, 0),
 ]
 
 
@@ -126,7 +126,7 @@ def setup(ctx, case):
         elif name == 'MemTagStack::Push':
             ret = 0x1234
         elif name in ('DrawableGridNode::TestVisibility', 'DrawableGridNode::WalkVisibleFromRoot',
-                      'DrawableGridNode::WalkSlot4FromRoot'):
+                      'DrawableGridNode::RequestTexturesFromRoot'):
             ret = 1
         ctx.stub_at(va, name, pop=pop, ret=ret)
     # TotalSize logs its argument pointer, which is a frame slot in both bodies.

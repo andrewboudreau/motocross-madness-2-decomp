@@ -6406,3 +6406,13 @@ the declarations' comments:
 its body): it clamps its argument at 0, stores it in `drawDistance` and sets
 `drawDistanceDirty` when the value changes; SelectQuality passes it the
 quality table's `drawDistanceSetting`. objproof NAME-ONLY.
+
+DrawableGridNode's `WalkSlot4FromRoot`, `WalkSlot4Quadrants` and
+`WalkSlot4Block` (`0x00481170`, `0x00481180`, `0x00481300`) were named after
+the slot they call. They are the terrain's texture-request pass, which
+Terrain::PrepareGeometry runs after the visibility walk: the quadrant walk
+calls RequestTextureSize(-1) for a node with geometry, and the block walk asks
+for each 4-cell block's texture size when TestBlockFrustum accepts it. They
+are now `RequestTexturesFromRoot`, `RequestQuadrantTextures` and
+`RequestBlockTextures` (tier 2, from their bodies). objproof: 35 units
+IDENTICAL, Griddraw and Terrain NAME-ONLY.

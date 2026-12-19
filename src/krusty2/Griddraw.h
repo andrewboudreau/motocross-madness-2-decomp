@@ -256,9 +256,9 @@ public:
                                int indexCount, int block);
     void SubmitLitRange(int detailPass, GridVertex* vertices, int vertexCount, unsigned short* indices,
                                int indexCount, int block);
-    int WalkSlot4FromRoot();                                // the quadrant walk below from the whole node
-    int WalkSlot4Quadrants(int x, int z, int size, int quad); // the quadrant walk that calls RequestTextureSize
-    int WalkSlot4Block(int x, int z, int size, int quad);
+    int RequestTexturesFromRoot();                          // the texture-request walk below from the whole node
+    int RequestQuadrantTextures(int x, int z, int size, int quad); // the quadrant walk that calls RequestTextureSize
+    int RequestBlockTextures(int x, int z, int size, int quad);
     // Counts seams where neighbouring children disagree (the
     // count is never used) and recurses into the children.
     void CountEdgeDifferences();

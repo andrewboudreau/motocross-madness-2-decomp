@@ -6326,7 +6326,7 @@
     "name": "Griddraw DrawableGridNode draw walk root",
     "source": "src/krusty2/Griddraw.cpp",
     "bindings": "src/krusty2/Griddraw.bindings.json",
-    "symbol": "?WalkSlot4FromRoot@DrawableGridNode@@QAEHXZ",
+    "symbol": "?RequestTexturesFromRoot@DrawableGridNode@@QAEHXZ",
     "target_va": "0x00481170",
     "target_size": 14,
     "reason": "F(0, 0, 16, 0) wrapper"
@@ -6335,7 +6335,7 @@
     "name": "Griddraw DrawableGridNode draw walk",
     "source": "src/krusty2/Griddraw.cpp",
     "bindings": "src/krusty2/Griddraw.bindings.json",
-    "symbol": "?WalkSlot4Quadrants@DrawableGridNode@@QAEHHHHH@Z",
+    "symbol": "?RequestQuadrantTextures@DrawableGridNode@@QAEHHHHH@Z",
     "target_va": "0x00481180",
     "target_size": 371,
     "reason": "size >>= 1 quadrant recursion; slot 4(-1) pre-draw"
@@ -6983,7 +6983,7 @@
     "name": "Griddraw 4-cell block walk 0x481300",
     "source": "src/krusty2/Griddraw.cpp",
     "bindings": "src/krusty2/Griddraw.bindings.json",
-    "symbol": "?WalkSlot4Block@DrawableGridNode@@QAEHHHHH@Z",
+    "symbol": "?RequestBlockTextures@DrawableGridNode@@QAEHHHHH@Z",
     "target_va": "0x00481300",
     "target_size": 215,
     "reason": "row counter with a named j = row * 16 keeps i + j grouped (lea) before the table entry is added"

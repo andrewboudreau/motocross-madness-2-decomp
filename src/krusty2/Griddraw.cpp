@@ -1207,12 +1207,12 @@ void DrawableGridNode::SubmitLitRange(int detailPass, GridVertex* vertices, int 
     }
 }
 
-int DrawableGridNode::WalkSlot4FromRoot()
+int DrawableGridNode::RequestTexturesFromRoot()
 {
-    return WalkSlot4Quadrants(0, 0, 16, 0);
+    return RequestQuadrantTextures(0, 0, 16, 0);
 }
 
-int DrawableGridNode::WalkSlot4Quadrants(int x, int z, int size, int quad)
+int DrawableGridNode::RequestQuadrantTextures(int x, int z, int size, int quad)
 {
     if (data->vertexCount != 0 && childMask != 0 && size == 16 && extra->texture != NULL && !data->b3)
         RequestTextureSize(-1);
@@ -1221,22 +1221,22 @@ int DrawableGridNode::WalkSlot4Quadrants(int x, int z, int size, int quad)
         if (size == 8) {
             data->visibleBlockMask = 0;
             if (childMask & 2)
-                WalkSlot4Quadrants(x, z, 8, 0);
+                RequestQuadrantTextures(x, z, 8, 0);
             if (childMask & 4)
-                WalkSlot4Quadrants(x + 8, z, 8, 4);
+                RequestQuadrantTextures(x + 8, z, 8, 4);
             if (childMask & 8)
-                WalkSlot4Quadrants(x, z + 8, 8, 8);
+                RequestQuadrantTextures(x, z + 8, 8, 8);
             if (childMask & 0x10)
-                WalkSlot4Quadrants(x + 8, z + 8, 8, 12);
+                RequestQuadrantTextures(x + 8, z + 8, 8, 12);
         } else if (size == 4) {
             if (childMask & (0x20 << quad))
-                WalkSlot4Block(x, z, 4, quad);
+                RequestBlockTextures(x, z, 4, quad);
             if (childMask & (0x40 << quad))
-                WalkSlot4Block(x + 4, z, 4, quad + 1);
+                RequestBlockTextures(x + 4, z, 4, quad + 1);
             if (childMask & (0x80 << quad))
-                WalkSlot4Block(x, z + 4, 4, quad + 2);
+                RequestBlockTextures(x, z + 4, 4, quad + 2);
             if (childMask & (0x100 << quad))
-                WalkSlot4Block(x + 4, z + 4, 4, quad + 3);
+                RequestBlockTextures(x + 4, z + 4, 4, quad + 3);
         }
     }
     return 1;
@@ -1245,8 +1245,8 @@ int DrawableGridNode::WalkSlot4Quadrants(int x, int z, int size, int quad)
 // One 4-cell block: asks for its texture size when it has geometry and
 // TestBlockFrustum accepts it, then walks the child nodes unless this node's
 // buffers stand in for them.
-//! codegen: the row offset named, j = row * 16 -> GRIDDRAW.md#drawablegridnodewalkslot4block
-int DrawableGridNode::WalkSlot4Block(int x, int z, int size, int quad)
+//! codegen: the row offset named, j = row * 16 -> GRIDDRAW.md#drawablegridnoderequestblocktextures
+int DrawableGridNode::RequestBlockTextures(int x, int z, int size, int quad)
 {
     GridBlockRange* ranges = (GridBlockRange*)data->blockRanges;
     if (ranges) {
@@ -1267,7 +1267,7 @@ int DrawableGridNode::WalkSlot4Block(int x, int z, int size, int quad)
                 if (child && child->childMask) {
                     if (child->data->vertexCount != 0 && !child->data->b3)
                         child->RequestTextureSize(-1);
-                    child->WalkSlot4Quadrants(0, 0, 16, 0);
+                    child->RequestQuadrantTextures(0, 0, 16, 0);
                 }
             }
         }

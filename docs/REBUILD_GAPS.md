@@ -149,7 +149,7 @@ not bmpfile.cpp code.
 | `0x004280e0..0x00428950` | 2160 | BoundingBoxTreeBuild.cpp (+0x367e) | `TreeTreeQueryNodes`, near miss in `src/krusty2/BoundingBoxTree.cpp` |
 | `0x0042a640..0x0042abff` | 1471 | BoundingBoxTreeBuild.cpp (+0x111e) | `SegmentSegmentDistance`, near miss in `src/krusty2/BoundingBoxTree.cpp` |
 | `0x0048eea0` (the ninth, not listed at the snapshot) | 2920 | - | KrustyBike slot 102, near miss in `src/krusty2/KrustyBike.cpp` |
-| `0x00481300..0x004813d7` | 215 | Griddraw.cpp (+0x129c) | `DrawableGridNode::WalkSlot4Block`, strict exact in `src/krusty2/Griddraw.cpp` |
+| `0x00481300..0x004813d7` | 215 | Griddraw.cpp (+0x129c) | `DrawableGridNode::RequestBlockTextures`, strict exact in `src/krusty2/Griddraw.cpp` |
 | `0x00532580..0x005327b2` | 562 | wrecker.cpp (+0x3b8) | `Wrecker::RebuildPoseSteps`, strict exact in `src/krusty2/wrecker.cpp` |
 | `0x005329e0..0x00532f00` | 1312 | wrecker.cpp (-0x64) | `Wrecker` `0x005329e0`, near miss in `src/krusty2/wrecker.cpp` |
 
