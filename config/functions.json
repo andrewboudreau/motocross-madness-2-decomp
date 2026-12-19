@@ -1,6 +1,6 @@
 {
   "about": "The function registry: a row per retail VA, hand fields a person decides (unit, diagnosis, reason, doc, note, extent) and the census measures (measured). tools/function_registry.py checks, updates and imports it and writes docs/NONEXACT.md; docs/BUILDING.md, \"Function registry\", has the rules.",
-  "census": {"label": "build-kjxo21o4 at 910aa57a+dirty", "min_size": 0},
+  "census": {"label": "build-5yw8dz9j at 25d753d4+dirty", "min_size": 0},
   "lanes": {
     "src/krusty2/BackgroundImage.cpp": "render",
     "src/krusty2/Bike.cpp": "rider",
@@ -1033,8 +1033,8 @@
       "diagnosis": "S",
       "reason": "code placement: retail re-evaluates the vertex address for the .y FloatToIntFistp after the asm block (+0x29e..+0x2b8) and forms the j loop's vertex after the four clipRect updates (+0x35e..+0x378, then `fld minDepth; fld z; fcompp`), where ours names the vertex pointer once at the top of each loop (+0x2a3; +0x323..+0x33c, spilled, then `fld z; fcomp minDepth`); the rest is register roles and the loop-entry jmps they give ours (+0xa8, +0x1ef)",
       "doc": "PROJECTEDSHADOW.md#rendershadow",
-      "note": "rounds with retail's inline-asm fistp helper, called through its reconstruction (FloatToIntFistp.h, docs/compiler/INLINE_ASM.md), which also gives the ebp frame (aligned 197/375); the vertex helpers are inlined differently; [PROJECTEDSHADOW.md](PROJECTEDSHADOW.md#rendershadow)",
-      "measured": {"symbol": "?RenderShadow@ProjectedShadow@@QAEXXZ", "object": "ProjectedShadow.obj", "score": 0.447, "size": 1136, "first_divergence": {"offset": 6, "retail": "push ebx", "built": null}, "shape": {"kind": "structural", "insns": [360, 359], "diffs": [266, 250, 141, 117], "calls": true, "misreads": null}}
+      "note": "rounds with retail's inline-asm fistp helper, called through its reconstruction (FloatToIntFistp.h, docs/compiler/INLINE_ASM.md), which also gives the ebp frame (aligned 227/375); the vertex helpers are inlined differently; [PROJECTEDSHADOW.md](PROJECTEDSHADOW.md#rendershadow)",
+      "measured": {"symbol": "?RenderShadow@ProjectedShadow@@QAEXXZ", "object": "ProjectedShadow.obj", "score": 0.517, "size": 1136, "first_divergence": {"offset": 6, "retail": "push ebx", "built": null}, "shape": {"kind": "structural", "insns": [360, 359], "diffs": [224, 207, 126, 100], "calls": true, "misreads": null}}
     },
     "0x004dbd30": {
       "unit": "src/krusty2/ProjectedShadow.cpp",

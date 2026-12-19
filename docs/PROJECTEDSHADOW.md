@@ -194,9 +194,9 @@ body.
 ### RenderShadow
 
 `0x004db8c0` (1074 bytes of code and a jump table, 1136 in all). Not exact:
-159/1136; the strict census compares 360 instructions against retail's 359
-(the code before the table; an earlier count of 375 read the table as code).
-Behaviour:
+154/1136, census 0.517 (2026-12-19); the strict census compares 360
+instructions against retail's 359 (the code before the table; an earlier
+count of 375 read the table as code). Behaviour:
 `tools/emu_cases/projected_shadow_render.py`. MATCHING.md#far-near-miss-triage row 89 has
 the triage.
 
@@ -211,6 +211,21 @@ clipRect updates (+0x35e..+0x378, then `fld minDepth; fld z; fcompp`). The
 candidate names the vertex pointer once at the top of each loop (ours +0x2a3;
 +0x323..+0x33c, spilled, then `fld z; fcomp minDepth`). The rest is register
 roles and the loop-entry jmps they give the candidate (ours +0xa8, +0x1ef).
+2026-12-19: the clip reset clears `right` before `left` (linked census
+0.447 -> 0.517, 197 -> 227 of 375 instructions aligned). Retail stores `right`
+(+0x135) before `left` (+0x139); written that way, VC6 creates the zero
+register for the reset first and lays the reset out after the clear loop
+as retail does (`xor ecx, ecx` +0x12d, then the caster index and the four
+fields), where the old order put it inside the clear loop's exit. Every
+order with `right` or `bottom` first gives that layout (0.502-0.516 over
+the 24 orders, the others 0.441-0.449); `right, left, top, bottom` is the
+only one whose reset block is retail's but for the `c = 0` store, which
+retail makes before `right` and VC6 after it. Found by
+`tools/mutation_search.py` (swap kind, its order check supports it);
+the search's other gains (`v1` before `v0` in the triangle loop, +0.003)
+are not anchored in retail's bytes and are not taken. Emu case
+`projected_shadow_render --compile -n 200`: 400 runs, 0 mismatches.
+
 The s15 reference diff's missing immediates
 (0xb980004d ...) are the jump table after the `ret` at `0x004dbcf1` read as
 code, a false positive.

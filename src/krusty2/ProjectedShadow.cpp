@@ -525,8 +525,8 @@ void ProjectedShadow::RenderShadow()
         }
     }
 
-    clipRect.left = texture->textureWidth - 1;
     clipRect.right = 0;
+    clipRect.left = texture->textureWidth - 1;
     clipRect.top = texture->textureWidth - 1;
     clipRect.bottom = 0;
     minDepth = 3.4028235e38f;
