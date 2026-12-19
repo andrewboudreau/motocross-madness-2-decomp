@@ -105,9 +105,9 @@ Confirmed unless marked otherwise:
    - A blanket `/YX` build does change 4 bodies. All four are
      declaration-count sentinels (Census): a PCH boundary shifts those
      tie-breaks.
-8. **The `.bss` hash** (open). Short identifiers order like an ascending
-   base-4 polynomial of their characters; ties go to the later declaration.
-   Longer ones do not fit a simple modulus (`hashfit.py`).
+8. **The `.bss` hash.** Measured in [DATA_ORDER](DATA_ORDER.md): the
+   lexer's identifier hash, folded to 16 bits, in 1024 buckets; ties go to
+   the later declaration.
 
 ## Real units (Q2)
 
@@ -184,8 +184,10 @@ fixture pin moves.
 - **The `.bss` order question dissolves.** Nothing has to reference Y, X,
   Zero, Z in that order: a creator's `.bss` order is the hash order of the
   identifiers.
-  - **Provisional:** retail's ZAxis, Zero, XAxis, YAxis is a property of the
-    original names. `kVec3*` gives Zero, ZAxis, XAxis, YAxis.
+  - **Strong inference:** retail's ZAxis, Zero, XAxis, YAxis is a property of
+    the original names. `kVec3*` gives Zero, ZAxis, XAxis, YAxis, so
+    `kVec3ZAxis` and `kVec3Zero` are not both original
+    ([DATA_ORDER](DATA_ORDER.md#retail)).
 - **Non-PCH units: not established.**
   - Under the creator model a set never opens its unit. A set before its
     unit's first function would mean the vectors were compiled as TU code,
@@ -243,17 +245,15 @@ python work/pch/unitorder.py work/game-build/<yx>
 
 ## Open questions
 
-- **The hash.** What is VC6's `.bss` hash for long identifiers? With it,
-  retail's `.bss` order would constrain the original names. Matching `.bss`
-  needs those names, and choosing names only for the hash would be
-  compiler gaming.
 - **Calibration across units.** Calibrate the header prefix per unit, ideally
   as real headers rather than pad functions, and check that one consistent
   include structure reproduces many units.
 - **Sentinel functions.** Which source shapes bring the four tie-break
   functions back to exact under a creator compile?
-- **The `.bss` interleaving.** Check it against hash order once the hash is
-  known: AuralScape, EcoSystem, Terrain, OptionProcs, BikeAI.
+- **The `.bss` interleaving.** The build's interleaving follows the hash
+  ([DATA_ORDER](DATA_ORDER.md)). Retail's constrains the original names of
+  the vectors and of the statics between them; AuralScape and EcoSystem are
+  checked there, Terrain, OptionProcs and BikeAI are not.
 - **The `unitorder.py` noise.** Exclude `??_C@` string COMDATs from the
   `.bss` comparison, and classify the vector sets separately from the
   own-static `$E` pairs.

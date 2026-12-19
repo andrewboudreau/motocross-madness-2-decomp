@@ -6343,7 +6343,9 @@ These statics have a role the accesses fix, but each object holds other
 depends on their names but is not alphabetical: every object with the
 Math3D.h set lays out `kVec3Zero`, `kVec3ZAxis`, `kVec3XAxis`, `kVec3YAxis`
 in that order, and AuralScape puts ListenerPositions before
-ListenerDistances (most likely the compiler's symbol hashing; inferred). The
+ListenerDistances. The order is a walk over the compiler's symbol table by
+a hash of the identifier, measured in
+[DATA_ORDER](compiler/DATA_ORDER.md) (`tools/data_order.py`). The
 renames were applied, made AuralScape, EcoSystem, TrackOverlay and bikerace
 BSS-ORDER in objproof, and were reverted; choosing names for the order they
 hash to would be naming for the compiler, not from evidence ([the 2026-11-29 note](#kept-placeholders)). The roles stay in
@@ -6564,6 +6566,14 @@ for the compiler ([the earlier table](#fixed-by-retail-but-kept-bss-order)).
 EcoSystem's `g_detailLevels` is reported as CHANGED: the move hides the rename
 from `--infer-map`, and only `.bss` symbol values (`s_geometryRenderTicks`
 100 to 96, `s_billboardsDrawn` 96 to 92) and the symbol name differ.
+
+The measured rule ([DATA_ORDER](compiler/DATA_ORDER.md#the-kept-placeholders-2026-12-19))
+accounts for all 27 moves. Checked against retail's order of the same
+objects, most of these names conflict with a neighbour. A conflict means
+the two names are not both original; a symbol at an object's end escapes
+one only if it was a zero constant. `kVec3ZAxis` and `kVec3Zero` conflict in
+every retail set; `kVec3XAxis` and `kVec3YAxis` fit. This is evidence about
+the original names, not a reason to pick others.
 
 | Static | Name the evidence gives | Tier | Evidence |
 | --- | --- | --- | --- |
