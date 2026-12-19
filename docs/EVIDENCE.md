@@ -41,9 +41,16 @@ paths, imports, calls, RTTI and vtables nearby, and the words of `.rdata` and
 `.data` that point at a global. A member access is decoded through registers
 whose class is known, merged over every path into the instruction: `this` of a
 vtable slot and a register a vtable address is stored through are confirmed
-(RTTI); `this` of a function our bindings name, a pointer member's layout type
-and a declared global's type are inferred. Bitfields are filtered by the bits
-an access touches. Test: `tests/test_name_evidence.py` (synthetic PE).
+(RTTI); `this` of a function our bindings name, a parameter its decorated
+name declares `Class*` or `Class&` (read from its stack slot while the depth is
+known), a pointer member's layout type (an element of a `Class**` too) and a
+declared global's type are inferred. Bitfields are filtered by the bits an
+access touches. A write gives the source of its value (an immediate, a typed
+member, a global, an argument, a call's result); a value pushed before a call
+gives the argument and the callee (`arg 2 of import X`). `--within` limits the
+scan to an address range, a unit's functions or a name, which makes
+`--any-base` usable for records nothing types. Test:
+`tests/test_name_evidence.py` (synthetic PE).
 
 ```bash
 PYTHONPATH=. python tools/name_evidence.py s_effectCount Game::LpNetworkInterface \

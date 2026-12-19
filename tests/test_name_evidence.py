@@ -23,6 +23,7 @@ TICK = 0x401000      # Foo's slot 0: reads volume, stores the global, queries th
 INIT = 0x401020      # a free function that constructs a Foo in place (vptr store)
 GET = 0x401040       # bound as Foo's __thiscall member, in no vtable
 MERGED = 0x401050    # Foo's slot 1: one path clobbers ecx before the read
+PARAM = 0x401060     # a cdecl function taking Foo* and Foo**: typed by its decorated parameters
 
 
 def code() -> dict[int, bytes]:
@@ -44,6 +45,16 @@ def code() -> dict[int, bytes]:
                  + b'\xb9\x00\x00\x00\x00'                        # mov ecx, 0
                  + b'\x8b\x41\x10'                                # L: mov eax, [ecx+0x10]
                  + b'\xc3'),
+        PARAM: (b'\x8b\x44\x24\x04'                              # mov eax, [esp+4]      (arg 0, Foo*)
+                + b'\x56'                                         # push esi
+                + b'\x8b\x74\x24\x0c'                             # mov esi, [esp+0xc]    (arg 1, Foo**)
+                + b'\x8b\x4e\x04'                                 # mov ecx, [esi+4]      (element 1)
+                + b'\x8b\x51\x10'                                 # mov edx, [ecx+0x10]
+                + b'\xc7\x40\x10\x07\x00\x00\x00'                 # mov [eax+0x10], 7
+                + b'\x8b\x50\x10'                                 # mov edx, [eax+0x10]
+                + b'\x52'                                         # push edx
+                + b'\xff\x15' + struct.pack('<I', IAT)            # call [RegQueryValueExA]
+                + b'\x5e\xc3'),                                   # pop esi; ret
     }
 
 
@@ -99,6 +110,7 @@ def write_tree(root: Path) -> dict:
     (src / 'Foo.bindings.json').write_text(json.dumps({
         '?Tick@Foo@@UAEXXZ': f'0x{TICK:08x}', '?Init@@YAXPAX@Z': f'0x{INIT:08x}',
         '?Get@Foo@@QAEHXZ': f'0x{GET:08x}', '?Pick@Foo@@UAEXH@Z': f'0x{MERGED:08x}',
+        '?Use@@YAXPAUFoo@@PAPAU1@@Z': f'0x{PARAM:08x}',
         '?g_volume@@3HA': f'0x{GLOBAL:08x}', '__FILE__:foo.cpp': '0x00402180'}))
     (src / 'Foo.cpp').write_text('#include "Foo.h"\n\nint g_volume;\n\nvoid Foo::Tick()\n{\n}\n\n'
                                  'void Init(void* p)\n{\n}\n\nint Foo::Get()\n{\n    return volume;\n}\n')
@@ -127,7 +139,7 @@ class NameEvidenceTests(unittest.TestCase):
 
     def test_functions_swept(self):
         report, _ = self.run_tool('0x00403000')
-        self.assertEqual(report['functions_scanned'], 4)
+        self.assertEqual(report['functions_scanned'], 5)
 
     def test_global_accesses(self):
         report, text = self.run_tool('0x00403000')
@@ -156,13 +168,45 @@ class NameEvidenceTests(unittest.TestCase):
             (f'0x{INIT:08x}', 'write', 'confirmed'),              # after the vptr store
             (f'0x{INIT:08x}', 'address', 'confirmed'),
             (f'0x{GET:08x}', 'read', 'inferred (binding)'),       # our binding's class only
+            (f'0x{PARAM:08x}', 'read', 'inferred (pointer)'),     # an element of the Foo** argument
+            (f'0x{PARAM:08x}', 'write', 'inferred (param)'),      # the Foo* argument
+            (f'0x{PARAM:08x}', 'read', 'inferred (param)'),
         ]))
         # MERGED's read follows a branch on which ecx is no longer `this`: not counted
         self.assertNotIn(f'0x{MERGED:08x}', {a['function'] for a in q['accesses']})
 
     def test_member_by_offset(self):
         report, _ = self.run_tool('Foo+0x10')
-        self.assertEqual(report['queries'][0]['summary']['accesses'], 4)
+        self.assertEqual(report['queries'][0]['summary']['accesses'], 7)
+
+    def test_passed_and_stored_values(self):
+        report, text = self.run_tool('Foo::volume', '--within', f'0x{PARAM:08x}')
+        rows = report['queries'][0]['accesses']
+        self.assertEqual({a['function'] for a in rows}, {f'0x{PARAM:08x}'})
+        write = next(a for a in rows if a['kind'] == 'write')
+        self.assertEqual(write['value'], '0x7')
+        read = next(a for a in rows if a['tier'] == 'inferred (param)' and a['kind'] == 'read')
+        self.assertEqual(read['passed'], 'arg 0 of import RegQueryValueExA')
+        self.assertIn('passed as arg 0 of import RegQueryValueExA', text)
+
+    def test_within(self):
+        report, _ = self.run_tool('Foo::volume', '--within', 'Foo')       # the unit's bindings
+        self.assertEqual(report['queries'][0]['summary']['accesses'], 7)
+        report, _ = self.run_tool('Foo::volume', '--within', '0x00401000-0x00401040')
+        self.assertEqual({a['function'] for a in report['queries'][0]['accesses']},
+                         {f'0x{TICK:08x}', f'0x{INIT:08x}'})
+
+    def test_signatures(self):
+        self.assertEqual(ne.parse_signature('?Use@@YAXPAUFoo@@PAPAU1@@Z'),
+                         ('A', [(4, ('Foo', 0)), (8, ('Foo', 1))], 8))
+        # a function pointer's argument types are numbered before the pointer itself
+        self.assertEqual(ne.parse_signature('?Register@AgeManager@@QAEXPAUAgeEntry@@P6AHPAXH@Z1HH@Z'),
+                         ('E', [(4, ('AgeEntry', 0)), (8, None), (12, None), (16, None), (20, None)], 20))
+        self.assertEqual(ne.parse_signature('?F@@YGXNAAUBar@@@Z'), ('G', [(4, None), (12, ('Bar', 0))], 12))
+        self.assertEqual(ne.parse_signature('?CopyFrom@Mat@@QAEXPBV1@@Z'), ('E', [(4, ('Mat', 0))], 4))
+        # an argument by value ends the list; the earlier offsets stand
+        self.assertEqual(ne.parse_signature('?A@M@@QAEXPAUC@@UMatrix4@@@Z'), ('E', [(4, ('C', 0))], None))
+        self.assertIsNone(ne.parse_signature('?Get@V@@QAE?AUVec3@@XZ'))      # a struct returned by value
 
     def test_x87_store_and_bit_masks(self):
         import capstone
@@ -189,6 +233,15 @@ class NameEvidenceTests(unittest.TestCase):
                         b'\xc0\xea\x02'                                # shr dl, 2
                         b'\x80\xe2\x01')                               # and dl, 1
         self.assertEqual(ne.byte_mask(shifted, 0), 0x04)
+        # VC6's merge of a one-bit value: dl = ((al ^ cl) & 1) ^ cl
+        merge = insns(b'\x8a\x4f\x70'                               # mov cl, [edi+0x70]
+                      b'\x8a\xd1'                                     # mov dl, cl
+                      b'\x32\xd0'                                     # xor dl, al
+                      b'\x80\xe2\x01'                                 # and dl, 1
+                      b'\x32\xd1'                                     # xor dl, cl
+                      b'\x88\x57\x70')                               # mov [edi+0x70], dl
+        self.assertEqual(ne.byte_mask(merge, 0), 0x01)
+        self.assertEqual(ne.byte_mask(merge, 5), 0x01)
 
     def test_demangle(self):
         self.assertEqual(ne.demangle_scope('?Tick@Foo@@UAEXXZ'), ('Foo::Tick', 'Foo'))

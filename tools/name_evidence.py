@@ -17,6 +17,9 @@ options: --exe FILE (default $MCM2_EXE, else work/game/mcm2.exe)  --analysis DIR
          --layout FILE (work/layout/layout.json)  --linked-data FILE (work/linked-data/report.json)
          --window N (instructions either side for nearby references, default 8)
          --any-base (also list `[reg+off]` accesses through untyped registers, by offset only)
+         --within SPEC (repeatable: only functions in 0xLO-0xHI, starting at 0xVA, bound by the
+           unit STEM, or whose decorated name contains the text; narrows --any-base to the
+           functions that handle a record)
          --json OUT  --limit N (accesses printed per query, default 60)
 
 Functions. Every retail function is visited, not only the bound ones: the .text section is swept
@@ -45,7 +48,13 @@ is typed by:
               offset minus d (a constructor, destructor or inlined construction);
   binding     (inferred) `this` of a function our bindings name as a __thiscall member of a class
               (`?M@Class@@QAE...`): the class is our claim;
-  pointer     (inferred) loaded from a typed register's member whose layout type is `Class*`;
+  param       (inferred) loaded from the stack slot of a parameter that the function's decorated
+              name (our binding) declares `Class*`, `const Class*` or `Class&`: `[esp+d]` while
+              the depth since entry is known (pushes, pops and esp arithmetic are followed; a call
+              keeps it only when the callee's decoration gives its arguments: cdecl leaves them,
+              stdcall and thiscall pop them) or `[ebp+d]` in an ebp frame;
+  pointer     (inferred) loaded from a typed register's member whose layout type is `Class*`, or
+              an element (`[reg+i*4]`, `[reg+4k]`) of a `Class**` member or parameter;
   global      (inferred) loaded from a bound global declared `Class*`, or the address of a bound
               global object of class type.
 
@@ -55,6 +64,13 @@ range overlaps the member inside the register's class: the class itself, a base 
 RTTI displacement) or an embedded member, array elements included. `confirmed` rows are decoded
 direct accesses through a vtable- or vptr-typed register; everything else says what it rests on.
 A layout member that shares its offset (a union arm) is named in the query's note.
+
+Values. A write says where its value comes from when the instructions before it show it (`value`):
+an immediate, a register loaded from a typed member, a bound global or an argument (`arg N`, by
+the decoration), a call's result, or for an x87 store the value last loaded and the operations
+since. A read or address that is pushed before a call says which argument of which callee it is
+(`passed`: `arg N of import X`, of a bound function, or of `call [reg+d] (slot k)`; N counts from
+0, the argument pushed last).
 
 Bitfields. A bitfield member (by name) keeps only the byte accesses that touch its bits: the
 immediate of a `test`/`or`/`xor` (an `and` changes the bits it clears), a load stored back within
@@ -123,6 +139,187 @@ def demangle_scope(symbol: str) -> tuple[str | None, str | None]:
     if not scopes:
         return m.group(1), None
     return '::'.join(list(reversed(scopes)) + [m.group(1)]), scopes[0]
+
+
+_SCALAR_SIZES = {'C': 4, 'D': 4, 'E': 4, 'F': 4, 'G': 4, 'H': 4, 'I': 4, 'J': 4, 'K': 4, 'M': 4,
+                 'N': 8, 'O': 8}
+_EXT_SIZES = {'N': 4, 'J': 8, 'K': 8, 'W': 4}       # _N bool, _J/_K __int64, _W wchar_t
+
+
+class _Unparsed(Exception):
+    pass
+
+
+class _Decoration:
+    """A cursor over a decorated name, with MSVC's two back-reference tables: names (`1@` is the
+    second name seen: the function's own name, its scopes, then the names in its types) and
+    argument types (`1` is the second argument type longer than one character)."""
+
+    def __init__(self, s: str, i: int, names: list[str]):
+        self.s, self.i, self.names = s, i, names
+        self.args: list[tuple[int, tuple[str, int] | None]] = []
+
+    def peek(self, n: int = 1) -> str:
+        return self.s[self.i:self.i + n]
+
+    def name(self) -> str | None:
+        """A qualified name up to its `@` terminator; the innermost part, or None when it is
+        nested or a template (not a layout key)."""
+        parts = []
+        while True:
+            c = self.peek()
+            if not c:
+                raise _Unparsed
+            if c == '@':
+                self.i += 1
+                break
+            if c.isdigit():
+                k = int(c)
+                if k >= len(self.names):
+                    raise _Unparsed
+                parts.append(self.names[k])
+                self.i += 1
+            elif self.peek(2) == '?$':
+                raise _Unparsed
+            else:
+                end = self.s.find('@', self.i)
+                if end < 0:
+                    raise _Unparsed
+                part = self.s[self.i:end]
+                if not re.fullmatch(r'\w+', part):
+                    raise _Unparsed
+                if part not in self.names and len(self.names) < 10:
+                    self.names.append(part)
+                parts.append(part)
+                self.i = end + 1
+        return parts[0] if len(parts) == 1 else None
+
+    def type(self) -> tuple[int, tuple[str, int] | None]:
+        """(stack bytes, (class, levels) for a pointer (levels 0) or pointer to pointer (1) to a
+        class, references included) of the type at the cursor. Raises _Unparsed for shapes it
+        does not size: a class or union by value, a template, a member pointer."""
+        c = self.peek()
+        if not c:
+            raise _Unparsed
+        if c.isdigit():
+            self.i += 1
+            k = int(c)
+            if k >= len(self.args):
+                raise _Unparsed
+            return self.args[k]
+        self.i += 1
+        if c == 'X':
+            return 0, None
+        if c in _SCALAR_SIZES:
+            return _SCALAR_SIZES[c], None
+        if c == '_':
+            e = self.peek()
+            self.i += 1
+            if e not in _EXT_SIZES:
+                raise _Unparsed
+            return _EXT_SIZES[e], None
+        if c == 'W' and self.peek() == '4':                # enum
+            self.i += 1
+            self.name()
+            return 4, None
+        if c in 'PQAB':                                    # pointer, const pointer, reference
+            cv = self.peek()
+            self.i += 1
+            if cv == '6':                                  # function pointer: skip its signature
+                self.i += 1                                # its calling convention
+                self.type()                                # its return type
+                if self.peek() == 'X':
+                    self.i += 1
+                else:
+                    while self.peek() not in ('@', 'Z', ''):
+                        self.argument()                    # numbered before the pointer itself
+                    if self.peek() == '@':
+                        self.i += 1
+                if self.peek() != 'Z':
+                    raise _Unparsed
+                self.i += 1
+                return 4, None
+            if cv not in ('A', 'B', 'C', 'D'):
+                raise _Unparsed
+            t = self.peek()
+            if t in ('U', 'V'):
+                self.i += 1
+                cls = self.name()
+                return 4, (cls, 0) if cls else None
+            if t in ('P', 'Q') and self.s[self.i + 1:self.i + 2] in ('A', 'B') \
+                    and self.s[self.i + 2:self.i + 3] in ('U', 'V'):
+                self.i += 3
+                cls = self.name()
+                return 4, (cls, 1) if cls else None
+            self.type()
+            return 4, None
+        raise _Unparsed
+
+    def argument(self) -> tuple[int, tuple[str, int] | None]:
+        start = self.i
+        got = self.type()
+        if self.i - start > 1:                             # MSVC numbers the longer argument types
+            self.args.append(got)
+        return got
+
+
+def parse_signature(symbol: str) -> tuple[str, list[tuple[int, tuple[str, int] | None]], int | None] | None:
+    """(calling convention, [(entry esp offset, (class, levels) or None) per stack argument],
+    bytes of stack arguments or None when the list is cut short) of a decorated function name,
+    for the shapes VC6 emits for plain functions and methods. The list stops before an argument
+    it cannot size (a class by value, a template); None when the return type cannot be sized or
+    the convention is not cdecl, stdcall or thiscall."""
+    m = re.match(r'\?(\?[0-9A-Z_]|\w+@)((?:\w+@)*)@', symbol)
+    if not m:
+        return None
+    names = [] if m.group(1).startswith('?') else [m.group(1)[:-1]]
+    names += [n for n in m.group(2).split('@') if n]
+    s = symbol
+    i = m.end()
+    ctor = symbol.startswith('??0') or symbol.startswith('??1')
+    a = s[i:i + 1]
+    if a == 'Y':
+        conv = s[i + 1:i + 2]
+        i += 2
+    elif a and a in 'CDKLST':
+        conv = s[i + 1:i + 2]
+        i += 2
+    elif a and a in 'ABEFIJMNQRUV':
+        conv = s[i + 2:i + 3]
+        i += 3
+    else:
+        return None
+    if conv not in ('A', 'E', 'G'):
+        return None
+    d = _Decoration(s, i, names)
+    try:
+        if ctor:
+            if d.peek() != '@':
+                return None
+            d.i += 1
+        else:
+            if d.peek(2) == '?A' or d.peek() in ('U', 'V'):
+                return None                                # a class returned by value
+            if d.peek(2) == '?B':
+                d.i += 2
+            d.type()
+            d.args = []                                    # the return type is not numbered
+    except _Unparsed:
+        return None
+    out = []
+    offset = 4
+    if d.peek() == 'X':
+        return conv, out, 0
+    while d.peek() not in ('@', 'Z', ''):
+        try:
+            size, cls = d.argument()
+        except _Unparsed:
+            return conv, out, None                         # the arguments before it keep their offsets
+        if size == 0:
+            return None
+        out.append((offset, cls))
+        offset += size
+    return conv, out, offset - 4
 
 
 def data_symbol_type(symbol: str) -> tuple[str, str] | None:
@@ -314,13 +511,14 @@ class Layouts:
                 return m
         return None
 
-    def pointee(self, cls: str, off: int) -> str | None:
+    def pointee(self, cls: str, off: int) -> tuple[str, int] | None:
+        """(class, levels) of a member declared `Class*` (levels 0) or `Class**` (1)."""
         m = self.member_at(cls, off)
         if not m:
             return None
         t = (m.get('type') or '').strip()
-        mt = re.fullmatch(r'(?:const\s+)?(\w+)\s*\*', t)
-        return mt.group(1) if mt else None
+        mt = re.fullmatch(r'(?:const\s+)?(\w+)\s*(?:const\s*)?\*\s*(?:const\s*)?(\*)?', t)
+        return (mt.group(1), 1 if mt.group(2) else 0) if mt else None
 
     def names_at(self, cls: str, lo: int, hi: int) -> list[str]:
         """Names of the members of cls that overlap [lo, hi) (for labelling)."""
@@ -512,8 +710,9 @@ def sweep(retail: Retail, starts: set[int]):
 class Typed:
     cls: str
     delta: int
-    source: str      # vtable, vptr, binding, pointer, global
+    source: str      # vtable, vptr, binding, param, pointer, global
     origin: int      # the VA that typed it
+    levels: int = 0  # 1: the register points to an array of pointers to cls (a `Class**`)
 
 
 def merge(states: list[dict]) -> dict:
@@ -534,6 +733,8 @@ def reg(ins, rid) -> str | None:
 class Analyzer:
     def __init__(self, retail: Retail):
         self.r = retail
+        self._signatures: dict[int, object] = {}
+        self.params: dict[int, Typed] = {}
         self.data_types: dict[int, tuple[str, str]] = {}
         for va, rows in retail.bindings.by_va.items():
             for b in rows:
@@ -541,16 +742,87 @@ class Analyzer:
                 if t:
                     self.data_types[va] = t
 
+    def signature(self, va: int):
+        if va not in self._signatures:
+            got = None
+            for b in self.r.bindings.by_va.get(va, []):
+                got = parse_signature(b.symbol)
+                if got:
+                    break
+            self._signatures[va] = got
+        return self._signatures[va]
+
     def entry_state(self, fn: Function) -> dict:
+        """`this` in ecx, and '_sp': the bytes pushed since entry (0: [esp] is the return address)."""
+        sig = self.signature(fn.va)
+        self.params = {off: Typed(c[0], 0, 'param', fn.va, c[1]) for off, c in sig[1] if c} if sig else {}
         cls = self.r.this_types.get(fn.va)
         if cls:
-            return {'ecx': Typed(cls, 0, 'vtable', fn.va)}
+            return {'ecx': Typed(cls, 0, 'vtable', fn.va), '_sp': 0}
         for b in self.r.bindings.by_va.get(fn.va, []):
             if THISCALL_RE.search(b.symbol):
                 _, c = demangle_scope(b.symbol)
                 if c:
-                    return {'ecx': Typed(c, 0, 'binding', fn.va)}
-        return {}
+                    return {'ecx': Typed(c, 0, 'binding', fn.va), '_sp': 0}
+        return {'_sp': 0}
+
+    def _argument(self, ins, mem, state: dict) -> Typed | None:
+        """The typed parameter a `[esp+d]` or `[ebp+d]` operand reads, while the stack depth is known."""
+        if mem.index or not self.params:
+            return None
+        base = reg(ins, mem.base)
+        if base == 'esp' and '_sp' in state:
+            return self.params.get(mem.disp - state['_sp'])
+        if base == 'ebp' and '_fp' in state:
+            return self.params.get(mem.disp - state['_fp'])
+        return None
+
+    def _stack(self, ins, before: dict, after: dict):
+        """Track the stack depth ('_sp') and an ebp frame ('_fp') through one instruction."""
+        mn = ins.mnemonic
+        ops = ins.operands
+        sp = before.get('_sp')
+        if mn == 'push':
+            after['_sp'] = sp + 4 if sp is not None else None
+        elif mn == 'pop':
+            after['_sp'] = sp - 4 if sp is not None else None
+            if ops and ops[0].type == x86.X86_OP_REG and reg(ins, ops[0].reg) == 'ebp':
+                after.pop('_fp', None)
+        elif mn in ('add', 'sub') and len(ops) == 2 and ops[0].type == x86.X86_OP_REG \
+                and reg(ins, ops[0].reg) == 'esp':
+            if ops[1].type == x86.X86_OP_IMM and sp is not None:
+                after['_sp'] = sp + (ops[1].imm if mn == 'sub' else -ops[1].imm)
+            else:
+                after['_sp'] = None
+        elif mn == 'mov' and len(ops) == 2 and ops[0].type == x86.X86_OP_REG and ops[1].type == x86.X86_OP_REG \
+                and reg(ins, ops[0].reg) == 'ebp' and reg(ins, ops[1].reg) == 'esp':
+            if sp is not None:
+                after['_fp'] = sp
+        elif mn == 'mov' and len(ops) == 2 and ops[0].type == x86.X86_OP_REG and ops[1].type == x86.X86_OP_REG \
+                and reg(ins, ops[0].reg) == 'esp' and reg(ins, ops[1].reg) == 'ebp':
+            after['_sp'] = before.get('_fp')
+        elif ins.group(capstone.CS_GRP_CALL):
+            # a callee whose decoration gives its stack arguments: cdecl leaves them to the caller,
+            # stdcall and thiscall pop them; any other call loses the depth (an ebp frame stays)
+            sig = None
+            if ops and ops[0].type == x86.X86_OP_IMM:
+                sig = self.signature(ops[0].imm & 0xffffffff)
+            if sig and sig[2] is not None and sp is not None:
+                after['_sp'] = sp if sig[0] == 'A' else sp - sig[2]
+            else:
+                after['_sp'] = None
+        else:
+            try:
+                _, written = ins.regs_access()
+            except capstone.CsError:
+                written = []
+            names = {FULL.get(ins.reg_name(w)) for w in written}
+            if 'esp' in names and mn not in ('ret', 'retn'):
+                after['_sp'] = None
+            if 'ebp' in names:
+                after.pop('_fp', None)
+        if after.get('_sp') is None:
+            after.pop('_sp', None)
 
     def transfer(self, ins, state: dict) -> dict:
         s = dict(state)
@@ -572,16 +844,29 @@ class Analyzer:
                 base = reg(ins, src.mem.base)
                 if base and base in s:
                     t = s[base]
-                    new = Typed(t.cls, t.delta + src.mem.disp, t.source, t.origin)
+                    new = Typed(t.cls, t.delta + src.mem.disp, t.source, t.origin, t.levels)
                 elif not base:
                     new = self._global_object(src.mem.disp & 0xffffffff, ins.address)
+            elif mn == 'mov' and src.type == x86.X86_OP_MEM and ops[0].size == 4 and src.mem.index \
+                    and src.mem.scale == 4 and reg(ins, src.mem.base) in s \
+                    and s[reg(ins, src.mem.base)].levels:
+                t = s[reg(ins, src.mem.base)]          # an element of a `Class**` array
+                if (t.delta + src.mem.disp) % 4 == 0:
+                    new = Typed(t.cls, 0, 'pointer', ins.address, t.levels - 1)
             elif mn == 'mov' and src.type == x86.X86_OP_MEM and not src.mem.index and ops[0].size == 4:
                 base = reg(ins, src.mem.base)
-                if base and base in s:
+                arg = self._argument(ins, src.mem, s)
+                if arg:
+                    new = arg
+                elif base and base in s:
                     t = s[base]
-                    p = self.r.layouts.pointee(t.cls, t.delta + src.mem.disp)
-                    if p:
-                        new = Typed(p, 0, 'pointer', ins.address)
+                    if t.levels:
+                        if (t.delta + src.mem.disp) % 4 == 0:
+                            new = Typed(t.cls, 0, 'pointer', ins.address, t.levels - 1)
+                    else:
+                        p = self.r.layouts.pointee(t.cls, t.delta + src.mem.disp)
+                        if p:
+                            new = Typed(p[0], 0, 'pointer', ins.address, p[1])
                 elif not base:
                     g = self.data_types.get(src.mem.disp & 0xffffffff)
                     if g and g[0] == 'pointer':
@@ -594,7 +879,7 @@ class Analyzer:
             t = s.get(dst)
             if t and ops[0].size == 4:
                 d = ops[1].imm if mn == 'add' else -ops[1].imm
-                new = Typed(t.cls, t.delta + d, t.source, t.origin)
+                new = Typed(t.cls, t.delta + d, t.source, t.origin, t.levels)
         for w in written:
             s.pop(w, None)
         if dst and new and dst in TRACKED:
@@ -618,6 +903,7 @@ class Analyzer:
         if ins.group(capstone.CS_GRP_CALL):
             for r in CLOBBERED_BY_CALL:
                 s.pop(r, None)
+        self._stack(ins, state, s)
         return s
 
     def _global_object(self, va: int, at: int) -> Typed | None:
@@ -731,6 +1017,16 @@ def parse_query(text: str, retail: Retail, sizes: dict[int, int]) -> Query:
     return Query(t, 'global', va, va + sizes.get(va, 4), label=', '.join(sorted({s for s, _ in data})))
 
 
+def parse_within(text: str):
+    """`0xLO-0xHI` (a VA range), `0xVA` (the function starting there), or a unit stem or a part of
+    a bound decorated name (the functions it binds)."""
+    m = re.fullmatch(r'(0x[0-9a-fA-F]+)(?:-(0x[0-9a-fA-F]+))?', text.strip())
+    if m:
+        lo = int(m.group(1), 16)
+        return (lo, int(m.group(2), 16) if m.group(2) else lo + 1)
+    return re.sub(r'\.(cpp|c|bindings\.json)$', '', text.strip())
+
+
 def linked_sizes(path: Path | None) -> dict[int, int]:
     out = {}
     if path and path.is_file():
@@ -773,8 +1069,21 @@ def _rmw_mask(insns, load: int, store: int) -> int:
     """The bits a load of a byte, bit operations and a store back to it change: an `and` on the
     loaded register keeps the bits its immediate sets, an `or`/`xor` changes the ones it sets."""
     r = reg(insns[load], insns[load].operands[0].reg)
+    # VC6's merge of a one-field value into the byte: `s = ((new ^ old) & m) ^ old`, the old byte
+    # in r, the mask on the stored register: the bits m change
+    sr = reg(insns[store], insns[store].operands[1].reg)
+    between = insns[load + 1:store]
+    for k, y in enumerate(between):
+        yo = y.operands
+        if y.mnemonic == 'and' and len(yo) == 2 and yo[0].type == x86.X86_OP_REG and reg(y, yo[0].reg) == sr \
+                and sr != r and yo[1].type == x86.X86_OP_IMM:
+            for z in between[k + 1:]:
+                zo = z.operands
+                if z.mnemonic == 'xor' and len(zo) == 2 and zo[0].type == zo[1].type == x86.X86_OP_REG \
+                        and reg(z, zo[0].reg) == sr and reg(z, zo[1].reg) == r:
+                    return yo[1].imm & 0xff
     mask = 0
-    for y in insns[load + 1:store]:
+    for y in between:
         yo = y.operands
         if y.mnemonic in ('and', 'or', 'xor') and len(yo) == 2 and yo[0].type == x86.X86_OP_REG \
                 and reg(y, yo[0].reg) == r and yo[1].type == x86.X86_OP_IMM:
@@ -797,7 +1106,8 @@ def _is_store(x) -> bool:
 def byte_mask(insns, i) -> int:
     """The bits of a byte operand that instruction i uses: its own immediate (`test`, `or`, `xor`;
     `and` keeps the bits its immediate sets, so it changes the others); for a load that is stored
-    back within 8 instructions (a bitfield write), the bits the `and`/`or` between change; for any
+    back within 12 instructions (a bitfield write), the bits the `and`/`or` between change (or the
+    mask of VC6's `((new ^ old) & mask) ^ old` merge); for any
     other load, the immediate of a `test`/`and` on the loaded register within 4 instructions; for a
     store, the bits of the load it writes back; 0xff when nothing narrows it."""
     ins = insns[i]
@@ -808,7 +1118,7 @@ def byte_mask(insns, i) -> int:
         return (~v & 0xff) if mn == 'and' else v
     if _is_byte_load(ins):
         m = ops[1].mem
-        for j in range(i + 1, min(len(insns), i + 9)):
+        for j in range(i + 1, min(len(insns), i + 13)):
             if _is_store(insns[j]) and _same_mem(insns[j].operands[0].mem, m):
                 return _rmw_mask(insns, i, j)
         r = reg(ins, ops[0].reg)
@@ -834,7 +1144,7 @@ def byte_mask(insns, i) -> int:
         return 0xff
     if _is_store(ins):
         m = ops[0].mem
-        for j in range(i - 1, max(-1, i - 9), -1):
+        for j in range(i - 1, max(-1, i - 13), -1):
             if _is_byte_load(insns[j]) and _same_mem(insns[j].operands[1].mem, m):
                 return _rmw_mask(insns, j, i)
         return 0xff
@@ -849,7 +1159,8 @@ def _written(ins):
 
 
 class Scanner:
-    def __init__(self, retail: Retail, queries: list[Query], window: int = 8, any_base: bool = False):
+    def __init__(self, retail: Retail, queries: list[Query], window: int = 8, any_base: bool = False,
+                 within: list[str] | None = None):
         self.r = retail
         self.an = Analyzer(retail)
         self.queries = queries
@@ -857,6 +1168,7 @@ class Scanner:
         self.members = [q for q in queries if q.kind == 'member']
         self.window = window
         self.any_base = any_base
+        self.within = [parse_within(w) for w in within or []]
         self.functions: dict[int, dict] = {}
         self._member_ranges: dict[str, list[tuple[Query, int, int]]] = {}
 
@@ -875,9 +1187,19 @@ class Scanner:
         count = 0
         for fn in sweep(self.r, starts):
             count += 1
+            if self.within and not any(self.inside(fn, w) for w in self.within):
+                continue
             self.scan_function(fn)
         self.scan_data()
         return count
+
+    def inside(self, fn: Function, w) -> bool:
+        if isinstance(w, tuple):
+            return w[0] <= fn.va < w[1]
+        for b in self.r.bindings.by_va.get(fn.va, []):
+            if b.file.name[:-len('.bindings.json')].lower() == w.lower() or w in b.symbol:
+                return True
+        return False
 
     def scan_data(self):
         if not self.globals:
@@ -905,6 +1227,7 @@ class Scanner:
     def scan_function(self, fn: Function):
         insns = fn.insns
         hits = []
+        states = None
         need_states = bool(self.members)
         if self.globals:
             for i, ins in enumerate(insns):
@@ -931,6 +1254,8 @@ class Scanner:
                         continue
                     base = reg(ins, op.mem.base)
                     t = st.get(base) if base else None
+                    if t is not None and t.levels:
+                        continue                  # a pointer array, not the object
                     if t is None:
                         if self.any_base and base and base not in ('esp', 'ebp'):
                             for q in self.members:
@@ -963,6 +1288,15 @@ class Scanner:
                 'offset_in_target': rel, 'tier': tier,
                 'nearby': self.nearby(insns, i),
             }
+            passed = self.passed(insns, i)
+            if passed:
+                row['passed'] = passed
+            if kind.split()[0] in ('write', 'readwrite'):
+                if states is None:
+                    states = self.an.states(fn)
+                value = self.stored_value(fn, insns, states, i)
+                if value:
+                    row['value'] = value
             if bits is not None:
                 row['bits'] = f'{bits:#04x}'
                 if bits & ~q.bits & 0xff:
@@ -1028,6 +1362,146 @@ class Scanner:
                     out.append(('string', s))
         return out
 
+    def operand_text(self, ins, op, state: dict) -> str:
+        """A memory operand by what it names: a typed member, a bound global, a stack argument."""
+        mem = op.mem
+        base = reg(ins, mem.base)
+        if not base and not mem.index:
+            v = mem.disp & 0xffffffff
+            name = self.r.bindings.name(v)
+            if name:
+                return name
+            f = preview_data(self.r.pe, v, self.r.file_strings)
+            return f'[{hx(v)}]' + (f' {f}' if f else '')
+        if base in ('esp', 'ebp') and not mem.index:
+            depth = state.get('_sp' if base == 'esp' else '_fp')
+            if depth is not None:
+                entry = mem.disp - depth
+                if entry >= 4:
+                    sig = self.an.signature(self._fn_va)
+                    if sig:
+                        for k, (off, _) in enumerate(sig[1]):
+                            if off == entry:
+                                return f'arg {k}'
+                    return f'stack argument at entry+{entry:#x}'
+                return f'local [entry{entry:+#x}]'
+        t = state.get(base) if base else None
+        if t is not None and not t.levels:
+            off = t.delta + mem.disp
+            names = self.r.layouts.names_at(t.cls, off, off + max(op.size, 1))
+            inner = self.r.layouts.member_at(t.cls, off)
+            label = inner['name'] if inner and inner.get('offset') == off and inner.get('name') else None
+            label = label or (names[0] if names else '?')
+            return f'{t.cls}+{off:#x} ({label}){" indexed" if mem.index else ""}'
+        return f'[{ins.op_str.split("[", 1)[-1]}' if '[' in ins.op_str else ins.op_str
+
+    def stored_value(self, fn: Function, insns, states, i) -> str | None:
+        """Where the value a store writes comes from, when the few instructions before it show it:
+        an immediate, a register loaded from a named member, a global or an argument, a call's
+        result, or for an x87 store the value last loaded."""
+        self._fn_va = fn.va
+        ins = insns[i]
+        ops = ins.operands
+        if ins.mnemonic in X87_STORES:
+            for k in range(i - 1, max(-1, i - 12), -1):
+                x = insns[k]
+                if x.group(capstone.CS_GRP_JUMP):
+                    break
+                if x.group(capstone.CS_GRP_CALL):
+                    return f'x87: the result of {self.callee(x)}'
+                if x.mnemonic in ('fld', 'fild', 'fld1', 'fldz'):
+                    src = x.operands[0] if x.operands else None
+                    what = self.operand_text(x, src, states[k]) if src is not None and src.type == x86.X86_OP_MEM \
+                        else x.mnemonic
+                    between = [y.mnemonic for y in insns[k + 1:i] if y.mnemonic.startswith('f')]
+                    return f'x87: {x.mnemonic} {what}' + (f', then {" ".join(between)}' if between else '')
+            return None
+        if ins.mnemonic not in ('mov', 'movsx', 'movzx') or len(ops) != 2:
+            return None
+        src = ops[1]
+        if src.type == x86.X86_OP_IMM:
+            v = src.imm & 0xffffffff
+            refs = [f'{k} {val}' for k, val in self.refs(ins) if k != 'call']
+            return f'{v:#x}' + (f' ({refs[0]})' if refs else '')
+        if src.type != x86.X86_OP_REG:
+            return None
+        r = reg(ins, src.reg)
+        for k in range(i - 1, max(-1, i - 24), -1):
+            x = insns[k]
+            if x.group(capstone.CS_GRP_JUMP) or x.mnemonic in ('ret', 'retn'):
+                return None
+            if x.group(capstone.CS_GRP_CALL):
+                return f'the result of {self.callee(x)}' if r == 'eax' else None
+            if r not in {FULL.get(x.reg_name(w)) for w in _written(x)}:
+                continue
+            xo = x.operands
+            if x.mnemonic == 'xor' and len(xo) == 2 and xo[0].type == xo[1].type == x86.X86_OP_REG \
+                    and xo[0].reg == xo[1].reg:
+                return '0'
+            if x.mnemonic in ('mov', 'movsx', 'movzx', 'lea') and len(xo) == 2:
+                if xo[1].type == x86.X86_OP_IMM:
+                    refs = [f'{kk} {val}' for kk, val in self.refs(x) if kk != 'call']
+                    return f'{xo[1].imm & 0xffffffff:#x}' + (f' ({refs[0]})' if refs else '')
+                if xo[1].type == x86.X86_OP_MEM:
+                    what = self.operand_text(x, xo[1], states[k])
+                    return ('the address of ' if x.mnemonic == 'lea' else '') + what
+                if xo[1].type == x86.X86_OP_REG:
+                    r = reg(x, xo[1].reg)
+                    continue
+            return f'{x.mnemonic} {x.op_str}'
+        return None
+
+    def callee(self, ins) -> str:
+        op = ins.operands[0] if ins.operands else None
+        if op is not None and op.type == x86.X86_OP_IMM:
+            v = op.imm & 0xffffffff
+            return self.r.bindings.name(v) or hx(v)
+        if op is not None and op.type == x86.X86_OP_MEM and not op.mem.base and not op.mem.index:
+            v = op.mem.disp & 0xffffffff
+            if v in self.r.imports:
+                return 'import ' + self.r.imports[v]
+        if op is not None and op.type == x86.X86_OP_MEM and op.mem.base and not op.mem.index \
+                and op.mem.disp % 4 == 0:
+            return f'call [{ins.reg_name(op.mem.base)}+{op.mem.disp:#x}] (slot {op.mem.disp // 4})'
+        return ins.op_str
+
+    def passed(self, insns, i) -> str | None:
+        """`arg N of CALLEE` when the accessed value (or its address) is pushed as a call's
+        argument: the access is a `push`, or a load or `lea` into a register that is pushed
+        before it changes. N counts from 0, the argument pushed last (VC6 pushes right to left)."""
+        ins = insns[i]
+        j = None
+        if ins.mnemonic == 'push':
+            j = i
+        elif ins.mnemonic in ('mov', 'lea', 'movsx', 'movzx') and len(ins.operands) == 2 \
+                and ins.operands[0].type == x86.X86_OP_REG and ins.operands[0].size == 4:
+            r = reg(ins, ins.operands[0].reg)
+            for k in range(i + 1, min(len(insns), i + 13)):
+                x = insns[k]
+                if x.mnemonic == 'push' and x.operands and x.operands[0].type == x86.X86_OP_REG \
+                        and reg(x, x.operands[0].reg) == r:
+                    j = k
+                    break
+                if x.group(capstone.CS_GRP_CALL) or x.group(capstone.CS_GRP_JUMP) \
+                        or x.mnemonic in ('ret', 'retn') \
+                        or r in {FULL.get(x.reg_name(w)) for w in _written(x)}:
+                    break
+        if j is None:
+            return None
+        pushes = 0
+        for k in range(j + 1, min(len(insns), j + 25)):
+            x = insns[k]
+            if x.group(capstone.CS_GRP_CALL):
+                return f'arg {pushes} of {self.callee(x)}'
+            if x.group(capstone.CS_GRP_JUMP) or x.mnemonic in ('ret', 'retn'):
+                return None
+            if x.mnemonic == 'push':
+                pushes += 1
+            elif x.mnemonic == 'sub' and x.operands and x.operands[0].type == x86.X86_OP_REG \
+                    and reg(x, x.operands[0].reg) == 'esp' and x.operands[1].type == x86.X86_OP_IMM:
+                pushes += x.operands[1].imm // 4          # room for a float or double argument
+        return None
+
     def nearby(self, insns, i) -> list[str]:
         out = []
         for j in range(max(0, i - self.window), min(len(insns), i + self.window + 1)):
@@ -1085,6 +1559,10 @@ def report_text(queries: list[Query], limit: int) -> str:
             lines.append(f'   {a["va"]} in {a["function"]} {where}')
             bits = f' bits {a["bits"]}' if 'bits' in a else ''
             lines.append(f'      {a["kind"]:<17} +{a["offset_in_target"]:#x}{bits} {a["insn"]}  [{a["tier"]}{typed}]')
+            if a.get('passed'):
+                lines.append(f'      passed as {a["passed"]}')
+            if a.get('value'):
+                lines.append(f'      value: {a["value"]}')
             if a['nearby']:
                 lines.append('      near: ' + ' | '.join(a['nearby'][:10]))
         if len(q.accesses) > limit:
@@ -1105,6 +1583,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument('--linked-data', default=str(ROOT / 'work/linked-data/report.json'))
     ap.add_argument('--window', type=int, default=8)
     ap.add_argument('--any-base', action='store_true')
+    ap.add_argument('--within', action='append', default=[],
+                    help='only functions in 0xLO-0xHI, starting at 0xVA, bound by a unit (stem) or whose '
+                         'decorated name contains the text; repeatable')
     ap.add_argument('--limit', type=int, default=60)
     ap.add_argument('--json')
     a = ap.parse_args(argv)
@@ -1119,7 +1600,7 @@ def main(argv: list[str] | None = None) -> int:
     retail = Retail(Path(a.exe), Path(a.analysis), Path(a.root), Path(a.layout) if a.layout else None)
     sizes = linked_sizes(Path(a.linked_data) if a.linked_data else None)
     queries = [parse_query(t, retail, sizes) for t in texts]
-    scanner = Scanner(retail, queries, a.window, a.any_base)
+    scanner = Scanner(retail, queries, a.window, a.any_base, a.within)
     n = scanner.run()
     sys.stdout.write(f'; {n} retail functions scanned\n')
     sys.stdout.write(report_text(queries, a.limit))
