@@ -191,11 +191,11 @@
     },
     "0x004210f0": {
       "unit": "src/krusty2/bikerace.cpp",
-      "diagnosis": "S",
-      "reason": "calling convention: at the four Scale sites (retail +0x15a, +0x43a, +0x6ce, +0x9c3) ours passes the 0x460c00 result in that call's spent argument slot (`fstp [esp]`) where retail spills, reloads and pushes it, two instructions more per site; retail also keeps the quotient on the x87 stack for `fcomp st(1)` (+0x7d3) and stores it in the arm: together the 875/885 gap",
+      "diagnosis": "R",
+      "reason": "scheduling only: 2 of 885 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order",
       "doc": "BIKERACE.md#writerelativepositions",
-      "note": "WriteRelativePositions, in the unit: retail's call sequence through the out-of-line Vector3 constructor (0x00404e60), dot (0x0040ae30), scale (0x005015b0) and operator+/- (0x00421cb0/0x00421d00); register choice and scheduling differ (2960 bytes, linked 0.981)",
-      "measured": {"symbol": "?WriteRelativePositions@BikeRace@@QAEXPAUVector3@@0PAXH@Z", "object": "bikerace.obj", "score": 0.972, "size": 2981, "first_divergence": {"offset": 346, "retail": "fstp dword ptr [esp + 0x84]", "built": "fstp dword ptr [esp]"}, "shape": {"kind": "structural", "insns": [875, 885], "diffs": [31, 26, 24, 19], "calls": true, "misreads": null}}
+      "note": "WriteRelativePositions, in the unit: retail's call sequence through the out-of-line Vector3 constructor (0x00404e60), dot (0x0040ae30), scale (0x005015b0) and operator+/- (0x00421cb0/0x00421d00); Normalize names the inverse square root (retail spills and pushes it) and the Baja/Enduro spacing is clamped through MaxFloat (2026-12-19, 466 -> 2979/3008); left: after the Baja/Enduro slot step's Vector3Call retail copies with `mov ecx, [eax]; mov edx, ebp` (+0x8e2), the build in the other order",
+      "measured": {"symbol": "?WriteRelativePositions@BikeRace@@QAEXPAUVector3@@0PAXH@Z", "object": "bikerace.obj", "score": 0.998, "size": 2981, "first_divergence": {"offset": 2274, "retail": "mov ecx, dword ptr [eax]", "built": null}, "shape": {"kind": "scheduling", "insns": [885, 885], "diffs": [2, 2, 2, 2], "calls": true, "misreads": 0}}
     },
     "0x004239c0": {
       "unit": "src/krusty2/BitString.cpp",

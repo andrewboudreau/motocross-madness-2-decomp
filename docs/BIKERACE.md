@@ -264,8 +264,8 @@ a local.
 
 ### WriteRelativePositions
 
-`0x004210f0`, the start grid: 466 of 2981 bytes (2960-byte candidate; linked
-0.981). bikerace.cpp tags it `//! nonmatching`, and the call helpers above
+`0x004210f0`, the start grid: 2979 of 3008 bytes (2981 of code and the jump
+table at `0x00421c98`), 884 of 885 instructions aligned; linked 0.998. bikerace.cpp tags it `//! nonmatching`, and the call helpers above
 it `//! codegen`. The call sequence is retail's: 17 out-of-line Vector3
 constructors, six scales, four dots and inverse square roots. Retail calls
 the out-of-line `Vector3` constructor `0x00404e60` at most grid sites (its
@@ -283,6 +283,17 @@ register where retail rounds it.
   scale's argument. The TU-local `DotProduct` sums (z + y) + x, and an
   inline `Scale` multiplies by the unrounded FastInvSqrt result (emu_diff
   case bikerace_write_relative_positions).
+- `Normalize` names the inverse square root (`float inv =
+  FastInvSqrt(length);`), as Terrain.cpp's TerrainNormalize does: retail
+  spills the result, reloads it and pushes it at the four Scale sites
+  (+0x15a, +0x43a, +0x6ce, +0x9c3). Passed straight to the scale, VC6
+  stored it in that call's spent argument slot (`fstp [esp]`), two
+  instructions fewer per site (466 strict, 875 of 885 aligned).
+- The Baja/Enduro spacing is clamped with the unit's `MaxFloat`
+  (`MaxFloat(3.4f, width / (racerCount + 1))`, as Tick clamps the LOD
+  distances): retail keeps the quotient on the x87 stack for `fcomp st(1)`
+  (+0x7d3) and stores it in each arm. The if-statement clamp stored it
+  first and reloaded it. With both changes: 2979/3008, 884/885 aligned.
 - The inline form (inline constructors and `Scale`) reached masked 0.958
   but expands the mode 2/3 tail where retail calls; VC6's inline budget
   decides which sites expand.
@@ -292,17 +303,28 @@ register where retail rounds it.
   `Vector3&`: retail multiplies each component at `[eax]`, `[eax + 4]` and
   `[eax + 8]` (`0x00421453`).
 
-Left:
+Left: one swap. After the `Vector3Call` (`0x00404e60`) of the Baja/Enduro
+slot step, `ScaleCall(Vector3(b->z, 0.0f, -b->x), spacing)`, retail copies
+the result with `mov ecx, [eax]; mov edx, ebp` (+0x8e2, `0x004219d2`); the
+build issues `mov edx, ebp` first. The same pair at +0x5ce (`0x004216be`)
+already matches.
 
-- At the four Scale sites (retail +0x15a, +0x43a, +0x6ce, +0x9c3) the
-  candidate passes FastInvSqrt's result (`0x00460c00`) in that call's
-  spent argument slot (`fstp [esp]`). Retail spills it, reloads it and
-  pushes it: two instructions more per site.
-- Retail keeps the quotient on the x87 stack for `fcomp st(1)` (+0x7d3)
-  and stores it in the arm.
-
-Together these make the whole gap between 875 and 885 instructions; the
-rest is register choice and scheduling.
+Tried for the swap (2026-12-19), none above 2979:
+- clamp spellings: the `max` macro, `__max`, `(float)` casts, an int slot
+  count local, the spacing declared and clamped apart, if or `?:` helper
+  bodies, MaxFloat's arguments reversed (2027), the clamp in place on a
+  named spacing (2042, 2052);
+- statement order in the block: `gridDirection = *b` before the width or
+  the clamp (2807..2902), the slot step before the width (388, 389);
+  `Vector3Call(spacing * b->z, 0, spacing * -b->x)` (396); `return` for
+  `break` (2281); a named `width * 0.48f` offset (2979); `a->y` read after
+  (2410);
+- a dead-store ruler: one or two extern stores at the head of the block
+  after the clamp fix the swap, so retail's block holds one or two more IL
+  tuples before that point (diagnostic, not source);
+- `tools/decl_shift_scan.py` k = 0..63: flat, never exact, so it is not a
+  declaration-count tie;
+- `tools/mutation_search.py` (300 variants, 64 sites): no gain.
 
 ### RecordFrame
 

@@ -359,8 +359,7 @@ PRE_FIX_SHAPES = [
                      '    s->smoothedValue = (target - s->smoothedValue) * s->blendFactor + s->smoothedValue;\n'
                      '    return s->smoothedValue;')], 100),
     ('bikerace_write_relative_positions', [('float length = Vec3Dot(&v, &v);', 'float length = SquareMagnitude(v);'),
-                                           ('return Vec3ScaleCall(v, FastInvSqrt(length));',
-                                            'float scale = FastInvSqrt(length);\n    return Scale(v, scale);')], 200),
+                                           ('return Vec3ScaleCall(v, inv);', 'return Scale(v, inv);')], 200),
     ('bikerace_write_relative_positions', [('*a = AddCall(ScaleCall(gridSlotStep, (float)count), gridFirstSlot);',
                                            '*a = Scale(gridSlotStep, (float)count) + gridFirstSlot;')], 200),
     ('kb_simulate_look_ahead', [('SafeNormalize(BikeAICrossCtor(fwd, ', 'SafeNormalize((')], 60),

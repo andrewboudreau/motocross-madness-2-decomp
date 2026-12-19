@@ -957,7 +957,7 @@
     "race_state:src/krusty2/bikerace.cpp:0x4210f0": {
       "covers": ["src/krusty2/bikerace.cpp"],
       "tests": ["tests/test_race_connections.py"],
-      "value": {"candidate_size": 2960, "matching_positions": 465, "sha256": "53bba48e46e6fbf4c91b256ca069b4e204e5650ffa82558c5da1112610ea4a04"}
+      "value": {"candidate_size": 3008, "matching_positions": 2938, "sha256": "0fa914937633c66f064cead0179390668619d51ab34de018e85590df8bb512ba"}
     },
     "resolved:src/krusty2/Bike.cpp:0x405190": {
       "covers": ["src/krusty2/Bike.cpp"],
@@ -1202,7 +1202,7 @@
     "resolved:src/krusty2/bikerace.cpp:0x4210f0": {
       "covers": ["src/krusty2/bikerace.cpp"],
       "tests": ["tests/test_garage_connections.py", "tests/test_scene_connections.py"],
-      "value": {"candidate_size": 2960, "matching_positions": 465, "sha256": "2502199a55c5d38e7ada21516e10d56bb8cf34f8cd04461e73d8e13283723f43"}
+      "value": {"candidate_size": 3008, "matching_positions": 2938, "sha256": "9d018c2fd00f4a7f0c383f7400679649738307282adc95ac69b371c05766427c"}
     },
     "resolved:src/krusty2/dlgprocs.cpp:0x44b200": {
       "covers": ["src/krusty2/dlgprocs.cpp"],

@@ -2922,7 +2922,8 @@ static inline Vector3 Normalize(const Vector3& v)
     if (length == 1.0f) {
         return v;
     }
-    return Vec3ScaleCall(v, FastInvSqrt(length));
+    float inv = FastInvSqrt(length);
+    return Vec3ScaleCall(v, inv);
 }
 
 // A scale, a sum and a difference built through Vector3Call.
@@ -3029,10 +3030,7 @@ void BikeRace::WriteRelativePositions(Vector3* a, Vector3* b, void* reference, i
             return;
         }
         float width = owner->gateEntries[owner->gateCount - 1]->width * 1.05f;
-        float spacing = width / (racerCount + 1);
-        if (3.4f > spacing) {
-            spacing = 3.4f;
-        }
+        float spacing = MaxFloat(3.4f, width / (racerCount + 1));
         gridDirection = *b;
         gridSlotStep = Vector3(b->z, 0.0f, -b->x);
         gridFirstSlot = SubCall(*a, ScaleCall(gridSlotStep, width * 0.48f));

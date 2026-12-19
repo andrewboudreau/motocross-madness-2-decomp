@@ -15,7 +15,7 @@ Census: build-bf495q07 at 3d76a7ae+dirty, bodies of 0 bytes or more.
 
 160 nonexact functions in 63 units, 315,099 retail bytes, 160 with a search record.
 
-Diagnosed: R 56, S 104, not yet 0.
+Diagnosed: R 57, S 103, not yet 0.
 
 ## BackgroundImage.cpp
 
@@ -50,7 +50,7 @@ Diagnosed: R 56, S 104, not yet 0.
 | `0x00417ed0` | BikeRace::Create | 0.999 | 6745 | R | scheduling only: 2 of 1812 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BIKERACE.md#create](BIKERACE.md#create) |
 | `0x00419970` | BikeRace::CreateRacers | 0.995 | 13428 | R | scheduling only: 2 of 3557 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BIKERACE.md#createracers](BIKERACE.md#createracers) |
 | `0x0041f1d0` | BikeRace::NextCameraTarget | 0.633 | 881 | S | block layout: retail gives the racers loop's exit its own `AimCamera(caster); return` copy (+0x165..+0x175) where ours jumps into the shared tail call (+0x15b), and lays out the objects scan's flag tests with inverted branches (+0x223..+0x2b1); zero register: retail keeps 0 in edx from the entry (`xor edx, edx` +0xa) where ours tests with `test reg, reg` | [BIKERACE.md#nextcameratarget](BIKERACE.md#nextcameratarget) |
-| `0x004210f0` | BikeRace::WriteRelativePositions | 0.972 | 2981 | S | calling convention: at the four Scale sites (retail +0x15a, +0x43a, +0x6ce, +0x9c3) ours passes the 0x460c00 result in that call's spent argument slot (`fstp [esp]`) where retail spills, reloads and pushes it, two instructions more per site; retail also keeps the quotient on the x87 stack for `fcomp st(1)` (+0x7d3) and stores it in the arm: together the 875/885 gap | [BIKERACE.md#writerelativepositions](BIKERACE.md#writerelativepositions) |
+| `0x004210f0` | BikeRace::WriteRelativePositions | 0.998 | 2981 | R | scheduling only: 2 of 885 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BIKERACE.md#writerelativepositions](BIKERACE.md#writerelativepositions) |
 
 ## BitString.cpp
 
