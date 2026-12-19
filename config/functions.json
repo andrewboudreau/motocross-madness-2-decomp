@@ -1,6 +1,6 @@
 {
   "about": "The function registry: a row per retail VA, hand fields a person decides (unit, diagnosis, reason, doc, note, extent) and the census measures (measured). tools/function_registry.py checks, updates and imports it and writes docs/NONEXACT.md; docs/BUILDING.md, \"Function registry\", has the rules.",
-  "census": {"label": "build-lda39hij at 871c35f3+dirty", "min_size": 0},
+  "census": {"label": "build-kjxo21o4 at 910aa57a+dirty", "min_size": 0},
   "lanes": {
     "src/krusty2/BackgroundImage.cpp": "render",
     "src/krusty2/Bike.cpp": "rider",
@@ -259,10 +259,10 @@
     "0x0042fd80": {
       "unit": "src/krusty2/CarProcedural.cpp",
       "diagnosis": "S",
-      "reason": "x87 operand form: after the 0x460c00 call ours takes the dup form (`fld st(0); fmul [esp + 0x20]` +0x3bb) where retail loads (`fld [esp + 0x20]; fmul st(1)`), the other way round at +0x421, and the flat-axis dot's x product takes its two operands the other way round (+0x900); the rest is the back normalisation's x*x/y*y order (+0x35d) and copies stored early (+0x371, +0x9ca..+0x9fa)",
+      "reason": "x87 operand form: after the 0x460c00 call ours takes the dup form (`fld st(0); fmul [esp + 0x20]` +0x3bb) where retail loads (`fld [esp + 0x20]; fmul st(1)`), the other way round at +0x421, and the flat-axis dot's x product takes its two operands the other way round (+0x900); the rest is the back normalisation's x*x/y*y order (+0x35d)",
       "doc": "CARPROCEDURAL.md#carproceduraltick",
-      "note": "slot 10, linked by the game: frame and slots as retail (one look/up axis pair for the body and the wheels), min(max()) steering clamp, the sensor frame written out with the operator[] cross, `target` per component (604 -> 2840, 2909 B, 771 of 782 insns aligned); left: x87 operand order in the `back` normalisation/blend and the flat-axis dot, two copy stores scheduled early (docs/CARPROCEDURAL.md); round 7 (2026-12-07): about 30 forms, none kept; the dot's x order is a numbering lottery (a named dot scalar, a split `placement` declaration, a named `spin` in the wheel loop or an unused int local each give 2842)",
-      "measured": {"symbol": "?Tick@CarProcedural@@UAEHM@Z", "object": "CarProcedural.obj", "score": 0.983, "size": 2909, "first_divergence": {"offset": 861, "retail": "fld dword ptr [esp + 0x1c]", "built": null}, "shape": {"kind": "structural", "insns": [782, 782], "diffs": [20, 16, 18, 14], "calls": true, "misreads": null}}
+      "note": "slot 10, linked by the game: frame and slots as retail (one look/up axis pair for the body and the wheels), min(max()) steering clamp, the sensor frame written out with the operator[] cross, `target` per component (604 -> 2840, 2909 B, 771 of 782 insns aligned; CarDot with every product in parentheses and CarNormalizeInPlace through CarDot 2893, 776 aligned, 2026-12-19); left: x87 operand order in the `back` normalisation/blend and the flat-axis dot (docs/CARPROCEDURAL.md); round 7 (2026-12-07): about 30 forms, none kept; the dot's x order is a numbering lottery (a named dot scalar, a split `placement` declaration, a named `spin` in the wheel loop or an unused int local each give 2842)",
+      "measured": {"symbol": "?Tick@CarProcedural@@UAEHM@Z", "object": "CarProcedural.obj", "score": 0.99, "size": 2909, "first_divergence": {"offset": 861, "retail": "fld dword ptr [esp + 0x1c]", "built": null}, "shape": {"kind": "structural", "insns": [782, 782], "diffs": [10, 6, 8, 4], "calls": true, "misreads": null}}
     },
     "0x00430b10": {
       "unit": "src/krusty2/CarProcedural.cpp",

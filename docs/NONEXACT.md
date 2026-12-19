@@ -11,7 +11,7 @@ the score is the instruction similarity with registers and frame offsets kept, t
 the retail extent in bytes. An R reason quotes the census's masked comparison of the body,
 which `--check` holds it to. Until a row has a reason, the reason column gives its note,
 a line on what differs.
-Census: build-lda39hij at 871c35f3+dirty, bodies of 0 bytes or more.
+Census: build-kjxo21o4 at 910aa57a+dirty, bodies of 0 bytes or more.
 
 157 nonexact functions in 63 units, 307,026 retail bytes, 157 with a search record.
 
@@ -78,7 +78,7 @@ Diagnosed: R 55, S 102, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0042fd80` | CarProcedural::Tick | 0.983 | 2909 | S | x87 operand form: after the 0x460c00 call ours takes the dup form (`fld st(0); fmul [esp + 0x20]` +0x3bb) where retail loads (`fld [esp + 0x20]; fmul st(1)`), the other way round at +0x421, and the flat-axis dot's x product takes its two operands the other way round (+0x900); the rest is the back normalisation's x*x/y*y order (+0x35d) and copies stored early (+0x371, +0x9ca..+0x9fa) | [CARPROCEDURAL.md#carproceduraltick](CARPROCEDURAL.md#carproceduraltick) |
+| `0x0042fd80` | CarProcedural::Tick | 0.990 | 2909 | S | x87 operand form: after the 0x460c00 call ours takes the dup form (`fld st(0); fmul [esp + 0x20]` +0x3bb) where retail loads (`fld [esp + 0x20]; fmul st(1)`), the other way round at +0x421, and the flat-axis dot's x product takes its two operands the other way round (+0x900); the rest is the back normalisation's x*x/y*y order (+0x35d) | [CARPROCEDURAL.md#carproceduraltick](CARPROCEDURAL.md#carproceduraltick) |
 | `0x00430b10` | CarProcedural::PositionAtTime | 0.778 | 843 | S | x87 operand order: the last `operator+` loads `t1 * time` first for y and z (ours `fld [esp + 0x40]; fadd [esp + 0x34]` +0x2f2, +0x300; retail the same slots the other way round, +0x2ee, +0x2fc); ours also schedules the four pops into the final products (+0x23f..+0x24e) where retail pops after the last stores, which shifts ours' later esp displacements by 0x10 | [CARPROCEDURAL.md#carproceduralpositionattime](CARPROCEDURAL.md#carproceduralpositionattime) |
 
 ## CollisionObject.cpp

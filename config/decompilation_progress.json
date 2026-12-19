@@ -17,8 +17,8 @@
   "live_runs": "A source build last ran on 2026-11-05: boot, menus, a race on the Donner Pass stunt quarry (rider, standings, radar and speedometer drawn), back to the menu, exit (640x480x16, hardware Direct3D under the runtime shim). The current build has not been run live since, and gameplay beyond that run is unverified.",
   "linked_census": {
     "as_of": "2026-12-19",
-    "build": "build-xcv2dsa6",
-    "revision": "1b3e9b84+dirty",
+    "build": "build-kjxo21o4",
+    "revision": "910aa57a+dirty",
     "functions": 2860,
     "exact": 2703,
     "bytes": 1187298,
@@ -26,8 +26,8 @@
   },
   "linked_census_all_sizes": {
     "as_of": "2026-12-19",
-    "build": "build-xcv2dsa6",
-    "revision": "1b3e9b84+dirty",
+    "build": "build-kjxo21o4",
+    "revision": "910aa57a+dirty",
     "functions": 3558,
     "exact": 3401,
     "bytes": 1200781,

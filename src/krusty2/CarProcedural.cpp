@@ -242,9 +242,10 @@ static inline Vector3 CarCross(const Vector3& a, const Vector3& b)
     r.z = (a[0] * b[1]) - (a[1] * b[0]);
     return r;
 }
+//! codegen: each product in parentheses (inferred from the bytes) -> CARPROCEDURAL.md#helpers
 static inline float CarDot(const Vector3& a, const Vector3& b)
 {
-    return a.z * b.z + (a.x * b.x + a.y * b.y);
+    return (a.z * b.z) + ((a.x * b.x) + (a.y * b.y));
 }
 // |v|, exact for unit vectors.
 //! codegen: the squared length through CarDot -> CARPROCEDURAL.md#helpers
@@ -256,9 +257,10 @@ static inline float CarLength(const Vector3& v)
     return FastSqrt(squared);
 }
 // v / |v| in place; the zero vector stays zero.
+//! codegen: the squared length through CarDot -> CARPROCEDURAL.md#helpers
 static inline void CarNormalizeInPlace(Vector3& v)
 {
-    float squared = v.z * v.z + (v.y * v.y + v.x * v.x);
+    float squared = CarDot(v, v);
     if (squared == 0.0f) {
         v = kVec3Zero;
     } else {

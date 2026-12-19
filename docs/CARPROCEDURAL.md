@@ -85,6 +85,10 @@ The file's inline vector helpers. CarProcedural.cpp tags each `//! codegen`.
 - `CarLength` is |v| as `0x005087b0` reads its components (y, x, z), exact
   for unit vectors. The squared length goes through `CarDot`: with named
   component copies VC6 squares y before x in Tick (retail squares x first).
+  `CarNormalizeInPlace` takes its squared length the same way (2026-12-19).
+- `CarDot` puts each product in parentheses, `(a.z * b.z) + ((a.x * b.x) +
+  (a.y * b.y))` ([OPERAND_ORDER](compiler/OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)),
+  inferred from the bytes: see [Tick](#carproceduraltick).
 - `CarMin` and `CarMax` give the steering clamp of [Tick](#carproceduraltick),
   `CarMin(CarMax(angle, lo), hi)`, inferred from the bytes: the inner result
   is homed in memory (`fst`, then `fld`; `fld` for the outer compare) and the
@@ -94,9 +98,10 @@ The file's inline vector helpers. CarProcedural.cpp tags each `//! codegen`.
 
 ### CarProcedural::Tick
 
-Slot 10 `0x0042fd80` (2909 bytes), near miss: 2840/2909 strict, 2909 bytes
-compiled, 771 of 782 instructions aligned, 11 instruction differences
-(re-measured 2026-12-07), frame 0xdc and every slot as retail's.
+Slot 10 `0x0042fd80` (2909 bytes), near miss: 2893/2909 strict, 2909 bytes
+compiled, 776 of 782 instructions aligned, 6 instruction differences
+(2026-12-19; 2840, 771 and 11 before, census 0.983 -> 0.990), frame 0xdc
+and every slot as retail's.
 CarProcedural.cpp tags it `//! nonmatching`. The first update sets
 a two-point mesh on the sensor collider and the wheel height; each frame it
 wraps `pathTime` with `fmod`, evaluates the path at the look-ahead
@@ -174,6 +179,21 @@ leave it. The bytes single out none of them, so none is kept. The mutation
 sweep's named steering result (`double atan2Value = atan2(steer.x,
 steer.z)`, 2026-12-07) is one more: 2842 / 773 / 9, and with registers
 masked 18 instructions differ, as in the base (W7 check, 2026-12-08).
+
+2026-12-19 (2840 -> 2893, taken): a sweep that puts one product or partial
+sum of Tick or its helpers in parentheses at a time found the gains in
+`CarDot` and `CarNormalizeInPlace`. `CarDot` with every product in
+parentheses gives 2883 alone (the x and y pair before z the same, the
+flat sum of bracketed products 2834); `CarNormalizeInPlace` through `CarDot(v, v)` then
+2893, as do its sum with every square in parentheses, in either order of x
+and y; the unbracketed `v.z * v.z + (v.x * v.x + v.y * v.y)` gives 2883.
+Brackets change no rounding here. Not taken: `v.z * v.z + (v.y * v.y +
+(v.x * v.x))` with the bracketed CarDot gives 2897, the one form that squares
+x first (+0x35d), but a lone pair around the last square is no plausible
+spelling. Left (2893): y squared before x (+0x35d), the dup and load forms
+after FastInvSqrt (+0x3bb) and
+in the blend (+0x421), and the flat-axis dot's x operands (+0x900). A further
+bracket anywhere (13 sites) is flat.
 
 ### CarProcedural::PositionAtTime
 
