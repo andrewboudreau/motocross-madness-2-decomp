@@ -33,7 +33,7 @@
     "src/krusty2/CollisionPoint.cpp": {"reinterpret-cast": 23},
     "src/krusty2/CollisionPoint.h": {"placeholder-name": 1},
     "src/krusty2/CollisionPointCtor.h": {"placeholder-name": 1, "reinterpret-cast": 10},
-    "src/krusty2/CollisionShapeTests.h": {"placeholder-name": 1},
+    "src/krusty2/CollisionShapeBodies.h": {"placeholder-name": 1},
     "src/krusty2/ConstraintMethodCollisionModel.cpp": {"placeholder-name": 1},
     "src/krusty2/ConstraintMethodCollisionModel.h": {"placeholder-name": 5},
     "src/krusty2/Cube.h": {"placeholder-name": 11},

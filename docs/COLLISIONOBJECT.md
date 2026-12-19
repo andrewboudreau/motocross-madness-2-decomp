@@ -1,8 +1,8 @@
 # CollisionObject.cpp
 
 `src/krusty2/CollisionObject.cpp` with `CollisionObject.h` and
-`CollisionShapeTests.h` (the payloads as the shape tests see them, and the
-helpers the tests share): the collision object and its shapes, the shape tests,
+`CollisionShapeTests.h` (the shape tests and the helpers they share, over
+the payloads of `CollisionShapeBodies.h`): the collision object and its shapes, the shape tests,
 the broad-phase query and the debug overlay. The unit's `__FILE__` evidence and
 bracket are in
 [UNITS.md](UNITS.md#physics-unit-evidence), its `.col`
@@ -34,7 +34,7 @@ python tools/run_physics_samples.py --strict --source src/krusty2/CollisionObjec
 - The payload sizes are the setters' allocation sizes (confirmed): hull 0x198,
   model 0x120, static mesh 0x48, capsule 0x68, sphere 0x5c. Several payloads
   have more than one view; [NAMING.md](NAMING.md) records how the views agree.
-- The payload views in CollisionShapeTests.h are tier 3 shapes; the decoded
+- The payload views in CollisionShapeBodies.h are tier 3 shapes; the decoded
   accesses confirm their offsets. A model's hulls are 0x198 bytes apart
   (`add edi, 0x198` at `0x0043898a`); the last word of a hull, `field_0x194`,
   is not read by the tests.
@@ -120,7 +120,7 @@ dispatch on it. Evidence, confirmed unless noted:
   +4, +6 and +8 into a 12-byte vertex array and a normal at +0xc. A point leaf
   keeps its point at +4, a polyline leaf its two end points at +4 and +0x10.
 - The trees are CollisionHullBody::triangleTree and pointTree
-  (CollisionShapeTests.h), so CollisionBoxBounds is the node's box view, and
+  (CollisionShapeBodies.h), so CollisionBoxBounds is the node's box view, and
   CollisionTreeTriangle is the BVH's BoxTreeTriangleLeaf seen from here. The
   type and member names are provisional (tier 3).
 - Every caller of the box test `0x00424730` reads a CollisionBoxBounds the same

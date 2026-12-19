@@ -3,13 +3,13 @@
 // Characters with a collision object: loading the model and its collision
 // shape, and following the model's movement every frame.
 #include <stddef.h>
-#include "Math3D.h"
+#include "Vec3Ops.h"
+#include "SoultreeObject.h"
 #include "D3DIMSoultreeCharacter.h"
 #include "CollisionObject.h"
 #include "CollisionOwnerType.h"
 #include "CollisionCharacter.h"
-#include "SoultreePhysicsCallees.h"
-#include "CollisionShapeTests.h"
+#include "CollisionShapeBodies.h"
 #include "core/MemTag.h"
 
 #define CC_FILE "D:\\aardvark\\VC\\krusty2\\CollisionCharacter.cpp"
