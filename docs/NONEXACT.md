@@ -13,9 +13,9 @@ which `--check` holds it to. Until a row has a reason, the reason column gives i
 a line on what differs.
 Census: build-bf495q07 at 3d76a7ae+dirty, bodies of 0 bytes or more.
 
-160 nonexact functions in 63 units, 315,099 retail bytes, 160 with a search record.
+159 nonexact functions in 63 units, 314,257 retail bytes, 159 with a search record.
 
-Diagnosed: R 57, S 103, not yet 0.
+Diagnosed: R 56, S 103, not yet 0.
 
 ## BackgroundImage.cpp
 
@@ -336,7 +336,6 @@ Diagnosed: R 57, S 103, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x004da7b0` | ProjectedShadow::Init | 0.841 | 842 | R | scheduling only: 4 of 239 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [PROJECTEDSHADOW.md#init](PROJECTEDSHADOW.md#init) |
 | `0x004db0d0` | ProjectedShadow::ComputeBounds | 0.895 | 2020 | S | frame: retail's frame is 0xc0 against our 0xa8: it splits the extent copy by field over three 12-byte regions (x at 0xb4, y at the eye's +4, z at T2's +8) and gives hi (0x58) and the mode-3 eye (0xa4) their own slots, where ours keeps one contiguous copy at 0x58, shares hi with T2 and the eye with the centre copy; the 560 instructions are otherwise retail's at other displacements, in places in another order | [PROJECTEDSHADOW.md#computebounds](PROJECTEDSHADOW.md#computebounds) |
 | `0x004db8c0` | ProjectedShadow::RenderShadow | 0.447 | 1136 | S | code placement: retail re-evaluates the vertex address for the .y FloatToIntFistp after the asm block (+0x29e..+0x2b8) and forms the j loop's vertex after the four clipRect updates (+0x35e..+0x378, then `fld minDepth; fld z; fcompp`), where ours names the vertex pointer once at the top of each loop (+0x2a3; +0x323..+0x33c, spilled, then `fld z; fcomp minDepth`); the rest is register roles and the loop-entry jmps they give ours (+0xa8, +0x1ef) | [PROJECTEDSHADOW.md#rendershadow](PROJECTEDSHADOW.md#rendershadow) |
 | `0x004dbd30` | ProjectedShadow::Present | 0.438 | 1400 | S | code placement: retail computes key*4 once before the loops (`lea eax, [edx*4]` +0xb5) where ours shifts key inside the format-9 pixel loop (+0x17e, +0x182); retail also forms the shades with byte shifts of shadowPixel's low byte (+0xe2, +0x10b) and widens key/alpha with `and 0xffff` (+0xaf, +0xc2), where ours zero-extends at the loads and shifts dwords (+0xd2); the rest is register roles | [PROJECTEDSHADOW.md#present](PROJECTEDSHADOW.md#present) |

@@ -17,6 +17,9 @@
 #include <string.h>
 #include <math.h>
 
+// The render target Init attaches, read in place at each use.
+#define TARGET() ((PCRenderTarget*)renderContext)
+
 // ShadowVec3 with a constructor, for the constants and the value helpers.
 //! codegen: kept with ShadowVec3, which has no constructor -> NAMING.md#vector-folds
 struct ShadowConstVec3 : ShadowVec3 {
@@ -88,37 +91,36 @@ ProjectedShadow::~ProjectedShadow()
 // the render target pointed at the texture while the camera is built.
 // Returns this, or 0 after releasing the object when no usable format or
 // allocation exists.
-//! nonmatching -> PROJECTEDSHADOW.md#init
+//! codegen: the render target cast in place, one fail tail -> PROJECTEDSHADOW.md#init
 ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager* textures)
 {
     GameObject::SetRenderContext(target);
     renderTarget = target;
 
     char name[0x100];
-    sprintf(name, "DriverInfo\\%s\\DestColorShadow", Host()->targetDisplay->driverGuidText);
-    if (LpGame->GetRegistryFlag(name, 0) && (Host()->triSrcBlendCaps & 0x100) && (Host()->triDestBlendCaps & 1)) {
+    sprintf(name, "DriverInfo\\%s\\DestColorShadow", TARGET()->targetDisplay->driverGuidText);
+    if (LpGame->GetRegistryFlag(name, 0) && (TARGET()->triSrcBlendCaps & 0x100) && (TARGET()->triDestBlendCaps & 1)) {
         formatA = 9;
         formatB = 1;
     } else {
-        unsigned int caps = Host()->triSrcBlendCaps;
-        if ((caps & 0x10) && (Host()->triDestBlendCaps & 0x20)) {
+        unsigned int caps = TARGET()->triSrcBlendCaps;
+        if ((caps & 0x10) && (TARGET()->triDestBlendCaps & 0x20)) {
             formatA = 5;
             formatB = 6;
-        } else if ((caps & 1) && (Host()->triDestBlendCaps & 0x10)) {
+        } else if ((caps & 1) && (TARGET()->triDestBlendCaps & 0x10)) {
             formatA = 1;
             formatB = 5;
         } else if (caps & 0x800) {
             formatA = 0xc;
             formatB = 2;
         } else {
-            Release();
-            return NULL;
+            goto fail;
         }
     }
 
-    if (Host()->SupportsTextureFormat(4444)) {
+    if (TARGET()->SupportsTextureFormat(4444)) {
         surfaceFormat = 4444;
-    } else if (Host()->SupportsTextureFormat(1555) && (Host()->triShadeCaps & 0x2000)) {
+    } else if (TARGET()->SupportsTextureFormat(1555) && (TARGET()->triShadeCaps & 0x2000)) {
         surfaceFormat = 1555;
         downsampleOnPresent = 0;
     } else {
@@ -135,21 +137,21 @@ ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager
         if (textureSurface) {
             texture->systemSurface->PageLock(0);
 
-            int savedHeight = Host()->targetHeight;
-            IDirectDrawSurface7* savedSurface = Host()->renderSurface;
-            int savedWidth = Host()->targetWidth;
-            Host()->targetWidth = texture->textureWidth;
-            Host()->targetHeight = texture->textureHeight;
-            Host()->renderSurface = texture->textureSurface;
-            Camera* owner = Host()->currentCamera;
+            IDirectDrawSurface7* savedSurface = TARGET()->renderSurface;
+            int savedWidth = TARGET()->targetWidth;
+            int savedHeight = TARGET()->targetHeight;
+            TARGET()->targetWidth = texture->textureWidth;
+            TARGET()->targetHeight = texture->textureHeight;
+            TARGET()->renderSurface = texture->textureSurface;
+            Camera* owner = TARGET()->currentCamera;
 
             camera = new(__FILE__, 205) ShadowCamera(1);
-            if (camera && camera->SetRenderContext(Host())) {
-                Host()->renderSurface = savedSurface;
-                Host()->targetWidth = savedWidth;
-                Host()->targetHeight = savedHeight;
-                Host()->SetCamera(owner);
-                Host()->device->SetViewport(owner->viewport);
+            if (camera && camera->SetRenderContext(TARGET())) {
+                TARGET()->renderSurface = savedSurface;
+                TARGET()->targetWidth = savedWidth;
+                TARGET()->targetHeight = savedHeight;
+                TARGET()->SetCamera(owner);
+                TARGET()->device->SetViewport(owner->viewport);
                 camera->SetFieldOfView(0.3f);
                 for (int bits = 0x40; bits; bits >>= 1)
                     sizeShift++;
@@ -161,6 +163,7 @@ ProjectedShadow* ProjectedShadow::Init(PCRenderTarget* target, TextureMapManager
             }
         }
     }
+fail:
     Release();
     return NULL;
 }

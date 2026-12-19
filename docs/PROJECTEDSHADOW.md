@@ -80,19 +80,35 @@ included header, as in the other units with the same set (tier 3);
 
 ### Init
 
-`0x004da7b0` (842 bytes). Not exact: 174/842 (the build is 841 bytes), 208 of
-239 instructions aligned. Behaviour: `tools/emu_cases/projected_shadow_init.py`.
-MATCHING.md#far-near-miss-triage row 27 has the triage.
+`0x004da7b0` (842 bytes), exact (2026-12-19). Behaviour:
+`tools/emu_cases/projected_shadow_init.py`. ProjectedShadow.cpp tags it
+`//! codegen`. The shapes:
 
-The block layout, the frame and the tail match. The clip rectangle stored left,
-right, top, bottom reproduces retail's reload of the texture size. Nesting the
-texture and camera success path under one shared release-and-return-0 gives
-retail's two failure blocks; the surface-format failure keeps its own copy
-([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#levers-from-session-14)).
-
-Left: the register choice in the sprintf/QueryFlag argument set-up and in the
-saved render-target fields: retail keeps the width in ebx and the surface in
-ebp and spills the height, where VC6 here spills the width.
+- The render target is read in place at every use, as
+  `((PCRenderTarget*)renderContext)` through the unit's `TARGET()` macro (the
+  spelling Fog.cpp and MediaControl.cpp use). Through the inline `Host()`
+  accessor every scratch register from the sprintf argument list on was one
+  step off retail's (`lea ecx` for the name where retail has `lea edx`):
+  an inline accessor's result takes no turn in VC6's eax/ecx/edx rotation
+  ([MATCHING.md](MATCHING.md#source-shape-levers)). The cast at the sprintf
+  alone gives 808/842, at every use 821. `Host()` stays declared in
+  ProjectedShadow.h: removing it changes Scene::ReadLight in SceneManager.cpp
+  (a declaration-count tie-break).
+- The saved fields are read surface, width, height and restored in the same
+  order (retail: the width in ebx, the surface in ebp, the height spilled);
+  of the 36 orders of the three saves and three restores only this one gives
+  838.
+- The blend-caps failure jumps to the final `fail:` release-and-return-0, the
+  block the texture and camera failures reach, and the surface-format failure
+  keeps its own `Release(); return NULL;`. With a release in the blend-caps arm
+  as well, VC6 cross-jumped the two copies into the same place but generated
+  the survivor in the other register rotation (`mov eax, [esi]` and
+  `mov edx, [esi]` exchanged between the two release blocks, 838/842); a goto
+  from the surface-format failure instead is worse (837).
+- The clip rectangle stored left, right, top, bottom reproduces retail's
+  reload of the texture size, and nesting the texture and camera success path
+  above the shared failure gives retail's two failure blocks
+  ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#levers-from-session-14)).
 
 ### ShadowNormalize
 

@@ -1115,10 +1115,10 @@ would plausibly write, singled out by the bytes).
     [RESOURCEMANAGER.md](RESOURCEMANAGER.md#addarchive) as unchanged; no
     untried natural form is known.
 
-15. **0x004da7b0 ProjectedShadow::Init** (153/778 masked).
-    Confirmed: 239/239 instructions, 4 masked diffs in the sprintf/QueryFlag
-    set-up. Next: resolve the `SetRenderContext` symbol `match_one` reports,
-    then reorder the two argument evaluations to retail's.
+15. **0x004da7b0 ProjectedShadow::Init** (153/778 masked). Exact since
+    2026-12-19 ([PROJECTEDSHADOW.md](PROJECTEDSHADOW.md#init)): the render
+    target cast in place instead of an inline accessor, the saved fields in
+    restore order and a goto to the shared failure tail.
 
 ### Not worth another attempt under the current rules
 

@@ -1036,14 +1036,6 @@
     "0x004da570": {
       "extent": {"end": "0x004dc610", "docs": ["MATCHING.md#collisionpoint-and-projectedshadow"]}
     },
-    "0x004da7b0": {
-      "unit": "src/krusty2/ProjectedShadow.cpp",
-      "diagnosis": "R",
-      "reason": "scheduling only: 4 of 239 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order",
-      "doc": "PROJECTEDSHADOW.md#init",
-      "note": "block layout, both release-and-return blocks and the clip rectangle match (841/842 B); register choice in the sprintf/QueryFlag set-up and the saved render-target fields; [PROJECTEDSHADOW.md](PROJECTEDSHADOW.md#init)",
-      "measured": {"symbol": "?Init@ProjectedShadow@@QAEPAV1@PAVPCRenderTarget@@PAVTextureMapManager@@@Z", "object": "ProjectedShadow.obj", "score": 0.841, "size": 842, "first_divergence": {"offset": 52, "retail": "lea edx, [esp + 0x18]", "built": "lea ecx, [esp + 0x18]"}, "shape": {"kind": "scheduling", "insns": [239, 239], "diffs": [45, 44, 4, 4], "calls": true, "misreads": 0}}
-    },
     "0x004db0d0": {
       "unit": "src/krusty2/ProjectedShadow.cpp",
       "diagnosis": "S",

@@ -73,7 +73,8 @@ public:
     virtual int OnControlPress(ControlEvent* event, InputButtonState* entry);  // returns 0
 
     ProjectedShadow* Init(PCRenderTarget* target, TextureMapManager* textures);
-    PCRenderTarget* Host() const { return (PCRenderTarget*)renderContext; }  // the render target Init attached
+    //! codegen: unused (Init reads renderContext in place); removing it changes Scene::ReadLight -> PROJECTEDSHADOW.md#init
+    PCRenderTarget* Host() const { return (PCRenderTarget*)renderContext; }
     void AddCaster(D3DIMSoultreeObject* caster);
     void ClearCasters();
     void AddReceiver(ShadowReceiver* receiver);
