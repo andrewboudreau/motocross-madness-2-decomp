@@ -497,7 +497,10 @@ array declarations and aggregate-initialised arrays do not give retail's pattern
 Tails: `int hit = 0` inside each leaf arm gives retail's leaf code (useMotion pushed per
 arm, hit cleared after the pushes), but VC6 then merges the box a-children call into the
 b-children one and the leaf arms into each other; 24 hit/return layouts (shared,
-per-arm, early-return, function-level hit) do not give retail's merge
+per-arm, early-return, function-level hit) do not give retail's merge. On 2026-12-19
+([compiler/CROSS_JUMP.md](compiler/CROSS_JUMP.md#the-rule)) the leaf test was written first
+(`if (a->volume < 0.0f || b->volume < 0.0f)`), which gives the same code (450). One
+function-level `hit` gives 239, and early `return 0`s with one `return hit` give 192
 (`else if (LeafNodeQuery(...))` changes nothing; an early `return 0` for a failed
 LeafNodeQuery merges every tail, 557/631). The out-of-line Vec3Call for a[0] (or a[0]
 and a[1]) only moves the expansion to the next constructor (472/177, 469/161

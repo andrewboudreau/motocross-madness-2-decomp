@@ -457,7 +457,12 @@ The four shapes:
   the other way round: retail calls FindItem (+0x13f7) before LoadEntrySound
   (+0x1419), the candidate LoadEntrySound (+0x13cc) before FindItem
   (+0x13f6). It is why the strict census does not count the calls as
-  retail's.
+  retail's. None of the rows of
+  [compiler/CROSS_JUMP.md](compiler/CROSS_JUMP.md#the-rule) gives
+  retail's direction. A synthetic copy of the three sites (2026-12-19) does
+  not merge them at all. The second site as a negated
+  `else if (!FindItem(buffer))` with the new Sound in its then-arm gives
+  1612, and explicit `else { if ... }` nesting gives 1614 (unchanged).
 - The 10-entry loop counts up in the candidate (`cmp esi, 0xa`, +0xbd4);
   retail counts a hidden copy down (+0xb99..+0xbe9).
 - Two x87 forms. Where retail adds `fiadd [ebp + 0xdc]` (+0xf14), the

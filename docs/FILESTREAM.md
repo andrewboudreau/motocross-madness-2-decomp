@@ -208,6 +208,18 @@ Forms tried:
   skip block. Not taken: the negated form reads worse, and the origin and
   offset registers (ebx/ebp) stay swapped from +0x54 on; a 150-variant
   mutation search over it (every kind) moves nothing.
+- 2026-12-19, by the cross-jump rule
+  ([compiler/CROSS_JUMP.md](compiler/CROSS_JUMP.md#the-rule)): a loop
+  exit joins the identical return block written last, so retail's jump to
+  the skip block's own `return -1` suggests that its source had the
+  SEEK_END block first (inferred). `if (origin != SEEK_SET && origin !=
+  SEEK_CUR) { if (origin == SEEK_END) {...} } else {...}` gives retail's
+  jump target and keeps the layout (645 of 702). It is recorded and not
+  applied, because the swap remains and the form is harder to read than
+  the current one. With SEEK_END first as an else-if the layout changes
+  (207 of 700). A switch with SEEK_END first gives 315 of 706. A switch
+  with the skip cases first fails to compile without braces around the
+  case (C2360) and was not measured.
 
 ### Read
 
@@ -245,6 +257,17 @@ Forms tried:
   unsigned `read`, `(read + done)`, `done += read` first and a `goto failed`
   for the block loop did not change that). A key pointer local (24) and
   `left` computed before the encoded test (372) are worse.
+- 2026-12-19, by the cross-jump rule
+  ([compiler/CROSS_JUMP.md](compiler/CROSS_JUMP.md#the-rule)): VC6 keeps
+  the copy of the two identical decoded-read return blocks that is
+  written last, and retail keeps the buffered one, which comes first.
+  Three forms were measured. The buffered block with its plain read first
+  and the decoded read last gives 520. The empty-buffer decoded read
+  written as `if (Read...) return count; return count - 1;` gives 395, 673
+  bytes compiled. The buffered decoded and plain reads as an if/else
+  around one `return count` gives 545 (VC6 still keeps the later copy).
+  The empty-buffer branch before the buffered one changes the layout (50
+  of 678).
 
 ### Write
 
