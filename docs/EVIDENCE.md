@@ -30,7 +30,25 @@ and adjustor thunks are part of the layout.
 | `function_manifest.json`, `work_queue.json`, `analysis/WORK_QUEUE.md` | Candidate inventory and priority |
 
 Dossiers/rankings are convenience views. Trace claims back to instructions,
-RTTI or strings. The legacy queue's clang validation labels do not include the
+RTTI or strings.
+
+`tools/name_evidence.py` gathers the evidence for a name: every retail
+instruction, in every function of `.text` (bound or not), that reads, writes
+or takes the address of a global (`0x0059af14[:SIZE]` or a bound symbol) or a
+member (`Class::member` from the VC6 layout, or `Class+0xOFF[:SIZE]`), with
+the containing function's binding and source line, the strings, `__FILE__`
+paths, imports, calls, RTTI and vtables nearby, and the words of `.rdata` and
+`.data` that point at a global. A member access is decoded through registers
+whose class is known, merged over every path into the instruction: `this` of a
+vtable slot and a register a vtable address is stored through are confirmed
+(RTTI); `this` of a function our bindings name, a pointer member's layout type
+and a declared global's type are inferred. Bitfields are filtered by the bits
+an access touches. Test: `tests/test_name_evidence.py` (synthetic PE).
+
+```bash
+PYTHONPATH=. python tools/name_evidence.py s_UnknownEffectCount Game::LpNetworkInterface \
+    --layout work/layout/layout.json --linked-data work/linked-data/report.json
+``` The legacy queue's clang validation labels do not include the
 VC6 matrix; see [matching status](MATCHING.md).
 
 ## Reconstruction rules
