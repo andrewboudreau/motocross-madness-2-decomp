@@ -33,6 +33,13 @@ dead code; the no-compiler-gaming rule of docs/MATCHING.md):
              a tested `p` <-> `p != NULL`
   declplace  a local declared at function top <-> in the block of its first
              use (also merged with a first assignment there)
+  accessor   a call of a one-line inline accessor of the unit or its headers
+             (`return EXPR;`, no calls or stores) <-> EXPR read in place
+             (`Host()->x` <-> `((T*)renderContext)->x`, `FileOf(s)` <->
+             `s->fileHandle`); an argument is never evaluated other than once
+  tail       per-arm copies of the function's closing statements
+             (`Release(); return NULL;`) <-> `goto` one labelled copy (every
+             copy, or one), and `goto`s to a short labelled tail <-> copies
 
 The choice points are ranked by steering priority, then by source distance
 (through the /Z7 line numbers of the base object) from the first divergence
@@ -85,7 +92,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'tools'))
 
-KINDS = ('commute', 'swap', 'fold', 'introduce', 'loop', 'invert', 'compound', 'incdec', 'nullcmp', 'declplace')
+KINDS = ('commute', 'swap', 'fold', 'introduce', 'loop', 'invert', 'compound', 'incdec', 'nullcmp', 'declplace',
+         'accessor', 'tail')
 
 
 class ParseError(ValueError):
@@ -1462,12 +1470,118 @@ def _temp_name(n: Node, taken: set) -> str:
     return name
 
 
+# --------------------------------------------------------------------------
+# Inline accessors (the `accessor` kind)
+# --------------------------------------------------------------------------
+
+@dataclass
+class Accessor:
+    """A one-line inline function whose body is `return EXPR;` with EXPR free of calls and stores."""
+    name: str
+    params: list            # parameter names, in order
+    param_types: list       # their normalised types (None when unknown)
+    expr: str               # the returned expression's text
+    cls: str = ''           # the class whose member it is ('' for a free function)
+    origin: str = ''        # where it is defined (file name)
+
+    @property
+    def member(self) -> bool:
+        return bool(self.cls)
+
+
+_ACCESSOR_DEF = re.compile(
+    r'^[ \t]*(?P<head>(?:(?:static|inline|__inline|__forceinline)\s+)*)(?P<ret>[A-Za-z_][\w \t\*&:<>]*?[\s\*&])'
+    r'(?:(?P<cls>[A-Za-z_]\w*)::)?(?P<name>[A-Za-z_]\w*)\s*\((?P<params>[^()]*)\)\s*(?:const\s*)?'
+    r'\{\s*return\s+(?P<expr>[^;{}]+?)\s*;\s*\}', re.M)
+_ACCESSOR_WORDS = frozenset({'static_cast', 'reinterpret_cast', 'const_cast', 'sizeof'})
+
+
+def _enclosing_class(text: str, pos: int) -> str:
+    """The class or struct whose body holds text[pos] ('' at namespace scope)."""
+    depth, k = 0, pos
+    while k > 0:
+        k -= 1
+        c = text[k]
+        if c == '}':
+            depth += 1
+        elif c == '{':
+            if depth == 0:
+                head = text[max(0, text.rfind(';', 0, k), text.rfind('}', 0, k)) + 1:k]
+                m = re.search(r'\b(?:class|struct|union)\s+([A-Za-z_]\w*)[^;()]*$', head)
+                return m.group(1) if m else ''
+            depth -= 1
+    return ''
+
+
+def parse_accessors(text: str, origin: str = '') -> list[Accessor]:
+    """The accessors defined in one source or header text (virtual functions and operators excluded)."""
+    out = []
+    for m in _ACCESSOR_DEF.finditer(text):
+        ret = m.group('ret')
+        if 'virtual' in ret.split() or 'operator' in ret or m.group('name') in STATEMENT_WORDS | DECL_KEYWORDS:
+            continue
+        if ret.strip() in ('return', 'else') or ret.split()[0] in STATEMENT_WORDS:
+            continue
+        expr = m.group('expr')
+        try:
+            toks = tokenize(expr)
+        except ParseError:
+            continue
+        if any(t.text in ('=', '++', '--') or (t.kind == 'op' and t.text in ASSIGN) for t in toks):
+            continue
+        calls = [i for i, t in enumerate(toks[:-1]) if t.kind == 'id' and toks[i + 1].text == '(' and
+                 t.text not in _ACCESSOR_WORDS and t.text not in PURE_CALLS]
+        if calls:
+            continue
+        params, types = [], []
+        for piece in [p.strip() for p in m.group('params').split(',') if p.strip() and p.strip() != 'void']:
+            words = re.findall(r'[A-Za-z_]\w*', piece.split('=')[0])
+            if not words or words[-1] in DECL_KEYWORDS:
+                params = None
+                break
+            params.append(words[-1])
+            types.append(normalise_type(piece[:piece.rfind(words[-1])].replace('&', '')))
+        if params is None:
+            continue
+        cls = m.group('cls') or _enclosing_class(text, m.start('name'))
+        out.append(Accessor(m.group('name'), params, types, expr, cls, origin))
+    return out
+
+
+def unit_accessors(unit: Path, text: str | None = None) -> list[Accessor]:
+    """The accessors the unit defines or its quoted includes define (transitively, under src/)."""
+    text = unit.read_text(encoding='latin-1') if text is None else text
+    seen, out, todo = set(), [], [(unit, text)]
+    while todo:
+        path, body = todo.pop(0)
+        out.extend(parse_accessors(body, path.name))
+        for inc in re.findall(r'^\s*#\s*include\s+"([^"]+)"', body, re.M):
+            for base in (path.parent, ROOT / 'src/krusty2', ROOT / 'src'):
+                cand = (base / inc).resolve()
+                if cand.is_file():
+                    if cand not in seen:
+                        seen.add(cand)
+                        todo.append((cand, cand.read_text(encoding='latin-1')))
+                    break
+    return out
+
+
+def _simple_expr(n: Node) -> bool:
+    """An identifier, literal, `this` or member chain of them: safe to name twice."""
+    if n.kind in ('id', 'num', 'chr', 'this'):
+        return True
+    if n.kind in ('member', 'paren'):
+        return _simple_expr(n.kids[0])
+    return False
+
+
 class SiteFinder:
-    def __init__(self, fn: Function, env: TypeEnv | None = None):
+    def __init__(self, fn: Function, env: TypeEnv | None = None, accessors: list | None = None):
         self.fn = fn
         self.src = Source(fn.text)
         self.an = Analysis(fn)
         self.env = env or TypeEnv(fn)
+        self.accessors = parse_accessors(fn.text) if accessors is None else accessors
         self.sites: list[Site] = []
         self.taken = set(self.an.identifiers) | set(self.an.locals) | set(fn.params) | set(self.env.locals)
 
@@ -1977,6 +2091,263 @@ class SiteFinder:
         self.add('declplace', [p1, p2], f'{d.name}: declared at function top instead of line '
                                         f'{self.src.line(s.start)}', ['in its block', 'at function top'])
 
+    # ---------------------------------------------------------------- inline accessors
+    def find_accessor(self) -> None:
+        """A call of a one-line inline accessor read in place (`Host()->x` -> `((T*)renderContext)->x`), and
+        an in-place read an accessor of the unit spells (`stream->fileHandle` -> `FileOf(stream)`). VC6 gives
+        an inline accessor's result no turn in its scratch-register rotation, so the two spellings can
+        allocate differently (ProjectedShadow::Init, FileStream::Seek)."""
+        by_name: dict[str, list[Accessor]] = {}
+        for a in self.accessors:
+            by_name.setdefault(a.name, []).append(a)
+        self._groups: dict[tuple, list] = {}
+        for n, s in self.all_nodes():
+            if n.kind == 'call':
+                self._accessor_inline(n, by_name)
+            elif n.kind in ('member', 'id', 'cast'):
+                self._accessor_use(n)
+        # One site per accessor and direction: every use, or one use alone (the search's accumulation
+        # over separate sites would rarely reach `every use` of a long list).
+        for (direction, name), uses in self._groups.items():
+            choices = [list(range(len(uses)))] + ([[i] for i in range(len(uses))] if len(uses) > 1 else [])
+            parts = []
+            for i, (target, rep) in enumerate(uses):
+                alts = [[(target.start, target.end)]] + \
+                    [[rep] if i in ch else [(target.start, target.end)] for ch in choices]
+                parts.append(_inline_or_lines(self.src, target.start, target.end, alts))
+            first = self.text(uses[0][0])
+            what = 'read in place' if direction == 'inline' else f'through {name}'
+            labels = ['as is', f'{what} at every use'] + \
+                [f'{what} at line {self.src.line(uses[i][0].start)} alone' for ch in choices[1:] for i in ch]
+            self.add('accessor', parts, f'{first} -> {uses[0][1]} ({len(uses)} use{"s" if len(uses) > 1 else ""})',
+                     labels)
+
+    def _obj_class(self, obj: Node | None, op: str | None) -> str | None:
+        if obj is None:
+            return self.env.this_class or None
+        t = self.env.of(obj)
+        if t is None:
+            return None
+        t = t.replace('const ', '').strip()
+        if op == '->':
+            return t[:-1].strip() if t.endswith('*') else None
+        return None if t.endswith('*') else t
+
+    def _accessor_inline(self, n: Node, by_name: dict) -> None:
+        callee, args = n.kids[0], n.kids[1:]
+        if callee.kind == 'id':
+            name, obj, op = callee.op, None, None
+        elif callee.kind == 'member':
+            name, obj, op = callee.name, callee.kids[0], callee.op
+        else:
+            return
+        cands = [a for a in by_name.get(name, ()) if len(a.params) == len(args)]
+        if obj is not None:
+            cands = [a for a in cands if a.member]
+        elif any(not a.member for a in cands):
+            cands = [a for a in cands if not a.member]
+        cls = self._obj_class(obj, op)
+        if cls and any(a.cls == cls for a in cands):
+            cands = [a for a in cands if a.cls == cls or not a.member]
+        if not cands or len({(a.expr, a.cls, tuple(a.params)) for a in cands}) > 1:
+            return
+        rep = self._inline_text(cands[0], obj, op, args)
+        if rep is None:
+            return
+        parent = self.an.parent.get(id(n))
+        right = parent is not None and len(parent.kids) > 1 and parent.kids[-1] is n
+        try:
+            toks = tokenize(rep)
+            node = parse_expression(toks, 0, len(toks), self.fn.types)
+        except ParseError:
+            node = None
+        need = True if node is None else _needs_parens(node, parent, right)
+        self._groups.setdefault(('inline', name), []).append((n, '(' + rep + ')' if need else rep))
+
+    def _inline_text(self, a: Accessor, obj: Node | None, op: str | None, args: list) -> str | None:
+        """The accessor's expression with the arguments and the object substituted, or None if that would
+        evaluate an argument with effects other than once."""
+        toks = tokenize(a.expr)
+        uses = {p: sum(1 for t in toks if t.kind == 'id' and t.text == p) for p in a.params}
+        for p, arg in zip(a.params, args):
+            eff = self.an.expr_effects(arg)
+            if (uses[p] > 1 and not _simple_expr(arg)) or (uses[p] != 1 and (eff.side or eff.call)):
+                return None
+        if obj is not None and self.an.expr_effects(obj).side:
+            return None
+        sub = dict(zip(a.params, args))
+        out, pos = [], 0
+        member_seen = False
+        for i, t in enumerate(toks):
+            out.append(a.expr[pos:t.start])
+            pos = t.end
+            prev = toks[i - 1].text if i else ''
+            nxt = toks[i + 1].text if i + 1 < len(toks) else ''
+            if t.kind != 'id' or prev in ('.', '->', '::'):
+                out.append(t.text)
+            elif t.text in sub:
+                arg = sub[t.text]
+                out.append(('(' + self.text(arg) + ')') if precedence(arg) < 16 else self.text(arg))
+            elif a.member and t.text not in self.fn.types and t.text not in _ACCESSOR_WORDS and \
+                    t.text not in BUILTIN_TYPES and t.text not in DECL_KEYWORDS and nxt not in ('(', '*', '::') \
+                    and prev != '<' and t.text != 'this' and not t.text.isupper():
+                member_seen = True
+                if obj is None:
+                    out.append(t.text)
+                else:
+                    o = self.text(obj)
+                    out.append(('(' + o + ')' if precedence(obj) < 16 else o) + op + t.text)
+            else:
+                out.append(t.text)
+        out.append(a.expr[pos:])
+        if a.member and obj is not None and not member_seen and 'this' not in a.expr:
+            return None
+        if 'this' in a.expr and obj is not None:
+            return None
+        return ''.join(out)
+
+    def _accessor_use(self, n: Node) -> None:
+        if self.lvalue_use(n):
+            return
+        parent = self.an.parent.get(id(n))
+        if parent is not None and parent.kind == 'call' and parent.kids[0] is n:
+            return
+        for a in self.accessors:
+            rep = self._use_text(a, n)
+            if rep is None:
+                continue
+            target = n
+            if n.kind == 'cast' and parent is not None and parent.kind == 'paren':
+                target = parent
+            self._groups.setdefault(('use', a.name), []).append((target, rep))
+            return
+
+    def _use_text(self, a: Accessor, n: Node) -> str | None:
+        """`Name(...)` when n is the accessor's expression spelled in place."""
+        expr = re.sub(r'\s+', '', a.expr)
+        if not a.member:
+            if len(a.params) != 1 or n.kind != 'member':
+                return None
+            p = a.params[0]
+            if expr != f'{p}{n.op}{n.name}' or a.param_types[0] is None:
+                return None
+            want = a.param_types[0].replace('const ', '').strip()
+            got = (self.env.of(n.kids[0]) or '').replace('const ', '').strip()
+            if got != want:
+                return None
+            return f'{a.name}({self.text(n.kids[0])})'
+        if a.params:
+            return None
+        if n.kind == 'cast':
+            m = re.fullmatch(r'\(([^()]+)\)([A-Za-z_]\w*)', expr)
+            inner = n.kids[0]
+            if not m or normalise_type(m.group(1)) != normalise_type(n.op):
+                return None
+            field_name = m.group(2)
+        else:
+            if not re.fullmatch(r'[A-Za-z_]\w*', expr):
+                return None
+            inner, field_name = n, expr
+        if inner.kind == 'member' and inner.name == field_name:
+            if self._obj_class(inner.kids[0], inner.op) != a.cls:
+                return None
+            o = self.text(inner.kids[0])
+            return f'{"(" + o + ")" if precedence(inner.kids[0]) < 16 else o}{inner.op}{a.name}()'
+        if inner.kind == 'id' and inner.op == field_name and field_name not in self.env.locals and \
+                self.env.this_class == a.cls:
+            return f'{a.name}()'
+        return None
+
+    # ---------------------------------------------------------------- shared failure tails
+    def _stmts_key(self, stmts: list) -> str:
+        return ' '.join(t.text for x in stmts for t in tokenize(self.fn.text, x.start, x.end))
+
+    def find_tail(self) -> None:
+        """Per-arm copies of the function's closing statements (`Release(); return NULL;`) replaced by a
+        `goto` to one labelled copy, and `goto`s to a short labelled tail replaced by copies of it."""
+        top = self.fn.body
+        kids = top.kids
+        labels = {self.fn.text[x.start:x.end].rstrip(':').strip() for x in top.walk() if x.kind == 'label'}
+        for k in (2, 3):
+            if len(kids) <= k:
+                continue
+            tail = kids[-k:]
+            if tail[-1].kind != 'return' or any(x.kind not in ('expr', 'return') for x in tail):
+                continue
+            if not self.src.owns_lines(tail[0].start, tail[-1].end):
+                continue
+            key = self._stmts_key(tail)
+            copies = []
+            for blk in top.walk():
+                if blk.kind == 'block' and blk is not top and len(blk.kids) >= k and \
+                        self._stmts_key(blk.kids[-k:]) == key and \
+                        self.src.owns_lines(blk.kids[-k].start, blk.kids[-1].end) and \
+                        not (len(blk.kids) > k and blk.kids[-k - 1].kind == 'label'):
+                    copies.append(blk.kids[-k:])
+            if not copies:
+                continue
+            before = kids[-k - 1]
+            if before.kind == 'label':
+                label, insert = self.fn.text[before.start:before.end].rstrip(':').strip(), False
+            else:
+                label = next(x for x in ('fail', 'failed', 'error', 'cleanup') if x not in labels and
+                             x not in self.taken)
+                insert = True
+            choices = [list(range(len(copies)))] + ([[i] for i in range(len(copies))] if len(copies) > 1 else [])
+            parts = []
+            if insert:
+                at = self.src.line_start(tail[0].start)
+                parts.append(Part(at, at, [[]] + [[f'{label}:\n'] for _ in choices], lines=True))
+            for i, c in enumerate(copies):
+                span = self.src.lines_span(c[0].start, c[-1].end)
+                go = [self.src.indent(c[0].start), f'goto {label};\n']
+                parts.append(Part(span[0], span[1], [[span]] + [go if i in ch else [span] for ch in choices],
+                                  lines=True))
+            names = ['every copy'] + [f'the copy at line {self.src.line(copies[i][0].start)}'
+                                      for ch in choices[1:] for i in ch]
+            self.add('tail', parts, f'{len(copies)} copies of the closing {k} statements -> goto {label}',
+                     ['per-arm copies'] + [f'goto {label}: {x}' for x in names])
+        self._tail_copies(top, labels)
+
+    def _tail_copies(self, top: Stmt, labels: set) -> None:
+        kids = top.kids
+        for i, lab in enumerate(kids):
+            if lab.kind != 'label':
+                continue
+            tail = kids[i + 1:]
+            if not 1 <= len(tail) <= 3 or tail[-1].kind != 'return' or \
+                    any(x.kind not in ('expr', 'return') for x in tail):
+                continue
+            name = self.fn.text[lab.start:lab.end].rstrip(':').strip()
+            gotos = [x for x in top.walk() if x.kind == 'goto' and
+                     re.fullmatch(r'goto\s+' + re.escape(name) + r'\s*;', self.fn.text[x.start:x.end].strip())]
+            if not gotos or any(not self.src.owns_lines(g.start, g.end) for g in gotos) or \
+                    not self.src.owns_lines(lab.start, lab.end):
+                continue
+            choices = [list(range(len(gotos)))] + ([[j] for j in range(len(gotos))] if len(gotos) > 1 else [])
+            lab_lines = self.src.lines_span(lab.start, lab.end)
+            parts = [Part(lab_lines[0], lab_lines[1],
+                          [[lab_lines]] + [[] if len(ch) == len(gotos) else [lab_lines] for ch in choices],
+                          lines=True)]
+            for j, g in enumerate(gotos):
+                span = self.src.lines_span(g.start, g.end)
+                indent = self.src.indent(g.start)
+                copy = [seg for x in tail for seg in (indent, (x.start, x.end), '\n')]
+                if g.parent is not None and g.parent.kind != 'block':
+                    # an unbraced arm (`if (c)\n goto fail;`): the copy needs braces
+                    arm = g.parent
+                    if arm.kind != 'if' or not arm.kids or arm.kids[0] is not g or arm.head_end < 0:
+                        break
+                    head = self.src.line_start(arm.head_end)
+                    span = (head, span[1])
+                    copy = [(head, arm.head_end), ' {\n', *copy, self.src.indent(arm.start), '}\n']
+                parts.append(Part(span[0], span[1], [[span]] + [copy if j in ch else [span] for ch in choices],
+                                  lines=True))
+            else:
+                self.add('tail', parts, f'goto {name} -> its {len(tail)} statements copied',
+                         ['goto'] + ['copied at every goto'] +
+                         [f'copied at line {self.src.line(gotos[j].start)}' for ch in choices[1:] for j in ch])
+
 
 def apply_site(text: str, site: Site, choice: int) -> str:
     """The unit text with one site set to one alternative (no other site applied)."""
@@ -2125,12 +2496,12 @@ def build_template(text: str, sites: list[Site]) -> tuple[str, list[Site]]:
 
 REASON_KINDS = [
     (('x87', 'operand order', 'expression shape', 'term order', 'stack order', 'operand form'),
-     ('commute', 'compound', 'fold', 'introduce')),
+     ('commute', 'compound', 'fold', 'introduce', 'accessor')),
     (('block layout', 'loop', 'control flow', 'branch', 'code placement', 'tail', 'jump'),
-     ('invert', 'loop', 'swap', 'nullcmp')),
+     ('invert', 'loop', 'swap', 'nullcmp', 'tail')),
     (('frame', 'slot', 'spill', 'home'), ('declplace', 'fold', 'introduce', 'swap')),
     (('zero register', 'constant register', 'register', 'reload', 'cache'),
-     ('fold', 'introduce', 'swap', 'nullcmp', 'declplace')),
+     ('fold', 'introduce', 'swap', 'nullcmp', 'declplace', 'accessor', 'tail')),
     (('schedul', 'order of', 'call order', 'store order'), ('swap', 'commute')),
     (('instruction selection', 'compare', 'test'), ('nullcmp', 'compound', 'incdec', 'invert')),
 ]
@@ -2599,7 +2970,7 @@ def prepare(spec: str, out: Path, vc6_root: str, exe: str, jobs: int = 2, kinds=
     local_types, layouts, returns = load_types(base_obj, qualified)
     fn = parse_function(text, qualified, known_types(text, layouts), line=lo or None)
     env = TypeEnv(fn, local_types, layouts, returns)
-    sites = SiteFinder(fn, env).find(kinds)
+    sites = SiteFinder(fn, env, unit_accessors(target.unit, text)).find(kinds)
     return Prepared(target, text, newline, scorer, base, base_obj, focus, (lo, hi), fn, env, sites)
 
 
@@ -2674,7 +3045,7 @@ def main(argv=None) -> int:
              if target.row else ''))
     if a.sites_only:
         fn = parse_function(text, qualified, known_types(text))
-        sites = SiteFinder(fn).find(kinds)
+        sites = SiteFinder(fn, None, unit_accessors(target.unit, text)).find(kinds)
         for s in sites:
             print(f'  {s.name:8} line {s.first_line:5}  {s.note[:120]}')
         print(f'{len(sites)} sites')

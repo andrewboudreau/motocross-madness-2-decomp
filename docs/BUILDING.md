@@ -412,7 +412,20 @@ CodeView locals and class layouts), and finds these sites, each kind tested in
 - `compound`, `incdec`, `nullcmp`: `x = x op y` and `x op= y`, `++i` and
   `i++` as a statement, `!p` and `p == NULL` (`== 0` for an integer);
 - `declplace`: a local declared at the function top or in the block of its
-  first use, there merged with its first assignment.
+  first use, there merged with its first assignment;
+- `accessor`: a call of a one-line inline accessor of the unit or of a
+  header it includes (`return EXPR;`, no calls or stores, not virtual) read
+  in place, or a read an accessor spells (`stream->fileHandle`, a member's
+  `(T*)field`) written through it; one site per accessor and direction, at
+  every use or at one use alone, never evaluating an argument other than
+  once. VC6 gives an inline accessor's result no turn in its scratch-register
+  rotation ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md));
+- `tail`: copies of the function's closing two or three statements at the
+  end of other blocks (`Release(); return NULL;`) replaced by a `goto` to one
+  labelled copy, and the `goto`s to a short labelled tail replaced by copies
+  of it (braced in an unbraced arm). Both directions are ordinary C, and VC6
+  cross-jumps equal tails, but the copy's position in the flow graph changes
+  register choice (ProjectedShadow::Init, ProbeNonLocalTextureMemory).
 
 Nothing else is generated: no dummy statement, `volatile`, cast that does
 nothing, `#pragma` or dead code (AGENTS.md: a form is kept when a person

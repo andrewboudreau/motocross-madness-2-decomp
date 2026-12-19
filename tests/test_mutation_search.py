@@ -3,7 +3,8 @@ import unittest
 
 import tools.sweep_variants as S
 from tools.mutation_search import (KINDS, Part, Site, SiteFinder, _clash, apply_site, build_template, key_of,
-                                   parse_function, rank_sites, sound, steering, structure_worse, tokenize)
+                                   parse_accessors, parse_function, rank_sites, sound, steering, structure_worse,
+                                   tokenize)
 
 TYPES = frozenset({'Foo'})
 
@@ -183,6 +184,83 @@ class EditTests(unittest.TestCase):
         self.assertEqual(sites(text, 'declplace'), [])
 
 
+class AccessorTests(unittest.TestCase):
+    UNIT = ('struct Foo { int handle; int* data; };\n'
+            'static inline int HandleOf(Foo* f) { return f->handle; }\n'
+            'static inline int Twice(int v) { return v + v; }\n'
+            'struct Box {\n'
+            '    void* context;\n'
+            '    Foo* Host() const { return (Foo*)context; }\n'
+            '    virtual int Kind() { return 1; }\n'
+            '    int F(Foo* p);\n'
+            '};\n')
+
+    def finder(self, *lines):
+        text = self.UNIT + body(*lines, head='int Box::F(Foo* p)')
+        fn = parse_function(text, 'Box::F', TYPES | {'Box'})
+        return text, SiteFinder(fn, None, parse_accessors(text)).find(('accessor',))
+
+    def test_definitions(self):
+        got = {(a.name, a.cls, tuple(a.params), a.expr) for a in parse_accessors(self.UNIT)}
+        self.assertEqual(got, {('HandleOf', '', ('f',), 'f->handle'), ('Twice', '', ('v',), 'v + v'),
+                               ('Host', 'Box', (), '(Foo*)context')})
+
+    def test_read_in_place_at_every_use_or_one(self):
+        text, found = self.finder('int a = Host()->handle;', 'return a + Host()->handle;')
+        site = next(s for s in found if s.note.startswith('Host()'))
+        self.assertEqual(site.count, 4)             # as is, every use, each use alone
+        every = apply_site(text, site, 1)
+        self.assertIn('int a = ((Foo*)context)->handle;', every)
+        self.assertIn('return a + ((Foo*)context)->handle;', every)
+        one = apply_site(text, site, 3)
+        self.assertIn('int a = Host()->handle;', one)
+        self.assertIn('return a + ((Foo*)context)->handle;', one)
+
+    def test_through_the_accessor(self):
+        text, found = self.finder('return p->handle + HandleOf(p);')
+        notes = sorted(s.note for s in found)
+        self.assertEqual(notes, ['HandleOf(p) -> p->handle (1 use)', 'p->handle -> HandleOf(p) (1 use)'])
+
+    def test_no_double_evaluation(self):
+        text, found = self.finder('int a = Twice(p->handle);', 'return Twice(g(a));')
+        self.assertEqual([s.note for s in found if s.note.startswith('Twice')],
+                         ['Twice(p->handle) -> p->handle + p->handle (1 use)'])
+
+    def test_written_fields_stay(self):
+        text, found = self.finder('p->handle = 0;', 'return 0;')
+        self.assertEqual(found, [])
+
+
+class TailTests(unittest.TestCase):
+    def test_copies_to_one_labelled_tail(self):
+        text = body('if (a) {', '    if (b)', '        return 1;', '    Release();', '    return 0;', '}',
+                    'if (c) {', '    Release();', '    return 0;', '}', 'Release();', 'return 0;')
+        found = sites(text, 'tail')
+        self.assertEqual(len(found), 1)
+        site = found[0]
+        self.assertEqual(site.count, 4)             # as is, both copies, each alone
+        got = apply_site(text, site, 1)
+        self.assertEqual(got, body('if (a) {', '    if (b)', '        return 1;', '    goto fail;', '}',
+                                   'if (c) {', '    goto fail;', '}', 'fail:', 'Release();', 'return 0;'
+                                   ).replace('    fail:', 'fail:'))
+        one = apply_site(text, site, 3)             # the second copy alone
+        self.assertEqual(one.count('goto fail;'), 1)
+        self.assertIn('            return 1;\n        Release();\n        return 0;\n    }\n    if (c) {\n        goto fail;', one)
+
+    def test_goto_to_its_copy(self):
+        text = body('if (a)', '    goto failed;', 'if (b) {', '    goto failed;', '}', 'return 1;',
+                    'failed:', '    *p = 0;', '    return 0;', head='int F(int a, int b, int* p)')
+        found = sites(text, 'tail')
+        self.assertEqual(len(found), 1)
+        got = apply_site(text, found[0], 1)
+        self.assertEqual(got, body('if (a) {', '    *p = 0;', '    return 0;', '}', 'if (b) {', '    *p = 0;',
+                                   '    return 0;', '}', 'return 1;', '    *p = 0;', '    return 0;',
+                                   head='int F(int a, int b, int* p)'))
+        one = apply_site(text, found[0], 2)         # the first goto copied, the label kept for the other
+        self.assertIn('failed:', one)
+        self.assertIn('if (a) {\n        *p = 0;', one)
+
+
 class TemplateTests(unittest.TestCase):
     def render_all(self, text, kinds=KINDS):
         fn = parse_function(text, 'F', TYPES)
@@ -246,7 +324,7 @@ class SteeringTests(unittest.TestCase):
         self.assertEqual(prio['loop'], 1)
         flow = steering({'reason': 'block layout: ...', 'measured': {
             'shape': {'diffs': [10, 10, 10, 10], 'calls': False}, 'first_divergence': {'retail': 'jne X'}}})
-        self.assertEqual([k for k in KINDS if flow[k] == 0], ['swap', 'loop', 'invert', 'nullcmp'])
+        self.assertEqual([k for k in KINDS if flow[k] == 0], ['swap', 'loop', 'invert', 'nullcmp', 'tail'])
 
     def test_rank_by_priority_then_distance(self):
         def site(kind, line):
