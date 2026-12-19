@@ -2575,6 +2575,8 @@ def resolve_target(spec: str) -> Target:
             if m:
                 return Target(int(key, 16), m['size'], m['symbol'], ROOT / row['unit'], row)
     from tools.linked_accuracy import retail_sizes
+    from tools.function_registry import function_name
+    found = []
     for path in sorted((ROOT / 'src/krusty2').glob('*.bindings.json')):
         data = json.loads(path.read_text(encoding='utf-8'))
         for sym, v in data.items():
@@ -2582,7 +2584,18 @@ def resolve_target(spec: str) -> Target:
                 continue
             if (va is not None and int(v, 16) == va) or sym == spec:
                 unit = path.with_name(path.name[:-len('.bindings.json')] + '.cpp')
-                return Target(int(v, 16), retail_sizes().get(int(v, 16), 0), sym, unit, None)
+                found.append(Target(int(v, 16), retail_sizes().get(int(v, 16), 0), sym, unit, None))
+    # A callee is bound in its callers' files too: take the unit that defines it.
+    pick = next((t for t in found if t.unit.is_file() and
+                 _definitions(read_unit(t.unit)[0], function_name(t.symbol))), found[0] if found else None)
+    if pick is not None:
+        if not pick.size:       # no reviewed extent: the census's disassembly walk
+            exe = Path(os.environ.get('MCM2_EXE', str(ROOT / 'work/game/mcm2.exe')))
+            if exe.is_file():
+                from mcm2tool.pe import PEImage
+                from tools.audit_game_vtables import function_size
+                pick.size = function_size(PEImage(exe), pick.va) or 0
+        return pick
     raise SystemExit(f'{spec}: not in config/functions.json or any src/krusty2 bindings')
 
 
