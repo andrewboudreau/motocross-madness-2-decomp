@@ -129,7 +129,7 @@ SoundInterface::~SoundInterface()
 // Each listener's position and its distance to the emitter being placed
 // (PickEmittersToPlay).
 static Vector3 s_UnknownListenerPositions5776f8[2];
-static float s_UnknownListenerDistances57772c[2];
+static float s_listenerDistances[2];
 
 // The next SoundEmitter serial number.
 static int s_UnknownEmitterCount577734;
@@ -588,13 +588,13 @@ static inline void ApplyNearestListenerVolume(const int& count, AuralScapeListen
         float dz = s_UnknownListenerPositions5776f8[j].z - emitter->soundParameters.position.z;
         if (dz < 0.0f)
             dz = -dz;
-        s_UnknownListenerDistances57772c[j] = FastSqrt(dx * dx + dz * dz);
+        s_listenerDistances[j] = FastSqrt(dx * dx + dz * dz);
     }
-    float nearest = s_UnknownListenerDistances57772c[0];
+    float nearest = s_listenerDistances[0];
     Vector3 listener = s_UnknownListenerPositions5776f8[0];
     for (j = 0; j < count; j++) {
-        if (s_UnknownListenerDistances57772c[j] < nearest) {
-            nearest = s_UnknownListenerDistances57772c[j];
+        if (s_listenerDistances[j] < nearest) {
+            nearest = s_listenerDistances[j];
             listener = s_UnknownListenerPositions5776f8[j];
         }
     }

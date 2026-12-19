@@ -178,7 +178,7 @@
   "_qsort": "0x00534426",
   "_rand": "0x00534c1b",
   "_s_UnknownEmitterCount577734": "0x00577734",
-  "_s_UnknownListenerDistances57772c": "0x0057772c",
+  "_s_listenerDistances": "0x0057772c",
   "_s_UnknownListenerPositions5776f8": "0x005776f8",
   "_sprintf": "0x00534aaf",
   "_strncpy": "0x00534b10",

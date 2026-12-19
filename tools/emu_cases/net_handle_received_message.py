@@ -35,7 +35,7 @@ SOURCE = 'src/krusty2/NetThread.cpp'
 TRACK_GAME = 0x0056e26c
 DUPLICATE_TOGGLE, DUPLICATE_FILTER = 0x006886e0, 0x006886e4
 ENTER_CS_IAT, LEAVE_CS_IAT = 0x0055025c, 0x00550284
-BINDINGS = {'_s_DuplicateToggle': DUPLICATE_TOGGLE, '_g_UnknownGlobal6886e4': DUPLICATE_FILTER}
+BINDINGS = {'_s_DuplicateToggle': DUPLICATE_TOGGLE, '_s_filterDuplicates': DUPLICATE_FILTER}
 PROBES = {0x004afb40: 'duplicate', 0x004afbb1: 'strip trailer', 0x004afc10: 'hold for routing',
           0x004afc83: 'held list grows', 0x004afd0a: 'DPSYS_HOST', 0x004afd46: 'acknowledge',
           0x004afd74: 'keep-alive', 0x004afdce: 'stop keep-alive', 0x004afe22: 'file begin',

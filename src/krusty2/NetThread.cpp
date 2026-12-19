@@ -29,7 +29,7 @@ static unsigned char* s_ReceiveBuffer;
 static unsigned int s_ReceiveBufferSize;          // its size; only ReceiveMessages uses it
 static int s_DuplicateToggle;                       // flips on each repeat, so every other copy is dropped
 //! retail-quirk: never written, so the duplicate filter never drops a message
-static int g_UnknownGlobal6886e4;                       // the duplicate filter's switch
+static int s_filterDuplicates;                       // the duplicate filter's switch
 
 int IsKeepAliveRunning(NetworkInterface* net)
 {
@@ -191,7 +191,7 @@ void HandleReceivedMessage(unsigned char* data, unsigned int size, int from, int
         NetMessage* message = &LpGame->LpNetworkInterface->messages[last];
         if (IsSameMessage(data, size, from, type, message->data,
                                   message->size, message->from, message->type)
-            && g_UnknownGlobal6886e4) {
+            && s_filterDuplicates) {
             s_DuplicateToggle = 1 - s_DuplicateToggle;
             if (s_DuplicateToggle)
                 return;

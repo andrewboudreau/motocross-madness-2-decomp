@@ -6351,7 +6351,7 @@ the declarations' comments:
 
 | Static | Role | Accesses |
 | --- | --- | --- |
-| `s_UnknownListenerPositions5776f8`, `s_UnknownListenerDistances57772c` (AuralScape.cpp) | each listener's position and its distance to the emitter being placed | PickEmittersToPlay only |
+| `s_UnknownListenerPositions5776f8` (AuralScape.cpp) | each listener's position (its distance is now `s_listenerDistances`, [below](#placeholder-globals-rechecked-2026-12-19)) | PickEmittersToPlay only |
 | `s_UnknownEmitterCount577734` (AuralScape.cpp) | the next SoundEmitter serial number | the SoundEmitter constructor's `serialNumber = s++` |
 | `s_UnknownStatic578e8c` (bikerace.cpp) | the replay recorder's last tick time | BikeRace::RecordFrame (`0x00421d50`) only: 4 stores, 7 reads |
 | `g_UnknownGlobal59aefc`, `59af00`, `59af0c`, `59af10`, `59af14` (EcoSystem.cpp) | textures preloaded; the view matrix; geometry blocks alive; textures preloaded (count); the active detail table | as the comments say; `59af10` is also read by BaseQuarryEvent::LoadEventObjects |
@@ -6366,8 +6366,9 @@ the declarations' comments:
 - `s_UnknownGlobal57ee94` (cubedraw): read and freed by ~DrawableCube only;
   nothing allocates it. `s_UnknownFile65b4ac` (Game): the constructor stores
   NULL and the destructor closes it if set; nothing opens it.
-- `s_UnknownGlobal68a440`, `s_UnknownGlobal68a444` (TrackOverlay),
-  `g_UnknownGlobal6886e4` (NetThread): read as flags, never set.
+- `s_UnknownGlobal68a440`, `s_UnknownGlobal68a444` (TrackOverlay): read
+  as flags, never set ([rechecked](#placeholder-globals-rechecked-2026-12-19);
+  NetThread's flag is now `s_filterDuplicates`).
 - `UnknownZoneLobbyGuid0`..`3`, `UnknownZoneScoreGuid`: no code or data
   reference, and the VC6 headers do not hold their values. `GUID_Unknown` is
   DirectInput's own name.
@@ -6530,3 +6531,91 @@ Recorder.h carries the role in a comment with a `//! codegen:` tag.
 Gates: tools/sentinels.py 7/7 unchanged, tools/audit_bindings.py 14,490
 bindings and 0 findings on the linked build, tools/static_check.py and
 tools/doc_lint.py pass.
+
+## Placeholder globals rechecked (2026-12-19)
+
+`tools/name_evidence.py` with its value and argument reports (`value`,
+`passed`) was run again over every placeholder global, static and data type
+left in `src/krusty2`, and `tools/slot_callers.py` over the unnamed slots.
+Each name below was tried alone with `tools/objproof.py --infer-map`, and the
+names of one object were also tried together.
+
+Examined: 65. These are 42 data symbols (19 scalars and arrays, 16 constant
+vectors, the 2 visibility and 5 BikeAI empty statics), 6 types of statics or
+views, `UnknownZoneScoreGuid`, `kOwnerUnknown102`, the 9 `UnknownMethodN` of
+ZoneScoreInterface and 6 virtual slots. Renamed: 2. Fixed by retail but kept
+for the `.bss` order: 27. Left: 36.
+
+| Owner | Old | New | Tier | Evidence |
+| --- | --- | --- | --- | --- |
+| AuralScape.cpp (.bss 0x0057772c) | `s_UnknownListenerDistances57772c` | `s_listenerDistances` | 2 | PickEmittersToPlay (`0x00403150`) is the only function that touches it. For each listener it stores `FastSqrt(dx * dx + dz * dz)`, the listener's distance to the emitter's `soundParameters.position` (pointer set at 0x004035b0). It then takes the nearest of them (0x00403630, 0x00403663). The positions come from AuralScapeListener::GetPosition, whose argument 0 is the array at 0x005776f8 (0x004035b5). |
+| NetThread.cpp (.bss 0x006886e4) | `g_UnknownGlobal6886e4` | `s_filterDuplicates` | 2 | Its only access is in HandleReceivedMessage (`0x004afa90`). It is tested (0x004afb38) after IsSameMessage finds that the message repeats the last one. When it is set, `s_DuplicateToggle` flips and every other copy is dropped. Nothing writes it, so retail never drops a message. A file static (`_g_...`, no external symbol), so `s_`. |
+
+objproof: AuralScape and NetThread NAME-ONLY, the only affected units. The
+binding keys and `tools/emu_cases/net_handle_received_message.py` were
+rekeyed.
+
+### Fixed by retail but kept: `.bss` order (2026-12-19)
+
+Each name below has a role that retail fixes. objproof found every one
+BSS-ORDER, both alone and with the other names of its object, so they keep
+their placeholders. A different name chosen to keep the order would be naming
+for the compiler ([the earlier table](#fixed-by-retail-but-kept-bss-order)).
+EcoSystem's `g_detailLevels` is reported as CHANGED: the move hides the rename
+from `--infer-map`, and only `.bss` symbol values (`s_geometryRenderTicks`
+100 to 96, `s_billboardsDrawn` 96 to 92) and the symbol name differ.
+
+| Static | Name the evidence gives | Tier | Evidence |
+| --- | --- | --- | --- |
+| `s_UnknownListenerPositions5776f8` (AuralScape) | `s_listenerPositions` | 2 | arg 0 of AuralScapeListener::GetPosition for each listener (0x004035b5); its x and z give `s_listenerDistances` |
+| `s_UnknownEmitterCount577734` (AuralScape) | `s_nextEmitterSerial` | 2 | the SoundEmitter constructor (`0x004020e0`) copies it to `serialNumber` and stores it plus one (0x004021b0..0x004021bf); no other access |
+| `s_UnknownStatic578e8c` (bikerace) | `s_lastTickTime` | 2 | BikeRace::RecordFrame (`0x00421d50`) stores the tick record's time (`[esi]`, 0x004220f9, 0x0042211d, 0x0042215b, 0x0042216f), compares it with the replay time (0x00422136) and stamps the racer and ball states with it times 1000 (0x0042225d and five more `__ftol`s) |
+| `g_UnknownGlobal59aefc` (EcoSystem) | `s_texturesPreloaded` | 2 | PreloadEcosystem stores 1 at its end (0x0045c675) and ~EcoSystem 0 (0x0045745a). ~VegetationDefinition gives each texture its second Release only when it is set (0x00455e92, 0x00455eb5). |
+| `g_UnknownGlobal59af00` (EcoSystem) | `s_viewMatrix` | 2 | EcoSystem::PrepareGeometry stores `&currentCamera->viewMatrix` (`add edx, 0xac`, 0x0045ab63); Vegetation::ComputeSortKey reads it (0x004566a4) |
+| `g_UnknownGlobal59af0c` (EcoSystem) | `s_geometryBlockCount` | 2 | Vegetation::SetBillboard increments it when it DebugMallocs a `geometryBlock` and registers it with the AgeManager (0x00456b03), and decrements it when a block it had is dropped (0x00456a5d) |
+| `g_UnknownGlobal59af10` (EcoSystem) | `g_preloadedTextureCount` | 2 | PreloadEcosystem clears it (0x0045c097) and adds one per TerrainLoadTexture (0x0045c435, 0x0045c5e3); BaseQuarryEvent::LoadEventObjects weighs it at 0x2aaaa bytes each (0x004de8cc) |
+| `g_UnknownGlobal59af14` (EcoSystem) | `g_detailLevels` | 2 | EcoSystem::Create stores one of the two detail-level tables (0x0056a600 or 0x0056a740, 0x00459503/0x00459511); TestDistance, SetRenderStates and Render3D index it by `detailLevel` |
+| `s_UnknownGlobal68a448` (TrackOverlay) | `s_airborneSpeed` | 2 | InstrumentOverlay::Render3D (`0x00518940`) only: the take-off speed, less 0.5 a frame and clamped at 0, shown while airborne (0x00518b5a..0x00518b83) |
+| `s_UnknownGlobal68a440` (TrackOverlay) | `s_showEndTimer` | 2 | never written; when set, StatsOverlay's DrawViewModePanel and DrawRacePanel (0x0051a047, 0x0051a6b5) print the `"End Timer"` row with `"%s %s %d"` |
+| `s_UnknownGlobal68a444` (TrackOverlay) | `g_showDriveForceScale` | 3 | never written; when set, ChatOverlay::DrawNameTag prints each racer's `driveForceScale` with `"%.3f"` (0x0051e542), and the chat render redraws all name tags (0x0051e272). The name says only the first effect. |
+| `s_UnknownVector68a410`, `68a420`, `68a430`, `68a400` (TrackOverlay), `689bd0`, `689be0`, `689bf0`, `689bc0` (racesnd), `689ca8`, `689cb8`, `689cc8`, `689c98` (SceneManager), `68a460`, `68a470`, `68a480`, `68a450` (TypeRegistry) | `kVec3Zero`, `kVec3XAxis`, `kVec3YAxis`, `kVec3ZAxis` | 3 | Their initializers build (0,0,0), (1,0,0), (0,1,0) and (0,0,1) (TrackOverlay's at 0x0051dbb0 and 0x0051dbf0, for example). bikerace.cpp, EcoSystem.cpp and LightEmitter.cpp declare the same `Vector3` set under these names ([the vector constants](MECHANICS.md#the-vector-constants)). Each of the 16 alone was BSS-ORDER. |
+
+### Left, with the reason (2026-12-19)
+
+- Only a constant is stored, and nothing reads it:
+  - `g_UnknownGlobal59ae88` (dlgprocs): 0 at 0x00451245 in
+    LoadingDlg::HandleEvent, beside `g_LoadingTimerTicks = 0`.
+  - `g_UnknownGlobal689e04` (SelectGamePicProcs): MultiPlayerDlg::HandleEvent
+    stores 2, then 0 for a tag event (which also sets practice mode) or 2
+    (0x004f48ae, 0x004f48ca, 0x004f48d8).
+  - `s_UnknownGlobal57ee98` (cubedraw): 0, in ~DrawableCube.
+- `s_UnknownGlobal57ee94` (cubedraw): ~DrawableCube frees and clears it, and
+  nothing allocates it. `s_UnknownFile65b4ac` (Game): the constructor stores
+  NULL (0x00467a05) and ~Game passes it to fclose (0x00468a16); nothing
+  opens it.
+- No access but their empty initializers: `s_BikeAIUnknownStatic_0`..`4`,
+  `s_visibilityUnknownStatic0`/`1` and their type `UnknownVisibilityStatic`.
+- `g_FilterKeys`, of type `UnknownFilterKeys`: its address is taken once,
+  for the clear (0x004bfbd9), and its size is stored once (0x18,
+  0x004bfbe5). No `passed` report shows it reaching an import.
+- `UnknownLightEmitterTarget`: LightEmitter's `linkedTarget` is written only
+  by the constructor (0x0049df2a) and read by SetColor and SetPosition.
+- `UnknownKrustyUIVector`, `UnknownSoultreeStaticVector`,
+  `UnknownEventPlayerMessage`, `UnknownZoneScoreGuid`, `kOwnerUnknown102`:
+  no new access; the [reasons above](#left-with-the-reason) stand.
+- ZoneScoreInterface `UnknownMethod5` and `7`..`14`: retail calls none of
+  them, and the Zone SDK is not among the VC6 or DirectX headers.
+- Virtual slots: every vptr load through a typed register (`Class+0x0` in
+  name_evidence) was paired with the slot calls slot_callers lists within 40
+  bytes after it. Only BaseQuarryEvent 28 has such a call:
+  LoadEventObjects' own call (0x004dff1b), between appending the particle
+  manager and AttachOverlays. Its body is the shared empty function
+  `0x00464e90`, and NationalRace keeps it. Slot 34 (`0x004de580`), PhysicsBody 31 and 32
+  (`0x004cc0a0`, `0x004cc0b0`), UIDialog 30 and
+  ConstraintMethodCollisionModel 2 have no typed caller. No derived class
+  overrides any of them.
+
+Gates: tools/build_game.py links (193/193 units), tools/sentinels.py 7/7
+unchanged, tools/audit_bindings.py 14,490 bindings and 0 findings,
+tools/static_check.py, tools/doc_lint.py and tools/style_lint.py pass, and
+the test modules for the touched files pass.
