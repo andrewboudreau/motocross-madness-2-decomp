@@ -10,7 +10,8 @@
  * Instead, the game's DirectDraw stays in normal (windowed) cooperative level
  * on the 32-bit desktop:
  *   - SetDisplayMode and GetDisplayMode only record and report the mode;
- *   - EnumDisplayModes reports a 16-bit twin of every 32-bit mode;
+ *   - EnumDisplayModes reports a fixed mode table (EmulatedMode), the same
+ *     on every desktop, so the mode index the game saves stays valid;
  *   - surfaces created without a pixel format get RGB 565 instead of the
  *     desktop format;
  *   - the primary surface is an EmulatedPrimary: a small IDirectDrawSurface7
@@ -35,6 +36,7 @@
 #define DDSD_WIDTH 0x4
 #define DDSD_PITCH 0x8
 #define DDSD_BACKBUFFERCOUNT 0x20
+#define DDSD_REFRESHRATE 0x40000
 #define DDSD_PIXELFORMAT 0x1000
 #define DDSCAPS_BACKBUFFER 0x4
 #define DDSCAPS_COMPLEX 0x8
@@ -65,7 +67,7 @@
 /* DDSURFACEDESC2 as DWORDs: see vtrace.c. */
 enum {
     SD_SIZE = 0, SD_FLAGS = 1, SD_HEIGHT = 2, SD_WIDTH = 3, SD_PITCH = 4, SD_BACKBUFFERS = 5,
-    SD_SURFACE = 9, SD_PF_SIZE = 18, SD_PF_FLAGS = 19, SD_PF_BITS = 21, SD_PF_RMASK = 22,
+    SD_REFRESH = 6, SD_SURFACE = 9, SD_PF_SIZE = 18, SD_PF_FLAGS = 19, SD_PF_BITS = 21, SD_PF_RMASK = 22,
     SD_PF_GMASK = 23, SD_PF_BMASK = 24, SD_PF_AMASK = 25, SD_CAPS = 26, SD_DWORDS = 31
 };
 
@@ -164,15 +166,15 @@ void GetEmulatedDisplayMode(DWORD* desc)
     SetRgb565(desc);
 }
 
-/* Turns a 32-bit display mode description into its 16-bit twin. */
-void MakeSixteenBitMode(DWORD* desc)
+/* Turns a display mode description into a 16-bit RGB 565 mode. */
+static void MakeSixteenBitMode(DWORD* desc)
 {
     desc[SD_PITCH] = desc[SD_WIDTH] * 2;
     SetRgb565(desc);
 }
 
-/* Turns a 32-bit display mode description into a palettized 8-bit twin. */
-void MakeEightBitMode(DWORD* desc)
+/* Turns a display mode description into a palettized 8-bit mode. */
+static void MakeEightBitMode(DWORD* desc)
 {
     memset(desc + SD_PF_SIZE, 0, 8 * sizeof(DWORD));
     desc[SD_PF_SIZE] = 32;
@@ -219,6 +221,79 @@ void NameSurfaceType(DWORD* desc)
 int ModeFitsDevice(DWORD width, DWORD height)
 {
     return width <= MAX_DEVICE_SIDE && height <= MAX_DEVICE_SIDE;
+}
+
+/*
+ * The emulated full screen's display modes. The game keeps the chosen mode
+ * as an index into its mode table, in the player's profile
+ * (TrackGameMode::SaveProfile 0x523580), and the table is what
+ * EnumDisplayModes reported, sorted by CompareDisplayModes (0x52d120: depth,
+ * then height, then width). A list taken from the desktop changes with the
+ * monitor, a remote session or the driver, and the saved index then names
+ * another mode or lies past the end (ChooseDisplayMode 0x522e20 reads it
+ * unchecked). The picture is scaled to the screen anyway, so the table is
+ * fixed: 4:3 and 16:9 sizes from 640x480 up to the 2048 the devices take
+ * (ModeFitsDevice), in the game's own order, so that the enumeration index is
+ * the game's index.
+ *
+ * 16 bits is the only depth the game renders at (FilterDisplayModes 0x4c05a0
+ * takes every other depth out of Options). Each size is also listed at 8
+ * bits, as on the cards the game was written for, because those sort first:
+ * ChooseDisplayMode treats index 0 as "none found", so a 640x480x16 at index
+ * 0 would not be chosen. 640x480x16, the menus' mode, is index
+ * EMULATED_SIZES (12). No 32-bit mode is listed; the game would only drop it.
+ */
+static const WORD kEmulatedSizes[][2] = {
+    {640, 480},   {800, 600},   {1280, 720},  {1024, 768},  {1152, 864},  {1600, 900},
+    {1280, 960},  {1400, 1050}, {1920, 1080}, {2048, 1152}, {1600, 1200}, {2048, 1536},
+};
+static const DWORD kEmulatedDepths[] = {8, 16};
+#define EMULATED_SIZES (sizeof(kEmulatedSizes) / sizeof(kEmulatedSizes[0]))
+#define EMULATED_DEPTHS (sizeof(kEmulatedDepths) / sizeof(kEmulatedDepths[0]))
+
+int EmulatedModeCount(void)
+{
+    return (int)(EMULATED_SIZES * EMULATED_DEPTHS);
+}
+
+/*
+ * Mode `index` of the table as a DDSURFACEDESC2. The other descriptor fields
+ * come from `system`, a 32-bit mode the system listed (NULL if it listed
+ * none). Everything the game reads (size, bit count, refresh rate) and the
+ * pitch and pixel format are the table's own, so the list does not depend on
+ * the desktop. The refresh rate is 0: LoadDisplayProfile (0x4c16f0) compares
+ * it with the saved mode list, and SetDisplayMode takes 0 as "default".
+ */
+void GetEmulatedMode(int index, const DWORD* system, DWORD* desc)
+{
+    int size = index % (int)EMULATED_SIZES;
+    if (system)
+        memcpy(desc, system, SD_DWORDS * sizeof(DWORD));
+    else
+        memset(desc, 0, SD_DWORDS * sizeof(DWORD));
+    desc[SD_SIZE] = SD_DWORDS * sizeof(DWORD);
+    desc[SD_FLAGS] = (desc[SD_FLAGS] & ~DDSD_REFRESHRATE) | DDSD_WIDTH | DDSD_HEIGHT | DDSD_PITCH |
+                     DDSD_PIXELFORMAT;
+    desc[SD_REFRESH] = 0;
+    desc[SD_SURFACE] = 0;
+    desc[SD_WIDTH] = kEmulatedSizes[size][0];
+    desc[SD_HEIGHT] = kEmulatedSizes[size][1];
+    if (kEmulatedDepths[index / (int)EMULATED_SIZES] == 8)
+        MakeEightBitMode(desc);
+    else
+        MakeSixteenBitMode(desc);
+}
+
+/* The table index of a mode, or -1 if the table does not list it. */
+int EmulatedModeIndex(DWORD width, DWORD height, DWORD depth)
+{
+    int i, j;
+    for (j = 0; j < (int)EMULATED_DEPTHS; j++)
+        for (i = 0; i < (int)EMULATED_SIZES; i++)
+            if (kEmulatedSizes[i][0] == width && kEmulatedSizes[i][1] == height &&
+                kEmulatedDepths[j] == depth)
+                return j * (int)EMULATED_SIZES + i;
+    return -1;
 }
 
 /* Finds the first attached Z-buffer, keeping the reference the enumeration

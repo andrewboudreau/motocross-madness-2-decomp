@@ -139,7 +139,9 @@ The four matching crashes are all from 10/30 and share one stack pointer.
    renderer, 3840x2160); if retail fails the same way, the cause is
    environmental. Fix in `runtime/`: cap or remap large modes, release the
    emulated back buffer and Z-buffer with the primary, keep the mode list
-   stable between sessions.
+   stable between sessions. All three are in the shim (7d2d43fc; the fixed
+   mode table, [runtime/README.md](../runtime/README.md#display-emulation));
+   the live check is open.
 3. Retail against retail with the fixed clock must give identical state logs;
    then retail against the source build, with opponents and scripted input.
 4. Race-to-menu soak, 20 round trips.

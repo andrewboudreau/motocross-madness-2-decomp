@@ -28,11 +28,12 @@ int EmulatesFullscreen(void);
 DWORD EmulatedCooperativeLevel(HWND window, DWORD flags);
 void SetEmulatedDisplayMode(DWORD width, DWORD height, DWORD depth);
 void GetEmulatedDisplayMode(DWORD* desc);
-void MakeSixteenBitMode(DWORD* desc);
-void MakeEightBitMode(DWORD* desc);
 void InjectDisplayFormat(DWORD* desc);
 void NameSurfaceType(DWORD* desc);
 int ModeFitsDevice(DWORD width, DWORD height);
+int EmulatedModeCount(void);
+void GetEmulatedMode(int index, const DWORD* system, DWORD* desc);
+int EmulatedModeIndex(DWORD width, DWORD height, DWORD depth);
 HRESULT AttachSurface(void* surface, void* attached,
                       HRESULT(__stdcall* attach)(void*, void*));
 void* RealSurface(void* surface);

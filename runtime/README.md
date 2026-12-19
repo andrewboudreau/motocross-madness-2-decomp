@@ -36,10 +36,7 @@ emulates the 16-bit full-screen display around the game's renderer.
 Two more aids need no variable. An `inject.txt` in the working directory, one
 `dx dy buttons calls` step per line (bit 0 of `buttons` is the left button,
 `calls` counts GetDeviceState calls, about two a frame), feeds the DirectInput
-mouse for unattended runs; `vtrace.c` reads it once, then deletes it. When a session lists fewer than four
-32-bit display modes (a remote desktop, no monitor), the emulated full screen
-adds 640x480, 800x600, 1024x768 and 1280x960, so the game still finds
-640x480.
+mouse for unattended runs; `vtrace.c` reads it once, then deletes it.
 
 ## Modules
 
@@ -88,7 +85,8 @@ on the 32-bit desktop:
   window (which the game sizes to 22x56 for exclusive mode) becomes a
   borderless popup covering the primary monitor.
 - `SetDisplayMode`/`GetDisplayMode` record and report the mode;
-  `EnumDisplayModes` reports a 16-bit twin of each 32-bit mode.
+  `EnumDisplayModes` reports a fixed mode table (below), whatever the
+  desktop offers.
 - Surfaces created without a pixel format get RGB 565. On a 32-bit desktop
   ddraw rejects 16-bit system-memory surfaces that name no surface type (the
   game's `3DDEVICE|SYSTEMMEMORY` render target and its 2D images) with
@@ -99,17 +97,56 @@ on the 32-bit desktop:
   memory for hardware Direct3D (see below), system memory for Blade. Flip waits for the next frame slot
   (`MCM2_FPS`), then draws the back buffer into the window with
   `StretchDIBits`, aspect-correct with black bars.
-- No mode wider or taller than 2048 is listed. Both of the game's devices
-  refuse a larger render target: on Windows 11, `CreateDevice` for the HAL
-  device and for `blade.dll`'s fails with `DDERR_INVALIDOBJECT` (0x88760082)
-  on 2049x480 or 640x2049 and succeeds up to 2048x2048 (an offline probe of
-  the game's surface sequence in a normal-level DirectDraw, 2026-12-18). The
-  failure made `PCRenderTarget::InitializeRenderTarget` (0x4c4f80) delete
-  itself, and the race start after picking 2560x1440 or 3840x2160 in Options
-  then crashed in `UIDialog::ReadDialogResource` on the null render target
-  (#36). The log line for `EnumDisplayModes` counts the modes left out.
-  Leaving modes out changes the mode count, so the game profiles the card
-  again once at the next start.
+- The mode table is the same on every desktop, so the mode the player
+  picks stays the same mode. The game saves the choice as an index into its
+  mode list (`displayModeIndex` in the profile's `.prf`,
+  `TrackGameMode::SaveProfile` 0x523580), and the list is what
+  `EnumDisplayModes` reported, sorted by `CompareDisplayModes` (0x52d120:
+  depth, then height, then width). A list taken from the desktop changed
+  with the monitor, a remote session or the driver, and the saved index then
+  named another mode, or one past the end, which `ChooseDisplayMode`
+  (0x522e20) reads unchecked. The table is listed in the game's own order,
+  so index *n* in the log is the game's mode *n*:
+
+  | Index | Modes |
+  |---|---|
+  | 0-11 | the twelve sizes below at 8 bits |
+  | 12-23 | 640x480, 800x600, 1280x720, 1024x768, 1152x864, 1600x900, 1280x960, 1400x1050, 1920x1080, 2048x1152, 1600x1200, 2048x1536 at 16 bits (RGB 565) |
+
+  - 16 bits is the only depth the game renders at; `FilterDisplayModes`
+    (0x4c05a0) takes every other depth out of Options, so the Options >
+    Graphics list shows the twelve sizes in this order. 640x480x16, the
+    menus' mode, is index 12.
+  - The 8-bit modes are there because `ChooseDisplayMode` treats index 0 as
+    "none found": with 640x480x16 at index 0 it would not pick it as the
+    default. Cards of the time listed 8-bit modes first. No 32-bit mode is
+    listed, since the game would only drop it.
+  - No mode is wider or taller than 2048. Both of the game's devices refuse
+    a larger render target: on Windows 11, `CreateDevice` for the HAL device
+    and for `blade.dll`'s fails with `DDERR_INVALIDOBJECT` (0x88760082) on
+    2049x480 or 640x2049 and succeeds up to 2048x2048 (an offline probe of
+    the game's surface sequence in a normal-level DirectDraw, 2026-12-18).
+    The failure made `PCRenderTarget::InitializeRenderTarget` (0x4c4f80)
+    delete itself, and the race start after picking 2560x1440 or 3840x2160
+    in Options then crashed in `UIDialog::ReadDialogResource` on the null
+    render target (#36).
+  - Every mode has refresh rate 0. `LoadDisplayProfile` (0x4c16f0) compares
+    size, depth and refresh rate with the mode list saved under
+    `DriverInfo\{driver GUID}\Modes`, so the saved card profile keeps
+    matching. The other descriptor fields come from the first 32-bit mode
+    the system lists (a built-in RGB descriptor if there is none).
+  - A filter descriptor (`DDSD_WIDTH`, `DDSD_HEIGHT`, `DDSD_PIXELFORMAT` bit
+    count, `DDSD_REFRESHRATE`) selects from the table as in ddraw; the game
+    passes none (`InitializeDisplay` 0x4c9830).
+  - `SetDisplayMode` accepts every listed mode, and the emulated primary and
+    its back buffer take the mode's size; the log names the mode's index,
+    or says the mode is not in the table.
+  - The first start after this change finds a mode list of another length,
+    so the game profiles the card again (no message box), and a profile's
+    saved resolution may name another mode or none; choose it once more in
+    Options. From then on it stays.
+
+  With `MCM2_NATIVE_FULLSCREEN=1` the system's modes pass through unchanged.
 - Releasing the emulated primary releases its back buffer as often as it was
   handed out by `GetAttachedSurface`, so the back buffer and the Z-buffer the
   game attached to it go with the chain, as with real DirectDraw. They used to
@@ -118,7 +155,8 @@ on the 32-bit desktop:
 - `AddAttachedSurface` of a second Z-buffer to a surface that has one detaches
   the old one first; ddraw would answer `DDERR_CANNOTATTACHSURFACE`. That
   happens when the profile's saved mode index is past the end of a shorter
-  mode list: `SetFullscreenDisplayMode` (0x4ca900) then returns before
+  mode list (a profile saved with an earlier, desktop-dependent list):
+  `SetFullscreenDisplayMode` (0x4ca900) then returns before
   releasing the old chain, and the new render target is built on the old back
   buffer. The game then stays in its current mode instead of losing the
   render target.

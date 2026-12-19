@@ -404,52 +404,60 @@ typedef HRESULT(__stdcall* EnumDisplayModesProc)(void*, DWORD, void*, void*, Enu
 typedef HRESULT(__stdcall* GetDisplayModeProc)(void*, DWORD*);
 typedef HRESULT(__stdcall* GetGDISurfaceProc)(void*, void**);
 
+/* DDSURFACEDESC2 as DWORDs: flags 1, height 2, width 3, refresh rate 6,
+   pixel format dwRGBBitCount 21. */
+#define DDSD_HEIGHT_ 0x2
+#define DDSD_WIDTH_ 0x4
+#define DDSD_PIXELFORMAT_ 0x1000
+#define DDSD_REFRESHRATE_ 0x40000
+
 typedef struct ModeCount {
     EnumModesCallback callback;
     void* context;
     int byDepth[33];
-    int addTwins;
-    int addEights;
-    int capSizes;
-    int tooLarge;
-    int haveTemplate;
-    DWORD mode32[31];
 } ModeCount;
 
-/* DDSURFACEDESC2 pixel format dwRGBBitCount is DWORD 21. With emulated full
-   screen, every 32-bit mode is followed by its 16-bit twin, and modes the
-   game's Direct3D devices cannot render to (ModeFitsDevice) are left out. */
+/* The system's modes, counted for the log (no emulated full screen). */
 static HRESULT __stdcall CountMode(void* desc, void* context)
 {
     ModeCount* count = (ModeCount*)context;
     DWORD depth = ((DWORD*)desc)[21];
-    DWORD twin[31];
-    if (depth == 32 && !count->haveTemplate) {
-        memcpy(count->mode32, desc, sizeof(count->mode32));
-        count->haveTemplate = 1;
-    }
-    if (count->capSizes && !ModeFitsDevice(((DWORD*)desc)[3], ((DWORD*)desc)[2])) {
-        count->tooLarge++;
-        return 1;
-    }
     count->byDepth[depth <= 32 ? depth : 0]++;
-    if (count->callback(desc, count->context) == 0)
-        return 0; /* DDENUMRET_CANCEL */
-    if (depth != 32)
+    return count->callback(desc, count->context) == 0 ? 0 : 1; /* DDENUMRET_CANCEL : OK */
+}
+
+typedef struct ModeTemplate {
+    int found;
+    DWORD mode[31];
+} ModeTemplate;
+
+/* Keeps the first 32-bit mode the system lists. */
+static HRESULT __stdcall CaptureModeTemplate(void* desc, void* context)
+{
+    ModeTemplate* capture = (ModeTemplate*)context;
+    if (((DWORD*)desc)[21] != 32)
         return 1;
-    if (count->addEights) {
-        memcpy(twin, desc, sizeof(twin));
-        MakeEightBitMode(twin);
-        count->byDepth[8]++;
-        if (count->callback(twin, count->context) == 0)
-            return 0;
-    }
-    if (!count->addTwins)
+    memcpy(capture->mode, desc, sizeof(capture->mode));
+    capture->found = 1;
+    return 0;
+}
+
+/* EnumDisplayModes' filter, as ddraw applies it: the width, height, bit count
+   and refresh rate its flags name must match (a refresh rate of 0 matches
+   any). */
+static int MatchesModeFilter(const DWORD* filter, const DWORD* mode)
+{
+    if (!filter)
         return 1;
-    memcpy(twin, desc, sizeof(twin));
-    MakeSixteenBitMode(twin);
-    count->byDepth[16]++;
-    return count->callback(twin, count->context);
+    if ((filter[1] & DDSD_WIDTH_) && filter[3] != mode[3])
+        return 0;
+    if ((filter[1] & DDSD_HEIGHT_) && filter[2] != mode[2])
+        return 0;
+    if ((filter[1] & DDSD_PIXELFORMAT_) && filter[21] != mode[21])
+        return 0;
+    if ((filter[1] & DDSD_REFRESHRATE_) && filter[6] && filter[6] != mode[6])
+        return 0;
+    return 1;
 }
 
 static HRESULT __stdcall DDQueryInterface(void* self, const GUID* iid, void** out)
@@ -529,12 +537,41 @@ static HRESULT __stdcall DDFlipToGDISurface(void* self)
     return ((HRESULT(__stdcall*)(void*))Original(s_directDraw, self, 10))(self);
 }
 
-static HRESULT __stdcall CountSixteenBitModes(void* desc, void* context)
+/*
+ * With emulated full screen the game sees the fixed table of present.c
+ * (GetEmulatedMode) on every desktop: the mode index it saves in the profile
+ * then names the same mode in every session. The system enumeration only
+ * supplies a 32-bit mode as the template for the descriptor fields the table
+ * does not set. Without the emulation the system's modes pass through.
+ */
+static HRESULT EnumEmulatedDisplayModes(void* self, const DWORD* filter, void* context,
+                                        EnumModesCallback callback)
 {
-    DWORD depth = ((DWORD*)desc)[21];
-    if (depth == 16 || depth == 8)
-        ++((int*)context)[depth == 8];
-    return 1;
+    ModeTemplate capture;
+    HRESULT system;
+    int byDepth[33];
+    int i, listed = 0, total = EmulatedModeCount();
+
+    memset(&capture, 0, sizeof(capture));
+    memset(byDepth, 0, sizeof(byDepth));
+    system = ((EnumDisplayModesProc)Original(s_directDraw, self, 8))(self, 0, NULL, &capture,
+                                                                     CaptureModeTemplate);
+    for (i = 0; i < total; i++) {
+        DWORD mode[31];
+        GetEmulatedMode(i, capture.found ? capture.mode : NULL, mode);
+        if (!MatchesModeFilter(filter, mode))
+            continue;
+        listed++;
+        byDepth[mode[21] <= 32 ? mode[21] : 0]++;
+        if (callback(mode, context) == 0)
+            break; /* DDENUMRET_CANCEL */
+    }
+    LogLine("IDirectDraw7(%p)::EnumDisplayModes -> 0x00000000: emulated mode table, %d of %d "
+            "modes listed (%d 8-bit, %d 16-bit)%s; 640x480x16 is mode %d; 32-bit template %s "
+            "(system enumeration 0x%08lx)", self, listed, total, byDepth[8], byDepth[16],
+            filter ? " through the caller's filter" : "", EmulatedModeIndex(640, 480, 16),
+            capture.found ? "from the system" : "built in", system);
+    return 0;
 }
 
 static HRESULT __stdcall DDEnumDisplayModes(void* self, DWORD flags, void* desc, void* context,
@@ -542,43 +579,16 @@ static HRESULT __stdcall DDEnumDisplayModes(void* self, DWORD flags, void* desc,
 {
     ModeCount count;
     HRESULT result;
+    if (EmulatesFullscreen())
+        return EnumEmulatedDisplayModes(self, (const DWORD*)desc, context, callback);
     memset(&count, 0, sizeof(count));
     count.callback = callback;
     count.context = context;
-    if (EmulatesFullscreen()) {
-        /* Twins only when the system offers no 16-bit modes itself. */
-        /* Likewise 8-bit twins: the game's mode choice treats a 640x480x16
-           entry at index 0 as "none" (retail lists 8-bit modes first). */
-        int native[2] = {0, 0};
-        ((EnumDisplayModesProc)Original(s_directDraw, self, 8))(self, flags, desc, native,
-                                                                CountSixteenBitModes);
-        count.addTwins = native[0] == 0;
-        count.addEights = native[1] == 0;
-        count.capSizes = 1;
-    }
     result = ((EnumDisplayModesProc)Original(s_directDraw, self, 8))(self, flags, desc, &count,
                                                                      CountMode);
-    /* A remote desktop (or no monitor) offers one or two modes; the game needs
-       640x480 and then its usual 4:3 sizes, which the emulated full screen can
-       serve on any desktop. */
-    if (EmulatesFullscreen() && count.haveTemplate && count.byDepth[32] < 4) {
-        static const DWORD sizes[4][2] = {{640, 480}, {800, 600}, {1024, 768}, {1280, 960}};
-        DWORD base[31];
-        int i;
-        memcpy(base, count.mode32, sizeof(base));
-        for (i = 0; i < 4; i++) {
-            DWORD mode[31];
-            memcpy(mode, base, sizeof(mode));
-            mode[2] = sizes[i][1];
-            mode[3] = sizes[i][0];
-            mode[4] = sizes[i][0] * 4;
-            if (CountMode(mode, &count) == 0)
-                break;
-        }
-    }
     LogLine("IDirectDraw7(%p)::EnumDisplayModes -> 0x%08lx: %d 8-bit, %d 16-bit, %d 24-bit, "
-            "%d 32-bit modes; %d larger than 2048 left out", self, result, count.byDepth[8],
-            count.byDepth[16], count.byDepth[24], count.byDepth[32], count.tooLarge);
+            "%d 32-bit modes", self, result, count.byDepth[8], count.byDepth[16],
+            count.byDepth[24], count.byDepth[32]);
     return result;
 }
 
@@ -635,9 +645,14 @@ static HRESULT __stdcall DDSetDisplayMode(void* self, DWORD width, DWORD height,
 {
     HRESULT result;
     if (EmulatesFullscreen()) {
+        int index = EmulatedModeIndex(width, height, bpp);
         SetEmulatedDisplayMode(width, height, bpp);
-        LogLine("IDirectDraw7(%p)::SetDisplayMode(%lux%lux%lu) emulated", self, width, height,
-                bpp);
+        if (index >= 0)
+            LogLine("IDirectDraw7(%p)::SetDisplayMode(%lux%lux%lu) emulated, mode %d of the table",
+                    self, width, height, bpp, index);
+        else
+            LogLine("IDirectDraw7(%p)::SetDisplayMode(%lux%lux%lu) emulated (not in the mode "
+                    "table)", self, width, height, bpp);
         return 0;
     }
     result = ((SetDisplayModeProc)Original(s_directDraw, self, 21))(self, width, height, bpp,

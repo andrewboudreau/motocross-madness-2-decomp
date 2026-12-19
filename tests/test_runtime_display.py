@@ -1,10 +1,14 @@
 """The runtime's emulated full screen against fake DirectDraw objects (issue #36).
 
 tests/fixtures/runtime_display_harness.c links runtime/d3drm/present.c and
-vtrace.c with VC6 and checks that the emulated mode list holds no mode larger
-than the game's Direct3D devices accept (2048 on each side), that releasing
-the emulated primary destroys its back buffer and that buffer's Z-buffer, and
-that a second Z-buffer attached to the same surface replaces the first.
+vtrace.c with VC6 and checks that the emulated mode list is the fixed table,
+byte for byte the same whatever the system's DirectDraw lists, in the game's
+own sort order (640x480x16 at index 12, nothing over 2048 on a side), that
+it honours a filter descriptor, that SetDisplayMode and the emulated primary
+take every listed mode, that releasing the emulated primary destroys its back
+buffer and that buffer's Z-buffer, and that a second Z-buffer attached to the
+same surface replaces the first. A second run with MCM2_NATIVE_FULLSCREEN=1
+checks that the system's modes then pass through unchanged.
 """
 import os
 from pathlib import Path
@@ -43,11 +47,18 @@ class EmulatedDisplayTests(unittest.TestCase):
                 cwd=directory, env=env, capture_output=True, text=True, encoding='latin1')
             self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
             run_env = {k: v for k, v in os.environ.items() if k != 'MCM2_NATIVE_FULLSCREEN'}
-            result = subprocess.run([str(exe)], cwd=directory, env=run_env, capture_output=True,
-                                    text=True, timeout=60)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertNotIn('FAIL', result.stdout)
-        self.assertIn('passed: 0 failure(s)', result.stdout)
+            emulated = subprocess.run([str(exe)], cwd=directory, env=run_env, capture_output=True,
+                                      text=True, timeout=60)
+            native = subprocess.run([str(exe), 'native'], cwd=directory,
+                                    env=dict(run_env, MCM2_NATIVE_FULLSCREEN='1'),
+                                    capture_output=True, text=True, timeout=60)
+        for result in (emulated, native):
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertNotIn('FAIL', result.stdout)
+            self.assertIn('passed: 0 failure(s)', result.stdout)
+        self.assertIn('emulated mode table, 24 of 24 modes listed (12 8-bit, 12 16-bit); '
+                      '640x480x16 is mode 12', emulated.stdout)
+        self.assertIn('ok the emulation is off', native.stdout)
 
 
 if __name__ == '__main__':
