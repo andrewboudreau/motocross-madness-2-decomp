@@ -131,6 +131,9 @@ racer id after the rand() call, so the source draws the key before it reads
 the id (934 -> 942, 2026-12-02). A copy of the total for the start block,
 block-scoped or NULL-initialised arrays and `if (message.start)` all
 compile to the same code.
+The RandomUnit inline written out in place (`(float)(rand() * (1.0f /
+32768))`) at the plate number, the draw key or both is the same code
+(941 of 2138 compiled, 2026-12-19).
 
 Retail frees only `names`; `bikes` and `riders` are never freed, and the
 source keeps that.

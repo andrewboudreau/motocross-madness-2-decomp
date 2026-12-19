@@ -137,3 +137,5 @@ A k-scan: compiled behind 0..63 prepended typedefs, 0x0050b080,
 0x0050b400, 0x0050b700, 0x0050ba00 have the same code at every count, so
 their differences are not a declaration-count effect
 (docs/compiler/OPERAND_ORDER.md section 2).
+RectWidth/RectHeight written out in place in DrawTextInto and
+DrawText4444 give the same code (530 of 890, 398 of 758; 2026-12-19).

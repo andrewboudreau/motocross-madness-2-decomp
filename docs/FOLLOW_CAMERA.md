@@ -770,6 +770,10 @@ the second call (either declaration order in each): VC6 then keeps four
 Vector3 slots (frame 0x30) and the rotation is unchanged (329). A
 zero-offset upcast of the event argument in either or both calls stays at
 337; a function-local static flag is worse (29 differing instructions).
+2026-12-19 (strict of 376, kept 337): the network start view written as
+`if (s_networkStartViewActive) goto follow;` with the label before the
+shared WriteRelativePositions call, and `raceView` copied into a
+`BikeRace* view` local for that call, both 313.
 0x004210f0 has no absolute reference in the image, so it is in no vtable;
 retail's direct call is not a qualified virtual call.
 

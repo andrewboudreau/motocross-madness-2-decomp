@@ -213,6 +213,9 @@ retail's register picks need the TrackGame temporary in eax across the kind
 load with the circuit read from it afterwards (`mov eax, [LpGame]; ...
 mov ecx, [ebx + 8]; mov edi, [eax + 0x3444]`), and the command case never
 reads that eax again.
+2026-12-19: the SetResourceText inline written out as
+`label = FindControl(id); label->SetTextFromResource(...)` at every site
+or at any single site stays at 836.
 
 ### PCBunnyDlg::HandleEvent
 

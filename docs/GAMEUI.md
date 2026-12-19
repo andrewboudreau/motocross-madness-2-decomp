@@ -1885,6 +1885,16 @@ pointer initialised in the `for` 54/70 (the former closest form, 14
 differing instructions); a separate row pointer stepped after the inner loop
 54/67.
 
+Key forms tried on 2026-12-19 (strict of 220), none above 119: the three
+terms ORed with `|=` in each arm, the complete key in each arm, red and
+green in each arm with the key formed there, and the green term spelt
+`<< 11` all let VC6 fold the shifts and masks into one tree (61 at 227
+bytes for the complete key); red, green and blue extracted before the arms
+11; `pixel = red | green | blue` after the arms 110 (216 bytes, blue ORed
+first and the key spilled); the key reusing the `key` parameter 110; green
+computed before the pixel load 95; `pixel |= green; pixel |= blue` as two
+statements and a separate `blue` local 119 (the same code).
+
 ## UI animation texture connections
 
 The cursor and loading-dialog texture calls now use the existing `UIAnim`

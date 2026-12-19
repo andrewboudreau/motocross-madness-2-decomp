@@ -83,6 +83,9 @@ index before the count took it from 498 to 505. Declaration and assignment
 orders do not move the permutation; they and the other forms tried are in the
 target's notes in `src/krusty2/targets.json`. Row 41 of
 [MATCHING.md](MATCHING.md#far-near-miss-triage) has the instruction comparison.
+A batch mutation search (2026-12-19) found nothing better in strict bytes:
+its best census score, `transforms` initialised before `poses` (0.900),
+is 500 of 1090 strict against the kept 505.
 
 ### SmoothStep
 

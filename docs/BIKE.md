@@ -296,6 +296,10 @@ which is retail's `0x00550790` (VehicleCamera reads it too). LoadBike's
 Tried, inert or worse: no cnt local, `cnt += 2` before `next = idx + 1`,
 `if (crossoverPose)` without the step local, `next` initialised where it is
 declared. Emu case `bike_update_rider_pose` is clean.
+Not taken (2026-12-19, tools/mutation_search.py): `next = idx + 2;` moved
+ahead of the lean-blend `if` raises the census score from 0.858 to 0.955
+(194 of 485 strict, 474 bytes) but forms next before that block, where
+retail forms it after (`0x0040756a`).
 
 ### LoadBike
 

@@ -344,6 +344,8 @@ the row advance written in the latch without skip locals (49), the counters
 declared before the loops or as `while` loops (560), the pixel locals and
 counters in other scopes, `count++` and the pointer increments elsewhere
 in the body (flat), and typed lock results (33 to 48 instruction diffs).
+2026-12-19: all 120 orders of the five set-up statements after the locks
+compiled, best 561 (the kept order).
 
 ## Non-local texture memory probe
 
