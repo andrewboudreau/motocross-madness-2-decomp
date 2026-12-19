@@ -49,7 +49,7 @@ pointer directly, and SetItemObject's former integer overload is removed:
 callers pass an object pointer or a null pointer. The call argument sizes and
 retail destinations are unchanged.
 
-`tests/test_resource_connections.py` compiles the real manager and eight caller
+`tests/test_scene_connections.py` compiles the real manager and eight caller
 translation units, verifies all seven provider bodies strictly against retail,
 and requires the imports to use those supplied names. Its compile-only layout
 fixture checks both include paths, legacy alias type identity, the scene's

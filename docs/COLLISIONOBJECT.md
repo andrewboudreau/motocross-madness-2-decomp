@@ -676,7 +676,7 @@ to 227 with none added.
 $env:PYTHONPATH='.;tests'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
-python -m unittest test_collision_object_zero test_collision_query_connections test_collision_query_state_connections test_collision_point_storage -v
+python -m unittest test_collision_object_zero test_collision_connections test_collision_connections test_collision_point_storage -v
 ```
 
 ## Collision segment scalar calls
@@ -708,7 +708,7 @@ under only the two named provider substitutions. The old external length
 reference resolves to the already-defined canonical section and offset.
 Compiler-local label spellings are compared by their actual destinations.
 
-`tests/test_collision_query_connections.py` proves both complete providers
+`tests/test_collision_connections.py` proves both complete providers
 strict, verifies the three actual caller relocations and corresponding retail
 call counts, and retains 193 strict cases and all 31 complete partial
 fingerprints, including the aggregate that includes `CollisionObject.cpp`.
@@ -728,7 +728,7 @@ and `work/game-build/collision-vector34/independent-review.json`.
 $env:PYTHONPATH='.'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
-python -m unittest discover -s tests -p test_collision_query_connections.py -v
+python -m unittest discover -s tests -p test_collision_connections.py -v
 ```
 
 This preserves an existing incomplete collision candidate. It does not prove
@@ -809,7 +809,7 @@ symbol or relocation destination. All other body bytes and all 1,929 relocations
 across the sample's 206 nondebug sections are preserved. Matching positions
 improve from 13,390 to 13,396; this remains explicitly nonexact.
 
-`tests/test_collision_scene_connections.py` verifies all ten complete bodies,
+`tests/test_collision_connections.py` verifies all ten complete bodies,
 ten direct call sites, retail CollisionObject RTTI, the compiler's `+0xc`
 GameObject conversion and separately compiled actual scene/query layout views.
 The fixture includes the real local CollisionSourceNode declaration.
@@ -823,7 +823,7 @@ integrated shape loading, collision or racing.
 $env:PYTHONPATH='.'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
-python tests/test_collision_scene_connections.py
+python tests/test_collision_connections.py
 python tools/build_game.py -j6
 ```
 

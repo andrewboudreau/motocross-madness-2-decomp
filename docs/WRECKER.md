@@ -82,7 +82,7 @@ constructor, `CrossProductCall` and `Vec3Normalize`: the 25-, 91- and
 150-byte retail bodies at `0x00404e60`, `0x00515600` and `0x005087b0`,
 defined in `Vec3.h`, `src/krusty2/CrossProduct.cpp` and
 `src/krusty2/Mechanics.cpp`. The constructor is an inline COMDAT; the other two
-are external definitions. `tests/test_camera_wrecker_math_connections.py`
+are external definitions. `tests/test_camera_connections.py`
 checks those callers, their call relocations, the providers' bytes and the
 vector and matrix layouts. SprayContactParticles and PushProbesOutOfBox build
 their vectors through the out-of-line constructor, `Vector3Call`
@@ -132,7 +132,7 @@ and the pending animation hold the motions' pointer bits as integers,
 converted to `Motion*` at the Character calls; Tick reads a motion's frame
 count and rate from Motion itself.
 
-`tests/test_wrecker_model_connections.py` compiles the Wrecker,
+`tests/test_bike_connections.py` compiles the Wrecker,
 SoultreeObject and Character source units under VC6 SP3. It checks all 29
 registered Wrecker cases plus the folded five-byte slot-14 body, the twelve
 providers with resolved relocations, the COFF imports and the field and
@@ -142,7 +142,7 @@ and the 995-byte body-creation routine.
 ```powershell
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
-python -m unittest discover -s tests -p test_wrecker_model_connections.py -v
+python -m unittest discover -s tests -p test_bike_connections.py -v
 ```
 
 ## Layout (Wrecker, 0x53c bytes)
@@ -527,7 +527,7 @@ Vec3 reference interface without copying or changing its bits.
 The connection removes 12 provisional missing names by joining 11 existing
 providers: constructor, SetupWrecker, AddProbe, SetPushBox, three animation
 appends, AddIgnoredObject, EndWreck, StartAnimatedWreck and StartTumble.
-`tests/test_bike_wrecker_connections.py` compiles the real Bike, KrustyBike
+`tests/test_bike_connections.py` compiles the real Bike, KrustyBike
 and Wrecker translation units with VC6 SP3. It checks imports against actual
 provider definitions, all 11 complete provider bodies with resolved
 relocations, the complete Bike/KrustyBike setup bodies and Bike's 1374-byte

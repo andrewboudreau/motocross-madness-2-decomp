@@ -420,7 +420,7 @@ With native `VC6_ROOT` and the hash-pinned private `MCM2_EXE` configured:
 
 ```powershell
 $env:PYTHONPATH = '.'
-python tests/test_nextbike_connections.py -v
+python tests/test_race_connections.py -v
 ```
 
 The regression checks:
@@ -506,7 +506,7 @@ character buffers. No nonzero integer is reinterpreted as a string pointer.
 
 ### Verification and remaining scope
 
-`tests/test_race_control_connections.py` compiles the actual five production
+`tests/test_race_connections.py` compiles the actual five production
 translation units without an extra physics include directory and checks all
 206 registered comparisons. All remain strict. It also checks the consumers'
 actual COFF calls/imports against the five unique existing provider symbols.
@@ -545,7 +545,7 @@ disappeared, with no added unresolved names.
 $env:PYTHONPATH = '.'
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
-python tests/test_race_control_connections.py -v
+python tests/test_race_connections.py -v
 ```
 
 ## Race detail connection
@@ -605,7 +605,7 @@ reproduced before and after without any changes to their pins.
 
 ### Native validation
 
-`test_race_detail_connections.py` makes 35 strict comparisons: all 26 canonical
+`test_race_connections.py` makes 35 strict comparisons: all 26 canonical
 caller cases, the constructor, and both canonical and extracted copies of the
 four complete runtime bodies. The executable uses actual extracted source for
 SetDetailLevel and the three real model helpers: ApplyLodSettings (81 bytes),
@@ -641,7 +641,7 @@ are not claimed equivalent. No rendering or full race session is simulated.
 Run with authentic VC6 and the hash-pinned private image:
 
 ```
-python -m unittest test_race_detail_connections -v
+python -m unittest test_race_connections -v
 ```
 
 Before the game linked, build `work/game-build/build-vnogj0uu` compiled 274/274

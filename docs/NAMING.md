@@ -978,7 +978,7 @@ soultree_position_objects.json. No other digest of a NAME-ONLY unit appears
 under tests/. work/naming/repin.py does this: it repins only a failure whose
 counts are unchanged and whose unit the proof report marks NAME-ONLY. The
 calibration case for 0x004a9aa0 (tools/run_calibration.py), the bindings,
-the shadow samples' targets.json, test_shadow_getter_connections.py and the
+the shadow samples' targets.json, test_garage_connections.py and the
 emu cases d3dim_shadow_slot30.py and terrain_shadow_slot30.py use the new
 names.
 
@@ -1118,7 +1118,7 @@ work/naming/repin.py now accepts a digest pinned under the same unit in
 several fixtures. The new work/naming/repin2.py repins the forms repin.py
 does not parse: aggregate pins (`"source"`), partial rows (unit, symbol,
 size, digest) and tuple diffs whose other elements must be equal.
-tests/test_motion_stream_connections.py asserts that no Parameterblocks
+tests/test_scene_connections.py asserts that no Parameterblocks
 symbol contains `UnknownParameterStream`, so the rename skips it.
 
 | Old name | New name | Tier | Evidence |
@@ -1327,7 +1327,7 @@ KrustyBike.cpp (two), Vehicle.cpp (two), SoulTreePhysics.cpp, FollowCam.cpp,
 VehicleMethods.cpp, D3DIMSoultreeShadow.cpp, KrustyBikeNearMisses.cpp (two),
 FollowCameraNearMisses.cpp (three), FollowCameraConstructor.cpp and
 D3DIMSoultreeShadowNearMisses.cpp, in 14 fixture files and in
-tests/test_rider_motion_start_connections.py. Every occurrence of each old
+tests/test_bike_connections.py. Every occurrence of each old
 digest was replaced (work/naming/repin.py, then work/naming/w16_repin3.py for
 the pins repin.py cannot attribute: aggregate keys and digests inside test
 modules). tests/test_vehicle_method_providers.py maps the new slot name
@@ -1446,7 +1446,7 @@ with unchanged section and relocation counts: Bike.cpp, KrustyBike.cpp,
 Vehicle.cpp, SoulTreePhysics.cpp, D3DIMSoultreeMotnctrl.cpp, Wrecker.cpp,
 KrustyBikeNearMisses.cpp, WreckerNearMisses.cpp, samples Motnctrl.cpp and
 CharacterMotionStart.cpp. They live in 12 fixture files and in the digest
-tuples of tests/test_rider_motion_start_connections.py (work/naming/repin.py,
+tuples of tests/test_bike_connections.py (work/naming/repin.py,
 then work/naming/w17_repinA.py and w17_repinA2.py). The two merges changed no
 pinned digest.
 
@@ -1610,7 +1610,7 @@ changed file, old tree 28aaba41 (work/w18/runproof.sh).
 
 | View | Into | Result |
 | --- | --- | --- |
-| `UnknownCursorAnimation` (GUIManager.h) | `UIAnim` | blocked. 86 units: 63 IDENTICAL, 6 IDENTICAL-COMDAT-ORDER, 4 NAME-ONLY, 12 NAME-ONLY-LABELS, 1 DIFF. The DIFF is BikeRaceNearMisses' CreateRacers (shift -15, k = 49). That DIFF is the retail order: match_one gives 13,396 strict bytes instead of 13,390. The merge improves the unadmitted sample, but it changes its pinned CreateRacers fingerprint (test_race_state_connections.py), so the strict rule keeps it out. Diff: work/naming/w17_m3_blocked.diff. |
+| `UnknownCursorAnimation` (GUIManager.h) | `UIAnim` | blocked. 86 units: 63 IDENTICAL, 6 IDENTICAL-COMDAT-ORDER, 4 NAME-ONLY, 12 NAME-ONLY-LABELS, 1 DIFF. The DIFF is BikeRaceNearMisses' CreateRacers (shift -15, k = 49). That DIFF is the retail order: match_one gives 13,396 strict bytes instead of 13,390. The merge improves the unadmitted sample, but it changes its pinned CreateRacers fingerprint (test_race_connections.py), so the strict rule keeps it out. Diff: work/naming/w17_m3_blocked.diff. |
 | `UnknownTexturePalette` (TextureMap.h) | `ColorMapper` | blocked. Alone, it fails 149 units: DIFF in the sample's CreateRacers, Terrain's Render3D relocations (shift -16, k = 48), ManagedTextureGroup's DrawSelection bytes and GameUi/GameUiNearMisses' `?Tick@UIDialog@@` relocations. Together with the CursorAnimation merge (work/w18/m3m4.diff) the sample and both GameUi units pass. 192 units: 138 IDENTICAL, 5 IDENTICAL-COMDAT-ORDER, 11 NAME-ONLY, 30 NAME-ONLY-LABELS. The combination still fails: Group6_BikeRaceCreateRacers.cpp's CreateRacers bytes (shift -30), Terrain's Render3D (still -16) and DrawSelection (-16 or -30) give DIFF, and so does edit_box_draw_compare's Setup. PCTexMap.cpp, PCTextureMapNearMisses.cpp and TextureClone.cpp fail to compile without Quantize.h. Terrain already includes Quantize.h, so its -16 is the same whether TextureMap.h forward-declares ColorMapper or includes Quantize.h, and a typedef alias gives -15. No form reaches Terrain's window. |
 | `UnknownEcoTrackGame` (EcoSystem.h) | `TrackGame` | blocked at the prerequisite split. +0x1c0 is DDCAPS `dwCKeyCaps`: the DDCAPS block starts at +0x1b4, and the block's `dwVidMemTotal` lands on `driverVideoMemory` +0x1f0. Splitting `PCVideoCard::field_0x1c0[]` into `unsigned int driverColorKeyCaps; unsigned char field_0x1c4[...]` adds one member. 236 units: 190 IDENTICAL, 7 IDENTICAL-COMDAT-ORDER, 38 NAME-ONLY-LABELS, and DIFF in Terrain's Render3D relocations (shift +1). Diff: work/w18/b3split.diff. +0x28 cannot be split at all: it is element 5 of `VideoCard::field_0x14[16]`, which TextureMapManager.cpp indexes by texture kind. The view's `colorKeyFormat` name also conflicts with that per-kind role, so +0x28 needs its own evidence first. |
 | `UnknownEventRacer`, `UnknownBikeRaceRacer` | `KrustyBike` | not attempted (the brief's condition was not met). |
@@ -2170,7 +2170,7 @@ and every pinned section and relocation count still held.
   - test_collision_point_storage (CollisionPoint.cpp, 32, 128) and
     test_race_sound_refill (the RaceSoundNearMisses.cpp aggregate, 107, 580):
     work/naming/w22/repin_manual.py.
-  - test_rider_motion_start_connections pins Bike.cpp (243, 1105),
+  - test_bike_connections pins Bike.cpp (243, 1105),
     KrustyBike.cpp (248, 1082) and KrustyBikeNearMisses.cpp (271, 1443) in
     the test itself. test_chat_name_tag_draw's "canonical" digest is
     TrackOverlay.cpp (215, 920), pinned in both chat_name_tag_objects.json
@@ -2324,14 +2324,14 @@ and every pinned section and relocation count still held.
     (215, 920), pinned in both chat_name_tag_objects.json and
     stats_standings_objects.json; and test_race_sound_refill's
     RaceSoundNearMisses.cpp aggregate (107, 580).
-  - test_rider_motion_start_connections pins Bike.cpp (243, 1105),
+  - test_bike_connections pins Bike.cpp (243, 1105),
     KrustyBike.cpp (248, 1082) and KrustyBikeNearMisses.cpp (271, 1443) in
     the test itself.
 - The 31 modules pass after the repins. So do the seven modules whose
   fixtures share a repinned digest (test_multi_state_draw,
-  test_race_detail_connections, test_stats_standings_draw,
-  test_vegetation_collision_object, test_vegetation_connections,
-  test_vehicle_input_subtype and test_visibility_connections).
+  test_race_connections, test_stats_standings_draw,
+  test_vegetation_collision_object, test_ecosystem_connections,
+  test_vehicle_input_subtype and test_ecosystem_connections).
 
 ### Methods and types
 
@@ -2547,7 +2547,7 @@ There was no DIFF in the final tree, no compile failure, and no .bss or
 Fixture pins: the whole-object digests of 48 NAME-ONLY units changed with
 the decorated names, in 45 fixture files and three test modules
 (test_race_sound_refill's RaceSoundNearMisses.cpp aggregate and
-test_rider_motion_start_connections' KrustyBike.cpp and
+test_bike_connections' KrustyBike.cpp and
 KrustyBikeNearMisses.cpp tuples). They were repinned with
 work/naming/repin.py, repin2.py and w16_repin3.py, and by hand for the
 three test modules. Each one is checked against the proof's NAME-ONLY
@@ -3260,7 +3260,7 @@ Two proposed renames were reverted:
   Its only method, TestBox `0x0052f570`, is bound as `VisibilityClipper::TestBox`,
   and the object is the clipper at `0x00575a98`. The unit was NAME-ONLY. But
   the type is the type of the extern global `g_visibilityClipper`, so the
-  global's decorated name changed. test_clipper_global_connections could then
+  global's decorated name changed. test_collision_connections could then
   no longer resolve it to retail (`RelocationError: unresolved symbol`).
   Renaming the type of a global is excluded, so it was reverted. The view
   itself is gone since 2026-12-07: D3DIMSoulTree.cpp includes
@@ -3340,7 +3340,7 @@ tools/static_check.py passes.
 | `UnknownCubeFace` | `CubeFace` | 2 | Cube.h: the 0xf8-byte per-face record of DrawableCube |
 | `UnknownCubeTextureContext` | `CubeTextureContextView` -> `TextureContext` | 2 | Cube.h {manager, textureGroup}: the TextureContext pair DrawableCube::Load and SkyCube::Create receive |
 | `UnknownCueOwner` | `VisualCueRenderTargetView` | 2 | GameObject+0x18 renderContext is a RenderTarget; +0x08 is RenderTarget currentCamera (RenderTarget.h:50) |
-| `UnknownCursorAnimation` | `CursorUIAnimView` | 2 | GUIManager.h cursor animation; AdvancePastSounds joined to UIAnim::AdvancePastSounds (tests/test_uianim_connections.py RENAMES) |
+| `UnknownCursorAnimation` | `CursorUIAnimView` | 2 | GUIManager.h cursor animation; AdvancePastSounds joined to UIAnim::AdvancePastSounds (tests/test_ui_connections.py RENAMES) |
 | `UnknownCursorPosition` | `CursorPixelPosition` | 2 | GameCursor.h: {x, y} in pixels returned by GameCursor::CursorPosition 0x0043f100 |
 | `UnknownDialogImage` | `DialogUIAnimView` | 2 | GameUi.h: "DlgProcs.h's UnknownDialogImage is the same object" as UIAnim; GetCurrentTexture 0x00472f90 joined to UIAnim::GetCurrentTexture (tests/fixtures/uianim_connection_objects.json) |
 | `UnknownEcoCoordinates` | `EcoQuantizedPosition` | 2 | EcoCoordinates.h {x,y,z} ushorts: Vegetation::quantizedPosition (unitsPerCoordinate units), the 6-byte record EcoSystem::PlaceStoredObjects reads |
@@ -3486,7 +3486,7 @@ The 573 remaining `Unknown*` uses (86 names), grouped by work/naming/w28/remain.
 
 | Uses | Names | Group | Why it remains | What would clear it |
 | --- | --- | --- | --- | --- |
-| 197 | 12 | Scene loader: the `Scene::UnknownFunction4de580` key setters, the `Scene::UnknownFunction464e80` message hook, `UnknownFolded4de580` and the SceneManagerNearMisses.cpp views (`UnknownSceneLodObject`, the emitter, physics-body and keyword views) | Their uses are in Scene::ReadStaticModels `0x004ecd60`, which is being matched. `0x004de580` and `0x00464e80` are also shared empty bodies, so their names can be tier 3 at most. | A small follow-up once that function is free. `UnknownSceneLodObject` → `SceneSoultreeObjectView` (tier 2) is ready: SetAxesPtr `0x004fbd70` and SetPosition `0x004fc660` are SoultreeObject methods. That rename must also update config/game_build.json and the view tuple in test_model_render_state_connections. |
+| 197 | 12 | Scene loader: the `Scene::UnknownFunction4de580` key setters, the `Scene::UnknownFunction464e80` message hook, `UnknownFolded4de580` and the SceneManagerNearMisses.cpp views (`UnknownSceneLodObject`, the emitter, physics-body and keyword views) | Their uses are in Scene::ReadStaticModels `0x004ecd60`, which is being matched. `0x004de580` and `0x00464e80` are also shared empty bodies, so their names can be tier 3 at most. | A small follow-up once that function is free. `UnknownSceneLodObject` → `SceneSoultreeObjectView` (tier 2) is ready: SetAxesPtr `0x004fbd70` and SetPosition `0x004fc660` are SoultreeObject methods. That rename must also update config/game_build.json and the view tuple in test_scene_connections. |
 | 177 | 25 | Types of statics or globals, and their accessors: the options `UnknownOpt*Settings` statics and their `Unknown*SettingsOf` / `UnknownMessagesOf` accessors, `UnknownStatic65b478` / `UnknownFontTextureManager`, the `UnknownTimer` fixture static, the KrustyUI and soultree static vectors, `UnknownEcoDetailBand`, `UnknownVisibilityStatic`, `UnknownBonusKey`, `UnknownFilterKeys`, `UnknownBikeAIFilter`, `UnknownCubeTextureMapping`, `UnknownSoultreeClipper`, `UnknownSceneKeyword` | A static's decorated name includes its type. That name changes the .bss/.data placement or the retail symbol resolution (see `UnknownSoultreeClipper` above). | A wave whose proof also compares the section layout and the resolved retail addresses, not the object alone. Several names are ready: `UnknownTimer` is a PeakHold view (`0x004cb670/90/b0`), and `UnknownSoultreeClipper` is a VisibilityClipper view. |
 | 87 | 30 | `UnknownVirtualSlotN`, `UnknownMethodN` (ZoneScore slots 5 and 7-14), `UnknownRacerVirtualSlot26/78/79` | 34 uses are destructor slots: slot 0 of the views and slot 1 of InputDevice. The rest have no retail caller and no override, or point at shared stubs. No slot was the same retail slot as a named method. | For the destructors, one mechanical pass with a convention name such as `DeletingDestructor`, if the policy is changed (about 34 uses). For the rest, only new retail evidence. |
 | 46 | 7 | Typedef aliases of named classes (`UnknownResourceEntry` = ResourceItem, `UnknownSceneResourceManager` = ResourceManager, `UnknownParameterStream` = FileStream, `UnknownPickCallback` = CollisionCallback, `UnknownWreckerSkeleton` = SoultreeObject, `UnknownWreckerCharacter` = D3DIMSoultreeCharacter, `UnknownVehiclePart` = SoultreeObject) | The target is already known. A role name would only add a second name for the same class. | Spell the target at the uses and drop the typedef. That is a declaration edit, not a rename. |
@@ -3569,7 +3569,7 @@ Method:
   mangled keys, the config/game_build.json link aliases (the four view
   constructors and the two `SceneSoultreeObjectView` methods),
   tools/run_calibration.py, the view tuple and alias keys of
-  tests/test_model_render_state_connections.py, tests/test_scene_callbacks.py
+  tests/test_scene_connections.py, tests/test_scene_callbacks.py
   and the scene_callbacks.cpp fixture.
 - `UnknownFunction464e80` names three different methods, so each class was
   edited separately with count-checked substitutions (work/naming/sub.py,
@@ -3672,7 +3672,7 @@ The different digests of one unit come from different compile profiles.
 Tests: work/naming/w29/pick_tests.py and pinmods.py selected 79 modules,
 including:
 
-- test_model_render_state_connections;
+- test_scene_connections;
 - test_scene_callbacks;
 - test_stats_overlay_default;
 - the six repinned modules.

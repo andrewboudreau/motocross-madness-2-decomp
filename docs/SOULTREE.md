@@ -490,7 +490,7 @@ With native `VC6_ROOT` and the hash-pinned private `MCM2_EXE` configured:
 
 ```powershell
 $env:PYTHONPATH = '.'
-python tests/test_bike_node_connections.py -v
+python tests/test_bike_connections.py -v
 python tests/test_soultree_transform_behavior.py -v
 ```
 
@@ -574,7 +574,7 @@ methods of its own, so its bindings retain those mappings alongside the new
 canonical names. Its complete 2619-byte body and resolved fingerprint remain
 unchanged, with 2515 matching positions; it is not promoted.
 
-`tests/test_constraint_scene_connections.py` checks **41 strict caller/producer
+`tests/test_collision_connections.py` checks **41 strict caller/producer
 bodies**, including both canonical and aggregate copies, and the unchanged
 complete partial. It also checks the five direct call destinations, decoded
 pointer stores/loads, primary RTTI offsets, and native vector/body/probe
@@ -597,7 +597,7 @@ physics-solver behavior, or working racing.
 $env:PYTHONPATH='.;tests'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
-python -m unittest test_constraint_scene_connections -v
+python -m unittest test_collision_connections -v
 ```
 
 ## Garage scene setter connections
@@ -653,7 +653,7 @@ Run with the private retail image and authentic VC6 SP3 available:
 $env:PYTHONPATH = '.;tests'
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
-python -m unittest test_garage_setter_connections -v
+python -m unittest test_garage_connections -v
 ```
 
 The regression checks 202 complete strict caller/provider cases, including
@@ -791,7 +791,7 @@ floating-point coverage or execution of GetMatrixIn's nonnull-frame path.
 $env:PYTHONPATH='.;tests'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
-python -m unittest test_shadow_getter_connections -v
+python -m unittest test_garage_connections -v
 ```
 
 Private evidence remains under `work/game-build/shadow-getters33`; it is not a
@@ -858,7 +858,7 @@ explicit method/stream name substitutions. No instruction or filename
 normalization is needed. Private evidence is in
 `work/game-build/soultree26/{objects,renames}.json`.
 
-`tests/test_soultree_hierarchy_connections.py` checks **116 complete strict
+`tests/test_scene_connections.py` checks **116 complete strict
 bodies**, all five direct base calls, eleven stream reads, both primary table
 slot sets, RTTI and actual header layouts. Separately compiled rendering and
 physics views produce identical dispatch code for all five slots and preserve
@@ -874,7 +874,7 @@ linkage connections, not integrated scene loading, menus or racing.
 $env:PYTHONPATH='.'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
-python tests/test_soultree_hierarchy_connections.py
+python tests/test_scene_connections.py
 python tests/test_filestream_behavior.py
 python tools/build_game.py -j6
 ```
@@ -931,7 +931,7 @@ pointer parameter also rekeys `SoultreeSoundEmitter::CreateFollowing` at
 `0x004029f0`; canonical and partial SceneManager sample bindings follow that
 same provider. The SceneManager near misses remain samples.
 
-`test_vehicle_model_connections.py` compiles the six callers, D3DIMSoulTree,
+`test_vehicle_connections.py` compiles the six callers, D3DIMSoulTree,
 SceneManager, soultree.cpp and layout assertions with authentic VC6 SP3. It
 also compiles ProCircuitProcs to cover the indirect header consumer. It
 checks 405 complete calibration cases with relocation resolution, all six
@@ -944,7 +944,7 @@ this removed six missing link names.
 ```powershell
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
-python -m unittest discover -s tests -p test_vehicle_model_connections.py -v
+python -m unittest discover -s tests -p test_vehicle_connections.py -v
 python tools/build_game.py -j6
 ```
 

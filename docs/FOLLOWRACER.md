@@ -219,7 +219,7 @@ The recorded relocation-resolved picker fingerprints changed from
 `458488750e4bac7e802c4cfedbd485c6a2abb98a503c88e044ab31a9f57a78fc` with the
 saved-view correction, and to retail's own
 `5c70a9181f293a0ff004748827a8f0a7adc07755374b4ec3e812573fadb3efe2` with the
-exact match. `test_nextbike_connections.py` documents both and preserves all
+exact match. `test_race_connections.py` documents both and preserves all
 other partial fingerprints and its existing strict cases.
 
 The private aggregate proof uses baseline `146bd261`. Before the saved-view
@@ -296,5 +296,5 @@ With native `VC6_ROOT` and private `MCM2_EXE` configured:
 ```powershell
 $env:PYTHONPATH = '.'
 python -m unittest discover -s tests -p test_followed_racer_picker_behavior.py -v
-python -m unittest discover -s tests -p test_nextbike_connections.py -v
+python -m unittest discover -s tests -p test_race_connections.py -v
 ```

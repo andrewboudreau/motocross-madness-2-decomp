@@ -90,7 +90,7 @@ fixes that storage defect and connects `Record` (`0x004cb6b0`) and `Peak`
 and owning source file remain unknown. Visibility also uses the existing
 unsigned `ReadClock` return (`0x004bfa80`) and unsigned elapsed subtraction.
 
-`tests/test_scene_profiler_connections.py` compiles the actual three consumer
+`tests/test_scene_connections.py` compiles the actual three consumer
 and three provider translation units with VC6 SP3, verifies six complete retail
 provider bodies and four complete caller/initializer bodies, checks imports
 and unique definitions, and guards the actual timer's writable COFF storage.

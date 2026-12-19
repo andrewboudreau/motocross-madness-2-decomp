@@ -560,7 +560,7 @@ Each figure is the number of runs out of 1000 that differ from retail.
     - ComputeSlideAngle: extent 1075 -> 1028, strict 152 -> 404.
   - The SHA pins were repinned with `repinloop.py`.
   - The rest were updated by hand:
-    - the `test_shadow_getter_connections` pin for D3DIM slot 30;
+    - the `test_garage_connections` pin for D3DIM slot 30;
     - the object relocation counts (`Bike.obj` 1104 -> 1087,
       `D3DIMSoultreeShadowNearMisses.obj` 53 -> 47, the clipper-global
       total 4597 -> 4591).

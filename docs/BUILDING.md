@@ -905,8 +905,8 @@ source; not differentially tested):
   Duplicate points are still removed by exact equality, now through
   `VehVec3Equal`.
 
-The existing native tests (`test_bvh_vector_connections`,
-`test_collision_query_connections`, `test_constraint_scene_connections`,
+The existing native tests (`test_collision_connections`,
+`test_collision_connections`, `test_collision_connections`,
 `test_collision_helper_providers`) compile and check the unchanged sample and
 `src/` objects. No test runs the game-linked bodies.
 

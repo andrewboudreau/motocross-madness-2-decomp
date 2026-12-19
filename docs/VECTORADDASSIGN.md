@@ -127,7 +127,7 @@ $env:PYTHONPATH='.'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_vector_add_assign.py -v
-python -m unittest discover -s tests -p test_vehicle_gearbox_connections.py -v
+python -m unittest discover -s tests -p test_vehicle_connections.py -v
 ```
 
 Private reconstruction and whole-object evidence is under

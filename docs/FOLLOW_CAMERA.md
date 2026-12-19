@@ -543,7 +543,7 @@ three floats at offsets 0/4/8 and occupy 12 bytes. The returned `Vec3` supplies
 the same rotation-row stores. The complete 576-byte caller and 91-byte provider
 remain strict exact; this removes one missing link name without adding an alias
 body. The type names and original math-header ownership remain provisional.
-`tests/test_camera_wrecker_math_connections.py` checks the native layouts, real
+`tests/test_camera_connections.py` checks the native layouts, real
 call relocation and all 38 FollowCamera calibration cases. This slice did not
 connect the dot and scale call views in the normalisation path.
 

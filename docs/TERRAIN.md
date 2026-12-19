@@ -480,7 +480,7 @@ $env:PYTHONPATH='.'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
 python tests/test_terrain_connections.py
-python tests/test_terrain_sampling_connections.py
+python tests/test_terrain_connections.py
 python tools/build_game.py -j6
 ```
 
@@ -520,7 +520,7 @@ provisional. Other partial views and class ownership claims are unchanged.
 
 ### Evidence and limits
 
-`tests/test_terrain_query_connections.py` checks both RTTI hierarchies, the
+`tests/test_terrain_connections.py` checks both RTTI hierarchies, the
 constructor bytes, native layouts, all 23 retail call destinations and COFF
 imports, and **289 strict caller comparisons**. It also pins the complete
 3,255-byte QueryGround candidate and its named relocations. That provider
@@ -553,7 +553,7 @@ normals/materials or camera/audio/placement integration.
 $env:PYTHONPATH = '.'
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
-python tests/test_terrain_query_connections.py -v
+python tests/test_terrain_connections.py -v
 ```
 
 ## Terrain and collision-tree sampling providers
@@ -615,7 +615,7 @@ After the garage shadow connections, real build `build-l99te5t5` compiles
 
 ### Native evidence and limits
 
-`tests/test_terrain_sampling_connections.py` passes **51 strict provider/BVH
+`tests/test_terrain_connections.py` passes **51 strict provider/BVH
 comparisons**, decoded caller checks, retail RTTI and native layout assertions.
 It links the actual complete GridNode and VectorScaleAssign production objects
 into its native fixture. Reference methods execute unpatched. The sampler has
@@ -646,7 +646,7 @@ rendering still require validation. The executable continues to fail its link.
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
 $env:PYTHONPATH = '.'
-python -m unittest discover -s tests -p test_terrain_sampling_connections.py -v
+python -m unittest discover -s tests -p test_terrain_connections.py -v
 ```
 
 ## Terrain texture construction
@@ -696,7 +696,7 @@ terrain views do not become complete original source declarations.
 
 ### Validation
 
-`tests/test_terrain_texture_connections.py` decodes the retail COLs, base
+`tests/test_terrain_connections.py` decodes the retail COLs, base
 descriptors, constructor vptr writes and both callers' allocation/call
 sequences. It compiles the native layouts, checks all three actual COFF
 providers/imports, and preserves **106 strict caller/provider comparisons**.
@@ -725,7 +725,7 @@ or rendered terrain.
 $env:PYTHONPATH = '.'
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
-python -m unittest discover -s tests -p test_terrain_texture_connections.py -v
+python -m unittest discover -s tests -p test_terrain_connections.py -v
 ```
 
 ## Terrain cell conversion

@@ -645,7 +645,7 @@ now matching retail. All other bytes and relocation records are unchanged;
 neither reload changes flags or memory, and no branch or symbol targets the
 interior of that window. This remains a partial match outside the game build.
 
-`tests/test_collision_builder_connections.py` checks the thirteen complete
+`tests/test_collision_connections.py` checks the thirteen complete
 caller/provider bodies, fourteen direct call sites, primary/secondary model RTTI
 and both independently compiled layout views, plus the complete partial sample.
 The private before/after audit
@@ -662,7 +662,7 @@ dependencies; it does not establish scene loading or racing.
 $env:PYTHONPATH='.'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
-python tests/test_collision_builder_connections.py
+python tests/test_collision_connections.py
 python tools/build_game.py -j6
 ```
 
@@ -748,7 +748,7 @@ relocations** are preserved under the same substitutions.
 This connects supplied implementations; it does not complete the collision
 subsystem or the game link.
 
-`tests/test_collision_query_connections.py` checks **195 strict cases**, **17
+`tests/test_collision_connections.py` checks **195 strict cases**, **17
 complete partial fingerprints**, all eleven providers and the 38 retail direct
 call boundaries. Partial fingerprints come from the published
 baseline; no partial result is promoted to exactness. Registered target windows
@@ -776,7 +776,7 @@ Query TU attribution remains the documented inference in
 $env:PYTHONPATH = '.;tests'
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
-python -m unittest test_collision_query_connections
+python -m unittest test_collision_connections
 ```
 
 ## Collision query state and scene matrices
@@ -871,7 +871,7 @@ complete game link.
 $env:PYTHONPATH = '.;tests'
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
-python -m unittest test_collision_query_state_connections test_collision_query_connections
+python -m unittest test_collision_connections test_collision_connections
 ```
 
 ## Out-of-line vector constructors

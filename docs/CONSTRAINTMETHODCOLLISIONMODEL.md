@@ -247,7 +247,7 @@ Reproduce with `VC6_ROOT` and `MCM2_EXE` set to the verified private inputs:
 
 ```powershell
 $env:PYTHONPATH='.;tests'
-python -m unittest test_wrecker_constraint_connections -v
+python -m unittest test_bike_connections -v
 ```
 
 ### Actual game integration

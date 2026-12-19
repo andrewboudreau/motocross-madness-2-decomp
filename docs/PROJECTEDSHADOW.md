@@ -308,7 +308,7 @@ also compiles without an extra physics include directory.
 
 ### Regression evidence
 
-`tests/test_garage_shadow_connections.py` checks the retail image hash, RTTI,
+`tests/test_garage_connections.py` checks the retail image hash, RTTI,
 allocation constants, direct calls, native layouts, actual imported provider
 names and 131 strict caller/provider cases, including `KrustyUI::Create`
 (exact in krustyui.cpp).
@@ -348,5 +348,5 @@ establish working garage rendering or complete game startup.
 Reproduce the focused test with private `VC6_ROOT` and `MCM2_EXE` configured:
 
 ```powershell
-python -m unittest discover -s tests -p test_garage_shadow_connections.py -v
+python -m unittest discover -s tests -p test_garage_connections.py -v
 ```

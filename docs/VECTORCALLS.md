@@ -89,7 +89,7 @@ Five previously missing decorated names now import existing providers:
 | `Vec3ScaleCall(const Vector3&, float)` | FollowCamera, Wrecker | explicit-output `Vec3ScaleCall` |
 | `Vec3Scale(const Vector3&, float)` | MatrixUtil | explicit-output `Vec3ScaleCall` |
 
-`tests/test_math_call_connections.py` recompiles these six complete production
+`tests/test_camera_connections.py` recompiles these six complete production
 translation units and three actual providers with authentic VC6. It verifies
 209 complete strict caller cases, the provider extents and bytes, real COFF
 imports/call relocations, and the vector layout guard. Seven existing Bike
@@ -101,7 +101,7 @@ locally; it is not supplied as another production provider.
 
 ```powershell
 $env:PYTHONPATH = '.'
-python tests/test_math_call_connections.py -v
+python tests/test_camera_connections.py -v
 ```
 
 The helper manifest records the four canonical providers. Other vector call
@@ -204,7 +204,7 @@ This records source-link progress, not a completed game executable.
 
 ### Native point-leaf integration
 
-`tests/test_bvh_vector_connections.py` extracts the unchanged complete
+`tests/test_collision_connections.py` extracts the unchanged complete
 CapsuleTreeQuery definition and its Vec3Call constructor into a temporary
 translation unit. Both extracted bodies and the complete production bodies
 are checked against retail. CollisionLength is likewise extracted unchanged
@@ -255,7 +255,7 @@ Reproduce with private VC6 and retail inputs:
 $env:PYTHONPATH = '.'
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
-python -m unittest discover -s tests -p test_bvh_vector_connections.py -v
+python -m unittest discover -s tests -p test_collision_connections.py -v
 python -m unittest discover -s tests -p test_vector_calls.py -v
 ```
 

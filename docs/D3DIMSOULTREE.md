@@ -415,7 +415,7 @@ the retail three-float entry at `0x004fc630`, but replacing LightEmitter's
 vector argument with three scalar arguments changes its complete emitted
 body; that change is not included. Scale's body is still a partial sample.
 
-`tests/test_render_node_connections.py` checks the four complete providers,
+`tests/test_scene_connections.py` checks the four complete providers,
 actual COFF imports/definitions, RTTI offsets, native layouts, and all 125
 calibration cases from D3DIMSoulTree, ArcadeObject, Krusty3DObjects and
 LightEmitter. Together with the vehicle-model regression, 477 focused cases
@@ -430,8 +430,8 @@ unresolved names.
 ```powershell
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
-python -m unittest discover -s tests -p test_render_node_connections.py -v
-python -m unittest discover -s tests -p test_vehicle_model_connections.py -v
+python -m unittest discover -s tests -p test_scene_connections.py -v
+python -m unittest discover -s tests -p test_vehicle_connections.py -v
 ```
 
 ## D3DIM primary virtual declarations in the physics view
@@ -505,8 +505,8 @@ checked separately, without changing that test or pin.
 Run with authentic VC6 and the private retail image configured:
 
 ```powershell
-python -m unittest test_d3dim_vtable_connections -v
-python -m unittest test_soultree_attachment_emitters test_rider_motion_start_connections -v
+python -m unittest test_scene_connections -v
+python -m unittest test_soultree_attachment_emitters test_bike_connections -v
 ```
 
 The focused result is 59 strict checks, nine complete objects, two unchanged
@@ -583,7 +583,7 @@ includes a transitive canonical ProCircuit object pin: that published pin was
 independently reproduced before advancing only that record under the second
 method mapping. Its two texture-loader objects are unchanged.
 
-`tests/test_garage_material_connections.py` retains 136 full strict comparisons,
+`tests/test_garage_connections.py` retains 136 full strict comparisons,
 four complete-object pins and four direct call sites. The provider is extracted
 unchanged into the native test object and checked against both the complete
 production object and retail's entire 133-byte extent. It imports only
@@ -644,8 +644,8 @@ portable object-lifetime semantics.
 
 ```powershell
 $env:PYTHONPATH = '.;tests'
-python tests/test_garage_material_connections.py -v
-python tests/test_uianim_connections.py -v
+python tests/test_garage_connections.py -v
+python tests/test_ui_connections.py -v
 python tests/test_texture_lzw_connection.py -v
 ```
 
@@ -713,7 +713,7 @@ addresses and their alias behavior.
 
 ### Verification
 
-`tests/test_model_construction_connections.py` compiles the real sources with
+`tests/test_scene_connections.py` compiles the real sources with
 VC6 SP3 and checks 158 complete strict cases, all four constructor call sites
 and allocations, both RTTI offsets, and both existing rendering near-miss
 functions' complete resolved candidate fingerprints. Those two candidates
@@ -748,7 +748,7 @@ added. This does not establish startup, menus or racing.
 $env:PYTHONPATH='.'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
-python tests/test_model_construction_connections.py
+python tests/test_scene_connections.py
 python tools/build_game.py -j6
 ```
 
@@ -800,7 +800,7 @@ perspective, shading and lighting values, and marks dirty.
 
 ### Native checks
 
-`tests/test_model_render_state_connections.py` checks 511 complete strict
+`tests/test_scene_connections.py` checks 511 complete strict
 cases, 28 complete candidate fingerprints, primary/secondary retail RTTI,
 the actual pointer-field layouts, and compiled base conversions. Seven
 unchanged helper bodies are extracted for native execution; both their
@@ -815,6 +815,6 @@ This is a provider and call-boundary test, not integrated rendering or racing.
 $env:PYTHONPATH='.'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
-python tests/test_model_render_state_connections.py
+python tests/test_scene_connections.py
 python tools/build_game.py -j6
 ```

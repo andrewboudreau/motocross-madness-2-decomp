@@ -322,8 +322,8 @@ $env:PYTHONPATH = '.'
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_collision_point_consumers.py -v
-python -m unittest discover -s tests -p test_collision_point_scene_connections.py -v
-python -m unittest discover -s tests -p test_bike_contact_connections.py -v
+python -m unittest discover -s tests -p test_collision_connections.py -v
+python -m unittest discover -s tests -p test_bike_connections.py -v
 ```
 
 ### Remaining scope
@@ -417,9 +417,9 @@ The focused suites pass:
 
 - `test_collision_point_consumers.py`: 26 strict checks and **39,557** actual
   source contact, mixed-array, alias, FP and fault comparisons.
-- `test_bike_contact_connections.py`: 68 strict checks, seven unchanged complete
+- `test_bike_connections.py`: 68 strict checks, seven unchanged complete
   partial fingerprints and **13,056** native allocation/contact cases.
-- `test_collision_point_scene_connections.py`: 41 strict checks, one unchanged
+- `test_collision_connections.py`: 41 strict checks, one unchanged
   complete partial fingerprint and **19,541** native allocation/cache/transform
   cases.
 
@@ -441,8 +441,8 @@ $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
 python -m unittest discover -s tests -p test_collision_point_storage.py -v
 python -m unittest discover -s tests -p test_collision_point_consumers.py -v
-python -m unittest discover -s tests -p test_bike_contact_connections.py -v
-python -m unittest discover -s tests -p test_collision_point_scene_connections.py -v
+python -m unittest discover -s tests -p test_bike_connections.py -v
+python -m unittest discover -s tests -p test_collision_connections.py -v
 ```
 
 Private `work/contact-connections41/object_view.py` provides the complete-object
@@ -485,7 +485,7 @@ helper alongside `AddCollisionPoint`.
 
 ### Verification
 
-`tests/test_bike_contact_connections.py` verifies the private image hash,
+`tests/test_bike_connections.py` verifies the private image hash,
 RTTI, all five direct caller destinations, provider COFF imports, the two
 complete strict providers, and native layouts. It preserves 68 strict
 provider/caller cases and all seven complete Bike partial fingerprints,
@@ -524,7 +524,7 @@ identity and offset. Private reports are under
 With private `VC6_ROOT` and `MCM2_EXE` configured:
 
 ```powershell
-python -m unittest discover -s tests -p test_bike_contact_connections.py -v
+python -m unittest discover -s tests -p test_bike_connections.py -v
 ```
 
 ## Contact scene and dot-provider connections
@@ -594,7 +594,7 @@ Its complete comparison against the preceding build preserved all 216 old
 objects: 10,468 nondebug sections and 45,323 relocation records under the
 same two substitutions. Ignored evidence is in `work/game-build/contact28/`.
 
-`tests/test_collision_point_scene_connections.py` verifies 41 complete strict
+`tests/test_collision_connections.py` verifies 41 complete strict
 comparisons, the refresh's partial hash, provider imports, decoded producer/callee
 instructions, RTTI and native layouts. Its native executable links the actual
 complete `CollisionPoint.obj` and `VectorCalls.obj`. The scene cache and point
@@ -640,5 +640,5 @@ Reproduce with native private inputs configured:
 
 ```powershell
 $env:PYTHONPATH='.;tests'
-python -m unittest test_collision_point_scene_connections test_bike_contact_connections test_vector_constructors
+python -m unittest test_collision_connections test_bike_connections test_vector_constructors
 ```

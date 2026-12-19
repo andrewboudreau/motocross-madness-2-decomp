@@ -44,7 +44,8 @@ reason cited from the aligned listing (ROADMAP W7).
 
 | Commit | Change |
 |---|---|
-| (this) | W8 docs batch 5: the project docs became the roadmap's set (BUILDING, STATUS, MATCHING, UNITS, EVIDENCE, `docs/compiler/`), the multi-unit topic docs went to their units (179 -> 150 docs); the merge tool renames across folders. |
+| (this) | W8 tests: `tests/object_views.py` holds the shared object view and source extracts; the 63 connection modules fold into ten per-subsystem modules (65 tests, every pin value unchanged, 22 pin keys renamed). |
+| ed4c5772 | W8 docs batch 5: the project docs became the roadmap's set (BUILDING, STATUS, MATCHING, UNITS, EVIDENCE, `docs/compiler/`), the multi-unit topic docs went to their units (179 -> 150 docs); the merge tool renames across folders. |
 | d214af72 | W8 docs batch 4: eight topic docs took their unit's name, 17 folded into unit docs (196 -> 179). |
 | 8f503ed4 | W8 docs batch 3: the 53 connection docs folded into the unit docs of their providers (249 -> 196 docs); references rewritten, the doc lint and registry pass. |
 | fc1f0e95 | W8 docs batch 2: the merge tool's rename mode; nine topic docs took their unit's name, eight folded in (256 -> 249). |

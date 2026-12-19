@@ -16,7 +16,7 @@ from mcm2tool.rtti import parse_rtti
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from test_collision_point_consumers import definition
-from test_rider_motion_start_connections import view
+from test_bike_connections import view
 def signature(obj, query):
     entry = obj.find_symbol(query)
     body, size, relocs = obj.symbol_extent(entry)

@@ -541,5 +541,5 @@ obsolete void-return spelling and adding none.
 $env:PYTHONPATH='.;tests'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
-python -m unittest test_file_printf_connection test_clipper_global_connections -v
+python -m unittest test_file_printf_connection test_collision_connections -v
 ```

@@ -65,7 +65,7 @@ flag at `+0x3dc`. The existing integer text argument of `AddMessage` is retained
 with an explicit pointer cast; its provider interprets those bits as a string.
 This connection changes no ownership or lifetime behavior. All 136 strict
 BikeRace and TrackOverlay calibration cases remain exact. The native VC6
-regression in `tests/test_chat_overlay_connections.py` checks the retail calls,
+regression in `tests/test_race_connections.py` checks the retail calls,
 compiled layouts and imports against the real provider object.
 
 ## Status

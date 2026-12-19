@@ -11,7 +11,7 @@ from mcm2tool.toolchain import find_child_ci,find_vc6_bin,infer_vc98_root
 from tools.match import compare
 from tools.run_calibration import CASES
 from test_collision_point_consumers import definition
-from test_eco_quadtree_connections import whole_object
+from test_ecosystem_connections import whole_object
 ROOT=Path(__file__).resolve().parents[1]
 SOURCES=('src/krusty2/MPFollow.cpp',)
 GROUPS={

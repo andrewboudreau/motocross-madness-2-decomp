@@ -77,7 +77,7 @@ The existing behavior is retained, including its accounting details:
 
 ## Validation
 
-`tests/test_age_manager_connections.py` compiles the affected canonical and
+`tests/test_ui_connections.py` compiles the affected canonical and
 sample translation units and retains **179 complete strict comparisons**.
 It checks actual COFF imports/definitions, the shared layouts, the two callback
 signatures and the retail indirect callback sequence. Reconstructed consumers
@@ -117,5 +117,5 @@ startup, menus or racing.
 $env:PYTHONPATH = '.'
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
-python tests/test_age_manager_connections.py -v
+python tests/test_ui_connections.py -v
 ```

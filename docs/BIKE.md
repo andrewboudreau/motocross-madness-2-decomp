@@ -559,7 +559,7 @@ to 280**, with none added. Private comparison evidence is in
 $env:PYTHONPATH='.;tests'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
-python -m unittest test_rider_motion_start_connections test_character_motion_start test_character_motion_connections test_vehicle_gearbox_connections -v
+python -m unittest test_bike_connections test_character_motion_start test_scene_connections test_vehicle_connections -v
 ```
 
 ## Bike focus-point vector connections
@@ -588,7 +588,7 @@ constructor, scale, dot and compound-scale call views. Those are not supplied
 by this slice. All 51 strict Bike cases and all seven partial comparison
 results remain unchanged.
 
-`tests/test_bike_math_connections.py` compiles the actual Bike and
+`tests/test_bike_connections.py` compiles the actual Bike and
 CollisionObject translation units with VC6 SP3. It verifies the three complete
 COMDAT bodies in both objects, their real call relocations in slot 46, absence
 of the removed aliases, and all required Bike strict cases. No duplicate alias

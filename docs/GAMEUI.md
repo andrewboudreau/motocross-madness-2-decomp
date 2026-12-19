@@ -1963,7 +1963,7 @@ checkout prefix and lexical path separators of the four named source paths,
 `GuiScreenTexture.cpp`); no section is omitted.
 The independent same-path proof requires no filename normalization.
 
-`tests/test_uianim_connections.py` performs **199 strict comparisons**:
+`tests/test_ui_connections.py` performs **199 strict comparisons**:
 193 existing affected cases, five complete provider/producer methods, and
 the extracted getter. The extracted getter must also have identical bytes
 and relocations to the actual full GameUi object, and no imports, storage or
@@ -2003,7 +2003,7 @@ Run with authentic native VC6 and the private retail image:
 
 ```powershell
 $env:PYTHONPATH = '.;tests'
-python tests/test_uianim_connections.py -v
+python tests/test_ui_connections.py -v
 ```
 
 `VC6_ROOT` and `MCM2_EXE` must point to the verified compiler and retail

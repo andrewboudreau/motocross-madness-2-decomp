@@ -61,7 +61,7 @@ with `SoultreeMaterial`, supplying three more existing provider names. The
 direct-call addresses. No wrappers, new implementations or allocator changes
 are involved.
 
-`tests/test_texture_loader_connections.py` compiles the actual providers and
+`tests/test_terrain_connections.py` compiles the actual providers and
 callers using VC6 SP3, inspects their COFF definitions/imports, checks the
 retail allocation and three call destinations, and verifies 236 complete
 calibration bodies plus 55 exact physics targets with resolved relocations.
@@ -81,5 +81,5 @@ Reproduce in PowerShell:
 ```powershell
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
-python -m unittest discover -s tests -p test_texture_loader_connections.py -v
+python -m unittest discover -s tests -p test_terrain_connections.py -v
 ```

@@ -135,7 +135,7 @@ returns int. The float font-size adjustment uses the existing four-byte
 storage through an explicit float view; the canonical member layout is
 unchanged.
 
-`tests/test_gui_connections.py` compiles the real callers and providers,
+`tests/test_ui_connections.py` compiles the real callers and providers,
 checks these layouts and retail setup calls, and distinguishes production
 connections from sample-only startup calls. Full calibration preserves every
 previous strict retail function. No additional dialog bodies or startup

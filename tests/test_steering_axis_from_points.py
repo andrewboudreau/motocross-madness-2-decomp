@@ -16,7 +16,7 @@ from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.build_game import compile_source as build_compile_source
-from test_vehicle_gearbox_connections import fingerprint as caller_fingerprint
+from test_vehicle_connections import fingerprint as caller_fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
 CANONICAL = 'src/krusty2/SteeringControl.cpp'

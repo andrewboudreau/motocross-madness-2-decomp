@@ -299,7 +299,7 @@ unmasked exception resumption is not compared.
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
 $env:PYTHONPATH='.;tests'
-python -m unittest test_eco_quadtree_connections -v
+python -m unittest test_ecosystem_connections -v
 ```
 
 Before the game linked, the isolated real build `build-yq4yuhn6` compiled

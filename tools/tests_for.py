@@ -26,7 +26,7 @@ followed too:
   them, and tools/emu_cases/*.py select tests/test_emu_diff.py (`--why` names
   the cases, which tools/emu_diff.py can run one by one).
 
-A test that imports a selected test module (test_eco_quadtree_connections and
+A test that imports a selected test module (test_ecosystem_connections and
 others are imported for their compile helpers) is selected too. A changed
 Python module selects the tests that import it (as tools.x, from tools import
 x, or bare x), directly or through other modules of tests/, tools/ and

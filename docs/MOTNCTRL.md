@@ -912,7 +912,7 @@ data connection.
 
 ### Retained regression
 
-`tests/test_bike_motion_connections.py` checks 189 strict bodies and ten complete
+`tests/test_bike_connections.py` checks 189 strict bodies and ten complete
 partial fingerprints, all 65 current production and 66 aggregate motion calls,
 the primary Character relationship, and the zero-vector initializer/storage
 chain. Four historical aggregate fingerprints were refreshed only after their
@@ -942,7 +942,7 @@ working rendering or a linked game.
 $env:PYTHONPATH = '.;tests'
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
-python -m unittest test_bike_motion_connections test_character_motion_connections test_bike_text_connections test_bike_network_connections test_vehicle_gearbox_connections -v
+python -m unittest test_bike_connections test_scene_connections test_bike_connections test_bike_connections test_vehicle_connections -v
 ```
 
 ## Character motion caller connections
@@ -1004,7 +1004,7 @@ not silently supply a fallback animation or reset unrelated timing fields.
 
 ### Preservation and native checks
 
-`tests/test_character_motion_connections.py` passes **181 strict comparisons**
+`tests/test_scene_connections.py` passes **181 strict comparisons**
 and preserves **12 complete resolved partial-function fingerprints**: seven
 Bike methods and five BikeRace sample methods. These fingerprints include full
 candidate lengths, matching-position counts and resolved byte hashes. They
@@ -1055,7 +1055,7 @@ slice.
 $env:PYTHONPATH = '.'
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
-python tests/test_character_motion_connections.py -v
+python tests/test_scene_connections.py -v
 ```
 
 ## Scene motion connections
@@ -1163,5 +1163,5 @@ compiled all 240 translation units and removed exactly the two obsolete names,
 $env:PYTHONPATH='.;tests'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
-python -m unittest test_scene_motion_connections -v
+python -m unittest test_scene_connections -v
 ```

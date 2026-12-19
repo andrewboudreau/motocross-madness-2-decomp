@@ -374,7 +374,7 @@ Reproduce with authentic VC6 SP3 and the verified retail image:
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
 $env:PYTHONPATH='.;tests'
-python -m unittest test_eco_light_connections -v
+python -m unittest test_ecosystem_connections -v
 ```
 
 ### Source-build verification
@@ -485,7 +485,7 @@ under those substitutions, with no filename exclusions.
 
 ### Native validation
 
-`tests/test_palette_getter_connections.py` passes **104 strict checks**, both
+`tests/test_terrain_connections.py` passes **104 strict checks**, both
 whole-object pins, all six call sites and **8,139 native cases**, including
 **22 access-fault comparisons**.
 
@@ -534,7 +534,7 @@ working native implementation by this regression.
 $env:PYTHONPATH='.;tests'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
-python -m unittest test_palette_getter_connections -v
+python -m unittest test_terrain_connections -v
 ```
 
 ### View retirement

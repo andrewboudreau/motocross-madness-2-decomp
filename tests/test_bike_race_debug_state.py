@@ -14,7 +14,7 @@ from mcm2tool.pin_registry import check_pin, key as pin_key
 from mcm2tool.toolchain import find_child_ci, find_vc6_bin, infer_vc98_root
 from tools.match import compare
 from tools.unit_source import source_lines
-from test_race_event_connections import cases, fingerprint
+from test_race_connections import cases, fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'src/krusty2/BikeRaceDebugState.cpp'

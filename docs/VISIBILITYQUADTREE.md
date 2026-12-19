@@ -293,7 +293,7 @@ undefined external in every affected object.
 
 ### Retained verification
 
-`tests/test_clipper_global_connections.py` compiles the actual sources with
+`tests/test_collision_connections.py` compiles the actual sources with
 authentic VC6 SP3 and checks:
 
 - 353 complete strict calibration/physics comparisons.
@@ -339,7 +339,7 @@ subsequent rectangle index storage slice is separate.
 $env:PYTHONPATH='.;tests'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
-python -m unittest test_clipper_global_connections test_visibility_connections -v
+python -m unittest test_collision_connections test_ecosystem_connections -v
 ```
 
 ## Frozen visibility camera lifecycle
@@ -386,7 +386,7 @@ retail does; this connection does not add new ownership or cleanup rules.
 
 ### Compiler and preservation evidence
 
-`tests/test_frozen_camera_connections.py` checks 44 complete strict bodies: all 41
+`tests/test_camera_connections.py` checks 44 complete strict bodies: all 41
 registered VisibilityQuadTree targets, its newly emitted implicit destructor, and
 the constructor/destructor in the actual PCCamera provider. The compile-only
 layout fixture also checks the unchanged primary conversion and selected offsets.
@@ -440,7 +440,7 @@ visibility camera lifecycle names with no additions.
 $env:PYTHONPATH='.;tests'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
-python -m unittest test_frozen_camera_connections test_visibility_connections test_clipper_global_connections test_eco_quadtree_connections -v
+python -m unittest test_camera_connections test_ecosystem_connections test_collision_connections test_ecosystem_connections -v
 ```
 
 ## Visibility call connections
@@ -535,7 +535,7 @@ because this declaration header also has transitive consumers.
 
 ### Native validation
 
-`test_visibility_connections.py` reports **217 strict comparisons**, six
+`test_ecosystem_connections.py` reports **217 strict comparisons**, six
 complete-object pins and **66,845 native scenarios**, including 432 access-fault
 outcomes. It extracts the unchanged five complete source method definitions,
 compiles them separately with authentic VC6 SP3, and requires both their full
@@ -576,5 +576,5 @@ strict/object comparisons above.
 $env:PYTHONPATH='.;tests'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
-python -m unittest test_visibility_connections -v
+python -m unittest test_ecosystem_connections -v
 ```

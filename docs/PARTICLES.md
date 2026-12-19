@@ -290,7 +290,7 @@ runtime gates.
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
 $env:PYTHONPATH='.;tests'
-python -m unittest test_particle_emitter_connections -v
+python -m unittest test_vehicle_connections -v
 ```
 
 ## Soultree attachment emitter connections

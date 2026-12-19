@@ -758,7 +758,7 @@ or racing.
 
 ### Validation
 
-`tests/test_bike_modifier_connections.py` verifies the retail RTTI and the
+`tests/test_bike_connections.py` verifies the retail RTTI and the
 loader's constructor calls and allocation sizes, the offset-zero modifier
 conversions and the model's `+0xc` GameObject conversion. KrustyBike.obj must
 import each provider once and none of the KrustyBike-local spellings
@@ -783,7 +783,7 @@ rendering and parameter loading are outside this native check.
 $env:PYTHONPATH='.'
 $env:VC6_ROOT=(Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE=(Resolve-Path work/game/mcm2.exe).Path
-python tests/test_bike_modifier_connections.py
+python tests/test_bike_connections.py
 ```
 
 ## Bike network and recorder connections
@@ -874,7 +874,7 @@ behavior are outside this proof.
 $env:PYTHONPATH = '.;tests'
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
-python -m unittest test_bike_network_connections test_vehicle_gearbox_connections -v
+python -m unittest test_bike_connections test_vehicle_connections -v
 ```
 
 ## BikeRace received-state and recorder connections
@@ -976,7 +976,7 @@ Krusty3DObjects.h (included by the sample) moved the window again: the sample is
 (XOR EDI/MOV EBX at +538 swapped). Forms that only shift this count are not applied.
 
 Dropping the `QueryGround` forwarder from Krusty3DObjects.h's `RunwayTerrainView` (VisualCue::Tick
-and the runway lights call Terrain::QueryGround directly, which test_terrain_query_connections
+and the runway lights call Terrain::QueryGround directly, which test_terrain_connections
 requires) moved it back: the sample is 13,400 again with retail's XOR EDI/MOV EBX order. That change
 was made for the call graph, not for this count, and the window can move with the next header edit.
 
@@ -1038,7 +1038,7 @@ for its own unadmitted call.
 
 ### Native verification
 
-`test_race_state_connections.py` performs 160 strict body checks and five complete
+`test_race_connections.py` performs 160 strict body checks and five complete
 partial fingerprints, plus both production and extracted execution objects for
 all three providers. The native extraction uses unchanged source bodies and
 normal VC6 `/O2`; its only undefined dependencies are the real CRT `_ftol` and
@@ -1064,7 +1064,7 @@ racing works.
 $env:PYTHONPATH = '.;tests'
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
-python -m unittest test_race_state_connections test_character_motion_connections test_garage_preview_connections test_model_render_state_connections test_race_event_connections -v
+python -m unittest test_race_connections test_scene_connections test_garage_connections test_scene_connections test_race_connections -v
 ```
 
 ## Bike text-message implementation connections
@@ -1168,7 +1168,7 @@ resource bundles, rendering or oversized input to the existing unbounded
 $env:PYTHONPATH = '.;tests'
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
-python -m unittest test_bike_text_connections test_bike_network_connections test_vehicle_gearbox_connections -v
+python -m unittest test_bike_connections test_bike_connections test_vehicle_connections -v
 ```
 
 ## Followed-racer collision notifications

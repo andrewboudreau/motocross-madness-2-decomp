@@ -948,7 +948,7 @@ Reproduce with authentic private inputs:
 $env:VC6_ROOT = '<repository>/work/vc6sp3-disc'
 $env:MCM2_EXE = '<repository>/work/game/mcm2.exe'
 $env:PYTHONPATH = '.;tests'
-python -m unittest test_vegetation_collision_object test_vegetation_connections test_collision_object_zero test_collision_query_connections test_vector_constructors -v
+python -m unittest test_vegetation_collision_object test_ecosystem_connections test_collision_object_zero test_collision_connections test_vector_constructors -v
 ```
 
 ### Forms tried
@@ -1120,7 +1120,7 @@ From the repository root, with verified `VC6_ROOT` and `MCM2_EXE`:
 
 ```powershell
 $env:PYTHONPATH = '.;tests'
-python -m unittest test_vegetation_connections -v
+python -m unittest test_ecosystem_connections -v
 python -m unittest test_collision_object_zero -v
 ```
 

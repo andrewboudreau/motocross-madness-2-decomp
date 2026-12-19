@@ -132,7 +132,7 @@ and `0x0049e390` (78), `LightEmitter::Create` `0x0049e230` (348), and
 at offset zero. `Create` retains its eleven arguments and pointer return;
 `AddLight` stores the emitter in the manager's array and sets its owner at
 +0xa4. No adapter bodies or duplicate light objects are introduced.
-`tests/test_garage_light_connections.py` compiles the real caller and
+`tests/test_garage_connections.py` compiles the real caller and
 providers, verifies all five complete bodies against retail with resolved
 relocations, and checks native sizes, registration fields and base-pointer
 conversions against the retail inheritance records. All 72 KrustyUI and
@@ -395,7 +395,7 @@ plate UVs. The caller comparisons preserve those input pointers and plate number
 
 ### Validation
 
-`tests/test_garage_preview_connections.py` passes **320 strict comparisons**
+`tests/test_garage_connections.py` passes **320 strict comparisons**
 (including KrustyUI::Create, now exact in krustyui.cpp, and InterpolatePose,
 now exact in Motnctrl.cpp) and preserves **five complete partial-function
 fingerprints** of BikeRace sample methods. All five providers
@@ -427,5 +427,5 @@ racing.
 $env:PYTHONPATH = '.'
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
-python tests/test_garage_preview_connections.py -v
+python tests/test_garage_connections.py -v
 ```

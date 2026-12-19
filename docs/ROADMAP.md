@@ -414,6 +414,16 @@ tool lead holds at retail's bytes.
 - Tests: the pin registry, no hard-coded count asserts (done 2026-12-07: 120
   measurements of our build in 87 modules moved into the registry), the 66
   connection modules folded into about 12 per-subsystem retail-fact tests.
+  The fold, done 2026-12-18: `tests/object_views.py` holds the helpers the
+  modules borrowed from one another (whole_object with the file names as an
+  argument, where fifteen modules had patched the EcoSystem module's global;
+  function_text, ten copies; extract), then the 63 modules became ten, one
+  per subsystem (bike, camera, collision, ecosystem, garage, race, scene,
+  terrain, ui, vehicle), one section per former module; a module-level name
+  two sections define differently takes the section's name as a prefix. The
+  same 65 tests run; the 22 pin keys that named a module now name
+  `tests/test_<subsystem>_connections.py:<section>`, and every pinned value is
+  unchanged.
   Speed, done 2026-12-16: two emulator tests took 1,144 of the suite's 1,665
   seconds (226 and 28 independent cases, about 34 ms an emulated run, most of
   it building a fresh unicorn per run); `tests/test_emu_diff.py` now runs the
@@ -455,9 +465,7 @@ tool lead holds at retail's bytes.
   doc of two adjacent units that share its extent account. The rest are unit
   docs (some named for their class, such as FOLLOW_CAMERA for FollowCam.cpp),
   so the count rests near 150, not 110: one doc per unit was the measure.
-  Left: the connection test modules still stand alone
-  (they import helpers from one another and `tests/pins.json` names them, so
-  their fold starts with a shared helper module).
+  The connection test modules are folded (Tests, above).
 - Finish: generated status, the frozen nonexact list with each row's accepted
   reason, HANDOFF reduced to "how to resume", a tagged release.
 

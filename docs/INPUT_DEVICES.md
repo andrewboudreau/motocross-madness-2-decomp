@@ -412,7 +412,7 @@ read. Matching events accept a missing keyboard, or ask the keyboard whether
 the requested modifier holds. The event pointer is passed directly, with no
 integer conversion or new wrapper. Names remain reconstructed semantics.
 
-`tests/test_input_provider_connections.py` checks all six complete strict
+`tests/test_ui_connections.py` checks all six complete strict
 bodies and the nine decoded retail call destinations. Its native fixture
 executes 6,720 event/modifier scenarios, including absent keyboards, debug-key
 gating, exact modifier masks, no-modifier masks and mismatched events. Both
@@ -444,7 +444,7 @@ each loads the primary root pointer at Game offset `0x34` without adjustment.
 The providers traverse descendants, skip pending-release children, and match
 the stored class-name list or RTTI name before invoking slots 4 or 5.
 
-`tests/test_race_tree_connections.py` checks the full caller/providers and all
+`tests/test_race_connections.py` checks the full caller/providers and all
 18 call routes. The native GameObject link fixture executes the actual
 providers with nested children, nonmatching siblings, missing names,
 pending-release children and stored class-name aliases. It does not execute

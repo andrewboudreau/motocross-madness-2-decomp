@@ -271,7 +271,7 @@ flags and sizes.
 There are no data or filename exceptions. Evidence is in
 `work/game-build/race-event28/{objects,renames}.json`.
 
-`tests/test_race_event_connections.py` checks **397 strict bodies**, **25 full
+`tests/test_race_connections.py` checks **397 strict bodies**, **25 full
 partial COFF fingerprints**, six independently decoded retail call boundaries,
 the known RTTI bases and eleven overlapping field offsets. Partial fingerprints
 preserve whole function emissions and relocation identities; they do not claim
@@ -294,6 +294,6 @@ racing still require integrated runtime verification.
 $env:PYTHONPATH = '.'
 $env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
 $env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
-python -m unittest discover -s tests -p test_race_event_connections.py -v
+python -m unittest discover -s tests -p test_race_connections.py -v
 python tools/build_game.py -j6
 ```
