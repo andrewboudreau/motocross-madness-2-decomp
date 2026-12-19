@@ -14,10 +14,10 @@ spans `0x004c94a0..0x004cb667`; VideoCard.cpp spans
 unit's initializers (`0x0052d2e0`). Names other than the RTTI classes are
 provisional.
 
-Exact: 30 calibration cases (23 PCVideoCard, 7 VideoCard). Not exact, in
-retail order in PCVideoCard.cpp and tagged `//! nonmatching`:
+Exact: 30 calibration cases (23 PCVideoCard, 7 VideoCard) and
+[ProbeNonLocalTextureMemory](#pcvideocardprobenonlocaltexturememory). Not
+exact, in retail order in PCVideoCard.cpp and tagged `//! nonmatching`:
 [CreateModeSurfaces](#pcvideocardcreatemodesurfaces),
-[ProbeNonLocalTextureMemory](#pcvideocardprobenonlocaltexturememory),
 [ProbePartialTextureUploads](#pcvideocardprobepartialtextureuploads) and
 [MeanTextureChannelDifference](#meantexturechanneldifference). Their
 behaviour tests, extents and further forms tried are in
@@ -25,8 +25,8 @@ behaviour tests, extents and further forms tried are in
 channel difference), [PCVIDEOCARD.md](#non-local-texture-memory-probe)
 and [PCVIDEOCARD.md](#partial-texture-upload-probe); each test
 compiles its body out of PCVideoCard.cpp. Compiled behind 0..63 prepended
-typedefs, the four have the same code at every count, so their differences
-are not a declaration-count effect
+typedefs, the four (ProbeNonLocalTextureMemory then nonexact) had the same
+code at every count, so their differences are not a declaration-count effect
 ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md) section 2).
 
 ## The GUID block
@@ -142,53 +142,26 @@ More forms: [PCVIDEOCARD.md](#forms-tried).
 
 ### PCVideoCard::ProbeNonLocalTextureMemory
 
-`0x004ca5a0`, 486 bytes, to its final `ret 8`. Near miss: strict 430 of 486,
-126 of 148 instructions aligned, census score 0.770 (2026-12-07). The mode
-search is a guarded do-while (`int i = 0; if (displayModeCount > 0) do ...
-i++; while (i < displayModeCount)`), the form SetGDISurfaceVisible's flip
-loop has; as a `for` it gave 66 of 490, 109 aligned and 0.646, and a `for`
-over a function-scope `i` or a `while` compile to that same code
-(`tools/mutation_search.py` found it; with registers and frame slots masked
-19 instructions differed, now 9). The body now equals retail's up to the
-loop's bottom test: retail branches back with `jl` and jumps out, the
-candidate leaves with `jge` and jumps back (+0x6d), where the `for` gave retail's bottom
-(`jl` back, `jmp` out) but compared the immediate 0x1e0 and never pushed ebp: a form with
-both is the original's and is still to find. After the loop the surface description
-takes other registers and schedules the 0x80 store and `add esp, 8` apart
-(+0xff..+0x12f).
+`0x004ca5a0`, 486 bytes, to its final `ret 8`. Exact (2026-12-19). The mode
+search is a `for` (`for (int i = 0; i < displayModeCount; i++)`) and the
+failed InitializeRenderTarget arm has its own copy of the failure tail
+(`*value = 0; return 0;`) instead of a `goto failed` to the function's
+closing copy. The goto was the blocker: with it, the `for` gave retail's
+loop bottom (`jl` back, `jmp` out) but not retail's registers (66 of 490,
+`target` never in ebp), and the guarded do-while gave retail's registers
+but the inverted bottom (`jge` out, `jmp` back; 430 of 486). With the copy,
+the do-while scores 483 of 486 (the bottom alone differs) and the `for` is
+exact. `tools/mutation_search.py`'s `tail` kind found the copy.
 
-The shape check (`tools/variant_checks.py 0x004ca5a0`, 2026-12-08) shows the split: the
-do-while's bottom is contradicted (`jge out; jmp back` against retail's `jl back; jmp
-out`) while its guard (`jle`), counter (`inc; cmp reg`), cached 0x10 and 0x1e0 and
-prologue are retail's; the `for` has the bottom with 0x10 alone cached and no ebp.
-Fourteen more spellings, none with both:
-- the `for`'s code (66 of 490): the `for` over an `i` declared before it, a `while`, a
-  guarded `while`, a `for` with a `count` local, a `for` with nested ifs, a `for` that
-  `continue`s on a mismatch and a `for` that jumps to the match's actions after it
-  (`goto found`);
-- the `for`'s registers and loop with other code: a guarded `for` (76 of 498, the guard
-  twice), a pointer walking the table beside `i` (65 of 490), a found index set before the
-  `break` (75 of 494);
-- the do-while's loop: `while (++i < displayModeCount)` and `continue` on a mismatch
-  (its code, 430 of 486), the guard and `i` in one block (418 of 486);
-- a `for` that only finds the mode, with the actions after it behind `if (i <
-  displayModeCount && SetFullscreenDisplayMode(i, 1))` (104 of 486), has retail's loop
-  and prologue (`jl` back, 0x10 and 0x1e0 cached, ebp pushed) but leaves the loop through
-  that test again (`cmp ecx, edx; jge`), which retail does not have.
-
-The notes on the `for` form: retail keeps `target` in ebp, caches 480/16 in
-registers for the mode search and has one more 4-byte local; the flow
-(EH-guarded new PCRenderTarget, 128x128 probe surface, caps bit 0x20000000)
-is as written. Retail's ebp holds `target` outside the mode loop (reloaded
-from its argument slot after it) and 480 inside it; VC6 with the `for` never
-pushed ebp. Tried (66 of 490 base):
-`if (!target) {loop} else render = target` (77), `render != target` or plain
-`!target` before each delete (65-85), `*value = 0` after the `render`
-declaration, `render = target` as the initialiser; none puts `target` in a
-register. Early-failure forms (70 base): the CreateSurface failure tested
-first, with its delete and a goto to `failed` (67, retail's block order
-lost) or its own `return 0` (94). More:
-[PCVIDEOCARD.md](#forms-tried-1).
+Forms that did not pay off before the copy (all with the goto): fourteen
+spellings of the mode search (`while`, guarded `while`/`for`, `count` or
+pointer locals, nested ifs, `continue`, `goto found`, a found index, a
+find-then-act split); `if (!target) {loop} else render = target`, other
+`!target`/`render` tests before the deletes, `*value = 0` after the
+declaration, `render = target` as the initialiser; the CreateSurface
+failure tested first. The shape check (`tools/variant_checks.py
+0x004ca5a0`) still shows the do-while's bottom contradicted
+(`tests/test_variant_checks.py`).
 
 ### PCVideoCard::ProbePartialTextureUploads
 
@@ -198,7 +171,7 @@ of 1129, 1120 bytes compiled, 286 of 352 instructions aligned (re-measured
 first-texture frame slots are swapped, the texture is cached in ebx
 instead of keeping ebx as the zero register, and retail places the
 CreateTextureSurface success arm after the `ret`. More:
-[PCVIDEOCARD.md](#forms-tried-2).
+[PCVIDEOCARD.md](#forms-tried-1).
 
 ### MeanTextureChannelDifference
 
@@ -351,8 +324,168 @@ compiled, best 561 (the kept order).
 
 `PCVideoCard::ProbeNonLocalTextureMemory` at `0x004ca5a0` is complete and
 readable in [PCVideoCard.cpp](../src/krusty2/PCVideoCard.cpp), between
-`CreateModeSurfaces` and `CreateWindowedSurfaces`. It remains **nonexact**: authentic VC6 SP3 `/O2 /GR /GX /MT /Z7` emits 490 bytes versus
-486 retail bytes, with 66 matching positions after resolving relocations.
+`CreateModeSurfaces` and `CreateWindowedSurfaces`. It is exact: authentic VC6 SP3
+`/O2 /GR /GX /MT /Z7` emits retail's 486 bytes with relocations resolved.
+
+### Extent and source evidence
+
+The reachable retail CFG covers every byte in `[0x004ca5a0, 0x004ca786)`.
+Its final `ret 8` starts at `0x004ca783`; the old 484-byte target stopped
+inside this three-byte instruction. Ten NOPs follow before the separate
+`CreateWindowedSurfaces` entry at `0x004ca790`. The regression decodes all
+reachable branches, checks the complete return, padding and next entry, and
+requires the candidate's full COFF auxiliary-symbol extent. No bytes are
+trimmed to obtain a match.
+
+The debug allocation records line 1185 and the literal retail path
+`D:\aardvark\VC\krusty2\PCVideoCard.cpp` at `0x005714f4`. This supports the
+file the body now sits in. The test's validation unit is named
+`PCVideoCard.cpp`, and the private comparison checks that file name before
+normalizing the path. Method
+and field names remain reconstructed names.
+
+### Decoded behavior
+
+The method first writes zero through `value`. With a supplied target, it uses
+that target without taking ownership. Otherwise it scans modes for the first
+640 by 480, 16-bit entry, calls `SetFullscreenDisplayMode(index, 1)`, and
+allocates a `0xbc4`-byte `PCRenderTarget`. Initialization receives this display,
+`IID_IDirect3DHALDevice`, the current back buffer, `1`, and the current frame
+buffer count. An initializer returning null takes the failure return.
+
+The code zeroes a `0x7c`-byte surface descriptor, sets its size, calls
+`FillPixelFormat` using target offset `0x28`, then requests a 128 by 128 surface
+with flags `0x1007` and caps `0x20005000`. The DirectDraw call is slot 6;
+`GetCaps` is surface slot 14 and `Release` is slot 2. Only a zero HRESULT from
+both creation and the caps query can produce return value 1, and only when
+caps bit `0x20000000` is set. The surface is released after a successful
+creation. A temporary render target is deleted through virtual slot 0 on
+ordinary completion; a caller-supplied target is never deleted.
+
+The existing unusual failure behavior is preserved. With no supplied target,
+a missing compatible mode or failed mode switch leaves the target null and
+faults on its format load at address `0x28`. A null `value` faults on the initial
+write. A null allocation is passed to the initializer; the initializer's
+behavior then determines whether the call returns or faults. No recovery or
+replacement value is invented. Constructor failure runs the placement-delete
+cleanup. Later dependency exceptions do not gain new RAII cleanup: the
+observed allocation/surface state agrees with retail, including retained
+resources. These are caller-body observations, not claims about which failures
+a real driver or allocator will produce.
+
+### Functional build review
+
+Mode-surface creation uses the selected display mode's dimensions, depth and
+buffer count. Full-screen setup compares the signed frame-chain cost with the
+video-memory budget minus two 16-bit frames, then calls `CreateFlipChain`.
+Windowed setup calls `CreateSystemRenderSurface`. Both receive buffer count
+minus one, and any nonzero success becomes return value 1. The existing
+canonical providers supply both dependencies.
+
+`tests/test_mode_surfaces_behavior.py` compiles the validation unit with VC6 SP3 and compares it against hash-pinned retail in 200,448 scenarios.
+It checks full display/mode storage, callback arguments and mutations, signed
+arithmetic edges and overflow behavior emitted by this compiler, ordinary
+display sizes, exact budget boundaries and their neighbors, both branches and
+zero/positive/negative callback results. These tests use valid mode storage;
+they do not establish equivalent fault timing for malformed pointers or
+partially readable objects. The candidate differs in load scheduling and
+register allocation.
+
+The channel helper locks two textures through slots 13 and 14, expands 16-bit
+555 pixels when the first format is `0x22b` and 565 otherwise, and computes
+the mean absolute RGB difference in units of 1/256. Dimensions and format are
+read after both locks. A failed first lock returns -1 without unlocking;
+a failed second lock unlocks the second texture, as retail does. Successful
+calls unlock first then second. Zero dimensions retain the retail NaN result.
+The candidate has retail's instructions, frame and x87 sequence; it differs
+only in register colouring (see Forms tried).
+
+`tests/test_texture_channel_difference_behavior.py` compares 144,944 native
+scenarios. These cover every 16-bit first-pixel value with a distinct partner,
+both expansions, nonstandard formats, zero dimensions, padded and odd byte
+pitches, identical objects, both lock failures, and callbacks that change
+dimensions/format or return negative unlock results. Larger 256-, 512- and
+1024-square images exercise accumulation and the actual probe's image size.
+The test compares result bits and ordered callbacks, complete texture object
+storage, and independently verifies that pixels and surrounding guards remain
+unchanged. Negative dimensions and invalid image pointers are outside this
+finite validation. There are no external call dependencies; float constants
+and complete function bytes are checked with resolved relocations.
+
+Both fixtures script dependencies and map retail only inside private test
+executables. They do not test actual DirectDraw surfaces, rendered images or
+the source-built game's startup, and neither body is a strict byte match.
+
+```powershell
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python -m unittest discover -s tests -p test_mode_surfaces_behavior.py -v
+python -m unittest discover -s tests -p test_texture_channel_difference_behavior.py -v
+```
+
+### Forms tried
+
+`CreateModeSurfaces` (26 of 116 kept; retail keeps every mode field and the budget
+load in the entry block, VC6 sinks the single-use locals): `if (!..) return
+0; return 1` 21, a goto to a failure return 22, an `ok` result local 22 or
+14, a budget local (first or top), split declarations, a mode pointer and
+extra parentheses 26, a w * h local 6, the sum form 16. Retail has one shared
+`return 1` epilogue (the system-surface test jumps back to it); a `return cond ? 1 : 0`
+form gives 22 or 21 and does not share it either.
+2026-12-07 (strict of 124 / aligned of 51; the canonical form is 26/29): retail
+multiplies `width * height` first and keeps it (`mov edi, eax` after the first
+`imul`) for the budget term; VC6 multiplies `bitDepth * height * width`, so the
+budget term recomputes `width * height`, and it loads `bitDepth` and the budget
+after the `hardware` test. A by-value copy of the mode record (with or without
+field locals, or with the budget read first) is a block copy, 2/26 (160 bytes);
+`if (!CreateFlipChain(..)) return 0; return 1;` with the system path after the
+`if` 21/18 (118 bytes); a `required` local beside a budget local is unchanged.
+
+`MeanTextureChannelDifference` 2026-12-07 (strict of 629 / aligned of 205;
+was 35/94, 620 bytes): kept 561/182, 629 bytes, frame identical
+(`tools/frame_layout.py`). Four changes, each singled out by the bytes
+(scores cumulative):
+- The sums are added straight into `total`
+  (`total += (float)fabs(...)` three times, no `difference` local): this
+  alone gives retail's x87 sequence (the green difference kept on the
+  stack, the blue one stored) and 59.
+- No `width` local: `first->textureWidth` read in both skips and the column
+  loop is hoisted into the compiler temporary that holds retail's slot
+  (147).
+- The two lock results stay `void*` (`firstBits`, `secondBits`) and the
+  typed walking pointers are formed after both locks, as in
+  Overlay::TintRows; this gives retail's late `mov edi, eax` and the pixel
+  pointers in esi/edi.
+- Each channel's product is parenthesised (`(b * k) - (a * k)`): only the
+  red minuend's node is visible in the bytes (all 64 combinations: 561 with
+  it, 532 without); the other five are written the same way for
+  consistency (docs/compiler/OPERAND_ORDER.md section 3).
+
+Set-up order: all 5040 orders of the seven set-up statements were
+compiled. Exactly the 42 orders with `firstSkip`, `is555`, `b`,
+`secondSkip` and `count` in that relative order reach 561 (`a` and `total`
+are free); every other order scores at most 560. `is555` ahead of both
+skips stays at or below 54 (`first` moves out of ebp), `is555` after both
+skips at or below 559, the two skips adjacent at or below 556. The kept
+order groups the first texture's lines, then the second's, then the
+accumulators.
+
+Left: retail loads mapFormat into edx and the width into edi and keeps the
+skips in edx/ebx (reloaded there in the row latch); VC6 gives the first
+skip ecx, the width ebx and the second skip edx. Also tried, none closer:
+the row advance written in the latch without skip locals (49), the counters
+declared before the loops or as `while` loops (560), the pixel locals and
+counters in other scopes, `count++` and the pointer increments elsewhere
+in the body (flat), and typed lock results (33 to 48 instruction diffs).
+2026-12-19: all 120 orders of the five set-up statements after the locks
+compiled, best 561 (the kept order).
+
+## Non-local texture memory probe
+
+`PCVideoCard::ProbeNonLocalTextureMemory` at `0x004ca5a0` is complete and
+readable in [PCVideoCard.cpp](../src/krusty2/PCVideoCard.cpp), between
+`CreateModeSurfaces` and `CreateWindowedSurfaces`. It is exact: authentic VC6 SP3
+`/O2 /GR /GX /MT /Z7` emits retail's 486 bytes with relocations resolved.
 
 ### Extent and source evidence
 

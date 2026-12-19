@@ -569,7 +569,6 @@ int PCVideoCard::CreateModeSurfaces(int hardware)
 
 // Whether a 128 x 128 texture of the target's format can be
 // created (with a temporary 640 x 480 x 16 target when `target` is 0).
-//! nonmatching -> PCVIDEOCARD.md#pcvideocardprobenonlocaltexturememory
 int PCVideoCard::ProbeNonLocalTextureMemory(int* value, RenderTarget* target)
 {
     RenderTarget* render = NULL;
@@ -582,21 +581,19 @@ int PCVideoCard::ProbeNonLocalTextureMemory(int* value, RenderTarget* target)
     if (target) {
         render = target;
     } else {
-        int i = 0;
-        if (displayModeCount > 0) {
-            do {
-                if (displayModes[i].width == 640 && displayModes[i].height == 480 && displayModes[i].bitDepth == 16) {
-                    if (SetFullscreenDisplayMode(i, 1)) {
-                        render = (new (__FILE__, 1185) PCRenderTarget)
-                                     ->InitializeRenderTarget(this, &IID_IDirect3DHALDevice, backBuffer, 1,
-                                                             frameBufferCount);
-                        if (!render)
-                            goto failed;
+        for (int i = 0; i < displayModeCount; i++) {
+            if (displayModes[i].width == 640 && displayModes[i].height == 480 && displayModes[i].bitDepth == 16) {
+                if (SetFullscreenDisplayMode(i, 1)) {
+                    render = (new (__FILE__, 1185) PCRenderTarget)
+                                 ->InitializeRenderTarget(this, &IID_IDirect3DHALDevice, backBuffer, 1,
+                                                         frameBufferCount);
+                    if (!render) {
+                        *value = 0;
+                        return 0;
                     }
-                    break;
                 }
-                i++;
-            } while (i < displayModeCount);
+                break;
+            }
         }
     }
     memset(&desc, 0, sizeof(desc));
@@ -623,7 +620,6 @@ int PCVideoCard::ProbeNonLocalTextureMemory(int* value, RenderTarget* target)
     }
     if (!target && render)
         delete render;
-failed:
     *value = 0;
     return 0;
 }

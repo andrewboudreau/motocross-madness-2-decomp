@@ -150,7 +150,7 @@ class NonLocalTextureMemoryBehaviorTests(unittest.TestCase):
                     self.assertEqual(cleanup.name, '??3@YAXPAXPBDH@Z')
                     report = compare(image, candidate, SYMBOL, 0x4ca5a0, 486,
                                      ROOT / 'src/krusty2/PCVideoCard.bindings.json')
-                    self.assertFalse(report['strict_match']['strict_exact'])
+                    self.assertTrue(report['strict_match']['strict_exact'])
                     check_pin(self, pin_key('score', 'src/krusty2/PCVideoCard.cpp', 0x4ca5a0),
                               {'size': entry.function_size, 'strict': report['strict_match']['matching_positions']})
             patch_file = output / 'calls.bin'

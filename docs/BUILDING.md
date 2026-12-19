@@ -502,12 +502,12 @@ ComputeViewerDetail's `az` swap (retail loads `[ecx+0x68]` and
 +0x171), RestoreRect's three swaps, and WalkVisibilityQuadrants'
 guarded do-while (`jl back` against retail's `dec; jne`) and `!visible`
 (retail lays the then arm first). ProbeNonLocalTextureMemory's guarded
-do-while (taken) keeps a contradicted loop bottom (`jge out; jmp back`
-against retail's `jl back; jmp out`) beside retail's prologue and cached
-0x10 and 0x1e0; every `for` or `while` form with the match's actions in
-the loop gives the bottom without ebp or the cached 0x1e0, and a `for`
-that only finds the mode has both but tests `i` again after it
-([PCVIDEOCARD.md](PCVIDEOCARD.md#pcvideocardprobenonlocaltexturememory)).
+do-while (taken) kept a contradicted loop bottom (`jge out; jmp back`
+against retail's `jl back; jmp out`) beside retail's prologue; the `for`
+had the bottom without retail's registers until a later `tail` edit gave
+the failed initialisation its own copy of the failure tail, which made
+the `for` exact (2026-12-19,
+[PCVIDEOCARD.md](PCVIDEOCARD.md#pcvideocardprobenonlocaltexturememory)).
 Strict bytes in place, which alignment cannot fake,
 fell in five of the six not taken and rose in both taken (66 -> 430 and
 962 -> 972): a census gain with fewer strict bytes is suspect.
@@ -2719,7 +2719,7 @@ Score is the masked linked score from `linked_accuracy.py`. "Emu" means a
 | Enumerate, choose display, joystick, load profile | 0x4c9600, 0x4ccd60, 0x4cd610, 0x4c16f0 | exact | |
 | `ProfileDisplays` | 0x4c0d10 | exact | Emu case `pcgame_profile_displays` (replay mode, fake PCGame registry, display and DirectDraw vtables) agrees in 600 of 600 runs, all 12 probes reached. |
 | `CreateModeSurfaces` | 0x4ca520 | near miss 0.774 (116 B) | Emu case `pcvideocard_create_mode_surfaces` agrees in 800 of 800 runs, including negative and overflowing budgets. Retail quits here when video memory reads negative. |
-| `ProbePartialTextureUploads`, `ProbeNonLocalTextureMemory` | 0x4cab00, 0x4ca5a0 | near miss 0.826 | Emu cases `pcvideocard_probe_partial_uploads` and `pcvideocard_probe_nonlocal` (replay mode, fake COM objects) agree in 600 of 600 runs each. Runs in the hardware test on a fresh profile. |
+| `ProbePartialTextureUploads`, `ProbeNonLocalTextureMemory` | 0x4cab00, 0x4ca5a0 | near miss 0.826; ProbeNonLocalTextureMemory exact | Emu cases `pcvideocard_probe_partial_uploads` and `pcvideocard_probe_nonlocal` (replay mode, fake COM objects) agree in 600 of 600 runs each. Runs in the hardware test on a fresh profile. |
 | `Game` constructor, init, slot 2, render | 0x467990, 0x467b70, 0x467af0, 0x467eb0 | exact | |
 | `Game::Tick` | 0x4685d0 | strict exact | Inline-asm `rdtsc` as in retail ([INLINE_ASM.md](compiler/INLINE_ASM.md)). Emu: 400 runs, 0 mismatches. |
 | `ResourceManager::AddArchive`, `FileStream::Read` | 0x4e9030, 0x461640 | near miss (0.931) | Emu cases `resource_add_archive` and `filestream_read` agree with retail (800 runs each). Every asset goes through these. |

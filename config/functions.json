@@ -942,14 +942,6 @@
       "note": "Complete native-reviewed candidate; register allocation and load scheduling differ: retail forms `width * height` once and loads every field and the budget before the test (2026-12-07: 5 more forms, none closer). See PCVIDEOCARD.md.",
       "measured": {"symbol": "?CreateModeSurfaces@PCVideoCard@@QAEHH@Z", "object": "PCVideoCard.obj", "score": 0.547, "size": 116, "first_divergence": {"offset": 7, "retail": "push ebp", "built": "mov ebx, dword ptr [esp + 8]"}, "shape": {"kind": "structural", "insns": [55, 51], "diffs": [30, 30, 19, 19], "calls": true, "misreads": null}}
     },
-    "0x004ca5a0": {
-      "unit": "src/krusty2/PCVideoCard.cpp",
-      "diagnosis": "S",
-      "reason": "block layout: the mode search's bottom test branches back with `jl` and jumps out in retail (+0x6d, +0x6f) where ours leaves with `jge` and jumps back; after the loop the surface description takes edx and ecx where ours takes ecx and eax (+0xff..+0x107), and retail adds 8 to esp before loading 0x80 and stores the two 0x80 fields after `push 0` (+0x113..+0x129), ours the other way round",
-      "doc": "PCVIDEOCARD.md#pcvideocardprobenonlocaltexturememory",
-      "note": "Corrected full RET extent; complete native-reviewed candidate. See PCVIDEOCARD.md.",
-      "measured": {"symbol": "?ProbeNonLocalTextureMemory@PCVideoCard@@QAEHPAHPAVRenderTarget@@@Z", "object": "PCVideoCard.obj", "score": 0.77, "size": 486, "first_divergence": {"offset": 109, "retail": "jl X", "built": "jge X"}, "shape": {"kind": "structural", "insns": [148, 148], "diffs": [50, 48, 9, 9], "calls": true, "misreads": null}}
-    },
     "0x004cab00": {
       "unit": "src/krusty2/PCVideoCard.cpp",
       "diagnosis": "S",

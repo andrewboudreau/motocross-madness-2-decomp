@@ -3,7 +3,7 @@
 The synthetic listings need no private inputs. With VC6_ROOT and MCM2_EXE the first sweep's
 not-taken edits (2026-12-07) are compiled and checked against retail: ComputeViewerDetail's `az`,
 LoaderThreadProc's `loaded = 1`, RestoreRect's three swaps, WalkVisibilityQuadrants' do-while and
-`!visible` come out contradicted, and ProbeNonLocalTextureMemory's do-while shows its conflict.
+`!visible` come out contradicted, and ProbeNonLocalTextureMemory's old do-while its loop bottom.
 """
 import os
 import re
@@ -325,33 +325,33 @@ class RetailVerdictTests(unittest.TestCase):
         self.assertEqual((got['verdict'], got['contradicted']), ('contradicted', ['first']))
 
     def test_probe_non_local_do_while_conflict(self):
-        """The guarded do-while has retail's registers and prologue but not its loop bottom; the `for`
-        it replaced has the bottom (`jl back; jmp out`) without the cached 480 and without ebp."""
+        """The exact `for` (2026-12-19) has retail's loop and prologue; the guarded do-while it replaced
+        has retail's prologue but not its loop bottom (`jge out; jmp back` for retail's `jl back; jmp out`)."""
         import tools.mutation_search as M
         out = Path(self.tmp.name) / 'probe'
-        rep = V.unit_shapes('0x004ca5a0', None, os.environ['VC6_ROOT'], os.environ['MCM2_EXE'], out_dir=out / 'do')
+        rep = V.unit_shapes('0x004ca5a0', None, os.environ['VC6_ROOT'], os.environ['MCM2_EXE'], out_dir=out / 'for')
+        self.assertEqual(rep['prologue']['built'], rep['prologue']['retail'])
+        loop = next(lp for lp in rep['loops'] if lp['kind'] == 'for')
+        feats = loop['loops']['L']['features']
+        self.assertEqual((feats['back_edge']['verdict'], feats['exit']['verdict']), ('agrees', 'agrees'))
+        self.assertEqual(feats['cached']['verdict'], 'agrees')
+        text, newline = M.read_unit(M.resolve_target('0x004ca5a0').unit)
+        found = re.search(r'( +)for \(int i = 0; i < displayModeCount; i\+\+\) \{\n(.*?\n +break;\n +\}\n)'
+                          r' +\}\n', text, re.S)
+        if found is None:
+            self.skipTest('the mode search is no longer the `for`')
+        indent, body = found.group(1), found.group(2)
+        body = ''.join('    ' + line if line.strip() else line for line in body.splitlines(True))
+        form = (f'{indent}int i = 0;\n{indent}if (displayModeCount > 0) {{\n{indent}    do {{\n{body}'
+                f'{indent}        i++;\n{indent}    }} while (i < displayModeCount);\n{indent}}}\n')
+        source = out / 'PCVideoCard.cpp'
+        source.parent.mkdir(parents=True, exist_ok=True)
+        M.write_text(source, text.replace(found.group(0), form), newline)
+        rep = V.unit_shapes('0x004ca5a0', source, os.environ['VC6_ROOT'], os.environ['MCM2_EXE'], out_dir=out / 'do')
         self.assertEqual(rep['prologue']['built'], rep['prologue']['retail'])
         loop = next(lp for lp in rep['loops'] if lp['kind'] == 'do')
         feats = loop['loops']['L']['features']
         self.assertEqual(feats['back_edge']['verdict'], 'contradicted')
-        self.assertEqual(feats['cached']['verdict'], 'agrees')
-        text, newline = M.read_unit(M.resolve_target('0x004ca5a0').unit)
-        found = re.search(r'( +)int i = 0;\n +if \(displayModeCount > 0\) \{\n +do \{\n(.*?)\n +i\+\+;\n'
-                          r' +\} while \(i < displayModeCount\);\n +\}\n', text, re.S)
-        if found is None:
-            self.skipTest('the mode search is no longer the guarded do-while')
-        indent, body = found.group(1), found.group(2)
-        form = f'{indent}for (int i = 0; i < displayModeCount; i++) {{\n{body}\n{indent}}}\n'
-        source = out / 'PCVideoCard.cpp'
-        source.parent.mkdir(parents=True, exist_ok=True)
-        M.write_text(source, text.replace(found.group(0), form), newline)
-        rep = V.unit_shapes('0x004ca5a0', source, os.environ['VC6_ROOT'], os.environ['MCM2_EXE'], out_dir=out / 'for')
-        self.assertNotEqual(rep['prologue']['built'], rep['prologue']['retail'])
-        loop = next(lp for lp in rep['loops'] if lp['kind'] == 'for')
-        feats = loop['loops']['L']['features']
-        self.assertEqual((feats['back_edge']['verdict'], feats['exit']['verdict']), ('agrees', 'agrees'))
-        self.assertEqual(feats['cached']['verdict'], 'differs')
-
 
 if __name__ == '__main__':
     unittest.main()

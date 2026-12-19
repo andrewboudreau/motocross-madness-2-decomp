@@ -3,7 +3,7 @@
 > Last reviewed: **2026-12-19** · Retail executable: `31fde4cc686a5ee89ef9095b90235325b195596867ecacefe511263e1509b874`
 
 The source builds the whole game. In the linked build,
-**2701 of 2860 bound functions of 32 bytes or more (73.5% of their bytes)**
+**2702 of 2860 bound functions of 32 bytes or more (73.6% of their bytes)**
 are strict exact: every byte equals retail once relocations are resolved. A
 function counts when a `*.bindings.json`, a calibration case or a manifest
 entry names its retail address; library code is not scored.
@@ -19,15 +19,15 @@ tractable.
 
 | Indicator | Current value | What it means |
 |---|---:|---|
-| Linked census, bodies of 32 bytes or more | **2701 / 2860 strict exact; 873,018 of 1,187,275 bytes (73.5%)** | Bound functions the build links, each compared with retail's body (2026-12-19, revision `15648f34+dirty`) |
-| Linked census, all sizes | **3399 / 3558; 886,501 of 1,200,758 bytes (73.8%)** | The same at every size; most small bodies are trivial virtual functions and forwarders |
-| Nonexact linked functions | **159**: 103 structural, 39 scheduling, 6 spill, 5 reg-only, 3 frame+reg, 3 frame-only | The function registry's rows, each with its doc ([NONEXACT.md](NONEXACT.md)) |
+| Linked census, bodies of 32 bytes or more | **2702 / 2860 strict exact; 873,504 of 1,187,275 bytes (73.6%)** | Bound functions the build links, each compared with retail's body (2026-12-19, revision `b028b4c4+dirty`) |
+| Linked census, all sizes | **3400 / 3558; 886,987 of 1,200,758 bytes (73.9%)** | The same at every size; most small bodies are trivial virtual functions and forwarders |
+| Nonexact linked functions | **158**: 102 structural, 39 scheduling, 6 spill, 5 reg-only, 3 frame+reg, 3 frame-only | The function registry's rows, each with its doc ([NONEXACT.md](NONEXACT.md)) |
 | Translation units | **193** | Every `.cpp` under `src/krusty2/` but those another unit includes (`config/game_build.json`); no sample or bring-up code |
 | Strict VC6 exact targets | **3062 / 3063 (100.0%)** | Unique retail address/extent pairs in the reviewed calibration run |
 | Physics runner | **1095 / 1155** strict exact | `tools/run_physics_samples.py --strict`; not part of the calibration count |
 | Canonical reconstructed implementation files | **193** | `.cpp` files under `src/krusty2/` |
 | Canonical reconstructed headers | **234** | Layout and interface declarations, including support-only headers |
-| Canonical C++ source lines | **131,000** | Physical lines in the canonical `.cpp` and `.h` files; not a completion percentage |
+| Canonical C++ source lines | **130,996** | Physical lines in the canonical `.cpp` and `.h` files; not a completion percentage |
 | Retail source-path strings | **111** | Navigation evidence; reconstructed files are not one-to-one with original TUs |
 | Recovered RTTI types | **252** | Confirmed type descriptors, not necessarily reconstructed classes |
 | Retail `.text` virtual size | **1,368,518 bytes (1.31 MiB)** | Broad code-section denominator; includes library code, thunks and padding |

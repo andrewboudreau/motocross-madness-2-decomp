@@ -13,9 +13,9 @@ which `--check` holds it to. Until a row has a reason, the reason column gives i
 a line on what differs.
 Census: build-bf495q07 at 3d76a7ae+dirty, bodies of 0 bytes or more.
 
-159 nonexact functions in 63 units, 314,257 retail bytes, 159 with a search record.
+158 nonexact functions in 63 units, 313,771 retail bytes, 158 with a search record.
 
-Diagnosed: R 56, S 103, not yet 0.
+Diagnosed: R 56, S 102, not yet 0.
 
 ## BackgroundImage.cpp
 
@@ -310,7 +310,6 @@ Diagnosed: R 56, S 103, not yet 0.
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
 | `0x004ca520` | PCVideoCard::CreateModeSurfaces | 0.547 | 116 | S | code placement: retail loads the mode fields and the budget above the fullScreen test (+0xb, +0x14, +0x1e, before the je at +0x25) where ours loads them after it (+0x21, +0x36); expression shape: retail forms width*height once and reuses it (`imul eax, edi; mov edi, eax`) where ours recomputes it; block layout: retail shares one return-1 epilogue (+0x69) where ours duplicates it | [PCVIDEOCARD.md#pcvideocardcreatemodesurfaces](PCVIDEOCARD.md#pcvideocardcreatemodesurfaces) |
-| `0x004ca5a0` | PCVideoCard::ProbeNonLocalTextureMemory | 0.770 | 486 | S | block layout: the mode search's bottom test branches back with `jl` and jumps out in retail (+0x6d, +0x6f) where ours leaves with `jge` and jumps back; after the loop the surface description takes edx and ecx where ours takes ecx and eax (+0xff..+0x107), and retail adds 8 to esp before loading 0x80 and stores the two 0x80 fields after `push 0` (+0x113..+0x129), ours the other way round | [PCVIDEOCARD.md#pcvideocardprobenonlocaltexturememory](PCVIDEOCARD.md#pcvideocardprobenonlocaltexturememory) |
 | `0x004cab00` | PCVideoCard::ProbePartialTextureUploads | 0.786 | 1129 | S | block layout: retail places the cleanup and the `ret 4` epilogue (+0x342..+0x3ae) before the CreateTextureSurface success arm (+0x3b1) and jumps back to them (+0x457), where ours places the success arm first and the cleanup last (+0x3e5..+0x450); zero register: ours caches the first texture in ebx (+0x194), so it pushes three immediate 0s and tests the cleanup pointers with `test`, where retail keeps ebx as its zero register (+0x34c..+0x366) | [PCVIDEOCARD.md#pcvideocardprobepartialtextureuploads](PCVIDEOCARD.md#pcvideocardprobepartialtextureuploads) |
 | `0x004cb330` | MeanTextureChannelDifference | 0.868 | 629 | R | scheduling only: 21 of 205 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [PCVIDEOCARD.md#meantexturechanneldifference](PCVIDEOCARD.md#meantexturechanneldifference) |
 
