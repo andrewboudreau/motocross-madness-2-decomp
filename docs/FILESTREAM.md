@@ -199,6 +199,15 @@ Forms tried:
   the ternary (201), an if/else on the position, a `decoded` local (194), a
   `next` pointer for the chain walk (194), if/else-if origin checks (196 to
   208) and a goto past the decoded read (206) are worse.
+- 2026-12-19, the misdirected `je`: the skip and SEEK_END blocks written as
+  `if (origin != SEEK_SET && origin != SEEK_CUR) { if (origin == SEEK_END)
+  {...} } else {...}` keep retail's tests and layout, and the loop's failed
+  read then jumps into the tail read's `return -1` copy (+0x244), as in
+  retail: 645 of 702 strict, shape reg-only (69 instructions differ, all
+  by register). So in retail's IL the SEEK_END block likely came before the
+  skip block. Not taken: the negated form reads worse, and the origin and
+  offset registers (ebx/ebp) stay swapped from +0x54 on; a 150-variant
+  mutation search over it (every kind) moves nothing.
 
 ### Read
 

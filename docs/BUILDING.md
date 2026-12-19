@@ -512,6 +512,25 @@ Strict bytes in place, which alignment cannot fake,
 fell in five of the six not taken and rose in both taken (66 -> 430 and
 962 -> 972): a census gain with fewer strict bytes is suspect.
 
+The `accessor` and `tail` kinds over every registry row (2026-12-19,
+`--kinds accessor,tail --budget 40`): 55 of the 158 rows have a site
+(BoxCapsuleOverlap's row still names the `CollisionVec3` symbol, so it ran
+by its `Vec3` symbol; the parser finds no definition for ProjectPoints,
+Halve1555 and GR_BitString::ShiftBitsTowardFront). None reaches exact.
+The sound gains are CreateSurface's 4444 `return 0` (455 -> 505 strict,
+census 0.952 -> 0.970, not retail's code:
+[PCTEXTUREMAP.md](PCTEXTUREMAP.md#createsurface)), WriteTga's copied
+`fclose; return 0` (census 0.820 -> 0.854 with 7 fewer strict bytes,
+already in [TGAFILE.md](TGAFILE.md#writetga)), one GateCenter read in
+place in UpdateAIRacingLine (census 0.9225 -> 0.924, strict unchanged)
+and LightingPackOpaque in place in LightAny and LightOne (census 0.553 ->
+0.569 and 0.477 -> 0.486, with fewer strict bytes); ReadDialogResource's
+`buttonPart` read through GetButtonPart at one of seven uses gains strict
+bytes (1614 -> 1886) at an unchanged census. None is taken: the accessor
+gains are each one use of several, which the bytes do not single out.
+Every other change is flagged `structure_worse` or leaves the scores as
+they were.
+
 ```bash
 PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --budget 48 -j 2
 PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --dry-run      # base, ranked sites, template

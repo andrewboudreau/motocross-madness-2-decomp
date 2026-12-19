@@ -204,6 +204,18 @@ its own epilogue (`jne`, no `xor eax, eax`) where retail jumps to the
 shared `failed` block: 569 strict bytes, 2004 compiled, not retail's
 code. The same in the device arm, or in the mip chain, is worse (481,
 490).
+Not taken (2026-12-19, tools/mutation_search.py `tail` kind and a sweep
+of `return 0` against `goto failed`): `return 0` in the 4444 case alone
+gives 505 of 2056 strict (census 0.952 -> 0.970), in the 555 case alone
+509. Neither is retail's code: the case gets its own epilogue
+(`jne; pop ...; ret`), which retail has in no case, and the gain is a
+cross-jump removed, not the right one made. All 2048 combinations over
+the six non-mip `goto failed`s, the palette one and the four after the
+chains peak at 1797 of 2033 (1555 and 565 returning): the 1555 and 8
+cases are then retail's, but 4444 stays whole and 565 has an epilogue
+where retail has `je failed`. A 200-variant search over every kind
+combined with the tail adds nothing. The non-mip chain written as nested
+negated ifs with a list per case is 504 at 2080 bytes.
 Earlier forms (shared array): if/else, nested negated ifs, switch,
 goto-to-label, return/goto mixes, aggregate initializers and an inline
 helper all kept VC6's order.
