@@ -890,7 +890,7 @@ int Terrain::OnControlRelease(ControlEvent*, InputButtonState*)
 }
 
 // Sets drawDistance, at least 0, and marks it dirty when it changes.
-void Terrain::SetField0xbec(int value)
+void Terrain::SetDrawDistance(int value)
 {
     if (value < 0)
         value = 0;
@@ -906,7 +906,7 @@ void Terrain::SelectQuality(int index)
 {
     qualityIndex = index;
     g_terrainQualityValue = g_pTerrainQualityTable[index].hasDetailPass;
-    SetField0xbec(g_pTerrainQualityTable[qualityIndex].drawDistanceSetting);
+    SetDrawDistance(g_pTerrainQualityTable[qualityIndex].drawDistanceSetting);
     if (lowestQualityOverride)
         qualityParamA = g_pTerrainQualityTable[9].closeUpDetailLimit;
     else

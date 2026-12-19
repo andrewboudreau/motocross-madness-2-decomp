@@ -74,7 +74,7 @@ emitted `Terrain.cpp` filename. There are no method-name mappings or other
 exceptions. The provider also compiles without project include options.
 
 The retained test checks 22 existing strict Terrain targets plus two strict
-native extractions. The extracted `SelectQuality` and `SetField0xbec` bodies
+native extractions. The extracted `SelectQuality` and `SetDrawDistance` bodies
 match their complete canonical bodies byte for byte and retain every named
 relocation. The selector pointer and quality-value definitions are taken
 verbatim from the same source; the new table provider is linked as an actual

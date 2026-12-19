@@ -99,7 +99,7 @@ struct TerrainMatrix {
 
 // One detail level of the quality table.
 struct TerrainQualityEntry {
-    int drawDistanceSetting;  // SelectQuality passes it to SetField0xbec (the >=0 clamped value stored in Terrain::drawDistance, ctor 1000)
+    int drawDistanceSetting;  // SelectQuality passes it to SetDrawDistance (the >=0 clamped value stored in Terrain::drawDistance, ctor 1000)
     int closeUpDetailLimit;  // copied to Terrain::qualityParamA; Griddraw draws close-up (detail texcoords, white) when node detail exceeds it
     int perspectiveLimit;  // copied to qualityParamB; Griddraw enables TEXTUREPERSPECTIVE (software) when node detail exceeds it
     int hasDetailPass;  // copied to g_terrainQualityValue, which turns the detail pass on
@@ -170,7 +170,7 @@ public:
     // one when there is none; RetireOwnedObject puts one back.
     BaseObject* AcquireOwnedObject();
     void RetireOwnedObject(BaseObject* object);
-    void SetField0xbec(int value);
+    void SetDrawDistance(int value);
     void SelectQuality(int index);
     explicit Terrain(int flags);
     // Reads a "TRN" version 5 terrain file from stream. Returns this, or releases
@@ -216,7 +216,7 @@ public:
     int field_0xbe8;                                            // read from the file header; every shipped terrain has 3
     int drawDistance;                                            // ctor 1000
     int qualityIndex;  // SelectQuality arg; indexes g_pTerrainQualityTable
-    int drawDistanceDirty;  // set to 1 when SetField0xbec changes the value
+    int drawDistanceDirty;  // set to 1 when SetDrawDistance changes the value
     int field_0xbf8;
     int profileEval;  // PrepareGeometry's evaluation time (the profile page's Eval line)
     int profileMesh;  // PrepareGeometry's mesh time (the Mesh line)

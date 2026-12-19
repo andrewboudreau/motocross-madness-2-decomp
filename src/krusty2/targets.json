@@ -342,7 +342,7 @@
   {
     "class": "Terrain",
     "source": "Terrain.cpp",
-    "candidate_symbol_contains": "SetField0xbec",
+    "candidate_symbol_contains": "SetDrawDistance",
     "target_va": "0x00507930",
     "target_size": 37,
     "expect": "exact",

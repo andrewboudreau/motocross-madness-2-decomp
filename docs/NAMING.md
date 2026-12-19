@@ -6401,3 +6401,8 @@ the declarations' comments:
   records passed as `void*`, the views), so for them "no access" means the
   tool cannot see one, not that retail has none; `--any-base` lists
   candidate accesses by offset for such a class.
+
+`Terrain::SetField0xbec` (`0x00507930`) is `SetDrawDistance` (tier 2, from
+its body): it clamps its argument at 0, stores it in `drawDistance` and sets
+`drawDistanceDirty` when the value changes; SelectQuality passes it the
+quality table's `drawDistanceSetting`. objproof NAME-ONLY.

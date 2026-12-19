@@ -129,10 +129,10 @@ class TerrainQualityStateTests(unittest.TestCase):
             consumer = out/'consumer.cpp'
             consumer.write_text('#include "'+(ROOT/'src/krusty2/Terrain.h').as_posix()+'"\n'
                 +'TerrainQualityEntry* g_pTerrainQualityTable;\nint g_terrainQualityValue;\n'
-                +function_text(source, 'void Terrain::SetField0xbec(')+'\n'
+                +function_text(source, 'void Terrain::SetDrawDistance(')+'\n'
                 +function_text(source, 'void Terrain::SelectQuality(')+'\n')
             actual = compile_source(consumer, 'consumer')
-            for name, va, size in (('SetField0xbec', 0x507930, 37), ('SelectQuality', 0x507960, 129)):
+            for name, va, size in (('SetDrawDistance', 0x507930, 37), ('SelectQuality', 0x507960, 129)):
                 self.assertEqual(body(actual, name), body(terrain, name))
                 self.assertTrue(compare(pe, actual, name, va, size,
                     (ROOT/TERRAIN).with_suffix('.bindings.json'))['strict_exact'])

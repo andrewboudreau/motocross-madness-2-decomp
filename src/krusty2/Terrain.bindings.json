@@ -55,7 +55,7 @@
   "?AddTexture@ManagedTextureGroup@@QAEXPAVManagedTexture@@@Z": "0x0050c6c0",
   "?Seek@FileStream@@QAEHHHH@Z": "0x00461340",
   "?SelectQuality@Terrain@@QAEXH@Z": "0x00507960",
-  "?SetField0xbec@Terrain@@QAEXH@Z": "0x00507930",
+  "?SetDrawDistance@Terrain@@QAEXH@Z": "0x00507930",
   "?Tell@FileStream@@QAEHXZ": "0x00461600",
   "?TestInputEvent@@YAHHHPBUControlEvent@@H@Z": "0x0043caa0",
   "?Print@DebugOverlay@@QAAXHPBDZZ": "0x00447f40",
