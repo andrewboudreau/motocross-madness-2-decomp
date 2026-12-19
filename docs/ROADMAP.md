@@ -165,10 +165,16 @@ accepts the demo EULA.
   retail's set-bearing units were `/YX` creators) narrows each set to its two
   neighbours but decides none, and `.bss` does not decide either. A blanket
   `/YX` build costs 2 exact functions, so the build stays without one.
-- Static initializers: 378 entries against retail's 352 (390 before U5's first
-  part; `tools/static_initializers.py`). Most come from
-  `Math3D.h`'s `static const Vec3` globals in helper files retail does not
-  have, so this mostly closes with W4.
+- Static initializers: 358 entries against retail's 352 (378 before
+  2026-12-19, 390 before U5's first part; `tools/static_initializers.py`).
+  CollisionCharacter, CollisionOverlap, BoxTransform, CrossProduct and
+  OrientationAngles no longer include `Math3D.h`: retail's table and `.bss`
+  have no set where they sort, and only their 20 `$E` entries and vectors
+  changed. Left: 22 entries retail lacks (BikeRaceDebugState's six debug
+  lines, which wait for W6; the Math3D.h sets of SoultreeDrag,
+  SoultreePhysicsMethods, VehicleReset and VehicleWheelAttachment, header
+  inlines or W6 merges), and the build lacks the reader-less sets' 16
+  ([UNITS](UNITS.md#count-against-retail)).
 - Resources: done 2026-12-07. `src/krusty2/mcm2.rc` (the icon group and the
   version block; retail has no dialogs) is built with VC6 RC, and the icon comes
   from the user's game copy at build time (never committed). The linked `.rsrc`
@@ -180,8 +186,8 @@ accepts the demo EULA.
   each of the 124 retail data runs no bound symbol covers has a class (108 `__FILE__` paths, 10 unreferenced values, 3 library or assembly data, 2 table ends and 1 string tail;
   [REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)). Left: compile
   through the retail `D:\aardvark\VC\krusty2\` path so the `__FILE__`
-  strings and their `??_C@` names match (110 unbound paths); the 33 `.bss`
-  header-static copies (W4); the 3 differing vtable slots (2 name Game's
+  strings and their `??_C@` names match (110 unbound paths); the 13 `.bss`
+  header-static copies (the four Math3D.h files above; W4); the 3 differing vtable slots (2 name Game's
   CreateGameObjects, inline in retail but held on branch `game-held-inline`,
   and TextureMapManager's slot 14 waits on branch `w3f-held-overrides`: both
   move declaration-count windows, as do the inline bodies on branch

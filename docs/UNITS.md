@@ -324,7 +324,7 @@ so they can move without it.
 | unnamed (`0x00510500..0x005109bd`) | `src/krusty2/TextureManaged.cpp` | No `__FILE__` anchor; ManagedTexture's methods between CacheTexture's code and TextureMapManager.cpp. They read only ManagedTexture's table and `LpGame`, so nothing ties them to either neighbour. Named in TextureCachePage\|TextureMapManager (provisional; U4 renamed `ManagedTexture.cpp`, which sorted after Main.cpp). |
 | unnamed (`0x004a2350..0x004a23d0`) | `src/krusty2/Mechanism.cpp` | No `__FILE__` anchor; GetMatrixRow and MovingPart's constructor between the quaternion helpers' vector `_$E` set (`0x004a2210..`) and MediaControl.cpp. They read no data and call only SoultreeObject's GetLocalMatrix and FindByName, so nothing ties them to either neighbour. Named in MatrixUtil\|MediaControl, after the quaternion helpers' unit (provisional; U4 renamed `MovingPart.cpp`, which sorted after Motnctrl.cpp). MovingPart's empty destructor moved in from `GameplayDefaults.cpp` (U5, 2026-12-08; provisional, the class's unit): the fold at `0x00464e90` places no owner. |
 | unnamed (`0x004a1d10..0x004a234f`) | `src/krusty2/Mechanics.cpp` | No `__FILE__` anchor; the quaternion helpers QuatNormalize, QuatToMatrix and QuatFromMatrix and the vector `_$E` set (`0x004a2210..0x004a234f`, `.CRT$XCU` 179-182) between MatrixUtil.cpp's code and Mechanism.cpp's. MatrixUtil.cpp's own set of the same four constants (XCU 175-178, `0x004a1bd0..0x004a1d0f`) lies before them, and one file cannot define the same statics twice, so they are another object (strong inference). Math3D.cpp's IntegrateAdamsBashforth2 `0x004a1d10` and QuatDerivative `0x004a1f90` lie among these functions, before the one set: one object (strong inference), so U4 merged Math3D.cpp in, in retail order. Named in MatrixUtil\|Mechanism (provisional; U4 renamed `QuatUtil.cpp`, which sorted after QuatState.cpp). `QuatState.cpp` merged in (U5, 2026-12-08; provisional): `g_QuatIdentity` `0x006850b0` directly follows the unit's `.bss` block (`0x00685070..0x006850ab`) and precedes MemTag.obj's (`0x006850c0`); Mechanism.cpp and MediaControl.cpp, linked between them, have no `.bss`, and of the three only this unit reads it (QuatNormalize), so adjacency and the user are the evidence ([QUATUTIL.md](QUATUTIL.md#owner)). |
-| unnamed (`0x0042e2b0..0x0042e33f`) | `src/krusty2/BoxTransform.cpp` | No `__FILE__` anchor; InvertRigidTransform, the out-of-line rigid-transform inverse CollisionObject calls, between BoundingBoxTreeBuild.cpp's code and Camera.cpp's. It reads no data. BoundingBoxTreeBuild's BuildModelBoxTree `0x0042dc90` inlines the same body, and retail has no initializer set between BoundingBoxTreeBuild's (`.CRT$XCU` 45-48) and Camera's (49-52), where this file's object has one (Math3D.h's): the copy may be BoundingBoxTreeBuild.cpp's tail or its pick-any copy of a header inline. Neither is proven, so it is not merged ([BOUNDINGBOXTREE.md](BOUNDINGBOXTREE.md#collision-transform-providers)). Named in BoundingBoxTreeBuild\|Camera (provisional; U4 moved MoveBox to the query unit and renamed `CollisionTransforms.cpp`, which sorted after CollisionPoint.cpp). |
+| unnamed (`0x0042e2b0..0x0042e33f`) | `src/krusty2/BoxTransform.cpp` | No `__FILE__` anchor; InvertRigidTransform, the out-of-line rigid-transform inverse CollisionObject calls, between BoundingBoxTreeBuild.cpp's code and Camera.cpp's. It reads no data. BoundingBoxTreeBuild's BuildModelBoxTree `0x0042dc90` inlines the same body, and retail has no initializer set between BoundingBoxTreeBuild's (`.CRT$XCU` 45-48) and Camera's (49-52), where this file's object had one (Math3D.h's) until it took InvertRigid from `BoundingBoxTreeBuild.h` ([count](#count-against-retail)): the copy may be BoundingBoxTreeBuild.cpp's tail or its pick-any copy of a header inline. Neither is proven, so it is not merged ([BOUNDINGBOXTREE.md](BOUNDINGBOXTREE.md#collision-transform-providers)). Named in BoundingBoxTreeBuild\|Camera (provisional; U4 moved MoveBox to the query unit and renamed `CollisionTransforms.cpp`, which sorted after CollisionPoint.cpp). |
 
 ## Files without an owning unit
 
@@ -462,7 +462,9 @@ sets and [UNITS.md](#unattributed-text-gap-map-and-attribution) the gap rows.
   functions: the constructor, the destructor core `0x00431980`,
   Load, slot 10 `0x00431b30`, slot 14 `0x00431cf0`, the vbase deleting
   destructor `0x00431d20` and the vtordisp thunks `0x00431d10` and
-  `0x00431d60`..`0x00431d90`.
+  `0x00431d60`..`0x00431d90`. It has no vector set: `.CRT$XCU` goes from
+  ClipRectangle.cpp's 57 to CollisionObject.cpp's 58, so the unit does not
+  include `Math3D.h` ([count](#count-against-retail)).
 - **CollisionPoint.cpp** (confirmed): string `0x00568730`, one xref
   `0x0043a347`, the debug `new(0xc4, __FILE__, 27)` in AddCollisionPoint
   `0x0043a330`. RTTI `CollisionPoint` (no bases), table `0x005511d8`: slot 0
@@ -1680,3 +1682,49 @@ The audit itself was a linear capstone pass over `.text`, using
 | `0x004b1d80..0x004b1ebb` (XCU 208-211, `0x00688738..0x00688770`) | src/krusty2/ObjectPlacement.cpp | read only by 0x4b0df0 | closes the unit |
 | `0x004a8940..0x004a8a7b` (XCU 188-191, `0x00685120..0x00685158`) | src/krusty2/Motnctrl.cpp | not traced | consistent |
 | `0x00459830..0x00459b3b` (XCU 99-102) and `0x00455da0..0x00455ddf` (XCU 103-104, peak holds `0x0059aef0`/`0x0059aec8`) | EcoSystem.cpp | this unit | vector set mid-file; own statics open it |
+
+### Count against retail
+
+Measured 2026-12-19: the build's `.CRT$XCU` table has 358 entries, retail's
+352 (378 before this pass, 390 before W4 U5's first part).
+`tools/static_initializers.py` runs both tables (retail needs the CRT atlas,
+`work/vc6-crt-atlas/atlas.json`, for `_initterm`); each entry is joined to a
+retail entry through its unit's bindings, the thunk or the body it jumps to.
+Retail's own `.bss` was checked at every bracket below. 336 of our entries have
+a retail counterpart, 22 have none, and 16 retail entries have none in the
+build. Both images now write the same 809,394 initializer bytes.
+
+Removed (20 entries, 2026-12-19). Each object sorts between two retail units
+whose runs are adjacent in the table and whose `.bss` blocks leave no room for
+four vectors, so retail's object had no `Math3D.h` set. Every other section of
+the five objects is unchanged (`tools/objproof.py`: only `.CRT$XCU`, the
+`_$E` pairs and `.bss` go).
+
+| Object | Retail bracket (XCU; `.bss`) | Change |
+|---|---|---|
+| CollisionCharacter.obj (confirmed unit) | ClipRectangle 57, CollisionObject 58; the clip rectangle (80 B from `0x00579730`) leaves 32 B before `0x005797a0` | includes `Vec3Ops.h`, `SoultreeObject.h` and the new `CollisionShapeBodies.h` (the shape payloads, out of `CollisionShapeTests.h`) instead of `Math3D.h`, `SoultreePhysicsCallees.h` and `CollisionShapeTests.h`; CollisionObject.obj IDENTICAL |
+| CollisionOverlap.obj | CollisionObject 61, CollisionPoint 62; `0x005797dc` / `0x005797e0` | `CollisionQueries.h` takes `Vec3.h` (its only includer is this unit) |
+| BoxTransform.obj | BoundingBoxTreeBuild 48, Camera 49; `0x005796ac` / `0x005796b0` | takes InvertRigid from `BoundingBoxTreeBuild.h`, whose comment already named this copy, instead of `BoundingBoxTreeQuery.h` |
+| CrossProduct.obj | ConstraintMethodCollisionModel 69, cube 70; `0x0057985c` is ControlInterface's | `Vec3.h` instead of `Math3D.h`, as VectorCalls.cpp ([MECHANICS](MECHANICS.md#explicit-output-vector-calls)) |
+| OrientationAngles.obj | OptionProcs 215, ParticleEmitter 216; OptionProcs's block runs to overlay's `0x00689110` | `Vec3.h` instead of `Math3D.h` |
+
+What is left (22 entries; build indices after the change):
+
+| Build XCU | Object | Initializers | Retail | Why it stays (measured) |
+|---|---|---|---|---|
+| 28-33 | BikeRaceDebugState.obj | the six debug-line arrays' empty `Vector3` constructors | The lines lie in BikeAI.obj's `.bss` ([BIKERACEDEBUGSTATE](BIKERACEDEBUGSTATE.md#owners)). Retail's BikeAI run (18-27) is the set, the smoother and five empty initializers, and our BikeAI.obj already gives all ten (the five unread `s_BikeAIUnknownStatic_*`). | Five empty initializers cannot cover six arrays, so at least one line had a constructor-less type in retail, and which empties are lines is open. BikeAI.cpp declares five lines as `Vec3[2]` views, so the definitions wait for the two types (W6). |
+| 273-276 | SoultreeDrag.obj | Math3D.h's set (`SoultreePhysicsBaseObject.h` > `SoultreePhysicsTypes.h`) | ApplyDrag `0x0040b410` follows Bike.cpp's code, inside Bike.obj's run (14-17); nothing lies between Bike's 17 and BikeAI's 18, and soultree's and SoulTreePhysics's `.bss` leave 12 B | The class header is `Math3D.h` by design for nine units; the body is a header inline (U6). |
+| 281-284 | SoultreePhysicsMethods.obj | Math3D.h's set | ResetBodyOrientation `0x004aa210` reads MSZoneInterface.obj's `kVec3YAxis` (`0x00685190`, set 193-197) | The file's copy reads its own `kVec3YAxis`, so the set goes only with the definition (U6; [SOULTREE_PHYSICS_METHODS](SOULTREE_PHYSICS_METHODS.md)). |
+| 338-341 | VehicleReset.obj | Math3D.h's set | Vehicle::ResetBodyOrientation `0x0040c710` reads Bike.obj's `kVec3Zero` and `kVec3YAxis` (`0x005778a8`, `0x005778c8`; set 14-17) | As above: the copy reads its own set (header inline, U6). |
+| 342-345 | VehicleWheelAttachment.obj | Math3D.h's set (`Vehicle.h` > `SoultreePhysicsCharacter.h`, `ContactImpulse.h`) | Tire::UpdateAttachment `0x00515660`, in Tire.obj (set 319-322) | VehicleWheel is declared in `Vehicle.h`; the merge into Tire.cpp waits for the two wheel types (W6). |
+
+Retail entries the build lacks (16): the reader-less sets 6-9 (`0x00404e80`),
+10-13 (`0x00404fe0`), 109-112 (`0x004624e0`) and 147-150 (`0x00489640`). They
+are strict exact as standalone units in `samples/initializers/`, but each
+owner is one of two neighbours that nothing decides
+([PRECOMPILED_HEADERS](compiler/PRECOMPILED_HEADERS.md#reader-less-sets-q5)).
+
+Order: apart from those gaps the build follows retail's order except within
+two units. Spheres.obj lists its own static (retail 287) after its vectors
+(288-291), and Terrain.obj lists its vector set (retail 300-303) after its
+camera and timers (304-314).
