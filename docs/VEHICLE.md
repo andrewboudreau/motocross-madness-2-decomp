@@ -353,6 +353,22 @@ is left, with the 30 control-flow forms tried, are in its `targets.json` note;
 [MATCHING.md](MATCHING.md#far-near-miss-triage) row 92 has the triage. The phases
 the source's description lists are read from the calls (tier 3).
 
+2026-12-19: in the lift arm retail loads `modelNode` into ecx before the two
+`lea` of WorldToLocalDirection's arguments (`+0x95b`), so they take edx and
+eax; VC6 computes them in ecx and edx first and loads `modelNode` between the
+pushes. A `SoultreeObject* node = modelNode;` local in the lift arm alone,
+used for that one call, gives retail's code there (3246/3254, one differing
+instruction left, the prevSpeed load). It is not taken: a pointer copy of a
+member for one call, while the slot 54 arm and the rotation calls read the
+member, is not a form a person plausibly wrote. Its own local in each arm
+(2388, 3231 bytes), one local before the arms for every call (493) or for
+the two WorldToLocalDirection calls (414), and one for the whole tilt
+block (390) are worse; a named `Vec3 axis` result
+(2315) and a `const Vec3&` alias of `lift` (3229) do not help, and the inner
+arms swapped (`turnMagnitude < 0.0001f` first) lose the layout (2326 of
+3251). `tools/mutation_search.py` (120 variants, every kind, then 400 sites
+and 400 variants): flat at 3229.
+
 ### ComputeWheelForwardAlignment
 
 `0x0052b790`. VehLenSqZ sums `z*z + (x*x + y*y)` through a reference: the

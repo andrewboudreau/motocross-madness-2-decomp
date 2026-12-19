@@ -146,6 +146,15 @@ whole struct (component copies put vB in the wrong frame slot).
 The forms tried are in
 [MATCHING.md](MATCHING.md#applycontactimpulse-0x0043bdb0-forms-tried).
 
+2026-12-19, not taken: one product or partial sum of the function or its
+helpers put in parentheses at a time (35 sites) gains at most 14 (2529,
+ConDot's `(a.x * b.x)`, census 0.976 -> 0.973). Every product bracketed in
+ConDot and ConTransform together gives 2533 (census 0.979), but ConTransform
+alone changes nothing, ConDot alone lowers the census, and with ConRotate
+as well it is 2511, so the bytes single out no spelling; a further single
+bracket on top (27 sites) is flat. mutation_search's `float mass =
+body->mass` (2518, census unchanged) is not taken either.
+
 ### CollisionRotateVector
 
 `0x0043ca20`. It returns `out`: both calls (`0x0043c524`, `0x0043c75b`) are

@@ -198,6 +198,10 @@ none better:
   `total = 0.0f` (1676); `last` initialised (71 to 184); an inline element
   accessor over (list, i), (i, list), (this, i), (i, this) or a byte offset,
   in the first, the second or both loops; a list local in the second loop.
+- 2026-12-19, all 1677: `wheelsInContact` tested in place of the `mode`
+  local, `lf / (lf + lr)`; lr computed before lf is 1102. mutation_search
+  over every kind (48 variants, then 54 with up to 400 sites) and single redundant
+  parentheses (4 sites) are flat.
 
 Earlier forms are in its `targets.json` note.
 

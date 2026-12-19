@@ -531,6 +531,32 @@ gains are each one use of several, which the bytes do not single out.
 Every other change is flagged `structure_worse` or leaves the scores as
 they were.
 
+Every kind over the 47 rows at 0.95 or more that no search had covered
+(2026-12-19, `--budget 120`), then 39 of them again with `--max-sites 400
+--budget 400`: one exact, BikeRace::Create's bracketed width ratio (a
+`commute` of `(ratio) * 1.111f`, [BIKERACE.md](BIKERACE.md#create)). The
+other gains are not taken, since any of several unrelated edits gives the
+same bytes or the census does not move: a named local in
+ApplyContactImpulse (2515 -> 2518) and AddArchive (120 -> 124), in
+BuildShadowVertices (1781 -> 1785, as do a commuted product and two other
+locals) and LoadBike (6428 -> 6459, any of five locals), and
+CreateSurface's copied tail (already recorded). The parser finds no
+definition for ProjectPoints. The rest are flat.
+
+A scratch sweep that puts one product or partial sum in parentheses at a
+time ([OPERAND_ORDER](compiler/OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)),
+over 39 rows' bodies and then the inline helpers of their units that they
+call, found three improvements, each in an x87 term order: PrepareGeometry
+802 -> 806 ([D3DIMSOULTREE.md](D3DIMSOULTREE.md#preparegeometry)),
+NeedsShadowRender 739 -> 758
+([D3DIMSOULTREESHADOW.md](D3DIMSOULTREESHADOW.md#needsshadowrender)) and
+CarProcedural::Tick 2840 -> 2893
+([CARPROCEDURAL.md](CARPROCEDURAL.md#carproceduraltick)). In the bodies,
+FollowCamera::Tick's and DrawRacers' `(dx * dx)` add strict bytes but
+lower the census; ApplyContactImpulse's helpers give at most 2533
+([CONSTRAINTMETHODCOLLISIONMODEL.md](CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse)),
+HullVsModel's MatrixMultiplyInline one byte; none is taken.
+
 ```bash
 PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --budget 48 -j 2
 PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --dry-run      # base, ranked sites, template

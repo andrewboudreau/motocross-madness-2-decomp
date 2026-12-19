@@ -197,7 +197,9 @@ products and the detail-band casts (225 combinations) and 1..33 prepended
 typedefs give 356 as well. Block-length ruler (2026-11-28): 1..16 dead
 `g_probe[i] = i;` stores after the definition load all make it worse (14
 differing instructions after normalisation against 2), so retail's block is
-not longer there. No form tried on 2026-11-28 moved it.
+not longer there. No form tried on 2026-11-28 moved it. 2026-12-19: the
+scale as a named local gives 16, and each of the five products bracketed
+alone gives 356.
 
 ### Vegetation::SetBillboard
 
