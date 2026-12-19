@@ -11,11 +11,11 @@ the score is the instruction similarity with registers and frame offsets kept, t
 the retail extent in bytes. An R reason quotes the census's masked comparison of the body,
 which `--check` holds it to. Until a row has a reason, the reason column gives its note,
 a line on what differs.
-Census: build-c2crv6pj at 8b6273e4+dirty, bodies of 32 bytes or more.
+Census: build-bf495q07 at 3d76a7ae+dirty, bodies of 0 bytes or more.
 
-161 nonexact functions in 64 units, 316,889 retail bytes, 161 with a search record.
+160 nonexact functions in 63 units, 315,099 retail bytes, 160 with a search record.
 
-Diagnosed: R 57, S 104, not yet 0.
+Diagnosed: R 56, S 104, not yet 0.
 
 ## BackgroundImage.cpp
 
@@ -289,12 +289,6 @@ Diagnosed: R 57, S 104, not yet 0.
 |---|---|---:|---:|---|---|---|
 | `0x004bdc00` | SoundMemoryManager::LoaderThreadProc | 0.761 | 483 | S | constant register: ours loads the import at [0x5500d0] (retail's [0x55025c]) into ebx at the queue loop's entry (+0x48) and calls through ebx (+0x52, +0xbf), where retail calls through the import slot each time (+0x48, +0xb5) and keeps the bit `[esi + 0x1f5] & 1` in a slot (`mov [esp + 0x14], edx` +0xc5) where ours keeps it in ebx (+0xc1, +0xd1) | [PCAUDIO.md#forms-tried](PCAUDIO.md#forms-tried) |
 | `0x004be910` | PCSoundInterface::SetPrimaryFormat | 0.824 | 158 | R | scheduling only: 11 of 51 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [PCAUDIO.md#pcsoundinterfacesetprimaryformat](PCAUDIO.md#pcsoundinterfacesetprimaryformat) |
-
-## PCGame.cpp
-
-| VA | function | score | size | diagnosis | reason | search record |
-|---|---|---:|---:|---|---|---|
-| `0x004c0d10` | PCGame::ProfileDisplays | 0.998 | 1790 | R | scheduling only: 2 of 570 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [PCGAME.md#profiledisplays](PCGAME.md#profiledisplays) |
 
 ## PCInputDeviceType.cpp
 

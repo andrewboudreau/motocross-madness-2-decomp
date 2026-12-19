@@ -548,11 +548,11 @@ int PCGame::InitializeDisplay()
 // list, whether windowed, full-screen, software and hardware rendering work,
 // its video memory, AGP, whether ten 256x256 textures fit and the partial
 // texture blit timing.
-//! nonmatching -> PCGAME.md#profiledisplays
 int PCGame::ProfileDisplays()
 {
     int loaded = 0;
     int i;
+    DDSurfaceDesc2 desc;
     for (i = 0; i < g_DisplayCount; i++)
         if (LoadDisplayProfile(g_Displays[i]))
             loaded++;
@@ -635,7 +635,6 @@ int PCGame::ProfileDisplays()
                             IDirectDrawSurface7* surfaces[10];
                             int count;
                             for (count = 0; count < 10; count++) {
-                                DDSurfaceDesc2 desc;
                                 memset(&desc, 0, sizeof(desc));
                                 desc.size = sizeof(desc);
                                 FillPixelFormat(target->surfacePixelFormat, &desc.pixelFormat);

@@ -79,18 +79,16 @@ DDDEVICEIDENTIFIER2 (inference). Its description at +0x7c0 is what Game
 slot 8 prints.
 
 The profile loader `0x004c16f0` is exact; [its entry](#loaddisplayprofile)
-has its shape. Not exact, in PCGame.cpp in retail order: the profiling pass
-`0x004c0d10` ([ProfileDisplays](#profiledisplays)).
+has its shape, and so is the profiling pass `0x004c0d10`
+([ProfileDisplays](#profiledisplays)).
 
 ### Functional build review
 
 `PCGame::ProfileDisplays` is in PCGame.cpp after `0x004c0c60`; the behaviour
 test links a validation unit holding only it. `StartUp` calls it after
 display enumeration.
-The source emits all 1790 bytes under authentic VC6 SP3 `/O2 /GR /GX /MT`;
-1776 positions match after relocation resolution. The remaining difference is
-instruction scheduling around the surface-description size store and
-`FillPixelFormat`. This is a reviewed behavioral candidate, not a strict match.
+The source emits all 1790 bytes under authentic VC6 SP3 `/O2 /GR /GX /MT`,
+and all 1790 match after relocation resolution.
 
 Its initial admission to the build supplied `ProfileDisplays` but exposed a previously unlinked dependency,
 `int PCVideoCard::ProbePartialTextureUploads(RenderTarget*)`
@@ -190,62 +188,41 @@ The tagged definitions of PCGame.cpp, in retail order.
 
 ### ProfileDisplays
 
-`0x004c0d10`, 1790 bytes, tagged `//! nonmatching`: 1776 of 1790
-positions match. It returns 1 from both exits. Only the scheduling of one
-surface-description store differs: retail stores the size (0x7c) right
-after the memset, VC6 here after pushing the arguments of FillPixelFormat
-(`0x005119c0`). The pass uses the display's DirectDraw-shaped interface
-(+0x190) for the following, which are inference:
+`0x004c0d10`, 1790 bytes. Exact. It returns 1 from both exits. The pass
+uses the display's DirectDraw-shaped interface (+0x190) for the following,
+which are inference:
 - SetDisplayMode (method 21);
 - GetAvailableVidMem (method 23);
 - CreateSurface (method 6), to test whether ten 256x256 textures fit.
 
 [Functional build review](#functional-build-review) has its behaviour test.
 
-Forms tried. The capability block is cleared
-with memset before its caps word is set (retail stores 0 then
-0x10000000 to +0x20); with four field stores the block ranked above the
-name buffer and every frame offset and register differed (208 of 1772).
-`display` is assigned before `renderTarget` (retail loads the display
-pointer before the renderTarget store). Remaining: retail stores the
-surface description's size (0x7c) right after the memset, VC6 here after
-pushing the 0x005119c0 arguments. Not moved by sizeof/0x7c spellings, a
-pointer to the description, an inline clear helper (reference or
-pointer), a format local or the description declared outside the loop.
-Also unchanged: a memset+size helper (pointer or reference), a helper
-that also makes the 0x005119c0 call, a derived description whose
-constructor clears and sizes it, a pixel-format pointer local (before or
-after the clear), a format local after the size store, `(char*)&desc +
-0x48`, a PCRenderTarget cast for the format and sizeof(type); storing
-the size through memset's return value is worse (1344). The canonical
-PCRenderTarget::MeasureTextureMemory (0x004c5950) has the same three
-statements and retail there does store the size after the pushes.
-Also unchanged (still 1776/1790, one instruction out of place): a
-`fmt = target->surfacePixelFormat` local, a PCRenderTarget cast for the
-format, and storing flags or width/height right after the size (both much
-worse, 1190 and 1197 masked). The candidate already walks `&surfaces[count]`
-as a running pointer like retail ([esp+0x10]/[esp+0x14] set before the
-clear), so the loop shape is not the difference; only the size store's
-scheduling relative to the 0x005119c0 pushes is.
-Flags: /ML, /Op, /GB and /G5 keep 1776; /Oa (674), /Ow (677)
-and /G6 (1288) are worse.
-Unchanged (1776): the format read through an `unsigned long`
-view or an `unsigned long` local, the size stored through an `int` view or
-a `DDSurfaceDesc2*` local, and a PCRenderTarget cast.
-Unchanged at 1776 (2026-11): template inline accessors
-for the format (with and without a temporary) and for the pixel-format
-address (reference or pointer), inline clear helpers for the descriptor,
-an init helper returning the descriptor for the size store, and the
-memset result cast and used.
-2026-11-28: a dead-store ruler (one to four probe stores after the memset,
-after the size store or at the loop head) never moves the size store after
-the two pushes (1167-1178).
-Diagnostic probes (not equivalent source): reading the format through a
-pointer loaded inside the loop (`g_Displays[i]->...`) keeps the size store
-right after the clear, as retail does, and so do a constant or a global
-format; `count` (held in ebx) puts it after the pushes as `target` does.
-VC6 here delays the store only when the format comes off a register-held
-value; retail reads `[ebx+0x28]` and still stores first.
+The shape:
+- The capability block is cleared with memset before its caps word is set
+  (retail stores 0 then 0x10000000 to +0x20); with four field stores the
+  block ranked above the name buffer and every frame offset and register
+  differed (208 of 1772).
+- `display` is assigned before `renderTarget` (retail loads the display
+  pointer before the renderTarget store).
+- The surface description of the texture-fit loop is declared at the top
+  of the function, with `loaded` and `i`. Declared in the loop body or just
+  before the loop, VC6 stored its size (0x7c) after pushing the
+  FillPixelFormat (`0x005119c0`) arguments, where retail stores it right
+  after the memset (1776/1790; found 2026-12-19 by
+  `tools/mutation_search.py`). The canonical
+  PCRenderTarget::MeasureTextureMemory (0x004c5950) declares its
+  description in its block and stores the size after the pushes.
+
+Ruled out while the description was declared in the loop (all 1776 or
+worse): sizeof/0x7c spellings, a pointer to the description, inline
+clear or memset+size helpers (reference or pointer), a helper that also
+makes the 0x005119c0 call, a derived description whose constructor clears
+and sizes it, pixel-format pointer or `unsigned long` locals, template
+format accessors, `(char*)&desc + 0x48`, PCRenderTarget casts, the size
+stored through an `int` view or a `DDSurfaceDesc2*` local, the memset
+result cast and used (through it, 1344), flags or width/height stored
+right after the size (1190 and 1197 masked). Flags: /ML, /Op, /GB and
+/G5 kept 1776; /Oa (674), /Ow (677) and /G6 (1288) were worse.
 
 ### LoadDisplayProfile
 

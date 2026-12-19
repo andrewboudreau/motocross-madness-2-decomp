@@ -1362,7 +1362,7 @@
     "score:src/krusty2/PCGame.cpp:0x4c0d10": {
       "covers": ["src/krusty2/PCGame.cpp"],
       "tests": ["tests/test_profile_displays_behavior.py"],
-      "value": {"size": 1790, "strict": 1776}
+      "value": {"size": 1790, "strict": 1790}
     },
     "score:src/krusty2/PCInputDeviceType.cpp:0x4c3100": {
       "covers": ["src/krusty2/PCInputDeviceType.cpp"],
