@@ -6291,3 +6291,21 @@ BikeRace::CreateRacers moved with every such header change tried in W6 T4
 (the owner types above needed a header of their own for the same reason).
 The emulator cases in `tools/emu_cases` and the test fixtures keep the hex
 values they feed the code.
+
+## Unnamed virtual slots
+
+2026-12-19. `tools/slot_callers.py N` lists every retail `call [reg + 4*N]`
+with the bound function around it. A call through the offset only shows that
+some class with a slot there is called, so a slot is named from its callers
+only when the call site's object type is known.
+
+- Vehicle slots 78 and 79 (`0x00492220`, `0x00492270`): button 3 or 4 of
+  input device 2 (unless the hat is pressed), else `DIK_S` or `DIK_X`. Vehicle,
+  Bike and KrustyBike share both bodies, and no retail code calls through
+  offset `0x138` or `0x13c` (the loads at those offsets are field reads, such
+  as the vector copy at `0x00414d9b`). Nothing fixes their meaning, so they
+  keep their placeholder names.
+- BaseQuarryEvent 28 and 34, PhysicsBody 31 and 32, UIDialog 30 and
+  ConstraintMethodCollisionModel 2: retail calls through those offsets from
+  many unrelated classes (14 to 51 sites each), and none of the sites seen so
+  far is typed as one of these classes. They keep their names.
