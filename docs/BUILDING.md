@@ -658,7 +658,7 @@ Measured on 2026-12-07 (build
 `build-6q2ln9sb`; the gates and
 how to reproduce them are in [HANDOFF.md](HANDOFF.md)):
 
-- All 218 translation units compile and link, all from `src/krusty2`.
+- All 193 translation units compile and link, all from `src/krusty2`.
   No sample is linked.
 - The linked census (`tools/linked_accuracy.py --strict`) scores every bound
   function of the build; its counts are on the [progress page](STATUS.md#current-indicators), and the functions
@@ -2603,7 +2603,7 @@ buffer under an incomplete 3D scene. It is not the dialog close.
 
 ### Source-built run status
 
-All 223 translation units link (2026-12-07). A source build last ran live on
+All 193 translation units link (2026-12-19). A source build last ran live on
 2026-11-05: boot, menus, a race on the Donner Pass stunt quarry (`Quarry01`
 in the run's `autorace.bin`; rider, standings, radar and speedometer drawn),
 back to the menu, exit. It ran at 640x480x16 (emulated) on the hardware
