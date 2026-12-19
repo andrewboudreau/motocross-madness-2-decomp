@@ -28,7 +28,7 @@ public:
     Vec3 frictionForce;  // from ComputeFrictionForce
     char field_0x84[0x14];
     float penetration;  // how far the point is below the ground; negative above it
-    char field_0x9c[4];
+    float penetrationThreshold;  // the depth from which the point touches; VehAddContact stores its threshold here
     float loadShare;  // the fraction of the body force the point carries
     int touching;  // the contact query sets it while the point is on the ground
     int effectSpawned;  // contact dust was placed here this frame

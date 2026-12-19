@@ -17,6 +17,9 @@ class VCR;
 // and a count from it.
 struct RecorderRecordHeader {
     float time;                           // seconds; recordTimeMs holds it in ms
+    // BikeRace::recordTickCount: the type -1 record is the recordTickTime,
+    // recordTickCount, recordTickRecordCount triple BikeRace::Tick queues.
+    //! codegen: the placeholder name keeps BikeRace.obj's COMDAT order -> NAMING.md#records-nothing-types-and-write-only-values-2026-12-19
     int field_0x04;
     int count;
 };

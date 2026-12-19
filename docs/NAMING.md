@@ -6416,3 +6416,117 @@ for each 4-cell block's texture size when TestBlockFrustum accepts it. They
 are now `RequestTexturesFromRoot`, `RequestQuadrantTextures` and
 `RequestBlockTextures` (tier 2, from their bodies). objproof: 35 units
 IDENTICAL, Griddraw and Terrain NAME-ONLY.
+
+## Records nothing types, and write-only values (2026-12-19)
+
+The [previous pass](#names-from-retail-accesses-2026-12-19) left two groups:
+the 31 classes whose silent members no typed register reaches (SDK
+structures on the stack, records passed as `void*`, views), and the members
+retail only writes. `tools/name_evidence.py` now reaches more of them
+([EVIDENCE](EVIDENCE.md#generated-evidence)). A register loaded from a
+parameter's stack slot takes the class the function's decorated name
+declares (`param`). An element of a `Class**` member or parameter is a
+`Class*`. A write reports where its value comes from, and a value pushed
+before a call reports which argument of which callee it is. VC6's
+`((new ^ old) & mask) ^ old` byte merge narrows a bitfield access to its mask,
+and `--within` limits `--any-base` to the functions that handle a record.
+The signature parser was checked against retail: for 2,538 bound
+`__stdcall`/`__thiscall` functions (of 2,555 with a complete list) the
+argument bytes it gives equal the `ret N`. The 17 that differ are virtual-base constructors, whose hidden flag
+argument comes after the declared ones, and destructors whose recovered
+extent runs into the next function.
+
+With that, 13 of the 31 classes are reached: CollisionHullBody,
+CollisionHullShape, DDSurfaceDesc2, DIDeviceObjectInstance, GravityBody,
+MorphBastardChannel, RaceGateEvent, ShockCarrier, SoultreeContact,
+TagBallState, TrackListItem, TrackRecordRow and TreeBuildTriangle. Their
+placeholders stay silent except SoultreeContact's `field_0x08` and
+`field_0x9c` and TrackRecordRow's `field_0x04`. For the 18 classes still not
+reached, the functions that receive each record were read by hand.
+
+Examined: 165 members. These are the 45 placeholders of the 31 classes and
+the 122 members that retail only writes, counted with the new typing, which
+reaches members it did not reach before. SoultreeContact `field_0x9c` and
+TrackRecordRow `field_0x04` are in both groups.
+Renamed: 1. Fixed by retail but kept for the COMDAT order: 3. Left: 161.
+
+| Owner | Old | New | Tier | Evidence |
+| --- | --- | --- | --- | --- |
+| SoultreeContact (SoultreePhysicsContact.h) | `char field_0x9c[4]` | `float penetrationThreshold` | 2 | VehAddContact (`0x0043a570`, the same code as AddExistingCollisionPoint) stores its third argument, Vehicle::AddWheel's `contactThreshold`, at +0x9c (0x0043a5cc). It stores that argument minus 999 at +0x98, `penetration` (0x0043a59d, 0x0043a5b8). CollisionPoint, the class this view describes, declares +0x9c `penetrationThreshold`. |
+
+objproof: SoulTreePhysics, SoultreeDrag, SoultreePhysicsMethods, KrustyBike
+and the other affected units IDENTICAL (12 units).
+
+### Fixed by retail but kept: the COMDAT order
+
+Each rename below gave the right name and changed no code. It did change the
+order in which VC6 emits COMDATs in an object whose include closure reaches
+the header. So these placeholders stay, as the earlier
+[RacerStateMessage case](#held-back-racerstatemessage-field_0x50) did, and
+choosing a name that keeps the order would be naming for the compiler.
+
+| Member | Role | Evidence | What moved |
+| --- | --- | --- | --- |
+| RecorderRecordHeader (Recorder.h) `field_0x04` | the replay tick number (`tickCount`) | BikeRace::Tick queues the type -1 record as `QueueRecord(-1, 0, &recordTickTime, 0xc)` (0x0041d548..0x0041d54e): recordTickTime, recordTickCount and recordTickRecordCount (+0x1ac..+0x1b4). It increments recordTickCount just before (0x0041d533). VCRInterface::Tick reads the header only after `recordType == -1` (0x004e812a), taking +0 (0x004e814f) and +8 (0x004e816d). | bikerace.cpp: the RTTI COMDATs of VCRInterface, KrustyVCR, DemoDlg and VCRDlg, the swap that put DemoDlg before VCRDlg in the linked exe |
+| SoultreeContact `field_0x08` | CollisionPoint's `localPosition` | VehAddContact copies `kCollisionPointZero` (0x005797f0..f8) into +0x08..+0x10 (0x0043a5a6..0x0043a5be), as AddExistingCollisionPoint resets `localPosition`. | SoulTreePhysics.cpp: the vtordisp thunk COMDATs of SoultreePhysicsBaseObject and SoultreePhysicsCharacter. This happens with the name alone, with the `char[12]` type kept. |
+| GameObject `field_0x24` | a TypeRegistry type id (`typeId`) | The GameObject constructor stores 0xff (0x00468cef). The SoultreeObject constructor stores the result of `FindTypeId("SoultreeObject")` (call 0x004fb3da), the value it also stores in QuadTreeObject's `objectTypeId` (0x004fb3e3, 0x004fb3e6). Nothing reads it. | bikerace.cpp, dlgprocs.cpp and krustyui.cpp: their dialog RTTI COMDATs |
+
+Recorder.h carries the role in a comment with a `//! codegen:` tag.
+
+### Left, with the reason
+
+- No access even with the new typing, so the pads stay as they are:
+  CollisionHullBody `field_0x194`, CollisionHullShape `field_0x08`/`field_0x88`,
+  CollisionModelShapeData `field_0x0c`, GravityBody `field_0x2c`,
+  MorphBastardChannel `field_0x5c` (only the loader's -1), RaceGateEvent
+  `field_0x000`/`field_0x0b8`, ShockCarrier `field_0x00`, TagBallState
+  `field_0x38`, TreeBuildTriangle `field_0x24` (DebugMalloc'd and never
+  written), SoultreeContact `field_0x50`, `field_0x84` and `field_0xb8`
+  (CollisionPoint's `field_0xb8` is itself only set to 1.0).
+- Read but never written: RacerStanding `field_0x04`/`field_0x08`. These are
+  CompareStandings' tie-breakers, and EndRace's `standings[11]` never fills
+  them. KbBikeMessage/RacerStateMessage +0x24 is not stored by the send code
+  (KrustyBike.cpp's message fill), so the wire carries stack bytes.
+- Only a constant is stored: TrackRecordRow `field_0x04` (0, 0x0052027f),
+  MorphBastardChannel `field_0x5c` (-1) and most of the 122 write-only members.
+  A constructor's 0, 1.0 or small integer does not fix a role.
+  Examples: Terrain `field_0xc94`/`field_0xc98` (5, 6),
+  TrackGameSoundOptions `field_0x0c`/`field_0x24` (1, 100), DebugSocket
+  `field_0x08` (1000), EngineGearbox `field_0x80` (3000.0) and
+  `field_0x14c` (10000.0 or rpmHigh).
+- The value comes from somewhere that is not decoded:
+  - Tire `field_0x298`: Bike's loader passes `kind5[i]`, {0, 1} for the
+    front and rear wheel. `driven[i]` holds the same values, so the role is
+    not fixed.
+  - EngineGearbox `field_0x1d8`: the constructor's `arg6`, Vehicle's
+    `gearArg` passed on as its bits.
+  - PhysicsBody `field_0x180`: virtual slot 31 (`0x004cc0a0`, unbound) sets
+    it from its argument, and retail has no direct caller.
+  - CarProcedural `field_0x178`..`field_0x180`: Create's arguments, and the
+    only caller passes 0.
+- SDK structures: the DDBLTFX, DDSURFACEDESC(2), DIDEVCAPS and
+  DIDEVICEOBJECTINSTANCEA pads would need declaration splits, which the
+  [2026-11-28 recheck](#sdk-pads-and-write-only-leftovers-rechecked-2026-11-28)
+  tried and reverted.
+- View pads that cover several members of the class they view, which would
+  need declaration splits: RaceGateObject, RaceGateMarker, RacerDeltaMessage,
+  SoultreeAttachTarget, SoultreeAttachedObject, CarProceduralBody,
+  CollisionSourceNode, TreeModelVertex, VisibilityClipPoint and
+  VisibilityVertex. RaceGateMarker `field_0x44` is the one scalar.
+  SelectLapGates sets it to 1 on the old lap gates and 0 on the new ones.
+  Its reader would be in the marker object's own class, which is not
+  identified.
+- `--any-base --within` was run for each class over the units that name it.
+  For most classes the hits at a pad's offsets go through other records:
+  vtable calls, indexed arrays and other dialogs' members. Three are leads
+  for a split pass, because a split would be needed to name them:
+  - VisibilityClipPoint `field_0x10`: one function reads +0x10..+0x1c as four
+    floats and multiplies them, as for a plane.
+  - TreeModelVertex `field_0x0c`: the tree loader reads +0x0c..+0x18 with
+    FileStream::Read and passes +0x1c to ReadTriangleNode.
+  - VisibilityVertex `field_0x0c`: dword reads at +0x0c..+0x14 in 24
+    functions.
+
+Gates: tools/sentinels.py 7/7 unchanged, tools/audit_bindings.py 14,490
+bindings and 0 findings on the linked build, tools/static_check.py and
+tools/doc_lint.py pass.
