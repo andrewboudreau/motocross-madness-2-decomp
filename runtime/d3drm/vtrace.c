@@ -323,11 +323,21 @@ static HRESULT __stdcall SurfaceRestore(void* self)
     return result;
 }
 
+typedef HRESULT(__stdcall* AddAttachedSurfaceProc)(void*, void*);
+
+static HRESULT __stdcall SurfaceAddAttachedSurface(void* self, void* attached)
+{
+    return AttachSurface(self, attached,
+                         (AddAttachedSurfaceProc)Original(s_surface, self, 3));
+}
+
+/* Every DirectDraw surface shares one vtable (blade's included), so these
+   wrappers see every surface, not only the primary's. */
 static void TracePrimarySurface(void* surface)
 {
-    static const int slots[] = {5, 7, 11, 17, 24, 27};
-    static void* const wrappers[] = {SurfaceBlt,   SurfaceBltFast, SurfaceFlip,
-                                     SurfaceGetDC, SurfaceIsLost,  SurfaceRestore};
+    static const int slots[] = {3, 5, 7, 11, 17, 24, 27};
+    static void* const wrappers[] = {SurfaceAddAttachedSurface, SurfaceBlt, SurfaceBltFast,
+                                     SurfaceFlip, SurfaceGetDC, SurfaceIsLost, SurfaceRestore};
     s_primary = surface;
     if (surface == CurrentEmulatedPrimary())
         surface = RealSurface(surface);
@@ -335,7 +345,7 @@ static void TracePrimarySurface(void* surface)
     s_nextDump = 0;
     s_nextExtraDump = 0;
     s_nextSummary = 0;
-    PatchSlots(s_surface, surface, slots, wrappers, 6, "IDirectDrawSurface7");
+    PatchSlots(s_surface, surface, slots, wrappers, 7, "IDirectDrawSurface7");
 }
 
 /* ---- IDirect3D7 ---- */
@@ -400,22 +410,29 @@ typedef struct ModeCount {
     int byDepth[33];
     int addTwins;
     int addEights;
+    int capSizes;
+    int tooLarge;
     int haveTemplate;
     DWORD mode32[31];
 } ModeCount;
 
 /* DDSURFACEDESC2 pixel format dwRGBBitCount is DWORD 21. With emulated full
-   screen, every 32-bit mode is followed by its 16-bit twin. */
+   screen, every 32-bit mode is followed by its 16-bit twin, and modes the
+   game's Direct3D devices cannot render to (ModeFitsDevice) are left out. */
 static HRESULT __stdcall CountMode(void* desc, void* context)
 {
     ModeCount* count = (ModeCount*)context;
     DWORD depth = ((DWORD*)desc)[21];
     DWORD twin[31];
-    count->byDepth[depth <= 32 ? depth : 0]++;
     if (depth == 32 && !count->haveTemplate) {
         memcpy(count->mode32, desc, sizeof(count->mode32));
         count->haveTemplate = 1;
     }
+    if (count->capSizes && !ModeFitsDevice(((DWORD*)desc)[3], ((DWORD*)desc)[2])) {
+        count->tooLarge++;
+        return 1;
+    }
+    count->byDepth[depth <= 32 ? depth : 0]++;
     if (count->callback(desc, count->context) == 0)
         return 0; /* DDENUMRET_CANCEL */
     if (depth != 32)
@@ -537,6 +554,7 @@ static HRESULT __stdcall DDEnumDisplayModes(void* self, DWORD flags, void* desc,
                                                                 CountSixteenBitModes);
         count.addTwins = native[0] == 0;
         count.addEights = native[1] == 0;
+        count.capSizes = 1;
     }
     result = ((EnumDisplayModesProc)Original(s_directDraw, self, 8))(self, flags, desc, &count,
                                                                      CountMode);
@@ -559,8 +577,8 @@ static HRESULT __stdcall DDEnumDisplayModes(void* self, DWORD flags, void* desc,
         }
     }
     LogLine("IDirectDraw7(%p)::EnumDisplayModes -> 0x%08lx: %d 8-bit, %d 16-bit, %d 24-bit, "
-            "%d 32-bit modes", self, result, count.byDepth[8], count.byDepth[16],
-            count.byDepth[24], count.byDepth[32]);
+            "%d 32-bit modes; %d larger than 2048 left out", self, result, count.byDepth[8],
+            count.byDepth[16], count.byDepth[24], count.byDepth[32], count.tooLarge);
     return result;
 }
 

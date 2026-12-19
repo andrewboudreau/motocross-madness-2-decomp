@@ -32,6 +32,9 @@ void MakeSixteenBitMode(DWORD* desc);
 void MakeEightBitMode(DWORD* desc);
 void InjectDisplayFormat(DWORD* desc);
 void NameSurfaceType(DWORD* desc);
+int ModeFitsDevice(DWORD width, DWORD height);
+HRESULT AttachSurface(void* surface, void* attached,
+                      HRESULT(__stdcall* attach)(void*, void*));
 void* RealSurface(void* surface);
 void* CurrentEmulatedPrimary(void);
 void MapCursorToGame(POINT* point);

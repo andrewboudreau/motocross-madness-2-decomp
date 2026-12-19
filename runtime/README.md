@@ -99,6 +99,29 @@ on the 32-bit desktop:
   memory for hardware Direct3D (see below), system memory for Blade. Flip waits for the next frame slot
   (`MCM2_FPS`), then draws the back buffer into the window with
   `StretchDIBits`, aspect-correct with black bars.
+- No mode wider or taller than 2048 is listed. Both of the game's devices
+  refuse a larger render target: on Windows 11, `CreateDevice` for the HAL
+  device and for `blade.dll`'s fails with `DDERR_INVALIDOBJECT` (0x88760082)
+  on 2049x480 or 640x2049 and succeeds up to 2048x2048 (an offline probe of
+  the game's surface sequence in a normal-level DirectDraw, 2026-12-18). The
+  failure made `PCRenderTarget::InitializeRenderTarget` (0x4c4f80) delete
+  itself, and the race start after picking 2560x1440 or 3840x2160 in Options
+  then crashed in `UIDialog::ReadDialogResource` on the null render target
+  (#36). The log line for `EnumDisplayModes` counts the modes left out.
+  Leaving modes out changes the mode count, so the game profiles the card
+  again once at the next start.
+- Releasing the emulated primary releases its back buffer as often as it was
+  handed out by `GetAttachedSurface`, so the back buffer and the Z-buffer the
+  game attached to it go with the chain, as with real DirectDraw. They used to
+  leak at every mode switch. The log line reports the back buffer's
+  remaining references (0 unless a device still holds it).
+- `AddAttachedSurface` of a second Z-buffer to a surface that has one detaches
+  the old one first; ddraw would answer `DDERR_CANNOTATTACHSURFACE`. That
+  happens when the profile's saved mode index is past the end of a shorter
+  mode list: `SetFullscreenDisplayMode` (0x4ca900) then returns before
+  releasing the old chain, and the new render target is built on the old back
+  buffer. The game then stays in its current mode instead of losing the
+  render target.
 
 `apphelp.dll` redirects the system IDirectDraw7 vtable slots 6, 12, 20 and 21
 before our hooks see them, so patching blade's inner ddraw object has no

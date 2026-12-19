@@ -60,6 +60,7 @@
 #define DDBLTFAST_WAIT 0x10
 #define E_NOINTERFACE_ ((HRESULT)0x80004002L)
 #define DDERR_NOTFOUND_ ((HRESULT)0x887600ffL)
+#define DDERR_CANNOTATTACHSURFACE_ ((HRESULT)0x8876000aL)
 
 /* DDSURFACEDESC2 as DWORDs: see vtrace.c. */
 enum {
@@ -84,6 +85,10 @@ typedef struct EmulatedPrimary {
     void* front;
     void* back; /* NULL without back buffers */
     DWORD caps;
+    /* References to `back` handed out by GetAttachedSurface. The game never
+       releases them (CreateFlipChain, CreateSystemRenderSurface): real
+       DirectDraw destroys the whole chain with the primary. */
+    LONG backHandouts;
 } EmulatedPrimary;
 
 static int s_enabled = -1;
@@ -197,6 +202,77 @@ void NameSurfaceType(DWORD* desc)
         !(desc[SD_CAPS] & (DDSCAPS_OFFSCREENPLAIN | DDSCAPS_TEXTURE | DDSCAPS_ZBUFFER |
                            DDSCAPS_PRIMARYSURFACE | DDSCAPS_OVERLAY)))
         desc[SD_CAPS] |= DDSCAPS_OFFSCREENPLAIN;
+}
+
+/*
+ * Neither Direct3D device the game uses renders to a surface wider or taller
+ * than 2048 pixels: on Windows 11 both the HAL device (d3dim700.dll) and
+ * blade.dll's software device fail CreateDevice with DDERR_INVALIDOBJECT
+ * (0x88760082) on a 2049x480 or 640x2049 surface and succeed at 2048x2048,
+ * whatever the memory type. PCRenderTarget::InitializeRenderTarget (0x4c4f80)
+ * then deletes itself and the game is left without a render target. The
+ * emulated full screen therefore lists no mode larger than that; the window
+ * still covers the screen, since Present scales the picture to fit.
+ */
+#define MAX_DEVICE_SIDE 2048
+
+int ModeFitsDevice(DWORD width, DWORD height)
+{
+    return width <= MAX_DEVICE_SIDE && height <= MAX_DEVICE_SIDE;
+}
+
+/* Finds the first attached Z-buffer, keeping the reference the enumeration
+   gave it; releases the others. */
+static HRESULT __stdcall FindAttachedZBuffer(void* surface, DWORD* desc, void* context)
+{
+    DWORD own[SD_DWORDS];
+    void** found = (void**)context;
+    if (!desc) {
+        memset(own, 0, sizeof(own));
+        own[SD_SIZE] = sizeof(own);
+        desc = ((Call1)SLOT(surface, 22))(surface, (DWORD)own) == 0 ? own : NULL;
+    }
+    if (!*found && desc && (desc[SD_CAPS] & DDSCAPS_ZBUFFER)) {
+        *found = surface;
+        return 0; /* DDENUMRET_CANCEL */
+    }
+    ((RefProc)SLOT(surface, 2))(surface);
+    return 1;
+}
+
+/*
+ * AddAttachedSurface on a real surface. A surface takes one Z-buffer; the game
+ * attaches a new one whenever it builds a render target, and releases only
+ * its own reference to the old one, which stays attached. A second render
+ * target on the same surface (SetFullscreenDisplayMode 0x4ca900 returns
+ * before releasing the old chain when the saved mode index is past the end of
+ * the mode list) then fails with DDERR_CANNOTATTACHSURFACE and leaves the game
+ * without a render target. Detach the old Z-buffer and attach the new one.
+ */
+HRESULT AttachSurface(void* surface, void* attached,
+                      HRESULT(__stdcall* attach)(void*, void*))
+{
+    HRESULT result = attach(surface, attached);
+    DWORD desc[SD_DWORDS];
+    void* old = NULL;
+    HRESULT detached;
+
+    if (result != DDERR_CANNOTATTACHSURFACE_ || !EmulatesFullscreen())
+        return result;
+    memset(desc, 0, sizeof(desc));
+    desc[SD_SIZE] = sizeof(desc);
+    if (((Call1)SLOT(attached, 22))(attached, (DWORD)desc) || !(desc[SD_CAPS] & DDSCAPS_ZBUFFER))
+        return result;
+    ((Call2)SLOT(surface, 9))(surface, (DWORD)&old, (DWORD)FindAttachedZBuffer);
+    if (!old)
+        return result;
+    detached = ((Call2)SLOT(surface, 8))(surface, 0, (DWORD)old);
+    ((RefProc)SLOT(old, 2))(old);
+    if (detached == 0)
+        result = attach(surface, attached);
+    LogLine("present: surface %p already had Z-buffer %p attached; detach -> 0x%08lx, attach %p "
+            "-> 0x%08lx", surface, old, detached, attached, result);
+    return result;
 }
 
 void* RealSurface(void* surface)
@@ -346,18 +422,32 @@ static ULONG __stdcall PrimaryAddRef(void* self)
     return InterlockedIncrement(&((EmulatedPrimary*)self)->references);
 }
 
+/*
+ * Releasing a real flip chain's primary destroys its back buffer, and with it
+ * the Z-buffer the game attached there (PCRenderTarget releases only its own
+ * reference). Drop our reference and every one GetAttachedSurface handed out,
+ * so the back buffer and its Z-buffer go with the primary instead of leaking
+ * at every mode switch. A reference someone else still holds (a Direct3D
+ * device) keeps the surface alive until it is released.
+ */
 static ULONG __stdcall PrimaryRelease(void* self)
 {
     EmulatedPrimary* primary = (EmulatedPrimary*)self;
     LONG left = InterlockedDecrement(&primary->references);
     if (left == 0) {
-        if (primary->back)
-            ((RefProc)SLOT(primary->back, 2))(primary->back);
+        ULONG backLeft = 0;
+        if (primary->back) {
+            LONG owned = 1 + primary->backHandouts;
+            do
+                backLeft = ((RefProc)SLOT(primary->back, 2))(primary->back);
+            while (--owned > 0 && backLeft != 0);
+        }
         ((RefProc)SLOT(primary->front, 2))(primary->front);
         if (s_primary == primary)
             s_primary = NULL;
+        LogLine("present: released the emulated primary (back buffer %p: %lu references left)",
+                primary->back, backLeft);
         HeapFree(GetProcessHeap(), 0, primary);
-        LogLine("present: released the emulated primary");
     }
     return left;
 }
@@ -449,6 +539,7 @@ static HRESULT __stdcall PrimaryGetAttachedSurface(void* self, DWORD* caps, void
     EmulatedPrimary* primary = (EmulatedPrimary*)self;
     if (primary->back && (caps[0] & DDSCAPS_BACKBUFFER)) {
         ((RefProc)SLOT(primary->back, 1))(primary->back);
+        InterlockedIncrement(&primary->backHandouts);
         *out = primary->back;
         return 0;
     }
