@@ -6339,9 +6339,14 @@ and `tests/test_graphics_state.py` names the new symbols.
 ### Fixed by retail but kept: `.bss` order
 
 These statics have a role the accesses fix, but each object holds other
-`.bss` symbols. VC6 orders `.bss` by name, so the renames were applied, made
-AuralScape, EcoSystem, TrackOverlay and bikerace BSS-ORDER in objproof, and
-were reverted ([the 2026-11-29 note](#kept-placeholders)). The roles stay in
+`.bss` symbols. VC6 places an object's `.bss` symbols in an order that
+depends on their names but is not alphabetical: every object with the
+Math3D.h set lays out `kVec3Zero`, `kVec3ZAxis`, `kVec3XAxis`, `kVec3YAxis`
+in that order, and AuralScape puts ListenerPositions before
+ListenerDistances (most likely the compiler's symbol hashing; inferred). The
+renames were applied, made AuralScape, EcoSystem, TrackOverlay and bikerace
+BSS-ORDER in objproof, and were reverted; choosing names for the order they
+hash to would be naming for the compiler, not from evidence ([the 2026-11-29 note](#kept-placeholders)). The roles stay in
 the declarations' comments:
 
 | Static | Role | Accesses |
@@ -6368,8 +6373,8 @@ the declarations' comments:
   DirectInput's own name.
 - `UnknownKrustyUIVector`, `UnknownSoultreeStaticVector` and
   `UnknownFilterKeys` are the types of named `.bss` statics. A static's
-  decorated name spells its type, so a type rename changes the names VC6
-  orders `.bss` by, as a static's rename does (not tried here). `g_FilterKeys` is only cleared and given
+  decorated name spells its type, so a type rename changes the names VC6's
+  `.bss` order depends on, as a static's rename does (not tried here). `g_FilterKeys` is only cleared and given
   its size, 24, by the PCGame constructor (0x004bfbd9, 0x004bfbe5); nothing
   passes it to SystemParametersInfo.
 - `kOwnerUnknown102`, the `UnknownVirtualSlotN` slots and the `Unknown*`
