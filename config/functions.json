@@ -71,7 +71,7 @@
     "0x004049d0": {
       "unit": "src/krusty2/BackgroundImage.cpp",
       "diagnosis": "S",
-      "reason": "zero register: VC6 caches 0 in edi (`xor edi, edi` +0x17) for two stores retail makes with immediates (VC6_ZERO_REGISTER), and with edi taken the region loop reloads surface's home three times (+0x15d, +0x1a2, +0x207): 222 instructions against 219",
+      "reason": "zero register: VC6 caches 0 in edi (`xor edi, edi` +0x17) for two stores retail makes with immediates (compiler/ZERO_REGISTER), and with edi taken the region loop reloads surface's home three times (+0x15d, +0x1a2, +0x207): 222 instructions against 219",
       "doc": "BACKGROUNDIMAGE.md#getdc",
       "note": "block layout as retail; VC6 caches 0 in edi (`xor edi, edi`, `mov [esp + N], edi`) where retail stores immediates, which moves the region loop's registers; two counted zero stores (`surface`'s home, `copyDcNext`) with `edi` already pushed meet the cache threshold ([ZERO_REGISTER](compiler/ZERO_REGISTER.md))",
       "measured": {"symbol": "?GetDc@BackgroundImage@@QAEHPAPAXPAUCameraRect@@HHPAH21@Z", "object": "BackgroundImage.obj", "score": 0.807, "size": 678, "first_divergence": {"offset": 23, "retail": "mov dword ptr [esp + 8], 0", "built": "xor edi, edi"}, "shape": {"kind": "structural", "insns": [222, 219], "diffs": [53, 52, 19, 21], "calls": true, "misreads": null}}
@@ -442,7 +442,7 @@
     "0x00457480": {
       "unit": "src/krusty2/EcoSystem.cpp",
       "diagnosis": "S",
-      "reason": "constant register: VC6 caches 1 in edi (`mov edi, 1` +0x1fe) for `method = 1` and `i = 1` where retail stores the immediates (+0x206, +0x25b); two counted stores with edi already pushed meet VC6's threshold (VC6_ZERO_REGISTER, reproduced by a probe)",
+      "reason": "constant register: VC6 caches 1 in edi (`mov edi, 1` +0x1fe) for `method = 1` and `i = 1` where retail stores the immediates (+0x206, +0x25b); two counted stores with edi already pushed meet VC6's threshold (compiler/ZERO_REGISTER, reproduced by a probe)",
       "doc": "ECOSYSTEM.md#ecosystemreadest",
       "note": "3 code diffs: `mov edi, 1 ; mov [esi + 0x30], edi` vs `mov dword ptr [esi + 0x30], 1`; `mov [esp + N], edi` vs `mov dword ptr [esp + N], 1` (the constant 1 of `method = 1` / `i = 1` kept in `edi`); VC6 over-caches: two counted stores with `edi` already pushed for the string expansions, reproduced by a probe ([ZERO_REGISTER](compiler/ZERO_REGISTER.md))",
       "measured": {"symbol": "?ReadEst@EcoSystem@@QAEHPADPAVFileStream@@@Z", "object": "EcoSystem.obj", "score": 0.997, "size": 2629, "first_divergence": {"offset": 510, "retail": null, "built": "mov edi, 1"}, "shape": {"kind": "structural", "insns": [793, 792], "diffs": [3, 3, 3, 3], "calls": true, "misreads": null}}
@@ -1259,7 +1259,7 @@
       "diagnosis": "S",
       "reason": "operand order: the trivial-reject test ANDs outcodes[c0] & outcodes[c1] and tests outcodes[c2] in ours, where retail ANDs outcodes[c1] & outcodes[c2] and tests outcodes[c0] (+0x31e..+0x32c), and one product takes its two differences the other way round (+0x3a6..+0x3b2): the 7 operands that read other values than retail's; the rest is registers and frame slots (7 of 518 instructions differ, none once both are masked)",
       "doc": "TERRAINSHADOW.md#buildshadowvertices",
-      "note": "3 instructions: the trivially-rejected test pairs outcodes[c1] & outcodes[c2] and tests c0 in retail, c0 & c1 then c2 in the build (no source order moves it); the shape and the forms tried are in [TERRAINSHADOW.md](TERRAINSHADOW.md#buildshadowvertices) and FAR_MISS_TRIAGE row 88",
+      "note": "3 instructions: the trivially-rejected test pairs outcodes[c1] & outcodes[c2] and tests c0 in retail, c0 & c1 then c2 in the build (no source order moves it); the shape and the forms tried are in [TERRAINSHADOW.md](TERRAINSHADOW.md#buildshadowvertices) and MATCHING's far-miss triage row 88",
       "measured": {"symbol": "?BuildShadowVertices@TerrainShadow@@UAEXXZ", "object": "TerrainShadow.obj", "score": 0.99, "size": 1788, "first_divergence": {"offset": 798, "retail": "mov edi, dword ptr [ebp + ecx*4 - 0xe84]", "built": "mov edi, dword ptr [ebp + edx*4 - 0xe84]"}, "shape": {"kind": "structural", "insns": [518, 518], "diffs": [7, 3, 4, 0], "calls": true, "misreads": 7}}
     },
     "0x0050b080": {

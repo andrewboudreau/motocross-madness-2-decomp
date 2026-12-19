@@ -6089,7 +6089,7 @@ the last slot a unit calls ([UNITS](UNITS.md#directx-interfaces)).
 Five typedef aliases give way to the class they named. Only mangled names
 change: every object is IDENTICAL, NAME-ONLY or COMDAT-ORDER, and bindings,
 calibration cases, fixtures and pins were rekeyed. The copies and aliases
-that stay, and why, are in ORIGINAL_UNITS.
+that stay, and why, are in UNITS.
 
 | Old name | Name | Tier | Evidence |
 | --- | --- | --- | --- |

@@ -97,7 +97,7 @@ def classify(a: list[str], b: list[str]) -> list[dict]:
 
 
 def hint(slip: dict, kinds: list[str], stores: list[list]) -> str:
-    """The rule (VC6_PATTERN_CORPUS section 6) that predicts retail's form."""
+    """The rule (compiler/PATTERN_CORPUS section 6) that predicts retail's form."""
     k = slip['kind']
     if k == 'ours dup, retail load':
         if kinds[0] != 'frame':

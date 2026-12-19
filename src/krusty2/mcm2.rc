@@ -1,6 +1,6 @@
 // Resources of mcm2.exe: the application icon and the version information.
 // The icon file is not part of the source tree: the game build rebuilds it
-// from the user's copy of the game (docs/GAME_BUILD.md#resources).
+// from the user's copy of the game (docs/BUILDING.md#resources).
 
 #include "afxres.h"
 

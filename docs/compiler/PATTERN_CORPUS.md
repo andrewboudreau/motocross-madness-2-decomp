@@ -34,7 +34,7 @@ holds zero (`xor eax, eax ; cmp edx, eax`) when the zero is a constant that
 is never redefined. Two cases produce it: a zero store later in the function
 on every path, and a local initialised to 0 that is never assigned again
 (the "register variable initialised to the constant" case of
-VC6_ZERO_REGISTER). When the zero is a variable that is redefined on some
+compiler/ZERO_REGISTER). When the zero is a variable that is redefined on some
 path, VC6 tests with `test r, r` instead and does not reuse the register.
 
 | probe | code |
@@ -64,7 +64,7 @@ that is never redefined, or make it a variable that is redefined.
 Griddraw `0x00480ad0` was listed here and is now exact, but not through
 this rule: retail's eax zero came from the count expressions
 (`ranges[block].end - ranges[block - 1].end` rather than `- vertexStart`),
-see VC6_ZERO_REGISTER's Griddraw entry.
+see compiler/ZERO_REGISTER's Griddraw entry.
 
 ## 2. A loop bottom of `jcc exit ; jmp top`
 

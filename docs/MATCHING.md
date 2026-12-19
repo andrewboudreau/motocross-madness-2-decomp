@@ -207,7 +207,7 @@ Frame slots:
 - Class (a) slot differences were homes in dead argument slots, which VC6
   hands out in the order of the arguments' first use in the source (Cube
   `0x0043d230`, GUIManager::SetUp `0x004853b0`, SphereInFrustum `0x0052fbb0`;
-  VC6_FRAME_LAYOUT fact 9).
+  compiler/FRAME_LAYOUT fact 9).
 - A slot order the scan calls "differs" can come from a reference VC6
   duplicates into branches: the LOGFONT face-name address written in both
   branches raises its uses per byte (TrackOverlay loader `0x005194b0`,
@@ -226,7 +226,7 @@ Frame slots:
 - Only displacement sizes differ: read the `/FAs` symbol table for which
   sibling-block locals share a slot, then move one block's output to the
   enclosing scope (RunSteps `0x00502f60`,
-  [MATCHING](#physics-reconstruction-and-verification); VC6_FRAME_LAYOUT fact 4).
+  [MATCHING](#physics-reconstruction-and-verification); compiler/FRAME_LAYOUT fact 4).
 
 x87 operand and term order:
 - Retail loads the newer leaf first. Local pointers to the point (MoveBox
@@ -234,7 +234,7 @@ x87 operand and term order:
   before the product (TireBuildFrame `0x00515880`, DrawableGridNode::ReadNode
   `0x0047e600`) and an early assignment of the younger integer local at the
   top of the function (Scene::ReadStaticModels `0x004ecd60`,
-  GatherModelTriangles `0x0042c260`) set the age (VC6_OPERAND_ORDER 1.2).
+  GatherModelTriangles `0x0042c260`) set the age (compiler/OPERAND_ORDER 1.2).
 - Optimised-away code still ages leaves. When retail needs an operand to be
   older, look for the computation a sibling performs and discards
   (WorldToLocalDirection `0x004fd710` inverts with its sibling's InvertRigid).
@@ -253,13 +253,13 @@ x87 operand and term order:
   `0x004fe8a0`).
 - One component of a stack aggregate in the other x87 form: look for how
   that component alone was stored (SoultreeMergeContacts `0x0043aa30`,
-  VC6_PATTERN_CORPUS rule 6). A copy's y stored after the z `fstp`: sum
+  compiler/PATTERN_CORPUS rule 6). A copy's y stored after the z `fstp`: sum
   through a helper that returns through the three-float constructor
   (SoultreeRefreshContacts `0x0043ad80`,
   [MATCHING.md](#collisionpoint-and-projectedshadow-source-shapes)).
 - A term order that follows a count of local definitions: name values the
   function really uses before the expression (PoseRotation `0x004a7fd0`,
-  VC6_OPERAND_ORDER 2.4). Locals of an inline helper and of the caller body do
+  compiler/OPERAND_ORDER 2.4). Locals of an inline helper and of the caller body do
   not count alike; when a count lever works only as dead locals, try the
   helper forms the codebase already uses (Wrecker slot 10 `0x005306e0` reads
   the translation into scalars as soultree.cpp's InvertRigid does,
@@ -352,7 +352,7 @@ Register choice:
   gives retail's row-exit pointer (LoadTexturesAndCoords `0x0043e0b0`).
 - A by-value copy of an operand and one inline helper for every use change
   leaf age and the register base together (CollisionObject::HullVsHull
-  `0x00436720`, VC6_OPERAND_ORDER).
+  `0x00436720`, compiler/OPERAND_ORDER).
 - A local matrix whose elements retail loads before the vector in every row
   of a transform was written through the accessor (`basis(0, 0) = v.x;`):
   member and `m[r][c]` stores make the elements older leaves
@@ -376,7 +376,7 @@ Register choice:
   different value ([PROCIRCUIT](PROCIRCUIT.md)).
 - esi/edi swapped around a pointer the loop reassigns: keep the new value in
   its own variable and copy it back (`picked`, then `entry = picked`), the
-  register priority split of VC6_OPERAND_ORDER. In Scene::Tick `0x004eab00`
+  register priority split of compiler/OPERAND_ORDER. In Scene::Tick `0x004eab00`
   ([SCENEMANAGER](SCENEMANAGER.md)) it closed the function together with one
   function-scope counter shared by two loops, which gives retail's single
   counter slot; neither alone was enough. It also applies when a loop-carried
@@ -919,7 +919,7 @@ would plausibly write, singled out by the bytes).
    `y*y + (x*x + z*z)` 2201 and `x*x + (y*y + z*z)` 2202 aligned). Written
    inline instead of through a reference helper, all twelve shapes and the
    accumulated form lose 130 instructions (206 differing). Restating `to` at
-   the top of one arm of each byte lerp (VC6_MATCHING's bool-in-bl lever,
+   the top of one arm of each byte lerp (MATCHING's bool-in-bl lever,
    64 combinations) is inert in the latch arm and worse in the others
    (2111-2198 aligned). The `(len + 50)^2` store already precedes the
    AllowWarping test (KbWithinWarpBandOf); what is left there is where VC6

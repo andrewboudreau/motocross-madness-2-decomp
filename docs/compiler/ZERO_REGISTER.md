@@ -240,7 +240,7 @@ value in one function:
   `return` moves even the entry zero register to `ebx`). Writing the pose
   lerps with the member read (`c - interpSource->poseParam`) gives retail's
   allocation: VC6 recomputes `c - b` there, and the constant webs then lose
-  the tail registers to `b` and `c`. See VC6_PATTERN_CORPUS section 7 and
+  the tail registers to `b` and `c`. See compiler/PATTERN_CORPUS section 7 and
   the KrustyBike near-miss sample header.
 
 - Vehicle slot 49 `0x0052a940`: retail's `xor ebx, ebx` right after the

@@ -6,7 +6,7 @@
 #   * pinned x86-64 wibo; apt: clang-cl/lld, unzip, binutils, make, g++
 #   * private bundle (VC98 tree + mcm2.exe) from MCM2_PRIVATE_BUNDLE_URL,
 #     verified and installed by tools/install_private_bundle.py into
-#     $MCM2_PRIVATE_ROOT (default ~/.cache/mcm2-private) - see docs/TOOLCHAIN.md
+#     $MCM2_PRIVATE_ROOT (default ~/.cache/mcm2-private) - see docs/BUILDING.md
 #   * toolchains/vc6sp3 and work/game symlinked into this checkout/worktree
 #   * tools/vc6_acceptance.py: real CL.EXE compile under the selected runner
 #   * make analyze, so analysis/ exists when the session starts
@@ -187,7 +187,7 @@ if [ -n "${MCM2_PRIVATE_BUNDLE_URL:-}" ] && ! installed; then
   fi
   rm -f "$zip"
 elif [ -z "${MCM2_PRIVATE_BUNDLE_URL:-}" ] && ! installed; then
-  fail "MCM2_PRIVATE_BUNDLE_URL is not set; VC6 and mcm2.exe unavailable (docs/TOOLCHAIN.md)"
+  fail "MCM2_PRIVATE_BUNDLE_URL is not set; VC6 and mcm2.exe unavailable (docs/BUILDING.md)"
 fi
 
 if installed; then
