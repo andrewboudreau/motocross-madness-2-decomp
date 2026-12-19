@@ -57,7 +57,7 @@
   "__real@4@400effff000000000000": "0x00551090",
   "__real@4@bfff8000000000000000": "0x00550810",
   "_c_dfDIJoystick": "0x00558f00",
-  "_s_UnknownEffectCount": "0x00689958",
+  "_s_effectCount": "0x00689958",
   "_sprintf": "0x00534aaf",
   "??0KeyboardDevice@@QAE@XZ": "0x00489e30",
   "??1PCKeyboardDevice@@UAE@XZ": "0x004c4400",

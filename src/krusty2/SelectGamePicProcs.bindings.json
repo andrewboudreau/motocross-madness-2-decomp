@@ -334,7 +334,7 @@
   "_kVec3Zero": "0x00689ce8",
   "_qsort": "0x00534426",
   "_rand": "0x00534c1b",
-  "_s_UnknownStatic573c0c": "0x00573c0c",
+  "_s_settingsSendCounter": "0x00573c0c",
   "_sprintf": "0x00534aaf",
   "_srand": "0x00534c0e",
   "_strncat": "0x00536b60",

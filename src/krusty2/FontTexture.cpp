@@ -120,8 +120,8 @@ FontTexture* FontTexture::Load(const char* name, const char* path, const char* t
             stream->Read(&code, 4, 1);
             stream->Read(rect, 4, 4);
             font->SetCell(i, new(__FILE__, 166) CharacterCell(code,
-                Rectangle2D(rect[g_UnknownGlobal57972c], rect[g_UnknownGlobal568468], rect[g_UnknownGlobal56846c],
-                            rect[g_UnknownGlobal568470])));
+                Rectangle2D(rect[g_rectX1Index], rect[g_rectY1Index], rect[g_rectX2Index],
+                            rect[g_rectY2Index])));
         }
         texture = TerrainLoadTexture(manager, textureName, format, NULL, 0, 5, 6, textures, 0x80, 0xff00ff, 1, 0);
         if (texture) {

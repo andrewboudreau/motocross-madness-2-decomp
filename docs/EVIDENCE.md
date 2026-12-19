@@ -46,7 +46,7 @@ and a declared global's type are inferred. Bitfields are filtered by the bits
 an access touches. Test: `tests/test_name_evidence.py` (synthetic PE).
 
 ```bash
-PYTHONPATH=. python tools/name_evidence.py s_UnknownEffectCount Game::LpNetworkInterface \
+PYTHONPATH=. python tools/name_evidence.py s_effectCount Game::LpNetworkInterface \
     --layout work/layout/layout.json --linked-data work/linked-data/report.json
 ``` The legacy queue's clang validation labels do not include the
 VC6 matrix; see [matching status](MATCHING.md).

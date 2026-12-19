@@ -6309,3 +6309,82 @@ only when the call site's object type is known.
   ConstraintMethodCollisionModel 2: retail calls through those offsets from
   many unrelated classes (14 to 51 sites each), and none of the sites seen so
   far is typed as one of these classes. They keep their names.
+
+## Names from retail accesses (2026-12-19)
+
+`tools/name_evidence.py` ([EVIDENCE](EVIDENCE.md#generated-evidence)) lists
+every retail instruction that reads, writes or takes the address of a global
+or a member, in all 4,656 functions of `.text`, not only the bound ones. It
+was run over the 57 `Unknown` data symbols the bindings name and over the 318
+(class, member) pairs of the 184 distinct `field_0x` names in the VC6 layout
+(`tools/layout_report.py`, rebuilt for this pass). A name was given only where
+the accesses fix one meaning. Every function cited below is an exact match
+(strict census score 1.0), so its source reads as retail does.
+
+| Owner | Old | New | Tier | Evidence |
+| --- | --- | --- | --- | --- |
+| Rectangle2DState.cpp (.bss 0x0057972c) | `g_UnknownGlobal57972c` | `g_rectX1Index` | 2 | Zero-initialised. Its only access in retail is FontTexture::Load's load at 0x00467547 (`0x004673d0`), which indexes the four rectangle floats a font cell file holds and passes the float as Rectangle2D's x1 (the constructor, `0x004e8ad0`, called at 0x0046755b). No store, no other reference. |
+| Rectangle2DState.cpp (.data 0x00568468) | `g_UnknownGlobal568468` | `g_rectY1Index` | 2 | Holds 1; the same function's only load (0x00467540) gives the y1 argument. |
+| Rectangle2DState.cpp (.data 0x0056846c) | `g_UnknownGlobal56846c` | `g_rectX2Index` | 2 | Holds 2; the load at 0x00467532 gives x2. |
+| Rectangle2DState.cpp (.data 0x00568470) | `g_UnknownGlobal568470` | `g_rectY2Index` | 2 | Holds 3; the load at 0x0046752c, the first pushed, gives y2. |
+| SelectGamePicProcs.cpp (.data 0x00573c0c) | `s_UnknownStatic573c0c` | `s_settingsSendCounter` | 2 | Holds 2. MultiPlayerDlg::SendSettings (`0x004f2b90`) increments it (0x004f2c89) and sends `kNetLobbySettings` only when it reaches 2, then clears it (0x004f2ea0, after NetworkInterface::Send). MultiPlayerDlg::HandleEvent (`0x004f4520`) sets it to 2 as it resets the network race (0x004f486d), so the next call sends. Nothing else touches it. |
+| PCInputDeviceType.cpp (.bss 0x00689958) | `s_UnknownEffectCount` | `s_effectCount` | 2 | PCJoystickDevice::EnumEffects (`0x004c4190`, "JoystickDevice::EnumEffects ('%s')") clears it before IDirectInputDevice7A::EnumEffects and returns it through `count`; EnumEffectsCallback (`0x004c4260`) stores each effect at that index, increments it and stops at 32. |
+| overlay.cpp (.bss 0x00689110) | `g_UnknownOverlayTexture689110` | `s_sharedOverlayTexture` | 2 | Overlay::Attach (`0x004b5f50`) creates it once as a 256x256 PCTextureMap, clears it and stores it in `sharedTexture`; later overlays take it with AddRef. ~Overlay (`0x004b5ec0`) clears it when the last Release returns 0. A file static (no external symbol), so `s_`. |
+
+PCInputDeviceType.obj, overlay.obj and Rectangle2DState.obj each hold one
+`.bss` symbol, so the renames cannot reorder it: objproof finds the five
+objects NAME-ONLY and every other object IDENTICAL. The bindings were rekeyed
+and `tests/test_graphics_state.py` names the new symbols.
+
+### Fixed by retail but kept: `.bss` order
+
+These statics have a role the accesses fix, but each object holds other
+`.bss` symbols. VC6 orders `.bss` by name, so the renames were applied, made
+AuralScape, EcoSystem, TrackOverlay and bikerace BSS-ORDER in objproof, and
+were reverted ([the 2026-11-29 note](#kept-placeholders)). The roles stay in
+the declarations' comments:
+
+| Static | Role | Accesses |
+| --- | --- | --- |
+| `s_UnknownListenerPositions5776f8`, `s_UnknownListenerDistances57772c` (AuralScape.cpp) | each listener's position and its distance to the emitter being placed | PickEmittersToPlay only |
+| `s_UnknownEmitterCount577734` (AuralScape.cpp) | the next SoundEmitter serial number | the SoundEmitter constructor's `serialNumber = s++` |
+| `s_UnknownStatic578e8c` (bikerace.cpp) | the replay recorder's last tick time | BikeRace::RecordFrame (`0x00421d50`) only: 4 stores, 7 reads |
+| `g_UnknownGlobal59aefc`, `59af00`, `59af0c`, `59af10`, `59af14` (EcoSystem.cpp) | textures preloaded; the view matrix; geometry blocks alive; textures preloaded (count); the active detail table | as the comments say; `59af10` is also read by BaseQuarryEvent::LoadEventObjects |
+| `s_UnknownGlobal68a448` (TrackOverlay.cpp) | the speedometer value held while airborne | InstrumentOverlay::Render3D (`0x00518940`, unbound) only |
+
+### Left, with the reason
+
+- `g_UnknownGlobal59ae88` (dlgprocs), `g_UnknownGlobal689e04`
+  (SelectGamePicProcs), `s_UnknownGlobal57ee98` and the `s_UnknownVector*`
+  statics other than TrackOverlay's `68a410` and TypeRegistry's `68a480`:
+  only stored (the vectors by their initialisers).
+- `s_UnknownGlobal57ee94` (cubedraw): read and freed by ~DrawableCube only;
+  nothing allocates it. `s_UnknownFile65b4ac` (Game): the constructor stores
+  NULL and the destructor closes it if set; nothing opens it.
+- `s_UnknownGlobal68a440`, `s_UnknownGlobal68a444` (TrackOverlay),
+  `g_UnknownGlobal6886e4` (NetThread): read as flags, never set.
+- `UnknownZoneLobbyGuid0`..`3`, `UnknownZoneScoreGuid`: no code or data
+  reference, and the VC6 headers do not hold their values. `GUID_Unknown` is
+  DirectInput's own name.
+- Members: of the 318 pairs, 159 have no access through a typed register,
+  112 are only written, 15 share their storage with named members (union
+  arms and bitfields) and are read, and 32 have a read or an address use.
+  Those 32 are the cases [W6 T7](#placeholder-pass-w6-t7) and the
+  [2026-11-29 pass](#kept-placeholders) already explain (freed-only
+  pointers, a function pointer and a profile field nothing reads, a camera
+  file's last value per record, a SoundGroup pointer only cleared, an unused
+  TextureMapList, constructor-only vectors and an identity matrix copied in
+  with `rep movsd`, the views' blobs), so none is renamed. ParticleManager's
+  `field_0x34` hit is `particles[i - 1]` (`[ecx + eax*4 + 0x3c]`): an indexed
+  access only overlaps the pad. The union arms stay by policy
+  ([Wave 20](#wave-20-comparators-race-result-records-lobby-messages-and-read-backed-fields)).
+  Of the bitfields, VideoCard's `field_0x70_bit1` and `_bits` have no
+  access that touches their bits; SoundEmitter's `field_0x1a0_bit2` is set by
+  Create when the emitter is not 3D, has flag 4 or is 2D, and its readers
+  (CompareWaitingEmitters, the waiting count) compare it with the free 3D
+  buffers, so no single reading fits both and it stays.
+- Coverage: 31 of the 90 classes with a silent member are never reached
+  through a typed register (SDK structures on the stack, network and replay
+  records passed as `void*`, the views), so for them "no access" means the
+  tool cannot see one, not that retail has none; `--any-base` lists
+  candidate accesses by offset for such a class.

@@ -24,8 +24,8 @@ EXE = Path(os.environ.get('MCM2_EXE', ROOT / 'work/game/mcm2.exe'))
 class GraphicsStateTests(unittest.TestCase):
     def test_font_rectangle_indices_storage_and_actual_loader_reads(self):
         self.assert_data_provider('Rectangle2DState', {
-            'g_UnknownGlobal57972c': 4, 'g_UnknownGlobal568468': 4,
-            'g_UnknownGlobal56846c': 4, 'g_UnknownGlobal568470': 4,
+            'g_rectX1Index': 4, 'g_rectY1Index': 4,
+            'g_rectX2Index': 4, 'g_rectY2Index': 4,
         })
         retail = PEImage(EXE)
         # Complete absolute-DWORD scan: each cell has one encoded load in the

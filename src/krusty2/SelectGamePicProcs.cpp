@@ -482,7 +482,10 @@ void MultiPlayerDlg::SendStartMessage(short start)
         FillRacerSlots();
 }
 
-static int s_UnknownStatic573c0c = 2;
+// SendSettings sends the lobby settings only when the incremented counter
+// reaches 2, then clears it. HandleEvent sets it to 2 as it resets the
+// network race, so the next call sends.
+static int s_settingsSendCounter = 2;
 
 void MultiPlayerDlg::SendSettings()
 {
@@ -506,7 +509,7 @@ void MultiPlayerDlg::SendSettings()
                 list->SelectRow(selection);
         }
     }
-    if (++s_UnknownStatic573c0c >= 2) {
+    if (++s_settingsSendCounter >= 2) {
         LpGame->mode.raceSettings.networkPlayerCount = g_LobbyRemotePlayerCount + 1;
         LpGame->playerCount = LpGame->mode.raceSettings.networkPlayerCount;
         LpGame->networkAiRacerCount = LpGame->mode.raceSettings.multiplayerAiRacerCount;
@@ -540,7 +543,7 @@ void MultiPlayerDlg::SendSettings()
         strncat(message.trackName, game->mode.raceSettings.trackName, 0x3f);
         LpGame->LpNetworkInterface->Send(kNetLobbySettings, &message, sizeof(message),
                                                                    LpGame->LpNetworkInterface->localPlayer, 0);
-        s_UnknownStatic573c0c = 0;
+        s_settingsSendCounter = 0;
     }
 }
 
@@ -1061,7 +1064,7 @@ void MultiPlayerDlg::HandleEvent(DialogEvent* event)
         } else if (LpGame->shortNetPacketIntervalSeconds > 0.2f) {
             LpGame->shortNetPacketIntervalSeconds = 0.2f;
         }
-        s_UnknownStatic573c0c = 2;
+        s_settingsSendCounter = 2;
         LpGame->mode.ResetNetworkRace();
         if (openingMenu != 0x868)
             LpGame->eventManager->ResetEntries();

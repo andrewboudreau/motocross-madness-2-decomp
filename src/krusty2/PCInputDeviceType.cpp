@@ -781,7 +781,7 @@ int PCJoystickDevice::IsEffectPlaying(int effect)
 }
 
 // Effects stored by the enumeration callback.
-static int s_UnknownEffectCount;
+static int s_effectCount;
 
 // The enumeration callback, below EnumEffects.
 static int __stdcall EnumEffectsCallback(const DIEffectInfo* info, void* context);
@@ -801,10 +801,10 @@ int PCJoystickDevice::EnumEffects(DIEffectInfo* effects, int* count)
     char text[256];
     sprintf(text, "ForceFeedback Joystick Detected\nJoystickDevice::EnumEffects ('%s')\n",
             deviceInfo.productName);
-    s_UnknownEffectCount = 0;
+    s_effectCount = 0;
     if (device->EnumEffects(EnumEffectsCallback, effects, 0) < 0)
         return 0;
-    *count = s_UnknownEffectCount;
+    *count = s_effectCount;
     return 1;
 }
 
@@ -816,13 +816,13 @@ static int __stdcall EnumEffectsCallback(const DIEffectInfo* info, void* context
     DIEffectInfo* effects = (DIEffectInfo*)context;
     if (!effects)
         return DIENUM_STOP;
-    effects[s_UnknownEffectCount] = *info;
+    effects[s_effectCount] = *info;
     char typeName[260];
-    GetForceFeedbackEffectName(effects[s_UnknownEffectCount].guid, typeName);
+    GetForceFeedbackEffectName(effects[s_effectCount].guid, typeName);
     char text[528];
-    sprintf(text, "\t '%s' '%s'\n", typeName, effects[s_UnknownEffectCount].name);
-    s_UnknownEffectCount++;
-    return s_UnknownEffectCount < 32;
+    sprintf(text, "\t '%s' '%s'\n", typeName, effects[s_effectCount].name);
+    s_effectCount++;
+    return s_effectCount < 32;
 }
 
 void PCJoystickDevice::ReleaseEffects()

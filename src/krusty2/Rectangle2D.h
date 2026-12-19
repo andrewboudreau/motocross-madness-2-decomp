@@ -40,9 +40,9 @@ public:
 
 // Globals holding 0, 1, 2 and 3: FontTexture::Load reads a font cell's
 // rectangle through them, in x1, y1, x2, y2 order.
-extern int g_UnknownGlobal57972c;
-extern int g_UnknownGlobal568468;
-extern int g_UnknownGlobal56846c;
-extern int g_UnknownGlobal568470;
+extern int g_rectX1Index;
+extern int g_rectY1Index;
+extern int g_rectX2Index;
+extern int g_rectY2Index;
 
 #endif

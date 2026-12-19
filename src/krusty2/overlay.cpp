@@ -16,7 +16,7 @@
 
 // The 256x256 texture every overlay shares (sharedTexture); only this file
 // uses it.
-static TextureMap* g_UnknownOverlayTexture689110;
+static TextureMap* s_sharedOverlayTexture;
 
 Overlay::Overlay(int flags, int layOutOnRender) : GameObject(flags)
 {
@@ -41,7 +41,7 @@ Overlay::~Overlay()
     if (sharedTexture) {
         int count = sharedTexture->Release();
         if (count == 0)
-            g_UnknownOverlayTexture689110 = NULL;
+            s_sharedOverlayTexture = NULL;
     }
     if (textService) {
         delete textService;
@@ -88,19 +88,19 @@ Overlay* Overlay::Attach(RenderTarget* target, TextureMap* texture,
 
     iconService = CreateOverlayIconService();
 
-    if (!g_UnknownOverlayTexture689110) {
-        g_UnknownOverlayTexture689110 =
+    if (!s_sharedOverlayTexture) {
+        s_sharedOverlayTexture =
             new(__FILE__, 107) PCTextureMap(LpGame->textureManager, 1);
-        g_UnknownOverlayTexture689110->CreateSurface(NULL, 0x100, 0x100, 0x100, 0x100,
+        s_sharedOverlayTexture->CreateSurface(NULL, 0x100, 0x100, 0x100, 0x100,
                                                      Target()->surfacePixelFormat, Target()->surfacePixelFormat,
                                                      NULL, 8, NULL, 1, 0, 5, 6, NULL, 0x80, 0xff00ff);
-        void* bits = g_UnknownOverlayTexture689110->LockSurface(NULL, NULL, 0);
-        memset(bits, 0, PixelFormatBytesPerPixel(g_UnknownOverlayTexture689110->mapFormat) << 16);
-        g_UnknownOverlayTexture689110->UnlockSurface(NULL);
-        sharedTexture = g_UnknownOverlayTexture689110;
+        void* bits = s_sharedOverlayTexture->LockSurface(NULL, NULL, 0);
+        memset(bits, 0, PixelFormatBytesPerPixel(s_sharedOverlayTexture->mapFormat) << 16);
+        s_sharedOverlayTexture->UnlockSurface(NULL);
+        sharedTexture = s_sharedOverlayTexture;
     } else {
-        sharedTexture = g_UnknownOverlayTexture689110;
-        g_UnknownOverlayTexture689110->AddRef();
+        sharedTexture = s_sharedOverlayTexture;
+        s_sharedOverlayTexture->AddRef();
     }
     return this;
 }
