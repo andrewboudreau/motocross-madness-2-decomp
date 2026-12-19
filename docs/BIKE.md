@@ -116,7 +116,7 @@ In source order. Exact unless the entry says otherwise.
 
 ### ApplyCollisionEvent
 
-`0x00405190`. Not exact: 1758/2874 (2865 bytes against 2874), 710 of 742
+`0x00405190`. Not exact: 1771/2874 (2865 bytes against 2874), 712 of 742
 instructions aligned, frame 0xac as retail;
 [MATCHING.md](MATCHING.md#far-near-miss-triage) row 28 has the triage. The shapes
 it needs:
@@ -139,6 +139,9 @@ it needs:
 - The other party's speed sums `z*z + (x*x + y*y)`.
 - The angle ladder's 30-degree bound is the literal 0.5236f (`0x005507d8`),
   not pi/6, and `ang < 0.0` compares with a double literal, as in retail.
+- The bike-on-bike case sets `other` before `notifyOther = 1` (1758 to 1771,
+  census 0.773 to 0.776; `tools/variant_checks.py` finds retail's stores in
+  that order, +0x55 and +0x58; `tools/mutation_search.py`, 2026-12-19).
 
 Left: the frame-slot offsets of the point velocities, `blend` and the scaled
 0x3ea temporary, and the second copy in the kind 0x3ea interpolation. Retail
@@ -148,7 +151,11 @@ copy `prev` formed once (+0x761): 6 instructions against 9, the whole gap
 between 673 and 676 instructions in the strict census. Kind 0x65, the
 wrecker's tag, would reach the static solver with angScale unset; both
 callbacks drop that kind first. The forms tried are in its `targets.json`
-note.
+note. 2026-12-19, not kept: `otherVel = &other->velocity` after
+`otherNode` (1775, no retail operation anchors the order); `blend` in the
+kind 0x3ea block (otherVel points at it after the switch, so the scope
+cannot narrow); the `CanCrash()` accessor in place (1766); the accessor
+and tail kinds find nothing else.
 
 ### Collision callbacks
 

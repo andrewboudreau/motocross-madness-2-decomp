@@ -11,7 +11,7 @@ the score is the instruction similarity with registers and frame offsets kept, t
 the retail extent in bytes. An R reason quotes the census's masked comparison of the body,
 which `--check` holds it to. Until a row has a reason, the reason column gives its note,
 a line on what differs.
-Census: build-bf495q07 at 3d76a7ae+dirty, bodies of 0 bytes or more.
+Census: build-2cwndzke at f7b10628+dirty, bodies of 0 bytes or more.
 
 158 nonexact functions in 63 units, 313,771 retail bytes, 158 with a search record.
 
@@ -27,7 +27,7 @@ Diagnosed: R 56, S 102, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00405190` | Bike::ApplyCollisionEvent | 0.773 | 2874 | S | expression shape: in the kind 0x3ea interpolation retail subtracts previousPoint read again from the body and copies it a second time for the `+ prev` (+0x752..+0x7a2), where ours subtracts the named copy `prev` formed once (+0x761): 6 against 9 instructions, the whole 673/676 gap; the rest is slot offsets and scheduling | [BIKE.md#applycollisionevent](BIKE.md#applycollisionevent) |
+| `0x00405190` | Bike::ApplyCollisionEvent | 0.776 | 2874 | S | expression shape: in the kind 0x3ea interpolation retail subtracts previousPoint read again from the body and copies it a second time for the `+ prev` (+0x752..+0x7a2), where ours subtracts the named copy `prev` formed once (+0x761): 6 against 9 instructions, the whole 673/676 gap; the rest is slot offsets and scheduling | [BIKE.md#applycollisionevent](BIKE.md#applycollisionevent) |
 | `0x004060c0` | Bike::DistributeContactForce | 0.998 | 1678 | R | registers only: 1 of 464 instructions differ, none once registers are masked | [BIKE.md#distributecontactforce](BIKE.md#distributecontactforce) |
 | `0x00406ae0` | Bike::SelectRiderPose | 0.998 | 2396 | R | scheduling only: 2 of 590 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [BIKE.md#selectriderpose](BIKE.md#selectriderpose) |
 | `0x00407440` | Bike::UpdateRiderPose | 0.858 | 485 | S | dead code: retail keeps a dead `cnt += 2` store (`add ecx, 2; mov [esp + 0x10], ecx`, +0x13e) that `fstp [esp + 0x10]` overwrites at +0x165 and VC6 drops from our source: 133 instructions against 135; the rest is register roles | [BIKE.md#updateriderpose](BIKE.md#updateriderpose) |

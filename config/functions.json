@@ -1,6 +1,6 @@
 {
   "about": "The function registry: a row per retail VA, hand fields a person decides (unit, diagnosis, reason, doc, note, extent) and the census measures (measured). tools/function_registry.py checks, updates and imports it and writes docs/NONEXACT.md; docs/BUILDING.md, \"Function registry\", has the rules.",
-  "census": {"label": "build-bf495q07 at 3d76a7ae+dirty", "min_size": 0},
+  "census": {"label": "build-2cwndzke at f7b10628+dirty", "min_size": 0},
   "lanes": {
     "src/krusty2/BackgroundImage.cpp": "render",
     "src/krusty2/Bike.cpp": "rider",
@@ -82,7 +82,7 @@
       "reason": "expression shape: in the kind 0x3ea interpolation retail subtracts previousPoint read again from the body and copies it a second time for the `+ prev` (+0x752..+0x7a2), where ours subtracts the named copy `prev` formed once (+0x761): 6 against 9 instructions, the whole 673/676 gap; the rest is slot offsets and scheduling",
       "doc": "BIKE.md#applycollisionevent",
       "note": "2865 B, the k ladder's 30-degree bound is the literal 0.5236f; aligned 710/742, frame 0xac: function-scope `r`, named copy `prev`, `tmp` reused for the angular copy and the slot 3 argument, uninitialised `otherVel` (provisional) with a statement-form `l14`, len2 as `z*z + (x*x + y*y)`; velA/blend/0x3ea temporary slot offsets",
-      "measured": {"symbol": "?ApplyCollisionEvent@Bike@@UAEXHHPAX@Z", "object": "Bike.obj", "score": 0.773, "size": 2874, "first_divergence": {"offset": 34, "retail": "mov dword ptr [esp + 0x50], G", "built": "mov dword ptr [esp + 0x38], G"}, "shape": {"kind": "structural", "insns": [673, 676], "diffs": [206, 51, 219, 44], "calls": true, "misreads": null}}
+      "measured": {"symbol": "?ApplyCollisionEvent@Bike@@UAEXHHPAX@Z", "object": "Bike.obj", "score": 0.776, "size": 2874, "first_divergence": {"offset": 34, "retail": "mov dword ptr [esp + 0x50], G", "built": "mov dword ptr [esp + 0x38], G"}, "shape": {"kind": "structural", "insns": [673, 676], "diffs": [203, 48, 217, 42], "calls": true, "misreads": null}}
     },
     "0x004060c0": {
       "unit": "src/krusty2/Bike.cpp",

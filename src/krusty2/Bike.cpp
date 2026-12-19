@@ -120,8 +120,8 @@ void Bike::ApplyCollisionEvent(int notify, int eventKind, void* event)
 
     switch (eventKind) {
     case kOwnerBike: {
-        notifyOther = 1;
         other = ((BikeCollisionEvent*)event)->otherBody;
+        notifyOther = 1;
         otherInvMass = other->invMass;
         otherWorldAngVel = other->worldAngularVelocity;
         otherInvInertia = other->crashState ? other->shapeInvInertia : other->invInertia;
