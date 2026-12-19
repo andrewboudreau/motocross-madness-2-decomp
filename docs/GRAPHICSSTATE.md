@@ -1,4 +1,4 @@
-# Shared graphics storage
+# GraphicsState.cpp: shared graphics storage
 
 `src/krusty2/GraphicsState.cpp` supplied twelve globals needed by the
 camera, display enumeration, texture cache and model detail settings. In
@@ -71,7 +71,7 @@ one.
   The build puts the count ahead of the list, as GraphicsState.obj did:
   VC6 orders an object's `.bss` by an identifier hash, so retail's
   list-first order is a property of the original names
-  ([PRECOMPILED_HEADERS.md](PRECOMPILED_HEADERS.md)). Both words keep
+  ([PRECOMPILED_HEADERS.md](compiler/PRECOMPILED_HEADERS.md)). Both words keep
   their retail bytes.
 
 - Blade device GUID, PCVideoCard.cpp (strong inference): it heads

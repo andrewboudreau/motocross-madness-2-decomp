@@ -126,7 +126,7 @@ diagnosis and the forms tried.
 With the three large functions decoded there are no unattempted functions
 left in the unit. Compiled behind 0..63 prepended typedefs, all seven have
 the same code at every count, so their differences are not a
-declaration-count effect (docs/VC6_OPERAND_ORDER.md section 2).
+declaration-count effect (docs/compiler/OPERAND_ORDER.md section 2).
 
 ## Functions
 
@@ -246,8 +246,8 @@ load.
 state the unit does not need). EcoSystem.cpp tags it
 `//! nonmatching`. Three instructions short of exact: VC6 keeps the constant
 1 of `method = 1` and `i = 1` in `edi` where retail stores both immediates
-([FAR_MISS_TRIAGE](FAR_MISS_TRIAGE.md) row 39: VC6's zero/one-register
-over-cache, [VC6_ZERO_REGISTER.md](VC6_ZERO_REGISTER.md); a fix would be
+([MATCHING](MATCHING.md#far-near-miss-triage) row 39: VC6's zero/one-register
+over-cache, [ZERO_REGISTER.md](compiler/ZERO_REGISTER.md); a fix would be
 compiler-only). The manifest's 2646 bytes include eleven `nop`s of padding.
 
 What the current form keeps: the probe stream lives in `esi` as well as its
@@ -1133,6 +1133,6 @@ and 45,813 relocations under exactly these three names, without filename
 exclusions. The four affected canonical/aggregate objects independently retain
 all 501 sections and 2,618 relocations at their actual source paths.
 
-At this slice the source-built game was still unlinked (it has linked and raced since; see [GAME_BUILD](GAME_BUILD.md)); startup, integrated menus and racing
+At this slice the source-built game was still unlinked (it has linked and raced since; see [BUILDING](BUILDING.md#building-the-game-from-c)); startup, integrated menus and racing
 have not been tested. The separate placement slice now supplies GetObject; its nonexact behavior
 evidence and transform correction are documented independently.

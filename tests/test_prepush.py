@@ -15,7 +15,7 @@ INPUT_FREE = {'PATH': '/bin'}
 GOOD = {
     'static-check': 'style-lint: PASS (9 flagged lines in 2 files, none above x)\n'
                     'static-check: PASS (1 Python files, 1 JSON files)\n',
-    'progress': 'docs/DECOMPILATION_PROGRESS.md is up to date\n',
+    'progress': 'docs/STATUS.md is up to date\n',
     'build': 'compiling 3 units\nLinked work/build/mcm2.exe; gameplay remains unverified.\n',
     'census': '12 bound retail functions, 900 retail bytes; 800 bytes at masked score 1.000\n'
               'Report: work/linked-accuracy/report.md\n',

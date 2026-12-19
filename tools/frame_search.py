@@ -5,7 +5,7 @@ usage:
   PYTHONPATH=. python tools/frame_search.py [--va 0xVA ...] [--budget N] [--json] [--out DIR]
 
 VC6 SP3 orders a function's frame symbols by use density, size and last use
-(docs/VC6_FRAME_LAYOUT.md; the rule is tools/frame_layout.py's
+(docs/compiler/FRAME_LAYOUT.md; the rule is tools/frame_layout.py's
 predict_layout). frame_layout reports, for one function, the candidate's
 locals with their reference counts and last uses, and the slot order retail
 has for them. This tool runs the rule backwards: it searches the smallest
@@ -276,7 +276,7 @@ def load_rows(vas: list[str] | None) -> list[tuple[str, dict]]:
 def markdown(results: list[dict]) -> str:
     lines = ['# Frame-slot inverse search', '',
              'tools/frame_search.py: the smallest edits to the candidate\'s frame symbols that make',
-             'VC6\'s slot rule give retail\'s order (docs/VC6_FRAME_LAYOUT.md).', '',
+             'VC6\'s slot rule give retail\'s order (docs/compiler/FRAME_LAYOUT.md).', '',
              '| VA | Function | Shape | Verdict | Edits |', '|---|---|---|---|---|']
     for r in results:
         if r['verdict'] == 'found':

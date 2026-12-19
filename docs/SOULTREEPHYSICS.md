@@ -7,9 +7,9 @@ body in fixed sub-steps (forces, contact impulses, collisions, rest);
 SoultreePhysicsCharacter adds the animated character that Vehicle, Bike and
 KrustyBike build on; SoultreePhysicsObject is a physics object the scene loader
 places. The unit's `__FILE__` evidence and bracket are in
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence), the loaders'
+[UNITS.md](UNITS.md#physics-unit-evidence), the loaders'
 `__FILE__` pushes and the SoultreePhysicsObject and SoultreePhysicsCharacter
-bodies in [PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#soultreephysics-round-out).
+bodies in [MATCHING.md](MATCHING.md#soultreephysics-round-out).
 Related pages: [SOULTREE_PHYSICS_METHODS.md](SOULTREE_PHYSICS_METHODS.md) and
 [SOULTREE_DRAG.md](SOULTREE_DRAG.md) (base methods compiled in other units),
 [PARTICLES.md](PARTICLES.md#soultree-attachment-emitter-connections),
@@ -47,7 +47,7 @@ offsets, sizes and slots: `tools/layout_report.py`.
   virtual base's vtable) and the vtordisp thunk `0x005042d0` to Tick (slot 10).
 - SoultreePhysicsObject has two GameObjects, the virtual one and
   D3DIMSoultreeObject's; its layout and thunks are in
-  [PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#soultreephysics-round-out).
+  [MATCHING.md](MATCHING.md#soultreephysics-round-out).
 - SoultreePhysicsCharacter (confirmed): SoultreePhysicsBaseObject at 0,
   D3DIMSoultreeCharacter at 0x21c (540), its own members at 0x42c..0x434, a
   vtordisp at 0x434 and the virtual GameObject at 0x438 (1080); sizeof 0x464.
@@ -179,13 +179,13 @@ its arrays point to; the other members are pads. The names are tier 3
 ### SoultreeDot
 
 Written `z + (x + y)` for a dot product retail sums `(x + y) + z`
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#levers-from-session-14)).
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#levers-from-session-14)).
 ResolveContactImpulse and ContactSolveImpulse take their denominators with it.
 
 ### ResolveContactImpulse
 
 Not exact: 578/639, size exact. The member-wise `scaled` and SoultreeDot are
-in [VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#levers-from-session-14). The
+in [OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#levers-from-session-14). The
 axis is SoultreeCrossCtorYZ, the constructor form with the y and z first
 products bracketed: 578 against 570 for Math3D's CrossProduct and less for
 SoultreeCrossCtor, the best of the 64 product groupings; the spelling is ours.
@@ -202,14 +202,14 @@ Retail's ContactSolveImpulse calls the Vec3 (x, y, z) constructor `0x00404e60`
 ContactVec3 declares both without bodies, so VC6 emits the calls; it derives
 from Vec3 so that the node helpers that take or return a Vec3 work unchanged.
 ContactScaleCall is the out-of-line Vec3 * float `0x005015b0` at the sites
-where retail calls it ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)), and
+where retail calls it ([INLINE_BUDGET.md](compiler/INLINE_BUDGET.md)), and
 ContactScaled and ContactSum build their results through the constructor.
 
 ### ContactSolveImpulse
 
 Not exact: 940/1062; size and frame exact. The torque blocks at function scope
 and the bracketed `closingXY` are in
-[VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#levers-from-session-14); the
+[OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#levers-from-session-14); the
 denominator dot is SoultreeDot. The parameter names are tier 3.
 
 Retail's tail (decoded): J = *n * j through the constructor into a named copy,
@@ -248,7 +248,7 @@ ApplyBodyContactImpulse and ApplyStaticContactImpulse as the impulse result,
 so the impulse overwrites the event kind; retail does that. The body branch
 also reuses `event` for the other body's angular velocity, as retail reuses
 the argument's slot. The static branch's scaled copy of worldAngularVelocity
-is in [VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#levers-from-session-14).
+is in [OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#levers-from-session-14).
 
 ### SoultreeCopyBits
 
@@ -282,7 +282,7 @@ mixed schedule: x as `fld st0; fmul [sum.x]`, y as `fld [sum.y]; fmul st1`, z
 consuming the reciprocal. The product written in the caller
 (`sum * (1.0f / count)`, per-component constructors, a named reciprocal) or
 `(1.0f / s) * v` in the helper give other orders
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#source-form-levers-measured-on-the-2026-10-11-near-miss-pass)).
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#source-form-levers-measured-on-the-2026-10-11-near-miss-pass)).
 
 ### AttachmentSink
 
@@ -299,7 +299,7 @@ rotation axis with it.
 
 Exact once `mergedNormal` lives at loop scope; the pairing of the respawn
 block's locals and the other levers are in
-[PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#soultreephysics-round-out).
+[MATCHING.md](MATCHING.md#soultreephysics-round-out).
 Retail's slots: keepPlacement shares `sq`'s, placedForward mergedArm's (-76),
 placedUp mergedVelocity's (-52), placedPosition is left for the integration
 result temporary (-136), and mergedNormal gets its own slot next to

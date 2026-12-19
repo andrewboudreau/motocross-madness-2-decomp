@@ -182,7 +182,7 @@ EngineGearbox::EngineGearbox(const char* name, float unused, int* torqueTable, i
     upShiftRpm = random * shiftWindowWidths[currentGear] + shiftRanges[currentGear].lowerRpm;
 }
 
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 EngineGearbox::~EngineGearbox()
 {
 }

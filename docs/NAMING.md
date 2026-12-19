@@ -30,7 +30,7 @@ set.
 `tools/source_inventory.py` and `tools/type_census.py` measure what is still
 unnamed: offset-named members, stand-in view types (`source_inventory.py`
 by name: `*View`, `Unknown*`, `<Class>A<hex>`, ...; `type_census.py` by
-structure, see [the type census](CLASS_MODEL.md#type-census)),
+structure, see [the type census](EVIDENCE.md#type-census)),
 `reinterpret_cast`s, raw byte-offset pointer arithmetic, classes declared in
 more than one file, and RTTI classes without a definition. They scan source
 text, not a parsed program, so use them to track the trend and to pick the
@@ -593,7 +593,7 @@ pairs, no per-case difference).
 | View | Canonical | Files | Proof |
 | --- | --- | --- | --- |
 | `UnknownQuarryParticles` | `ParticleManager` (krusty2 ParticleManager.h) | sample (+ bindings), Group3_QuarryLoad.cpp | Constructor 0x004ba390, slot 27 Create 0x004ba4d0 (ret 0x10), 0x2058 bytes. Loader IDENTICAL, sample NAME-ONLY. |
-| `UnknownQuarryVisibility` (bring-up only) | `VisibilityQuadTree` (krusty2 VisibilityQuadTree.h: QuadTree at +0, GameObject at +0x874) | Group3_QuarryLoad.cpp, Group3_QuarryLinkKrusty.cpp, Group3_QuarryLoadLinks.h, tools/emu_cases/quarry_load_event_objects.py, GAME_BUILD.md | Constructor 0x0052d340, Setup 0x0052d460 (ret 0x18, returns the GameObject part). Loader and link unit NAME-ONLY+DROPPED (Setup forwarder, `G3Q_VisibilitySetup`). |
+| `UnknownQuarryVisibility` (bring-up only) | `VisibilityQuadTree` (krusty2 VisibilityQuadTree.h: QuadTree at +0, GameObject at +0x874) | Group3_QuarryLoad.cpp, Group3_QuarryLinkKrusty.cpp, Group3_QuarryLoadLinks.h, tools/emu_cases/quarry_load_event_objects.py, BUILDING.md#building-the-game-from-c | Constructor 0x0052d340, Setup 0x0052d460 (ret 0x18, returns the GameObject part). Loader and link unit NAME-ONLY+DROPPED (Setup forwarder, `G3Q_VisibilitySetup`). |
 | `UnknownQuarryTerrainObject` | `Terrain` (krusty2 Terrain.h) | sample (+ bindings), Group3_QuarryLoad.cpp, Group3_QuarryLinkKrusty.cpp, Group3_QuarryLoadLinks.h, tools/emu_cases/terrain_load.py (docstring) | Constructor 0x00505830, Load 0x005059d0, 0xcc4 bytes. Sample NAME-ONLY; loader and link unit NAME-ONLY+DROPPED (Load forwarder, `G3Q_TerrainLoad`). |
 | `UnknownQuarryTerrainShadow` | `TerrainShadow` (src/krusty2/TerrainShadow.h) | sample (+ bindings), Group3_QuarryLoad.cpp, Group3_QuarryLinkKrusty.cpp (its local TerrainShadow view too), Group3_QuarryLoadLinks.h | Constructor 0x00508ae0, Attach 0x00508b80, 0x6780 bytes. Sample NAME-ONLY; loader and link unit NAME-ONLY+DROPPED (Attach forwarder, `G3Q_TerrainShadowAttach`). |
 
@@ -1514,7 +1514,7 @@ Wave 18 asked why removing one view struct changes
 `?CreateRacers@BikeRace@@...` (0x00419970) and whether a readable source form
 keeps it stable, so the three view merges blocked in Wave 17 can proceed.
 The answer is the declaration-count tie-break of
-[VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) section 2, and no merge could be
+[OPERAND_ORDER.md](compiler/OPERAND_ORDER.md) section 2, and no merge could be
 kept: every candidate also moves at least one other exact or pinned function.
 No source file changed. `git grep -ohE '\bUnknown[A-Z][A-Za-z0-9_]*' -- src
 samples` stays at 466 unique names and 3350 uses.
@@ -1588,7 +1588,7 @@ k = 0 object, `=`):
 | gameui.cpp, GameUiNearMisses.cpp | all `=` |
 
 Terrain's Render3D is exact only at k in {63, 0, 6, 7, 15..18, 20, 21, 26,
-27}. That set replaces the windows that VC6_OPERAND_ORDER.md section 2.3
+27}. That set replaces the windows that compiler/OPERAND_ORDER.md section 2.3
 recorded before later header changes. Any edit before it that shifts its
 count by 1 to 5 or by -2 to -36 swaps its two tick loads.
 
@@ -2182,7 +2182,7 @@ and every pinned section and relocation count still held.
   (the ShadowCamera, Game and GameObject OnInputEvent rows),
   tools/emu_cases/vehicle_wheel_impulse.py, test_vector_add_assign.py,
   test_vector_constructors.py, the bindings, the targets.json files and
-  docs/PHYSICS_VALIDATION.md, VC6_OPERAND_ORDER.md and VECTORADDASSIGN.md.
+  docs/MATCHING.md#physics-reconstruction-and-verification, compiler/OPERAND_ORDER.md and VECTORADDASSIGN.md.
 
 ### Methods
 
@@ -2354,7 +2354,7 @@ and every pinned section and relocation count still held.
 | `UIEditBox::UIEditBox` | `a`, `b` | `keyClickSound`, `fullTextSound` | 2 | They are stored at +0x204 and +0x208, whose union members are clickSound (the key click) and fullSound (the "full" sound). |
 
 DlgProcsNearMisses.cpp's comment now calls the podium camera slot by its
-Wave 21 name, `LookAt(podiumFocus)`. docs/STARTUP_DEFAULT_METHODS.md,
+Wave 21 name, `LookAt(podiumFocus)`. docs/MSZONEINTERFACE.md#startup-and-background-default-methods,
 tools/run_calibration.py, test_startup_default_methods.py and the
 particle_emitter_objects.json symbols use the new mangled names.
 
@@ -2496,7 +2496,7 @@ the role rests on how one consumer uses the object.
 Names only: no declaration, typedef, forward declaration or member was
 added or removed, and no static, global or type of a static or global was
 renamed. Every edited file keeps its line count. The excluded progress
-documents (NEAR_MISS_INDEX.md, REBUILD_GAPS.md, DECOMPILATION_PROGRESS.md,
+documents (NEAR_MISS_INDEX.md, REBUILD_GAPS.md, STATUS.md,
 config/decompilation_progress.json) spell none of the renamed names.
 
 `git grep -ohE '\bUnknown[A-Za-z0-9_]*' -- src samples` fell from 2704 uses
@@ -3198,7 +3198,7 @@ Method:
 - The type and function renames (121 names, work/naming/w28/map.json) were
   applied tree-wide with work/naming/rename.py. The run skipped
   docs/NEAR_MISS_INDEX.md, docs/REBUILD_GAPS.md,
-  docs/DECOMPILATION_PROGRESS.md and config/decompilation_progress.json.
+  docs/STATUS.md and config/decompilation_progress.json.
   It also updated the `.bindings.json` mangled keys, tools/run_calibration.py
   and the test text and fixtures that spell those names. Two cases were edited
   separately with count-checked substitutions (work/naming/sub.py):
@@ -3564,7 +3564,7 @@ Method:
 - The type renames and the `0x004de580` names (11 names,
   work/naming/w29/map.json) were applied tree-wide with work/naming/rename.py.
   The run skipped docs/NAMING.md, docs/NEAR_MISS_INDEX.md,
-  docs/REBUILD_GAPS.md, docs/DECOMPILATION_PROGRESS.md and
+  docs/REBUILD_GAPS.md, docs/STATUS.md and
   config/decompilation_progress.json. It updated the `.bindings.json`
   mangled keys, the config/game_build.json link aliases (the four view
   constructors and the two `SceneSoultreeObjectView` methods),
@@ -4263,13 +4263,13 @@ passes after the repin (work/naming/w31/tests-picked.log). The full suite
 tests: 674 pass and 12 are skipped. The one failure is the worktree-only
 test_emu_diff case vehicle_simulate_frame (retail_faults 50), which fails the
 same way at 1011ac65. tools/static_check.py passes once
-docs/DECOMPILATION_PROGRESS.md is regenerated (see below). The EOL check
+docs/STATUS.md is regenerated (see below). The EOL check
 (work/naming/w31/eolcheck.py) finds every edited file with its original line
 endings.
 
 ### Left for wave 32
 
-- tools/static_check.py fails only on docs/DECOMPILATION_PROGRESS.md, because
+- tools/static_check.py fails only on docs/STATUS.md, because
   the splits add 86 canonical source lines (112,913 -> 112,999). The brief
   forbids touching that file. `make progress` in the merge fixes it; it
   changes only that line, and config/decompilation_progress.json is
@@ -4496,7 +4496,7 @@ The full suite (`python -m unittest discover -s tests`, with VC6_ROOT and
 MCM2_EXE set) ran 675 tests, with 12 skipped. The one failure is the
 worktree-only test_emu_diff case vehicle_simulate_frame (retail_faults 50),
 which fails the same way at the base. tools/static_check.py passes once
-docs/DECOMPILATION_PROGRESS.md is regenerated: canonical source lines went
+docs/STATUS.md is regenerated: canonical source lines went
 from 112,999 to 113,222, and config/decompilation_progress.json is
 unchanged. The EOL check (work/naming/w32/eolcheck.py, now strict CRLF)
 finds every edited file still CRLF.
@@ -4634,7 +4634,7 @@ finds every edited file still CRLF.
 | `SoultreeProbe` (SoultreePhysicsBaseObjectCore.h, Group1_SoultreeProbe.cpp) | `Terrain` (Terrain.h) | 2 | SoultreePhysicsObject+0x1f4 reads gridCellSize at +0x40 and calls `Terrain::CastSegment` 0x00506e90; QuarryStuntEvent's loader stores its event Terrain there. The same pointer reaches FindObjectPlacement, SoultreeRefreshContacts, VehContactsA and VehicleWheel::UpdateSuspensionProbe. |
 | `TerrainSharedState` (Terrain.h, Group1_TerrainSharedState.cpp) | `PCCamera` (PCCamera.h) | 2 | 0x0068a090 is constructed by `PCCamera(1)` 0x004bed80 and destroyed through 0x004624d0 (`jmp ~Camera`); TerrainHost+0x08 is copied 0x220 bytes, vptr included, by Terrain slot 23. |
 | `GridVertexSink` (Griddraw.h, Group4_GridLighting.cpp, Group5_LightManagerLightVertices.cpp) | `LightManager` (LightEmitter.h) | 2 | Terrain+0xc40 receives `LightVertices` 0x0049e4a0, whose workers 0x0049e6b0/0x0049f1c0/0x0049f8d0 are now private LightManager members; the last argument is the colour buffer pointer (`void* colors`). |
-| `ShadowMatrixIdentity`, `TerrainMatrixIdentityInto`, `TerrainMatrixMultiplyInto`, `TerrainShadowSum`, `TerrainShadowDifference`, `TerrainShadowVecCall`, `TerrainShadowCaster::CastSegment` forwarders (Group5_ShadowBridges.cpp, Group6_TerrainShadow.cpp) | link aliases to `IdentityMatrix`, `MatrixMult`, `Vec3AddCall`, `Vec3SubtractCall`, `Vec3Call::Vec3Call`, `Terrain::CastSegment` | 2 | Same retail VAs and argument dwords as the strict-exact providers ([GAME_BUILD.md](GAME_BUILD.md)). The views stay declared in the shadow samples. |
+| `ShadowMatrixIdentity`, `TerrainMatrixIdentityInto`, `TerrainMatrixMultiplyInto`, `TerrainShadowSum`, `TerrainShadowDifference`, `TerrainShadowVecCall`, `TerrainShadowCaster::CastSegment` forwarders (Group5_ShadowBridges.cpp, Group6_TerrainShadow.cpp) | link aliases to `IdentityMatrix`, `MatrixMult`, `Vec3AddCall`, `Vec3SubtractCall`, `Vec3Call::Vec3Call`, `Terrain::CastSegment` | 2 | Same retail VAs and argument dwords as the strict-exact providers ([BUILDING.md](BUILDING.md#building-the-game-from-c)). The views stay declared in the shadow samples. |
 | `Group1ParticleGame` (Group1_ParticleRender.cpp) | `Game::renderTarget` (+0x10), `Game::bladeRenderer` (+0x2d0) through `g_TrackGame` | 2 | The view named only those two offsets, which Game.h already declares (TrackGame derives PCGame and Game). Render3D 0x004bac60 now lives in `src/krusty2/Particles.cpp`; its bytes are unchanged. |
 | `Group1ParticleVertexBuffer` | `ParticleVertexBuffer` (ParticleManager.h), new slot 5 `ProcessVertices` | 1 | IDirect3DVertexBuffer7 layout: Render3D calls slot 5 on +0x1f84 with +0x1f88 as the source, and the view's seven-dword signature is kept. No other ParticleVertexBuffer user changes: Particles.obj is identical. |
 | `Group1ParticleTLVertex` (`u`, `v`) | `ParticleCornerVertex` (`tu`, `tv`) | 1 | Same 0x20-byte FVF 0x1c4 layout at the same offsets. |
@@ -4651,7 +4651,7 @@ finds every edited file still CRLF.
 Each view named only offsets the `TrackGame`/`PCGame`/`Game` classes already
 declare; the callers include `TrackGame.h` and read `g_TrackGame` directly.
 No member was added and no mangled name changed. Evidence VAs are in
-[TRACKGAME_GLOBAL.md](TRACKGAME_GLOBAL.md).
+[MSZONEINTERFACE.md](MSZONEINTERFACE.md).
 
 | Old | New | Tier | Evidence |
 |---|---|---|---|
@@ -4916,7 +4916,7 @@ run_calibration.py case names for Scene slots 5, 7, 22 and 23
 (`Enable`, `OnEnable`, `OnControlRelease`, `OnControlPress`), the PCGame
 reason string (`Game::Initialize`), and the emulator stubs for Camera slots 28
 and 29 (`UpdateMatrices`, `LookAt`) and JoystickDevice slot 4
-(`GetPovDirection`), and VC6_OPERAND_ORDER.md's TrackGame slot 1 (`Startup`).
+(`GetPovDirection`), and compiler/OPERAND_ORDER.md's TrackGame slot 1 (`Startup`).
 
 Mangled names:
 
@@ -5496,7 +5496,7 @@ input, network, sound and movie units, and fixes comments and docs that
 used retired names. As in the earlier passes, SDK values were local
 `#define`s in the unit, because these units declare the interfaces
 themselves and include no SDK header. W5 S5 (2026-12-07) moved them into
-`src/sdk/SdkCompat.h` ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#sdk-names));
+`src/sdk/SdkCompat.h` ([UNITS.md](UNITS.md#sdk-names));
 the tables here name the header that declares each one now. Every object is byte-identical.
 
 | Names (where declared) | Use sites | Evidence | Tier |
@@ -5519,7 +5519,7 @@ the tables here name the header that declares each one now. Every object is byte
   SoultreePhysicsCharacterCore.h, PhysicsBody.h (`GameObject::isEnabled`),
   D3DIMSoultreeCharacter.h and Cube.h.
 - Docs: SOULTREE.md#bike-rider-node-connections (the retired BikeA1A0/BikeA5C4/BikeA34
-  views, now `D3DIMSoultreeCharacter::modelNode`), GAME_BUILD.md (the
+  views, now `D3DIMSoultreeCharacter::modelNode`), BUILDING.md#building-the-game-from-c (the
   former G3SampleMotion helper), TRACKOVERLAY.md (`Overlay::TintRows`) and
   FOLLOWRACER.md (EventKbScoreBoardView, retired for BonusObjectManager).
 - To find these, every backticked identifier in docs/*.md (except this file)
@@ -5902,7 +5902,7 @@ Naming evidence that sat in source comments and that no row above records
 | VehicleCore.h | `ApplyCrashedControl`, `SelectRiderPose`, `ClampSubStepsOnCrash`, `ApplyAirControl` | 3 | ApplyCrashedControl (slot 87) is named by its call site only: SimulateFrame calls it each step while crashed, in place of ApplyAirControl and the ground handling. SelectRiderPose (89) runs Bike's rider pose state machine unless IsRiderPoseLocked holds. ClampSubStepsOnCrash (90) runs each sub-step; on a crash it forces a single remaining step and clears stepRemainder, and it calls SelectRiderPose on the last step. ApplyAirControl (91) runs while airborne (lean and steer rotation, gyro, wobble). |
 | VehicleCore.h | `SelectRiderPose(float)` returning `void` | 2 | Bike `0x0040ae50` passes a float. Bike `0x00406ae0` and KrustyBike `0x0048e3e0` never materialise a result (the locked early exit keeps IsRiderPoseLocked's eax), and its only callers, the void ClampSubStepsOnCrash bodies of Vehicle and Bike, ignore eax. Vehicle's 11-byte tail call is exact either way. |
 | VehicleCore.h | `CheckCrash` | 3 | `0x00526830`, next to IsSpeedGainBelowLimit (slot 70): stores DetectCrash's answer in crashState and, on a crash, stops the motion and records the heading; returns the answer. |
-| VehicleCore.h | `LoadVehicle` parameters | 3 | The parameters named after SoultreePhysicsCharacter slot 40's are forwarded to it (context is its renderContext; textures is Bike's texture context); the others configure the vehicle ([PHYSICS_VALIDATION](PHYSICS_VALIDATION.md#vehicle-and-bike-round-out)). |
+| VehicleCore.h | `LoadVehicle` parameters | 3 | The parameters named after SoultreePhysicsCharacter slot 40's are forwarded to it (context is its renderContext; textures is Bike's texture context); the others configure the vehicle ([MATCHING](MATCHING.md#vehicle-and-bike-round-out)). |
 | VehicleCore.h | `forwardSpeed` | 3 | The velocity along bodyForward (BikeAI's dot product; UpdateContactPatch's out parameter). KrustyBike compares it with 60 mph in ft/s. |
 | VehicleCore.h | `referenceSpeed` | 2 | LoadVehicle sets 180. Bike's GetMaxSteerAngle (slot 59) scales the steer limit by prevSpeed / referenceSpeed, and the bike cameras use it in place of 180. |
 | VehicleCore.h | `turnAngle`, `turnRate` | 3 | turnAngle is DeflectVelocity's signed deflection angle of the velocity. ComputeGroundNormalAndTurn sets turnRate = turnAngle * invStepTime, the angle per second, and resets both to 0 when no wheel drives them. |
@@ -6044,8 +6044,8 @@ Naming evidence that sat in source comments and that no row above records
 | SelectiveGravityModel.h, SelectiveGravityModel.cpp | `GravityBody` and its `mass`; `gravity`, `bodies`, `bodyCount`, `manualStep`, `AddBody`, `SetGravity` | 3 | Named for what the decoded code does ([SELECTIVEGRAVITYMODEL.md](SELECTIVEGRAVITYMODEL.md#header)); RTTI names only SelectiveGravityModel. `gravity` starts at 32.2, g in feet per second squared, and Step pulls each body by `mass * gravity`; the wrecker sets `manualStep` and steps the model itself, as it does with ConstraintMethodCollisionModel's. |
 | TerrainShadow.h | `TerrainShadowVertex`; `caster`, `vertexCount`, `minX` .. `maxZ`, `screenMinX` .. `screenMaxY`, `cellCount`, `cellKeys`, `texelSize` | 3 | Named for what the decoded code does ([TERRAINSHADOW.md](TERRAINSHADOW.md)). The vertex has D3DLVERTEX's layout because Render3D draws the array with D3DFVF_LVERTEX (tier 2, from the draw call); `texelSize` plays the part of D3DIMSoultreeShadow's `g_d3dimShadowTexel`. |
 | CollisionCharacter.h | `collisionObject`, `sceneNode`, `lastNodePosition`, `nodeVelocity`, `contactPoint`, `contactNormal`; `Load` and its argument roles | 3 | From what the code does ([COLLISIONCHARACTER.md](COLLISIONCHARACTER.md)): Load allocates the 0xb8-byte CollisionObject; Tick follows the model node's first child, keeps its last position and (position - last position) / dt, and copies the contact record's vectors at +0x18 and +0x0c. |
-| FastMath.h, FastMath.cpp | `FastSqrt`, `FastInvSqrt`, `FastInvSqrtEstimate`, `InitFastMath`, `InitFastSqrtTable`, `InitFastInvSqrtTable`, `InitTrigTables` and the tables | 3 | Named for the decoded bit arithmetic (tier 2): a halved exponent and a mantissa table; a 128-entry estimate, with and without two Newton steps; 65536-entry sine, cosine and tangent tables. The square root is a published method ([PUBLISHED_SOURCES.md](PUBLISHED_SOURCES.md)). |
-| NormalDistribution.h | `NormalDistribution`, `Lookup`, `table`, `count`, `g_SharedNormalDistribution` | 3 | The unit's `__FILE__` string is NormalDistribution.cpp ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence)); the class has no vtable, so no RTTI names it. It is named for the unit and for its table: the bell-curve polynomial over 0..3 sigma that Lookup indexes by \|value - mean\| / sigma. EcoSystem's generator reads it through the pointer ([ECOSYSTEM.md](ECOSYSTEM.md#evidence-notes)). |
+| FastMath.h, FastMath.cpp | `FastSqrt`, `FastInvSqrt`, `FastInvSqrtEstimate`, `InitFastMath`, `InitFastSqrtTable`, `InitFastInvSqrtTable`, `InitTrigTables` and the tables | 3 | Named for the decoded bit arithmetic (tier 2): a halved exponent and a mantissa table; a 128-entry estimate, with and without two Newton steps; 65536-entry sine, cosine and tangent tables. The square root is a published method ([EVIDENCE.md](EVIDENCE.md#published-sources)). |
+| NormalDistribution.h | `NormalDistribution`, `Lookup`, `table`, `count`, `g_SharedNormalDistribution` | 3 | The unit's `__FILE__` string is NormalDistribution.cpp ([UNITS.md](UNITS.md#physics-unit-evidence)); the class has no vtable, so no RTTI names it. It is named for the unit and for its table: the bell-curve polynomial over 0..3 sigma that Lookup indexes by \|value - mean\| / sigma. EcoSystem's generator reads it through the pointer ([ECOSYSTEM.md](ECOSYSTEM.md#evidence-notes)). |
 | Bike.h | `BikeA644::Reset` and its `rise` and `fall` parameters | 3 | One inline, from the identical expansion in ResetDynamicState (`0x00407649`), SelectRiderPose (`0x00406bcb`) and KrustyBike's SelectRiderPose (`0x0048e65b`); the shape is tier 2 ([BIKE.md](BIKE.md#selectriderpose)). Every caller passes 1.0 and -1.0, the limits the constructor also takes. |
 | Motnctrl.h | `MotionManager`, `g_pMotionManager`; `count`, `totalBytes`, `keepLoaded`, `motions`; `Load`, `LoadMot`, `LoadVue`, `Find`, `Release` | 3 | Named for what the decoded code does ([MOTNCTRL.md](MOTNCTRL.md)): Load returns the cached motion of a character's .slt section by name, else reads it from its .VUE or .MOT file and adds it; Release drops a reference and frees the motion with the last one unless keepLoaded is set; totalBytes grows by each Motion's size. The game has one manager, behind the global pointer. |
 | ContainerList.h | `ContainerList`; `m_count`, `m_data`, `m_growBy`, `m_capacity`, `m_allocated` and the methods | 3 | The class takes the name of its header, whose `__FILE__` literal Reserve and the inlined Init push (lines 71 and 59; [INPUT_DEVICES.md](INPUT_DEVICES.md#containerlisth)). The members and methods are named for what the decoded code does with them. |
@@ -6085,7 +6085,7 @@ ROADMAP W6 T2. The game calls DirectX 7 and DirectShow interfaces that only
 the DirectX 7 SDK's headers declare, so its developers built against them.
 Each interface now has one declaration under the SDK's name, in the header
 of the units that call it, with the SDK's slot order and method names up to
-the last slot a unit calls ([ORIGINAL_UNITS](ORIGINAL_UNITS.md#directx-interfaces)).
+the last slot a unit calls ([UNITS](UNITS.md#directx-interfaces)).
 Five typedef aliases give way to the class they named. Only mangled names
 change: every object is IDENTICAL, NAME-ONLY or COMDAT-ORDER, and bindings,
 calibration cases, fixtures and pins were rekeyed. The copies and aliases

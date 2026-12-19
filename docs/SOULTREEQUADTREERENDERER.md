@@ -4,7 +4,7 @@
 (`D:\aardvark\VC\krusty2\SoultreeQuadTreeRenderer.cpp`): the renderer that
 draws the scene's models through the collision quadtree. Every function is
 exact; the physics runner checks them
-([PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#wave-8-promoted-slice)).
+([MATCHING.md](MATCHING.md#wave-8-promoted-slice)).
 
 ## Unit
 

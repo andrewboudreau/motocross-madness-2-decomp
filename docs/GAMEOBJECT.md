@@ -63,7 +63,7 @@ not match under `/G6`.
 | `AppendClassName` | `0x00469ce0` | 201 | Appends `typeid(*object).name()` minus `"class "` and a comma to +0x28 (`DebugRealloc`, line 1163) |
 
 The `typeid`, `type_info::name` and `strstr` calls bind to LIBCMT
-(`rtti.obj`, `typname.obj`, `strstr.obj` in the [CRT atlas](VC6_CRT_ATLAS.md)).
+(`rtti.obj`, `typname.obj`, `strstr.obj` in the [CRT atlas](compiler/CRT_ATLAS.md)).
 The `__FILE__` operand binds to `0x0056b6c8`. Pooled source-path literals
 embed the build path, so the matcher keys them as `__FILE__:<basename>`,
 falling back to plain `__FILE__`. `/GX` frame handlers bind as `<symbol>$ehhandler` (here

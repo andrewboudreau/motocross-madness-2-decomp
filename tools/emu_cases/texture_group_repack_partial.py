@@ -15,7 +15,7 @@ src/krusty2/TextureCache.cpp's (docs/TEXTUREMAPMANAGER.md).
 State, native callees and models as in texture_group_repack_whole.py (shared build());
 OnOutOfPageSpace is an empty retail body and runs natively. Not covered: its call
 (0x0050e775) is not reached by these inputs, even with large kept plans, because the trimmed
-plan always fits the pages. New in the 2026-11-29 far-miss triage (docs/FAR_MISS_TRIAGE.md).
+plan always fits the pages. New in the 2026-11-29 far-miss triage (docs/MATCHING.md).
 """
 from tools.emu_cases.texture_group_repack_whole import build, texture_cases
 

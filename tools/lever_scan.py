@@ -18,10 +18,10 @@ work/lever-scan/closed_cases.json from:
 - the lever of each case: the paragraphs that the closing commit (for a
   merge, the side commit that dropped the row) added to docs/*.md and that
   name the VA, then the paragraphs of today's docs that name it (the
-  source-shape levers of docs/VC6_MATCHING.md first, then the VC6_* rule
+  source-shape levers of docs/MATCHING.md first, then the VC6_* rule
   docs, then the unit docs), then the closing commit's message;
 - the rule levers, matched by family and quoted instructions alone: each
-  source-shape lever of docs/VC6_MATCHING.md with its category, and the first
+  source-shape lever of docs/MATCHING.md with its category, and the first
   paragraph of each section of the VC6_* and INLINE_ASM* docs.
 
 An open row's signature is its config/functions.json measured first
@@ -64,12 +64,11 @@ sys.path.insert(0, str(ROOT))
 REGISTRY = 'config/functions.json'
 INDEX = 'docs/NEAR_MISS_INDEX.md'       # read from history only; deleted 2026-12-07
 OUT = ROOT / 'work/lever-scan'
-RULE_DOCS = ('VC6_MATCHING.md', 'VC6_OPERAND_ORDER.md', 'VC6_PATTERN_CORPUS.md', 'VC6_FRAME_LAYOUT.md',
-             'VC6_ZERO_REGISTER.md', 'VC6_SHRINK_WRAP.md', 'VC6_INLINE_BUDGET.md', 'INLINE_ASM.md',
-             'INLINE_ASM_FLOATTOINT.md')
-NOT_LEVER_DOCS = frozenset({'NONEXACT.md', 'NEAR_MISS_INDEX.md', 'FAR_MISS_TRIAGE.md', 'HANDOFF.md', 'ROADMAP.md',
-                            'DECOMPILATION_PROGRESS.md', 'REBUILD_GAPS.md', 'UNATTRIBUTED.md', 'README.md',
-                            'NAMING.md', 'ORIGINAL_UNITS.md'})
+RULE_DOCS = ('MATCHING.md', 'compiler/OPERAND_ORDER.md', 'compiler/PATTERN_CORPUS.md', 'compiler/FRAME_LAYOUT.md',
+             'compiler/ZERO_REGISTER.md', 'compiler/SHRINK_WRAP.md', 'compiler/INLINE_BUDGET.md', 'compiler/INLINE_ASM.md')
+# MATCHING.md is read for its levers section only (doc_levers).
+NOT_LEVER_DOCS = frozenset({'NONEXACT.md', 'NEAR_MISS_INDEX.md', 'HANDOFF.md', 'ROADMAP.md',
+                            'STATUS.md', 'REBUILD_GAPS.md', 'UNITS.md', 'README.md', 'NAMING.md'})
 CATEGORY_FAMILY = {'frame slots': 'frame-slot', 'x87 operand and term order': 'x87-order',
                    'scheduling': 'scheduling', 'register choice': 'register', 'control flow': 'control-flow'}
 FAMILY_KINDS = {
@@ -523,17 +522,18 @@ def doc_levers(docs_dir: Path) -> tuple[dict[int, list[dict]], list[dict]]:
     """(lever texts by VA, rule levers) from today's docs."""
     by_va: dict[int, list[dict]] = {}
     rules: list[dict] = []
-    for path in sorted(docs_dir.glob('*.md')):
-        if path.name in NOT_LEVER_DOCS:
+    for path in sorted(docs_dir.rglob('*.md')):
+        name = path.relative_to(docs_dir).as_posix()      # compiler/ZERO_REGISTER.md
+        if name in NOT_LEVER_DOCS or name.startswith('presentations/'):
             continue
-        rule = path.name in RULE_DOCS
+        rule = name in RULE_DOCS
         seen_sections: set[str] = set()
         for item in doc_items(path.read_text(encoding='utf-8', errors='replace')):
-            in_levers = path.name == 'VC6_MATCHING.md' and item['heading'] == 'Source-shape levers'
-            if path.name == 'VC6_MATCHING.md' and not in_levers:
+            in_levers = path.name == 'MATCHING.md' and item['heading'] == 'Source-shape levers'
+            if path.name == 'MATCHING.md' and not in_levers:
                 continue
             category = item['category'] if in_levers else ''
-            entry = {'doc': path.name, 'section': item['heading'], 'category': category,
+            entry = {'doc': name, 'section': item['heading'], 'category': category,
                      'text': item['text'][:700], 'source': 'lever' if in_levers else ('rule' if rule else 'unit')}
             for va in {int(v, 16) for v in VA.findall(item['text'])}:
                 by_va.setdefault(va, []).append(entry)
@@ -542,7 +542,7 @@ def doc_levers(docs_dir: Path) -> tuple[dict[int, list[dict]], list[dict]]:
             if in_levers:
                 if category and category != 'Before changing the source':
                     fams = ({CATEGORY_FAMILY.get(category.lower(), '')} - {''}) | text_families(item['text'])
-                    rules.append({'id': f'VC6_MATCHING.md: {category}: {item["text"][2:60]}', **entry,
+                    rules.append({'id': f'MATCHING.md: {category}: {item["text"][2:60]}', **entry,
                                   'families': sorted(fams), 'snippets': snippets(item['text'])})
             elif item['heading'] not in seen_sections:
                 seen_sections.add(item['heading'])

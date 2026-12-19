@@ -1,4 +1,611 @@
-# Building the game from C++
+# Building
+
+Use Python 3.10+ and authentic VC6 SP3. Native Windows and x86-64 Linux/wibo
+execution are verified. Linux setup installs the pinned wibo runner. Wine remains
+an alternative on hosts that support 32-bit Linux executables. GNU `objdump` is
+needed for disassembly tools. Clang is optional for bootstrap comparisons; a
+native C++ compiler enables behavior-model tests.
+
+Optional Python packages: `capstone` (disassembly in several tools and tests) and
+`unicorn` (`pip install unicorn`, verified with 2.1.4) for the differential
+emulator `tools/emu_diff.py`, which runs a retail function and a compiled
+candidate on the same inputs (cases in `tools/emu_cases/`;
+`python tools/emu_diff.py visibility_testbox --compile`). `tests/test_emu_diff.py`
+skips its differential tests when unicorn, `VC6_ROOT` or `MCM2_EXE` is missing.
+Unicorn honours x87 precision and rounding control but not unmasked x87
+exceptions (it stores the integer indefinite where hardware raises #MF), so
+compare only masked control words.
+
+## Private bundle
+
+Archive, EXE and component hashes are pinned in `config/private_bundle_expected.json`
+and `config/vc6_sp3_expected.json`. Installation checks archive membership, all
+1,463 payload hashes and the EXE, and rejects path traversal/symlinks. The bundle
+contains an installed VC98 tree plus the target EXE, so no full installer is needed.
+The bundle keeps six standard C++ headers under their 8.3 CD names (`XCEPTION`,
+`ALGRITHM`, `FCTIONAL`, `STDXCEPT`, `STREAMBF`, `STRSTREM`). VC6 setup installs
+them as `exception`, `algorithm`, etc., which `<typeinfo.h>` and the STL
+include, so the installer (and `tools/cloud_setup.sh`, for older installs)
+adds byte-identical long-name copies next to the verified files.
+
+Windows:
+
+```powershell
+$env:PYTHONPATH = '.'
+$env:MCM2_PRIVATE_ROOT = Join-Path $env:LOCALAPPDATA 'mcm2-private'
+powershell -ExecutionPolicy Bypass -File tools/setup_vc6_windows.ps1 -Archive C:\private\mcm2-vc6sp3-private-inputs.zip
+$env:VC6_ROOT = Join-Path $env:MCM2_PRIVATE_ROOT 'toolchains/vc6sp3'
+$env:MCM2_EXE = Join-Path $env:MCM2_PRIVATE_ROOT 'work/game/mcm2.exe'
+python tools/analyze.py $env:MCM2_EXE
+python tools/build_class_evidence.py
+python tools/analyze_msvc_artifacts.py
+python tools/find_vtable_writes.py
+python tools/build_function_manifest.py
+python tools/build_class_dossiers.py
+python tools/build_work_queue.py
+python tools/vc6_gate.py --exe $env:MCM2_EXE --vc6-root $env:VC6_ROOT
+```
+
+Linux, with `MCM2_PRIVATE_BUNDLE_URL` in the setup environment:
+
+```bash
+bash tools/setup_vc6_linux.sh
+make vc6-private-gate
+```
+
+For a local archive: `make private-install PRIVATE_BUNDLE=/private/inputs.zip`.
+Linux defaults to `~/.cache/mcm2-private`; use `MCM2_PRIVATE_ROOT` or `--root`
+to select another cache. The wrapper supplies EXE, compiler and Wine paths to
+child processes. Never store signed URLs/tokens in tracked files or logs.
+
+Readiness requires authenticated SP3 components and a real compiler process
+producing nonempty i386 COFF. `--full-gate` additionally propagates byte-gate
+failure. Source mismatch and environment failure are separate; no clang fallback
+is allowed when VC6 acceptance fails.
+
+## Cloud and containers
+
+### Codex Cloud
+
+Create an environment for this GitHub repository on `main`. Use an x86-64 Ubuntu
+worker with Python 3.10+ and root/sudo package-install access. Keep the environment
+private: its prepared filesystem includes the game EXE and Microsoft toolchain.
+
+| Setting | Value |
+|---|---|
+| Install script | `bash tools/cloud_setup.sh --strict` |
+| Start skill instructions | Run `bash tools/cloud_setup.sh --strict --no-apt`, then `python3 tools/with_private_env.py -- make status` from the repository root. |
+| Direct environment variable | `MCM2_PRIVATE_BUNDLE_URL`: the private ZIP download URL |
+| Network | Allow Ubuntu package repositories, PyPI, GitHub release downloads and the ZIP host during installation. |
+
+The current [Codex Cloud interface](https://learn.chatgpt.com/docs/environments/cloud-environments)
+uses **Install script** and **Start skill**. Configure the full signed URL as a
+direct variable (optionally from Personal vault); the downloader must read a real
+URL, not a network-secret placeholder. This value is accessible to environment
+processes. The setup script does not print it or save it in its generated exports.
+Review the setup results and publish the prepared environment. After changing
+installed dependencies, edit and republish it for new tasks.
+
+If your interface instead shows the [legacy setup/maintenance fields](https://learn.chatgpt.com/docs/environments/cloud-environment),
+put `bash tools/cloud_setup.sh --strict` in **Setup script**,
+`bash tools/cloud_setup.sh --strict --no-apt` in **Maintenance script**, and the
+URL in a **Secret** named `MCM2_PRIVATE_BUNDLE_URL`. A cached startup uses installed
+inputs without requiring the download secret again.
+
+Setup installs x86-64 wibo, Clang, GNU disassembly/build tools, Capstone and a native
+C++ compiler; verifies and installs the pinned private bundle; runs a real VC6
+readiness compile; and generates analysis. `--strict` returns failure when a
+required step fails. Logs are `work/vc6-acceptance.log` and
+`work/cloud-analyze.log`; compiler details are in `work/vc6-acceptance.json`.
+Readiness does not claim every reconstructed function matches. For byte checks:
+
+```bash
+python3 tools/with_private_env.py -- make vc6-gate
+make static-check test
+```
+
+Setup exports do not carry into a separate task shell. Use the wrapper above,
+or `source work/cloud-env.sh` in each shell before direct `make` commands. The
+default cache is `~/.cache/mcm2-private`; set `MCM2_PRIVATE_ROOT` in environment
+settings if a different persistent location is needed. Startup regenerates
+analysis instead of trusting reports from the previously checked-out revision.
+
+The Claude remote-session hook uses the same script in best-effort mode. Its
+completion alone is not readiness; inspect the acceptance report. Linux setup
+through `tools/setup_vc6_linux.sh` delegates to strict mode.
+
+### Runner compatibility
+
+If an older setup reports `/usr/lib/wine/wine: Exec format error`, update to
+current `main` and reset the environment cache, then rerun the same setup script.
+That failure occurs while launching the 32-bit Linux Wine executable, before
+CL.EXE runs. Setup now uses [wibo 1.2.0](https://github.com/decompals/wibo/releases/tag/1.2.0),
+an x86-64 host runner for the authentic 32-bit Windows compiler. Its download
+hash is pinned in `tools/cloud_setup.sh`. Allow `github.com` and
+`release-assets.githubusercontent.com` if setup networking is restricted.
+`VC6_RUNNER=wine` retains the Wine route on compatible hosts; set it in environment
+settings if needed. No clang fallback is used for VC6 checks.
+
+### Docker
+
+Docker accepts an owned installer and a mounted compiler tree:
+
+```bash
+docker compose build decomp
+VC6_ROOT_HOST=/private/vc6sp3 docker compose run --rm decomp
+VC6_ROOT_HOST=/private/vc6sp3 docker compose run --rm decomp make vc6-gate VC6_ROOT=/toolchains/vc6sp3
+```
+
+Its default command reads `input/MCM2PCG.exe`; override it for an extracted EXE.
+Workers/caches containing private inputs must remain private.
+
+## Existing installations and toolchain identity
+
+`tools/import_vc6.py /path/to/VC98 --out toolchains/vc6sp3` accepts an installed
+tree or archive. On Linux use `tools/init_wine_prefix.py`; inspect components
+with `tools/probe_vc6.py --vc6-root ...`.
+
+`python tools/bootstrap.py /path/to/MCM2PCG.exe` extracts game files as data and
+runs analysis. Filename skeletons go to `generated/krusty2-skeletons/`, not `src/`.
+Clang comparisons run only when available.
+
+Retail Rich records include `Utc12_CPP / 8447 / 197` and `Linker600 / 8447 / 2`.
+The supplied SP3 frontend is build 8472; backend and linker are build 8447.
+The CL driver banner alone is insufficient. On the SP3 disc, the full backend
+is `os/system/msvcep.dll` (original filename C2.DLL); `msse.dll` and `intro.dll`
+are different edition variants.
+
+[CRT object matching](compiler/CRT_ATLAS.md) corroborates toolchain family and linked
+runtime. [Function matching](MATCHING.md) constrains compiler profiles;
+original per-file switches are not established by a matching banner.
+
+## Pre-push checks
+
+`make prepush` (`PYTHONPATH=. python tools/prepush.py`) runs the pre-push
+routine in order and stops at the first failure, with one PASS, FAIL or SKIP
+line per step: `tools/static_check.py`, which includes the
+[style ratchet](SOURCE_STYLE.md#style-lint-and-its-ratchet), the [doc ratchet](#doc-lint) and the
+[function registry](#function-registry) check; the progress
+check; build and link (`tools/build_game.py -j 3`, which must print
+`Linked`); the strict linked census of that build (about 10 seconds) and the
+registry's comparison with it; the binding audit, which must report 0 findings;
+the sentinels; and the unit tests with `VC6_ROOT` and `MCM2_EXE` removed, as CI
+runs them. A step that needs `VC6_ROOT` or `MCM2_EXE` is skipped when it is unset.
+`--list` prints the steps, `--from STEP` resumes at one and `--verbose` streams
+each step's output; a failure prints the end of the step's output and the
+command that reruns it.
+
+## Doc lint
+
+`tools/doc_lint.py` finds references in the tracked Markdown to files and
+headings that do not exist: relative links and images, with their `#anchor`
+when the target is Markdown, and code spans that are repository paths (a path
+under a tracked top-level folder, or a bare `<NAME>.md`). It skips fenced code,
+URLs, ignored locations such as `work/` and `analysis/`, globs and
+placeholders; its docstring has the rules. Paths compare with the tracked
+names case-sensitively, as GitHub links do. `config/doc_lint_baseline.json`
+holds the allowed count of dead paths and dead anchors per file, and
+`tools/static_check.py` fails when one rises, naming the new references.
+
+```bash
+PYTHONPATH=. python tools/doc_lint.py --list      # every dead reference, with its likely new path
+PYTHONPATH=. python tools/doc_lint.py --update    # lock lower counts in after a fix
+```
+
+## Pin registry
+
+Tests pin what VC6 compiles: whole objects (section and relocation counts and a
+sha256 of every nondebug byte, flag and relocation target) and nonexact
+functions (size, strict score, digests). Every pinned value lives in
+`tests/pins.json` under a key `group:item`: the item is the source path for an
+object, `path:0xVA` for a function, `#name` for a derived variant. An entry
+lists the sources it covers and the test modules that check it; each group
+says how its values are computed. Tests compare with
+`mcm2tool.pin_registry.check_pin(self, key, value)`, whose failure names the
+key and the command that repins it.
+
+The registry also holds the other measurements of our build that tests used to
+write as literals, so a matching round repins them instead of editing tests:
+near-miss scores (`score`: candidate size, strict matching positions, mismatch
+offsets), a near miss's validation-object sections (`candidate_sections`), how
+many cases a module checks (`case_count`), relocation sites inside our
+functions (`inventory`) and a module's object section and relocation totals
+(`object_totals`). Retail facts (addresses, extents, instruction text, RTTI,
+vtables, the executable's hash) and exactness claims stay literal in the tests.
+
+```bash
+PYTHONPATH=. python tools/pins.py --list --for src/krusty2/SceneManager.h  # keys a change reaches
+PYTHONPATH=. python tools/pins.py --check --for src/krusty2/SceneManager.cpp
+PYTHONPATH=. python tools/pins.py --update --for src/krusty2/SceneManager.cpp  # key: old -> new
+PYTHONPATH=. python tools/pins.py --update 'resolved:src/krusty2/Bike.cpp:*'
+```
+
+`--for` follows includes, so a header selects its includers' pins. `--check`
+and `--update` need `VC6_ROOT`, and most modules also `MCM2_EXE` (a skipped
+module's keys are reported MISSING with the skip reason). They run the owning
+test modules, three at a time, with `MCM2_PIN_RECORD` set: `check_pin` then
+records each value instead of comparing it, so one run reports every changed
+key. `--update` refuses a key two modules compute differently (CONFLICT) and
+one whose value differs in a copy of the tree at another root (PATH); a key
+the registry lacks is added only for a module named with `--test`.
+
+Values do not depend on the checkout path: the views name the checkout's
+`__FILE__` literals by repository path and compare everything else. A worktree
+can therefore repin for main, and `--update`'s second root proves it for each
+value. `tools/tests_for.py` selects the tests of the pins whose covered sources
+a change reaches, and for an edit of `tests/pins.json` the tests of the keys
+it changes.
+
+## Function registry
+
+`config/functions.json` has a row per retail VA that a person decides about or
+the strict linked census measures; `tools/function_registry.py` checks, updates
+and imports it and writes its page, [NONEXACT.md](NONEXACT.md). A row's hand
+fields are what a person decides:
+
+- `unit`: the repository path of the unit that links the body;
+- `diagnosis`: `"R"`, `"S"` or null, not yet diagnosed
+  ([accepted near miss](ROADMAP.md#accepted-near-miss)), and `reason`, one line
+  saying why;
+- `doc`: the search record, a doc and heading relative to `docs/`, such as
+  `BIKE.md#applycollisionevent`;
+- `note`: a line on what differs (the first notes came from the near-miss
+  index, deleted on 2026-12-07), kept until a diagnosis replaces it;
+- `extent`: `{"end", "docs"}`, a retail range from the row's VA that docs
+  quote, with the headings that quote it.
+
+`measured` is what the census gives: the linked `symbol` and `object`, the
+strict `score`, the retail `size` in bytes, `first_divergence` and `shape`
+([below](#diagnoses-and-the-measured-shape)). The census
+scores a body by aligning its normalised instructions with retail's (call and
+jump targets read `X`, absolute addresses `G`); `first_divergence` is where
+that alignment first leaves equal instructions: the retail byte offset from the
+function start and the first instruction of each side's unequal run, `null` for
+a side whose run is empty. It costs nothing beyond the census and names the
+place `tools/match_one.py` shows first. A row with `measured` is a nonexact
+body; a row without it only records an extent, and may start at a VA no binding
+names (a unit's first byte). `census` names the build the measured fields come
+from, and `lanes` gives each unit the lane (render, shell, rider or body) that
+the ranking tools group and filter by. `--update` writes only `measured` and
+`census`, `--import-legacy` only hand fields that are null, so neither
+overwrites a person's edit.
+
+```bash
+PYTHONPATH=. python tools/function_registry.py --check            # static_check runs it
+PYTHONPATH=. python tools/linked_accuracy.py --retail "$MCM2_EXE" --strict
+PYTHONPATH=. python tools/function_registry.py --check-census work/linked-accuracy/report.json
+PYTHONPATH=. python tools/function_registry.py --update work/linked-accuracy/report.json
+PYTHONPATH=. python tools/function_registry.py --import-legacy --dry-run
+PYTHONPATH=. python tools/function_registry.py --fill-r --dry-run
+PYTHONPATH=. python tools/function_registry.py --page             # docs/NONEXACT.md
+```
+
+`--check` needs no private inputs. Rows must be well formed; every nonexact VA
+bound by a `*.bindings.json` under `src/` or `samples/`, by a calibration
+case, or by a manifest entry's `candidate_symbol_contains` (the census's ways
+to bind a body; the check names the rows a manifest entry binds); every unit
+present; every `doc` and extent citation a
+tracked doc and one of its headings, with the anchors of
+[doc lint](#doc-lint); every diagnosis what its measured shape allows (below);
+and the page what `--page` writes.
+`tools/linked_accuracy.py` writes `census.json` beside its report (the build,
+its source revision and the settings). `--check-census` refuses a masked census
+and reports a nonexact body without a row (`missing`), measured fields that
+differ (`changed`), a row whose body is exact (`exact`) or no longer listed
+(`absent`), and a unit that does not link the body (`unit`); prepush runs it
+after its census. `--update` refreshes the measured fields, adds a row with
+null hand fields for each new nonexact body and drops a row whose body became
+exact (an extent stays), printing each change. `--import-legacy` fills null
+hand fields from the `//! nonmatching -> DOC.md#anchor` tags in `src/` (placed
+through the definition after the tag and the unit's bindings, or the census
+symbol of a nonexact body the unit links), the census objects (`unit`) and
+the "Extent:" ranges quoted in `docs/*.md` but REBUILD_GAPS.md. The notes
+and the lanes came from the near-miss index (deleted on 2026-12-07), which
+the import reads only where a checkout still has it. It prints what it could not place
+and every set field its source now contradicts; a second run changes nothing.
+
+`tools/rank_near_misses.py` and `tools/reference_diff.py` rank the registry's
+nonexact rows (`--registry`, default `config/functions.json`), and
+`tools/rebuild_coverage.py` takes its near misses and the quoted extents from
+it.
+
+### Diagnoses and the measured shape
+
+`shape` is the census's masked comparison of the body with retail's
+(`shape()` in `tools/rank_near_misses.py`): its `kind`, the built and retail
+instruction counts (`insns`), the differing instructions of the aligned diff
+as is and with frame displacements, registers or both masked (`diffs`),
+whether the body calls retail's functions in retail's order (`calls`), and the
+operands that read other values than retail's (`misreads`, below).
+Trailing filler (`nop`, `int3`, the `lea ecx, [ecx]` before a cut jump table)
+is left out of both sides. A frame displacement is one off esp, and one off
+ebp only in a body that sets up an ebp frame (`mov ebp, esp` in its first
+eight instructions): elsewhere VC6 /O2 allocates ebp as one more register, and
+`[ebp + 4]` is a field of what it points at, masked as a register. The kind
+is `identical`, `frame-only`, `reg-only` or `frame+reg` when that mask leaves
+no difference; `scheduling` when each basic block holds retail's masked
+instructions in another order, its x87 instructions in retail's order (the
+stack makes their order the data flow: `fld a; fld b; fsubp` is not
+`fld b; fld a; fsubp`); `spill` when the body differs from retail only by the
+spills of another register allocation (below); `structural` otherwise.
+Blocks split at every jump target, the case labels of a switch included (the
+census reads them from the jump tables), and every kind but `structural`
+needs the same calls and each jump entering the same block, which the masks
+alone miss because they mask jump targets.
+
+The masks equate any two registers and any two frame slots, so they do not
+tell a renaming from an exchange: `fld [esp + 0x20]; fmul [esp + 0x34]` masks
+like `fld [esp + 0x34]; fmul [esp + 0x20]`. For a body whose blocks pass,
+`misreads()` follows each value from the instruction that wrote it to the
+operands that read it, through the copies that move it (`mov` between
+registers and frame slots, `push`, `pop`, `xchg`, and `rep movsd` or
+`rep stosd` of a known count into the frame), pairs each instruction with its
+retail counterpart and counts the operands that read other values than the
+counterpart's. Any count above zero makes the body `structural`; `misreads` is
+null where the blocks differ, spills aside. An argument's slot is the
+caller's, so reading another argument counts too. A constant is one value
+whichever instruction wrote it (`xor eax, eax` and `mov ecx, 0` both hold 0),
+and past `cmp eax, esi; je` with esi 0 eax holds 0 too; an address is no
+such constant, as the two images place it apart. Where it cannot follow
+a value it lets the operands match: a call ends what is known of the frame,
+and a callee-saved register's entry value is unknown.
+
+A spill is a dword move between a register and a frame slot or between two
+registers, a push or pop of a callee-saved register, or a reload jump: an
+unconditional `jmp L` whose only effect is to skip moves into registers up to
+L (a loop entered past the reload at its top). A body is `spill` when, with
+its and retail's reload jumps left out, it has retail's blocks (each entered
+alike, its x87 instructions in retail's order, ending in the same jump to the
+same block), every instruction of either side that pairs with none of the
+other's in its block is a spill, and the paired instructions read retail's
+values (`misreads` 0, counted over them). Other code that another register
+allocation brings is no spill: a constant kept in a register (`cmp eax, edi`
+where edi holds 0), an operand read from its frame slot rather than a register
+(`imul edx, [esp + 0x34]`), `lea` where retail moves and adds, or another frame
+size; such a body stays structural.
+
+Those six kinds are the R diagnosis, so no one types an R reason. `--fill-r`
+gives each row of an R shape whose diagnosis and reason are null the diagnosis
+`R` and the shape's clause as its reason, such as `registers only: 6 of 121
+instructions differ, none once registers are masked`, printing each row; it is
+the only mode that writes a diagnosis, and never an S row or a set reason. A
+reason may say more after the clause. `--check` holds every diagnosis to the
+stored shape: an R row's shape is an R shape and its reason contains the
+clause, an S row's shape is `structural`, and a diagnosis has a reason and a
+reason a diagnosis. A build that moves a row shows at prepush:
+`--check-census` names the changed measurement and the diagnosis the new shape
+contradicts (`diagnosis`), `--update` repeats it, and `--check` fails until
+the row is diagnosed again (for an R shape: set both fields null, run
+`--fill-r`). An S reason names the structural difference in one line, with
+offsets where they help; the census cannot check its words, only that the
+body still differs structurally. [NONEXACT.md](NONEXACT.md) gives a row's note
+in the reason column until it has a reason, and the totals of R, S and not
+yet.
+
+## Mutation search
+
+`tools/mutation_search.py` turns one nonexact function into a
+`tools/sweep_variants.py` template whose choice points are edits a developer
+plausibly writes either way, and sweeps it with authentic VC6 within a variant
+budget. It takes the function's unit from its `config/functions.json` row (else
+the bindings that name it), parses the body with a small C++ statement and
+expression parser (types from the unit, the parameters and the base object's
+CodeView locals and class layouts), and finds these sites, each kind tested in
+`tests/test_mutation_search.py`:
+
+- `commute`: the operands of a commutative `+ * == != & | ^`, never a call's
+  arguments, an operand with a side effect, a call against a memory read or a
+  pointer sum;
+- `swap`: two adjacent statements of a block with no dependency (reads,
+  writes, calls); a jump, a label, an `__asm` block or an unparsed statement
+  is a barrier;
+- `fold` and `introduce`: a named temporary folded into its one use, or one
+  introduced for a subexpression evaluated once (not out of a conditional
+  operand, not as a copy into a local, not past a label);
+- `loop`: a `for` as a `while` or a guarded do-while (`i = 0; if (i < n) do
+  ... while (i < n)`), a `while` as a guarded do-while, `while (1)` and
+  `for (;;)`; no loop with `continue`;
+- `invert`: `if (a) {X} else {Y}` as `if (!a) {Y} else {X}` (a float compare
+  negated as `!(a < b)`);
+- `compound`, `incdec`, `nullcmp`: `x = x op y` and `x op= y`, `++i` and
+  `i++` as a statement, `!p` and `p == NULL` (`== 0` for an integer);
+- `declplace`: a local declared at the function top or in the block of its
+  first use, there merged with its first assignment.
+
+Nothing else is generated: no dummy statement, `volatile`, cast that does
+nothing, `#pragma` or dead code (AGENTS.md: a form is kept when a person
+plausibly wrote it and the bytes single it out). Sites are ranked by the kinds
+the row's S reason, measured shape and first divergence steer to, then by
+their distance in lines from the first divergence (the base object's /Z7 line
+table). The search compiles every site alone, then a greedy accumulation and
+the pairs of the edits that raise the score, then random combinations of the
+edits that moved the body, until the budget is spent; equal texts compile
+once. Each variant is scored like the strict census: strict bytes in place,
+the census score (the strict instruction similarity of
+`tools/linked_accuracy.py`), aligned instructions and the shape kind, with
+every other function of the object whose code changed or whose score fell.
+Each variant also carries the shape's differing-instruction counts (as is,
+frame slots masked, registers masked, both masked). A variant that raises
+the frame-masked or the both-masked count is flagged `structure_worse` and
+ranks below every sound one: its census gain comes from slot numbers or
+registers lining up by chance, not from retail's form.
+A result is a lead: a form taken into the source still needs objproof, the
+build, the strict census and its unit doc entry. When many unrelated edits
+give the same small gain, the bytes do not single any of them out.
+
+A lead must also hold at retail's bytes, because the scores align
+instruction shapes: they cannot see which value an x87 `st(n)` operand or a
+renamed register holds, nor which loop a guard belongs to, so a form can
+line up more instructions while doing its work in another order than
+retail. `tools/variant_checks.py` checks every compiled variant at retail's
+bytes, and a variant either check contradicts ranks below every sound one,
+as a `structure_worse` one does. Both read the operations that identify a
+value: a field by its displacement off a pointer register, a global by its
+address, a call by its target or vtable slot, a constant stored into a
+register or frame slot, and a frame slot (named as the base names it through
+the instructions the masked alignment pairs outside the edited lines, and
+as retail names it through the base's pairs). An x87 stack operand or a
+register move identifies nothing. Each operation goes to the statement
+whose source expects it (a field by the CodeView layouts, a call or global
+by the relocation that names it; a written field as a store, a read one as
+a load), else to the statement of its /Z7 line. VC6 gives a store it sinks
+past later statements their line: in the same block, up to four lines on,
+the statement that expects it still owns it (Track::PlaceNear's candidate
+fields). Retail's counterpart is the aligned instruction, else the one
+occurrence in both listings, else the same occurrence in the aligned spans.
+
+- Order check (`swap`, `fold`, `introduce`, and a `declplace` that moves an
+  initializer past other statements): for each operation of the moved
+  statements and each of the statements they move past, which one runs
+  first on a path from the entry (jumps and fall-throughs without the
+  loops' back edges, so an arm laid out at the end of the body still runs
+  before the code after its if) in the base, the variant and retail.
+  Stores and calls are one class, loads another. `supported`: retail runs
+  them in the variant's order; `contradicted`: in the base's; `mixed`: the
+  classes disagree (LoaderThreadProc's bitfield bytes: retail loads byte
+  0x1f5 first and stores 0x1f4 first); `inert`: the variant compiled them
+  in the base's order; `unanchored`: no operation is found in all three
+  (a register copy such as PrepareGeometry's `last = now`). Each result
+  carries the retail offsets and retail's own order of the two groups.
+- Shape check (`loop`, `invert`): each loop is the smallest back edge whose
+  range holds most of the operations its statements own (a block that ends
+  in a `break`, `return` or `goto` is laid out after the loop and does not
+  count). Per loop: the guard (the jump before the preheader that skips the
+  loop), the back edge (`jl back`, `jge out; jmp back`, `jne back`), what
+  follows a conditional back edge (`jmp out` or falling out) and the
+  counter (`dec`, `inc; cmp reg`); the constants it reads from registers
+  loaded before it, and the prologue, are reported beside them without
+  marking. Per if/else: which arm follows the test and whether the other
+  comes right after it. A feature the edit changes to something retail
+  does not have contradicts the variant. The check reports; the person
+  decides.
+
+Of the first sweep's eight gains (2026-12-07), the checks contradict
+ComputeViewerDetail's `az` swap (retail loads `[ecx+0x68]` and
+`[edx+0x168]` at +0x9d after the x branch's loads), LoaderThreadProc's
+`loaded = 1` after the Play test (`mov ebx, 1` +0x152 before the call
++0x171), RestoreRect's three swaps, and WalkVisibilityQuadrants'
+guarded do-while (`jl back` against retail's `dec; jne`) and `!visible`
+(retail lays the then arm first). ProbeNonLocalTextureMemory's guarded
+do-while (taken) keeps a contradicted loop bottom (`jge out; jmp back`
+against retail's `jl back; jmp out`) beside retail's prologue and cached
+0x10 and 0x1e0; every `for` or `while` form with the match's actions in
+the loop gives the bottom without ebp or the cached 0x1e0, and a `for`
+that only finds the mode has both but tests `i` again after it
+([PCVIDEOCARD.md](PCVIDEOCARD.md#pcvideocardprobenonlocaltexturememory)).
+Strict bytes in place, which alignment cannot fake,
+fell in five of the six not taken and rose in both taken (66 -> 430 and
+962 -> 972): a census gain with fewer strict bytes is suspect.
+
+```bash
+PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --budget 48 -j 2
+PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --dry-run      # base, ranked sites, template
+PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --sites-only   # sites, without VC6's types
+PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --kinds loop,invert
+PYTHONPATH=. python tools/mutation_search.py 0x004bdc00 --try SWAP12   # one edit, scored and checked
+PYTHONPATH=. python tools/mutation_search.py 0x00481de0 --try LOOP109=2,INVE116
+PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --no-checks    # rank by the scores alone
+PYTHONPATH=. python tools/variant_checks.py 0x004ca5a0                 # loops and if/else against retail
+PYTHONPATH=. python tools/variant_checks.py 0x004ca5a0 --source FILE   # another spelling of the unit
+```
+
+`--try` takes the site names a `--dry-run` with the same `--kinds` lists
+(`--sites-only` has no CodeView types, so its `introduce` sites, and the
+numbers after them, can differ), writes `try.cpp`, `try.diff` and
+`try.json` and prints each check's evidence. `tests/test_variant_checks.py`
+checks both on synthetic listings and, with VC6_ROOT and MCM2_EXE, the
+first sweep's contradicted edits above.
+
+Output goes to `work/mutation-search/<VA>/`: the template, `results.jsonl`
+(every variant's edits and scores), `report.json` (with the
+`tools/sweep_variants.py` command that sweeps the same template) and the best
+five as `best_<n>.cpp` and `best_<n>.diff`.
+
+## Frame search, register webs and the shift-normalised score
+
+Three diagnoses of the registry's near misses (ROADMAP W7). Each reads the
+/Z7 objects that `tools/layout_report.py` keeps in `work/layout/objects/`
+(run it first) and retail, and writes its Markdown and JSON reports under
+`work/frame_search/`, `work/register_web/` and `work/shift_score/`.
+
+```bash
+PYTHONPATH=. python tools/frame_search.py [--va 0xVA ...] [--budget 4]
+PYTHONPATH=. python tools/register_web.py [--va 0xVA ...] [--all-r]
+PYTHONPATH=. python tools/shift_score.py [--va 0xVA ...]
+```
+
+- `frame_search.py` runs VC6's slot rule ([FRAME_LAYOUT.md](compiler/FRAME_LAYOUT.md))
+  backwards: the smallest set of edits (one more or one fewer use of a
+  local, a last use moved past another local's) that gives retail's slot
+  order. The disassembly's reference counts are a proxy for VC6's use
+  counts, so when the rule does not give the candidate's own order the tool
+  first searches the smallest correction that does, and starts from there.
+  Verdicts: found, none (within the budget), in-order (the mapped locals
+  already sit in retail's order; the difference is a gap or the frame size)
+  and model-gap (no correction reproduces the candidate's order).
+- `register_web.py` aligns the two listings with registers masked and maps
+  each candidate register to the retail registers in the same operand
+  positions. A register whose other partners only appear in runs of one or
+  two operands has point swaps: a short-lived value took another scratch
+  register at that site. A longer run is a web swap: a value kept across
+  instructions lives elsewhere. S_REGISTER records name the locals VC6 kept
+  in a register for the whole function.
+- `shift_score.py` counts the retail bytes of the aligned instructions whose
+  text is equal (registers and frame offsets kept, addresses masked, the
+  candidate's relocated fields masked like retail's) and, for relative
+  jumps, whose target is the instruction aligned with retail's. One extra
+  instruction early in a function therefore costs its own bytes, not every
+  byte after it, as the strict bytes in place do. The switch tables after
+  the code are left out.
+
+Results, 2026-12-14:
+
+| Tool | Rows | Outcome |
+| --- | --- | --- |
+| frame_search | the 6 frame-shaped R rows | QuadTree::Insert: one edit after a three-use calibration, the cz-before-cx form its doc already measured (worse); Halve8: in order (two gaps differ); BoxTriangleQuery: none within 4; QuerySegmentObstacles, Scene::ReadAnimations and Terrain::QueryGround: model gaps |
+| register_web | the 57 R rows | 24 with every register on its own partner (their difference is order or frame), 18 point swaps only (every reg-only and frame+reg row), 15 with web swaps (11 scheduling, 4 spill rows) |
+| shift_score | 160 of the 161 rows (BoxCapsuleOverlap's symbol is not in its /Z7 object) | No row is hidden by a code shift: the largest rise over the census score is +0.019 (GridVertexCache::GetVertex). The census score already aligns instructions, and it gives partial credit where the shift score gives none, so 84 rows score lower here |
+
+None of the three changes a diagnosis: the R rows stay R (their webs are
+point swaps or the scheduling they already cite) and no S row moves.
+
+## Lever scan
+
+`tools/lever_scan.py` carries levers that closed past rows to the open S rows
+with the same first divergence. A closed case is a body that was a measured
+near miss and is exact in the census given (`--census`; by default every bound
+VA without a measured row). The table is generated into
+`work/lever-scan/closed_cases.json`, never kept by hand, from the first-parent
+history of `config/functions.json` (a measured row dropped while its body is
+exact) and of the near-miss index that the registry replaced on 2026-12-07,
+read from history only (a row deleted for good while its body is exact; its
+"what differs" note gives the signature). A case's signature is the first
+differing instruction pair, normalised (size prefixes dropped, frame
+displacements `N`, branch targets `@`, addresses `G`), the shape kind or index
+class and its families; its lever is what the closing commit added to the
+docs about the VA (for a merge, the side commit that dropped the row), then
+today's source-shape levers of [MATCHING.md](MATCHING.md), the VC6_*
+rule docs and the unit docs that name it, then the closing commit's message.
+The source-shape levers and the first paragraph of each rule-doc section are
+also matched as rule levers, by family and quoted instructions.
+
+Each S row of `config/functions.json` (the rows [NONEXACT.md](NONEXACT.md)
+lists) is matched by its measured first divergence at four levels (as
+written, registers abstracted, operand kinds, mnemonics; a key few cases share
+counts more), by its families (from the instructions, the reason's category
+and the shape's masked counts, rarer ones weighted up) and by the rare words
+its reason shares with a case's lever. The scan writes each row's best cases
+and rule levers, and the mutation_search kinds its families point at, to
+`work/lever-scan/scan.json` and `work/lever-scan/scan.md`. `tests/test_lever_scan.py` checks
+it on synthetic signatures, histories, diffs and docs.
+
+```bash
+PYTHONPATH=. python tools/lever_scan.py                    # every S row
+PYTHONPATH=. python tools/lever_scan.py --va 0x004ca520 --top 8
+PYTHONPATH=. python tools/lever_scan.py --census work/linked-accuracy/report.json --rebuild
+```
+
+## Building the game from C++
 
 `python tools/build_game.py` compiles all C++ files under `src/` plus the
 individual reviewed candidates in `config/game_build.json`, then links their
@@ -36,7 +643,7 @@ reason; the list is empty, and the last bring-up unit went on 2026-12-07
 ([Bring-up fistp units](#bring-up-fistp-units)). Retail's fistp sites and
 their EBP frames come from the reconstructed inline-asm helper
 `src/krusty2/FloatToIntFistp.h`, not a flag
-([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)), and no unit keeps
+([INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)), and no unit keeps
 `/QIfist` or a frame pragma for it ([Frame-pointer units](#frame-pointer-units)).
 Every actual per-source command is recorded in the report. Other source
 files retain the default flags. Objects are ordered by source basename,
@@ -45,7 +652,7 @@ files recover original translation units. Ordinary import libraries supply
 external DLL functions; the build never resolves game functions to retail
 addresses and never forces unresolved references into an executable.
 
-## Current state
+### Current state
 
 Measured on 2026-12-07 (build
 `build-6q2ln9sb`; the gates and
@@ -54,7 +661,7 @@ how to reproduce them are in [HANDOFF.md](HANDOFF.md)):
 - All 218 translation units compile and link, all from `src/krusty2`.
   No sample is linked.
 - The linked census (`tools/linked_accuracy.py --strict`) scores every bound
-  function of the build; its counts are on the [progress page](DECOMPILATION_PROGRESS.md#current-indicators), and the functions
+  function of the build; its counts are on the [progress page](STATUS.md#current-indicators), and the functions
   that differ are listed in [NONEXACT.md](NONEXACT.md).
 - Still open ([ROADMAP.md](ROADMAP.md) W3): 76 link aliases and 390 static
   initializers (`.CRT$XCU` entries) against retail's 351.
@@ -69,7 +676,7 @@ A link proves that every symbol has a definition, not that the game behaves
 like retail. Behaviour is checked per function by the emulation cases and
 reviews below, and as a whole only by live runs.
 
-## Resources
+### Resources
 
 `src/krusty2/mcm2.rc` holds retail's resources: the application icon, group
 32512 (`IDI_APPLICATION`, which `Main.cpp` loads for its window class), and
@@ -136,7 +743,7 @@ With `MCM2_EXE` and `VC6_ROOT` set, it compiles the script, links the `.res`
 into a resource-only DLL and requires all 12,288 bytes of `.rsrc` to equal
 retail's.
 
-## Best-guess admissions
+### Best-guess admissions
 
 Before the game linked, near-miss bodies from `samples/` that had no
 differential test were admitted with status `best-guess-unreviewed` (distinct
@@ -146,7 +753,7 @@ took the count from 175 to 152; whole near-miss files that duplicated `src/`
 functions needed function-level extraction instead. All of them have since been
 reviewed (see [Best-guess review](#best-guess-review)).
 
-## Best-guess review
+### Best-guess review
 
 On 2026-11-16 every `best-guess-unreviewed` candidate source was reviewed and
 is now `reviewed-nonexact`; `config/game_build.json` has no best-guess entries
@@ -213,7 +820,7 @@ per-function checks on random and edge inputs.
 | `TrackOverlay.cpp` | `drop_text_setup` | 0x51af00 | 800 |
 | `Track.cpp` | `track_place_near` | 0x517340 | 400 |
 
-## Collision and contact near-miss bodies
+### Collision and contact near-miss bodies
 
 Seven collision and contact functions had been linked from bring-up
 stand-ins. These were inline-arithmetic rewrites that compiled, but their
@@ -303,7 +910,7 @@ The existing native tests (`test_bvh_vector_connections`,
 `test_collision_helper_providers`) compile and check the unchanged sample and
 `src/` objects. No test runs the game-linked bodies.
 
-## Near-miss bodies replacing bring-up copies
+### Near-miss bodies replacing bring-up copies
 
 Many bring-up files carried copies of sample near
 misses. The copies were edited to reach their callees through forwarders or
@@ -319,7 +926,7 @@ clearly more faithful, the game now links the sample's text:
   `src/krusty2/Grid1.cpp`. The two Wrecker near misses that were
   linked the same way now sit in their
   retail positions in `src/krusty2/wrecker.cpp`, and VisualCue::Tick in
-  `src/krusty2/Krusty3DObjects.cpp` (docs/ORIGINAL_UNITS.md).
+  `src/krusty2/Krusty3DObjects.cpp` (docs/UNITS.md).
 - The following bring-up files were deleted:
   - `Group4_SceneRead.cpp`, `Group4_SceneBridges.cpp` and
     `Group4_SceneEmitters.cpp`
@@ -469,7 +1076,7 @@ differences are:
 - `Vegetation::TestDistance`, which reads the shared detail band pointer
   that `EcoSystem.cpp` sets instead of recomputing it.
 
-## Bring-up bodies at masked 1.000
+### Bring-up bodies at masked 1.000
 
 Every linked body that a bring-up object provided and that scored at
 least 0.99 masked was checked for a strict match and for a registration
@@ -535,7 +1142,7 @@ body was unregistered:
     - the `Vec3` call views of `src/krusty2/BikeAI.cpp` (linked to the
       Math3D definitions through aliases).
 
-## Low-scoring linked bodies audited against retail
+### Low-scoring linked bodies audited against retail
 
 Each body was checked against the full retail extent. The scores are linked
 masked scores from `linked_accuracy.py`, before and after.
@@ -561,7 +1168,7 @@ masked scores from `linked_accuracy.py`, before and after.
 - **Convert555To8Fast.** No behaviour difference was found. The source reads
   two pixels per dword, as retail does. ReadBits and TransformPoints, audited
   here at 0.505 and 0.336, are now strict exact as inline assembly
-  ([INLINE_ASM.md](INLINE_ASM.md)).
+  ([INLINE_ASM.md](compiler/INLINE_ASM.md)).
 - **BuildFaceGeometry.** Every switch case, call, string and format was
   checked; they agree with retail. It has since become strict exact and moved
   into cubedraw.cpp.
@@ -571,7 +1178,7 @@ masked scores from `linked_accuracy.py`, before and after.
 - **Halve555/Halve565** (0.715/0.709) were not changed. An earlier audit
   found no behaviour difference; the gap is the packed path.
 
-## ProjectedShadow near-miss bodies
+### ProjectedShadow near-miss bodies
 
 A bring-up file used to provide ComputeBounds, RenderShadow,
 Present and TintCasterVertices. It rounded with `X87FloatToInt` and called
@@ -593,7 +1200,7 @@ itself, and the bring-up file was deleted. The unit also provides
 QuarryStuntEvent call.
 
 The bodies now round with the inline-asm helper `FloatToIntFistp`
-([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)) and the sample no longer
+([INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)) and the sample no longer
 takes `/QIfist`. The former stand-in, recorded here: `ProjectedShadowFloatToInt`
 copied its argument through `memcpy`. That makes
 VC6 store and reload it as binary32, as retail's helper does. It then casts to
@@ -639,14 +1246,14 @@ covered the format-9 sums and outputs, the row tail and the clear loops. No
 behaviour bug was found. The rounding now follows the control word, whereas
 `X87FloatToInt` and the sample's old helper both assumed round-to-nearest-even.
 
-## Shadow slot 30 rounding
+### Shadow slot 30 rounding
 
 `D3DIMSoultreeShadow` slot 30 (0x00446f40) and `TerrainShadow` slot 30
 (0x00509aa0) round the six clipped corner coordinates with retail's inline
 fistp helper (`fstp [t]; fld [t]; mov eax, out; fistp dword ptr [eax]` at
 0x00447301 and 0x00509eef). Both round with `FloatToIntFistp` in their units
 (D3DIMSoultreeShadow.cpp and TerrainShadow.cpp). Before that inline-asm helper
-([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)), both were
+([INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)), both were
 `candidate_sources` samples compiled with `/QIfist` that called the stand-in
 `FistpFloatToInt`. That stand-in stored and reloaded the argument as binary32
 through `memcpy`, then cast; `/QIfist` made the cast a `fistp qword` under the
@@ -684,7 +1291,7 @@ mode 3 transform 0x004a1b00, the cull at `<= 0`, the minDepth test, the
 ShadowFillTriangle arguments, vertex store order, the 3000 limit and the loop
 bounds.
 
-## Inline fistp rounding samples
+### Inline fistp rounding samples
 
 Two more bring-up bodies that rounded with `X87FloatToInt` moved into
 `/QIfist` candidate samples that call `FistpFloatToInt`, as in
@@ -723,10 +1330,10 @@ helper's pointer spill come from the inline asm. The
 [frame pragma](#frame-pointer-units) now supplies the frame (Setup 0.853, the
 trick pick 0.804); the epilogue and the spill remain.
 
-## Bring-up fistp units
+### Bring-up fistp units
 
 Superseded on 2026-11-28/29: every unit below now rounds with the inline-asm
-helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)),
+helper `FloatToIntFistp` ([INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)),
 and `/QIfist` is gone from their `config/game_build.json` entries.
 LightVertices (0x0049e4a0) was the last; it is now strict exact.
 The `/QIfist` stand-ins `FistpFloatToInt` and `FistpFloatToIntChecked` had no
@@ -863,7 +1470,7 @@ exceptions, so only masked control words were compared.
 `tests/test_emu_diff.py` repeats the clean runs and the negative controls when
 unicorn, `VC6_ROOT` and `MCM2_EXE` are available.
 
-#### Second sweep: non-exact linked bodies
+##### Second sweep: non-exact linked bodies
 
 The same harness was then pointed at linked bodies that are not byte-exact
 (physics-runner rows whose linked source is the sample or `src` body, and
@@ -927,7 +1534,7 @@ traversal, and `extentX` in TerrainShadow slot 28 (8 of 200).
 (`projected_shadow_present`, see the coverage sweep below).
 `MorphBastardModifier::ControllerAngles` has its own case (`morph_controller_angles`).
 
-#### Call-record/replay cases
+##### Call-record/replay cases
 
 The large orchestration bodies run in the replay mode of `tools/emu_diff.py`
 (a case declares `REPLAY`). Every call that leaves the body, direct or
@@ -1071,7 +1678,7 @@ KrustyBike sample and bring-up) takes `FindPlacement`'s explicit
 `return *(int*)&outPosition->z` (548 of 1296 strict; the sample's
 fall-off-the-end copy path scored 526 and leaves other bits in eax).
 
-#### Chained-trick frame overread
+##### Chained-trick frame overread
 
 `UpdateRiderPose` 0x0048eea0 reads `s_kbTrickFrame` as
 `mov ecx, [ecx*4 + 0x0056d060]` from the sign-extended `+0x433` byte, in the
@@ -1120,7 +1727,7 @@ bounds; retail peers do not. Chained trick 0 is sent as code 17, the head-turn
 code, so receivers never chain it (their chain test needs a code above 17), a
 retail protocol quirk.
 
-#### Third sweep
+##### Third sweep
 
 The third pass took the remaining bound linked bodies below a masked score of
 1.0, ranked by size times the missing score and weighted toward gameplay. It
@@ -1329,7 +1936,7 @@ differences only:
 - `PCVideoCard::CreateModeSurfaces`, which keeps retail's signed vidmem comparison.
 - `CopyMipLevels`, which re-tests the loop result where retail jumps straight on.
 
-#### Coverage sweep
+##### Coverage sweep
 
 This sweep covered linked bodies below 1.000 that had no case and no native retail test. The
 table shows the run counts from the sweep, at both control words (0x027f and 0x007f).
@@ -1386,7 +1993,7 @@ Reviewed by disassembly only:
 - `GetDXVersion` 0x00448560 was skipped: `test_device_setup_behavior.py` already runs it against
   retail.
 
-#### x87 sum-order sweep
+##### x87 sum-order sweep
 
 The game runs the x87 at 24-bit precision (control word 0x007f, set by D3D), where float sums are
 not associative. VC6 /O2 regroups flat sums, so a body can take retail's instructions but add in
@@ -1486,7 +2093,7 @@ needed a fix. The emu counts below are at 0x007f with seed 11.
     `halfDtSq = dt * dt * 0.5f`.
   - `kb_simulate_look_ahead`: 0 of 300 differ.
 
-### Grid lighting workers
+#### Grid lighting workers
 
 The three workers in `src/krusty2/LightEmitter.cpp` (a sample and a
 bring-up file before) were rewritten from the
@@ -1542,11 +2149,11 @@ EBP frame, and `/QIfist` code uses ESP addressing. Keeping the frame pointer,
 retail and they are the unit's only functions, so one frame pragma region
 covers all four ([Frame-pointer units](#frame-pointer-units)).
 
-## Frame-pointer units
+### Frame-pointer units
 
 Superseded on 2026-11-28 for every function in the table that contains the
 fistp helper: the asm block of `FloatToIntFistp` gives the frame by itself,
-so their pragmas are removed ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)).
+so their pragmas are removed ([INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)).
 LightVertices 0x0049e4a0 in `LightManagerLighting.cpp` (now LightEmitter.cpp), the last region, went
 on 2026-11-29. The rule and table below record the pragma stage.
 
@@ -1558,7 +2165,7 @@ through ESP. The source keeps the frame pointer for those functions alone:
 
 ```cpp
 // Retail's inline-asm fistp helper gives this function an EBP frame; the
-// pragma keeps the frame pointer for it alone (docs/GAME_BUILD.md#frame-pointer-units).
+// pragma keeps the frame pointer for it alone (docs/BUILDING.md#frame-pointer-units).
 #pragma optimize("y", off)
 int DropTextOverlay::Tick(float frameTime) { ... }
 #pragma optimize("", on)
@@ -1636,7 +2243,7 @@ terrain_prepare_geometry differs in 0 runs with in-range focal lengths only.
 With its out-of-`int` values (every 25th case) it differs in 56 of 2000 runs,
 the same 56 as with `/QIfist` alone (see above).
 
-## Rider pose selection rounding
+### Rider pose selection rounding
 
 `KrustyBike::SelectRiderPose` (0x0048e3e0, slot 89, 2744 bytes including its
 two jump tables) was the last linked body that called `__ftol` (0x00534a88)
@@ -1650,7 +2257,7 @@ truncates through `__ftol` in five other functions, as retail does:
 and UpdateForceFeedback (1). So the body was a sample compiled with
 `/QIfist` for a while. It is back in `src/krusty2/KrustyBike.cpp`, in retail
 order, since it rounds with the inline-asm helper `FloatToIntFistp`
-(retail's own `fld; fistp`, [INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)),
+(retail's own `fld; fistp`, [INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)),
 which needs no flag. The argument is
 `(0.75 - steerAxis->smoothedValue) * 3.99 - 0.5`, and no range argument bounds
 `steerAxis->smoothedValue`, so out-of-`int` values must store 0x80000000 as retail's 32-bit
@@ -1725,7 +2332,7 @@ about 101 strict masked, 2880 bytes, `xor eax,eax` on every exit, and the
 The physics runner compiles the sample without `/QIfist`, so it scores only
 shape there (`expect: partial`).
 
-## Four-pose motion blend
+### Four-pose motion blend
 
 `Character::ApplyFourMotionBlendAtPhase` (thiscall, `ret 0x1c`, 2138 bytes) is the
 blend that `KrustyBike::UpdateRiderPose` (0x0048eea0) calls on the rider and
@@ -1790,7 +2397,7 @@ expansion inlined its first constructor.
 
 Ruled-out forms are listed in `samples/physics/motion/targets.json`.
 
-## Collision and terrain bodies checked by emulation
+### Collision and terrain bodies checked by emulation
 
 Three gameplay-critical linked bodies were run against retail under unicorn.
 Each harness places the compiled candidate function in the retail image,
@@ -1868,7 +2475,7 @@ Coverage and results:
   Moving `GridRoundToInt` into a `/QIfist` unit would leave the call in
   this body unchanged.
 
-## Game and race bodies checked against retail
+### Game and race bodies checked against retail
 
 These linked bodies were compared with retail over their full extents. The
 scores are masked `linked_accuracy.py` scores. No source changed, so each
@@ -1919,7 +2526,7 @@ the body was run with `tools/emu_diff.py` under control words 0x027f and
   emulation. A static diff hides an argument swap like that one when the
   pushes come from equal-looking stack slots, so such bodies need emulation.
 
-## Loading dialog close path
+### Loading dialog close path
 
 A live run of the source build on 2026-10-30 showed the following. The loading
 dialog's timer fired, and `EndDialog` ran after about 1.2 s
@@ -1994,7 +2601,7 @@ To check this, run the current build live. Turn the sky cube off, or force
 `clearTarget`. If the backdrop is then cleared, the cause is the uncleared
 buffer under an incomplete 3D scene. It is not the dialog close.
 
-## Source-built run status
+### Source-built run status
 
 All 223 translation units link (2026-12-07). A source build last ran live on
 2026-11-05: boot, menus, a race on the Donner Pass stunt quarry (`Quarry01`
@@ -2004,7 +2611,7 @@ Direct3D device (`IID_IDirect3DHALDevice` in the log) under the runtime shim, ne
 was checked by reading `frames/frame_*.bmp` and `mcm2_runtime.log`. It needed
 `MCM2_FORCE_RUNTIME=1`, because the shim then left its hooks off for an unknown
 executable hash; the shim now also accepts a source build whose `mcm2.map` lies
-beside it ([BUILD_TO_RACE.md](BUILD_TO_RACE.md) item 18, not yet run). The
+beside it ([BUILDING.md](#from-the-source-build-to-a-running-race) item 18, not yet run). The
 current build has not been run live since. That run was a boot-to-race smoke
 test: long play and gameplay beyond it are unverified. ROADMAP W2 plans the
 next runs.
@@ -2031,3 +2638,300 @@ Two environment details matter for the source build:
   `PCGame::StartUp` exits silently).
 - The EULA dialog (`EBUEula.dll`) is shown by the game itself and must be
   accepted by the user.
+
+## From the source build to a running race
+
+Static audit of what stands between `python tools/build_game.py` and a race
+that loads and runs. Audited at `4dd41c93` on 2026-11-15. No executable was
+launched for this audit; the live evidence is an earlier run (see Status).
+Status rows that name 2026-12-07 were re-measured then; everything else
+describes the audit build. Since the audit the bring-up code is gone
+(2026-12-07).
+
+Evidence tiers follow `AGENTS.md`: **C** confirmed (tool output, bytes, logs),
+**S** strong inference, **P** provisional.
+
+```bash
+export VC6_ROOT="$(pwd -W)/work/vc6sp3-disc" MCM2_EXE="$(pwd -W)/work/game/mcm2.exe" PYTHONPATH=.
+python tools/build_game.py --vc6-root "$VC6_ROOT"   # work/game-build/build-*/mcm2.exe, mcm2.map
+python tools/linked_accuracy.py                     # work/linked-accuracy/report.{md,json}
+python tools/audit_bindings.py                      # work/binding-audit/report.md
+python tools/stale_bindings.py --retail "$MCM2_EXE" # keys no built object names, classified
+python tools/audit_game_vtables.py                  # work/vtable-audit/report.md
+python tools/linked_data_accuracy.py                # work/linked-data/report.md
+python tools/emu_diff.py <case> -n 30               # one case at a time
+```
+
+### Status
+
+| Claim | Tier | Evidence |
+|---|---|---|
+| The build compiles 202/202 units and links with no unresolved externals (2026-12-08). | C | all 202 units in `src/krusty2`, no bring-up unit or sample; build `build-pa_55aud` ([ROADMAP.md](ROADMAP.md)). The audit build `build-dms49u5e` had 380 units. |
+| Every retail function has a linked body. | S | every bound function scored ([progress page](STATUS.md#current-indicators)); vtable audit 7,315 slots ok, no missing override, purecall or stub; the 7 non-vtable call targets my scan could not bind are present in source. |
+| No linked body calls a function retail does not call. | C | `linked_accuracy.py`: 0. |
+| Most bound functions are strict exact in the linked exe; the [progress page](STATUS.md#current-indicators) has the counts. | C | `linked_accuracy.py --strict`; [NONEXACT.md](NONEXACT.md) lists the bodies that differ. At the audit, 803,572 of 1,129,714 scored bytes were masked-identical and 189 bodies (326,142 B) were not. |
+| Initialised game data, strings, reals and GUIDs equal retail where a symbol is bound. | C | `linked_data_accuracy.py`: 0 different. 479 nonzero retail runs (7,686 B, 198 code-referenced) are covered by no bound symbol. |
+| Bindings are consistent. | C | `audit_bindings.py` on 2026-12-07: 227 files, 14,394 bindings, 0 findings, after 55 keys that no built object names were removed; `stale_bindings.py` lists none now. At the audit: 19,383 bindings, 0 findings; 0 link aliases bound to a different VA. |
+| Imports equal retail (244 functions, 15 DLLs), names and hints included. | C | Build `build-qz1cs5ms` against `work/game/mcm2.exe` with `pefile`. `blade.dll` and `DINPUT.dll` are imported by undecorated name with retail's hints (2, 3 and 1): `build_game.py` turns VC6 LIB's ordinal entries from `config/game-imports/*.def` into SDK-style imports by name. |
+| Given a game copy, the build links retail's resources; its `.rsrc` equals retail's (2026-12-07). | C | Build `build-68cu5n9h`: `src/krusty2/mcm2.rc` compiled by VC6 RC with the icon rebuilt from `$MCM2_EXE`; 12,288 of 12,288 bytes equal with data RVAs taken relative to the section, which starts a page lower ([BUILDING.md](#resources)). Retail carries 4 icons, a group icon and a version block (8,768 B), no dialogs or strings. A build without a game copy has no `.rsrc`. |
+| A source build booted to title, loaded a track, rendered a race and returned to the menu. | C | Run of 2026-11-05 20:55 in `work/run/srcbuild` (exe `090daf45...`), `MCM2_AUTORACE`: the Donner Pass stunt quarry (`Quarry01`) at 640x480x16 on the HAL device under the runtime shim; 24 frames, clean `ExitProcess` after 4 minutes. |
+| The loading backdrop no longer stays behind the HUD. | S | Absent in every race frame of that run; no later run confirms it. |
+| The current build boots and races. | P | Not run since 2026-11-05; 529 commits to `src/` since then (2026-12-07, [ROADMAP.md](ROADMAP.md)). |
+| Gameplay equals retail. | P | `build_game.py` itself reports `linked_runtime_unverified`. Nothing compares a source-build race with a retail race. |
+
+Section sizes (C): `.text` 1,387,797 against 1,368,518 (+19,279), `.rdata`
+89,612 against 89,490, `.data` 1,203,616 against 1,205,408 (-1,792). Same
+subsystem, characteristics, stack and `SizeOfImage`. Addresses differ from
+retail everywhere, so crash EIPs map through the build's own `mcm2.map`.
+
+CRT start-up (S): the `/MT` CRT comes from the VC6 libraries; the `__xc_a..z`
+table is emulated by `tools/static_initializers.py`; every initializer runs
+in both images, the game object's (retail 0x4aa7b0) with fixed import answers.
+
+### Boot path
+
+Score is the masked linked score from `linked_accuracy.py`. "Emu" means a
+`tools/emu_cases` differential case exists.
+
+| Step | Retail VA | State | Notes |
+|---|---|---|---|
+| CRT entry, static initializers | 0x5380a5 | library; emulated | All initializers run in both images (`static_initializers.py`). |
+| `WinMain`, `WinMainBody`, window, `MainWindowProc` | 0x4a0bc0, 0x4a0680, 0x4a0c50, 0x4a0d50 | exact | The icon comes from the linked `.rsrc`; a build without a game copy has none, and the icon load returns NULL (cosmetic). |
+| `GetDXVersion` | 0x448560 | exact | 720-scenario native differential test, no emu case. |
+| `FindDataDirectory` | 0x523c90 | exact | Needs the registry values the shim writes. |
+| `PCGame::StartUp` | 0x4bfc50 | exact | |
+| Enumerate, choose display, joystick, load profile | 0x4c9600, 0x4ccd60, 0x4cd610, 0x4c16f0 | exact | |
+| `ProfileDisplays` | 0x4c0d10 | near miss 0.998 | Emu case `pcgame_profile_displays` (replay mode, fake PCGame registry, display and DirectDraw vtables) agrees in 600 of 600 runs, all 12 probes reached. |
+| `CreateModeSurfaces` | 0x4ca520 | near miss 0.774 (116 B) | Emu case `pcvideocard_create_mode_surfaces` agrees in 800 of 800 runs, including negative and overflowing budgets. Retail quits here when video memory reads negative. |
+| `ProbePartialTextureUploads`, `ProbeNonLocalTextureMemory` | 0x4cab00, 0x4ca5a0 | near miss 0.826 | Emu cases `pcvideocard_probe_partial_uploads` and `pcvideocard_probe_nonlocal` (replay mode, fake COM objects) agree in 600 of 600 runs each. Runs in the hardware test on a fresh profile. |
+| `Game` constructor, init, slot 2, render | 0x467990, 0x467b70, 0x467af0, 0x467eb0 | exact | |
+| `Game::Tick` | 0x4685d0 | strict exact | Inline-asm `rdtsc` as in retail ([INLINE_ASM.md](compiler/INLINE_ASM.md)). Emu: 400 runs, 0 mismatches. |
+| `ResourceManager::AddArchive`, `FileStream::Read` | 0x4e9030, 0x461640 | near miss (0.931) | Emu cases `resource_add_archive` and `filestream_read` agree with retail (800 runs each). Every asset goes through these. |
+| `KrustyUI::Create`, `UIDialog::Tick` | 0x4988a0, 0x46ef00 | exact | |
+| `ReadDialogResource` | 0x46a920 | bring-up 0.967 (16,120 B) | Every menu screen. Emu: 0 mismatches. |
+| `MainDlg::HandleEvent` | 0x44b200 | bring-up 0.992 | No emu case; the instruction review finds only stack layout and register differences (bring-up review). |
+| `SPRaceInfoDlg::HandleEvent`, rider dialogs | 0x4507a0, 0x4d72c0, 0x4f8820, 0x44fae0 | bring-up 0.966-0.994 | Emu for 0x4507a0; the three rider `Tick`s pass the instruction review (bring-up review). |
+| `LeaveMenusForRace`, `LoadingDlg::HandleEvent` | 0x4536e0, 0x451020 | exact | |
+| `EventManager::LoadEvent` | 0x45cb70 | exact | |
+| `LoadEventObjects` | 0x4de590 | bring-up 0.985 | Emu: 0 mismatches. |
+| `Terrain::Load` | 0x5059d0 | near miss 0.985 | Emu: 0 mismatches, but 42 of 60 retail runs took the fail path. |
+| `Terrain::PrepareGeometry` | 0x507610 | bring-up, unscored (unbound) | Has an emu case. |
+| `BaseQuarryEvent::PrepareGeometry` | 0x4e14a0 | exact | Emu: 0 mismatches. |
+| `EcoSystem::GenerateObjects` | 0x459ce0 | bring-up 0.914 | Uses a private `NormalDistribution(100)` in place of the retail shared one. |
+| `BikeRace::Create` | 0x417ed0 | bring-up 0.998 | Emu: 0 mismatches. |
+| `BikeRace::CreateRacers` | 0x419970 | bring-up 0.999 (13,428 B) | Emu case `bike_race_create_racers` (replay mode) agrees with retail in 400 of 400 runs, all 19 load paths reached. |
+| `LoadBike` | 0x4079c0 | bring-up 0.987 | Emu: 0 mismatches. |
+| `EventManager::Tick`, `BikeRace::Tick`, `KrustyBike::Tick` | 0x45f200, 0x41d2b0, 0x4977a0 | exact | |
+| `KrustyBike::SimulateFrame`, `Vehicle::SimulateFrame` | 0x496790, 0x52a940 | near miss 0.999, 0.998 | |
+| Bike AI | 0x40eca0, 0x414370, 0x517340 | bring-up 0.957, 0.951, 0.842 | 34,965 B unit. |
+| `Scene::Tick` | 0x4eab00 | exact | Emu `scene_tick`: 800 runs, 0 mismatches. |
+| Visibility walk, `TestBox` | 0x481de0, 0x52f570 | near miss 0.733, bring-up 0.796 | Decide what is drawn. `TestBox`: emu case `visibility_testbox` (item 9; D3DIMSoultreeShadow now calls it directly). |
+| `LightVertices` | 0x49e4a0 | bring-up 0.754 | Its low score comes mostly from the inline-asm rounding helper. Emu cases agree with retail on every reached branch (item 9). `TransformPoints` 0x4a1b00 is now strict exact. |
+| `DrawCurrentLod` | 0x440f30 | bring-up 0.901 (7,851 B) | Reads a local retail leaves uninitialised; source sets it to 0. |
+| Particles, projected shadow | 0x4bac60, 0x4db8c0, 0x4dbd30, 0x4dc2b0 | bring-up 0.712; near miss 0.738-0.837 | |
+| Texture creation and copies | 0x4c69c0, 0x4c7b40, 0x486170, 0x50c960, 0x50dad0 | near miss 0.867-0.957 | Emu cases for creation and copies (item 7). The two repacks (0x50c960, 0x50dad0) pass the instruction review (bring-up review); they have no emu case. |
+| Pixel converters | 0x4d0d40, 0x4cea10, 0x4ce5f0 | bring-up 0.418-0.715 | 8-bit and half-size texture paths. |
+| HUD, radar, scoreboard | 0x51c720, 0x48d1e0 | bring-up 0.867-0.973 | `DrawTrackOutline` (0x51c720): emu case `radar_draw_track_outline`, 600 of 600 runs agree. |
+| `PCRenderTarget::Clear`, `AdvanceFrame`, `RenderPost3D` | 0x4c5510, 0x4e8cc0, 0x46f320 | exact | |
+| Podium, last-race dialog, replay | | bring-up 0.967-0.986 | Never exercised live. |
+| Multiplayer dialogs and session | | bring-up 0.964-0.997 | Never exercised live; lobby is stubbed by the shim. |
+
+No step is missing. In the audit build, bring-up units covered 129 scored
+functions (223,846 B, of which 33,566 B are identical), and 117 non-identical
+functions (135,862 B) came from reviewed near-miss sources outside the
+bring-up units.
+
+### Bring-up review
+
+On 2026-11-16 build `build-kjdvaspt` linked 232 bring-up symbols
+(by binding). 159 had a clean differential case or a calibration
+case. The other 73 were checked:
+
+- **16 bodies with their own logic** are reviewed below: 7 by new differential
+  cases (0 of 4,200 runs differ, every probe reached), 1 strict exact and 8
+  by reading the instruction diff against retail.
+- **46 forwarders** call a canonical or retail body (checked in the linked
+  exe: each built body calls out). Their only risk is argument order and
+  type conversion. One (`TireNode::LocalToWorldDirection`) has a case; the
+  rest are not reviewed one by one.
+- **11 aliases** are folded by the linker onto one of those forwarders.
+
+| Body | Retail | Review |
+|---|---|---|
+| `RadarOverlay::DrawTrackOutline` | 0x51c720 | Case `radar_draw_track_outline`: random track graphs (rings, open chains, links, pre-flagged nodes), modes 0-3; 600 runs. |
+| `InlineShock::ClampAndStep` (then the bring-up `BikeQ::ClampAndStepAlong`; BikeAI now calls Shock.cpp's body, which the case checks) | 0x4fa090 | Case `shock_inline_clamp_and_step`; 800 runs. |
+| `RotatingShock::ClampAndStep` (then the bring-up `BikeQ::ClampAndStep`; now Shock.cpp's body) | 0x4fa8b0 | Case `shock_rotating_clamp_and_step`, non-finite angles included; 800 runs. |
+| `Vec3Normalize` (CollisionVec3) | 0x5087b0 | Case `collision_vec3_normalize`, unit and zero vectors; 800 runs. |
+| `TireCross`, `ShockScaleCall` | 0x515600, 0x5015b0 | Cases `tire_cross`, `shock_scale_call` (forwarders; a swapped operand order is caught in 63 of 100 runs); 400 runs each. |
+| `LocalToWorldDirection` (TireNode view) | 0x4fd5c0 | Case `tire_node_local_to_world_direction`; 400 runs. The drawing function's view and its case `soultree_local_to_world_direction` were retired: D3DIMSoulTree.cpp calls the SoultreeObject body directly. |
+| `Vec3::operator-=` | 0x413160 | Strict exact (33 of 33 bytes). |
+| `MainDlg::HandleEvent` | 0x44b200 | Instruction review: the frame is retail's 0x6c4 (0xc64 until the profile-delete buffers moved into their block, 2026-12-07); retail keeps the constant 1 in `edi`, and swaps the operands of one 16-byte `repe cmpsd` equality test. |
+| `MPRaceInfoDlg::HandleEvent` | 0x4513a0 | Instruction review: register choice, and one reload of `LpGame+0x570` with no store or call in between. |
+| `PCCentralBikeRiderDlg::Tick`, `MPBikeRiderDlg::Tick`, `SPBikeRiderDlg::Tick` | 0x4d72c0, 0x4f8820, 0x44fae0 | Instruction review: in the by-value `Vector3` copy to the camera, one store to the outgoing argument area moves past a load from the source vector. |
+| `EcoSystem::WriteListing` | 0x458da0 | Instruction review: base and index swapped in four address operands. |
+| `ManagedTextureGroup::RepackWholePages` | 0x50c960 | Instruction review: stack slots (frame 0x78 against 0x80); register choice in the `Contains` loop; the `plannedLevel` store moves past two loads from `groupManager`; the levels loop rereads its bound, while retail loads it once (the loop writes only the stack). |
+| `ManagedTextureGroup::RepackWithPartialBlits` | 0x50dad0 | Instruction review: the dead `dropped = 0` store sits before the empty-list return; two `+0x38` loads and one argument push are reordered. |
+
+Planted bugs are caught: `>=` in the shock's `extending` test (40 and 46 of
+200 runs), the wrong hit coordinate when the outline re-enters the map (62 of
+200), swapped cross-product operands (63 of 100).
+
+Instruction review covers the aligned code only. Switch tables are unresolved
+relocations in the candidate, so their targets were not compared. The cases
+check one function at a time on random and edge inputs, not integrated play.
+
+#### Near misses without an emu case
+
+`linked_accuracy.py` on `build-kjdvaspt` finds 189 non-identical bodies; 21
+(29,020 B) have no `tools/emu_cases` module. Each is accounted for:
+
+- 8 are reviewed above or in item 14: `MainDlg` and `MPRaceInfoDlg`
+  `HandleEvent`, the three rider `Tick`s, both repacks and
+  `BaseQuarryEvent::PrepareGeometry`.
+- 10 have native tests that run the candidate against the retail body
+  (`VC6_ROOT` and `MCM2_EXE` required; all 10 pass, none skipped):
+  `BackgroundImage::GetDc` (`test_background_dc_behavior`), `GetDXVersion`
+  (`test_device_setup_behavior`), `UIEditBox::Draw` and `OnChar`,
+  `GUIUser::SetPointerDevice`, `UIListBox::ButtonDown`,
+  `MediaControl::Open`, `UIMultiState::Draw`, `Overlay::RestoreRect`,
+  `RecordExceptionInfo` (since strict exact, with emu case
+  `record_exception_info`).
+- `CollisionObject::~CollisionObject` (0x432000) matches all 218 retail
+  bytes when compiled alone. The `KrustyBike` vtordisp thunk (0x497c30)
+  matches its 8 bytes; retail's 67-byte extent runs on into the padding and
+  the deleting destructor after it.
+
+### Blockers and risks, ranked
+
+1. **The current exe has never been run** (C). The only live proof is from
+   2026-11-05, and 529 commits to `src/` have landed since (2026-12-07). Until
+   it runs, every claim about booting is inference.
+2. **Bring-up bodies are approximations** (C for the scores and the per-function
+   checks, P for integrated behaviour). Every bring-up body now has a
+   differential or calibration case or an instruction review, or is a
+   forwarder (see [Bring-up review](#bring-up-review)). The best-guess candidate
+   sources are reviewed too (item 14). What is untested is how they behave
+   together over real races.
+3. **Near misses without an emu case** (C): of 189 non-identical bodies, 21
+   have no `tools/emu_cases` module. Each has a native retail test, an
+   instruction review or a byte match, or is a documented adaptation (see
+   [Near misses without an emu case](#near-misses-without-an-emu-case)).
+4. **Low-score render bodies** (C for scores): the visibility walk, particles,
+   projected shadow. The pixel halvers, `TransformPoints`, `LightVertices` and
+   `TestBox` agree with retail in differential cases (items 8 and 9). A wrong result here shows as missing or miscoloured geometry, not
+   as a crash. The 11-05 frames look right for one camera on one track (S).
+5. **Environment** (C): the shim accepts the demo's hash, or a source build
+   whose `mcm2.map` beside it names the exe's link timestamp (S: built, not
+   yet run); the game exits within a
+   second under RDP or a disconnected session, as retail does; the EULA must
+   be accepted by the user; registry values must exist.
+6. **Placeholder globals and guessed initial values** (C that they exist, P
+   for effect): `g_visibilityClipper` (defined in `VisibilityQuadTree.cpp`)
+   points at an empty static (retail gives no size or type, see
+   `VISIBILITYQUADTREE.md#shared-visibility-clipper-pointer`); the KrustyBike stall thresholds
+   and trick tables are file-local copies; `k = 0` in `DrawCurrentLod`.
+   `audit_bindings.py` lists 47 `data/unknown` names no object defines and 63
+   placeholders (CRT helpers only, benign).
+7. **Crash sites from 10-30 to 11-05 builds are not re-verified** (C that
+   they occurred): `work/run/srcbuild/errorlog.txt` holds 16 access
+   violations, the last at 20:01 on 11-05, before the good run.
+8. **No headless entry** (C). The only unattended route is `MCM2_AUTORACE`
+   through the shim on a real desktop.
+9. **Timing** (S): closed. `Game::Tick` and the profiler calibration are
+   strict exact, RDTSC included.
+10. **Resources** (C): closed on 2026-12-07 for a build given a game copy,
+    whose `.rsrc` equals retail's. Without one the exe has no icon or version
+    info. Cosmetic.
+
+### Worklist
+
+| # | Item | Effort | Why |
+|---|---|---|---|
+| 1 | User runs the current build with `MCM2_AUTORACE` (test plan below). | 10 min | Turns blocker 1 into a fact either way. |
+| 2 | Done: `tools/record_run.py` writes `run_record.json` into the run directory (exe hash, matching build, its commit and dirty flag, last session, frames, error-log changes); `build_game.py` now records the commit in `report.json`; `BUILDING.md#building-the-game-from-c` cites the last record. | - | Stops the run status drifting from the tree. |
+| 3 | Done: `pcvideocard_create_mode_surfaces` (budget threshold, negative and overflowing budgets), `pcvideocard_probe_nonlocal`, `pcvideocard_probe_partial_uploads` and `pcgame_profile_displays` (replay mode with fake DirectDraw, surface, display and registry vtables) agree with retail in every run, all probes reached. Planted bugs are caught: a `>=` budget test (66), the wrong caps bit (98), a 32-pixel tile step (100), a changed error code (44), nine textures instead of ten (56), a misspelt registry key (274). Callee results are modelled, not run. | - | Start-up bodies whose failure ends the process silently. |
+| 4 | Done: `tools/emu_cases/filestream_read.py` (buffered, encoded, wrapped and short reads) and `resource_add_archive.py` (replay mode: header, growth, merge, realloc failure, unwind) agree with retail in 800 of 800 runs each; planted bugs are caught. Both bodies had earlier native differential checks (docs/FILESTREAM.md, docs/RESOURCEMANAGER.md). | - | Every asset load depends on them. |
+| 5 | Done: `tools/emu_cases/bike_race_create_racers.py` (replay mode) covers the rider archive, replay ranking, the pro circuit career, single player, ghost, AI (event and random skill) and network loads (local, remote players, remote and host AI). It agrees with retail in 400 of 400 runs, all probes reached; a planted grid-position bug gives 47 mismatches in 200. The behaviour is confirmed against these modelled inputs only: callee results are replayed, not run. | - | Largest bring-up body on the race path. |
+| 6 | Done: `terrain_load` models mostly well-formed `.trn` files, so 440 of 600 runs load (was 184), and every failure exit keeps runs (no stream, bad tag or version, palette failure, truncation, null allocation). New probes cover the tag and header checks, palette creation and the loaded exit; a 0x200 width exercises the `width == 0x100` test. 600 of 600 runs agree with retail. Planted bugs caught: height-field argument (434), `>=` width test (46), bounds padding (280), quality default (468), block seek (448). Callee results are modelled, not run. | - | The case used to pass mostly by failing early in both builds. |
+| 7 | Done: `texture_create_surface` (shared and mip surfaces, the format fallback lists, DirectDraw creation, palette, conversion, mip build, colour key and render states), `texture_copy_rect_to` (BltFast and the 8/16-bit table paths with real pixels), `texture_clone`, `cache_texture_copy_mip_levels` (mip chains of real depth) and `gui_copy_screen_to_texture` (the captured and dimmed pixels at 1-4 bytes) agree with retail in every run, all probes reached. Planted bugs are caught: a wrong fallback format (40), swapped address states (20), `||` in the mip count (112), a halved-twice rect (486), a `>=` level walk (152), the wrong dim mask (98) or checkerboard phase (58). Retail calls GetCaps through null for a mip-mapped 888/8888 texture (no DirectDraw fallback on that path); the cases avoid that input. Callee results are modelled, not run. | - | Texture corruption is hard to spot by eye. |
+| 8 | Done: the converters already had cases (`convert555_to8` 0x4d0d40, `halve565` 0x4cea10, `halve555` 0x4ce5f0; 40-60 runs in the suite). Against the game build object they agree with retail in 2,000 of 2,000 runs each (`-n 2000 --seed 7`): random full 16-bit pixels, every filter path (packed, keyed with all-key blocks, rounded) and random 32 KiB index tables. Not exhaustive: sizes stay small (halvers up to 8x8 output, the converter 8-40 pixels wide, as its caller passes multiples of eight). | - | Pure functions with the lowest scores. |
+| 9 | Done: emu cases cover `TransformPoints` (0x4a1b00), `VisibilityClipper::TestBox` (0x52f570) and `LightManager::LightVertices` (0x49e4a0) with its three workers, plus linked forwarders (`shadow_clipper_testbox`, `shadow_transform_ortho`; the `light_manager_light_vertices` forwarder case went with the forwarder, 2026-11-28, and `grid_light_vertices` covers the body). They reach every retail branch edge but one the caller rules out (0x49f99c), with no mismatch in 300-400 runs per FPU control word against the game build and `--compile`. `grid_light_vertices` now reaches the term-array regrow path (allocators stubbed at 0x4a2e20/0x4a2e60, with failures) and the exact-unit-length branches; `visibility_testbox` adds boxes on the clip planes, which moved the centre-test boundary mutants from uncaught to caught. Every planted bug is caught except two that compile to identical code. The low scores hide no behaviour difference found so far. | - | Decide whether low scores hide behaviour differences. |
+| 10 | Frame comparison: the same `autorace.bin` on retail and source build, compare frames at fixed times. Retail can now load it: the runtime ports `AutoRaceTick` (item 11), and with the fixed clock both builds reach the race on a fixed frame. | 1 day, needs user runs | First whole-program check of rendering and physics. |
+| 11 | Built, not yet run. With `MCM2_STATE_LOG=1` the runtime (`runtime/d3drm/replay.c`) writes `statelog.txt`, one line per presented frame: menu, race clock and each racer's position, velocity, speed, laps, gates, place and total time as raw float bits. `MCM2_FIXED_CLOCK=<ms>` makes the game clock and every `srand` seed repeatable. Retail runs a port of `AutoRaceTick` (`MCM2_AUTORACE_PORT=1` uses it on a source build too). `tools/compare_state_logs.py` aligns two logs at the first race frame and names the first field that differs. `tests/test_runtime_replay.py` checks the retail addresses against the bindings and every offset with VC6 `offsetof`. | - | Cheaper and stricter than images for physics and AI. |
+| 12 | Re-run the old crash scenarios and map any new EIP. | 1 h of user time | Closes blocker 7. |
+| 13 | Done, except the clipper object: `g_SharedNormalDistribution` (0x56ece0) is defined in `NormalDistribution.cpp`, whose `__FILE__` string follows it in retail `.data` (VC6 lays them out in that order); `Group4_EcoBridges.cpp` is gone. The visibility box strip is one D3DLVERTEX-shaped array, so the constructor's 0x2000ffff colour reaches DrawBox's lines as in retail (constructor 0x52d340 and DrawBox 0x52e1f0 stay exact). The 5,000-entry grid texture tables fill retail's gaps exactly. `g_visibilityClipper` stays an empty static: retail gives no size or owner. | - | Removes known layout differences. |
+| 14 | Done: all 19 are reviewed. BuildFaceGeometry was already strict exact and moved into cubedraw.cpp. 35 differential cases over the other bodies (one new, `halve8`) re-ran clean, 0 of 8392 runs differ. PrepareGeometry (the debug Atmosphere page) differs only in register choice and one independent move (docs/BUILDING.md#best-guess-review). | - | No candidate source is best-guess any more. |
+| 15 | Done: `static_initializers.py` answers `GetVersionExA` and the other imports the game object's initializer calls (directory, IMM32, drives, locale, registry, CRT TLS) with fixed values. All initializers run in both images; 11 more data bindings compare and match, among them the trig tables and `g_TrackGameInstance` (docs/REBUILD_GAPS.md). | - | Completes the static-initializer check. |
+| 16 | Done (2026-12-07): `build_game.py` rebuilds the icon from the user's game copy in the build directory (it is never committed), compiles `src/krusty2/mcm2.rc` with VC6 RC and links the `.res`. The `.rsrc` equals retail's ([BUILDING.md](#resources)). | - | Icon and file properties. |
+| 17 | Done: VC6 LIB writes no import by undecorated name from a `.def`, but VC6 LINK reads one (WINNT.H `IMPORT_OBJECT_NAME_UNDECORATE`), as in the SDK's import libraries. `build_game.py` sets that name type on the `.def` entries given as `name@N @hint` without NONAME; the hint stays. `DirectInputCreateEx` and both `blade.dll` imports are now by name with retail's hints; the whole import table equals retail. Built and audited, not yet run. | - | Removes a machine-specific ordinal. |
+| 18 | Done (not yet run): the shim turns its hooks on for a source build when the `mcm2.map` beside it carries the exe's PE link timestamp (`Timestamp is` line; equal in the last three builds, retail differs). A stale map does not count. `MCM2_FORCE_RUNTIME` stays as an override. | - | Drops `MCM2_FORCE_RUNTIME` from every run. |
+| 19 | Exercise podium, replay and return-to-menu with `MCM2_AUTORACE_EXIT`, then a full lap by hand. | 30 min of user time | These paths have never run in a source build. |
+| 21 | Done: every bring-up body without a case was reviewed: 7 new emu cases, 1 strict exact, 8 instruction reviews, 46 forwarders (one with a case) and 11 folded aliases (see Bring-up review). | - | Closes the per-function part of blocker 2. |
+| 20 | Done: whole-program emulation is out of scope (see Out of scope). | - | `blade.dll`, DirectDraw and COM make a unicorn boot impractical; per-function replay cases give the coverage. |
+
+### Out of scope
+
+Whole-program emulation: booting either exe under unicorn to a race. The boot
+path loads `blade.dll`, creates DirectDraw, Direct3D and DirectInput objects
+through COM and pumps a window message loop; emulating that means modelling
+those libraries rather than checking the game. Coverage comes from the
+per-function `tools/emu_cases` (replay mode answers the COM and callee calls),
+the static-initializer run, and live runs on the user's desktop.
+
+### Runtime test plan (the user runs these)
+
+Preconditions: `query user` shows an Active console session, not RDP. Game
+closed. Staged directory `work/run/srcbuild` holds the demo data and the
+runtime DLLs.
+
+1. Copy the latest build's `mcm2.exe` and `mcm2.map` (`work/game-build/latest.json`
+   names its directory) into `work/run/srcbuild`, and install the current shim with
+   `python runtime/build.py --stage work/run/srcbuild`. Move the old
+   `frames`, `errorlog.txt` and `mcm2_runtime.log` aside.
+2. Run with `MCM2_AUTORACE=1 MCM2_AUTORACE_EXIT=120`. The log should say
+   `source build (its mcm2.map matches); hooks on`; if it says the build is
+   unknown, add `MCM2_FORCE_RUNTIME=1` and report it.
+   `autorace.bin` already exists there, so the saved event loads on its own.
+   Accept the EULA and the hardware-test box.
+3. Run `python tools/record_run.py`, then read `mcm2_runtime.log`,
+   `autorace.log`, `errorlog.txt`, `frames/*.bmp`.
+
+| Outcome | Meaning | Next |
+|---|---|---|
+| Title, loading bar, race with rider, terrain, HUD; menu after 120 s; clean exit. | Current build matches the 11-05 result. | Items 10, 11, 19. |
+| Process ends about 1 s after `DirectDrawCreateEx`, no error log. | Session or display mode, as retail under RDP. | Check the session; run the retail demo in `work/run/demo` the same way. |
+| "Installation error. Please reinstall". | Registry values missing. | See `runtime/README.md`, start-up requirement 3. |
+| Exit right after `SetDisplayMode`. | `CreateModeSurfaces` or the display profile. | Item 3; check `DriverInfo` values. |
+| Access violation in `errorlog.txt`. | Map the EIP through the copied `mcm2.map`; note the function and whether it is bring-up. | Emu case for that function. |
+| Stays on the loading screen or backdrop remains behind the HUD. | Load did not finish or no colour clear. | Turn the sky cube off or force `clearTarget`; see "Loading dialog close path" in `BUILDING.md#building-the-game-from-c`. |
+| Race runs but geometry, textures or lighting look wrong. | Render stand-ins (blocker 4). | Same event on retail; items 7-10. |
+| Rider does not move or AI stands still by hand. | Input acquire, or KrustyBike and AI bodies. | Compare with retail; item 11. |
+
+#### Comparison runs (items 10 and 11)
+
+Run these after the run above has written `work/run/srcbuild/autorace.bin`.
+Each run uses the same variables and the same saved event:
+
+    MCM2_AUTORACE=1 MCM2_AUTORACE_EXIT=60
+    MCM2_FIXED_CLOCK=16 MCM2_STATE_LOG=1 MCM2_AUTO_EULA=1
+
+1. Stage retail with `python runtime/build.py --stage work/run/demo` and copy
+   `work/run/srcbuild/autorace.bin` into `work/run/demo`.
+2. Run retail twice. After each run, copy `statelog.txt` aside (`retail1.txt`,
+   `retail2.txt`) and run
+   `python tools/compare_state_logs.py retail1.txt retail2.txt`.
+   "identical race frames" means the fixed clock makes a run repeatable.
+   Otherwise the first differing frame shows where something else varies
+   (another thread, input or a timer the clock does not cover). Report it
+   before comparing builds.
+3. Run the source build in `work/run/srcbuild` with the same variables, then
+   `python tools/compare_state_logs.py retail1.txt work/run/srcbuild/statelog.txt`.
+   The first differing field (racer, quantity, frame) is where the
+   reconstruction's physics or AI leaves retail.
+
+Then, without `MCM2_AUTORACE`: start Voodoo Basin and Donner Pass from the
+menus, ride a full lap, bail out once, finish, and leave through the podium.
+Note the first screen that differs from retail.
+
+The `ui\*.dtm` and `HT2_WireSeg*.col` open failures in the log are normal;
+the retail log shows the same.

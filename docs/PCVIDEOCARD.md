@@ -27,7 +27,7 @@ and [PCVIDEOCARD.md](#partial-texture-upload-probe); each test
 compiles its body out of PCVideoCard.cpp. Compiled behind 0..63 prepended
 typedefs, the four have the same code at every count, so their differences
 are not a declaration-count effect
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) section 2).
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md) section 2).
 
 ## The GUID block
 
@@ -326,7 +326,7 @@ was 35/94, 620 bytes): kept 561/182, 629 bytes, frame identical
 - Each channel's product is parenthesised (`(b * k) - (a * k)`): only the
   red minuend's node is visible in the bytes (all 64 combinations: 561 with
   it, 532 without); the other five are written the same way for
-  consistency (docs/VC6_OPERAND_ORDER.md section 3).
+  consistency (docs/compiler/OPERAND_ORDER.md section 3).
 
 Set-up order: all 5040 orders of the seven set-up statements were
 compiled. Exactly the 42 orders with `firstSkip`, `is555`, `b`,

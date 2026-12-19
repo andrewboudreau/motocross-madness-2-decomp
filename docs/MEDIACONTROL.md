@@ -23,12 +23,12 @@ names are ours (tier 3).
   `src/krusty2/Suspension.h`.
 - The destructor is out of line and empty: the shared `RET` at
   `0x00464e90`, defined after the constructor in Mechanism.cpp
-  ([GAMEPLAY_DEFAULTS.md](GAMEPLAY_DEFAULTS.md)).
+  ([VEHICLE.md](VEHICLE.md#independently-identified-gameplay-defaults)).
 - Nothing calls across the boundaries, and the two read no data, so
   nothing ties them to the quaternion helpers' unit before them or to
   MediaControl's after: U4 gave them a unit of their own, `Mechanism.cpp`,
   whose name sorts in that bracket (provisional;
-  [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#status)).
+  [UNITS.md](UNITS.md#status)).
 
 ### GetMatrixRow
 
@@ -82,7 +82,7 @@ tags it `//! codegen`.
 `0x004a2560` (646 bytes) is strict exact (it was 53/646, 656 bytes
 compiled). It follows the DirectShow SDK's multimedia-streaming open
 sequence (ShowStrm's OpenMMStream and RenderStreamToSurface, recalled from
-memory: external context, see [PUBLISHED_SOURCES](PUBLISHED_SOURCES.md)),
+memory: external context, see [EVIDENCE](EVIDENCE.md#published-sources)),
 and two forms matter (MediaControl.cpp tags it `//! codegen`):
 - every result is kept in `hr` (`hr = call; if (FAILED(hr))`, as the
   SDK's `CHECK_ERROR` does). That gives retail's extra callee-saved

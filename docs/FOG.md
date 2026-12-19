@@ -9,7 +9,7 @@ creates one of each ([QUARRYSTUNTEVENT.md](QUARRYSTUNTEVENT.md)).
 Code `0x00462620..0x00462ed5`, after the vector set (`.CRT$XCU` 109-112) and
 before FollowCam.cpp (first xref `0x0046315a`). There is no `__FILE__`
 literal: the file name is ours (tier 3), as are the member names
-([UNATTRIBUTED.md](UNATTRIBUTED.md)).
+([UNITS.md](UNITS.md#unattributed-text-gap-map-and-attribution)).
 
 ## Class
 

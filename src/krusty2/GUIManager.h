@@ -30,7 +30,7 @@ class TextureMapManager;
 
 // The window clipper, IDirectDrawClipper as the GUI calls it: DirectDraw's
 // CreateClipper makes it and the primary surface's SetClipper takes it.
-//! codegen: the GUI's own copy; without it ProCircuitProcs.cpp's code moves -> ORIGINAL_UNITS.md#directx-interfaces
+//! codegen: the GUI's own copy; without it ProCircuitProcs.cpp's code moves -> UNITS.md#directx-interfaces
 struct GuiDirectDrawClipper {
     virtual long __stdcall QueryInterface();
     virtual long __stdcall AddRef();
@@ -44,7 +44,7 @@ struct GuiDirectDrawClipper {
 };
 
 // DirectDraw (IDirectDraw7 to CreateClipper), as EnableWindowClipper calls it.
-//! codegen: the GUI's own copy; without it ProCircuitProcs.cpp's code moves -> ORIGINAL_UNITS.md#directx-interfaces
+//! codegen: the GUI's own copy; without it ProCircuitProcs.cpp's code moves -> UNITS.md#directx-interfaces
 struct GuiDirectDraw {
     virtual long __stdcall QueryInterface();
     virtual long __stdcall AddRef();

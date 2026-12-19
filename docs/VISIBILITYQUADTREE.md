@@ -10,7 +10,7 @@ Every function matches retail except VisibilityClipper::TestBox.
 ## Unit
 
 The `__FILE__` string confirms the unit; TestBox and its corner array moved
-in from a sample ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md)). The slices that
+in from a sample ([UNITS.md](UNITS.md)). The slices that
 joined other units to it have their own docs:
 [VISIBILITYQUADTREE.md](#visibility-call-connections) (the clipper's
 methods), [VISIBILITYQUADTREE.md](#shared-visibility-clipper-pointer) (the
@@ -83,7 +83,7 @@ a + b + c does not follow the source). VisibilityQuadTree.cpp tags it
 ### VisibilityClipper::ProjectVertices
 
 `0x0052f190`, exact. The x87 operand order of the twelve products follows
-the age of their leaves ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)):
+the age of their leaves ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md)):
 `vertex`, a local copy of the vertex cursor, makes the vertex components
 newer than the matrix parameter's elements; the parenthesised x sum and the
 second matrix name (`matrix`) used by the row-0 terms of y and z give
@@ -105,7 +105,7 @@ body directly, as retail has a single function.
 
 Retail rounds the screen rectangle with its inline-asm fistp helper (current
 rounding mode, round-to-nearest-even; `0x0052f92a..0x0052fa17`;
-FloatToIntFistp.h, [INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)),
+FloatToIntFistp.h, [INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)),
 which also gives the body its EBP frame. A box corner near or behind the eye
 plane (small or negative w) projects outside int, or to an infinity or NaN
 when w is 0, where the 32-bit store gives 0x80000000.
@@ -162,7 +162,7 @@ Forms tried on 2026-11-29 (none kept):
 `0x0052fbb0`, exact. `side` is taken before the depth is computed: VC6 homes
 `depth` and `nearDepth` in the dead camera and center argument slots in the
 order of the arguments' first use, and the address of the side-plane column
-is the camera's first use ([VC6_FRAME_LAYOUT.md](VC6_FRAME_LAYOUT.md)).
+is the camera's first use ([FRAME_LAYOUT.md](compiler/FRAME_LAYOUT.md)).
 VisibilityQuadTree.cpp tags it `//! codegen`.
 
 ## Visibility control storage

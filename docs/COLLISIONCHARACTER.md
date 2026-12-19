@@ -4,9 +4,9 @@
 whose model carries a collision object. Every frame it turns the movement of
 the model's scene node into a velocity and pushes the collision shape back out
 of what it touches. The unit's `__FILE__` string, extent and RTTI are in
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence); all 11 functions
+[UNITS.md](UNITS.md#physics-unit-evidence); all 11 functions
 of the extent are exact
-([PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#collisioncharacter-and-constraintmethodcollisionmodel)).
+([MATCHING.md](MATCHING.md#collisioncharacter-and-constraintmethodcollisionmodel)).
 
 ## Class
 

@@ -3252,7 +3252,7 @@ void UIControl::GetTextRect(CameraRect* in, CameraRect* out)
 
 // A control ignores losing the focus, a change of its bound value and its
 // timer.
-//! order: these three are identical-code folds, so their place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: these three are identical-code folds, so their place is unknown -> UNITS.md#definition-order
 void UIControl::KillFocus(int next)
 {
 }
@@ -3266,7 +3266,7 @@ void UIControl::HandleTimer(int value)
 }
 
 // Whether the control takes input; it does.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 int UIControl::IsInteractive()
 {
     return 1;
@@ -3698,7 +3698,7 @@ void UIEditBox::SyncBoundValue(int value)
 
 // An empty or hidden box, or one whose last anchor is hidden or moving,
 // counts its redraw frames down and asks for a redraw when they run out.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 void UIEditBox::UpdateNeedsRedraw()
 {
     int empty = 0;
@@ -3970,7 +3970,7 @@ int UIEditBox::ButtonDown(int button, int position)
 
 // A release of the first button over the pressed box sends its dialog a
 // command; unless the dialog handles it, the control's usual release follows.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 int UIEditBox::ButtonUp(int button, int* position)
 {
     if (ownerDialog->guiUser->hoverControl == this && !button && currentState == 2) {
@@ -6137,7 +6137,7 @@ int UIStatic::ButtonDown(int button, int position)
 // UIStaticText
 
 // Static text takes no input.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 int UIStaticText::IsInteractive()
 {
     return 0;
@@ -6202,7 +6202,7 @@ int UIStaticText::ButtonDown(int button, int position)
 }
 
 // Changes the state and asks for a redraw; a list box does the same.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 void UIStaticText::SetState(int state)
 {
     needsRedraw = 1;
@@ -6670,7 +6670,7 @@ void UIDropDownList::KillFocus(int next)
 }
 
 // A drop-down list takes input.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 int UIDropDownList::IsInteractive()
 {
     return 1;

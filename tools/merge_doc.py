@@ -5,7 +5,11 @@ usage:
   PYTHONPATH=. python tools/merge_doc.py docs/SRC.md docs/DST.md [--title TEXT] [--write]
 
 When DST does not exist the doc is renamed (git mv): its text and anchors are
-unchanged and every reference names DST, anchors kept.
+unchanged and every reference names DST, anchors kept. DST may be in another
+folder (docs/compiler/X.md): references then name it by its path from the
+source's folder, so a prefix such as docs/ still holds, the moved doc's own
+relative links are re-rooted, and a link that now leaves and re-enters its
+folder (../compiler/Y.md from docs/compiler) is shortened (Y.md).
 
 The source's text becomes the destination's last section: its title (the
 source's first heading, or --title) a level-2 heading, its other headings one
@@ -29,6 +33,8 @@ tools/doc_lint.py`.
 from __future__ import annotations
 
 import argparse
+import os
+import posixpath
 import re
 import subprocess
 import sys
@@ -104,7 +110,8 @@ def tracked_files() -> list[Path]:
 def substitute(text: str, src_name: str, dst_name: str, mapping: dict[str, str], section: str,
                path_only: bool) -> tuple[str, int]:
     """Rewrite the references to src_name in text. A Markdown link's text takes the
-    bare new name; its target, and any other mention, the mapped anchor."""
+    bare new name; its target, and any other mention, the mapped anchor. dst_name
+    may carry a folder (compiler/X.md); a link's text takes only its file name."""
     bare = r'(?<![\w-])' + re.escape(src_name) + r'(?![\w])(#[A-Za-z0-9_-]+)?'
     pattern = re.compile(r'\[([^\]\n]*)\]\(([^)\s]*)\)|' + bare)
     single = re.compile(bare)
@@ -125,7 +132,7 @@ def substitute(text: str, src_name: str, dst_name: str, mapping: dict[str, str],
             new_dest = single.sub(target, dest)
             if new_dest == dest:
                 return m.group(0)
-            new_label = re.sub(r'(?<![\w-])' + re.escape(src_name) + r'(?![\w])', dst_name, label)
+            new_label = re.sub(r'(?<![\w-])' + re.escape(src_name) + r'(?![\w])', Path(dst_name).name, label)
             # A label naming the doc without .md takes the destination's bare name too.
             new_label = re.sub(r'(?<![\w-])' + re.escape(Path(src_name).stem) + r'(?![\w.])',
                                Path(dst_name).stem, new_label)
@@ -137,6 +144,30 @@ def substitute(text: str, src_name: str, dst_name: str, mapping: dict[str, str],
 def self_links(text: str, dst_name: str) -> str:
     """A link from the merged doc to one of its own anchors needs no file name."""
     return re.sub(r'\]\(' + re.escape(dst_name) + r'#', '](#', text)
+
+
+LINK_TARGET = re.compile(r'(\]\()([^)\s#]*)((?:#[^)\s]*)?\))')
+
+
+def relative_link(target: str) -> bool:
+    return bool(target) and not re.match(r'^[a-z][a-z0-9+.-]*:', target) and not target.startswith('/')
+
+
+def reroot_links(text: str, prefix: str) -> str:
+    """Put prefix (such as ../) before every relative link target."""
+    return LINK_TARGET.sub(lambda m: m.group(1) + (prefix + m.group(2) if relative_link(m.group(2)) else m.group(2))
+                           + m.group(3), text)
+
+
+def tidy_links(text: str, folder: str) -> str:
+    """Shorten a link target with .. segments to its plain path from folder (repo-relative)."""
+    def fix(m: re.Match) -> str:
+        target = m.group(2)
+        if not relative_link(target) or '..' not in target.split('/'):
+            return m.group(0)
+        resolved = posixpath.normpath(posixpath.join(folder, target))
+        return m.group(1) + posixpath.relpath(resolved, folder) + m.group(3)
+    return LINK_TARGET.sub(fix, text)
 
 
 def rewrite_references(src_name: str, dst_name: str, mapping: dict[str, str], section: str,
@@ -161,15 +192,24 @@ def rewrite_references(src_name: str, dst_name: str, mapping: dict[str, str], se
 def rename(src: Path, dst: Path, apply: bool) -> int:
     text, newline = read(src)
     mapping = {anchor: anchor for anchor in anchors(text.split('\n'))}
-    changed = rewrite_references(src.name, dst.name, mapping, None, {src})
-    text, _ = substitute(text, src.name, dst.name, mapping, None, False)
-    text = self_links(text, dst.name)
+    # The name references use: the destination's path from the source's folder.
+    dst_ref = Path(os.path.relpath(dst, src.parent)).as_posix()
+    changed = rewrite_references(src.name, dst_ref, mapping, None, {src})
+    if dst.parent != src.parent:
+        text = reroot_links(text, Path(os.path.relpath(src.parent, dst.parent)).as_posix() + '/')
+    text, _ = substitute(text, src.name, dst_ref, mapping, None, False)
+    folder = dst.parent.relative_to(ROOT).as_posix()
+    text = self_links(tidy_links(text, folder), dst.name)
+    for path, (new_text, nl, count) in list(changed.items()):
+        if path.suffix.lower() == '.md':
+            changed[path] = (tidy_links(new_text, path.parent.relative_to(ROOT).as_posix()), nl, count)
     print(f'{src.relative_to(ROOT).as_posix()} -> {dst.relative_to(ROOT).as_posix()} (renamed)')
     for path, (_, _, count) in sorted(changed.items()):
         print(f'  {path.relative_to(ROOT).as_posix()}: {count} reference(s)')
     if not apply:
         print('(dry run; --write applies)')
         return 0
+    dst.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(['git', 'mv', '-f', src.relative_to(ROOT).as_posix(), dst.relative_to(ROOT).as_posix()],
                    cwd=ROOT, check=True)
     write(dst, text, newline)

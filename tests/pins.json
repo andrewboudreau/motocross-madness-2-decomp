@@ -1,5 +1,5 @@
 {
-  "about": "Pinned values of compiled objects and functions. Tests compare them with mcm2tool.pin_registry.check_pin; tools/pins.py lists, checks and repins them (docs/TOOLCHAIN.md, \"Pin registry\").",
+  "about": "Pinned values of compiled objects and functions. Tests compare them with mcm2tool.pin_registry.check_pin; tools/pins.py lists, checks and repins them (docs/BUILDING.md, \"Pin registry\").",
   "groups": {
     "bitstring_read": {"how": "tests/test_bitstring_read.py complete_object(obj): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON."},
     "bvh_vector": {"how": "tests/test_bvh_vector_connections.py object_fingerprint(obj): every nondebug section with its flags, bytes and relocation targets; section and relocation counts and the sha256 of its JSON.", "note": "291e16b5; canonical build-3jal2tv5 plus unchanged same-path sample object. Complete nondebug bytes/flags and all relocation destinations preserved under only four external names; separate aggregate old calls remain unchanged."},

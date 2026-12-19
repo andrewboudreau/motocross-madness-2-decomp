@@ -13,7 +13,7 @@ from tools import unit_manifest as um
 
 ROOT = Path(__file__).resolve().parents[1]
 BS = chr(92)
-# docs/ORIGINAL_UNITS.md's Status rows: a file's retail unit, then its path, then
+# docs/UNITS.md's Status rows: a file's retail unit, then its path, then
 # (for a confirmed unit) the retail __FILE__ string and its address.
 DOC_ROW = re.compile(r'^\| `([^`]+)` \| `([^`]+)` \|')
 DOC_STRING = re.compile('`D:' + re.escape(BS + 'aardvark' + BS + 'VC' + BS + 'krusty2' + BS)
@@ -22,9 +22,11 @@ DOC_STRING = re.compile('`D:' + re.escape(BS + 'aardvark' + BS + 'VC' + BS + 'kr
 
 def original_units_rows(path: Path) -> dict[str, dict]:
     """The Status rows: {file: {'unit': name, 'string': (name, va) or None}}."""
-    out = {}
+    out, in_status = {}, False
     for line in path.read_text(encoding='utf-8').splitlines():
-        m = DOC_ROW.match(line)
+        if line.startswith('## '):
+            in_status = line.strip() == '## Status'
+        m = DOC_ROW.match(line) if in_status else None
         if m:
             s = DOC_STRING.search(line)
             out[m.group(2)] = {'unit': m.group(1), 'string': (s.group(1), s.group(2).lower()) if s else None}
@@ -61,8 +63,8 @@ class ManifestTest(unittest.TestCase):
                 self.assertEqual(e['plan'], 'unnamed')
 
     def test_original_units_rows_agree(self):
-        """docs/ORIGINAL_UNITS.md cites the same strings and pairs files with the same units."""
-        rows = original_units_rows(ROOT / 'docs/ORIGINAL_UNITS.md')
+        """docs/UNITS.md cites the same strings and pairs files with the same units."""
+        rows = original_units_rows(ROOT / 'docs/UNITS.md')
         self.assertGreater(len(rows), 50)
         for path, row in rows.items():
             with self.subTest(path):

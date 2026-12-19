@@ -24,7 +24,7 @@ ReadClock 0x004bfa80 (a logged counter), CacheTexture::CopyMipLevels 0x005102d0 
 adds the copied levels' texels to the group's texelsBlitted, as retail's +0x1d0 update
 does) and the page's Upload (slot 9, logged; the pages get a copy of retail's CacheTexture
 vtable 0x005583d8 with that slot stubbed). Loops are bounded by the case's small texture
-and page counts. New in the 2026-11-29 far-miss triage (docs/FAR_MISS_TRIAGE.md).
+and page counts. New in the 2026-11-29 far-miss triage (docs/MATCHING.md).
 """
 import struct
 

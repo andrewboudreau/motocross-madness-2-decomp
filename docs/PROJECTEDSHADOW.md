@@ -6,9 +6,9 @@ its receivers ([D3DIMSoultreeShadow](D3DIMSOULTREESHADOW.md),
 [TerrainShadow](TERRAINSHADOW.md)) draw that texture over themselves. The
 unit's `__FILE__` evidence, its extent and the slot-23 stub that identical-code
 folding shares with Terrain are in
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence); its vector set is
-in [INITIALIZERS.md](INITIALIZERS.md); the shapes of the exact functions are in
-[PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#collisionpoint-and-projectedshadow-source-shapes).
+[UNITS.md](UNITS.md#physics-unit-evidence); its vector set is
+in [UNITS.md](UNITS.md#dynamic-initializers-e-and-unit-attribution); the shapes of the exact functions are in
+[MATCHING.md](MATCHING.md#collisionpoint-and-projectedshadow-source-shapes).
 RTTI, vtable and slots: `python3 tools/find_class.py ProjectedShadow`. The
 object is 0x134 bytes ([PROJECTEDSHADOW.md](#garage-shadow-provider-connections)).
 The semantics in the source comments are tier 3, except where the code shows
@@ -66,7 +66,7 @@ inference from that vtable word; the fold leaves its place in the file unknown,
 and the source defines it last. It was held until W4 U6 (2026-12-14), because
 ProjectedShadow.h's declaration moves `BikeRace::CreateRacers`'s
 declaration-count window on its own
-([ORIGINAL_UNITS](ORIGINAL_UNITS.md#header-arrangement)).
+([UNITS](UNITS.md#header-arrangement)).
 
 ### The vector constants
 
@@ -82,13 +82,13 @@ included header, as in the other units with the same set (tier 3);
 
 `0x004da7b0` (842 bytes). Not exact: 174/842 (the build is 841 bytes), 208 of
 239 instructions aligned. Behaviour: `tools/emu_cases/projected_shadow_init.py`.
-FAR_MISS_TRIAGE.md row 27 has the triage.
+MATCHING.md#far-near-miss-triage row 27 has the triage.
 
 The block layout, the frame and the tail match. The clip rectangle stored left,
 right, top, bottom reproduces retail's reload of the texture size. Nesting the
 texture and camera success path under one shared release-and-return-0 gives
 retail's two failure blocks; the surface-format failure keeps its own copy
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#levers-from-session-14)).
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#levers-from-session-14)).
 
 Left: the register choice in the sprintf/QueryFlag argument set-up and in the
 saved render-target fields: retail keeps the width in ebx and the surface in
@@ -106,7 +106,7 @@ constructor-built result goes through a stack temporary.
 `0x004dae50`, exact. One `mode = newMode` store after the if/else chain keeps
 newMode in ebx for both stores, as retail does; with a store in each branch
 VC6 stores the constants 1 and 3. The callers push the mode first
-([PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#collisionpoint-and-projectedshadow-source-shapes)).
+([MATCHING.md](MATCHING.md#collisionpoint-and-projectedshadow-source-shapes)).
 
 ### ComputeBounds
 
@@ -114,7 +114,7 @@ VC6 stores the constants 1 and 3. The callers push the mode first
 aligned; the build is 1984 bytes and its frame 0xa8 against retail's 0xc0, and
 131 of 189 frame accesses are at retail's offsets (24 before the product
 array). Behaviour: `tools/emu_cases/projected_shadow_bounds.py`, 0/800 differ.
-FAR_MISS_TRIAGE.md row 6 has the triage. Every exit returns 1: retail's shared
+MATCHING.md#far-near-miss-triage row 6 has the triage. Every exit returns 1: retail's shared
 epilogue sets eax to 1.
 
 The shape:
@@ -181,12 +181,12 @@ body.
 159/1136; the strict census compares 360 instructions against retail's 359
 (the code before the table; an earlier count of 375 read the table as code).
 Behaviour:
-`tools/emu_cases/projected_shadow_render.py`. FAR_MISS_TRIAGE.md row 89 has
+`tools/emu_cases/projected_shadow_render.py`. MATCHING.md#far-near-miss-triage row 89 has
 the triage.
 
 Retail rounds with the inline-asm helper of FloatToIntFistp.h (the bare
 `fistp dword ptr [eax]` at `0x004dbb5c` and `0x004dbb8b`), which also gives the
-function its ebp frame ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)).
+function its ebp frame ([INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)).
 The 16-bit clear goes through FillShortsUnrolled, whose Duff's device is
 retail's 15-entry jump table, and the size matches. Left: where the vertex
 address is formed. Retail re-evaluates it for the `.y` FloatToIntFistp after
@@ -206,14 +206,14 @@ Not exact: 282/1432 (the build is 1432 bytes); the strict census compares 405
 instructions against retail's 397 (the code before the tables; an earlier
 count of 456 read the tables as code). Behaviour:
 `tools/emu_cases/projected_shadow_present.py`.
-FAR_MISS_TRIAGE.md row 49 has the triage.
+MATCHING.md#far-near-miss-triage row 49 has the triage.
 
 The block structure, the three expansions of the Duff's-device fill (the
 jump tables) and the counted inner loops match; retail has one row loop per
 format case. Left: the register assignment of the clip fields and of the
 format-9 constants (retail computes the nibble masks with byte operations on
 shadowPixel's low byte; the forms tried for those constants are in
-[PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#collisionpoint-and-projectedshadow)).
+[MATCHING.md](MATCHING.md#collisionpoint-and-projectedshadow)).
 Retail also computes key*4 once before the loops (`lea eax, [edx*4]`, +0xb5),
 where the candidate shifts key inside the format-9 pixel loop (ours +0x17e,
 +0x182), and widens key and alpha with `and 0xffff` (+0xaf, +0xc2), where
@@ -225,7 +225,7 @@ positive.
 ### TintCasterVertices
 
 `0x004dc2b0` (352 bytes). Not exact: 350/352, 119 of 121 instructions aligned.
-Behaviour: `tools/emu_cases/projected_shadow_tint.py`. FAR_MISS_TRIAGE.md
+Behaviour: `tools/emu_cases/projected_shadow_tint.py`. MATCHING.md#far-near-miss-triage
 row 91 has the triage.
 
 Retail rounds with the inline-asm helper of FloatToIntFistp.h (`0x004dc351`

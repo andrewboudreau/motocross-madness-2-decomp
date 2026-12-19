@@ -4,7 +4,7 @@
 `ConstraintMethodCollisionModel.h`: the collision model that keeps a physics
 body out of the terrain and out of other collision objects. The unit's
 `__FILE__` evidence, extent, vtables and size are in
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence); the definitions
+[UNITS.md](UNITS.md#physics-unit-evidence); the definitions
 follow retail order. Its scene-node calls are in
 [SOULTREE.md](SOULTREE.md#constraint-scene-connections).
 
@@ -37,7 +37,7 @@ All exact except ApplyContactImpulse.
 
 ApplyContactImpulse expands its early vector operations and calls the late
 ones out of line, as the inline budget allows
-([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)). The unit does not include
+([INLINE_BUDGET.md](compiler/INLINE_BUDGET.md)). The unit does not include
 Math3D.h, which defines the operators inline: it declares them, so the late
 calls stay calls, and the bindings map them to retail's copies.
 
@@ -45,16 +45,16 @@ Two of those copies are the unit's own: `operator/` (`0x0043c890`) and the
 rotation (`0x0043ca20`) lie after Render3D (`0x0043c880..0x0043c884`), on
 either side of the unit's vector initialisers (`0x0043c8e0..0x0043ca1f`,
 `.CRT$XCU` 66 to 69), and ControlInterface.cpp follows at `0x0043caa0`
-([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence)).
+([UNITS.md](UNITS.md#physics-unit-evidence)).
 CollisionObject.cpp and CollisionPoint.cpp, linked earlier, call the divide
 too (`0x00437581`, `0x004376b2`, `0x0043aa1e`). Had they emitted their own
 copies of a header inline, LINK would have kept the first one in link order
-([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)), so the code here is this
+([INLINE_BUDGET.md](compiler/INLINE_BUDGET.md)), so the code here is this
 unit's, whether it was the header's inline or a plain definition (strong
 inference). The file defines both last, as CollisionDivide and
 CollisionRotateVector: the pointer forms the collision code calls, which the
 game build's link aliases join to `operator/` and `RotateVector`
-([GAME_BUILD.md](GAME_BUILD.md)). They came from `CollisionVectorHelpers.cpp`,
+([BUILDING.md](BUILDING.md#building-the-game-from-c)). They came from `CollisionVectorHelpers.cpp`,
 merged in on 2026-12-07 (U3); every named section of the two objects is
 unchanged, and the merged file drops the other unit's copy of the Math3D
 vector set (four initialisers retail does not have). Retail emits the vector
@@ -64,7 +64,7 @@ user, so its initialisers come first in the object.
 ### Vector constants
 
 The zero vector and the three axes (`.CRT$XCU` entries 66 to 69,
-[INITIALIZERS.md](INITIALIZERS.md)) are copy-initialised from a constructor
+[UNITS.md](UNITS.md#dynamic-initializers-e-and-unit-attribution)) are copy-initialised from a constructor
 call. VC6 then builds each value in a stack temporary and copies it out, as
 retail's 60-byte initialiser bodies do; direct initialisation stores the
 floats straight into the global. Only the zero vector is read:
@@ -87,7 +87,7 @@ nothing else.
   not in the loop body. In the loop body they share frame slots with the
   push-out's locals, which gives a different frame.
 - The offset products carry redundant parentheses
-  ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#3-redundant-parentheses-around-a-product));
+  ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#3-redundant-parentheses-around-a-product));
   without them VC6 schedules the argument copies of the ApplyContactImpulse
   call differently.
 - 1.005f is a literal: retail's constant-pool operand order (`fld v; fmul k`)
@@ -111,7 +111,7 @@ the Vec3 constructor and the operators out of line
   the register of the cross product's y, and ConCrossParen (every product
   parenthesised, d3dvec's CrossProduct spelling) at wA x rA moves the copy of
   rl ahead of the cross's subtractions
-  ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#levers-from-session-14)). That
+  ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#levers-from-session-14)). That
   copy is the WorldToLocalDirection result, and it moves ahead of the vLin add
   as well, as retail schedules vA = vLin + wA x rA; the form with the z row's
   second product bare gives the same bytes.
@@ -144,7 +144,7 @@ components load first), vn = normal . vRel, and the zero vector copied as a
 whole struct (component copies put vB in the wrong frame slot).
 
 The forms tried are in
-[PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#applycontactimpulse-0x0043bdb0-forms-tried).
+[MATCHING.md](MATCHING.md#applycontactimpulse-0x0043bdb0-forms-tried).
 
 ### CollisionRotateVector
 
@@ -314,3 +314,63 @@ callback with no additions. All 259 preceding production objects preserved
 10,691 nondebug sections and 45,776 relocations under the separately verified
 two UIAnim call-name changes, without filename exclusions. This does not
 establish startup, menus or racing.
+
+## Collision query and vector providers
+
+`src/krusty2/CollisionOverlap.cpp` and
+`src/krusty2/ConstraintMethodCollisionModel.cpp` (the vector helpers, defined
+at its end) supply four complete functions
+previously kept in samples. All four remain strict exact under VC6 SP3
+`/O2 /GR /GX /MT /Z7`, with complete compiler-reported extents and every
+relocation resolved. Function bodies, calling conventions and caller
+declarations were preserved.
+
+| Function | Retail VA | Bytes | Verified direct call sites |
+|---|---:|---:|---|
+| `SphereContainsPointXZ` | `0x0043a1e0` | 134 | QueryCollisions `0x00439055` |
+| `BoundingSpheresOverlap` | `0x0043a270` | 183 | QueryCollisions `0x00438f45` |
+| `CollisionDivide` | `0x0043c890` | 71 | HullVsModel `0x00437581`, `0x004376b2`; UpdateRelativeMotion `0x0043aa1e` |
+| `CollisionRotateVector` | `0x0043ca20` | 115 | ApplyContactImpulse `0x0043c524`, `0x0043c75b` |
+
+The query functions read the center at `+0x40` and radius at `+0x4c` of the
+caller's object. Their header declares a provisional bounds view, preserving
+the existing caller signatures. The point query uses only x and z; the sphere
+query uses all three components. Both reject per-axis separation first and
+then compare squared distance against the squared sum of radii, including
+equality as an overlap. Conditional negation, floating-point comparisons and
+operand order remain as decoded; no numerical edge-case rewrite was made.
+The vector helpers preserve destination-pointer returns, reciprocal
+multiplication for division, and row-vector rotation without translation.
+
+Three exact-name unresolved symbols are supplied to the current production
+callers. ApplyContactImpulse, a near miss in the same unit, calls the divide
+and the rotation as `operator/` and `RotateVector`, which the game build's
+link aliases join to the two definitions. The CollisionOverlap object has
+only the VC6 `__fltused` marker undefined; it introduces no missing
+game-code dependency.
+
+Original TU identity remains separate from these body and caller proofs. No
+literal assigns the sphere queries to either neighboring CollisionObject.cpp
+or CollisionPoint.cpp. The divide and rotation bodies flank the vector
+initializer set adjacent to ConstraintMethodCollisionModel.cpp, and its
+ApplyContactImpulse calls them; header-inline COMDAT emission with that unit
+is a strong inference, and that file defines them
+([CONSTRAINTMETHODCOLLISIONMODEL.md](#out-of-line-operators)).
+The reconstruction filenames and semantic names are
+ours. CollisionOverlap.cpp also emits the existing Math3D header's four local vector
+constants and initializer entries. Their storage is private to the object;
+no original retail ownership or linked initializer ordering is assigned to
+these additional copies. Four exact bodies do not mean whole-unit identity.
+
+The existing physics target manifest routes the four checks to canonical
+source. `tests/test_collision_helper_providers.py` checks the verified retail
+hash and seven decoded direct-call instructions, recompiles both providers
+and the two real canonical caller units, checks strict bytes, verifies exact
+import names and the two link aliases, and checks dependency and initializer
+scope.
+
+```powershell
+$env:VC6_ROOT = (Resolve-Path work/vc6sp3-disc).Path
+$env:MCM2_EXE = (Resolve-Path work/game/mcm2.exe).Path
+python -m unittest discover -s tests -p test_collision_helper_providers.py -v
+```

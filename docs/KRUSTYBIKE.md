@@ -7,13 +7,13 @@ score, turns his head toward the nearest rival, keeps the lap, gate and finish
 records, sends the bike's state to the other players and to the replay and
 rebuilds a remote, replayed or ghost bike from those states, and handles spawn
 protection and force feedback. The unit's `__FILE__` evidence and bracket are
-in [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence), its xrefs and
-extent in [UNATTRIBUTED.md](UNATTRIBUTED.md) and its Math3D vector set (XCU
-155-158) in [INITIALIZERS.md](INITIALIZERS.md); the definitions follow retail
-order ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#definition-order)). Two
+in [UNITS.md](UNITS.md#physics-unit-evidence), its xrefs and
+extent in [UNITS.md](UNITS.md#unattributed-text-gap-map-and-attribution) and its Math3D vector set (XCU
+155-158) in [UNITS.md](UNITS.md#dynamic-initializers-e-and-unit-attribution); the definitions follow retail
+order ([UNITS.md](UNITS.md#definition-order)). Two
 KrustyBike members, the AI bike's physics step and its racing line, are
 emitted in BikeAI.cpp ([BIKEAI.md](BIKEAI.md)).
-[PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#krustybike-and-tire-with-bindings)
+[MATCHING.md](MATCHING.md#krustybike-and-tire-with-bindings)
 has the unit's promotion and the shapes measured on it.
 
 The `//!` tags in the source point at the entries below, which hold the
@@ -95,7 +95,7 @@ The rest runs `0x0056cb88..0x0056d0a4`.
   for the others. Only the debug overlay's stopwatch rewrites
   `s_kbTimeTo60Armed` (0 would move chained trick 0's window to frames 1-2);
   the copy keeps the 1.
-  [GAME_BUILD.md](GAME_BUILD.md#chained-trick-frame-overread) has the
+  [BUILDING.md](BUILDING.md#chained-trick-frame-overread) has the
   decoding, the writers of motionIndex and the emulator check.
 
 ## Functions
@@ -128,7 +128,7 @@ else fail), the second-group fallback, the index
 `0x0048d834` (floor of the product, ties to even), the aiKind byte (`+0x734`),
 the slack test (`test ah, 1`: slack < 0.1 fails) and the hold-time product
 order. The helper (FloatToIntFistp.h,
-[INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)) also gives the function
+[INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)) also gives the function
 its ebp frame. Emu case `krusty_trick_pick`.
 
 Shapes:
@@ -151,7 +151,7 @@ Shapes:
 parenthesised operand of the cast keeps the dead duplicate of the x argument
 around `fpatan` and pops it before the yaw `fsub`, as retail does; the other
 spellings are in
-[VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#source-shapes-measured-on-the-physics-class-c-near-misses).
+[OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#source-shapes-measured-on-the-physics-class-c-near-misses).
 `(x * 0.36963f) * 0.7f` keeps the two multiplies. The head turn it starts
 (motionIndex -1) is played by UpdateRiderPose (slot 102).
 
@@ -185,7 +185,7 @@ comparison sense and stored field.
 
 Rounding: retail converts the pose position with its inline-asm fistp helper
 at `0x0048e61f`, `0x0048e6f0` and `0x0048e7c5`
-([GAME_BUILD.md](GAME_BUILD.md#rider-pose-selection-rounding)). The steer
+([BUILDING.md](BUILDING.md#rider-pose-selection-rounding)). The steer
 axis smoothedValue is not bounded anywhere this file can show (the AI writes
 (lean + 1) * 0.25, the player's axis is smoothed toward its target). The
 helper also gives the function retail's ebp frame, so the unit needs neither
@@ -226,7 +226,7 @@ Emu case `kb_select_rider_pose`.
 `0x0048eea0`, slot 102, overriding Bike's `0x00407440`. Not exact: 609/2952
 (2964 bytes against retail's 2920, `0x0048eea0..0x0048fa08` with the 8-entry
 switch table at `0x0048f9e8`), 740 of 753 instructions aligned;
-[FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) row 23 has the triage. Calls, the
+[MATCHING.md](MATCHING.md#far-near-miss-triage) row 23 has the triage. Calls, the
 0x50 frame, every branch, constant and store match.
 
 Measured:
@@ -271,7 +271,7 @@ into the pose range; headTurningToRival (`+0x154d`) is the turn and
 headTurningBack (`+0x154e`) the return to straight ahead. The function reads
 the trick tables `s_kbTrickLength` and `s_kbTrickFrame` ([Data](#data)) and
 blends four poses through `0x004a9050`
-([GAME_BUILD.md](GAME_BUILD.md#four-pose-motion-blend)). Emu case
+([BUILDING.md](BUILDING.md#four-pose-motion-blend)). Emu case
 `kb_update_rider_pose`.
 
 ### Constructor
@@ -285,7 +285,7 @@ VC6 fills the load delay of the `+0x1540` kVec3Zero copy with two stores a
 fixed distance from the end of the block, so hasFullState and wrecker are
 written after nextLapGate, where retail has them; written right after the
 copy, VC6 hoists forceGatePass and nextLapGate instead (472/532).
-[PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#krustybike-and-tire-with-bindings)
+[MATCHING.md](MATCHING.md#krustybike-and-tire-with-bindings)
 has the rule and its 2026-11-14 re-measurement, and
 [VEHICLE.md](VEHICLE.md#constructor) the constructor that does not follow it.
 The statement order is the evidence; the original grouping of these stores
@@ -379,7 +379,7 @@ inline float getters (tier 3). The ramp's scale `360.0f / 0.3562f` folds to
 ### FindPlacement
 
 `0x00491d10`, slot 11. Not exact: 548/1296 (the same length); the prologue,
-frame 0x20 and lim in ebp match. [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md)
+frame 0x20 and lim in ebp match. [MATCHING.md](MATCHING.md#far-near-miss-triage)
 row 70 has the triage. The event decides the placement (TrackGame's
 eventType, `+0x2d74`, 0..5), and the query is the base class's with per-event
 ranges.
@@ -389,7 +389,7 @@ ranges.
   the bits of `outPosition->z` (zero when the stored position has z == +0.0),
   and `outForward` (nonzero) on the default path. A fall-off-the-end spelling
   loses bytes and keeps other bits in eax
-  ([GAME_BUILD.md](GAME_BUILD.md#second-sweep-non-exact-linked-bodies)). The
+  ([BUILDING.md](BUILDING.md#second-sweep-non-exact-linked-bodies)). The
   callers ignore the value; emu case `kb_find_placement`.
 - flag and lim are assigned in both arms: an initialiser plus a conditional
   store keeps 0 in edi and spills lim.
@@ -419,7 +419,7 @@ Tried:
 
 `0x00492ad0`, message 13; the full message 1 is SendFullState `0x00492670`.
 Not exact: 192/2315 (2312 bytes, frame 0x34 exact), 631 of 641 instructions
-aligned; [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) item 2 has the triage and
+aligned; [MATCHING.md](MATCHING.md#far-near-miss-triage) item 2 has the triage and
 the later forms.
 
 All that differs is the record-interval branch and what it drags along.
@@ -475,7 +475,7 @@ Shapes that matter:
 player's, a replay's or a ghost's). Not exact: 2351/8558 (8551 bytes against
 retail's 8545); the frame (0x58) and stack slots match retail
 (`tools/frame_layout.py`), and 70 of 2203 aligned instructions differ.
-[FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) item 1 has the triage and the latest
+[MATCHING.md](MATCHING.md#far-near-miss-triage) item 1 has the triage and the latest
 rounds. The unit binds its float constants in
 `src/krusty2/KrustyBike.bindings.json`: 100.0f is `0x005505ec` (three `fmul`
 here), and the pose bytes of `0x00492670` and `0x00492ad0` scale by 255.0f at
@@ -588,10 +588,10 @@ at `0x005511e4`; tier 3).
 term are significant: VC6 keeps them as an IL node, which schedules retail's
 `mov al, [+0x153f]` (trickChained) before the `fsubr`; without them the load
 follows it
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)).
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)).
 The stack slots match with the float bonus left as the CSE temporary of
 `(float)points`
-([PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#krustybike-and-tire-with-bindings)).
+([MATCHING.md](MATCHING.md#krustybike-and-tire-with-bindings)).
 
 ### IntegrateMotion
 
@@ -599,7 +599,7 @@ The stack slots match with the float bonus left as the CSE temporary of
 forwards the two zero stores into the scaled vector and folds k * 0 into one
 pooled 0.0f on the FPU stack (one `fld`/`fst` for x and z), as retail does;
 an explicit `Vec3(0.0f, invMass * force->y, 0.0f)` stores immediates
-([PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#krustybike-and-tire-with-bindings)).
+([MATCHING.md](MATCHING.md#krustybike-and-tire-with-bindings)).
 
 ### UseBikeCollision
 
@@ -610,7 +610,7 @@ VC6 then computes the GraphicsTest base (`+0xc`) in the second test block,
 calls through ecx and cross-jumps the outer else into the inner slot-5 tail as
 retail does. The flat `playerCount > 1 && !riderCollision` form and the nested
 `!riderCollision` form do not
-([PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#krustybike-and-tire-with-bindings)).
+([MATCHING.md](MATCHING.md#krustybike-and-tire-with-bindings)).
 UseBikeAndRiderCollision (`0x00496da0`) is the same with the two collision
 objects exchanged.
 
@@ -952,7 +952,7 @@ relocation destinations are preserved; 205 of 206 nondebug sections are
 unchanged. Its strict matching-position count changes from 13,396 to 13,390;
 it remains a nonexact, unadmitted candidate.
 The schedule depends on the number of declarations before CreateRacers, modulo 64
-typedef units (VC6_OPERAND_ORDER.md section 2; measured weights in NAMING.md
+typedef units (compiler/OPERAND_ORDER.md section 2; measured weights in NAMING.md
 Wave 18). Replacing the sample's own `UnknownBikeRaceDemoDlg` stand-in with the
 canonical `DemoDlg` (`DemoDlg.h`) gave the 13,390 order, and an extra class with
 an inline constructor restores 13,396, but so do other counts; the

@@ -7,4 +7,4 @@ A 23-slide walkthrough of MCM2's design and architecture, built from this repo's
 
 Sections: Zero (game and binary) · Architecture · Objects and memory · The world · Bike and rider · Game layer · Hero (the decomp).
 
-Figures reflect `DECOMPILATION_PROGRESS.md` (2026-10-11) and `REBUILD_GAPS.md` (2026-10-10). Names are mostly reconstruction names; the notes flag inferences.
+Figures reflect `STATUS.md` (2026-10-11) and `REBUILD_GAPS.md` (2026-10-10). Names are mostly reconstruction names; the notes flag inferences.

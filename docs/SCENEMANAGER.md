@@ -20,7 +20,7 @@ type, member and function names are provisional.
     ResourceManager.cpp.
   - It ends at or before `0x004f173f`. The player-record initializers
     `0x004f1740`..`0x004f1793` open SelectGamePicProcs.cpp (see
-    [INITIALIZERS](INITIALIZERS.md)).
+    [UNITS](UNITS.md#dynamic-initializers-e-and-unit-attribution)).
 - Vtable:
   - `Scene`'s vtable is `0x0055786c`; the object is 0x8cc bytes, from
     `operator new(0x8cc)` at `0x004e9a30`/`0x004e9aea`.
@@ -201,7 +201,7 @@ offset to the array pointer first (`add edx,ebx; mov [edx+esi+0x10],0`),
 the candidate added the count first. `count` is a function-scope local
 that is zeroed with `models` at the top: its leaf is then older than the
 `i * sizeof` temporary created at the first `casters[i]`, and VC6 adds the
-older leaf last (docs/VC6_OPERAND_ORDER.md 1.2). The clear is inferred
+older leaf last (docs/compiler/OPERAND_ORDER.md 1.2). The clear is inferred
 from that order (its value is never read; 4534/4536 without it). A dead
 initialisation of `length` instead, or `count` declared at function scope without the early
 store, leaves the candidate order. Forms that never moved it while `count`
@@ -214,7 +214,7 @@ prepended typedefs, 0-33 dead locals and the /G3-/G6, /GB, /Gy, /Gf, /Zp,
 /Op, /Ox, /vm* flags.
 k-scan: compiled behind 0..63 prepended typedefs, 0x004ecd60,
 0x004edfe0 have the same code at every count, so their differences are not
-a declaration-count effect (docs/VC6_OPERAND_ORDER.md section 2).
+a declaration-count effect (docs/compiler/OPERAND_ORDER.md section 2).
 
 Scene::ReadAnimations (0x004edfe0, 5335 bytes): the "Animations"
 reader. Instruction count (1479), calls, EH states and every error tail
@@ -270,12 +270,12 @@ SceneManager.cpp's tagged definitions, in retail order.
   934), and the swapped-in entry is kept in its own variable `picked`,
   joined back into `entry` (reassigning `entry` in place swaps esi/edi:
   928; the register priority split of
-  [VC6_OPERAND_ORDER](VC6_OPERAND_ORDER.md)). `entry = picked` is exact
+  [OPERAND_ORDER](compiler/OPERAND_ORDER.md)). `entry = picked` is exact
   anywhere after the `currentMotion` store. Typing `object` as
   `Character*`, dropping the `character` copy, or declaring `object` first
   change nothing.
 - Its random-set pick rounds with the inline-asm `FloatToIntFistp` helper
-  (`0x004eadf1`, [INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)), which
+  (`0x004eadf1`, [INLINE_ASM](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)), which
   also gives the body its ebp frame, so the unit needs no flag or pragma.
   Emu case `scene_tick`: 0 of 4000 runs differ.
 - It reads the playing motion's frame count, fps, transition time and
@@ -318,11 +318,11 @@ and the particle texture as the detail texture, as retail's does.
 ### The vector constants
 
 The zero vector and the three unit axes
-([PHYSICS_MATH.md](PHYSICS_MATH.md#the-vector-constants)); nothing in the
+([MECHANICS.md](MECHANICS.md#the-vector-constants)); nothing in the
 file reads them. Retail's initializers (`0x004ecb70..0x004ecd5c`) follow
 OpenResourceFiles: the zero and x ones come before ReadStadium (`0x004ecc10`),
 the y and z ones after it. A dynamic initializer is emitted where its object
-is defined ([UNIT_LAYOUT.md](UNIT_LAYOUT.md#rules)), so the four stand after
+is defined ([UNITS.md](UNITS.md#rules)), so the four stand after
 OpenResourceFiles.
 
 ### Scene::ReadAnimations

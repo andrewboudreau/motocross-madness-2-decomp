@@ -263,7 +263,7 @@ void ProjectPoints(void* target, const void* source, const Matrix4* matrix, int 
 // transform one point; each sum is ((x*m0 + y*m1) + z*m2) + t, and all three
 // results are computed before the first store, so an in-place transform reads
 // the old point.
-//! asm -> INLINE_ASM.md#transformpoints-0x004a1b00
+//! asm -> compiler/INLINE_ASM.md#transformpoints-0x004a1b00
 void TransformPoints(void* target, const void* source, const Matrix4* matrix, int count,
                      int targetStride, int sourceStride)
 {

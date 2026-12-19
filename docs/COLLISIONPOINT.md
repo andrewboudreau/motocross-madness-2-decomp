@@ -10,18 +10,18 @@ entries under [Data](#data) and [Functions](#functions).
 
 ## Unit evidence
 
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md) has the confirmed `__FILE__` string,
+[UNITS.md](UNITS.md) has the confirmed `__FILE__` string,
 the RTTI and the extent, `0x0043a1e0..0x0043b320`: CollisionObject.cpp
 precedes it and the pixel blend helpers at `0x0043b320` follow. The two
 sphere tests that open the extent are exact in
 `src/krusty2/CollisionOverlap.cpp`; whether they belong to this unit is open.
 The `.CRT$XCU` entries 62-65 are the file's vector constants
-([INITIALIZERS.md](INITIALIZERS.md)).
+([UNITS.md](UNITS.md#dynamic-initializers-e-and-unit-attribution)).
 
 ## Status
 
 Every function of the file is exact under `vc6_o2_ml`
-([PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#collisionpoint-and-projectedshadow),
+([MATCHING.md](MATCHING.md#collisionpoint-and-projectedshadow),
 which also gives the command). Each target's note in
 `src/krusty2/targets.json` lists the source shapes it needs and the scores of
 the forms that missed.
@@ -71,7 +71,7 @@ used (Math3D.h has the same operators): results returned through the
 three-float constructor, the cross product with bracketed products, and a dot
 product grouped `z + (x + (y))`, the term and operand order retail emits at
 both expanded dot sites. The function exhausts VC6's inline budget
-([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)), so retail calls the
+([INLINE_BUDGET.md](compiler/INLINE_BUDGET.md)), so retail calls the
 out-of-line constructor `0x00404e60` inside the expanded operators
 (CollisionVec3's declared-only constructor stands for it), and the
 out-of-line dot `0x0040ae30`, length `0x00435ec0` and division `0x0043c890`
@@ -109,7 +109,7 @@ through GroupedCross.
 The loop adds the contact's y into the sum through a pointer to it. sum.y is
 then never stored directly, so in `sum * (1/merged)` VC6 multiplies it
 component-first (`fld sum.y; fmul st(1)`) while x and z, stored directly, are
-scalar-first, as in retail ([VC6_PATTERN_CORPUS.md](VC6_PATTERN_CORPUS.md),
+scalar-first, as in retail ([PATTERN_CORPUS.md](compiler/PATTERN_CORPUS.md),
 section 6). Accumulating all three through the pointer gives the
 component-first form for all three; direct accumulation, every scale helper
 shape and CollisionObject's mean idiom give it for none.
@@ -135,7 +135,7 @@ pointer, as in retail.
 
 Retail emits the dot product's y term first, with b's component loaded
 first; the bracketed middle product gives that order
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)).
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)).
 
 ## Collision-point consumers
 

@@ -19,7 +19,7 @@ struct ShadowEdge {
 };
 
 // Floor division with a non-negative remainder (`divisor` > 0).
-//! asm -> INLINE_ASM.md#shadowedgeshadowedge-0x00461d60
+//! asm -> compiler/INLINE_ASM.md#shadowedgeshadowedge-0x00461d60
 static inline void FloorDivMod(int dividend, int divisor, int* quotient, int* remainder)
 {
     __asm {

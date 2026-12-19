@@ -4,7 +4,7 @@
 (`__FILE__` string `0x005678d4`; xrefs `0x00414847`, `0x0041486f`, `0x00416c36`).
 Every function sits in retail order. Extent (strong inference):
 `0x0040d070..0x00416e1f`, with the bounds summarised in
-[PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#wave-9-bikeai-slice):
+[MATCHING.md](MATCHING.md#wave-9-bikeai-slice):
 
 * Bike.cpp's last function is Bike's slot 96 at `0x0040d030` (it ends at
   `0x0040d063`), and bikerace.cpp's first xref is `0x0041807d`. No other source
@@ -104,7 +104,7 @@ constructor is empty, gives the same initializers. The speed table
 `0x0040d200` (4464 bytes) is exact. Its frame needed `normal` at function scope
 (inside the loop body VC6 packs it into `dir`'s slot) and the done-block flat speed
 reusing `flatSpeed`. Three source forms place the last instructions
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)):
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)):
 
 * BikeAISegmentLength brackets x*x and y*y. With the x*x pair VC6 emits the store
   before the length (`seg.y = 0` here, the named copy's z in PathSteeringDirection)
@@ -181,7 +181,7 @@ What it took, in the order found:
    and 0x0040d200 do.  The store is dead (IntersectLines reads x and z only) and
    emits nothing, but it creates seg.y's x87 leaf before `t`'s (first referenced as
    `&t` in the same block), so the step's y product loads t first like its z product
-   (docs/VC6_OPERAND_ORDER.md 1.2).  The first block's store alone is enough; the
+   (docs/compiler/OPERAND_ORDER.md 1.2).  The first block's store alone is enough; the
    second is kept for symmetry.  `perp.y = seg.y * 0.0f` (VC6 folds the product) and
    `seg.y = 0.0f; perp.y = seg.y;` give the same bytes.  Evidence tier: the store
    is an inference from the leaf order, not something retail's bytes show directly.
@@ -220,7 +220,7 @@ frame 0x948 -> 0x954.  Emu kb_look_ahead and kb_simulate_look_ahead (800 runs at
 0x27f and 0x7f): 1 of 1600 differs in each, the same input as in the base build (cases
 482 and 130 at 0x27f), where both bodies stop at the 20M instruction limit and the
 candidate's call log (48680 and 33345 calls) is a prefix of retail's (48713 and 33346)
-([NONEXACT_PROOF.md](NONEXACT_PROOF.md)); that limit run is each summary's one "retail
+([MATCHING.md](MATCHING.md#nonexact-behaviour-proof)); that limit run is each summary's one "retail
 fault", since emu_diff counts every run that does not return.  Measured and not kept: `step + sideV * 4.0f *
 maxTime` (0.532, aligned 3655: VC6 loads the product first; naming the turn term as
 well gives the same bytes), `acc = acc * dt` kept with the turn named (0.522, retail's
@@ -371,7 +371,7 @@ the time):
   ([Behaviour before bytes](#behaviour-before-bytes));
 * `up` assigned before `fwd`, and the lever cross products naming one operand as the
   member and one through the pointer: VC6 loads the newer leaf first
-  ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#12-the-leaf-age-rule));
+  ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#12-the-leaf-age-rule));
 * the gearbox timer as an inline taking dt (`fld dt; fsubr`, BikeAITickGearTimer);
 * the lean filter's step as `step = tc; if (dt < step) step = dt` (tc loaded first,
   BikeAIFilterStep);

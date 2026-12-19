@@ -2,9 +2,9 @@
 
 `src/krusty2/Spheres.cpp` (`D:\aardvark\VC\krusty2\Spheres.cpp`): the sphere
 manager, a GameObject the game creates at start-up. The unit's evidence and
-extent are in [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence),
+extent are in [UNITS.md](UNITS.md#physics-unit-evidence),
 its binding evidence in
-[PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#wave-4-binding-evidence). All
+[MATCHING.md](MATCHING.md#wave-4-binding-evidence). All
 14 cases are exact.
 
 ## Class
@@ -21,11 +21,11 @@ other fields.
 `g_pSphereManager` (`0x00689f1c`) is built by the dynamic initializer
 `0x00504950` (`jmp` thunk `0x00504940`) with `new(__FILE__, 4)`. The source
 declares it before the vectors, so its initializer comes first
-([INITIALIZERS.md](INITIALIZERS.md)).
+([UNITS.md](UNITS.md#dynamic-initializers-e-and-unit-attribution)).
 
 ### The vector constants
 
 `kVec3Zero`, `kVec3XAxis`, `kVec3YAxis` and `kVec3ZAxis`: the four
 initializers `0x00504a20..0x00504b5b` (their bodies and the globals they
-write are in PHYSICS_VALIDATION.md) build each vector in a temporary and copy
+write are in MATCHING.md#physics-reconstruction-and-verification) build each vector in a temporary and copy
 it. Copy-initialisation (`= Vec3(...)`) gives that shape.

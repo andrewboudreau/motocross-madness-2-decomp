@@ -4,14 +4,14 @@
 from a .TRN file, drawn with a base texture and a detail texture, and the
 ground queries (QueryGround, CastSegment). The unit's `__FILE__` evidence,
 bracket and bases are in
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence), and its
+[UNITS.md](UNITS.md#physics-unit-evidence), and its
 definition and data order in
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#definition-order). The quality tables
+[UNITS.md](UNITS.md#definition-order). The quality tables
 that Load selects belong to the next unit, `TerrainQualityState.cpp`
 ([TERRAINQUALITYSTATE.md](TERRAINQUALITYSTATE.md), which also has
 the tables' layout and selector). The file statics open the unit and the
 vector set's initializers close it ([Data](#data),
-[INITIALIZERS.md](INITIALIZERS.md)); the vectors' header type is unknown,
+[UNITS.md](UNITS.md#dynamic-initializers-e-and-unit-attribution)); the vectors' header type is unknown,
 and Vec3 stands in.
 
 Every function is exact but Load, PrepareGeometry and QueryGround
@@ -31,7 +31,7 @@ python tools/run_physics_samples.py --strict --source src/krusty2/Terrain.cpp \
   through slot 2 with `this` pushed (`mov ecx,[eax]; push eax; call
   [ecx+8]`). It, `TerrainDirectDraw` and Terrain.cpp's `TerrainDevice` are
   the terrain's own copies of RenderInterfaces.h's interfaces
-  ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#directx-interfaces)).
+  ([UNITS.md](UNITS.md#directx-interfaces)).
 - The two `AgeManager` members are AgeManagers: they use its constructor,
   destructor and layout.
 - `TerrainStream` is the file stream (FileStream, TextureMap.h): the call
@@ -159,7 +159,7 @@ ebx where retail caches -1 after the palette branch; the `ownedObjects` slot
 pointer is set before the loop guard, and one colour-key move is in another
 order. About 80 forms were tried (a dead end); they are in the target's notes
 in `src/krusty2/targets.json`. Row 59 of
-[FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) holds the triage and
+[MATCHING.md](MATCHING.md#far-near-miss-triage) holds the triage and
 [NONEXACT.md](NONEXACT.md#terraincpp) the census's reason.
 
 ### Render3D
@@ -168,10 +168,10 @@ in `src/krusty2/targets.json`. Row 59 of
 local, or an inline accessor, VC6 does not share the tail of the single-pass
 branch with the detail pass. Its two tick loads before the "Total" sum are a
 scheduling tie-break that depends on the declarations before it
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)): the function is exact with the
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md)): the function is exact with the
 destructor at its retail place after SelectQuality, not before Render3D, and
 with FloatToIntFistp.h included after it
-([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md#second-round-the-other-18-functions)).
+([INLINE_ASM.md](compiler/INLINE_ASM.md#second-round-the-other-18-functions)).
 With the statics and AcquireOwnedObject at the top of the file it stays exact
 under both profiles; `tools/decl_windows.py` finds it changed by prepending
 3, 7, 9, 14 or 21 declarations, or removing 23 or 29 (modulo 64).
@@ -209,7 +209,7 @@ and Z's shape, tier 3).
 body in source order (greedy: a callee that does not fit the remaining budget
 is skipped, and later smaller ones may still fit), then the calls inside the
 expanded bodies (here the Vec3 constructors), and the budget grows with the
-caller's own size ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)). Retail
+caller's own size ([INLINE_BUDGET.md](compiler/INLINE_BUDGET.md)). Retail
 expands ClipX four times, ClipZ for the start point and every `-dir` but the
 last; it expands the constructor only in the two scalings, `end - start` and
 the first `-dir`. With the named numerators the end point's ClipZ no longer
@@ -227,7 +227,7 @@ neither /QIfist nor a frame pragma is needed. A focal length in pixels stays far
 inside int. The difference is the helper's argument: retail copies the member
 through the FPU into the frame slot (`fld; fstp`), VC6 homes the inlined
 parameter with an integer move
-([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md#second-round-the-other-18-functions),
+([INLINE_ASM.md](compiler/INLINE_ASM.md#second-round-the-other-18-functions),
 which also has why the shared helper keeps its plain form).
 
 The rest of the body is retail's: the start and last clock locals (`last`
@@ -263,14 +263,14 @@ the FastInvSqrt result to lenSq's slot before each out-of-line operator*
 (`fstp [ebp+0x10]; mov ecx; push ecx`), and the named result costs enough budget
 that QueryGround's last smooth blend calls operator/ three times, as retail does
 (1641 with `return v * inv;`). The forms tried are in
-[FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md).
+[MATCHING.md](MATCHING.md#far-near-miss-triage).
 
 ### QueryGround
 
 `0x00507c10`. Not exact: 2934/2963, every instruction aligned. Left: v and
 heights trade frame slots. The shapes the bytes single out and the forms tried
-are in [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md); the rounding helper is in
-[INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md). Two retail behaviours
+are in [MATCHING.md](MATCHING.md#far-near-miss-triage); the rounding helper is in
+[INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper). Two retail behaviours
 look like slips, and the source keeps both
 ([TERRAIN.md](#native-evidence-and-limits-1)):
 the smooth normal of triangle (0, 1, 3) blends corners 0, 1 and 2, and its

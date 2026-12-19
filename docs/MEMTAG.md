@@ -1,4 +1,4 @@
-# Allocation subsystem: separating accounting from runtime
+# MemTag.cpp: allocation accounting, separate from the runtime
 
 ## Application accounting
 
@@ -34,7 +34,7 @@ Allocation follows a corresponding path through `0x0053789d`, its helper
 `0x005378db`, and the Windows `HeapAlloc` fallback. The lower-level routines
 have behavior consistent with a statically linked malloc/free/_msize family,
 and their identities are now confirmed by fully relocation-resolved comparisons
-with the supplied VC6 multithread CRT. See [runtime evidence](VC6_CRT_ATLAS.md).
+with the supplied VC6 multithread CRT. See [runtime evidence](compiler/CRT_ATLAS.md).
 The application accounting layer remains separate.
 
 The API-boundary evidence is specific, not just a vague DLL attribution:
@@ -218,9 +218,9 @@ reconstruction preserves these details rather than correcting them.
 
 ## Matching contract
 
-Use [strict relocation-resolved comparison](VC6_MATCHING.md). An address binding
+Use [strict relocation-resolved comparison](MATCHING.md). An address binding
 alone does not establish a library symbol's identity; the lower CRT functions
-have independent object evidence in [the runtime proof](VC6_CRT_ATLAS.md).
+have independent object evidence in [the runtime proof](compiler/CRT_ATLAS.md).
 
 ## Reproduce
 

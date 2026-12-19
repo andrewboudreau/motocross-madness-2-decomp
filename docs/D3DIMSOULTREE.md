@@ -58,7 +58,7 @@ definitions have an entry; the others are exact. Scores are strict,
 relocations resolved (`tools/match_one.py`, 2026-12-07). Neither near miss is
 a declaration-count effect: compiled behind 0..63 prepended typedefs (s22),
 `0x00440f30` and `0x00443aa0` have the same code at every count
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) section 2).
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md) section 2).
 
 ### SoultreeMaterialList
 
@@ -106,7 +106,7 @@ unit. No string or symbol names the type, so it keeps its placeholder name.
 `0x00440f30..0x00442dd8` (7848 bytes; 7856 registered). Not exact: 2288 of
 7856 (the build is 7872 bytes), 1728 of 1897 instructions aligned, 171
 differing; frame 0x9d8 against retail's 0x9e8. Behaviour:
-`tools/emu_cases/soultree_draw_current_lod.py`. FAR_MISS_TRIAGE.md row 15 has
+`tools/emu_cases/soultree_draw_current_lod.py`. MATCHING.md#far-near-miss-triage row 15 has
 the triage.
 
 A nine-way switch on the material mapping type (source order 0, 7, 1, 3, 4,
@@ -175,7 +175,7 @@ Forms tried in the former sample, with its scores:
 // replaced by retail's by-value copy, see below) and a
 // separate normalisation in mode 3. Accumulating the squared lengths and
 // the mode 5 and 6 dot products one term per statement (512 forms; the
-// MPBikeRiderDlg lever in docs/VC6_OPERAND_ORDER.md) gives 484 differing
+// MPBikeRiderDlg lever in docs/compiler/OPERAND_ORDER.md) gives 484 differing
 // and 1409 aligned; Length adds y first, the normalisations x first. Left: retail's frame is 0x9e8 (ours
 // 0x9a8) with temporaries the source does not have yet (mode 2 reads the
 // vertex's y and z through a stack copy, x straight from the vertex; a
@@ -291,7 +291,7 @@ Forms tried in the former sample, with its scores:
 // flattened indices (unchanged), and no uniform form gives retail's row 1.
 // The product as an inline helper (reference or pointer result, by-value
 // left operand, or returning the matrix) is not inlined by VC6. Redundant
-// parentheses (docs/VC6_OPERAND_ORDER.md section 3): one bracketing for the
+// parentheses (docs/compiler/OPERAND_ORDER.md section 3): one bracketing for the
 // whole row gives 806; a different one per element of row 1 reaches 826
 // (_21..._23 retail's order, _24 still t1, t3, t2, t0 where retail sums t3,
 // t2, t1, t0, unchanged by its 264 orders); not kept here, since nothing ties

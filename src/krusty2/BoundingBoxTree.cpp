@@ -721,7 +721,7 @@ int TreeBoxOverlap(QueryTreeNode* a, QueryTreeNode* b, const Matrix4* xfA, const
 }
 
 // out = v * m, the translation included.
-//! codegen: the x and z rows summed z, y, x, the x row's first two products grouped -> COLLISION_TRANSFORMS.md#movebox
+//! codegen: the x and z rows summed z, y, x, the x row's first two products grouped -> BOUNDINGBOXTREE.md#movebox
 inline void TransformPointPtrInline(Vec3* out, const Vec3* v, const Matrix4* m)
 {
     out->x = (v->z * m->_31 + v->y * m->_21) + v->x * m->_11 + m->_41;
@@ -729,7 +729,7 @@ inline void TransformPointPtrInline(Vec3* out, const Vec3* v, const Matrix4* m)
     out->z = v->z * m->_33 + v->y * m->_23 + v->x * m->_13 + m->_43;
 }
 // Grows the box (center, halfExtents) in place to also contain itself moved by m.
-//! codegen: grown set after the last rotation, the point through a local pointer -> COLLISION_TRANSFORMS.md#movebox
+//! codegen: grown set after the last rotation, the point through a local pointer -> BOUNDINGBOXTREE.md#movebox
 void MoveBox(Vec3* center, Vec3* halfExtents, const Matrix4* m)
 {
     Vec3 hx(halfExtents->x, 0.0f, 0.0f);

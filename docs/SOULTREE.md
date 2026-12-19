@@ -9,19 +9,19 @@ pages: [SOULTREE.md](#soultree-transform-candidates) (the matrix and
 direction transforms and their behaviour test),
 [SOULTREE.md](#rendering-scene-scale) (Scale's behaviour review),
 [SOULTREE.md](#soultree-hierarchy-loading-cloning-and-reset-connections) and
-[the wave-10 slice](PHYSICS_VALIDATION.md#wave-10-soultree-and-box-tree-query-slice).
+[the wave-10 slice](MATCHING.md#wave-10-soultree-and-box-tree-query-slice).
 
 ## Unit evidence
 
 - Confirmed: SoultreeObject methods push `D:\aardvark\VC\krusty2\soultree.cpp`
   at four allocations (`analysis/source_xrefs.json`, `config/units.json`).
 - The unit starts at the constructor (the first SoultreeObject vptr write),
-  right after SkyCube's code ([UNATTRIBUTED.md](UNATTRIBUTED.md)), and ends
-  with its vector initializers ([INITIALIZERS.md](INITIALIZERS.md)) and the
+  right after SkyCube's code ([UNITS.md](UNITS.md#unattributed-text-gap-map-and-attribution)), and ends
+  with its vector initializers ([UNITS.md](UNITS.md#dynamic-initializers-e-and-unit-attribution)) and the
   out-of-line transpose; SoultreeMaterial.cpp follows
   ([SOULTREEMATERIAL.md](SOULTREEMATERIAL.md)). SelectiveGravityModel, Shock,
   SkyCube, soultree, SoultreeMaterial is alphabetical order
-  ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#evidence)).
+  ([UNITS.md](UNITS.md#evidence)).
 - The node array (`g_soultreeNodes` with its count and capacity) directly
   follows the unit's vectors in `.bss`, and only RegisterNode and
   UnregisterNode write it, so it is defined here (strong inference).
@@ -32,7 +32,7 @@ direction transforms and their behaviour test),
 initializers and the transpose COMDAT among
 them; the two `//! nonmatching` functions, SetMatrixIn and Scale, are the
 rest. [NONEXACT.md](NONEXACT.md#soultreecpp) records their scores and
-diagnoses, row 45 of [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) SetMatrixIn's
+diagnoses, row 45 of [MATCHING.md](MATCHING.md#far-near-miss-triage) SetMatrixIn's
 triage. The `//!` tags
 in the source point at the entries under [Functions](#functions), and
 SoultreeObject.h's at [Header](#header).
@@ -112,7 +112,7 @@ as retail does.
 Takes v by value. GetMatrixIn, SetAxesIn and AccumulateBounds pass the vector
 they rotate as both v and `*r`, so VC6 copies it first, as retail does: the x
 row reads the original, the y and z rows the copy
-([the wave-10 slice](PHYSICS_VALIDATION.md#wave-10-soultree-and-box-tree-query-slice)).
+([the wave-10 slice](MATCHING.md#wave-10-soultree-and-box-tree-query-slice)).
 Returning a Vec3 instead (a named result, `Vec3(...)`, or a by-value result
 assigned back) leaves the copy out: GetMatrixIn 308/494.
 
@@ -137,7 +137,7 @@ SetAxesIn's orthogonalising cross product y x z, written with z's components
 as the left factors, the order of retail's loads. Every product is bracketed:
 without the brackets VC6 stores the y and z copies before the r.y and r.z
 `fsubp`, where retail stores them after
-([the cross-product copy](VC6_OPERAND_ORDER.md#31-the-cross-product-copy)).
+([the cross-product copy](compiler/OPERAND_ORDER.md#31-the-cross-product-copy)).
 
 ### SetAxesIn
 
@@ -188,7 +188,7 @@ where retail loads m._3j first, and two _44 products.
 The s._13 operand order does not move with factor order, parameter order,
 `const&` for either operand, no `local` pointer, regrouping (four groupings) or
 the local count. The local count moves the term order
-([period 32](VC6_OPERAND_ORDER.md#24-function-local-definitions-and-x87-term-order-period-32);
+([period 32](compiler/OPERAND_ORDER.md#24-function-local-definitions-and-x87-term-order-period-32);
 the counts in Scale and ScaleProduct add up), with windows at 6-7 (_44), 9-10
 (row 3), 12-13 (row 2) and 15 (row 1): seven extra locals reach 620/630 with
 _14 back in written order. With the present form every count 0..31 stays at
@@ -210,7 +210,7 @@ off-diagonal terms parenthesised 591 or 547; m._3j first in the present order
 Exact. x and y accumulate statement by statement, as in LocalToWorldDirection;
 z is one expression whose first two products are bracketed. That issues the
 result pointer's `mov ecx, eax` before z's last `faddp`, as retail does
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#32-effects-on-operand-order-and-other-instructions));
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#32-effects-on-operand-order-and-other-instructions));
 z written as statements keeps the `faddp` first (164/168).
 
 ### InvertRigid
@@ -220,7 +220,7 @@ gives retail's term order in the y row and the integer moves of the
 transpose's second swap; with m._41.. read in place WorldToLocalPoint scores
 273/285. WorldToLocalPoint and WorldToLocalDirection share it; Wrecker's rigid
 inverse needs the same form
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#levers-from-the-second-2026-10-11-pass)).
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#levers-from-the-second-2026-10-11-pass)).
 
 ### WorldToLocalDirection
 
@@ -228,7 +228,7 @@ Exact. It inverts its copy of the world matrix with InvertRigid, like
 WorldToLocalPoint. VC6 deletes the translation row, which nothing reads, but
 those products still decide the x row's load order (v.x before m._11), which a
 bare transpose does not give ([SOULTREE.md](#soultree-transform-candidates),
-[VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#levers-from-session-14)).
+[OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#levers-from-session-14)).
 RotateDirection takes v by value, as retail copies it to the stack, and groups
 the y row's x and y products: the flat sum loads them in the other order.
 
@@ -569,7 +569,7 @@ all bytes, section properties, and relocation destinations match under the
 three documented external symbol substitutions. No initializer or storage
 section is added. In particular, the full 829-byte solver remains strict.
 The aggregate's `ApplyContactImpulse` (now linked as a reviewed near-miss body, see
-`docs/GAME_BUILD.md#collision-and-contact-near-miss-bodies`) still calls provisional node
+`docs/BUILDING.md#collision-and-contact-near-miss-bodies`) still calls provisional node
 methods of its own, so its bindings retain those mappings alongside the new
 canonical names. Its complete 2619-byte body and resolved fingerprint remain
 unchanged, with 2515 matching positions; it is not promoted.

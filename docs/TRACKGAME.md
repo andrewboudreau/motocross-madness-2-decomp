@@ -37,7 +37,7 @@ Macros do not count. trkgame.cpp takes its SDK values from
 Its ten symbols are about five units of the declaration count. Removing it
 left the object identical. That is consistent with slot 1's flip window
 (3 to 6 units added, period 32;
-[VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#21-reproduction-on-trackgame-slot-1)).
+[OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#21-reproduction-on-trackgame-slot-1)).
 
 Slot 14 ignores input while an IME is open, then:
 - control 0x1d (with modifier 0x45) or controls 0x3d/0xc5 toggle menu 0x190;

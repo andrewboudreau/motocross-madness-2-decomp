@@ -5,7 +5,7 @@
 the unit, so its file name is descriptive. It sits between SurfaceMap
 (`0x005051ed`) and Terrain.cpp's static initializers (`0x00505480`);
 whether it is the top of Terrain.cpp is open
-([UNATTRIBUTED.md](UNATTRIBUTED.md)). KrustyUI's shutdown step calls the
+([UNITS.md](UNITS.md#unattributed-text-gap-map-and-attribution)). KrustyUI's shutdown step calls the
 cdecl `SetTaskSwitchAllowed` (`0x005053b0`) with 0
 ([KRUSTYUI.md](KRUSTYUI.md)).
 
@@ -23,5 +23,5 @@ plain `(lParam >> 16) & KF_ALTDOWN` folds into one test against
 
 Retail emits it between SetTaskSwitchAllowed and InstallTaskSwitchHook, so
 it is not static: VC6 would emit a static one after its caller
-InstallTaskSwitchHook ([UNIT_LAYOUT.md](UNIT_LAYOUT.md#rules)).
+InstallTaskSwitchHook ([UNITS.md](UNITS.md#rules)).
 TaskSwitch.cpp tags it `//! codegen`.

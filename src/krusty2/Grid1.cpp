@@ -339,7 +339,7 @@ void DrawableGridNodeSharedTextures::RequestTextureSize(int block)
 }
 
 // The nodes keep no extra data.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 void DrawableGridNodeSharedTextures::ReadExtraData(FileStream*) {}
 
 // Binds the node-wide texture, or turns texturing off.

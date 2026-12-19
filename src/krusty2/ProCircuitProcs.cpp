@@ -726,7 +726,7 @@ void PCCentralBikeRiderDlg::MarkPendingRelease()
 
 // A click inside the bike preview (inset by 50 and 30 pixels) starts
 // dragging it and turns automatic rotation off.
-//! order: an identical-code fold with SPBikeRiderDlg's, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold with SPBikeRiderDlg's, so its place is unknown -> UNITS.md#definition-order
 int PCCentralBikeRiderDlg::OnControlPress(ControlEvent* event, InputButtonState* entry)
 {
     if (event->kind == 1 && event->control == 0) {
@@ -745,7 +745,7 @@ int PCCentralBikeRiderDlg::OnControlPress(ControlEvent* event, InputButtonState*
 }
 
 // Releasing the pointer button ends the drag.
-//! order: an identical-code fold with SPBikeRiderDlg's, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold with SPBikeRiderDlg's, so its place is unknown -> UNITS.md#definition-order
 int PCCentralBikeRiderDlg::OnControlRelease(ControlEvent* event, InputButtonState* entry)
 {
     if (event->kind == 1 && event->control == 0)

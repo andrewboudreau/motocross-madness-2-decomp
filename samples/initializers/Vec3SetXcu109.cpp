@@ -1,6 +1,6 @@
 // Readerless kVec3 set .CRT$XCU 109-112 at 0x004624e0..0x00462620 (globals
 // 0x0065b3f8..0x0065b434). It either opens the Fog unit or closes the
-// file-stream helpers (docs/UNATTRIBUTED.md); nothing in .text reads these
+// file-stream helpers (docs/UNITS.md#unattributed-text-gap-map-and-attribution); nothing in .text reads these
 // copies. See Vec3SetXcu6.cpp.
 // Stays a sample: position only. Neither the Fog unit nor the stream
 // helpers (FileStream.cpp, itself named for its contents) is proven to own it.

@@ -1,4 +1,4 @@
-# Shared physics math providers
+# Mechanics.cpp: shared physics math providers
 
 The four reconstruction units in this table supply seven complete function
 bodies. The explicit-output vector provider is described separately below.
@@ -80,7 +80,7 @@ this promotion.
 `Vec3AddCall`, `Vec3SubtractCall`, `Vec3ScaleCall` and `Vec3DotCall` signatures.
 Their complete 69/69/69/29-byte bodies match retail without caller changes.
 This unit includes only `Vec3.h`, so it introduces no per-unit vector constants
-or dynamic initializers. [Vector call evidence](VECTOR_CALLS.md) records the
+or dynamic initializers. [Vector call evidence](VECTORCALLS.md) records the
 explicit-output ABI, overlap behavior, dot-product grouping, source-ownership
 limits and the 31,873-case native comparison.
 
@@ -120,7 +120,7 @@ component's copy, as retail does at every such copy (82 sites); without them
 it issues the store first. Around the second they place an integer
 instruction of PhysicsRigidBody slot 11 (`0x004cc630`, the `lea` of an
 argument address) before the torque term's `fsubr`, as retail does
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)).
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)).
 
 ### RotateVector
 
@@ -144,18 +144,18 @@ targets ([PROJECTEDSHADOW.md](PROJECTEDSHADOW.md#the-vector-constants)) and
 the constraint unit's `0x0043c8f0`. PhysicsBody reads its unit's zero
 (`0x006899c0`) and PhysicsRigidBody its own (`0x00689a00`). The names are
 tier 3. Math3D.h tags the four `//! codegen`;
-[INITIALIZERS.md](INITIALIZERS.md) places each unit's set.
+[UNITS.md](UNITS.md#dynamic-initializers-e-and-unit-attribution) places each unit's set.
 
 ### The call views
 
 `Vec3DotCall`, `Vec3ScaleCall`, `Vec3AddCall`, `Vec3SubtractCall` and
 `CrossProductCall`. At some call sites retail calls the out-of-line COMDAT
 copy of an inline Vec3 helper instead of expanding it, where the caller ran
-out of inline budget ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)). Those
+out of inline budget ([INLINE_BUDGET.md](compiler/INLINE_BUDGET.md)). Those
 sites call these plain declarations, which VC6 cannot inline: one
 declaration per retail address, in the pointer or reference form its
 callers use (the ABI is the same). VectorCalls.cpp
-([VECTOR_CALLS.md](VECTOR_CALLS.md)) and CrossProduct.cpp define them; the
+([VECTORCALLS.md](VECTORCALLS.md)) and CrossProduct.cpp define them; the
 names and their header and unit ownership are ours. The Vec3 constructor's
 out-of-line copy is `0x00404e60` ([BOUNDINGBOXTREE.md](BOUNDINGBOXTREE.md#out-of-line-vector-constructors)).
 
@@ -182,7 +182,7 @@ shapes:
   multiplies by `c` first.
 - The last yaw step brackets three products, which puts the closing
   `mov eax, 1` before the last `faddp`, as in retail; without the brackets it
-  is 265/274 ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#levers-from-session-14)).
+  is 265/274 ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#levers-from-session-14)).
   `(s * forward->x)` and `(c * forward->x)` together are enough; either one
   alone, or `(s * forward->z)` alone, is not. Forms that do not move the
   `mov`: an early or nested null test, an `int result` local, other return
@@ -207,7 +207,7 @@ has the evidence for the names.
 `0x005087b0`. Retail loads y, x and z into the FPU and sums
 `(x*x + y*y) + z*z`. Only the explicit grouping (or an equivalent running sum)
 keeps VC6 from reassociating it to `(z*z + x*x) + y*y`
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#11-written-order-and-reassociation)),
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#11-written-order-and-reassociation)),
 and declaring the locals in the order y, x, z gives the load order. Mechanics.cpp
 tags it `//! codegen`.
 

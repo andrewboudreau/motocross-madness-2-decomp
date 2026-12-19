@@ -236,7 +236,7 @@
     "target_va": "0x004dcac0",
     "target_size": 627,
     "expect": "partial",
-    "notes": "620/627, same size. Only the x/z spill-slot order differs; see the comment above Insert in Quadtree.cpp. Session 14: x and z are spilled register candidates (frame 0x2c/0x30, reloaded at the outer loop's latch). Defining cell before x and z (depth, cell, x, z) puts both slots and the latch reloads at retail's places, but schedules the cellSizes load early (12 differing instructions in the prologue); the best of the 420 orders of the seven prologue statements with cell before x and z is 580/627. cz before cx, the definition orders with cell last, if/ternary forms of cx/cz, a separate `cell = ...` assignment and indexing cellSizes by code & 0xf do not swap them. Session 17, also unchanged (620): the decode through an inline helper with reference or pointer outputs (the latch still reloads x first), three one-line accessor helpers, a down-counting level loop, `int x = ..., z = ...;`; worse: x and z written inline in cx/cz (27), `code & (0x10 << i)` bit tests (34), `(i & 2) ? x + cell : x` (19-32), `g_pQuadTree = this` before the count (603), cz before cx (607). Session 18: decoding into a local `struct { int z, x; } o;` (z member first, `o.x` still assigned first) gives 621/627 with 2 differing instructions. VC6 keeps both members in registers (edx/ebx as before) but homes them by the struct layout, so x and z sit at retail's 0x30/0x2c and the prologue stores match. Left: the latch still reloads x (`mov edx, [esp+0x40]`) before the `code` reload where retail reloads it after z. The register that is defined first (edx) is always reloaded first, whatever the slots. Also unchanged (620): struct {x, z}, `int o[2]` in either use order, `const int` x/z, cx/cz block or function scope, x before cell before z, by-value origin/step/child-index inline helpers. Unchanged with the struct (621): the struct declared before depth, cx/cz operand order. Worse: z assigned first or aggregate-initialised (609, z moves to edx), z before cell before x (609), a `const int&` origin helper (31), a `const int&` alias for o.x (619). Probe source: the canonical Insert with the x/z declarations replaced by the struct; not adopted, still a near miss. Session 20, unchanged (620): unsigned x and z (both, x only, z only), an `unsigned int c = code` copy decoded instead of code (621 with the struct), `if (code & bit) { ... }` around the child body instead of `continue` (621 with the struct), `bit & code` with the struct (621); worse: `unsigned int depth` (19). Session 23: 64 prefixed file-scope typedefs are flat (620), so this is not a declaration-count tie. tools/frame_layout.py: retail's slot order (.. depth z x) is what the candidate gives when z has one more reference than x; a real extra use of z in the outer loop (`objectCount += z;`, diagnostic only) does swap the two slots, an extra use of depth, x or i does not. The best code-neutral form found is `int z = code >> 5; int x = (code >> 17) & 0x7ff8; z &= 0x7ff8;` (623/627, both slots at retail's places): the only difference left is the order of the three reloads at the outer loop's latch (retail code, z, x; this form z, code, x; the current source x, code, z). In the quicksort model of docs/VC6_FRAME_LAYOUT.md that order needs count(code) > count(z) > count(x) with x born first, or count(code) > count(z) >= count(x) with z born first. It is not kept: the split z is not a natural spelling and no code-neutral way to raise the count of `code` was found (a copy of the parameter in a local, a renamed parameter with a `code` local, `z = z & 0x7ff8`, x split the same way: 623 or 620). Also 620 (or worse, never 627): 11 spellings each of cx and cz (ternary with either operand order, `(i & 2) != 0`, `x; if (i & 2) cx += cell`, if/else, multiplies; 110 pairs), dead initialisers on parentIndex/child/bit/i/cx/cz, `cellSizes[code & 0xf]`, `depth >= level` and `level < depth + 1` (648 variants), all orders of the four prologue definitions with cx/cz and index operand orders (384), 1440 orders of the split x/z statements, and on the 623 form the loop-head statement orders, three spellings of the bit test and both for-init/step orders (1152). An immediate 4 anywhere before the loop (`objectCount += 4;`, `queryStamp = 4;`) changes the register assignment and with it the slots; folded constants (`1 << 4`, `(1 << 4) - 1`) do not. Local-count scan (session 25, k extra initialised int locals, dead, scratch only): byte-identical for k = 0..15 at the top and k = 0..7 at each of 37 statement positions; the count is not the lever here. 2026-11-28 ruler: one to five dead global probe stores after `obj->queryStamp = 0;`, after ExtendRootY, after `parentIndex = index;` or before AddObject never close the slot difference (5 differing instructions or more with the probe stores stripped)",
+    "notes": "620/627, same size. Only the x/z spill-slot order differs; see the comment above Insert in Quadtree.cpp. Session 14: x and z are spilled register candidates (frame 0x2c/0x30, reloaded at the outer loop's latch). Defining cell before x and z (depth, cell, x, z) puts both slots and the latch reloads at retail's places, but schedules the cellSizes load early (12 differing instructions in the prologue); the best of the 420 orders of the seven prologue statements with cell before x and z is 580/627. cz before cx, the definition orders with cell last, if/ternary forms of cx/cz, a separate `cell = ...` assignment and indexing cellSizes by code & 0xf do not swap them. Session 17, also unchanged (620): the decode through an inline helper with reference or pointer outputs (the latch still reloads x first), three one-line accessor helpers, a down-counting level loop, `int x = ..., z = ...;`; worse: x and z written inline in cx/cz (27), `code & (0x10 << i)` bit tests (34), `(i & 2) ? x + cell : x` (19-32), `g_pQuadTree = this` before the count (603), cz before cx (607). Session 18: decoding into a local `struct { int z, x; } o;` (z member first, `o.x` still assigned first) gives 621/627 with 2 differing instructions. VC6 keeps both members in registers (edx/ebx as before) but homes them by the struct layout, so x and z sit at retail's 0x30/0x2c and the prologue stores match. Left: the latch still reloads x (`mov edx, [esp+0x40]`) before the `code` reload where retail reloads it after z. The register that is defined first (edx) is always reloaded first, whatever the slots. Also unchanged (620): struct {x, z}, `int o[2]` in either use order, `const int` x/z, cx/cz block or function scope, x before cell before z, by-value origin/step/child-index inline helpers. Unchanged with the struct (621): the struct declared before depth, cx/cz operand order. Worse: z assigned first or aggregate-initialised (609, z moves to edx), z before cell before x (609), a `const int&` origin helper (31), a `const int&` alias for o.x (619). Probe source: the canonical Insert with the x/z declarations replaced by the struct; not adopted, still a near miss. Session 20, unchanged (620): unsigned x and z (both, x only, z only), an `unsigned int c = code` copy decoded instead of code (621 with the struct), `if (code & bit) { ... }` around the child body instead of `continue` (621 with the struct), `bit & code` with the struct (621); worse: `unsigned int depth` (19). Session 23: 64 prefixed file-scope typedefs are flat (620), so this is not a declaration-count tie. tools/frame_layout.py: retail's slot order (.. depth z x) is what the candidate gives when z has one more reference than x; a real extra use of z in the outer loop (`objectCount += z;`, diagnostic only) does swap the two slots, an extra use of depth, x or i does not. The best code-neutral form found is `int z = code >> 5; int x = (code >> 17) & 0x7ff8; z &= 0x7ff8;` (623/627, both slots at retail's places): the only difference left is the order of the three reloads at the outer loop's latch (retail code, z, x; this form z, code, x; the current source x, code, z). In the quicksort model of docs/compiler/FRAME_LAYOUT.md that order needs count(code) > count(z) > count(x) with x born first, or count(code) > count(z) >= count(x) with z born first. It is not kept: the split z is not a natural spelling and no code-neutral way to raise the count of `code` was found (a copy of the parameter in a local, a renamed parameter with a `code` local, `z = z & 0x7ff8`, x split the same way: 623 or 620). Also 620 (or worse, never 627): 11 spellings each of cx and cz (ternary with either operand order, `(i & 2) != 0`, `x; if (i & 2) cx += cell`, if/else, multiplies; 110 pairs), dead initialisers on parentIndex/child/bit/i/cx/cz, `cellSizes[code & 0xf]`, `depth >= level` and `level < depth + 1` (648 variants), all orders of the four prologue definitions with cx/cz and index operand orders (384), 1440 orders of the split x/z statements, and on the 623 form the loop-head statement orders, three spellings of the bit test and both for-init/step orders (1152). An immediate 4 anywhere before the loop (`objectCount += 4;`, `queryStamp = 4;`) changes the register assignment and with it the slots; folded constants (`1 << 4`, `(1 << 4) - 1`) do not. Local-count scan (session 25, k extra initialised int locals, dead, scratch only): byte-identical for k = 0..15 at the top and k = 0..7 at each of 37 statement positions; the count is not the lever here. 2026-11-28 ruler: one to five dead global probe stores after `obj->queryStamp = 0;`, after ExtendRootY, after `parentIndex = index;` or before AddObject never close the slot difference (5 differing instructions or more with the probe stores stripped)",
     "bindings": "Quadtree.bindings.json"
   },
   {
@@ -316,7 +316,7 @@
     "target_va": "0x00507610",
     "target_size": 783,
     "expect": "partial",
-    "notes": "GameObject slot 12. Complete retail extent 783 bytes (ends mov esp,ebp; pop ebp; ret, then one pad byte); strict 586/783, 193 of 219 instructions aligned, candidate 782 bytes. The focal-length conversion calls retail's inline-asm FloatToIntFistp helper (docs/INLINE_ASM_FLOATTOINT.md): retail homes the helper's float argument with fld/fstp, VC6 with an integer move, which shifts the rest of the body. The per-frame counter resets include Grid1's own-texture count (0x0066529c, g_grid1OwnTextureCount). Emu case terrain_prepare_geometry: 0 of 1600 differ.",
+    "notes": "GameObject slot 12. Complete retail extent 783 bytes (ends mov esp,ebp; pop ebp; ret, then one pad byte); strict 586/783, 193 of 219 instructions aligned, candidate 782 bytes. The focal-length conversion calls retail's inline-asm FloatToIntFistp helper (docs/compiler/INLINE_ASM.md): retail homes the helper's float argument with fld/fstp, VC6 with an integer move, which shifts the rest of the body. The per-frame counter resets include Grid1's own-texture count (0x0066529c, g_grid1OwnTextureCount). Emu case terrain_prepare_geometry: 0 of 1600 differ.",
     "bindings": "Terrain.bindings.json"
   },
   {
@@ -396,7 +396,7 @@
     "target_va": "0x00507c10",
     "target_size": 2963,
     "expect": "partial",
-    "notes": "Complete retail extent 2963 bytes at 0x00507c10; strict 2934/2963 (candidate 2963 bytes, every one of the 970 instructions aligned), measurable since Terrain.bindings.json binds the Vec3 operator*/operator//operator+ (Vec3Ops.h), TerrainNormalize and its dot (0x5015b0, 0x43c890, 0x421cb0, 0x5087b0, 0x40ae30). Cell rounding uses retail's inline-asm FloatToIntFistp helper (docs/INLINE_ASM_FLOATTOINT.md). Source shapes singled out by the bytes: one GetCellCorners call per arm, heights scaled just before each vertex, one function-scope face shared by the four TriangleNormal outputs, `if (dot < 0) face = -face; *normal = face;` in an if/else against the smooth blend in every branch, and TerrainNormalize with |v|^2 through TerrainLengthSq, a named inverse and a named result (inline budget; its out-of-line COMDAT is byte-exact with retail 0x005087b0, the Vec3Normalize target in Mechanics.cpp). Earlier differential emulation fixed two behaviour bugs (the (0,1,3) smooth normal blends corners 0, 1, 2 at 0x0050848c; heights add (base + slope_x) + slope_z); terrain_query_ground agrees with retail. Left: v and heights trade frame slots (docs/FAR_MISS_TRIAGE.md).",
+    "notes": "Complete retail extent 2963 bytes at 0x00507c10; strict 2934/2963 (candidate 2963 bytes, every one of the 970 instructions aligned), measurable since Terrain.bindings.json binds the Vec3 operator*/operator//operator+ (Vec3Ops.h), TerrainNormalize and its dot (0x5015b0, 0x43c890, 0x421cb0, 0x5087b0, 0x40ae30). Cell rounding uses retail's inline-asm FloatToIntFistp helper (docs/compiler/INLINE_ASM.md). Source shapes singled out by the bytes: one GetCellCorners call per arm, heights scaled just before each vertex, one function-scope face shared by the four TriangleNormal outputs, `if (dot < 0) face = -face; *normal = face;` in an if/else against the smooth blend in every branch, and TerrainNormalize with |v|^2 through TerrainLengthSq, a named inverse and a named result (inline budget; its out-of-line COMDAT is byte-exact with retail 0x005087b0, the Vec3Normalize target in Mechanics.cpp). Earlier differential emulation fixed two behaviour bugs (the (0,1,3) smooth normal blends corners 0, 1, 2 at 0x0050848c; heights add (base + slope_x) + slope_z); terrain_query_ground agrees with retail. Left: v and heights trade frame slots (docs/MATCHING.md).",
     "bindings": "Terrain.bindings.json"
   },
   {
@@ -436,7 +436,7 @@
     "target_va": "0x5089a0",
     "target_size": 5,
     "expect": "exact",
-    "notes": "static const Vec3 (0,0,0) dynamic initializer jmp thunk; closes Terrain.cpp: .CRT$XCU lists it just before the file's own initializers, its .bss is interleaved with theirs, and Terrain code reads the y axis (docs/INITIALIZERS.md). Copy-initialisation gives the stack temporary plus copy.",
+    "notes": "static const Vec3 (0,0,0) dynamic initializer jmp thunk; closes Terrain.cpp: .CRT$XCU lists it just before the file's own initializers, its .bss is interleaved with theirs, and Terrain code reads the y axis (docs/UNITS.md). Copy-initialisation gives the stack temporary plus copy.",
     "bindings": "Terrain.bindings.json"
   },
   {
@@ -446,7 +446,7 @@
     "target_va": "0x5089b0",
     "target_size": 60,
     "expect": "exact",
-    "notes": "static const Vec3 (0,0,0) dynamic initializer body; closes Terrain.cpp: .CRT$XCU lists it just before the file's own initializers, its .bss is interleaved with theirs, and Terrain code reads the y axis (docs/INITIALIZERS.md). Copy-initialisation gives the stack temporary plus copy.",
+    "notes": "static const Vec3 (0,0,0) dynamic initializer body; closes Terrain.cpp: .CRT$XCU lists it just before the file's own initializers, its .bss is interleaved with theirs, and Terrain code reads the y axis (docs/UNITS.md). Copy-initialisation gives the stack temporary plus copy.",
     "bindings": "Terrain.bindings.json"
   },
   {
@@ -456,7 +456,7 @@
     "target_va": "0x5089f0",
     "target_size": 5,
     "expect": "exact",
-    "notes": "static const Vec3 (1,0,0) dynamic initializer jmp thunk; closes Terrain.cpp: .CRT$XCU lists it just before the file's own initializers, its .bss is interleaved with theirs, and Terrain code reads the y axis (docs/INITIALIZERS.md). Copy-initialisation gives the stack temporary plus copy.",
+    "notes": "static const Vec3 (1,0,0) dynamic initializer jmp thunk; closes Terrain.cpp: .CRT$XCU lists it just before the file's own initializers, its .bss is interleaved with theirs, and Terrain code reads the y axis (docs/UNITS.md). Copy-initialisation gives the stack temporary plus copy.",
     "bindings": "Terrain.bindings.json"
   },
   {
@@ -466,7 +466,7 @@
     "target_va": "0x508a00",
     "target_size": 60,
     "expect": "exact",
-    "notes": "static const Vec3 (1,0,0) dynamic initializer body; closes Terrain.cpp: .CRT$XCU lists it just before the file's own initializers, its .bss is interleaved with theirs, and Terrain code reads the y axis (docs/INITIALIZERS.md). Copy-initialisation gives the stack temporary plus copy.",
+    "notes": "static const Vec3 (1,0,0) dynamic initializer body; closes Terrain.cpp: .CRT$XCU lists it just before the file's own initializers, its .bss is interleaved with theirs, and Terrain code reads the y axis (docs/UNITS.md). Copy-initialisation gives the stack temporary plus copy.",
     "bindings": "Terrain.bindings.json"
   },
   {
@@ -476,7 +476,7 @@
     "target_va": "0x508a40",
     "target_size": 5,
     "expect": "exact",
-    "notes": "static const Vec3 (0,1,0) dynamic initializer jmp thunk; closes Terrain.cpp: .CRT$XCU lists it just before the file's own initializers, its .bss is interleaved with theirs, and Terrain code reads the y axis (docs/INITIALIZERS.md). Copy-initialisation gives the stack temporary plus copy.",
+    "notes": "static const Vec3 (0,1,0) dynamic initializer jmp thunk; closes Terrain.cpp: .CRT$XCU lists it just before the file's own initializers, its .bss is interleaved with theirs, and Terrain code reads the y axis (docs/UNITS.md). Copy-initialisation gives the stack temporary plus copy.",
     "bindings": "Terrain.bindings.json"
   },
   {
@@ -486,7 +486,7 @@
     "target_va": "0x508a50",
     "target_size": 60,
     "expect": "exact",
-    "notes": "static const Vec3 (0,1,0) dynamic initializer body; closes Terrain.cpp: .CRT$XCU lists it just before the file's own initializers, its .bss is interleaved with theirs, and Terrain code reads the y axis (docs/INITIALIZERS.md). Copy-initialisation gives the stack temporary plus copy.",
+    "notes": "static const Vec3 (0,1,0) dynamic initializer body; closes Terrain.cpp: .CRT$XCU lists it just before the file's own initializers, its .bss is interleaved with theirs, and Terrain code reads the y axis (docs/UNITS.md). Copy-initialisation gives the stack temporary plus copy.",
     "bindings": "Terrain.bindings.json"
   },
   {
@@ -496,7 +496,7 @@
     "target_va": "0x508a90",
     "target_size": 5,
     "expect": "exact",
-    "notes": "static const Vec3 (0,0,1) dynamic initializer jmp thunk; closes Terrain.cpp: .CRT$XCU lists it just before the file's own initializers, its .bss is interleaved with theirs, and Terrain code reads the y axis (docs/INITIALIZERS.md). Copy-initialisation gives the stack temporary plus copy.",
+    "notes": "static const Vec3 (0,0,1) dynamic initializer jmp thunk; closes Terrain.cpp: .CRT$XCU lists it just before the file's own initializers, its .bss is interleaved with theirs, and Terrain code reads the y axis (docs/UNITS.md). Copy-initialisation gives the stack temporary plus copy.",
     "bindings": "Terrain.bindings.json"
   },
   {
@@ -506,7 +506,7 @@
     "target_va": "0x508aa0",
     "target_size": 60,
     "expect": "exact",
-    "notes": "static const Vec3 (0,0,1) dynamic initializer body; closes Terrain.cpp: .CRT$XCU lists it just before the file's own initializers, its .bss is interleaved with theirs, and Terrain code reads the y axis (docs/INITIALIZERS.md). Copy-initialisation gives the stack temporary plus copy.",
+    "notes": "static const Vec3 (0,0,1) dynamic initializer body; closes Terrain.cpp: .CRT$XCU lists it just before the file's own initializers, its .bss is interleaved with theirs, and Terrain code reads the y axis (docs/UNITS.md). Copy-initialisation gives the stack temporary plus copy.",
     "bindings": "Terrain.bindings.json"
   },
   {
@@ -776,7 +776,7 @@
     "target_va": "0x00506220",
     "target_size": 3173,
     "expect": "exact",
-    "notes": "Exact, but sensitive to the declaration count before it (docs/VC6_OPERAND_ORDER.md section 2): the two loads before the Total sum (retail loads [0x68a318] into edx and [0x68a31c] into eax at +2200/+2205) swap with the count modulo 64. Measured with k typedefs prepended to the unit: retail order at k = 0..4, 7..13, 18, 21..24 and 27..61; swapped (3171/3173, relocation-masked equal) at k = 5, 6, 14..17, 19, 20, 25, 26, 62 and 63. Declaring Terrain::PrepareGeometry in Terrain.h had left it one count below the window (issue #32); the DDCAPS dwCKeyCaps member of PCVideoCard (driverColorKeyCaps +0x1c0, which EcoSystem.cpp reads) moved it back in. Any header edit that reaches Terrain.cpp must re-check this row. Source forms that never moved it: commuting the sum operands, hoisting either operand into a local, reordering the extern declarations, an earlier reference to the global. Original note: slot 14 (vtable 0x0055825c): dual-texture probe (DriverInfo registry keys / ValidateDevice), height-field draw passes, render-state restore, profile page. Exact with field_0x18 cast at every use (a cached local or inline accessor breaks VC6's tail merge of the single-pass branch).",
+    "notes": "Exact, but sensitive to the declaration count before it (docs/compiler/OPERAND_ORDER.md section 2): the two loads before the Total sum (retail loads [0x68a318] into edx and [0x68a31c] into eax at +2200/+2205) swap with the count modulo 64. Measured with k typedefs prepended to the unit: retail order at k = 0..4, 7..13, 18, 21..24 and 27..61; swapped (3171/3173, relocation-masked equal) at k = 5, 6, 14..17, 19, 20, 25, 26, 62 and 63. Declaring Terrain::PrepareGeometry in Terrain.h had left it one count below the window (issue #32); the DDCAPS dwCKeyCaps member of PCVideoCard (driverColorKeyCaps +0x1c0, which EcoSystem.cpp reads) moved it back in. Any header edit that reaches Terrain.cpp must re-check this row. Source forms that never moved it: commuting the sum operands, hoisting either operand into a local, reordering the extern declarations, an earlier reference to the global. Original note: slot 14 (vtable 0x0055825c): dual-texture probe (DriverInfo registry keys / ValidateDevice), height-field draw passes, render-state restore, profile page. Exact with field_0x18 cast at every use (a cached local or inline accessor breaks VC6's tail merge of the single-pass branch).",
     "bindings": "Terrain.bindings.json"
   },
   {
@@ -1746,7 +1746,7 @@
     "target_va": "0x00438280",
     "target_size": 710,
     "expect": "partial",
-    "notes": "699/710: as ModelVsHull with ModelVsHull per element of b (frame 0x60 like retail), same per-component mean. Left: one push schedule (sub esp,0xc placement) and the mean copy registers. Session 14: hit declared later, rel before hit, bracketed address-of, the result in a local, != 0, a model alias, a b->center pointer local, a cast of xfA: unchanged (hit in the inner block: 203). Session 14 (copy schedule, retail loads aHalf.x before the second sub esp,0xc): argument types for the prototype (POD, unioned D3DVECTOR-like, float[3], user operator=, double+float; user copy constructors are called out of line), CollisionVec3(...) temporaries, ac/ah value, pointer and reference locals, const-reference accessors, a ModelBoxesOverlap(a, b, rel, xf) wrapper, by-value and reference forwarding wrappers, sum/count/i/e reshapes and /G5 /G6 /GB: unchanged (or worse). The candidate's order is VC6's usual one: seven other retail sites with the same lea; sub; mov edx,esp; sub; load shape (0x4134c8, 0x415516, 0x428175, 0x42a0e0, 0x4e64d1, 0x50360e, 0x52b46c) use it, and 0x438401 is the only retail site with the load first, so the shared argument type is not the cause. Session 14 (by-value lead, aHalf only): an inline accessor returning CollisionVec3 by value (plain or through a named local), a CollisionVec3(a->halfExtents) temporary, a C-style cast, a reinterpret through .x, and a wrapper struct whose operator CollisionVec3() returns a member: unchanged (2 diffs). A per-field accessor or a three-float struct conversion grows the code (117). Parked. Corpus pattern 5 (docs/VC6_PATTERN_CORPUS.md) does not decide it: both copies follow the lea of their source and the four pointer pushes, the `add esp, 0x28` fixes the argument list (two 12-byte copies and four pointers, no scalar beside the vectors), and the difference is whether aHalf's first load or aCenter's sub comes second. Session 18: the 0..63 typedef declaration-shift scan with src/krusty2 on the include path is constant (705), so this is not a symbol-arena tie. Session 22, unchanged (705): 225 cast spellings of the four SweptBoxOverlap arguments (reinterpret_cast, C casts, *(Vec3*)&), const-reference and pointer argument locals; worse: `int hit` declared after the relative-frame product (202), an SboVec3 parameter type with user copy constructors (4 forms, 383 masked). Local-count scan (session 25, k extra initialised int locals, dead, scratch only): byte-identical for k = 0..7 at each of 24 statement positions (705); at the top only k = 11 differs (701). The one retail difference is the placement of a sub esp, which the count does not move",
+    "notes": "699/710: as ModelVsHull with ModelVsHull per element of b (frame 0x60 like retail), same per-component mean. Left: one push schedule (sub esp,0xc placement) and the mean copy registers. Session 14: hit declared later, rel before hit, bracketed address-of, the result in a local, != 0, a model alias, a b->center pointer local, a cast of xfA: unchanged (hit in the inner block: 203). Session 14 (copy schedule, retail loads aHalf.x before the second sub esp,0xc): argument types for the prototype (POD, unioned D3DVECTOR-like, float[3], user operator=, double+float; user copy constructors are called out of line), CollisionVec3(...) temporaries, ac/ah value, pointer and reference locals, const-reference accessors, a ModelBoxesOverlap(a, b, rel, xf) wrapper, by-value and reference forwarding wrappers, sum/count/i/e reshapes and /G5 /G6 /GB: unchanged (or worse). The candidate's order is VC6's usual one: seven other retail sites with the same lea; sub; mov edx,esp; sub; load shape (0x4134c8, 0x415516, 0x428175, 0x42a0e0, 0x4e64d1, 0x50360e, 0x52b46c) use it, and 0x438401 is the only retail site with the load first, so the shared argument type is not the cause. Session 14 (by-value lead, aHalf only): an inline accessor returning CollisionVec3 by value (plain or through a named local), a CollisionVec3(a->halfExtents) temporary, a C-style cast, a reinterpret through .x, and a wrapper struct whose operator CollisionVec3() returns a member: unchanged (2 diffs). A per-field accessor or a three-float struct conversion grows the code (117). Parked. Corpus pattern 5 (docs/compiler/PATTERN_CORPUS.md) does not decide it: both copies follow the lea of their source and the four pointer pushes, the `add esp, 0x28` fixes the argument list (two 12-byte copies and four pointers, no scalar beside the vectors), and the difference is whether aHalf's first load or aCenter's sub comes second. Session 18: the 0..63 typedef declaration-shift scan with src/krusty2 on the include path is constant (705), so this is not a symbol-arena tie. Session 22, unchanged (705): 225 cast spellings of the four SweptBoxOverlap arguments (reinterpret_cast, C casts, *(Vec3*)&), const-reference and pointer argument locals; worse: `int hit` declared after the relative-frame product (202), an SboVec3 parameter type with user copy constructors (4 forms, 383 masked). Local-count scan (session 25, k extra initialised int locals, dead, scratch only): byte-identical for k = 0..7 at each of 24 statement positions (705); at the top only k = 11 differs (701). The one retail difference is the placement of a sub esp, which the count does not move",
     "bindings": "CollisionObject.bindings.json"
   },
   {
@@ -2346,7 +2346,7 @@
     "target_va": "0x43ba70",
     "target_size": 829,
     "expect": "exact",
-    "notes": "slot 11: probe / ground query step. Exact with the refresh and the overlap push-out as two if statements, the loop locals p/probeY/n declared in the ground-query block and the offset products parenthesised (redundant-parenthesis node, docs/VC6_OPERAND_ORDER.md section 3).",
+    "notes": "slot 11: probe / ground query step. Exact with the refresh and the overlap push-out as two if statements, the loop locals p/probeY/n declared in the ground-query block and the offset products parenthesised (redundant-parenthesis node, docs/compiler/OPERAND_ORDER.md section 3).",
     "bindings": "ConstraintMethodCollisionModel.bindings.json"
   },
   {
@@ -5086,7 +5086,7 @@
     "target_va": "0x004dc4d0",
     "target_size": 5,
     "expect": "exact",
-    "notes": "static const Vec3 (0,0,0) dynamic initializer jmp thunk; closes ProjectedShadow.cpp: the zero vector is read only by its ctor, and .CRT$XCU lists the set after ProCircuitProcs.cpp's (docs/INITIALIZERS.md). Copy-initialisation gives the stack temporary plus copy.",
+    "notes": "static const Vec3 (0,0,0) dynamic initializer jmp thunk; closes ProjectedShadow.cpp: the zero vector is read only by its ctor, and .CRT$XCU lists the set after ProCircuitProcs.cpp's (docs/UNITS.md). Copy-initialisation gives the stack temporary plus copy.",
     "bindings": "ProjectedShadow.bindings.json"
   },
   {
@@ -5096,7 +5096,7 @@
     "target_va": "0x004dc4e0",
     "target_size": 60,
     "expect": "exact",
-    "notes": "static const Vec3 (0,0,0) dynamic initializer body; closes ProjectedShadow.cpp: the zero vector is read only by its ctor, and .CRT$XCU lists the set after ProCircuitProcs.cpp's (docs/INITIALIZERS.md). Copy-initialisation gives the stack temporary plus copy.",
+    "notes": "static const Vec3 (0,0,0) dynamic initializer body; closes ProjectedShadow.cpp: the zero vector is read only by its ctor, and .CRT$XCU lists the set after ProCircuitProcs.cpp's (docs/UNITS.md). Copy-initialisation gives the stack temporary plus copy.",
     "bindings": "ProjectedShadow.bindings.json"
   },
   {
@@ -5106,7 +5106,7 @@
     "target_va": "0x004dc520",
     "target_size": 5,
     "expect": "exact",
-    "notes": "static const Vec3 (1,0,0) dynamic initializer jmp thunk; closes ProjectedShadow.cpp: the zero vector is read only by its ctor, and .CRT$XCU lists the set after ProCircuitProcs.cpp's (docs/INITIALIZERS.md). Copy-initialisation gives the stack temporary plus copy.",
+    "notes": "static const Vec3 (1,0,0) dynamic initializer jmp thunk; closes ProjectedShadow.cpp: the zero vector is read only by its ctor, and .CRT$XCU lists the set after ProCircuitProcs.cpp's (docs/UNITS.md). Copy-initialisation gives the stack temporary plus copy.",
     "bindings": "ProjectedShadow.bindings.json"
   },
   {
@@ -5116,7 +5116,7 @@
     "target_va": "0x004dc530",
     "target_size": 60,
     "expect": "exact",
-    "notes": "static const Vec3 (1,0,0) dynamic initializer body; closes ProjectedShadow.cpp: the zero vector is read only by its ctor, and .CRT$XCU lists the set after ProCircuitProcs.cpp's (docs/INITIALIZERS.md). Copy-initialisation gives the stack temporary plus copy.",
+    "notes": "static const Vec3 (1,0,0) dynamic initializer body; closes ProjectedShadow.cpp: the zero vector is read only by its ctor, and .CRT$XCU lists the set after ProCircuitProcs.cpp's (docs/UNITS.md). Copy-initialisation gives the stack temporary plus copy.",
     "bindings": "ProjectedShadow.bindings.json"
   },
   {
@@ -5126,7 +5126,7 @@
     "target_va": "0x004dc570",
     "target_size": 5,
     "expect": "exact",
-    "notes": "static const Vec3 (0,1,0) dynamic initializer jmp thunk; closes ProjectedShadow.cpp: the zero vector is read only by its ctor, and .CRT$XCU lists the set after ProCircuitProcs.cpp's (docs/INITIALIZERS.md). Copy-initialisation gives the stack temporary plus copy.",
+    "notes": "static const Vec3 (0,1,0) dynamic initializer jmp thunk; closes ProjectedShadow.cpp: the zero vector is read only by its ctor, and .CRT$XCU lists the set after ProCircuitProcs.cpp's (docs/UNITS.md). Copy-initialisation gives the stack temporary plus copy.",
     "bindings": "ProjectedShadow.bindings.json"
   },
   {
@@ -5136,7 +5136,7 @@
     "target_va": "0x004dc580",
     "target_size": 60,
     "expect": "exact",
-    "notes": "static const Vec3 (0,1,0) dynamic initializer body; closes ProjectedShadow.cpp: the zero vector is read only by its ctor, and .CRT$XCU lists the set after ProCircuitProcs.cpp's (docs/INITIALIZERS.md). Copy-initialisation gives the stack temporary plus copy.",
+    "notes": "static const Vec3 (0,1,0) dynamic initializer body; closes ProjectedShadow.cpp: the zero vector is read only by its ctor, and .CRT$XCU lists the set after ProCircuitProcs.cpp's (docs/UNITS.md). Copy-initialisation gives the stack temporary plus copy.",
     "bindings": "ProjectedShadow.bindings.json"
   },
   {
@@ -5146,7 +5146,7 @@
     "target_va": "0x004dc5c0",
     "target_size": 5,
     "expect": "exact",
-    "notes": "static const Vec3 (0,0,1) dynamic initializer jmp thunk; closes ProjectedShadow.cpp: the zero vector is read only by its ctor, and .CRT$XCU lists the set after ProCircuitProcs.cpp's (docs/INITIALIZERS.md). Copy-initialisation gives the stack temporary plus copy.",
+    "notes": "static const Vec3 (0,0,1) dynamic initializer jmp thunk; closes ProjectedShadow.cpp: the zero vector is read only by its ctor, and .CRT$XCU lists the set after ProCircuitProcs.cpp's (docs/UNITS.md). Copy-initialisation gives the stack temporary plus copy.",
     "bindings": "ProjectedShadow.bindings.json"
   },
   {
@@ -5156,7 +5156,7 @@
     "target_va": "0x004dc5d0",
     "target_size": 60,
     "expect": "exact",
-    "notes": "static const Vec3 (0,0,1) dynamic initializer body; closes ProjectedShadow.cpp: the zero vector is read only by its ctor, and .CRT$XCU lists the set after ProCircuitProcs.cpp's (docs/INITIALIZERS.md). Copy-initialisation gives the stack temporary plus copy.",
+    "notes": "static const Vec3 (0,0,1) dynamic initializer body; closes ProjectedShadow.cpp: the zero vector is read only by its ctor, and .CRT$XCU lists the set after ProCircuitProcs.cpp's (docs/UNITS.md). Copy-initialisation gives the stack temporary plus copy.",
     "bindings": "ProjectedShadow.bindings.json"
   },
   {
@@ -5196,7 +5196,7 @@
     "target_va": "0x004db8c0",
     "target_size": 1136,
     "expect": "partial",
-    "notes": "strict 159/1136, aligned 197/375. Retail rounds with its inline-asm fistp helper (bare fistp dword ptr [eax] at 0x4dbb5c/0x4dbb8b, ebp frame); the source uses the same helper (FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the ebp frame. The 16-bit clear goes through the shared Duff's-device fill (retail's 15-entry jump table), giving the full 1136 B.",
+    "notes": "strict 159/1136, aligned 197/375. Retail rounds with its inline-asm fistp helper (bare fistp dword ptr [eax] at 0x4dbb5c/0x4dbb8b, ebp frame); the source uses the same helper (FloatToIntFistp.h, docs/compiler/INLINE_ASM.md), which also gives the ebp frame. The 16-bit clear goes through the shared Duff's-device fill (retail's 15-entry jump table), giving the full 1136 B.",
     "bindings": "ProjectedShadow.bindings.json"
   },
   {
@@ -5216,7 +5216,7 @@
     "target_va": "0x004dc2b0",
     "target_size": 352,
     "expect": "partial",
-    "notes": "strict 350/352, aligned 119/121. Retail rounds with its inline-asm fistp helper (bare fistp dword ptr [eax] at 0x4dc351/0x4dc36c, ebp frame); the source uses the same helper (FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md). The 2 bytes left are the commutative base/index order of vertexBuffer[totalVertices + i] (fld [eax+edx] for retail [edx+eax]).",
+    "notes": "strict 350/352, aligned 119/121. Retail rounds with its inline-asm fistp helper (bare fistp dword ptr [eax] at 0x4dc351/0x4dc36c, ebp frame); the source uses the same helper (FloatToIntFistp.h, docs/compiler/INLINE_ASM.md). The 2 bytes left are the commutative base/index order of vertexBuffer[totalVertices + i] (fld [eax+edx] for retail [edx+eax]).",
     "bindings": "ProjectedShadow.bindings.json"
   },
   {
@@ -5246,7 +5246,7 @@
     "target_va": "0x00509aa0",
     "target_size": 1788,
     "expect": "partial",
-    "notes": "slot 30 vertex build: strict 1781/1788, aligned 515/518 (was 296). The D3DIM twin's shape (indexed outcode loop, corners used in place) plus retail's own forms: the vertex-buffer test wraps the cell body, so an empty cell reaches the 0x300 check, and the test and transform count go through a data local while the vertex argument reads cell->data->vertexBuffer (retail compares [data+0x134] in place and reloads it in each arm). Left: the outcode AND pairs c1&c2 and tests c0 in retail, c0&c1 then c2 here. Retail converts clipped points with its inline-asm fistp helper (float home at ebp-8, pointer at ebp-0x10, `fld; mov eax,[ptr]; fistp [eax]`), which also forces the ebp frame and 0x3728 locals; the source rounds with the same helper (FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md). The earlier (int) casts truncated (raster corners one pixel low whenever x or y had a fraction below one half). Ruled out: a software round-to-nearest-even helper (strict 46, candidate 2330 B, six inlined expansions) and a range-checked __int64 cast. Everything else (clip rect set-up, outcodes, section walk, back-face test, ClipPolygon, vertex copy order x,y,z,diffuse,reserved,specular,tu,tv, MarkUsed) follows the retail order. The section records are behind a pointer at mesh+0x17c (retail `mov edx, [mesh+0x17c]; movsx edx, word ptr [edx+2]`; Griddraw.h GridNodeDrawData::blockRanges); Terrain.h had them inline, so sectioned meshes walked garbage index ranges, and the bounds guard added against that (not in retail) is removed now that the header is fixed",
+    "notes": "slot 30 vertex build: strict 1781/1788, aligned 515/518 (was 296). The D3DIM twin's shape (indexed outcode loop, corners used in place) plus retail's own forms: the vertex-buffer test wraps the cell body, so an empty cell reaches the 0x300 check, and the test and transform count go through a data local while the vertex argument reads cell->data->vertexBuffer (retail compares [data+0x134] in place and reloads it in each arm). Left: the outcode AND pairs c1&c2 and tests c0 in retail, c0&c1 then c2 here. Retail converts clipped points with its inline-asm fistp helper (float home at ebp-8, pointer at ebp-0x10, `fld; mov eax,[ptr]; fistp [eax]`), which also forces the ebp frame and 0x3728 locals; the source rounds with the same helper (FloatToIntFistp.h, docs/compiler/INLINE_ASM.md). The earlier (int) casts truncated (raster corners one pixel low whenever x or y had a fraction below one half). Ruled out: a software round-to-nearest-even helper (strict 46, candidate 2330 B, six inlined expansions) and a range-checked __int64 cast. Everything else (clip rect set-up, outcodes, section walk, back-face test, ClipPolygon, vertex copy order x,y,z,diffuse,reserved,specular,tu,tv, MarkUsed) follows the retail order. The section records are behind a pointer at mesh+0x17c (retail `mov edx, [mesh+0x17c]; movsx edx, word ptr [edx+2]`; Griddraw.h GridNodeDrawData::blockRanges); Terrain.h had them inline, so sectioned meshes walked garbage index ranges, and the bounds guard added against that (not in retail) is removed now that the header is fixed",
     "bindings": "TerrainShadow.bindings.json"
   },
   {
@@ -5446,7 +5446,7 @@
     "target_va": "0x00501e90",
     "target_size": 483,
     "expect": "partial",
-    "notes": "460/483 strict at full length. 2026-11-29: naming the zero vector in the magnitude >= 0 branch (Vec3 zero(0, 0, 0); SoultreeCopyBits(contact->normalForce, zero)) moves 456 -> 460 and puts every cross-term load in retail's order (a dead int or Vec3 local instead gives 456/452, so not the count window); left: the zero branch's magnitude store one temporary load late and fstp st(0) before the y/z member stores (magnitude after the copy 459, memberwise zero 454). Earlier: 2026-11-14: keeping the dot product in contact->normalForceMagnitude (no normalComponent local; the test, the negation and the scale argument read the member) moves 450 -> 456: the leverArm.x cross terms now load frictionForce first, the two frictionForce.x terms load the leverArm component first instead. On that form: the magnitude store after the zero copy puts fstp st(0) where retail has it but the store one load/store pair too late (455); operator* or constructor share 452/450; a torque local is longer, a cross local 399; k dead int locals k = 0..7: 456 456 452 444 454 458 454 456 (458 has every cross term right and flips the first localTorque add; scratch only). The notes below describe the 450 form with the local. Session 16: the dword-wise SoultreeCopyBits gives both normalForce copies retail's direct [esi+0x68..0x70] moves and keeps the zero temporary (Vehicle 0x00527a20 lever; 177 -> 438), and the Math3D CrossProduct (r.x = ... form) passed to WorldToLocalDirection keeps the copy/push schedule while fixing the x-term load order (438 -> 450). Left: normalForceMagnitude = 0 is stored after the zero copy (retail: between its second and third temporary loads), and the y/z cross terms that use leverArm.x load it before frictionForce. Inert or worse: all 64 written operand orders of a reference cross, a pointer cross (450), swapped parameters (440), a by-value parameter (234/257, longer), a contact-member helper and its 64 operand orders (422), a component-wise or constructor local at the call site (238/223, 459 B). Session 14 (before the copy helper): Vec3(0.0f), the magnitude store after the vector, a Vec3& alias, a named or member-wise zero local, a scaled zero, a POD view of both copies and a user-declared member-wise Vec3::operator= were inert or worse. 2026-11-10: the cross-term order follows the leaf-age rule (docs/VC6_OPERAND_ORDER.md 1.2): frictionForce loads first except where leverArm.x (offset 0) is the other operand. Inert or worse: the d3dvec.inl a[2] * b[0] spelling that fixed FindObjectPlacement (450), a local frictionForce pointer before or after the force sum (426/446), a Vec3& frictionForce alias (426), a local leverArm pointer or reference (432/432), a constructor-return cross with member or [] spelling, with or without product parentheses (422/438), and r.y- or r.z-first row order (387/368). Local-count scan (session 25, k extra initialised int locals, dead, scratch only): period 8, k = 0..7: 450 446 444 454 458 454 456 456, the same at each of 23 statement positions. Each commutative x87 product flips on its own counts: k = 4 fixes both cross-term loads but flips the first localTorque add, and the normalForceMagnitude store schedule never moves, so no count is exact. Used locals count like dead ones when they are plain values (a 0.0f constant, the negated magnitude, copies of contactState and torqueScale: 458 with four of them); reference aliases of contact members and a named scale-call result perturb the code instead. No readable four-local form was found, so the source keeps the 450 form",
+    "notes": "460/483 strict at full length. 2026-11-29: naming the zero vector in the magnitude >= 0 branch (Vec3 zero(0, 0, 0); SoultreeCopyBits(contact->normalForce, zero)) moves 456 -> 460 and puts every cross-term load in retail's order (a dead int or Vec3 local instead gives 456/452, so not the count window); left: the zero branch's magnitude store one temporary load late and fstp st(0) before the y/z member stores (magnitude after the copy 459, memberwise zero 454). Earlier: 2026-11-14: keeping the dot product in contact->normalForceMagnitude (no normalComponent local; the test, the negation and the scale argument read the member) moves 450 -> 456: the leverArm.x cross terms now load frictionForce first, the two frictionForce.x terms load the leverArm component first instead. On that form: the magnitude store after the zero copy puts fstp st(0) where retail has it but the store one load/store pair too late (455); operator* or constructor share 452/450; a torque local is longer, a cross local 399; k dead int locals k = 0..7: 456 456 452 444 454 458 454 456 (458 has every cross term right and flips the first localTorque add; scratch only). The notes below describe the 450 form with the local. Session 16: the dword-wise SoultreeCopyBits gives both normalForce copies retail's direct [esi+0x68..0x70] moves and keeps the zero temporary (Vehicle 0x00527a20 lever; 177 -> 438), and the Math3D CrossProduct (r.x = ... form) passed to WorldToLocalDirection keeps the copy/push schedule while fixing the x-term load order (438 -> 450). Left: normalForceMagnitude = 0 is stored after the zero copy (retail: between its second and third temporary loads), and the y/z cross terms that use leverArm.x load it before frictionForce. Inert or worse: all 64 written operand orders of a reference cross, a pointer cross (450), swapped parameters (440), a by-value parameter (234/257, longer), a contact-member helper and its 64 operand orders (422), a component-wise or constructor local at the call site (238/223, 459 B). Session 14 (before the copy helper): Vec3(0.0f), the magnitude store after the vector, a Vec3& alias, a named or member-wise zero local, a scaled zero, a POD view of both copies and a user-declared member-wise Vec3::operator= were inert or worse. 2026-11-10: the cross-term order follows the leaf-age rule (docs/compiler/OPERAND_ORDER.md 1.2): frictionForce loads first except where leverArm.x (offset 0) is the other operand. Inert or worse: the d3dvec.inl a[2] * b[0] spelling that fixed FindObjectPlacement (450), a local frictionForce pointer before or after the force sum (426/446), a Vec3& frictionForce alias (426), a local leverArm pointer or reference (432/432), a constructor-return cross with member or [] spelling, with or without product parentheses (422/438), and r.y- or r.z-first row order (387/368). Local-count scan (session 25, k extra initialised int locals, dead, scratch only): period 8, k = 0..7: 450 446 444 454 458 454 456 456, the same at each of 23 statement positions. Each commutative x87 product flips on its own counts: k = 4 fixes both cross-term loads but flips the first localTorque add, and the normalForceMagnitude store schedule never moves, so no count is exact. Used locals count like dead ones when they are plain values (a 0.0f constant, the negated magnitude, copies of contactState and torqueScale: 458 with four of them); reference aliases of contact members and a named scale-call result perturb the code instead. No readable four-local form was found, so the source keeps the 450 form",
     "bindings": "SoulTreePhysics.bindings.json"
   },
   {
@@ -7195,7 +7195,7 @@
     "target_va": "0x00513c70",
     "target_size": 797,
     "expect": "exact",
-    "notes": "exact (tier 3 name): shock solve against the contact for the inline (+0x2b0) and rotating (+0x2ac) attachments; the per-attachment failure clears give retail's zero register (docs/VC6_ZERO_REGISTER.md), prologue, block layout and length. The surface position sums through TireSum, which stages z in the dead y slot like retail (769 -> 793); the rotating path adds the attachment offset through the by-reference TireAddIn, which loads the contact's x first like retail (793 -> 797).",
+    "notes": "exact (tier 3 name): shock solve against the contact for the inline (+0x2b0) and rotating (+0x2ac) attachments; the per-attachment failure clears give retail's zero register (docs/compiler/ZERO_REGISTER.md), prologue, block layout and length. The surface position sums through TireSum, which stages z in the dead y slot like retail (769 -> 793); the rotating path adds the attachment offset through the by-reference TireAddIn, which loads the contact's x first like retail (793 -> 797).",
     "bindings": "Tire.bindings.json"
   },
   {
@@ -7315,7 +7315,7 @@
     "target_va": "0x00406ae0",
     "target_size": 2396,
     "expect": "partial",
-    "notes": "strict 2381/2396, aligned 606/607 (candidate 2396; was 827, candidate 2168). Retail rounds the pose index with its inline-asm fistp helper ([ebp-4]/[ebp-8] homes, fistp dword ptr [eax]), which also gives the ebp frame; the source uses the same helper (FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md). A plain (int) cast truncated through __ftol, so poseIndex was one too low (and poseBlend above 1) whenever the value before the -0.5 had a fraction below one half. void return (as KrustyBike 0x0048e3e0; no path materialises a result, the slot 90 callers ignore eax): the int form's `return 0` added xor eax,eax to every exit and stopped the shared tails merging. Rider-pose blend state machine (steerPoseState states 1..5, field_0x65c output, field_0x644 smoothing); both jump tables decoded case by case against the source. Nested by-value clamp helpers (BikeAtLeast/BikeAtMost) reproduce retail's memory temps. KrustyBike's shape: each clamp takes its expression straight (retail repeats every clamp arm; a shared `x` let VC6 cross-jump them), BikeAtLeast as `x > lo ? x : lo`, one function-scope idx, the steer lead named before the pose stores, `(lead * 3.99f) - idx`. Left: one smoother-reset scheduling slip (status comment). Extent 0x00406ae0..0x0040743c includes the pad byte and the 4- and 5-entry jump tables after the last ret.",
+    "notes": "strict 2381/2396, aligned 606/607 (candidate 2396; was 827, candidate 2168). Retail rounds the pose index with its inline-asm fistp helper ([ebp-4]/[ebp-8] homes, fistp dword ptr [eax]), which also gives the ebp frame; the source uses the same helper (FloatToIntFistp.h, docs/compiler/INLINE_ASM.md). A plain (int) cast truncated through __ftol, so poseIndex was one too low (and poseBlend above 1) whenever the value before the -0.5 had a fraction below one half. void return (as KrustyBike 0x0048e3e0; no path materialises a result, the slot 90 callers ignore eax): the int form's `return 0` added xor eax,eax to every exit and stopped the shared tails merging. Rider-pose blend state machine (steerPoseState states 1..5, field_0x65c output, field_0x644 smoothing); both jump tables decoded case by case against the source. Nested by-value clamp helpers (BikeAtLeast/BikeAtMost) reproduce retail's memory temps. KrustyBike's shape: each clamp takes its expression straight (retail repeats every clamp arm; a shared `x` let VC6 cross-jump them), BikeAtLeast as `x > lo ? x : lo`, one function-scope idx, the steer lead named before the pose stores, `(lead * 3.99f) - idx`. Left: one smoother-reset scheduling slip (status comment). Extent 0x00406ae0..0x0040743c includes the pad byte and the 4- and 5-entry jump tables after the last ret.",
     "bindings": "Bike.bindings.json"
   },
   {
@@ -7515,7 +7515,7 @@
     "target_va": "0x0040c000",
     "target_size": 1015,
     "expect": "exact",
-    "notes": "exact 1015/1015 (was 404/1028). slot 61. driveSlideStepsLeft = fistp(0.75 / fixedStepTime - 0.5) through retail's inline-asm fistp helper (FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the ebp frame; it rounds to nearest-even, where the former (int) cast truncated. The decay block is a Bike* helper retail expands per branch (decrement first, the add in each arm, hoisted by VC6) and driveSlideAngle is stored by an if/else. The drive-slide products are parenthesised (VC6 /O2 factored hw + hw*c into hw*(c + 1)). Head: parenthesised cross products, the z + (x + y) square magnitude, result = sign; result *= clamped, and |lean| from a copy (each inferred from the bytes and required). Emu case bike_compute_slide_angle clean at 0x27f and 0x7f.",
+    "notes": "exact 1015/1015 (was 404/1028). slot 61. driveSlideStepsLeft = fistp(0.75 / fixedStepTime - 0.5) through retail's inline-asm fistp helper (FloatToIntFistp.h, docs/compiler/INLINE_ASM.md), which also gives the ebp frame; it rounds to nearest-even, where the former (int) cast truncated. The decay block is a Bike* helper retail expands per branch (decrement first, the add in each arm, hoisted by VC6) and driveSlideAngle is stored by an if/else. The drive-slide products are parenthesised (VC6 /O2 factored hw + hw*c into hw*(c + 1)). Head: parenthesised cross products, the z + (x + y) square magnitude, result = sign; result *= clamped, and |lean| from a copy (each inferred from the bytes and required). Emu case bike_compute_slide_angle clean at 0x27f and 0x7f.",
     "bindings": "Bike.bindings.json"
   },
   {
@@ -8385,7 +8385,7 @@
     "target_va": "0x52a940",
     "target_size": 3254,
     "expect": "partial",
-    "notes": "3229/3254 strict, same size (session 15; was 2339/3257). Per-frame step. The substep loop is a guarded do-while (if (steps > 0) do {...} while (steps > 0)): that gives the function-level zero in ebx and hit in ebp, both reloaded at the back edge. VehSmooth returns the new value and takes (s, target, dt), so dt is evaluated first and stays on the x87 while target goes to a temp; the clamp is VehMinF. prevSpeed is tested after the copy; wheelsInContact is read once into a local for allWheelsInContact (first) and anyWheelInContact; settled is assigned on both arms; aq and |k| use VehAbsT; velocity *= r; steps = slot28(steps), then lastStepTime, then steps--. backingUp is a char (retail stores slot 82's int result as a byte with no setne) and so is DriveForce's reversing parameter (both slot 86 callers push the byte unconverted; the callee tests al). Frame (tools/frame_layout.py, docs/VC6_FRAME_LAYOUT.md fact 4): with VehContactsB's second output o2 at loop scope, the hit block's hitC and hitB pair with o1 and o3 and hitA is left without a sibling partner, so it shares the non-address-taken aim's slot (0x24) as retail's does; the shared region then ranks above scale and zeroB and every mapped local sits at retail's offset (o1, o2 or o3 moved alone: only o2 gives retail's pairs; scale moved changes nothing). Tilt arm: written as if (aq >= 0.0001f || |k| > 0.0001f) { lift axis if aq >= 0.0001f, else the slot 54 axis; rotation }, VehAbsT(k) is tested once and VC6 places the lift arm between the two RotateAboutPoint arms with a long jmp back, as retail does; that closes the 3-byte size gap. The same test with the slot 54 arm first keeps our old order. Remaining: (1) retail loads prevSpeed before the allWheelsInContact store (dead ends: speed = prevSpeed or a block-scope or saved copy before, between or after the wheel-count stores, up before speed, a count local, swapped compare operands and ?: forms, 13 forms); (2) in the lift arm retail loads modelNode into ecx before the two lea of the call's arguments; (3) retail reads kVec3Zero from 0x0068a6e8 (a global), ours from the TU's static copy. Earlier dead ends for the tilt arm (before the || form): the inverted aq test, else-if chains, a goto past the rotation, an inline helper returning whether to rotate, int/bool/skip flags (17 forms).",
+    "notes": "3229/3254 strict, same size (session 15; was 2339/3257). Per-frame step. The substep loop is a guarded do-while (if (steps > 0) do {...} while (steps > 0)): that gives the function-level zero in ebx and hit in ebp, both reloaded at the back edge. VehSmooth returns the new value and takes (s, target, dt), so dt is evaluated first and stays on the x87 while target goes to a temp; the clamp is VehMinF. prevSpeed is tested after the copy; wheelsInContact is read once into a local for allWheelsInContact (first) and anyWheelInContact; settled is assigned on both arms; aq and |k| use VehAbsT; velocity *= r; steps = slot28(steps), then lastStepTime, then steps--. backingUp is a char (retail stores slot 82's int result as a byte with no setne) and so is DriveForce's reversing parameter (both slot 86 callers push the byte unconverted; the callee tests al). Frame (tools/frame_layout.py, docs/compiler/FRAME_LAYOUT.md fact 4): with VehContactsB's second output o2 at loop scope, the hit block's hitC and hitB pair with o1 and o3 and hitA is left without a sibling partner, so it shares the non-address-taken aim's slot (0x24) as retail's does; the shared region then ranks above scale and zeroB and every mapped local sits at retail's offset (o1, o2 or o3 moved alone: only o2 gives retail's pairs; scale moved changes nothing). Tilt arm: written as if (aq >= 0.0001f || |k| > 0.0001f) { lift axis if aq >= 0.0001f, else the slot 54 axis; rotation }, VehAbsT(k) is tested once and VC6 places the lift arm between the two RotateAboutPoint arms with a long jmp back, as retail does; that closes the 3-byte size gap. The same test with the slot 54 arm first keeps our old order. Remaining: (1) retail loads prevSpeed before the allWheelsInContact store (dead ends: speed = prevSpeed or a block-scope or saved copy before, between or after the wheel-count stores, up before speed, a count local, swapped compare operands and ?: forms, 13 forms); (2) in the lift arm retail loads modelNode into ecx before the two lea of the call's arguments; (3) retail reads kVec3Zero from 0x0068a6e8 (a global), ours from the TU's static copy. Earlier dead ends for the tilt arm (before the || form): the inverted aq test, else-if chains, a goto past the rotation, an inline helper returning whether to rotate, int/bool/skip flags (17 forms).",
     "bindings": "Vehicle.bindings.json"
   },
   {
@@ -9355,7 +9355,7 @@
     "target_va": "0x00495ff0",
     "target_size": 895,
     "expect": "exact",
-    "notes": "trick end / bonus. Exact with the redundant parentheses around the (float)fmod term: VC6 keeps them as an IL node, which issues the +0x153f flag load before the fsubr as retail does (docs/VC6_OPERAND_ORDER.md section 3). Stack slots match with the float bonus as a CSE temp.",
+    "notes": "trick end / bonus. Exact with the redundant parentheses around the (float)fmod term: VC6 keeps them as an IL node, which issues the +0x153f flag load before the fsubr as retail does (docs/compiler/OPERAND_ORDER.md section 3). Stack slots match with the float bonus as a CSE temp.",
     "bindings": "KrustyBike.bindings.json"
   },
   {
@@ -10175,7 +10175,7 @@
     "target_va": "0x0052f190",
     "target_size": 418,
     "expect": "exact",
-    "notes": "all callers load ecx from 0x575a98 (thiscall); in the unit range between 0x52f080 and the Math3D $E at 0x52fdc0; the vertex cursor copied into a loop-local pointer, the parenthesised x sum and a second matrix name for the row-0 terms of y and z give retail's x87 operand order (docs/VC6_OPERAND_ORDER.md)",
+    "notes": "all callers load ecx from 0x575a98 (thiscall); in the unit range between 0x52f080 and the Math3D $E at 0x52fdc0; the vertex cursor copied into a loop-local pointer, the parenthesised x sum and a second matrix name for the row-0 terms of y and z give retail's x87 operand order (docs/compiler/OPERAND_ORDER.md)",
     "bindings": "VisibilityQuadTree.bindings.json"
   },
   {
@@ -10215,7 +10215,7 @@
     "target_va": "0x0052fbb0",
     "target_size": 526,
     "expect": "exact",
-    "notes": "all callers load ecx from 0x575a98 (thiscall); in the unit range between 0x52f080 and the Math3D $E at 0x52fdc0; the side-plane column pointer taken first gives retail's argument-slot homes (docs/VC6_FRAME_LAYOUT.md)",
+    "notes": "all callers load ecx from 0x575a98 (thiscall); in the unit range between 0x52f080 and the Math3D $E at 0x52fdc0; the side-plane column pointer taken first gives retail's argument-slot homes (docs/compiler/FRAME_LAYOUT.md)",
     "bindings": "VisibilityQuadTree.bindings.json"
   },
   {
@@ -10259,7 +10259,7 @@
     "target_size": 2412,
     "expect": "partial",
     "gate": "linked",
-    "notes": "Per-frame playback step (mode 1), shared with KrustyVCR. Full extent 2412 bytes: code to 0x004e869c, then a 12-entry jump table to 0x004e86cc. Strict 276/2412, 710 of 808 instructions aligned; the candidate is 2448 bytes, 36 longer (likely the 0/1 constants as immediates, docs/VC6_ZERO_REGISTER.md). Emu case vcr_interface_tick.",
+    "notes": "Per-frame playback step (mode 1), shared with KrustyVCR. Full extent 2412 bytes: code to 0x004e869c, then a 12-entry jump table to 0x004e86cc. Strict 276/2412, 710 of 808 instructions aligned; the candidate is 2448 bytes, 36 longer (likely the 0/1 constants as immediates, docs/compiler/ZERO_REGISTER.md). Emu case vcr_interface_tick.",
     "bindings": "recorder.bindings.json"
   }
 ]

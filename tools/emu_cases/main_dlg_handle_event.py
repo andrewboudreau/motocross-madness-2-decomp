@@ -24,7 +24,7 @@ sink-filled control), EnumConnections 0x004add50 (an effect after the synthetic 
 0x120 bytes, provider GUID +0x108: IPX, TCP/IP, serial, modem or another) and _stricmp
 0x00536070 (compared for real, unlogged). The CRT's strncpy, sprintf and the eh vector
 constructor/destructor iterators (ConnectionInfoType 0x004add10) run natively.
-New in the 2026-11-29 far-miss triage (docs/FAR_MISS_TRIAGE.md).
+New in the 2026-11-29 far-miss triage (docs/MATCHING.md).
 """
 import random
 import struct

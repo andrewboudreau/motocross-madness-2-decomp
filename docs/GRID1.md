@@ -72,7 +72,7 @@ Grid1.h's views of the shared node and terrain types:
 In retail order. Compiled behind 0..63 prepended typedefs, `0x0047caa0`,
 `0x0047d470` and `0x0047d780` have the same code at every count, so their
 differences are not a declaration-count effect
-(docs/VC6_OPERAND_ORDER.md section 2).
+(docs/compiler/OPERAND_ORDER.md section 2).
 
 ### SelectTexture
 
@@ -156,7 +156,7 @@ from the bytes:
   (`y & 15`) in eax, the head length in edx and the run line pointer in ebx
   with a 0x834 frame; assigning the lock result to `tile` directly makes VC6
   spill the line pointer (frame 0x838). Alone 456 of 789; it is the
-  copy-back lever of [VC6_MATCHING.md](VC6_MATCHING.md#source-shape-levers).
+  copy-back lever of [MATCHING.md](MATCHING.md#source-shape-levers).
 - `line` is formed before `rest` (`line = tile + row * tileStride;` then
   `rest = length - first;`). With the copy-back the two give 781 of 783;
   alone it is worse (309).

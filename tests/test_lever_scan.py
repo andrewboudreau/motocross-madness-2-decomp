@@ -96,7 +96,7 @@ class DocTests(unittest.TestCase):
     def test_doc_levers(self):
         with tempfile.TemporaryDirectory() as tmp:
             docs = Path(tmp)
-            (docs / 'VC6_MATCHING.md').write_text(
+            (docs / 'MATCHING.md').write_text(
                 '# VC6\n\n## Source-shape levers\n\nFrame slots:\n\n- Declaring `count` in each block shares one '
                 'slot (`0x0049a8b0`).\n\nControl flow:\n\n- A guarded do-while keeps `jne @` at the bottom.\n\n'
                 '## Other\n\n- Not a lever `0x00401000`.\n', encoding='utf-8')
@@ -127,7 +127,7 @@ class ScanTests(unittest.TestCase):
                  case(0x405000, None, {'frame-slot'}, 'a block-scoped buffer reload',
                       windows=[['fstp [esp + N]', 'fld [esp + N]']])]
         return {'cases': cases, 'rules': [
-            {'id': 'VC6_MATCHING.md: Control flow: x', 'doc': 'VC6_MATCHING.md', 'section': 'Source-shape levers',
+            {'id': 'MATCHING.md: Control flow: x', 'doc': 'MATCHING.md', 'section': 'Source-shape levers',
              'category': 'Control flow', 'source': 'lever', 'text': 'A guarded do-while', 'families': ['control-flow'],
              'snippets': ['jne @']}]}
 
@@ -140,7 +140,7 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(got[0]['kinds'][:2], ['commute', 'compound'])
         self.assertEqual(got[1]['candidates'][0]['va'], '0x00402000')
         self.assertEqual(got[1]['kinds'][0], 'invert')
-        self.assertEqual(got[1]['rules'][0]['id'], 'VC6_MATCHING.md: Control flow: x')
+        self.assertEqual(got[1]['rules'][0]['id'], 'MATCHING.md: Control flow: x')
 
     def test_rare_keys_count_for_more(self):
         m = Matcher(self.table())

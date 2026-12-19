@@ -116,7 +116,7 @@
   "target_va": "0x0040c710",
   "target_size": 368,
   "expect": "exact",
-  "notes": "Complete strict primary slot 36; existing zero/Y-axis initializers and canonical scene/steering providers. See docs/VEHICLE_RESET.md.",
+  "notes": "Complete strict primary slot 36; existing zero/Y-axis initializers and canonical scene/steering providers. See docs/VEHICLERESET.md.",
   "bindings": "../../../src/krusty2/VehicleReset.bindings.json"
  },
  {

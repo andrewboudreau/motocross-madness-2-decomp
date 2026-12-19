@@ -1477,7 +1477,7 @@ int SPBikeRiderDlg::OnControlRelease(ControlEvent* event, InputButtonState* entr
 }
 
 // Hides the garage scene as the dialog goes.
-//! order: an identical-code fold with PCCentralBikeRiderDlg's, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold with PCCentralBikeRiderDlg's, so its place is unknown -> UNITS.md#definition-order
 void SPBikeRiderDlg::MarkPendingRelease()
 {
     LpGame->ui->HideScene();

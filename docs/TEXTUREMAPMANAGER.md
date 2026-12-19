@@ -63,7 +63,7 @@ ManagedTexture.cpp and CacheTexture.cpp into TextureCache.cpp on their RTTI
 and template-copy order; those are pick-any COMDATs, which place no owner,
 and nothing else ties the two classes' code to TextureCache.cpp, so U4
 named their units TextureCachePage.cpp and TextureManaged.cpp, which sort
-in that bracket ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#status)).
+in that bracket ([UNITS.md](UNITS.md#status)).
 
 A ManagedTextureGroup (+0x90) owns each ManagedTexture. While one is placed
 on a CacheTexture page (+0x80, RTTI `CacheTexture : PCTextureMap`, vtable
@@ -200,7 +200,7 @@ with the complete extent, provider proof and native COM-chain and FP tests.
 RepackWholePages and RepackWithPartialBlits, compiled behind 0..63
 prepended typedefs, have the same code at every count, so their
 differences are not a declaration-count effect
-(docs/VC6_OPERAND_ORDER.md section 2).
+(docs/compiler/OPERAND_ORDER.md section 2).
 
 ### RepackWholePages
 
@@ -286,7 +286,7 @@ The page-drawing tail is a block of its own (block-scoped locals reuse
 dead slots; function-scope ones never do). A single `return 1`, the other
 exits folded into the page and GetDC tests, keeps the late ebx/esi
 pushes: VC6 saves them after the "not the selected group" return, as
-retail does (VC6_SHRINK_WRAP.md). The outline reads its offsets and each
+retail does (compiler/SHRINK_WRAP.md). The outline reads its offsets and each
 axis's scale through fresh locals, which VC6 loads as the newer x87 leaf
 (`fld [field]; fmul st(1)`): `width * u` loads `u` and multiplies by
 st(1), and `uScale + pageOffsetU` loads the scale first.

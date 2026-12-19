@@ -230,11 +230,11 @@ class CodeRuleTests(unittest.TestCase):
                          (None, (2, 'no #ifndef MATH3D_H guard around the file')))
 
     def test_tag_format(self):
-        good = ('//! nonmatching: register order -> VC6_MATCHING.md#near-misses\n'
+        good = ('//! nonmatching: register order -> MATCHING.md#near-misses\n'
                 '//! asm\n'
                 '//! codegen: VC6 hoists the load\n'
                 '//! retail-quirk: 0x004a9d20 reads one past the end -> docs/QUIRKS.md\n'
-                '//! order -> ORIGINAL_UNITS.md#order\n')
+                '//! order -> UNITS.md#order\n')
         self.assertEqual(fired(good), set())    # a tag is not checked by the comment rules
         kinds = 'nonmatching|asm|retail-quirk|codegen|order'
         cases = {'//!': 'empty tag',
@@ -276,7 +276,7 @@ class BaselineTests(unittest.TestCase):
         self.assertTrue(all(name.startswith('src/') for name in baseline))
 
     def test_every_rule_is_documented(self):
-        doc = (ROOT / 'docs/STYLE_LINT.md').read_text(encoding='utf-8')
+        doc = (ROOT / 'docs/SOURCE_STYLE.md').read_text(encoding='utf-8')
         for rule in style_lint.RULES:
             with self.subTest(rule=rule.id):
                 self.assertIn(f'`{rule.id}`', doc)

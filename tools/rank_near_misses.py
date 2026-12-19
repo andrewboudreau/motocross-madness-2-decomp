@@ -107,7 +107,7 @@ def registry_rows(path: str | Path = REGISTRY, root: Path = ROOT) -> list[dict]:
     path = Path(path)
     if path.suffix.lower() == '.md':
         raise SystemExit(f'{path}: rows come from the function registry ({REGISTRY}), not a Markdown table '
-                         '(docs/TOOLCHAIN.md, "Function registry")')
+                         '(docs/BUILDING.md, "Function registry")')
     try:
         rows = near_miss_rows(root, path if path.is_absolute() else root / path)
     except RegistryError as exc:

@@ -2,7 +2,7 @@
 
 `src/krusty2/Camera.h` / `Camera.cpp`: the base camera that PCCamera and the
 follow cameras derive from. The unit evidence is in
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md) (no `__FILE__` anchor; the file is named
+[UNITS.md](UNITS.md) (no `__FILE__` anchor; the file is named
 for its class). UpdateMatrices has its own page,
 [CAMERA.md](#camera-matrix-update).
 
@@ -21,7 +21,7 @@ The default near and far planes (`0x00550f6c` and `0x00550f70`, 1.0 and
 object's plain `.rdata` ahead of its COMDATs, so they open this unit's
 `.rdata`, and only its code reads them: Camera.cpp defines them
 (GraphicsState.cpp until W4 U5; strong inference,
-[GRAPHICS_STATE.md](GRAPHICS_STATE.md#owners)).
+[GRAPHICSSTATE.md](GRAPHICSSTATE.md#owners)).
 
 ## Fields
 
@@ -87,9 +87,9 @@ The width is stored before y, as retail does.
 ### The vector constants
 
 The zero vector and the three unit axes
-([PHYSICS_MATH.md](PHYSICS_MATH.md#the-vector-constants)). Retail
+([MECHANICS.md](MECHANICS.md#the-vector-constants)). Retail
 initialises them after every Camera function, and a dynamic initializer is
-emitted where its object is defined ([UNIT_LAYOUT.md](UNIT_LAYOUT.md#rules)),
+emitted where its object is defined ([UNITS.md](UNITS.md#rules)),
 so they close the file.
 
 ## Camera matrix update

@@ -368,7 +368,7 @@ static inline int RegisterHiResTimer(HiResMeter* meter, const char* name)
 
 // Stop and start a profiling timer. The stamps are the processor's raw
 // 64-bit time-stamp counter.
-//! asm: these two read the time-stamp counter -> INLINE_ASM.md#gametick-0x004685d0-and-hiresmetersetrendercontext-0x00488440
+//! asm: these two read the time-stamp counter -> compiler/INLINE_ASM.md#gametick-0x004685d0-and-hiresmetersetrendercontext-0x00488440
 static inline void StopHiResTimer(HiResMeter* meter, int timer)
 {
     __int64 stamp;

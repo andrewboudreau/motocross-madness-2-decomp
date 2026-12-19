@@ -1561,7 +1561,7 @@ void Vehicle::ApplyShockDamping(float* speed)
 }
 
 // True when the two vectors are equal component by component.
-//! order: before ApplyShockForces, which needs the declaration -> ORIGINAL_UNITS.md#definition-order
+//! order: before ApplyShockForces, which needs the declaration -> UNITS.md#definition-order
 int __cdecl VehVec3Equal(const Vec3* a, const Vec3* b)
 {
     if (a->x == b->x && a->y == b->y && a->z == b->z)
@@ -1924,13 +1924,13 @@ void Vehicle::ComputeSteerRate(float steerAxis, float maxAngle, int steps)
 float Vehicle::ComputeSlideAngle(float threshold) { return 0.0f; }
 
 // The bike's launch and air control; a plain vehicle has neither.
-//! order: these two are identical-code folds, so their place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: these two are identical-code folds, so their place is unknown -> UNITS.md#definition-order
 void Vehicle::ApplyLaunchImpulse(float) {}
 void Vehicle::ApplyAirControl() {}
 
 // The control a crashed vehicle takes each step, and the force feedback; they
 // do nothing unless a vehicle overrides them.
-//! order: these two are identical-code folds, so their place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: these two are identical-code folds, so their place is unknown -> UNITS.md#definition-order
 void Vehicle::ApplyCrashedControl()
 {
 }
@@ -2006,7 +2006,7 @@ void Vehicle::RotateByAngularVelocity()
 }
 
 // A plain vehicle never reports a crash of its own.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 int Vehicle::DetectCrash()
 {
     return 0;

@@ -79,7 +79,7 @@ KrustyUI share the Disable stub and KrustyUI the Enable one: identical-code
 folding kept one copy, in krustyui.cpp's code, so their place in this file is
 not known. They were held until W4 U6 (2026-12-14), because RaceSound.h's two
 declarations move `BikeRace::CreateRacers`'s declaration-count window on their
-own ([ORIGINAL_UNITS](ORIGINAL_UNITS.md#header-arrangement)).
+own ([UNITS](UNITS.md#header-arrangement)).
 
 ### UpdateRacerSounds
 

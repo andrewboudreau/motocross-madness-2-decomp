@@ -3,9 +3,9 @@
 `src/krusty2/Tire.cpp` with `Tire.h`: the wheel, its contact with the ground
 and with other objects, its friction, drive and roll, and the shock it hangs
 from. The unit's evidence is in
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence) (the name is
+[UNITS.md](UNITS.md#physics-unit-evidence) (the name is
 ours), the bindings in
-[PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#krustybike-and-tire-with-bindings),
+[MATCHING.md](MATCHING.md#krustybike-and-tire-with-bindings),
 and UpdateAttachment's identity and checks in
 [VEHICLEWHEELATTACHMENT.md](VEHICLEWHEELATTACHMENT.md).
 
@@ -93,7 +93,7 @@ Exact except UpdateContactPatch and UpdateSuspensionProbe.
 - TireScaleCopy multiplies through local copies of v.x and v.y: the copies are
   newer leaves, so VC6 loads each component first and multiplies by the held s
   (`fld mem; fmul st(1)`)
-  ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#13-a-scalar-on-the-x87-stack-times-a-vector)).
+  ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#13-a-scalar-on-the-x87-stack-times-a-vector)).
   TireScaledCtorCopyYZ does the same for y and z through the constructor,
   whose arguments are evaluated z, y, x: VC6 loads z and y first and
   multiplies by the held s, with x as `fmul mem`, as retail does for the
@@ -236,7 +236,7 @@ the frame moves.
 
 `0x00514550`. Not exact: 2566 of 4258 bytes.
 [NONEXACT.md](NONEXACT.md#tirecpp) has the diagnosis, and row 12 of
-[FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) the instruction comparison and the
+[MATCHING.md](MATCHING.md#far-near-miss-triage) the instruction comparison and the
 next step. The shapes kept:
 
 - `rolled` is declared at function scope: retail gives it its own slot (frame
@@ -249,7 +249,7 @@ next step. The shapes kept:
   as retail does; an in-place negate helper gives the same reads but computes
   the scaled x argument early.
 - D3DRMVectorRotate (import thunk `0x0053304c`) is declared stdcall
-  ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#levers-from-session-14)).
+  ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#levers-from-session-14)).
 - The [helpers](#helpers) it calls carry the rest.
 
 ### TireBuildFrame
@@ -257,7 +257,7 @@ next step. The shapes kept:
 `0x00515880` (cdecl, 703 bytes); UpdateSuspensionProbe is its only caller.
 y's components are read into scalars before the cross c = y x z: their leaves
 are then older than z's, and every c product loads its z operand first as
-retail does ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#1-operand-order)).
+retail does ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#1-operand-order)).
 Without the copies the two y.z products load y.z first (699/703); a dead read
 of y.z alone before c also gives 703, so it is the age of the y leaves that
 matters (strong inference: the Vec3 arguments seem to be generated right to
@@ -271,7 +271,7 @@ paths.
 ### NormalizedCross
 
 `0x00515c90`, 292 bytes. The source shapes that give retail's leaf ages
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#12-the-leaf-age-rule)):
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#12-the-leaf-age-rule)):
 
 - The reference `av` for a.y in the first product puts the y and z products'
   b components first.

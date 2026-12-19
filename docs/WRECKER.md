@@ -198,7 +198,7 @@ its `+0x25` byte (bitfield code: `and cl, 0xfe` and `or cl, bl`).
 - The random factor `RANDOM_UNIT` is a macro. As an inline function, VC6
   moves the constant `1/32768` behind the caller's multiply (and once even
   negates it). Retail multiplies `rand()` by the constant first.
-- Two groups are declared only ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)):
+- Two groups are declared only ([INLINE_BUDGET.md](compiler/INLINE_BUDGET.md)):
   the sites where retail calls the COMDAT copy of a header inline instead of
   expanding it. `WreckerSubtractValue`, `Vec3Normalize` and
   `CrossProductCall` serve Tick's carry-over (the last two are the shared
@@ -223,7 +223,7 @@ its `+0x25` byte (bitfield code: `and cl, 0xfe` and `or cl, bl`).
 - `WreckerCross` parenthesises the first product of the y and z components,
   which puts each `fsubp` between the load and the store of the previous
   component's copy, as retail does
-  ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) section 3).
+  ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md) section 3).
 - `WreckerStep`, `WreckerStepModel`, `WreckerInvertRigid` and
   `WreckerMatrixProduct` give Tick its frame and its carry-over's term order;
   see [Tick](#tick).
@@ -278,7 +278,7 @@ tick 0x5306e0"). wrecker.cpp tags it and the helpers that shape it
   product (`relative._23` adds `a._23 * b._22` before `a._33 * b._23`) sums
   the other way (4174/4178). VC6 orders those equal terms by the count of
   local symbols created before the product (modulo 8,
-  [VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)); the copies emit no code.
+  [OPERAND_ORDER.md](compiler/OPERAND_ORDER.md)); the copies emit no code.
   Inferred from the bytes. Same bytes: `z, y, x` declaration order, the
   copies plus a TransposeRotation-style helper, two dead ints in the inverse,
   or a `GameObject* stepped = object;` copy in `WreckerStep` (one per
@@ -353,7 +353,7 @@ three 435; on `frameTime * 200.0f` 1589.
 ### RebuildPoseSteps
 
 `0x00532580` (the linear and angular step) needs two references
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) section 1.2). `target` for the
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md) section 1.2). `target` for the
 new forward row in the equality tests makes its components newer leaves
 than the copied old forward, so each cross product loads them first as
 retail does (511 -> 523 of 562; through the reference only in the cross
@@ -383,7 +383,7 @@ pushImpulse. Every block matches in shape, including the per-axis clip
 (`WreckerClipAxis`, an inline helper with by-value parameters, which
 explains the local copies of the extent and the previous position) and the
 retail use of the previous position's y for the x axis. Retail runs out of
-inline budget at the end ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)): it
+inline budget at the end ([INLINE_BUDGET.md](compiler/INLINE_BUDGET.md)): it
 expands `sum * pushScale` but calls the Vector3 constructor inside it
 (`0x00404e60`), then calls the out-of-line `operator*` (`0x005015b0`) for
 `* frameTime`; the scaled temporary is passed straight through, which gives

@@ -6,10 +6,10 @@ rider and his poses, the wrecker that takes him in a crash, and the bike's own
 collision response, crash tests, steering, air control and lean correction.
 KrustyBike.cpp derives the racing bike from it. The unit's `__FILE__`
 evidence and bracket are in
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence); the definitions
+[UNITS.md](UNITS.md#physics-unit-evidence); the definitions
 follow retail order
-([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#definition-order)).
-[PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#vehicle-and-bike-round-out)
+([UNITS.md](UNITS.md#definition-order)).
+[MATCHING.md](MATCHING.md#vehicle-and-bike-round-out)
 has the unit's large functions and the x87 operand-order facts measured on it
 and on Vehicle.cpp.
 
@@ -79,8 +79,8 @@ python tools/run_physics_samples.py --strict --source src/krusty2/Bike.cpp \
   GameObject, so LoadBike converts the new wheel to its GameObject at +0xc
   (the base offsets at the top of Tire.h).
 - The unit's Math3D vector set `0x00407880..0x004079bb` (vectors from
-  `0x005778a8`) is in [INITIALIZERS.md](INITIALIZERS.md) and
-  [PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#per-unit-vector-initializers-and-collision-callbacks).
+  `0x005778a8`) is in [UNITS.md](UNITS.md#dynamic-initializers-e-and-unit-attribution) and
+  [MATCHING.md](MATCHING.md#per-unit-vector-initializers-and-collision-callbacks).
 
 ## Vehicle's methods
 
@@ -118,7 +118,7 @@ In source order. Exact unless the entry says otherwise.
 
 `0x00405190`. Not exact: 1758/2874 (2865 bytes against 2874), 710 of 742
 instructions aligned, frame 0xac as retail;
-[FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) row 28 has the triage. The shapes
+[MATCHING.md](MATCHING.md#far-near-miss-triage) row 28 has the triage. The shapes
 it needs:
 
 - staticArm, kind 0x3e8's contact arm, is declared at function scope and
@@ -155,7 +155,7 @@ note.
 BikeCollisionCallback `0x00405cd0` and BikeStaticCollisionCallback
 `0x00405d70`, the bike's version of SoulTreePhysics.cpp's pair. LoadBike
 stores them in the collision object's onHitCallback and onHitByCallback
-([PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#per-unit-vector-initializers-and-collision-callbacks)).
+([MATCHING.md](MATCHING.md#per-unit-vector-initializers-and-collision-callbacks)).
 The kind filters are decoded from the bodies (confirmed).
 
 ### Vector helpers
@@ -165,7 +165,7 @@ The kind filters are decoded from the bodies (confirmed).
   (`(front + rear) * 0.5f`, `front - rear`). Only then are the vector's
   components newer than the scale factor, so each scaling loads the component
   first; a Vec3 built component by component leaves x scalar-first
-  ([PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#vehicle-and-bike-round-out)).
+  ([MATCHING.md](MATCHING.md#vehicle-and-bike-round-out)).
   ComputeGroundNormalAndTurn passes it a named cross product.
 
 ### ComputeGroundNormalAndTurn
@@ -174,7 +174,7 @@ The kind filters are decoded from the bodies (confirmed).
 BikeNormalizeInPlace. Written in the body, `*out`'s components keep older
 leaves and the cross product that follows loads `out` first in its second and
 third terms; retail's order is that of fresh leaves, in the order the cross
-product creates them ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)).
+product creates them ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md)).
 
 ### DistributeContactForce
 
@@ -197,7 +197,7 @@ Earlier forms are in its `targets.json` note.
 ### ComputeDriveTorque
 
 `0x00406840`.
-[PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#vehicle-and-bike-round-out)
+[MATCHING.md](MATCHING.md#vehicle-and-bike-round-out)
 has why v.x is scaled by the assignment that computes the factor
 (`v.x *= (s = ...)`): retail multiplies v.x by the fresh value and v.y and v.z
 by the stored copy.
@@ -206,12 +206,12 @@ by the stored copy.
 
 `0x00406ae0`. Not exact: 2381/2396 (2359 bytes of code, one pad byte and the
 4- and 5-entry jump tables at `0x00407418`/`0x00407428`; the extent matches),
-606 of 607 instructions aligned; [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) row
+606 of 607 instructions aligned; [MATCHING.md](MATCHING.md#far-near-miss-triage) row
 79 has the triage. The shape is KrustyBike's override (`0x0048e3e0`,
 KrustyBike.cpp), which retail compiles the same way:
 
 - The pose index is rounded with retail's inline-asm fistp helper
-  (FloatToIntFistp.h, [INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)).
+  (FloatToIntFistp.h, [INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)).
   It rounds under the x87 control word, to nearest-even by default, so
   `fistp(v - 0.5f)` is floor(v) except that an integral v goes to the even
   neighbour; the asm block also gives retail's ebp frame. A plain `(int)`
@@ -277,7 +277,7 @@ Emu case `bike_select_rider_pose`.
 
 `0x00407440`. Not exact: 188/485, candidate 474 bytes, 115 of 135
 instructions aligned (match_one, 2026-12-07);
-[FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) row 87 has the triage. Both clamps
+[MATCHING.md](MATCHING.md#far-near-miss-triage) row 87 has the triage. Both clamps
 are nested BikeMin/BikeMaxF calls: the crash pose is
 `BikeMin(BikeMaxF(t, 0.25), 0.75)` and the vertical-acceleration lean
 `BikeMaxF(BikeMin(a, 32.2), -32.2)` (retail tests 32.2 first, from the
@@ -301,8 +301,8 @@ declared. Emu case `bike_update_rider_pose` is clean.
 
 `0x004079c0`. Not exact: 6428/6745, candidate 6745 bytes, every call, EH state
 and x87 sequence in retail order;
-[PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#vehicle-and-bike-round-out)
-describes it and [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) row 68 has the
+[MATCHING.md](MATCHING.md#vehicle-and-bike-round-out)
+describes it and [MATCHING.md](MATCHING.md#far-near-miss-triage) row 68 has the
 triage. The shapes it needs:
 
 - BikeFindWheelKind returns early, which keeps the matched kind in a
@@ -353,7 +353,7 @@ the `impulse * invMass > step * impactAccelLimit` compare order are retail's.
 
 `0x0040a520`. Not exact: 2084/2272, candidate 2272 bytes, the same calls and
 control flow;
-[PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#vehicle-and-bike-round-out)
+[MATCHING.md](MATCHING.md#vehicle-and-bike-round-out)
 describes it. The shapes it needs:
 
 - Vec3Call and Math3D.h's out-of-line call views (Vec3SubtractCall
@@ -392,7 +392,7 @@ misreads), so this is an exchange of operands, not a renaming of slots.
   and result; push declared per branch (1555); spin, d or lenSq at function
   scope.
 - Per component (against
-  [VC6_PATTERN_CORPUS.md](VC6_PATTERN_CORPUS.md) section 6): in the airborne
+  [PATTERN_CORPUS.md](compiler/PATTERN_CORPUS.md) section 6): in the airborne
   cross retail loads spin.y before torque.z and torque.x but spin.x after
   torque.z and torque.y, so only spin.x acts like a directly stored frame
   word. A component-wise or constructed spin gives 269,
@@ -415,7 +415,7 @@ stores.
 ### ComputeRotationPivot
 
 `0x0040b600`.
-[PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#vehicle-and-bike-round-out)
+[MATCHING.md](MATCHING.md#vehicle-and-bike-round-out)
 has the shapes: the both-wheels midpoint assigns scratchVector in its own
 statement before the transform, so the transform's result reuses a dead
 temporary slot, and the one-wheel path nests the by-value out-of-line
@@ -427,7 +427,7 @@ and front locals give retail's register pair.
 ### ApplyLeanCorrection
 
 `0x0040ba30`.
-[PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#vehicle-and-bike-round-out)
+[MATCHING.md](MATCHING.md#vehicle-and-bike-round-out)
 has the shapes: the lean error goes through a float local (retail stores
 leanError before reserving `_finite`'s argument), RotateAboutPoint takes the
 pivot first, the scales go through the by-value BikeScale92, BikeCancelToward
@@ -439,7 +439,7 @@ an explicit t/r scale.
 
 `0x0040c000`. Retail rounds the decay's step count with its inline-asm fistp
 helper (FloatToIntFistp.h,
-[INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)), which also gives the
+[INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)), which also gives the
 ebp frame; it rounds to nearest-even, where an `(int)` cast truncates. The
 forms it needs, each inferred from the bytes:
 
@@ -479,7 +479,7 @@ form StoreBodyAxes keeps) VC6 loads bodyForward.z and .y before bodyUp.x in
 the y and z terms; any extra live symbol in the function (this local, a node
 or axis pointer local, or StoreBodyAxes's two parameters) gives retail's
 bodyUp.x-first order. An unused int local does not
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#31-the-cross-product-copy)).
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#31-the-cross-product-copy)).
 
 ## Rider motion-start connections
 
@@ -636,7 +636,7 @@ explain slots 78/79: the Bike and KrustyBike tables hold them too, and an
 inline copy from a header would go to the first object in link order that
 emits one, Bike.obj. They lie between KrustyBike.cpp's `__FILE__` loads, so
 they are that unit's definitions (strong inference) and live there since the
-U3 merge ([MOVING_UNITS.md](MOVING_UNITS.md)). The ten among Bike.cpp's
+U3 merge ([UNITS.md](UNITS.md#moving-units)). The ten among Bike.cpp's
 methods are Bike.cpp's definitions too and live there: copies of inline
 methods would follow Bike's constructor ([BIKE.md](#vehicles-methods)).
 Slot 92 is a `ret 8` that Character's table shares, an identical-code fold

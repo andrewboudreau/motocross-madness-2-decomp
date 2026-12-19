@@ -3,10 +3,10 @@
 `src/krusty2/Motnctrl.cpp`: the motion manager and its .VUE and .MOT loaders,
 and Character's motion playback, blending and phase sampling. Character is
 declared in `D3DIMSoultreeCharacter.h`. The unit's `__FILE__` evidence and
-bracket are in [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence):
+bracket are in [UNITS.md](UNITS.md#physics-unit-evidence):
 the functions that use `__FILE__` push the unit's string, and the others lie
-between them. Its extent is in [UNATTRIBUTED.md](UNATTRIBUTED.md) and its
-initializers in [INITIALIZERS.md](INITIALIZERS.md): the motion manager's
+between them. Its extent is in [UNITS.md](UNITS.md#unattributed-text-gap-map-and-attribution) and its
+initializers in [UNITS.md](UNITS.md#dynamic-initializers-e-and-unit-attribution): the motion manager's
 first, then mid-file the vector set of Math3D.h, which `MotionPose.h` brings
 in. The definitions follow retail order.
 
@@ -14,7 +14,7 @@ Native evidence: [MOTNCTRL.md](#character-playback-and-vue-loading) (playback, t
 helpers and the .VUE loader),
 [MOTNCTRL.md](#character-motion-start-and-its-inline-asm-conversion),
 [MOTNCTRL.md](#character-two-motion-pose-blending) and
-[GAME_BUILD.md](GAME_BUILD.md#four-pose-motion-blend).
+[BUILDING.md](BUILDING.md#four-pose-motion-blend).
 
 The `//!` tags in the source point at the entries below, which hold the
 evidence, the status and the forms tried. Scores are strict, relocations
@@ -82,7 +82,7 @@ changes most ModRM bytes. Initialising `poses` first and storing the frame
 index before the count took it from 498 to 505. Declaration and assignment
 orders do not move the permutation; they and the other forms tried are in the
 target's notes in `src/krusty2/targets.json`. Row 41 of
-[FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) has the instruction comparison.
+[MATCHING.md](MATCHING.md#far-near-miss-triage) has the instruction comparison.
 
 ### SmoothStep
 
@@ -194,7 +194,7 @@ fmul angle; fmul t`, ours `fild; fstp ffps; fld angle; fimul fps`); the frame.
 The blend loop's extrapolation calls the vector operators through the explicit
 call views, so that each step rounds to float as retail's does
 ([MOTNCTRL.md](#functional-build-review-2), which also
-has the native comparison). Row 22 of [FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md)
+has the native comparison). Row 22 of [MATCHING.md](MATCHING.md#far-near-miss-triage)
 has the frame and the call counts.
 
 Pose counts and placement (2026-12-07; BlendPose7/BlendPose7B, `L` marks the
@@ -332,7 +332,7 @@ CharacterPose constructor calls in the first interpolation, which come from
 InterpolatePose's inline expansion. The diagnosis, the forms tried and the
 native evidence are in [MOTNCTRL.md](#character-two-motion-pose-blending);
 the scratch copy that gave retail's frame is in
-[INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md#second-round-the-other-18-functions).
+[INLINE_ASM.md](compiler/INLINE_ASM.md#second-round-the-other-18-functions).
 
 Tried on 2026-12-07 (none kept; census score 0.772, 296 of 341
 aligned). Retail constructs the two poses by call (`+0x177`, `+0x182`, at
@@ -378,9 +378,9 @@ two expansions are of InterpolatePose itself, whose last five sites call
 ([MOTNCTRL.md](#characterpose-constructor-and-the-shared-inline)).
 Left: the constructor calls of [BlendFirst4](#blendfirst4) and the frame they
 make; a scratch copy with an out-of-line constructor overshoots by one pose
-([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md#second-round-the-other-18-functions)).
+([INLINE_ASM.md](compiler/INLINE_ASM.md#second-round-the-other-18-functions)).
 Behaviour, flags and emulation:
-[GAME_BUILD.md](GAME_BUILD.md#four-pose-motion-blend); the forms ruled out are
+[BUILDING.md](BUILDING.md#four-pose-motion-blend); the forms ruled out are
 in the target's notes in `src/krusty2/targets.json`.
 
 On 2026-12-07 the nine sum temporaries above were kept;
@@ -395,7 +395,7 @@ BlendFirst4 out of line at the second site.
 
 `Character::ApplyMotionBlendAtPhase(int, int, float, float)` is a reviewed-nonexact source implementation. The complete retail body is 1,011 bytes, ending with RET 16 at 0x004a9040..0x004a9042. The following 13 NOPs precede the next function at 0x004a9050. Every decoded branch stays inside that extent. Method naming and original translation-unit ownership remain provisional.
 
-Authentic VC6 emits a 988-byte method (strict 112/1011, aligned 296/341) with no extra compiler flag (the private first-interpolation helper `BlendFirst` is `inline` and expands in place, as retail's does). Both frame indices are rounded with retail's inline-asm helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)), which also gives the method retail's EBP frame; it replaced a 368-byte out-of-line conversion helper compiled with `/QIfist`. The missing CharacterPose constructor calls (retail calls 0x004a8930 twice) still change code layout and stack allocation. Before `BlendFirst` was inlined, the method was 441 bytes plus a 652-byte out-of-line helper; inlining raised match_one's aligned instructions from 34 to 128 of 341 without changing any harness result. No production source contains copied retail instructions or retail dispatch.
+Authentic VC6 emits a 988-byte method (strict 112/1011, aligned 296/341) with no extra compiler flag (the private first-interpolation helper `BlendFirst` is `inline` and expands in place, as retail's does). Both frame indices are rounded with retail's inline-asm helper `FloatToIntFistp` ([INLINE_ASM](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)), which also gives the method retail's EBP frame; it replaced a 368-byte out-of-line conversion helper compiled with `/QIfist`. The missing CharacterPose constructor calls (retail calls 0x004a8930 twice) still change code layout and stack allocation. Before `BlendFirst` was inlined, the method was 441 bytes plus a 652-byte out-of-line helper; inlining raised match_one's aligned instructions from 34 to 128 of 341 without changing any harness result. No production source contains copied retail instructions or retail dispatch.
 
 Retail's two 0x004a8930 calls sit right after the hasPose store at the top of the pose loop, the same shape as Motnctrl.cpp's BlendPose7 unused locals. Tried and rejected (linked masked score 0.793 unchanged unless noted): one to four unused CharacterPose locals in the call-form `BlendFirst` (VC6 still emits no constructor call) and `BlendFirst` rewritten in BlendPose7's operator form (0.575, 390 instructions).
 
@@ -403,7 +403,7 @@ Retail's two 0x004a8930 calls sit right after the hasPose store at the top of th
 
 ### CharacterPose constructor and the shared inline
 
-0x004a8930 (`mov eax, ecx; ret`, exact in config/vc6_calibration.json) is CharacterPose's implicit constructor, non-trivial only because `Vec3() {}` is user-declared. All 15 retail calls are in Motnctrl.cpp's extent: slot 7 0x004a70c0 (0x004a71ef, 0x004a71fb, 0x004a77f1, 0x004a77fd, 0x004a7809, 0x004a7815), this method (0x004a8dc7, 0x004a8dd2) and 0x004a9050 (0x004a92b0, 0x004a92bb, 0x004a92c6, 0x004a9546, 0x004a9551, 0x004a955c, 0x004a9567). The only other aligned `8b c1 c3` body, 0x0051eae0 (ChatInput::GetLine), is a separate copy, so the body is not folded across units. Confirmed by compilation: a declared, out-of-line `CharacterPose()` defined in Motnctrl.cpp is wrong. AdvanceMotion 0x004a6bb0 and InterpolatePose 0x004a8470 construct their pose locals without a call, and that variant drops AdvanceMotion from exact 1293/1293 to 164/1295. An explicitly `inline` constructor defined later in the unit is byte-identical to the implicit one. So retail's calls are the inline constructor emitted out of line once the caller's inline budget ([VC6_INLINE_BUDGET](VC6_INLINE_BUDGET.md)) runs out.
+0x004a8930 (`mov eax, ecx; ret`, exact in config/vc6_calibration.json) is CharacterPose's implicit constructor, non-trivial only because `Vec3() {}` is user-declared. All 15 retail calls are in Motnctrl.cpp's extent: slot 7 0x004a70c0 (0x004a71ef, 0x004a71fb, 0x004a77f1, 0x004a77fd, 0x004a7809, 0x004a7815), this method (0x004a8dc7, 0x004a8dd2) and 0x004a9050 (0x004a92b0, 0x004a92bb, 0x004a92c6, 0x004a9546, 0x004a9551, 0x004a955c, 0x004a9567). The only other aligned `8b c1 c3` body, 0x0051eae0 (ChatInput::GetLine), is a separate copy, so the body is not folded across units. Confirmed by compilation: a declared, out-of-line `CharacterPose()` defined in Motnctrl.cpp is wrong. AdvanceMotion 0x004a6bb0 and InterpolatePose 0x004a8470 construct their pose locals without a call, and that variant drops AdvanceMotion from exact 1293/1293 to 164/1295. An explicitly `inline` constructor defined later in the unit is byte-identical to the implicit one. So retail's calls are the inline constructor emitted out of line once the caller's inline budget ([INLINE_BUDGET](compiler/INLINE_BUDGET.md)) runs out.
 
 Strong inference: retail's first interpolation here, 0x004a9050's two, and slot 7's BlendPose7/BlendPose7B are in-place expansions of one inline function, InterpolatePose. The evidence is that each caller expands its first site or sites and calls the out-of-line copy 0x004a8470 for the rest. This method expands 1 of 3 sites, 0x004a9050 2 of 7, slot 7 2 of 5 and AdvanceMotion 1 of 1. The expansions call 0x005087b0 for normalisation (InterpolatedUnitVector out of line). The expansions' pose locals are where the constructor calls come from:
 
@@ -521,7 +521,7 @@ extent is **81 bytes**, ending with `ret 8` at `0x4a8c3e`; fifteen NOPs separate
 it from the next method at `0x4a8c50`. The method name remains provisional.
 The source is **strict exact**: authentic VC6 SP3 emits all 81 bytes and
 relocations of retail. It needs no extra compiler flag. Its conversion is retail's inline-asm `fistp`
-helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)).
+helper `FloatToIntFistp` ([INLINE_ASM](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)).
 
 ### Behavior and receiver
 
@@ -553,7 +553,7 @@ Retail's `fld dword ptr [ebp+0xc]; mov eax, dword ptr [ebp-4]; fistp dword
 ptr [eax]` is the expansion of the developers' inline-asm helper, written here
 as `FloatToIntFistp((motion->frameCount - 1) * phase - 0.5f, &frame)`. The helper
 is shared with 24 other retail functions; its evidence and the measurements are in
-[INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md).
+[INLINE_ASM](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper).
 
 The position is the helper's argument expression and `frame` is only its
 destination, so VC6 takes `&frame` (retail's `lea eax, [ebp + 8]`) before it
@@ -640,7 +640,7 @@ rider connections preserve complete caller bytes under the two documented
 symbol substitutions. The blend
 method at `0x4a8c50` ([the blend](#character-two-motion-pose-blending)) and
 the four-pose method at `0x4a9050`
-([GAME_BUILD](GAME_BUILD.md#four-pose-motion-blend)) are separate candidates.
+([BUILDING](BUILDING.md#four-pose-motion-blend)) are separate candidates.
 Startup, full animation and racing remain separate validation gates.
 
 ```powershell
@@ -694,7 +694,7 @@ rotation matrix directly.
 The three explicit vector call views also occur in canonical motion,
 Soultree, Vehicle and BVH source. Their complete strict implementations now
 live in `src/krusty2/VectorCalls.cpp`; both native playback and pose
-tests link that actual production object. See [the provider proof](VECTOR_CALLS.md).
+tests link that actual production object. See [the provider proof](VECTORCALLS.md).
 
 ### Native comparison
 
@@ -754,7 +754,7 @@ python tools/build_game.py -j6
 Before the game linked, the motion unit removed two missing names and introduced
 none. Its admission and the later vector-provider integration preserved all
 prior strict matches; both near-miss comparisons reported zero drops. The
-current composition is in [GAME_BUILD.md](GAME_BUILD.md#current-state).
+current composition is in [BUILDING.md](BUILDING.md#current-state).
 
 The status, the source shapes and the forms tried of each function, among them
 SmoothStep's float copy and RotatePose's forms, are in the sections above.

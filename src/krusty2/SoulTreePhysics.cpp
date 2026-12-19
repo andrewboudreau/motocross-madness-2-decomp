@@ -449,7 +449,7 @@ void SoultreePhysicsBaseObject::ApplyStaticContactImpulse(const Vec3* normal, co
 }
 
 // The cross product through the constructor, each first product bracketed.
-//! codegen: the bracketed first products -> VC6_OPERAND_ORDER.md#31-the-cross-product-copy
+//! codegen: the bracketed first products -> compiler/OPERAND_ORDER.md#31-the-cross-product-copy
 static inline Vec3 SoultreeCrossCtor(const Vec3& a, const Vec3& b)
 {
     return Vec3((a.y * b.z) - a.z * b.y, (a.z * b.x) - a.x * b.z, (a.x * b.y) - a.y * b.x);

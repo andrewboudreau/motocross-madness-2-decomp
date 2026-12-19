@@ -130,7 +130,7 @@ All of them agree with retail under `tools/emu_diff.py` (`radar_draw_racers`,
 ### Not reconstructed
 
 - **Inline-asm float-to-int.** `0x00518f30`, `0x0051af00` and `0x0051b070`
-  round with retail's inline-asm `fistp` helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)).
+  round with retail's inline-asm `fistp` helper `FloatToIntFistp` ([INLINE_ASM](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)).
   `0x00518f30` (NameOverlay slot 10, the name-tag fade) is strict exact in
   `src/krusty2/TrackOverlay.cpp` and a calibration target.
   `0x0051b070` (`DropTextOverlay::Tick`) is strict exact in the unit
@@ -180,7 +180,7 @@ All of them agree with retail under `tools/emu_diff.py` (`radar_draw_racers`,
 `0x005194b0`, exact. The loader's LOGFONT sits below the two rectangles
 (retail's frame) once the face-name copy is written in each branch: the
 second `lfFaceName` address use raises its uses per byte above the
-rectangles' (docs/VC6_FRAME_LAYOUT.md fact 2). Retail stores lfItalic and
+rectangles' (docs/compiler/FRAME_LAYOUT.md fact 2). Retail stores lfItalic and
 lfHeight after the other fields and the source rectangle's top/bottom
 before left/right; the source writes them in that order.
 
@@ -266,7 +266,7 @@ product order (target size * scale * x), the LOGFONT bytes, the face and
 weight choice (700 or 500 from gui+0x3d4, italic from gui+0x3d8, "" at
 `0x00577738` without a gui) and the failure path. Retail rounds both
 coordinates with its inline-asm fistp helper (`0x0051af3e`, `0x0051af64`;
-[INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)): floor of the value apart
+[INLINE_ASM](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)): floor of the value apart
 from exact ties, under the current rounding mode. The helper also gives the
 function its ebp frame. Differentially tested with
 `tools/emu_cases/drop_text_setup.py`.
@@ -292,7 +292,7 @@ field order alone, 335/361 with the two copies alone).
 `0x0051b070` (slot 10, ret 4), exact (123/123). It runs the base update
 with the game's frame time (TrackGame +0x2f0, not the argument). Retail
 rounds the drop with its inline-asm fistp helper applied to (value - 0.5)
-(`0x0051b0c3`; [INLINE_ASM_FLOATTOINT](INLINE_ASM_FLOATTOINT.md)):
+(`0x0051b0c3`; [INLINE_ASM](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)):
 floor(value) except that exact integers round to the even neighbour, under
 the current rounding mode. dropSeconds near zero can push the drop outside
 int (or to an infinity or NaN at zero), where the 32-bit store gives
@@ -307,7 +307,7 @@ frame rate, 0x34 and 0x33 (full stop, comma) zoom. Retail quirk: it tests
 same value; the identical if/else keeps that test. The dead test stays only
 with the scale written `(mapRadius / 180.0f) / zoom`: the parenthesised
 first quotient schedules the fld/fmul/fidiv before it, as retail does
-(docs/VC6_OPERAND_ORDER.md section 3).
+(docs/compiler/OPERAND_ORDER.md section 3).
 
 ### RadarOverlay::DrawRacers
 
@@ -538,7 +538,7 @@ The forms tried for each function are in its entry under
 k-scan: compiled behind 0..63 prepended typedefs, 0x00519a20,
 0x0051bed0, 0x0051c4f0, 0x0051c720, 0x0051d730, 0x0051e3f0 have the same
 code at every count, so their differences are not a declaration-count
-effect (docs/VC6_OPERAND_ORDER.md section 2).
+effect (docs/compiler/OPERAND_ORDER.md section 2).
 
 ## StatsOverlay standings drawing
 

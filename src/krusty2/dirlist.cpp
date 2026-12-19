@@ -32,7 +32,7 @@ inline void DirectoryEntry::Set(const char* fileName, unsigned int fileAttribute
 }
 
 // The drive list TrackGameMode's constructor allocates.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 DriveList::DriveList()
 {
     drives = NULL;
@@ -295,7 +295,7 @@ int DirectoryList::Contains(const char* name)
 }
 
 // The entry count.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 int DirectoryList::GetCount()
 {
     return count;

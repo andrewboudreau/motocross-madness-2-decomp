@@ -5,9 +5,9 @@ The source compiles and links into a Windows `mcm2.exe`; the status below says
 how much of it is byte-for-byte equal to retail.
 
 [Where things stand](docs/HANDOFF.md) · [Finish plan](docs/ROADMAP.md) ·
-[Decompilation progress](docs/DECOMPILATION_PROGRESS.md) ·
-[Matching guide](docs/VC6_MATCHING.md) ·
-[Setup](docs/TOOLCHAIN.md) · [Codex Cloud](docs/TOOLCHAIN.md#codex-cloud) ·
+[Decompilation progress](docs/STATUS.md) ·
+[Matching guide](docs/MATCHING.md) ·
+[Setup](docs/BUILDING.md) · [Codex Cloud](docs/BUILDING.md#codex-cloud) ·
 [Agent workflow](AGENTS.md) ·
 [Zero to Hero slides](https://andrewboudreau.github.io/motocross-madness-2-decomp/presentations/zero-to-hero/)
 
@@ -27,7 +27,7 @@ byte-for-byte equal to retail; 161 functions still differ.
 
 Calibration and the physics runner count selected targets, not the whole game;
 the linked census is the whole-game figure
-([progress](docs/DECOMPILATION_PROGRESS.md)). [HANDOFF.md](docs/HANDOFF.md)
+([progress](docs/STATUS.md)). [HANDOFF.md](docs/HANDOFF.md)
 gives the current gates and how to reproduce them, and
 [ROADMAP.md](docs/ROADMAP.md) what is left.
 <!-- end status -->
@@ -36,7 +36,7 @@ gives the current gates and how to reproduce them, and
 
 1. Put your copy of the Motocross Madness 2 trial (the folder with
    `mcm2.exe`) in `work/game/MCM2demov2`.
-2. Install VC6 ([TOOLCHAIN.md](docs/TOOLCHAIN.md)).
+2. Install VC6 ([BUILDING.md](docs/BUILDING.md)).
 3. Run `python runtime/build.py --stage work/run/demo`
 4. Run `work/run/demo/mcm2.exe`. Accept the license, then click OK.
 
@@ -76,12 +76,12 @@ Each run keeps its objects, compiler logs, import libraries and linker log in
 a fresh `work/game-build/build-*` directory. `work/game-build/latest.json`
 records the last result. The build uses no retail code and no address bindings
 to resolve symbols. To run the executable, stage it next to the demo's data
-with the runtime shim. [Source build](docs/GAME_BUILD.md) says how, what is
+with the runtime shim. [Source build](docs/BUILDING.md#building-the-game-from-c) says how, what is
 still missing, and what has been verified live.
 
 ## Run matching checks
 
-Install private inputs using [TOOLCHAIN.md](docs/TOOLCHAIN.md), then:
+Install private inputs using [BUILDING.md](docs/BUILDING.md), then:
 
 ```bash
 python3 tools/with_private_env.py -- make analyze
@@ -95,17 +95,27 @@ The private bundle already contains the EXE; it does not need the full installer
 Native Windows commands are in the setup guide. VC6 is the matching authority;
 clang checks exercise ABI/tooling only. Public CI runs input-free tests.
 
-## Reconstruction guides
+## Documentation
 
-- [Class/layout evidence](docs/CLASS_MODEL.md)
-- [FollowCamera](docs/FOLLOW_CAMERA.md)
-- [Code and library ownership](docs/PROVENANCE.md)
-- [CRT identity and address atlas](docs/VC6_CRT_ATLAS.md)
-- [Allocation accounting](docs/ALLOCATION.md)
-- [Category/source navigation](docs/CATEGORIES.md)
-- [Terrain cleanup and category lifetimes](docs/CATEGORY_PILOTS.md)
-- [EcoSystem](docs/ECOSYSTEM.md)
-- [External references](docs/REFERENCES.md)
+- [BUILDING.md](docs/BUILDING.md): private inputs, the toolchain, the checks,
+  and building and running the game from source.
+- [STATUS.md](docs/STATUS.md) (generated) and [REBUILD_GAPS.md](docs/REBUILD_GAPS.md):
+  how much is reconstructed and what a full rebuild still lacks.
+- [NONEXACT.md](docs/NONEXACT.md) (generated): every function that is not byte
+  exact, with its accepted reason.
+- [MATCHING.md](docs/MATCHING.md): the compiler profiles, the source-shape
+  levers, the far-miss triage and the behaviour proofs.
+- [UNITS.md](docs/UNITS.md): the retail units, their order and layout, moving
+  code between them, initializers and unattributed code.
+- [EVIDENCE.md](docs/EVIDENCE.md): classes, categories, library ownership,
+  published sources and external references.
+- [NAMING.md](docs/NAMING.md) and [SOURCE_STYLE.md](docs/SOURCE_STYLE.md): names
+  and their evidence tiers; how the source is written and linted.
+- [docs/compiler/](docs/compiler/): how VC6 SP3 compiles this code (operand
+  order, frame layout, zero register, inline budget, inline asm, precompiled
+  headers, the CRT atlas).
+- One doc per original unit, such as [TERRAIN.md](docs/TERRAIN.md) or
+  [FOLLOW_CAMERA.md](docs/FOLLOW_CAMERA.md).
 
 Do not commit game data, Microsoft toolchain files, generated objects, private
 bundle URLs or tokens. Keep private inputs in ignored directories or an external

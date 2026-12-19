@@ -33,7 +33,7 @@ Vec3* Vec3ScaleCall(Vec3* out, const Vec3* v, float s)
 
 // a . b: the x and y products summed, then z. Math3D.h's inline DotProduct
 // sums in another order.
-//! codegen: the x and y products bracketed -> VECTOR_CALLS.md#explicit-output-vector-providers
+//! codegen: the x and y products bracketed -> VECTORCALLS.md#vectorcallscpp-explicit-output-vector-providers
 float Vec3DotCall(const Vec3* a, const Vec3* b)
 {
     return a->z * b->z + (a->x * b->x + a->y * b->y);

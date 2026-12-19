@@ -77,7 +77,7 @@ overriding slots 0 and 10 (Tick, which reads the camera at
 RenderTarget+0x08); its destructor is compiler-generated. Its code sits at
 `0x004fb1e0..0x004fb2ab`, after the Shock family and before soultree.cpp
 (first xref `0x004fdb7d`); the unit name is unattested
-([UNATTRIBUTED.md](UNATTRIBUTED.md)). QuarryStuntEvent.cpp's loader
+([UNITS.md](UNITS.md#unattributed-text-gap-map-and-attribution)). QuarryStuntEvent.cpp's loader
 creates it (line 744).
 
 ## Data
@@ -101,7 +101,7 @@ The header reader `0x0043d230`, exact. Its three argument stores must come
 in the order group, stream, baseOffset: VC6 hands the dead argument slots
 out in the order of the arguments' first use, and that order homes `flags`
 in the group slot, the face pointer in the stream slot and the face counter
-in the baseOffset slot ([VC6_FRAME_LAYOUT.md](VC6_FRAME_LAYOUT.md)).
+in the baseOffset slot ([FRAME_LAYOUT.md](compiler/FRAME_LAYOUT.md)).
 
 ### Cube::LoadTexture
 

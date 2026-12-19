@@ -20,7 +20,7 @@ writes.
 The BackgroundImage callees (SetRegionRect 0x00404240, ReleaseDc 0x00404c80 and
 MarkRegionPending 0x00404cb0) are leaves and run natively. Modelled: the surfaces' COM
 GetDC (+0x44, stores a per-surface DC) and ReleaseDC (+0x68), both __stdcall, logged.
-New in the 2026-11-29 far-miss triage (docs/FAR_MISS_TRIAGE.md).
+New in the 2026-11-29 far-miss triage (docs/MATCHING.md).
 """
 RETAIL_VA = 0x004049d0
 SYMBOL = '?GetDc@BackgroundImage@@QAEHPAPAXPAUCameraRect@@HHPAH21@Z'

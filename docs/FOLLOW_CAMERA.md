@@ -87,7 +87,7 @@ native behavioral boundary are documented in
 Slot 70 saves the previous state/parameter before entering literal state 5 and
 restores them on disable. Slot 72 increments/wraps the index, selects a table
 value, stores it at +0x244 and calls slot 71. Reproduce with the
-[calibration/profile commands](VC6_MATCHING.md).
+[calibration/profile commands](MATCHING.md).
 
 ## Camera, PCCamera and ShadowCamera
 
@@ -503,7 +503,7 @@ inline boundary is the difference: 19 calls against 18.
 In the candidate `Vec3Normalize` (`0x005087b0`) normalises a copy out of line,
 and one cross product is written inline; which source shape gives retail's
 inline boundary is the open question
-([FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md), row 73).
+([MATCHING.md](MATCHING.md#far-near-miss-triage), row 73).
 
 On 2026-12-07 the up vector became a named local normalised in place,
 `Vec3 up = FollowCameraCross(direction, side); up = Vec3Normalize(up);`.
@@ -532,7 +532,7 @@ at 0x27f and 0x7f. Tried at the same time, none taken:
 Slot 46 (`0x004654e0`) expands the two cross products of its up vector
 inline, with the first products bracketed: that puts each `fsubp` between
 the load and the store of the previous component's copy, as retail does
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) section 3). Its normalisation
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md) section 3). Its normalisation
 calls the out-of-line dot product and scale helpers (Math3D.h's call views
 describe the same addresses); retail does not expand them there.
 
@@ -670,7 +670,7 @@ written `scaled->x *= (range *= 0.25f)`. Retail's reach product takes x as
 `fld x; fmul st(1)`, which VC6 emits only when nothing stored
 `direction.x` directly earlier in the function. The short range takes x as
 `fld st(0); fmul x`, the form of an assignment expression's first use
-(docs/VC6_PATTERN_CORPUS.md section 6, rules 5 and 6).
+(docs/compiler/PATTERN_CORPUS.md section 6, rules 5 and 6).
 The `Length` helper it inlines sums the squares as `(x*x) + y*y + z*z`, as
 retail does.
 

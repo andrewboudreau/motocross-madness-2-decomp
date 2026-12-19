@@ -711,7 +711,7 @@ def main(argv=None) -> int:
 
     vc6_root = os.environ.get('VC6_ROOT')
     if not vc6_root:
-        ap.error('set VC6_ROOT (docs/TOOLCHAIN.md)')
+        ap.error('set VC6_ROOT (docs/BUILDING.md)')
     if bool(args.old_dir) != bool(args.new_dir):
         ap.error('--old-dir and --new-dir go together')
     work = ROOT / 'work/objproof' / args.tag

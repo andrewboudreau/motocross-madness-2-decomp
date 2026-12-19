@@ -13,7 +13,7 @@ names follow the Win32 calls that fill them.
 
 - The drive list (no RTTI; 8 bytes; TrackGameMode's constructor calls its
   folded two-field constructor at `0x005221d2` and Rescan at `0x005221e7`,
-  [STARTUP_LIST_CONSTRUCTORS.md](STARTUP_LIST_CONSTRUCTORS.md)):
+  [PARSER.md](PARSER.md#startup-list-constructors)):
   `GetLogicalDriveStringsA`, `GetDriveTypeA` and, for fixed and CD-ROM
   drives, `GetVolumeInformationA` fill 0x10c-byte entries (root, type,
   volume name). TrackGameMode's FindCdDirectory `0x00523bf0` looks for the
@@ -48,7 +48,7 @@ byte load (`mov al`, eax known zero) instead of retail's `and eax, 0xff`.
 The linker folded this body (/OPT:ICF) into FontTexture.cpp's identical
 `mov eax, [ecx + 4]; ret` at `0x004673b0`, which SelectGamePicProcs.cpp
 calls, so its place in dirlist.cpp is not known; it stays where the class
-declares it ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#definition-order)).
+declares it ([UNITS.md](UNITS.md#definition-order)).
 
 ### CombinedDirectoryList::Scan
 

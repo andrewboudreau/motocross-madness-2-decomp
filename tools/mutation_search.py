@@ -10,7 +10,7 @@ over the template with authentic VC6.
 
 The whitelist holds edits a developer plausibly writes either way; nothing
 else is generated (no dummy statements, `volatile`, no-op casts, `#pragma` or
-dead code; the no-compiler-gaming rule of docs/VC6_MATCHING.md):
+dead code; the no-compiler-gaming rule of docs/MATCHING.md):
 
   commute    operand order of a commutative `+ * == != & | ^` (never call
              arguments); a left operand of the same precedence keeps the

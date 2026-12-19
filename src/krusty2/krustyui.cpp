@@ -97,7 +97,7 @@ static inline float RandomUnit()
 }
 
 // The GUI's progress callback: saves the profile.
-//! order: before Create, which needs the declaration -> ORIGINAL_UNITS.md#definition-order
+//! order: before Create, which needs the declaration -> UNITS.md#definition-order
 void GuiProgressCallback()
 {
     LpGame->mode.SaveProfile();

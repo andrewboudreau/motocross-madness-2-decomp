@@ -9,8 +9,8 @@ classes add them (`src/krusty2/ParticleEmitters.h`, defined in
 
 Particles.cpp is confirmed by its `__FILE__` string. The emitters' unit and
 its name are inferred, and whether SteamParticleEmitter heads Particles.cpp
-is open; [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md) and
-[UNATTRIBUTED.md](UNATTRIBUTED.md) hold the evidence. The emitters'
+is open; [UNITS.md](UNITS.md) and
+[UNITS.md](UNITS.md#unattributed-text-gap-map-and-attribution) hold the evidence. The emitters'
 construction and caller connections are in
 [PARTICLES.md](#particle-emitter-construction-and-spark-positioning).
 
@@ -86,8 +86,8 @@ Exact, with DirtChunk's two shapes
 ### The vector constants
 
 The unit's own zero vector and unit axes, which nothing reads; they close
-the four emitter classes ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md),
-[INITIALIZERS.md](INITIALIZERS.md)). Each is copy-initialised from a
+the four emitter classes ([UNITS.md](UNITS.md),
+[UNITS.md](UNITS.md#dynamic-initializers-e-and-unit-attribution)). Each is copy-initialised from a
 constructor call, which gives retail's stack temporary and copy.
 
 ## Particles.cpp
@@ -96,7 +96,7 @@ constructor call, which gives retail's stack temporary and copy.
 
 A near miss: masked 803 of 2287 bytes, aligned 713 of 773 instructions
 (2026-12-09; 2460 bytes compiled, census score 0.774). It rounds with the
-inline-asm fistp helper ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)).
+inline-asm fistp helper ([INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)).
 Retail has the same normalize inlined twice, keeping unit vectors as they
 are; Particles.cpp writes it out as ParticleFrameNormalize, taking the vector
 by reference.
@@ -283,7 +283,7 @@ vector-add fingerprint. Old fingerprints were reproduced before updating only
 the verified symbol names. At this slice both global matrices preserved every
 previous strict result, full extent and partial score after explicit source-path
 migration: 3,023/3,034 calibration and 1,086/1,162 physics comparisons were
-strict. [Current build status](GAME_BUILD.md#source-built-run-status) tracks
+strict. [Current build status](BUILDING.md#source-built-run-status) tracks
 runtime gates.
 
 ```powershell

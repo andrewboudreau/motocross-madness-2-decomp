@@ -59,7 +59,7 @@ from memory, not checked against a listing): an inner do/while retries
 sets `DPERR_OUTOFMEMORY` (0x8007000e), and an outer do/while runs while the
 result succeeds. VC6 threads the constant results through the two loop tests,
 which gives retail's single buffer load at the loop head and its jumps
-(docs/PUBLISHED_SOURCES.md). Retail differs from the sample in keeping the
+(docs/EVIDENCE.md#published-sources). Retail differs from the sample in keeping the
 buffer and its size in file statics, in its NULL checks and in handing every
 message of 4 or more bytes to one dispatcher.
 

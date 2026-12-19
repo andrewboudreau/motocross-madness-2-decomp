@@ -23,7 +23,7 @@ struct ShockVec3 {
     ShockVec3& operator+=(const ShockVec3& o) { x += o.x; y += o.y; z += o.z; return *this; }
 };
 
-//! codegen: the x and y products bracketed -> VC6_OPERAND_ORDER.md#11-written-order-and-reassociation
+//! codegen: the x and y products bracketed -> compiler/OPERAND_ORDER.md#11-written-order-and-reassociation
 inline float ShockDot(const ShockVec3& a, const ShockVec3& b) { return a.z * b.z + (a.x * b.x + a.y * b.y); }
 
 // The out-of-line vector calls, the same functions Math3D.h declares for Vec3
@@ -33,7 +33,7 @@ ShockVec3 ShockScaleCall(const ShockVec3& v, float s);
 ShockVec3 ShockAddCall(const ShockVec3& a, const ShockVec3& b);
 float ShockLength(const ShockVec3& v);                                       // 1.0 when |v|^2 == 1, else FastSqrt
 
-//! codegen: the first products bracketed -> VC6_OPERAND_ORDER.md#31-the-cross-product-copy
+//! codegen: the first products bracketed -> compiler/OPERAND_ORDER.md#31-the-cross-product-copy
 inline ShockVec3 ShockCross(const ShockVec3& a, const ShockVec3& b)
 {
     return ShockVec3((a.y * b.z) - a.z * b.y, (a.z * b.x) - a.x * b.z, (a.x * b.y) - a.y * b.x);

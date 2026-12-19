@@ -95,9 +95,9 @@ functions into the game.
 ## The rest of Shock.cpp
 
 The unit's attribution is in
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence). Bike, Vehicle and
+[UNITS.md](UNITS.md#physics-unit-evidence). Bike, Vehicle and
 Tire use the Shock, InlineShock and RotatingShock declarations in
-`src/krusty2/Suspension.h`; [GAME_BUILD.md](GAME_BUILD.md) lists the
+`src/krusty2/Suspension.h`; [BUILDING.md](BUILDING.md#building-the-game-from-c) lists the
 ShockNode and `Shock*Call` link aliases.
 
 - InlineShock::SolveContact `0x004fa400` is exact with the projection written

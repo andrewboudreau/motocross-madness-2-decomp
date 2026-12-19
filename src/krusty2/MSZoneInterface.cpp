@@ -73,7 +73,7 @@ struct ZoneScoreInterface {
 
 // MSZoneInterfaceBase's constructor, which TrackGame::CreateGameObjects runs
 // on the networkGameObject it allocates.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 MSZoneInterfaceBase::MSZoneInterfaceBase()
 {
     directPlay = NULL;

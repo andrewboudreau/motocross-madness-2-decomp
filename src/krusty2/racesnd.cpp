@@ -44,7 +44,7 @@ void RaceSound::Enable()
     GameObject::Enable();
 }
 
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 int RaceSound::OnActivate()
 {
     GameObject::OnActivate();
@@ -52,7 +52,7 @@ int RaceSound::OnActivate()
 }
 
 // KrustyBike reports its contact impulses here; the race sound ignores them.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 void RaceSound::NotifyContactImpulse(void*, float, int)
 {
 }

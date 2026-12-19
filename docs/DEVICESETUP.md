@@ -87,7 +87,7 @@ Source forms that mattered:
 1006-byte candidate). It is the DirectX SDK's GetDXVersion sample
 (`GetDXVer.cpp`): the DirectX 6 body with the DirectX 7 SDK's DirectDraw7
 test. The sample text is external context recalled from memory, not from a
-copy; see [PUBLISHED_SOURCES](PUBLISHED_SOURCES.md). The retail strings
+copy; see [EVIDENCE](EVIDENCE.md#published-sources). The retail strings
 `DINPUT.DLL`, `DirectInputCreateA`, `DDRAW.DLL`, `DirectDrawCreate` and
 `DirectDrawCreateEx` (`0x00568d44..0x00568d98`) and the matched code are
 the evidence.

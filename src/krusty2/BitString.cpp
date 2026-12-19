@@ -302,7 +302,7 @@ void GR_BitString::Invert()
 // Reads the next `count` (0..32) bits of the sequential reader,
 // eagerly loading the next word when the current one runs out. It never
 // reads `this`.
-//! asm -> INLINE_ASM.md#gr_bitstringreadbits-0x00423ef0
+//! asm -> compiler/INLINE_ASM.md#gr_bitstringreadbits-0x00423ef0
 unsigned int GR_BitString::ReadBits(int count)
 {
     unsigned int result;

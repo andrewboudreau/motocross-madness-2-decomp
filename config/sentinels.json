@@ -8,7 +8,7 @@
       "size": 3173,
       "symbol": "?Render3D@Terrain@@UAEHXZ",
       "expected": [3173, 3173],
-      "window": "Declaration-count window (count modulo 64): outside it the two global loads before the Total sum swap (docs/VC6_OPERAND_ORDER.md section 2, src/krusty2/targets.json). The 2026-11-25 UnknownTimer retry moved it out (docs/NAMING.md, UnknownTimer row)."
+      "window": "Declaration-count window (count modulo 64): outside it the two global loads before the Total sum swap (docs/compiler/OPERAND_ORDER.md section 2, src/krusty2/targets.json). The 2026-11-25 UnknownTimer retry moved it out (docs/NAMING.md, UnknownTimer row)."
     },
     {
       "name": "FillFileList",
@@ -62,7 +62,7 @@
       "size": 6112,
       "symbol": "?QuerySegmentObstacles@@YAHPAUVec3@@MHHPAPAVCollisionObject@@M00PAMH@Z",
       "expected": [6063, 6112],
-      "window": "Nonexact either way (a frame-only near miss): two typedef-equivalents more ahead of it, as BaseObject::GetRefCount or GameObject::Step inline in its header give, change its frame as well (docs/ORIGINAL_UNITS.md#header-arrangement)."
+      "window": "Nonexact either way (a frame-only near miss): two typedef-equivalents more ahead of it, as BaseObject::GetRefCount or GameObject::Step inline in its header give, change its frame as well (docs/UNITS.md#header-arrangement)."
     }
   ]
 }

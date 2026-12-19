@@ -11,7 +11,7 @@
 // forward is the axis), pitched about x and yawed about y. SceneManager passes
 // (heading, pitch, 0); KrustyBike passes a racer's (roll, pitch, yaw). Returns
 // 0 when either pointer is null.
-//! codegen: the pitch step split in two, the last yaw step's products bracketed -> PHYSICS_MATH.md#orientationaxesfromangles
+//! codegen: the pitch step split in two, the last yaw step's products bracketed -> MECHANICS.md#orientationaxesfromangles
 int OrientationAxesFromAngles(Vector3* forward, Vector3* up, float yaw, float pitch, float roll)
 {
     if (!up || !forward) {

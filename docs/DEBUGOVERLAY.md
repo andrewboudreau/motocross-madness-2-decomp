@@ -3,7 +3,7 @@
 These are the units between D3DIMSoulTree.CPP and dirlist.cpp. The two
 physics units in the same stretch, D3DIMSoultreeMotnctrl.cpp and
 D3DIMSoultreeShadow.cpp, are validated by the physics runner; see
-[PHYSICS_VALIDATION](PHYSICS_VALIDATION.md).
+[MATCHING](MATCHING.md#physics-reconstruction-and-verification).
 
 | Unit | Extent | Where |
 |---|---|---|
@@ -139,4 +139,4 @@ ReleaseDC failures as their own `return 0` with the tail written
 
 k-scan: compiled behind 0..63 prepended typedefs, 0x00447a00 has the
 same code at every count, so its difference is not a declaration-count
-effect (docs/VC6_OPERAND_ORDER.md section 2).
+effect (docs/compiler/OPERAND_ORDER.md section 2).

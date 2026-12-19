@@ -21,7 +21,7 @@ brush +0x20c, caret rectangle +0x214. GetWidth is slot 61. LpGame 0x0056e26c: di
 Callees are replayed. Modelled: GetWidth (case-chosen widths), DrawImage (writes the
 redraw count through its pointer argument), BeginControlDraw (case-chosen result, a fake
 DC and `more` set for the first passes only, so the loop ends). New in the 2026-11-29 far-miss
-triage (docs/FAR_MISS_TRIAGE.md).
+triage (docs/MATCHING.md).
 """
 RETAIL_VA = 0x004738a0
 SYMBOL = '?Draw@UIEditBox@@UAEHXZ'

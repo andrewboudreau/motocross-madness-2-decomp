@@ -75,7 +75,7 @@ Function and member names in `Net.h` are provisional (tier 3) unless noted:
 - NetPendingList's constructor is `0x004aae20`, the one-dword-zero body that
   identical-code folding shares with other files' one-pointer constructors
   (ParserList's and GroundFogableObject's;
-  [STARTUP_LIST_CONSTRUCTORS.md](STARTUP_LIST_CONSTRUCTORS.md)).
+  [PARSER.md](PARSER.md#startup-list-constructors)).
 - `Game.cpp` line 979 allocates the 0x128-byte NetworkInterface into
   Game+0x08.
 - DirectPlay calls go through decoded vtable slot offsets on hand-declared
@@ -150,7 +150,7 @@ before the loop is.
 
 `0x004aced0`, 370 bytes: strict 361/370 (re-measured 2026-12-07), no slot
 differences (class c of
-[VC6_FRAME_LAYOUT.md](VC6_FRAME_LAYOUT.md#applied-to-the-scan-of-every-near-miss)),
+[FRAME_LAYOUT.md](compiler/FRAME_LAYOUT.md#applied-to-the-scan-of-every-near-miss)),
 diagnosed in [NONEXACT.md](NONEXACT.md#netcpp). Every ring slot is addressed
 through `MessageAt`, a byte offset into the received messages: `messages +
 offset` (offset = index * sizeof) gives retail's `[eax+edi+4]` SIB order

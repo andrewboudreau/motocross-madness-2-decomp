@@ -245,7 +245,7 @@ it `//! codegen`.
 
 Retail rounds with its inline-asm fistp helper at `0x0048d221` and
 `0x0048d33a`, written as `FloatToIntFistp`
-([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)), which also gives
+([INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)), which also gives
 ShowValue its ebp frame. Audited against the retail disassembly on
 2026-11-11: no behavioural difference (places, the -1 sentinels, the hundred
 rounding, the digit-model indexing, the 1.05 threshold, the multiplier*10

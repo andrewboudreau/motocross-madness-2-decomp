@@ -12,7 +12,7 @@ and included by `TextureMap.h`.
   - After it: the shadow fill, `src/krusty2/FillTriangle.cpp`. The edge
     constructor `0x00461d60` (to `0x00461e58`, `ret 0xc`) has an ebp frame
     and two inline-asm floor-division blocks (`FloorDivMod`, see
-    [INLINE_ASM.md](INLINE_ASM.md)); it is strict exact. The rasteriser
+    [INLINE_ASM.md](compiler/INLINE_ASM.md)); it is strict exact. The rasteriser
     `0x00461e60` is compiled C (esp frame, `test` zero checks, switch jump
     tables) and a near miss.
 - There is no `__FILE__` literal and no RTTI. The file name and every

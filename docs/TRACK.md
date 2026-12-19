@@ -203,7 +203,7 @@ while (c)` walk scores 77 (from 102).
 
 k-scan (s22): compiled behind 0..63 prepended typedefs, 0x00517340 has the
 same code at every count, so its difference is not a declaration-count
-effect (docs/VC6_OPERAND_ORDER.md section 2).
+effect (docs/compiler/OPERAND_ORDER.md section 2).
 
 2026-12-08 (W7 check): a candidate is filled, then linked
 (`candidate->next = candidates;` after its position's fields, before
@@ -240,7 +240,7 @@ locals take two stack slots).
 `0x00518130` (250 bytes), the unit direction of a segment, exact.
 Track.cpp tags it and its `TrackNormalized` helper `//! codegen`. The
 difference is built through Vec3's constructor, whose by-value parameters
-give the components fresh leaves ([VC6_OPERAND_ORDER](VC6_OPERAND_ORDER.md));
+give the components fresh leaves ([OPERAND_ORDER](compiler/OPERAND_ORDER.md));
 MakeVec3's copy through a local does not. That gives retail's scaling: x
 scalar-first (`fld st(0); fmul x`), y and z component-first (`fld y; fmul
 st(1)`), the scale kept on the x87 stack until a final `fstp st(0)`.

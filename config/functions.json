@@ -1,5 +1,5 @@
 {
-  "about": "The function registry: a row per retail VA, hand fields a person decides (unit, diagnosis, reason, doc, note, extent) and the census measures (measured). tools/function_registry.py checks, updates and imports it and writes docs/NONEXACT.md; docs/TOOLCHAIN.md, \"Function registry\", has the rules.",
+  "about": "The function registry: a row per retail VA, hand fields a person decides (unit, diagnosis, reason, doc, note, extent) and the census measures (measured). tools/function_registry.py checks, updates and imports it and writes docs/NONEXACT.md; docs/BUILDING.md, \"Function registry\", has the rules.",
   "census": {"label": "build-c2crv6pj at 8b6273e4+dirty", "min_size": 32},
   "lanes": {
     "src/krusty2/BackgroundImage.cpp": "render",
@@ -73,7 +73,7 @@
       "diagnosis": "S",
       "reason": "zero register: VC6 caches 0 in edi (`xor edi, edi` +0x17) for two stores retail makes with immediates (VC6_ZERO_REGISTER), and with edi taken the region loop reloads surface's home three times (+0x15d, +0x1a2, +0x207): 222 instructions against 219",
       "doc": "BACKGROUNDIMAGE.md#getdc",
-      "note": "block layout as retail; VC6 caches 0 in edi (`xor edi, edi`, `mov [esp + N], edi`) where retail stores immediates, which moves the region loop's registers; two counted zero stores (`surface`'s home, `copyDcNext`) with `edi` already pushed meet the cache threshold ([VC6_ZERO_REGISTER](VC6_ZERO_REGISTER.md))",
+      "note": "block layout as retail; VC6 caches 0 in edi (`xor edi, edi`, `mov [esp + N], edi`) where retail stores immediates, which moves the region loop's registers; two counted zero stores (`surface`'s home, `copyDcNext`) with `edi` already pushed meet the cache threshold ([ZERO_REGISTER](compiler/ZERO_REGISTER.md))",
       "measured": {"symbol": "?GetDc@BackgroundImage@@QAEHPAPAXPAUCameraRect@@HHPAH21@Z", "object": "BackgroundImage.obj", "score": 0.807, "size": 678, "first_divergence": {"offset": 23, "retail": "mov dword ptr [esp + 8], 0", "built": "xor edi, edi"}, "shape": {"kind": "structural", "insns": [222, 219], "diffs": [53, 52, 19, 21], "calls": true, "misreads": null}}
     },
     "0x00405190": {
@@ -113,7 +113,7 @@
       "diagnosis": "S",
       "reason": "x87 stack order: in the rider and wheel inertia rows retail sums the earlier term and the square the other way round (`fld st(1); fadd st(1)` +0x145f, `fadd [esp + 0x14]` +0x14d5) and loads the other gain first in the last product (+0x14e9), where ours keeps the other value on the stack; the rest is spill homes, slot offsets and store scheduling",
       "doc": "BIKE.md#loadbike",
-      "note": "wheel kind via an early-return lookup (esi), three named squares in the shock-arm distance, AddWheel as two merged calls, the wheel mass factor as a repeated subexpression; left: spill homes of the loop values, store scheduling of the local string tables and Vec3 constants, x87 stack homes of the rider/wheel inertia squares (operand orders, a box-gains helper and reusing the length square are inert or worse; see PHYSICS_VALIDATION.md)",
+      "note": "wheel kind via an early-return lookup (esi), three named squares in the shock-arm distance, AddWheel as two merged calls, the wheel mass factor as a repeated subexpression; left: spill homes of the loop values, store scheduling of the local string tables and Vec3 constants, x87 stack homes of the rider/wheel inertia squares (operand orders, a box-gains helper and reusing the length square are inert or worse; see MATCHING.md)",
       "measured": {"symbol": "?LoadBike@Bike@@QAEPAVGameObject@@PAVRenderTarget@@PBD11PBVLightManager@@PBUTextureContext@@UVec3@@44PAXPAVControlInterface@@1HHPAHHHHMMMMMMHH55PAUVehicleAxis@@88PAVScene@@MH@Z", "object": "Bike.obj", "score": 0.955, "size": 6745, "first_divergence": {"offset": 1081, "retail": "mov dword ptr [esp + 0x1c], eax", "built": "mov dword ptr [esp + 0x20], eax"}, "shape": {"kind": "structural", "insns": [1633, 1633], "diffs": [89, 31, 88, 30], "calls": true, "misreads": null}}
     },
     "0x0040a520": {
@@ -125,7 +125,7 @@
       "measured": {"symbol": "?IntegrateSteerTorque@Bike@@QAEMXZ", "object": "Bike.obj", "score": 0.81, "size": 2272, "first_divergence": {"offset": 52, "retail": null, "built": "test al, al"}, "shape": {"kind": "structural", "insns": [632, 632], "diffs": [145, 25, 134, 14], "calls": true, "misreads": 4}}
     },
     "0x0040d070": {
-      "extent": {"end": "0x00416e20", "docs": ["PHYSICS_VALIDATION.md#wave-9-bikeai-slice"]}
+      "extent": {"end": "0x00416e20", "docs": ["MATCHING.md#wave-9-bikeai-slice"]}
     },
     "0x0040eca0": {
       "unit": "src/krusty2/BikeAI.cpp",
@@ -281,7 +281,7 @@
       "measured": {"symbol": "?PositionAtTime@CarProcedural@@QAE?AUVector3@@M@Z", "object": "CarProcedural.obj", "score": 0.778, "size": 843, "first_divergence": {"offset": 575, "retail": "fstp dword ptr [esp + 0x50]", "built": null}, "shape": {"kind": "structural", "insns": [266, 266], "diffs": [117, 12, 120, 12], "calls": true, "misreads": 8}}
     },
     "0x004318d0": {
-      "extent": {"end": "0x00431da0", "docs": ["PHYSICS_VALIDATION.md#collisioncharacter-and-constraintmethodcollisionmodel"]}
+      "extent": {"end": "0x00431da0", "docs": ["MATCHING.md#collisioncharacter-and-constraintmethodcollisionmodel"]}
     },
     "0x00432260": {
       "unit": "src/krusty2/CollisionObject.cpp",
@@ -302,9 +302,9 @@
     "0x00435830": {
       "unit": "src/krusty2/CollisionObject.cpp",
       "diagnosis": "S",
-      "reason": "x87 operand order: in the hull case's inline 4x4 product (+0x4d..+0x30f) each element sums its terms in another order and many products take their two operands the other way round (ours `fld [eax + 0x20]; fmul [ebx + 0x90]` +0x4d, retail the reverse), VC6's arena order (VC6_OPERAND_ORDER.md 3.2); the rest is call-argument scheduling (+0x283, +0x358), the loop pointer's register and a store placement (+0x581, +0x5ff)",
+      "reason": "x87 operand order: in the hull case's inline 4x4 product (+0x4d..+0x30f) each element sums its terms in another order and many products take their two operands the other way round (ours `fld [eax + 0x20]; fmul [ebx + 0x90]` +0x4d, retail the reverse), VC6's arena order (compiler/OPERAND_ORDER.md 3.2); the rest is call-argument scheduling (+0x283, +0x358), the loop pointer's register and a store placement (+0x581, +0x5ff)",
       "doc": "COLLISIONOBJECT.md#settransform",
-      "note": "SetTransform: per-element term order of the hull case's inline 4x4 product (retail 3,2,1,4 / 1,3,4,2 / ...; arena ordering, see VC6_OPERAND_ORDER.md 3.2; ~40 element-pointer, reference and bracketing forms in [COLLISIONOBJECT.md](COLLISIONOBJECT.md#settransform)); frame 0x30 both",
+      "note": "SetTransform: per-element term order of the hull case's inline 4x4 product (retail 3,2,1,4 / 1,3,4,2 / ...; arena ordering, see compiler/OPERAND_ORDER.md 3.2; ~40 element-pointer, reference and bracketing forms in [COLLISIONOBJECT.md](COLLISIONOBJECT.md#settransform)); frame 0x30 both",
       "measured": {"symbol": "?SetTransform@CollisionObject@@QAEXPBUMatrix4@@@Z", "object": "CollisionObject.obj", "score": 0.749, "size": 1676, "first_divergence": {"offset": 77, "retail": "fld dword ptr [ebx + 0x90]", "built": "fld dword ptr [eax + 0x20]"}, "shape": {"kind": "structural", "insns": [512, 512], "diffs": [176, 172, 123, 120], "calls": true, "misreads": null}}
     },
     "0x00436af0": {
@@ -372,10 +372,10 @@
       "measured": {"symbol": "?SegmentTouchesObject@@YAHPBUCollisionVec3@@PAVCollisionObject@@PAU1@2@Z", "object": "CollisionObject.obj", "score": 0.936, "size": 1493, "first_divergence": {"offset": 42, "retail": "lea eax, [esp + 0x28]", "built": "lea eax, [esp + 0xa8]"}, "shape": {"kind": "scheduling", "insns": [454, 454], "diffs": [30, 2, 30, 2], "calls": true, "misreads": 0}}
     },
     "0x0043a1e0": {
-      "extent": {"end": "0x0043b320", "docs": ["COLLISIONPOINT.md#unit-evidence", "ORIGINAL_UNITS.md#physics-unit-evidence"]}
+      "extent": {"end": "0x0043b320", "docs": ["COLLISIONPOINT.md#unit-evidence", "UNITS.md#physics-unit-evidence"]}
     },
     "0x0043b800": {
-      "extent": {"end": "0x0043caa0", "docs": ["ORIGINAL_UNITS.md#physics-unit-evidence"]}
+      "extent": {"end": "0x0043caa0", "docs": ["UNITS.md#physics-unit-evidence"]}
     },
     "0x0043bdb0": {
       "unit": "src/krusty2/ConstraintMethodCollisionModel.cpp",
@@ -444,7 +444,7 @@
       "diagnosis": "S",
       "reason": "constant register: VC6 caches 1 in edi (`mov edi, 1` +0x1fe) for `method = 1` and `i = 1` where retail stores the immediates (+0x206, +0x25b); two counted stores with edi already pushed meet VC6's threshold (VC6_ZERO_REGISTER, reproduced by a probe)",
       "doc": "ECOSYSTEM.md#ecosystemreadest",
-      "note": "3 code diffs: `mov edi, 1 ; mov [esi + 0x30], edi` vs `mov dword ptr [esi + 0x30], 1`; `mov [esp + N], edi` vs `mov dword ptr [esp + N], 1` (the constant 1 of `method = 1` / `i = 1` kept in `edi`); VC6 over-caches: two counted stores with `edi` already pushed for the string expansions, reproduced by a probe ([VC6_ZERO_REGISTER](VC6_ZERO_REGISTER.md))",
+      "note": "3 code diffs: `mov edi, 1 ; mov [esi + 0x30], edi` vs `mov dword ptr [esi + 0x30], 1`; `mov [esp + N], edi` vs `mov dword ptr [esp + N], 1` (the constant 1 of `method = 1` / `i = 1` kept in `edi`); VC6 over-caches: two counted stores with `edi` already pushed for the string expansions, reproduced by a probe ([ZERO_REGISTER](compiler/ZERO_REGISTER.md))",
       "measured": {"symbol": "?ReadEst@EcoSystem@@QAEHPADPAVFileStream@@@Z", "object": "EcoSystem.obj", "score": 0.997, "size": 2629, "first_divergence": {"offset": 510, "retail": null, "built": "mov edi, 1"}, "shape": {"kind": "structural", "insns": [793, 792], "diffs": [3, 3, 3, 3], "calls": true, "misreads": null}}
     },
     "0x00457ed0": {
@@ -663,7 +663,7 @@
       "diagnosis": "S",
       "reason": "x87 operand form: at each axis's first-crossing test ours compares with `fcom [edi]` (+0x109, +0x2d2) where retail reloads p1 and compares a copy (`mov edx, [ebp + 0xc]; fld st(0); fcomp [edx]`, +0x105, +0x2ca), and retail's next test starts with that reload, which its compare path jumps over (+0x113, +0x2d9), one more jmp; the rest is allocation",
       "doc": "GRIDDRAW.md#gridnodeintersectsegment",
-      "note": "slot 1: rounds its four cell indices with retail's inline-asm fistp helper, called through its reconstruction (FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the ebp frame (aligned 1296/1387); `__ftol` stays for the other four casts, as retail; retail keeps p1 in its argument slot and nx/ny in ebx/edi ([GRIDDRAW.md](GRIDDRAW.md#gridnodeintersectsegment))",
+      "note": "slot 1: rounds its four cell indices with retail's inline-asm fistp helper, called through its reconstruction (FloatToIntFistp.h, docs/compiler/INLINE_ASM.md), which also gives the ebp frame (aligned 1296/1387); `__ftol` stays for the other four casts, as retail; retail keeps p1 in its argument slot and nx/ny in ebx/edi ([GRIDDRAW.md](GRIDDRAW.md#gridnodeintersectsegment))",
       "measured": {"symbol": "?IntersectSegment@GridNode@@UAEHPAUVec3@@00PAPAV1@PAH2@Z", "object": "GridNode.obj", "score": 0.691, "size": 4140, "first_divergence": {"offset": 9, "retail": "mov eax, dword ptr [ebp + 0xc]", "built": null}, "shape": {"kind": "structural", "insns": [1384, 1387], "diffs": [550, 128, 505, 59], "calls": true, "misreads": null}}
     },
     "0x00486170": {
@@ -1042,7 +1042,7 @@
       "measured": {"symbol": "?HandleEvent@PCBunnyDlg@@UAEXPAUDialogEvent@@@Z", "object": "ProCircuitProcs.obj", "score": 0.961, "size": 1122, "first_divergence": {"offset": 14, "retail": null, "built": "mov eax, dword ptr [G]"}, "shape": {"kind": "scheduling", "insns": [309, 309], "diffs": [17, 17, 12, 12], "calls": true, "misreads": 0}}
     },
     "0x004da570": {
-      "extent": {"end": "0x004dc610", "docs": ["PHYSICS_VALIDATION.md#collisionpoint-and-projectedshadow"]}
+      "extent": {"end": "0x004dc610", "docs": ["MATCHING.md#collisionpoint-and-projectedshadow"]}
     },
     "0x004da7b0": {
       "unit": "src/krusty2/ProjectedShadow.cpp",
@@ -1065,7 +1065,7 @@
       "diagnosis": "S",
       "reason": "code placement: retail re-evaluates the vertex address for the .y FloatToIntFistp after the asm block (+0x29e..+0x2b8) and forms the j loop's vertex after the four clipRect updates (+0x35e..+0x378, then `fld minDepth; fld z; fcompp`), where ours names the vertex pointer once at the top of each loop (+0x2a3; +0x323..+0x33c, spilled, then `fld z; fcomp minDepth`); the rest is register roles and the loop-entry jmps they give ours (+0xa8, +0x1ef)",
       "doc": "PROJECTEDSHADOW.md#rendershadow",
-      "note": "rounds with retail's inline-asm fistp helper, called through its reconstruction (FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the ebp frame (aligned 197/375); the vertex helpers are inlined differently; [PROJECTEDSHADOW.md](PROJECTEDSHADOW.md#rendershadow)",
+      "note": "rounds with retail's inline-asm fistp helper, called through its reconstruction (FloatToIntFistp.h, docs/compiler/INLINE_ASM.md), which also gives the ebp frame (aligned 197/375); the vertex helpers are inlined differently; [PROJECTEDSHADOW.md](PROJECTEDSHADOW.md#rendershadow)",
       "measured": {"symbol": "?RenderShadow@ProjectedShadow@@QAEXXZ", "object": "ProjectedShadow.obj", "score": 0.447, "size": 1136, "first_divergence": {"offset": 6, "retail": "push ebx", "built": null}, "shape": {"kind": "structural", "insns": [360, 359], "diffs": [266, 250, 141, 117], "calls": true, "misreads": null}}
     },
     "0x004dbd30": {
@@ -1073,7 +1073,7 @@
       "diagnosis": "S",
       "reason": "code placement: retail computes key*4 once before the loops (`lea eax, [edx*4]` +0xb5) where ours shifts key inside the format-9 pixel loop (+0x17e, +0x182); retail also forms the shades with byte shifts of shadowPixel's low byte (+0xe2, +0x10b) and widens key/alpha with `and 0xffff` (+0xaf, +0xc2), where ours zero-extends at the loads and shifts dwords (+0xd2); the rest is register roles",
       "doc": "PROJECTEDSHADOW.md#present",
-      "note": "per-format row loops and the three Duff's-device fills as retail; register assignment of the clip fields and the format-9 constants (retail uses byte ops on field_0x94's low byte; 2026-12-07: 8 constant-block forms, none closer, [PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#collisionpoint-and-projectedshadow)); [PROJECTEDSHADOW.md](PROJECTEDSHADOW.md#present)",
+      "note": "per-format row loops and the three Duff's-device fills as retail; register assignment of the clip fields and the format-9 constants (retail uses byte ops on field_0x94's low byte; 2026-12-07: 8 constant-block forms, none closer, [MATCHING.md](MATCHING.md#collisionpoint-and-projectedshadow)); [PROJECTEDSHADOW.md](PROJECTEDSHADOW.md#present)",
       "measured": {"symbol": "?Present@ProjectedShadow@@QAEXXZ", "object": "ProjectedShadow.obj", "score": 0.438, "size": 1400, "first_divergence": {"offset": 53, "retail": "mov edi, dword ptr [esi + 0x74]", "built": "mov ecx, dword ptr [esi + 0x74]"}, "shape": {"kind": "structural", "insns": [405, 397], "diffs": [291, 345, 128, 112], "calls": true, "misreads": null}}
     },
     "0x004dc2b0": {
@@ -1081,7 +1081,7 @@
       "diagnosis": "R",
       "reason": "registers only: 2 of 121 instructions differ, none once registers are masked",
       "doc": "PROJECTEDSHADOW.md#tintcastervertices",
-      "note": "rounds with retail's inline-asm fistp helper, called through its reconstruction (FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md), which also gives the ebp frame; 2 bytes left: the commutative base/index order of `vertexBuffer[totalVertices + i]` (`fld [edx+eax]` for retail's `fld [eax+edx]`, buffer base first; index, named-index, pointer, float* subscript, scope and declaration-order forms do not move it); any folded known-value test before the loads gives 352/352, but no plausible wording was found; [PROJECTEDSHADOW.md](PROJECTEDSHADOW.md#tintcastervertices)",
+      "note": "rounds with retail's inline-asm fistp helper, called through its reconstruction (FloatToIntFistp.h, docs/compiler/INLINE_ASM.md), which also gives the ebp frame; 2 bytes left: the commutative base/index order of `vertexBuffer[totalVertices + i]` (`fld [edx+eax]` for retail's `fld [eax+edx]`, buffer base first; index, named-index, pointer, float* subscript, scope and declaration-order forms do not move it); any folded known-value test before the loads gives 352/352, but no plausible wording was found; [PROJECTEDSHADOW.md](PROJECTEDSHADOW.md#tintcastervertices)",
       "measured": {"symbol": "?TintCasterVertices@ProjectedShadow@@QAEXXZ", "object": "ProjectedShadow.obj", "score": 0.983, "size": 352, "first_divergence": {"offset": 143, "retail": "fld dword ptr [eax + edx]", "built": "fld dword ptr [edx + eax]"}, "shape": {"kind": "reg-only", "insns": [121, 121], "diffs": [2, 2, 0, 0], "calls": true, "misreads": 0}}
     },
     "0x004dcac0": {
@@ -1174,7 +1174,7 @@
       "measured": {"symbol": "?FillBikeRiderLists@MPBikeRiderDlg@@QAEXXZ", "object": "SelectGamePicProcs.obj", "score": 0.784, "size": 833, "first_divergence": {"offset": 10, "retail": "xor edi, edi", "built": "xor ebp, ebp"}, "shape": {"kind": "structural", "insns": [258, 257], "diffs": [69, 61, 34, 23], "calls": true, "misreads": null}}
     },
     "0x004f9a60": {
-      "extent": {"end": "0x004fb1d8", "docs": ["ORIGINAL_UNITS.md#physics-unit-evidence"]}
+      "extent": {"end": "0x004fb1d8", "docs": ["UNITS.md#physics-unit-evidence"]}
     },
     "0x004fb8c0": {
       "unit": "src/krusty2/soultree.cpp",
@@ -1233,9 +1233,9 @@
     "0x00507610": {
       "unit": "src/krusty2/Terrain.cpp",
       "diagnosis": "S",
-      "reason": "instruction selection: retail copies the focal-length member into the FloatToIntFistp helper's argument home through the FPU (`fld [ecx + 0x198]; fstp [ebp - 0x10]` +0x217) where ours moves it as an integer (`mov ecx, [ecx + 0x198]; mov [ebp - 0x10], ecx`); helper forms B and C make this body masked-exact but cost elsewhere (INLINE_ASM_FLOATTOINT.md); the rest is scheduling",
+      "reason": "instruction selection: retail copies the focal-length member into the FloatToIntFistp helper's argument home through the FPU (`fld [ecx + 0x198]; fstp [ebp - 0x10]` +0x217) where ours moves it as an integer (`mov ecx, [ecx + 0x198]; mov [ebp - 0x10], ecx`); helper forms B and C make this body masked-exact but cost elsewhere (compiler/INLINE_ASM.md); the rest is scheduling",
       "doc": "TERRAIN.md#preparegeometry",
-      "note": "Terrain::PrepareGeometry (slot 12), registered 2026-12-07 at its full 783-byte extent; 193 of 219 instructions aligned; the inline-asm FloatToIntFistp helper's float argument is homed with fld/fstp in retail and an integer move here (docs/INLINE_ASM_FLOATTOINT.md \"The helper's argument copy\"), which shifts the rest of the body; clean in emu case terrain_prepare_geometry",
+      "note": "Terrain::PrepareGeometry (slot 12), registered 2026-12-07 at its full 783-byte extent; 193 of 219 instructions aligned; the inline-asm FloatToIntFistp helper's float argument is homed with fld/fstp in retail and an integer move here (docs/compiler/INLINE_ASM.md \"The helper's argument copy\"), which shifts the rest of the body; clean in emu case terrain_prepare_geometry",
       "measured": {"symbol": "?PrepareGeometry@Terrain@@UAEHXZ", "object": "Terrain.obj", "score": 0.877, "size": 783, "first_divergence": {"offset": 535, "retail": "fld dword ptr [ecx + 0x198]", "built": "mov ecx, dword ptr [ecx + 0x198]"}, "shape": {"kind": "structural", "insns": [219, 219], "diffs": [39, 38, 15, 15], "calls": true, "misreads": null}}
     },
     "0x00507c10": {
@@ -1243,7 +1243,7 @@
       "diagnosis": "R",
       "reason": "frame slots only: 29 of 970 instructions differ, none once frame offsets are masked",
       "doc": "TERRAIN.md#queryground",
-      "note": "2963 B, all 970 instructions aligned, 0 instruction diffs (was 1634/3063); rounds with retail's inline-asm fistp helper (FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md); one GetCellCorners call per arm, heights scaled per vertex, one function-scope face, `if (dot < 0) face = -face; *normal = face;` in an if/else against the smooth blend in every branch, and TerrainNormalize with |v|^2 through an inline TerrainLengthSq, a named inv and a named result (retail's cross-jumps, copy registers and inline budget); left: v and heights trade frame slots (29 bytes, docs/FAR_MISS_TRIAGE.md); differential emulation fixed two behaviour bugs earlier (the smooth (0,1,3) normal blends corners 0, 1, 2; heights add `(base + slope_x) + slope_z`), clean in emu case terrain_query_ground; retail's dead smooth-normal store in the even (0,1,3) flat-shaded branch is reproduced",
+      "note": "2963 B, all 970 instructions aligned, 0 instruction diffs (was 1634/3063); rounds with retail's inline-asm fistp helper (FloatToIntFistp.h, docs/compiler/INLINE_ASM.md); one GetCellCorners call per arm, heights scaled per vertex, one function-scope face, `if (dot < 0) face = -face; *normal = face;` in an if/else against the smooth blend in every branch, and TerrainNormalize with |v|^2 through an inline TerrainLengthSq, a named inv and a named result (retail's cross-jumps, copy registers and inline budget); left: v and heights trade frame slots (29 bytes, docs/MATCHING.md); differential emulation fixed two behaviour bugs earlier (the smooth (0,1,3) normal blends corners 0, 1, 2; heights add `(base + slope_x) + slope_z`), clean in emu case terrain_query_ground; retail's dead smooth-normal store in the even (0,1,3) flat-shaded branch is reproduced",
       "measured": {"symbol": "?QueryGround@Terrain@@QAEXPAUVec3@@0HPAE@Z", "object": "Terrain.obj", "score": 0.97, "size": 2963, "first_divergence": {"offset": 220, "retail": "lea edx, [ebp - 0xf0]", "built": "lea edx, [ebp - 0xc0]"}, "shape": {"kind": "frame-only", "insns": [970, 970], "diffs": [29, 0, 29, 0], "calls": true, "misreads": 0}}
     },
     "0x00508bc0": {
@@ -1319,7 +1319,7 @@
       "measured": {"symbol": "?WriteTga@@YAHPAUTgaFile@@IHE@Z", "object": "Tgafile.obj", "score": 0.82, "size": 1074, "first_divergence": {"offset": 371, "retail": null, "built": "mov dword ptr [esp + 0x20], 0"}, "shape": {"kind": "structural", "insns": [384, 377], "diffs": [93, 95, 88, 58], "calls": true, "misreads": null}}
     },
     "0x00512e30": {
-      "extent": {"end": "0x00515dc0", "docs": ["ORIGINAL_UNITS.md#physics-unit-evidence"]}
+      "extent": {"end": "0x00515dc0", "docs": ["UNITS.md#physics-unit-evidence"]}
     },
     "0x005135f0": {
       "unit": "src/krusty2/Tire.cpp",

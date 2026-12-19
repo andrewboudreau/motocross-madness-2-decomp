@@ -34,7 +34,7 @@ static inline int LevelArea(int level)
 }
 
 // Called when a texture finds no page space; nothing to do.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 void ManagedTextureGroup::OnOutOfPageSpace()
 {
 }

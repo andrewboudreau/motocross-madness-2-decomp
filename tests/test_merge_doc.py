@@ -107,6 +107,24 @@ class MergeDocTest(unittest.TestCase):
         self.assertIn('See [the tick](TICK.md#functional-build-review) and TICK.md.', merged)
         self.assertEqual(self.read('tools/reader.py'), "DOC = 'docs/TICK.md'\n")
 
+    def test_rename_into_folder(self):
+        # The moved doc links to a sibling and to itself; a second move follows it.
+        (self.root / 'docs' / 'FOLLOW_TICK.md').write_text(
+            SRC + '\n[follow](FOLLOW.md), [self](FOLLOW_TICK.md#overview), [web](https://x.invalid/a.md).\n',
+            encoding='utf-8', newline='')
+        (self.root / 'docs' / 'SIB.md').write_text('# Sib\n\n[tick](FOLLOW_TICK.md)\n', encoding='utf-8', newline='')
+        git(self.root, 'add', '.')
+        merge_doc.main(['docs/FOLLOW_TICK.md', 'docs/sub/TICK.md', '--write'])
+        moved = self.read('docs/sub/TICK.md')
+        self.assertIn('[follow](../FOLLOW.md), [self](#overview), [web](https://x.invalid/a.md).', moved)
+        self.assertEqual(
+            self.read('docs/OTHER.md'),
+            '[TICK.md](sub/TICK.md), [x](docs/sub/TICK.md#overview), [TICK](sub/TICK.md), '
+            'FOLLOW_TICK.mdx stays, OLD_FOLLOW_TICK.md stays.\n')
+        self.assertEqual(self.read('tools/reader.py'), "DOC = 'docs/sub/TICK.md'\n")
+        merge_doc.main(['docs/SIB.md', 'docs/sub/SIB.md', '--write'])
+        self.assertEqual(self.read('docs/sub/SIB.md'), '# Sib\n\n[tick](TICK.md)\n')
+
     def test_refuses_same_doc(self):
         with self.assertRaises(SystemExit):
             merge_doc.main(['docs/FOLLOW.md', 'docs/FOLLOW.md'])

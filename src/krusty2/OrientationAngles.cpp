@@ -9,7 +9,7 @@ static inline float AbsF(float x) { return x < 0.0f ? -x : x; }
 // The yaw, pitch and roll of the orientation whose forward vector is a and up
 // vector b, with the roll's and the pitch's sine and cosine. Returns 0 when
 // yaw, pitch or roll is null, otherwise 1.
-//! codegen: the components read into locals first -> VC6_OPERAND_ORDER.md#source-shapes-measured-on-the-physics-class-c-near-misses
+//! codegen: the components read into locals first -> compiler/OPERAND_ORDER.md#source-shapes-measured-on-the-physics-class-c-near-misses
 int OrientationAnglesFromVectors(Vec3 a, Vec3 b, float* yaw, float* pitch, float* roll,
                                  float* sinRoll, float* cosRoll, float* cosPitch,
                                  float* sinPitch)

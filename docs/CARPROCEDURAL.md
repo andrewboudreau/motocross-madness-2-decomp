@@ -75,7 +75,7 @@ The file's inline vector helpers. CarProcedural.cpp tags each `//! codegen`.
 - `CarCrossCall` and `CarNormalizeCall` are declared, not defined: the
   orthonormalisation of the sensor collider's frame in Tick calls the
   out-of-line cross product `0x00515600` and normalisation `0x005087b0`, as
-  retail does ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)), and the
+  retail does ([INLINE_BUDGET.md](compiler/INLINE_BUDGET.md)), and the
   bindings map them to the retail copies.
 - `CarCross` is d3dvec.inl's CrossProduct spelling (components through
   `operator[]`), as ObjectPlacement.cpp's PlacementCross: with the axis
@@ -181,7 +181,7 @@ masked 18 instructions differ, as in the base (W7 check, 2026-12-08).
 instructions aligned, 9 instruction differences (re-measured 2026-12-07).
 CarProcedural.cpp tags it `//! nonmatching`.
 Retail inlines all 14 vector operators (the chord included),
-but VC6 runs out of inline budget ([VC6_INLINE_BUDGET](VC6_INLINE_BUDGET.md)).
+but VC6 runs out of inline budget ([INLINE_BUDGET](compiler/INLINE_BUDGET.md)).
 Retail's final sum evaluates `t1 * time` first, then `t0 * h2`, `h1 * b`,
 `h0 * a` (VC6's right-to-left argument order through the nested
 `operator+`). Inferred from the code (2026-12-07, 299 -> 671):

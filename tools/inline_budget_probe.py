@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Probe VC6 SP3's inline-expansion budget (docs/VC6_INLINE_BUDGET.md).
+"""Probe VC6 SP3's inline-expansion budget (docs/compiler/INLINE_BUDGET.md).
 
 Writes a synthetic translation unit, compiles it with the default VC6 profile
 and reports, per probe function, how many of its inline helper sites were

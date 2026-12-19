@@ -7,7 +7,7 @@ produces it, and small probe files compiled with the calibrated profile
 (`vc6_o2_mt`) check the rule. "Exact" means strict exact in the calibration
 (2968) and physics (1072) gates of 2026-10-20. Near misses come
 from those gates and from the near-miss list of that date; today's are in
-[NONEXACT](NONEXACT.md).
+[NONEXACT](../NONEXACT.md).
 
 Counts are of functions whose retail bytes contain the shape at least once.
 
@@ -26,7 +26,7 @@ Counts are of functions whose retail bytes contain the shape at least once.
 ## 1. A compare against a zero register
 
 The thresholds and register choice for zero constants are in
-[VC6_ZERO_REGISTER](VC6_ZERO_REGISTER.md). This section adds the compare
+[ZERO_REGISTER](ZERO_REGISTER.md). This section adds the compare
 case.
 
 **Rule (confirmed by a probe):** VC6 compares a value with a register that
@@ -310,7 +310,7 @@ as in retail. MatrixUtil `0x004a1a50` also departs from the model: retail
 loads `p->y` (displacement 0) before the matrix in every row. Probes:
 `work/s14/x87/ip/p1.cpp`, `p2.cpp` (untracked). `0x0047e600` is now
 exact: copying each minimum into a float local right before its product
-makes it the newer leaf, which loads first (docs/VC6_OPERAND_ORDER.md 1.2).
+makes it the newer leaf, which loads first (docs/compiler/OPERAND_ORDER.md 1.2).
 
 Rows checked with `tools/x87_slips.py` (s14). The rows below are not
 operand form: no x87 rule applies, so they need a different lever.
@@ -331,7 +331,7 @@ Leads from the rules:
   `u = t * s` after the `s` clamp has retail's rule-5 shape. The form below
   took the row from 4 to 2 differing instructions; the two left were the
   `fcom` placement, fixed by storing the product straight into the member
-  and testing the member (docs/PHYSICS_VALIDATION.md, Vehicle round-out):
+  and testing the member (docs/MATCHING.md#physics-reconstruction-and-verification, Vehicle round-out):
 
   ```
   u.x = t.x * (s = (s < 1.0f) ? s : 1.0f);

@@ -9,7 +9,7 @@ Names are provisional. `config/units.json` planned to merge
 `RenderTarget.cpp` into `Griddraw.cpp` on slot 18's body alone, an
 identical-code fold (below) that places no owner; U3 kept the unit, and the
 manifest, which no longer counts folds, lists it as unnamed
-([MOVING_UNITS.md](MOVING_UNITS.md)).
+([UNITS.md](UNITS.md#moving-units)).
 
 The RenderTarget is the object Camera keeps at +0x18, called "the owner" in
 the camera notes. Four facts connect them:

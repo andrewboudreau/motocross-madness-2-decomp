@@ -81,7 +81,7 @@ int AgeManager::TotalSize(int* stale)
 }
 
 // qsort comparator, most recently used first.
-//! order: not static, which would put it after EvictStale -> UNIT_LAYOUT.md#rules
+//! order: not static, which would put it after EvictStale -> UNITS.md#rules
 int CompareByRecentUse(const void* a, const void* b)
 {
     int delta = (*(AgeEntry**)b)->age - (*(AgeEntry**)a)->age;

@@ -21,7 +21,7 @@ const int StackColumns = 8;     // Number of columns in stack dump.
 // The __except filter. Appends one report to errorlog.txt beside
 // the executable and returns EXCEPTION_CONTINUE_SEARCH. The one-shot guard
 // is an int, not the listing's bool.
-//! asm: the stack top comes from fs:[4] -> INLINE_ASM.md#recordexceptioninfo-0x0045ff80
+//! asm: the stack top comes from fs:[4] -> compiler/INLINE_ASM.md#recordexceptioninfo-0x0045ff80
 int __cdecl RecordExceptionInfo(PEXCEPTION_POINTERS data, const char* Message)
 {
     static int BeenHere;

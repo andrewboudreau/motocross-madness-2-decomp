@@ -64,7 +64,7 @@ static inline int ModeWidth(PCVideoCard* display)
 }
 
 // The default background drawing, which draws nothing.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 int BackgroundImage::DrawBackground(IDirectDrawSurface7* surface)
 {
     return 1;

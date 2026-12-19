@@ -166,7 +166,7 @@ with `tools/frame_layout.py OBJ --dump`. "Nearest esp" is the lowest address
      camera's side-plane column taken before that product (`side`, used
      for `spread`) makes the camera the first-used argument and the
      function exact. Which operand VC6 orders first inside one expression
-     is the operand-order question of docs/VC6_OPERAND_ORDER.md.
+     is the operand-order question of docs/compiler/OPERAND_ORDER.md.
    - After the arguments the compiler's own temporaries (the `new`
      results of SetUp) share by the same first fit; a slot an occupant
      holds during the symbol's life is skipped.
@@ -335,7 +335,7 @@ branch targets (as instruction indices) in both streams:
   slots, and stay in **c**.
 
 The classes were kept in a near-miss index; the function registry's page
-[NONEXACT.md](NONEXACT.md) now lists the nonexact functions with the linked
+[NONEXACT.md](../NONEXACT.md) now lists the nonexact functions with the linked
 census's diagnosis instead. Two of the scanned near misses became exact:
 
 - krustyui.cpp `0x0049a8b0`: the manufacturer index and the bike count (both

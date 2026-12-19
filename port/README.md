@@ -4,7 +4,7 @@ Notes for running a rebuilt MCM2 on current Windows, Linux and Steam Deck.
 Nothing here is built yet. The matching build stays VC6 SP3 against the
 retail imports; a port is a separate build target on top of the reconstructed
 source, which already compiles and links into `mcm2.exe` under VC6
-([GAME_BUILD.md](../docs/GAME_BUILD.md)).
+([BUILDING.md](../docs/BUILDING.md#building-the-game-from-c)).
 
 ## What the retail executable links
 
@@ -33,7 +33,7 @@ names come from [REBUILD_GAPS.md](../docs/REBUILD_GAPS.md).
 There is no `ddraw.dll` import. `blade.dll` ships in the game folder,
 identifies itself as the Microsoft Blade Software Rasterizer, and exports the
 DirectDraw entry points, wrapping the system ddraw
-([PROVENANCE.md](../docs/PROVENANCE.md), [runtime/README.md](../runtime/README.md)).
+([EVIDENCE.md](../docs/EVIDENCE.md#code-and-library-ownership), [runtime/README.md](../runtime/README.md)).
 The game reaches Direct3D 7 Immediate Mode through that DirectDraw object;
 hardware D3D7 and the Blade software device are both selectable
 ([PICKDEVICE.md](../docs/PICKDEVICE.md)). d3drm supplies one maths helper and

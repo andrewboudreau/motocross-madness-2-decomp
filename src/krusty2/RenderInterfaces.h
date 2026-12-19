@@ -17,7 +17,7 @@ struct DDSCaps2;
 struct DDPixelFormat;
 
 // The render target's device, from IDirect3D7's CreateDevice.
-//! codegen: these interfaces stop at the last slot a unit calls; whole ones move code -> ORIGINAL_UNITS.md#directx-interfaces
+//! codegen: these interfaces stop at the last slot a unit calls; whole ones move code -> UNITS.md#directx-interfaces
 struct IDirect3DDevice7 {
     virtual long __stdcall QueryInterface();
     virtual long __stdcall AddRef();

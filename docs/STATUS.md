@@ -48,7 +48,7 @@ CRT, thunks and padding.
 supported relocations are resolved. The calibration snapshot covers
 the cases of `config/calibration_cases.json` under `vc6_o2_mt`. Relocation-masked
 matches, near matches, clang-only checks and skeletons do not qualify.
-See [the match contract](VC6_MATCHING.md#match-contract) for details.
+See [the match contract](MATCHING.md#match-contract) for details.
 
 ## Updating this page
 
@@ -72,7 +72,7 @@ this page or the README's status is stale. The check uses no proprietary
 executable or compiler; the measured numbers remain an explicit checked-in
 snapshot.
 
-Reproduce the calibration with the [private-input setup](TOOLCHAIN.md):
+Reproduce the calibration with the [private-input setup](BUILDING.md):
 
 ```bash
 python3 tools/run_calibration.py --compiler vc6 --profile vc6_o2_mt --vc6-root "$VC6_ROOT" --exe "$MCM2_EXE"

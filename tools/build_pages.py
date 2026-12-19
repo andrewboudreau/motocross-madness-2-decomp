@@ -24,12 +24,11 @@ REPO_URL = 'https://github.com/andrewboudreau/motocross-madness-2-decomp'
 
 # Landing-page groups; every other document is listed under "Units".
 GROUPS = [
-    ('Status', ['DECOMPILATION_PROGRESS', 'REBUILD_GAPS', 'VC6_MATCHING', 'NONEXACT',
-                'UNATTRIBUTED', 'INITIALIZERS', 'PHYSICS_VALIDATION']),
-    ('How VC6 SP3 compiles this code', ['VC6_FRAME_LAYOUT', 'VC6_OPERAND_ORDER',
-                                        'VC6_INLINE_BUDGET', 'VC6_CRT_ATLAS', 'PRECOMPILED_HEADERS']),
-    ('Project', ['TOOLCHAIN', 'PROVENANCE', 'CATEGORIES', 'CATEGORY_PILOTS',
-                 'CLASS_MODEL', 'REFERENCES', 'STYLE_LINT']),
+    ('Status', ['STATUS', 'NONEXACT', 'REBUILD_GAPS', 'MATCHING']),
+    ('How VC6 SP3 compiles this code', ['compiler/' + name for name in (
+        'OPERAND_ORDER', 'PATTERN_CORPUS', 'FRAME_LAYOUT', 'ZERO_REGISTER', 'SHRINK_WRAP', 'INLINE_BUDGET',
+        'INLINE_ASM', 'PRECOMPILED_HEADERS', 'CRT_ATLAS')]),
+    ('Project', ['BUILDING', 'UNITS', 'EVIDENCE', 'NAMING', 'SOURCE_STYLE', 'HANDOFF', 'ROADMAP']),
 ]
 
 CSS = """
@@ -60,8 +59,19 @@ ul.docs { columns:3 220px; padding-left:1.2em; }
 LINK = re.compile(r'(\]\()([^)\s]+)(\))')
 
 
-def page_name(stem: str) -> str:
-    return 'index.html' if stem == 'README' else stem + '.html'
+def page_name(key: str) -> str:
+    """A doc's page: its path under docs/ without .md, folders joined by '-'."""
+    return 'index.html' if key == 'README' else key.replace('/', '-') + '.html'
+
+
+def doc_files() -> list[Path]:
+    """docs/**/*.md but the presentations, which are built as decks."""
+    docs = ROOT / 'docs'
+    return sorted(p for p in docs.rglob('*.md') if p.relative_to(docs).parts[0] != 'presentations')
+
+
+def doc_key(path: Path) -> str:
+    return path.relative_to(ROOT / 'docs').with_suffix('').as_posix()
 
 
 def rewrite_links(text: str, source: str, doc_stems: set[str]) -> str:
@@ -74,10 +84,9 @@ def rewrite_links(text: str, source: str, doc_stems: set[str]) -> str:
             return match.group(0)
         path, _, anchor = target.partition('#')
         resolved = posixpath.normpath(posixpath.join(base_dir, path))
-        stem = posixpath.splitext(posixpath.basename(resolved))[0]
-        if resolved.endswith('.md') and (resolved == 'README.md' or
-                                         (resolved.startswith('docs/') and stem in doc_stems)):
-            new = page_name(stem) + ('#' + anchor if anchor else '')
+        key = posixpath.splitext(resolved[len('docs/'):])[0] if resolved.startswith('docs/') else None
+        if resolved.endswith('.md') and (resolved == 'README.md' or key in doc_stems):
+            new = page_name(key or 'README') + ('#' + anchor if anchor else '')
         elif (ROOT / resolved).exists():
             kind = 'tree' if (ROOT / resolved).is_dir() else 'blob'
             new = f'{REPO_URL}/{kind}/main/{resolved}' + ('#' + anchor if anchor else '')
@@ -144,16 +153,17 @@ def build_presentations(out: Path) -> list[tuple[str, str, int]]:
 
 
 def build(out: Path) -> int:
-    docs = sorted((ROOT / 'docs').glob('*.md'))
-    stems = {p.stem for p in docs}
+    docs = doc_files()
+    stems = {doc_key(p) for p in docs}
     out.mkdir(parents=True, exist_ok=True)
     titles = {}
     for path in docs:
         text = path.read_text(encoding='utf-8')
-        source = f'docs/{path.name}'
-        titles[path.stem] = title_of(text, path.stem)
+        key = doc_key(path)
+        source = f'docs/{key}.md'
+        titles[key] = title_of(text, key)
         body = render(rewrite_links(text, source, stems))
-        (out / page_name(path.stem)).write_text(wrap(titles[path.stem], body, source), encoding='utf-8')
+        (out / page_name(key)).write_text(wrap(titles[key], body, source), encoding='utf-8')
 
     readme = (ROOT / 'README.md').read_text(encoding='utf-8')
     body = render(rewrite_links(readme, 'README.md', stems))

@@ -500,7 +500,7 @@ Reproduce on Windows with authentic VC6 SP3 and the private retail image:
 python -m unittest tests.test_vehicle_input_subtype -v
 ```
 
-Set `VC6_ROOT` and `MCM2_EXE` as described in TOOLCHAIN.md. Before the game linked, the actual source build compiled 270/270 translation units and removed exactly this missing name (203 to 202), with none added. All 270 prior objects preserved 10,816 nondebug sections and 46,075 relocations under the one name, without filename exclusions. Calibration remained 3,023/3,034 strict and physics 1,086/1,162 strict, with every prior full extent and score unchanged. Six affected regression tests passed. Evidence is in `work/game-build/round59-input-link-proof.json`, `connections-round59-preservation.json` and `round59-input-retained-final.log`. This does not establish startup, integrated menus or racing.
+Set `VC6_ROOT` and `MCM2_EXE` as described in BUILDING.md. Before the game linked, the actual source build compiled 270/270 translation units and removed exactly this missing name (203 to 202), with none added. All 270 prior objects preserved 10,816 nondebug sections and 46,075 relocations under the one name, without filename exclusions. Calibration remained 3,023/3,034 strict and physics 1,086/1,162 strict, with every prior full extent and score unchanged. Six affected regression tests passed. Evidence is in `work/game-build/round59-input-link-proof.json`, `connections-round59-preservation.json` and `round59-input-retained-final.log`. This does not establish startup, integrated menus or racing.
 
 ## Per-device button query
 
@@ -645,7 +645,7 @@ The reader (with its `AxisAbs` and inline `FilterAxisSpike` helpers) sits in
 [PCInputDeviceType.cpp](../src/krusty2/PCInputDeviceType.cpp) after
 `ApplyAxisDeadZone` `0x004c3090`, in retail order. It loads
 `D:\aardvark\VC\krusty2\PCInputDeviceType.cpp` as its `__FILE__`, so that file is
-retail's `PCInputDeviceType.cpp` ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md)). It
+retail's `PCInputDeviceType.cpp` ([UNITS.md](UNITS.md)). It
 emits **1,657 bytes with 754 matching positions against 1,665 retail bytes**
 under authentic VC6 SP3 `vc6_o2_mt`. Comparing against the former truncated
 1,652-byte range also gave 128 positions; that old result is not a complete

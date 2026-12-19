@@ -3,7 +3,7 @@
 
 VC6 SP3 schedules two equal-priority independent loads (and so assigns their
 registers) by a tie-break that depends on where the function's nodes fall in
-the compiler's symbol arena (docs/VC6_OPERAND_ORDER.md). Prepending unrelated
+the compiler's symbol arena (docs/compiler/OPERAND_ORDER.md). Prepending unrelated
 declarations to the translation unit moves that position: every function
 declaration with one parameter advances it by one unit, every typedef, extern
 variable, forward struct declaration or parameter-less prototype by half a

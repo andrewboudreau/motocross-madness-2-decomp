@@ -13,7 +13,7 @@ and run to `0x004624c4` with the fill's three jump tables. There is no
 
 Confirmed (bytes): `0x00461d60` holds two copies of one floor-division block
 (`cmp esi, 0`, `xor edx, edx` before `idiv`), the inline-asm `FloorDivMod`
-([INLINE_ASM.md](INLINE_ASM.md#shadowedgeshadowedge-0x00461d60)).
+([INLINE_ASM.md](compiler/INLINE_ASM.md#shadowedgeshadowedge-0x00461d60)).
 `0x00461e60` is compiled C: an esp frame, `test` zero checks and switch jump
 tables.
 

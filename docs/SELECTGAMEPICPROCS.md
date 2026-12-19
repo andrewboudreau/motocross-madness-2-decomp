@@ -29,7 +29,7 @@ Extent: `0x004f1740..0x004f975b`. Evidence:
   `0x004f1740..0x004f1793` open the unit. `.CRT$XCU` lists `0x004f1740`
   right after this unit's vector initializers, and not next to
   SceneManager.cpp's. The array lies inside this unit's vector `.bss`
-  block, and only this code reads it (see [INITIALIZERS](INITIALIZERS.md)).
+  block, and only this code reads it (see [UNITS](UNITS.md#dynamic-initializers-e-and-unit-attribution)).
 
 Exact: 51 calibration cases:
 - MultiPlayerDlg: 12 functions, including the dialog procedure (slot 29,
@@ -79,7 +79,7 @@ Also exact: MPBikeRiderDlg slot 29 `0x004f78a0` (see
   buffer one more reference than the selected-name buffer, which puts it
   nearer esp as in retail; VC6 merges the two calls into one.
 - `0x004f17a0` is sensitive to the declaration count before it
-  (docs/VC6_OPERAND_ORDER.md, section 2): two parameter loads swap when
+  (docs/compiler/OPERAND_ORDER.md, section 2): two parameter loads swap when
   18..31 typedefs are prepended to the file (exact at 0..17 and 32..63).
   Without the lobby message structs (player left, start, grid entry)
   above it, the file's own count falls into that window.
@@ -145,7 +145,7 @@ The name lookup is its own early return ahead of the system/player split,
 which gives VC6 retail's flow graph before jump threading. With the lookup
 inside the player branch VC6 lays the system branch out before the colour
 pass and keeps the merged `sprintf` tail there
-([VC6_MATCHING](VC6_MATCHING.md)).
+([MATCHING](MATCHING.md)).
 
 ### MultiPlayerDlg::OnNetworkMessage
 

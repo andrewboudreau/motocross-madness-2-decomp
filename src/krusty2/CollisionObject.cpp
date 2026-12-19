@@ -819,7 +819,7 @@ void CollisionObject::DrawSegmentTreeLevel(CollisionTreeNode* node, int depth, c
 }
 
 // A collision object's frame is GameObject's.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 int CollisionObject::Tick(float frameTime)
 {
     return GameObject::Tick(frameTime);
@@ -1016,14 +1016,14 @@ struct CollisionInlineVec3 {
 };
 
 // Componentwise minimum.
-//! order: before UpdateModelBounds, which needs the declaration -> ORIGINAL_UNITS.md#definition-order
+//! order: before UpdateModelBounds, which needs the declaration -> UNITS.md#definition-order
 CollisionInlineVec3 CollisionVec3Min(const CollisionVec3& a, const CollisionVec3& b)
 {
     return CollisionInlineVec3(a.x < b.x ? a.x : b.x, a.y < b.y ? a.y : b.y, a.z < b.z ? a.z : b.z);
 }
 
 // Componentwise maximum.
-//! order: before UpdateModelBounds, which needs the declaration -> ORIGINAL_UNITS.md#definition-order
+//! order: before UpdateModelBounds, which needs the declaration -> UNITS.md#definition-order
 CollisionInlineVec3 CollisionVec3Max(const CollisionVec3& a, const CollisionVec3& b)
 {
     return CollisionInlineVec3(a.x > b.x ? a.x : b.x, a.y > b.y ? a.y : b.y, a.z > b.z ? a.z : b.z);
@@ -1481,7 +1481,7 @@ void CollisionMatrixMultiply(Matrix4* out, const Matrix4* a, const Matrix4* b)
 // ---------------------------------------------------------------------------
 
 // m * v, v * m and v * m plus the translation, for row-vector matrices.
-//! order: these three are identical-code folds, so their place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: these three are identical-code folds, so their place is unknown -> UNITS.md#definition-order
 inline void CollisionRotateRowsTo(CollisionVec3* out, CollisionVec3 v, const Matrix4* m)
 {
     out->x = v.x * m->m[0][0] + v.y * m->m[0][1] + v.z * m->m[0][2];

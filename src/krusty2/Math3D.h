@@ -14,7 +14,7 @@ inline float DotProduct(const Vec3& a, const Vec3& b) { return a.x * b.x + a.y *
 inline float SquareMagnitude(const Vec3& v) { return v.x * v.x + v.y * v.y + v.z * v.z; }
 
 // a x b.
-//! codegen: both products bracketed -> PHYSICS_MATH.md#crossproduct
+//! codegen: both products bracketed -> MECHANICS.md#crossproduct
 inline Vec3 CrossProduct(const Vec3& a, const Vec3& b)
 {
     Vec3 r;
@@ -69,7 +69,7 @@ extern Quat g_QuatIdentity;
 //   r.x = v.x*_11 + v.y*_21 + v.z*_31, and so on.
 // The PhysicsRigidBody step rotates by the inertia (I*w) and by the
 // inverse inertia (invInertia*tau) with it.
-//! codegen: v by value: retail copies it to the stack before the multiply -> PHYSICS_MATH.md#rotatevector
+//! codegen: v by value: retail copies it to the stack before the multiply -> MECHANICS.md#rotatevector
 inline Vec3 RotateVector(Vec3 v, const Matrix4& m)
 {
     Vec3 r;
@@ -81,7 +81,7 @@ inline Vec3 RotateVector(Vec3 v, const Matrix4& m)
 
 // The zero vector and the three unit axes. Each file that includes this
 // header has its own four, built when the program starts.
-//! codegen: these four copy-initialised: each is built in a temporary and copied -> PHYSICS_MATH.md#the-vector-constants
+//! codegen: these four copy-initialised: each is built in a temporary and copied -> MECHANICS.md#the-vector-constants
 static const Vec3 kVec3Zero = Vec3(0.0f, 0.0f, 0.0f);
 static const Vec3 kVec3XAxis = Vec3(1.0f, 0.0f, 0.0f);
 static const Vec3 kVec3YAxis = Vec3(0.0f, 1.0f, 0.0f);

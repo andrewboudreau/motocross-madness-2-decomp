@@ -11,7 +11,7 @@
 
 // The zero vector and the three unit axes, which every unit that includes
 // the math header has. Nothing in this file reads them.
-//! codegen: unused; these four give retail's initializers -> INITIALIZERS.md#remaining-ambiguity
+//! codegen: unused; these four give retail's initializers -> UNITS.md#remaining-ambiguity
 static const Vector3 s_UnknownVector68a460 = Vector3(0.0f, 0.0f, 0.0f);
 static const Vector3 s_UnknownVector68a470 = Vector3(1.0f, 0.0f, 0.0f);
 static const Vector3 s_UnknownVector68a480 = Vector3(0.0f, 1.0f, 0.0f);

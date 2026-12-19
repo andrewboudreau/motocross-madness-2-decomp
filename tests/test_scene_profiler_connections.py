@@ -93,7 +93,7 @@ class SceneProfilerConnectionTests(unittest.TestCase):
                 self.assertTrue(proof['strict_exact'], proof)
 
             # Terrain slot 14 is exact, but sensitive to the declaration count before it
-            # (docs/VC6_OPERAND_ORDER.md section 2): a header edit can exchange the two
+            # (docs/compiler/OPERAND_ORDER.md section 2): a header edit can exchange the two
             # relocation targets at offsets 2200 and 2205 (3171 matching positions).
             proof = compare(retail, objects['terrain'], '?Render3D@Terrain@@', 0x506220, 3173,
                             ROOT / Path(SOURCES['terrain']).with_suffix('.bindings.json'))

@@ -1,6 +1,6 @@
 /*
  * Repeatable runs, so that retail and a source build can be compared frame by
- * frame (docs/BUILD_TO_RACE.md items 10 and 11).
+ * frame (docs/BUILDING.md#from-the-source-build-to-a-running-race items 10 and 11).
  *
  * Fixed clock (MCM2_FIXED_CLOCK=<milliseconds per frame>). Every game timer
  * reads the millisecond clock at 0x4bfa80, whose only import call is

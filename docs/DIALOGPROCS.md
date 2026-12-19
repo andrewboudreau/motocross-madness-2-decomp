@@ -455,4 +455,4 @@ UIDialog (`0x0046a780`) and UIControl (`0x00471fd0`). Its body is
 `0x00532890`, among Wrecker's code: the linker folded it with Wrecker's
 identical override ([WRECKER.md](WRECKER.md)), so its place in
 InGameProcs.cpp is unknown
-([definition order](ORIGINAL_UNITS.md#definition-order)).
+([definition order](UNITS.md#definition-order)).

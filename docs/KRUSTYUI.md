@@ -71,7 +71,7 @@ file keeps the numbers.
 GUIManager and GUIUser, kept for the bytes (W6 T2, 2026-12-08). The
 `edit_box_draw_compare` fixture includes KrustyUI.h, and two typedefs
 fewer change its Setup (3 bytes from +0x133; it holds only at k = 0..7
-and 13, [ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#directx-interfaces)).
+and 13, [UNITS.md](UNITS.md#directx-interfaces)).
 bikerace.cpp sees them too: two fewer there put BikeRace::CreateRacers at
 k = 18, where it has 13394 of 13428 bytes; with CarProcedural.h's alias
 gone as well (k = 17) it holds, and the fixture is the only object that
@@ -213,7 +213,7 @@ out at its three sites, VC6 forms the bike loop's addresses as
 42 and 44 are read. Each file's entry count is a local of its own `if` block;
 the two share one frame slot, which is what puts the manufacturer index at
 `[esp+0x1c]` below the bike count at `[esp+0x20]` as in retail (a single
-function-scope count swaps them; docs/VC6_FRAME_LAYOUT.md).
+function-scope count swaps them; docs/compiler/FRAME_LAYOUT.md).
 
 ### KrustyUI::PickRandomRacers
 

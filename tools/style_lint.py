@@ -12,7 +12,7 @@ The tracked src/**/*.cpp and src/**/*.h (git ls-files) are scanned without a
 compiler. Comments and literals are split from the code first: comment rules
 see only comment text, code rules only code with string and character
 contents blanked. A finding is a line on which a rule fires, and a line counts
-once per rule. Rules (docs/STYLE_LINT.md gives examples and known misses):
+once per rule. Rules (docs/SOURCE_STYLE.md gives examples and known misses):
 
   addr-comment      comment naming a retail VA, 0x00401000..0x0068ffff (0x4a9d20, 0x004a9d20)
   offset-comment    comment with a member offset (+0x14, this+12, // 0x14), hex size or vtable slot
@@ -592,7 +592,7 @@ NOTES = ('Ratchet baseline for tools/style_lint.py: per file, the number of line
          'in the tracked src/**/*.cpp and src/**/*.h. static_check fails when a count rises above '
          'its entry; a file or rule not listed allows none. Lower the counts with '
          '`python tools/style_lint.py --update`; raising one needs --allow-increase '
-         '(docs/STYLE_LINT.md).')
+         '(docs/SOURCE_STYLE.md).')
 
 
 def render_baseline(current: dict[str, dict[str, int]]) -> str:

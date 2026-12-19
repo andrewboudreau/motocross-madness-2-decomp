@@ -3,12 +3,12 @@
 `src/krusty2/D3DIMSoultreeShadow.cpp` with `D3DIMSoultreeShadow.h`: the
 receiver that puts a ProjectedShadow on a soultree model. The unit's
 `__FILE__` evidence is in
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence): slot 30
+[UNITS.md](UNITS.md#physics-unit-evidence): slot 30
 `0x00446f40` pushes the string `0x00568cac`, and the other methods are
 contiguous members of the same class, inside the bracket from
 D3DIMSoultreeMotnctrl.cpp's last xref `0x00445feb` to DebugOverlay.cpp's first,
 `0x00447a67`. Its RTTI and binding evidence are in
-[PHYSICS_VALIDATION.md](PHYSICS_VALIDATION.md#d3dimsoultreeshadow-binding-evidence),
+[MATCHING.md](MATCHING.md#d3dimsoultreeshadow-binding-evidence),
 and the scene getters its visibility slots call in
 [SOULTREE.md](SOULTREE.md#shadow-scene-getter-connections).
 TerrainShadow ([TERRAINSHADOW.md](TERRAINSHADOW.md)) is the same receiver for
@@ -42,7 +42,7 @@ its bounds. The member names are tier 3.
 
 - `g_d3dimShadowIndexTable` (`0x005995b8..0x0059ad28`, 3000 shorts): the
   constructor fills it with 0..2999 (the loop is quoted in
-  PHYSICS_VALIDATION.md), and Render3D passes it as the index list of its
+  MATCHING.md#physics-reconstruction-and-verification), and Render3D passes it as the index list of its
   DrawIndexedPrimitive.
 - `g_d3dimShadowVertices` (`0x00581eb8..0x005995b8`): 3000 32-byte lit
   vertices (FVF 0x1e2, the D3DLVERTEX layout) that Render3D draws with the
@@ -51,7 +51,7 @@ its bounds. The member names are tier 3.
   gives D3DLVERTEX one under D3D_OVERLOADS) makes the array dynamically
   initialized: `.CRT$XCU` entry 94, after the unit's vector set, is the thunk
   `0x00446820` to the bare `ret` body `0x00446830`
-  ([INITIALIZERS.md](INITIALIZERS.md)). That is a strong inference: the
+  ([UNITS.md](UNITS.md#dynamic-initializers-e-and-unit-attribution)). That is a strong inference: the
   entry follows the set with no gap, and the array is the only class-typed
   static left in the file.
 - BuildShadowVertices' scratch (tier 2 from the code): `s_shadowPoints`, the
@@ -76,9 +76,9 @@ Only the tagged definitions have an entry; the others are exact.
 thunks `$E2`, `$E5`, `$E8` and `$E11` lead to the bodies `$E1`, `$E4`, `$E7`
 and `$E10`, which build (0,0,0), (1,0,0), (0,1,0) and (0,0,1) in a temporary
 and copy it into the unit's own globals (their addresses are in
-PHYSICS_VALIDATION.md). The unit never reads them: they come from Math3D.h,
+MATCHING.md#physics-reconstruction-and-verification). The unit never reads them: they come from Math3D.h,
 whose copy-initialised `static const Vec3` constants give each unit that
-includes it this set ([PHYSICS_MATH.md](PHYSICS_MATH.md#the-vector-constants)).
+includes it this set ([MECHANICS.md](MECHANICS.md#the-vector-constants)).
 The include leaves the object as the unit's own four constants did (objproof
 IDENTICAL).
 
@@ -88,7 +88,7 @@ IsShadowVisible's product (slot 27, exact): the model's matrix times the
 light camera's `screenMatrix[0]`. Reading `b` through a second name (`right`)
 in `_24` only makes VC6 order the row-2 sums as retail does in slot 27: the
 alias gives b's row-2 column leaves a different age
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#12-the-leaf-age-rule)). The
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#12-the-leaf-age-rule)). The
 other forms measured for slot 27 are under NeedsShadowRender.
 
 ### D3DIMCameraMatrixProduct
@@ -127,7 +127,7 @@ as retail); the `host` local 739. That local is one more initialised local
 before the product, and one or two more of any kind, dead ones included, gave
 the same bytes, so the count and not the pointer is what the bytes show (leaves
 are ranked by their definition index modulo 32,
-[VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)). Before the `_22`/`_23`
+[OPERAND_ORDER.md](compiler/OPERAND_ORDER.md)). Before the `_22`/`_23`
 bracketing, 1, 2, 9, 10, 18, 25 or 26 extra top-of-slot locals gave 748, and the
 slot was exact only with 25 top locals plus 6 inside the then shared helper
 before `out->_21` (or 26 + 5), which broke slot 27. No per-element or per-term
@@ -173,7 +173,7 @@ The shape follows retail's loads:
 Retail rounds the clipped points with the inline-asm helper of
 FloatToIntFistp.h (float temporaries at ebp-8 and ebp-0x14, the pointer at
 ebp-0x10, `fld; mov eax, [ptr]; fistp [eax]`), which also gives the function
-its ebp frame ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)); the unit
+its ebp frame ([INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)); the unit
 needs neither /QIfist nor a frame pragma with it. The same frame explains the
 two `s_shadowPoints` loads: with ebp taken, retail reloads the pointer for
 each triangle's copy, and so does VC6 here.

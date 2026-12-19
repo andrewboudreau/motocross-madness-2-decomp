@@ -86,7 +86,7 @@ unit's functions (see CUBE.md). `.CRT$XCU` lists `0x004d3340`, `0x004d49e0`,
 ascending `.bss` in that order. Each set's vectors are read only by the code
 before it: `0x004d321a` (gearbox), none (ProCircuit), `0x004d6aba` and
 `0x004d73df`/`0x004d7546` (ProCircuitProcs), and `0x004da591` (ProjectedShadow.cpp,
-which owns the `0x004dc4d0` set; see [INITIALIZERS](INITIALIZERS.md)).
+which owns the `0x004dc4d0` set; see [UNITS](UNITS.md#dynamic-initializers-e-and-unit-attribution)).
 
 ## ProCircuit.cpp functions
 
@@ -111,7 +111,7 @@ dialogs' sizes.
 
 Entries for ProCircuitProcs.cpp's tagged definitions, in retail order; the
 order tags of the two folded OnControl handlers point to
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#definition-order). Scores are
+[UNITS.md](UNITS.md#definition-order). Scores are
 matching bytes under `vc6_o2_mt` with relocations resolved.
 
 ### PCCentralBikeRiderDlg::Tick

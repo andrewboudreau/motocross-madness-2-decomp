@@ -185,7 +185,7 @@ Game's +0x1c..+0x30 is a texture context block laid out like TextureContext
 (TextureLoader.h, fields +0x00..+0x14): the manager, two groups, two formats
 and the halvings. It stays six members: one TextureContext member moves
 TrackGame::Startup and ManagedTextureGroup::DrawSelection (both exact) out
-of their declaration-count windows ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)).
+of their declaration-count windows ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md)).
 
 ## Game tick and profiling calibration
 
@@ -231,7 +231,7 @@ stores the scale from the two profiling-counter readings.
 
 All four retail RDTSC instructions occur in these two bodies. VC6 has no RDTSC
 intrinsic, so the original source read the counter with inline assembly
-([INLINE_ASM.md](INLINE_ASM.md)). The candidate does the same with four
+([INLINE_ASM.md](compiler/INLINE_ASM.md)). The candidate does the same with four
 `__asm { rdtsc }` blocks that store eax/edx into a 64-bit local. In Tick they
 sit in two inline helpers, `StopHiResTimer` and `StartHiResTimer` (provisional
 names). VC6 evaluates their arguments before the body, which reproduces

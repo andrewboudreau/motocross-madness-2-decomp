@@ -11,10 +11,10 @@ comments are tier 3.
 No `__FILE__` xref lies in `0x00508ae0..0x0050a58f`: Terrain.cpp's last is
 `0x00507b38` and Texmap.cpp's first `0x0050a6bc`. The vector set at
 `0x005089a0` just before the code closes Terrain.cpp
-([INITIALIZERS.md](INITIALIZERS.md)), so this code starts a unit of its own or
+([UNITS.md](UNITS.md#dynamic-initializers-e-and-unit-attribution)), so this code starts a unit of its own or
 continues Terrain.cpp (tier 3). The file therefore has the class's name, not a
 retail path; the unit manifest lists it as unnamed
-([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#status)). It holds every function of
+([UNITS.md](UNITS.md#status)). It holds every function of
 the extent in retail order: the constructor, the empty destructor
 (`0x00508b70`), Attach, slots 27 to 30 and Render3D (slot 14), and the
 TerrainShadow vtable. The destructor is out of line, and so is
@@ -24,7 +24,7 @@ inline body only with inline ones
 ([REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)). The two classes'
 deleting destructors fold at `0x00446890` too. Our link keeps
 D3DIMSoultreeShadow.obj's copy of the destructor rather than this unit's;
-which copy LINK keeps is open ([UNIT_LAYOUT](UNIT_LAYOUT.md)).
+which copy LINK keeps is open ([UNITS](UNITS.md#unit-layout)).
 
 IsShadowVisible reads two local views (tier 2 from the call sites; the
 canonical declarations are in VisibilityQuadTree.h and Terrain.h):
@@ -50,7 +50,7 @@ Only the tagged definitions have an entry; the others are exact.
 `TerrainShadowVec` has D3DVECTOR's constructors (d3dvec.inl); ProjectedShadow.h's
 `ShadowVec3` has none. IsShadowVisible's expanded operators build their
 results through the three-argument constructor, and where retail calls instead
-of expanding (the inline budget, [VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md))
+of expanding (the inline budget, [INLINE_BUDGET.md](compiler/INLINE_BUDGET.md))
 it calls the COMDAT copies of that constructor (`0x00404e60`), the sum
 (`0x00421cb0`) and the difference (`0x00421d00`). Mode 2's far corners are
 built with those calls: `TerrainShadowVecCall`, `TerrainShadowSum` and
@@ -71,7 +71,7 @@ y terms compile the same.
 ### IsShadowVisible
 
 Slot 27 `0x00508bc0` (3087 bytes). Not exact: 2749/3092, 810 of 824
-instructions aligned, 14 differing; the frame and its slots match. FAR_MISS_TRIAGE.md
+instructions aligned, 14 differing; the frame and its slots match. MATCHING.md#far-near-miss-triage
 row 46 has the triage.
 
 The shape:
@@ -144,7 +144,7 @@ instructions differ in the strict census, all in the two places under Left
 below (515 of 518 aligned on 2026-12-02, was 296). Masked they look like
 retail's, but their operands read other values (7 misreads), so the census
 measures it structural. Behaviour:
-`tools/emu_cases/terrain_shadow_slot30.py`, 0/800 differ; FAR_MISS_TRIAGE.md
+`tools/emu_cases/terrain_shadow_slot30.py`, 0/800 differ; MATCHING.md#far-near-miss-triage
 row 88 has the triage.
 
 Checked against retail and equal apart from the rounding helper: the
@@ -153,7 +153,7 @@ the 0x300 vertex limit, the colour constants and the MarkUsed address (mesh +
 0x144). The section records are reached through the mesh's pointer at +0x17c
 (retail `mov edx, [mesh + 0x17c]; movsx edx, word ptr [edx + 2]`). Retail
 rounds with the inline-asm helper of FloatToIntFistp.h, which also gives it its
-ebp frame ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)).
+ebp frame ([INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)).
 
 The shape is the exact D3DIM twin's
 ([D3DIMSOULTREESHADOW.md](D3DIMSOULTREESHADOW.md#buildshadowvertices)): an

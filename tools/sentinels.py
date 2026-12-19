@@ -126,7 +126,7 @@ def main(argv=None) -> int:
             return 2
     vc6_root, exe = os.environ.get('VC6_ROOT'), os.environ.get('MCM2_EXE')
     if not vc6_root or not exe:
-        print('set VC6_ROOT and MCM2_EXE (docs/TOOLCHAIN.md)', file=sys.stderr)
+        print('set VC6_ROOT and MCM2_EXE (docs/BUILDING.md)', file=sys.stderr)
         return 2
     from mcm2tool.pe import PEImage
     pe = PEImage(exe)

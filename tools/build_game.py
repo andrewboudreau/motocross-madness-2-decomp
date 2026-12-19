@@ -38,7 +38,7 @@ DEFAULT_RETAIL = ROOT / 'work/game/mcm2.exe'
 # fistp helper; `/Op` for a binary32 spill that helper forces. `/Oy-` stands for
 # the EBP frame the helper's `__asm` gives each function that contains it, so it
 # is accepted only together with `/QIfist`, and only for a unit whose every
-# function is framed in retail (docs/GAME_BUILD.md#frame-pointer-units).
+# function is framed in retail (docs/BUILDING.md#frame-pointer-units).
 CANDIDATE_FLAGS = ('/QIfist', '/Op', '/Oy-')
 BRINGUP_FLAGS = ('/QIfist', '/Oy-')
 

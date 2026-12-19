@@ -57,7 +57,7 @@ def main():
     ap.add_argument('--include',action='append',default=[],help='project include directory, searched before src/sdk and the VC6 headers (repeatable)')
     a=ap.parse_args(); profiles=load_profiles(Path(a.profiles))
     # VC6 default: /O2 without /G6 is the only tested profile that matches every
-    # calibration target (docs/VC6_MATCHING.md); /MT follows the LIBCMT runtime
+    # calibration target (docs/MATCHING.md); /MT follows the LIBCMT runtime
     # proof. A working hypothesis, not a confirmed project setting.
     profile=a.profile or ('clang_probe' if a.compiler=='clang-cl' else 'vc6_o2_mt')
     if profile not in profiles: raise SystemExit(f'unknown profile {profile}; choices={list(profiles)}')

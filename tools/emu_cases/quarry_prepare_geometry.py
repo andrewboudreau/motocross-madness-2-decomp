@@ -21,7 +21,7 @@ PackedColor, SetColor, SetParameters, Title, Print (vsprintf, _cfltcvt_tab fille
 _cfltcvt_init does) and SetRowHighlight. Modelled: IsDeviceButtonDown (__thiscall, 4 args,
 random 0/1) and the ecosystem's LightingChanged (logged). Not covered: a fog of another kind
 leaves the atmosphere text unset, so Title reads uninitialised stack in both builds.
-New in the 2026-11-29 far-miss triage (docs/FAR_MISS_TRIAGE.md).
+New in the 2026-11-29 far-miss triage (docs/MATCHING.md).
 """
 import struct
 

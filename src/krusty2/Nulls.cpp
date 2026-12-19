@@ -28,7 +28,7 @@ NullManager::~NullManager()
 NullManager* g_nullManager = new(__FILE__, 5) NullManager(1);
 
 // Passes the render context to GameObject.
-//! retail-quirk: an override that only calls its base -> PHYSICS_VALIDATION.md#wave-4-binding-evidence
+//! retail-quirk: an override that only calls its base -> MATCHING.md#wave-4-binding-evidence
 GameObject* NullManager::SetRenderContext(RenderTarget* context)
 {
     GameObject::SetRenderContext(context);

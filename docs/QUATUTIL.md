@@ -7,7 +7,7 @@ QuatDerivative `0x004a1f90`, first matched in Math3D.cpp, lie among the
 functions below and before the one vector set: one object (strong
 inference). U4 moved them here in retail order, with Math3D.cpp's MatrixZero
 and Vec3Normalize, identical-code folds whose retail copies lie in other
-ranges ([PHYSICS_MATH.md](PHYSICS_MATH.md)).
+ranges ([MECHANICS.md](MECHANICS.md)).
 
 ## Matched (11 of 11 unregistered, strict exact)
 

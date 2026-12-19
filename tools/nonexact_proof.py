@@ -5,7 +5,7 @@ An accepted near miss needs a behaviour proof (docs/ROADMAP.md, "Accepted near m
 its emu case passes at fpcw 0x27f and 0x7f with at least 800 cases, every probe address is
 reached, and a planted mutation is caught. This tool checks the three for every nonexact row of
 a strict linked census (tools/linked_accuracy.py: score below 1.0, retail extent of at least
---min-size bytes). docs/NONEXACT_PROOF.md describes the mapping rule and the mutation design.
+--min-size bytes). docs/MATCHING.md describes the mapping rule and the mutation design.
 
 Mapping: a case module in tools/emu_cases covers a row when its RETAIL_VA is the row's VA
 (``entry``), when the row's linked symbol or a name the linker put at the same address is in its
@@ -1008,7 +1008,7 @@ def render_markdown(report: dict) -> str:
              f"Census {meta.get('census', '')}; candidates from {meta.get('build', '')}; "
              f"seed {meta['settings']['seed']}, -n {meta['settings']['n']}, at least "
              f"{meta['settings']['min_cases']} cases per control word, up to {meta['settings']['mutants']} mutants. "
-             'See docs/NONEXACT_PROOF.md.', '',
+             'See docs/MATCHING.md.', '',
              f"{s['nonexact']} nonexact bodies of {meta['settings']['min_size']} bytes or more: "
              f"{s['with_case']} with a case, {s['proof']} proven, {s['fails']} failing, {s['no_case']} without a case. "
              f"Proven bytes {s['bytes']['proof']} of {s['bytes']['nonexact']}.", '',

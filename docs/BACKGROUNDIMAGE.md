@@ -74,7 +74,7 @@ The complete DC lookup at `0x004049d0`, near miss: strict 115 of 678 bytes,
 in the unit between `0x00404700` and `0x00404c80`, tagged
 `//! nonmatching` (it moved in from its sample). The zero register and the
 place of the DC return block differ: VC6 caches 0 in edi where retail
-stores immediates ([VC6_ZERO_REGISTER.md](VC6_ZERO_REGISTER.md)). Its
+stores immediates ([ZERO_REGISTER.md](compiler/ZERO_REGISTER.md)). Its
 algorithm is unchanged. [DC-selection evidence](#background-drawing-context-selection) records
 complete object preservation, the scratch globals' writable zero storage,
 actual strict helper integration and 21,611 native comparisons with
@@ -87,7 +87,7 @@ inside Fog.cpp's span. The unit defines it before RenderPre3D, its caller,
 with an `//! order` tag (`BackgroundImageHooks.cpp` until W4 U5, which kept
 it apart for the caller's sake; the virtual calls stay calls, and the object
 gains only the function). Its evidence is in
-[STARTUP_DEFAULT_METHODS.md](STARTUP_DEFAULT_METHODS.md).
+[MSZONEINTERFACE.md](MSZONEINTERFACE.md#startup-and-background-default-methods).
 
 ## Function names
 

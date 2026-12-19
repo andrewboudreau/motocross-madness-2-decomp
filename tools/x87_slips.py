@@ -4,7 +4,7 @@
 Two forms combine a reused stack value with a memory word: the dup form
 ``fld st(0) ; fop m`` and the load form ``fld m ; fop st(1)``. Two memory
 words are combined as ``fld a ; fop b`` or the reverse. The rules that pick
-these forms are in docs/VC6_PATTERN_CORPUS.md section 6. This tool aligns
+these forms are in docs/compiler/PATTERN_CORPUS.md section 6. This tool aligns
 candidate and retail like tools/rank_near_misses.py and finds every hunk
 whose difference is one of these forms. For each one it reports:
 - the source line, from the candidate's /Z7 COFF line numbers;

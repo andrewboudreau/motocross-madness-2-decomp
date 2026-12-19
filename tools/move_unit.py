@@ -61,7 +61,7 @@ order and ``__FILE__`` keys are by basename).
 Latin-1 and only the matched spans change, so line endings stay as they are.
 
 ``--merge`` is for a unit whose definitions have joined an existing sibling unit
-(docs/MOVING_UNITS.md, U3): DST must exist, and SRC's ``X.bindings.json`` merges
+(docs/UNITS.md, U3): DST must exist, and SRC's ``X.bindings.json`` merges
 into DST's. References to SRC's files become references to DST's, as for a
 rename, but a rewrite is reported (``merge``) where the text already names DST
 (the line, or the Python tuple, list, set or dict holding the literal), where

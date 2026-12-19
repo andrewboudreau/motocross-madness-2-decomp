@@ -276,7 +276,7 @@ if __name__ == '__main__':
 
 
 class ArgumentSlotTests(unittest.TestCase):
-    """Homes in dead argument slots, measured on the float probes of docs/VC6_FRAME_LAYOUT.md.
+    """Homes in dead argument slots, measured on the float probes of docs/compiler/FRAME_LAYOUT.md.
 
     Slots are given in the order of the arguments' first use; ``free_from`` is
     the index of that use. Symbol intervals are the probes' instruction indices.

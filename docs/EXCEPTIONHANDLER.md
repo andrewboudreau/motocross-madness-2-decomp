@@ -65,7 +65,7 @@ stack dump has one more.
 Retail reads the stack top with `mov eax, fs:[4]` at `0x004602ef` and stores
 it to a local. The source writes that as a two-instruction `__asm` block,
 the unit's only one; VC6 has no FS-segment intrinsic. The evidence is in
-[INLINE_ASM.md](INLINE_ASM.md#recordexceptioninfo-0x0045ff80). The rest of
+[INLINE_ASM.md](compiler/INLINE_ASM.md#recordexceptioninfo-0x0045ff80). The rest of
 the body follows the published listing line for line, including its
 `safetyzone` and `nearend` locals. The guard is an `int` because retail
 stores a DWORD there.

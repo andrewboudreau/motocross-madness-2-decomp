@@ -5,7 +5,7 @@
 #include "Math3D.h"
 
 // a x b.
-//! codegen: each component in two statements -> PHYSICS_MATH.md#crossproductcall
+//! codegen: each component in two statements -> MECHANICS.md#crossproductcall
 Vec3 CrossProductCall(const Vec3& a, const Vec3& b)
 {
     Vec3 r;

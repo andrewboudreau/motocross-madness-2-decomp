@@ -16,7 +16,7 @@ Names are provisional.
   [tmp]; mov eax, [p]; fistp [eax]`, the value and the destination pointer
   homed in stack slots), which VC6 emits only for inline assembly. They are
   written in this unit (`src/krusty2/LightEmitter.cpp`) with the
-  reconstructed helper `FloatToIntFistp` ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md));
+  reconstructed helper `FloatToIntFistp` ([INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper));
   LightVertices is strict exact (513/513, calibration case), and the workers are near misses. The shared bodies at slot 12
   (`0x00467ae0`) and slot 8 (`0x004452e0`) compile exact but are not
   counted, since the address alone does not prove ownership.
@@ -37,7 +37,7 @@ Names are provisional.
   `0x004aa010..0x004aa14b`. The soultree physics inlines inside this TU
   (`0x004aa150..0x004aa340`) are registered in `SoultreePhysicsMethods.cpp`;
   one of them reads this file's y axis
-  ([UNIT_LAYOUT.md](UNIT_LAYOUT.md)). MSZoneInterface.cpp's `//!` tags point
+  ([UNITS.md](UNITS.md#unit-layout)). MSZoneInterface.cpp's `//!` tags point
   at the entries under
   [MSZoneInterface.cpp functions](#mszoneinterfacecpp-functions).
 
@@ -71,7 +71,7 @@ compiles exact but is not counted, as the unit note above says.
 LightVertices lights the terrain's vertices (through Terrain `+0xc40`), the
 particle renderer's and D3DIMSoulTree's. The three workers are private
 LightManager members; nothing else calls them.
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md) holds the evidence that places them
+[UNITS.md](UNITS.md) holds the evidence that places them
 in this unit. The emulator case `tools/emu_cases/grid_light_vertices.py`
 drives LightVertices and the workers against retail and is clean for each.
 
@@ -79,7 +79,7 @@ Rounding: retail rounds light terms with its inline-asm fistp helper
 (current rounding mode, round-to-nearest-even) and converts the light colours
 with `_ftol` (truncation); the `- 0.5f` sites are retail's own. All four
 functions call the helper (FloatToIntFistp.h,
-[INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)), which also gives them
+[INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)), which also gives them
 their EBP frames. The truncating light-colour casts go through
 LightingColorByte, so every other float-to-int conversion in the block is a
 fistp site.
@@ -112,7 +112,7 @@ for one reason share a tag.
 
 - `LightingDot` and `LightingTransformPointAny` are `__forceinline`: LightAny
   expands both at every site, but its later sites fall outside VC6's
-  per-function inline budget ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md))
+  per-function inline budget ([INLINE_BUDGET.md](compiler/INLINE_BUDGET.md))
   and would otherwise be calls.
 - `LightingBinary32`: retail's facing values outlive the inline-asm fistp
   blocks that follow them, so VC6 kept them in memory: `fst [facing]`
@@ -226,7 +226,7 @@ What differs:
   retail takes the dup form (`fld st(N); fmul [frame]`, +0xfe..+0x13f).
   A candidate cause, not confirmed: the named x/y/z locals and the inverse
   written through the LightingInvertRigid reference
-  ([VC6_PATTERN_CORPUS.md](VC6_PATTERN_CORPUS.md) section 6, rules 3, 4
+  ([PATTERN_CORPUS.md](compiler/PATTERN_CORPUS.md) section 6, rules 3, 4
   and 6).
 - Retail stores one more inverted-translation component before the
   light-type switch (`fstp [ebp - 0x3c]`, +0xac). The candidate keeps it on
@@ -245,7 +245,7 @@ response checks are separate `if (...) goto failed;` tests with the shared
 free/return 0 block under the last test: that places the failure block right
 after the last test, falling through from it as in retail. One `||`
 condition sinks the block to the end
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md)). MSZoneInterface.cpp tags
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md)). MSZoneInterface.cpp tags
 both `//! codegen`. The lobby names they send and test (`DPLMSG_STANDARD`,
 `DPLSYS_GETPROPERTY`, `DPLSYS_GETPROPERTYRESPONSE`) come from
 `src/sdk/SdkCompat.h`.
@@ -253,7 +253,7 @@ both `//! codegen`. The lobby names they send and test (`DPLMSG_STANDARD`,
 ### The TrackGame instance
 
 `g_TrackGameInstance` (`0x006851a0`) and `LpGame`, the pointer to it at
-`0x0056e26c` ([TRACKGAME_GLOBAL.md](TRACKGAME_GLOBAL.md); why the pointer is
+`0x0056e26c` ([MSZONEINTERFACE.md](MSZONEINTERFACE.md); why the pointer is
 defined here is in the MSZoneInterface.cpp bullet above). The dynamic
 initializer `0x004aa7b0..0x004aa7e9` follows the file's functions, so both
 are defined after them (tagged `//! codegen`).

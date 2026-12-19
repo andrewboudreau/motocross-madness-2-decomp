@@ -93,7 +93,7 @@ class DecompilationProgressTests(unittest.TestCase):
             (root / "config" / "decompilation_progress.json").write_text(json.dumps(sample_config()),
                                                                           encoding="utf-8")
             (root / "docs").mkdir()
-            (root / "docs" / "DECOMPILATION_PROGRESS.md").write_text(MODULE.expected_document(root),
+            (root / "docs" / "STATUS.md").write_text(MODULE.expected_document(root),
                                                                      encoding="utf-8")
             readme = root / "README.md"
             readme.write_text("# Title\n", encoding="utf-8")
@@ -136,7 +136,7 @@ class DecompilationProgressTests(unittest.TestCase):
                 p = root / name
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_text(text, encoding="utf-8")
-            page = root / "docs" / "DECOMPILATION_PROGRESS.md"
+            page = root / "docs" / "STATUS.md"
             page.parent.mkdir(parents=True)
             self.assertIn("+# Decompilation progress", MODULE.staleness(root))
             page.write_text(MODULE.expected_document(root), encoding="utf-8")

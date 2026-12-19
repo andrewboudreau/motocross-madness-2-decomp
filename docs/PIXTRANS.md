@@ -118,12 +118,12 @@ Near misses, in the unit in retail order and tagged `//! nonmatching`:
 [Functions](#functions) hold the scores, diagnoses and forms tried.
 Compiled behind 0..63 prepended typedefs, Halve8888, Halve1555, Halve8 and
 DitherConvert have the same code at every count, so their differences are
-not a declaration-count effect (docs/VC6_OPERAND_ORDER.md section 2).
+not a declaration-count effect (docs/compiler/OPERAND_ORDER.md section 2).
 
 `0x004d0d40` `Convert555To8Fast` is inline assembly (frame pointer, dead `mov eax, 0`,
 `push ebp` inside the loop, `ebp` used as the loop counter) and is exact, 242/242, as a
 compiled `groups = width / 8` prologue and one `__asm` block
-([INLINE_ASM.md](INLINE_ASM.md#convert555to8fast-0x004d0d40); Pixtrans.cpp
+([INLINE_ASM.md](compiler/INLINE_ASM.md#convert555to8fast-0x004d0d40); Pixtrans.cpp
 tags it `//! asm`). The palette-index
 converters `0x004d0aa0`/`0x004d0b90`/`0x004d0c40` (24-bit, 565, 555) dither
 through `0x004cf2a0` when asked and otherwise map through the 555-to-index
@@ -311,7 +311,7 @@ plain paths allocate registers differently (keyed: retail keeps `from` in
 edx and reloads the key as a word; plain: retail's 16-bit loads of the four
 pixels). The C packed loop scored 43. The evidence, the forms tried and the
 emulation runs are in
-[INLINE_ASM.md](INLINE_ASM.md#halve555-0x004ce5f0-and-halve565-0x004cea10).
+[INLINE_ASM.md](compiler/INLINE_ASM.md#halve555-0x004ce5f0-and-halve565-0x004cea10).
 
 ### Halve565
 
@@ -334,7 +334,7 @@ entry, both block loops, the key test and the >= 2 rule match, and nested ifs
 reproduce retail's single `return 0` block. The keyed and plain loops are an
 if/else with one `return 1` after it: with a `return 1` after the keyed loop
 VC6 pushes ebp in the prologue, as an if/else it pushes ebp after the three
-checks as retail does (docs/VC6_SHRINK_WRAP.md). Declaring the keyed block's
+checks as retail does (docs/compiler/SHRINK_WRAP.md). Declaring the keyed block's
 accumulators first in the x loop body gives retail's frame (0x48) and
 registers; declared after the four entry copies, VC6 homed `sourceRow` in
 `source`'s slot (frame 0x44) and every slot moved. The plain loop ORs the blue
@@ -411,7 +411,7 @@ the rotated entry) and homes the next source row at [esp+0x14], below every
 named local, reloading it in each ReadRow arm; VC6 carries the source row in
 edx, so its home ranks after `y` and every other slot moves by 4. ebp is
 pushed after the height test in both; only its place in the preheader
-differs, so the delayed-push lever (VC6_SHRINK_WRAP.md) does not apply.
+differs, so the delayed-push lever (compiler/SHRINK_WRAP.md) does not apply.
 Forms, none adopted: the four row pointers in all 24 orders with
 `current`/`next` before or after them and the ReadRow test before or after
 them (72): the test first 73-83, the pointers in another order at most

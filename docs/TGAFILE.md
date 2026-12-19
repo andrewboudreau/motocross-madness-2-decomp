@@ -165,7 +165,7 @@ separate `pitch` local went to `[esp + 0x10]` (570).
 The descriptor argument is an `unsigned char`, the type of the header field
 it fills (581, from 570 with `int`; same instructions). VC6 copies a sub-int
 argument at entry, so its slot is free from the start
-([VC6_FRAME_LAYOUT](VC6_FRAME_LAYOUT.md) fact 9): the 24-bit pixel, the
+([FRAME_LAYOUT](compiler/FRAME_LAYOUT.md) fact 9): the 24-bit pixel, the
 32-bit swap pixel and the 555 row offset then take the descriptor slot
 `[esp + 0x24]` and the row counter the green-mask slot `[esp + 0x20]`, as
 in retail. With `int` the row took the descriptor slot and the pixels the

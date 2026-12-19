@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare a VC6 candidate's stack-frame layout with the retail function's.
 
-VC6 SP3 lays a function's locals out by static use count (docs/VC6_FRAME_LAYOUT.md):
+VC6 SP3 lays a function's locals out by static use count (docs/compiler/FRAME_LAYOUT.md):
 the list of frame symbols is sorted by (use count descending, size ascending,
 last use ascending) and then run through a quicksort whose comparator never
 returns 0, which permutes equal-key runs in a fixed way. The nearest-esp slot
@@ -537,7 +537,7 @@ def vc6_quicksort(items: list, better) -> list:
 
     ``better(x, y)`` is True when x must come before y. Equal keys are treated
     as "y before x" by both scans, which gives the characteristic permutation
-    of equal-key runs (docs/VC6_FRAME_LAYOUT.md). Pivot: a[(lo+hi)//2] swapped
+    of equal-key runs (docs/compiler/FRAME_LAYOUT.md). Pivot: a[(lo+hi)//2] swapped
     to lo, then the CRT-style two-pointer partition.
     """
     a = list(items)
@@ -584,7 +584,7 @@ def predict_layout(symbols: list[FrameSymbol]) -> list[FrameSymbol]:
        their sizes).
     Frames of at most SMALL_FRAME bytes rank by size ascending, then use count
     descending (the count only separates equal sizes; probes in
-    docs/VC6_FRAME_LAYOUT.md).
+    docs/compiler/FRAME_LAYOUT.md).
     """
     pre = sorted(symbols, key=lambda s: (-s.count / max(s.size, 1), s.size, s.last_use))
     merged: list[FrameSymbol] = []
@@ -694,7 +694,7 @@ class HomeSymbol:
 
 
 def predict_arg_homes(symbols: list[HomeSymbol], slots: list[ArgSlot]) -> dict[str, int | None]:
-    """Assign homes in dead argument slots the way VC6 SP3 does (docs/VC6_FRAME_LAYOUT.md).
+    """Assign homes in dead argument slots the way VC6 SP3 does (docs/compiler/FRAME_LAYOUT.md).
 
     The symbols rank by count per byte, descending, ties by last use ascending
     (the frame rule's key); each takes the first slot, in the order ``slots``

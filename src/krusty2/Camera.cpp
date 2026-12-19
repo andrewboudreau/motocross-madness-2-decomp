@@ -194,7 +194,7 @@ void Camera::ClampLimits(float minimum, float maximum)
 }
 
 // The camera draws nothing itself.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 int Camera::Render3D()
 {
     return 1;

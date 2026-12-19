@@ -42,7 +42,7 @@ D3DIMSoultreeShadow::D3DIMSoultreeShadow(int flags)
 }
 
 // Nothing of its own to release.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 D3DIMSoultreeShadow::~D3DIMSoultreeShadow() {}
 
 // Puts the shadow `s` on model `c`, drawn through the render target `host`.

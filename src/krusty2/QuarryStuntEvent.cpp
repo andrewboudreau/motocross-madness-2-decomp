@@ -1327,7 +1327,7 @@ BaseQuarryEvent::~BaseQuarryEvent()
 }
 
 // The remaining overrides.
-//! order: these six are identical-code folds, so their place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: these six are identical-code folds, so their place is unknown -> UNITS.md#definition-order
 int BaseQuarryEvent::OnActivate()
 {
     GameObject::OnActivate();

@@ -37,7 +37,7 @@ Matrix4 MatrixZero()
 
 // The two-step Adams-Bashforth update of n values: state += (3 * deriv - prev)
 // * dt / 2, where prev, the second half of deriv, keeps the last step's.
-//! codegen: the second half of deriv through a named pointer -> PHYSICS_MATH.md#integrateadamsbashforth2
+//! codegen: the second half of deriv through a named pointer -> MECHANICS.md#integrateadamsbashforth2
 void IntegrateAdamsBashforth2(float dt, int n, float* state, float* deriv)
 {
     float* prev = deriv + n;
@@ -156,7 +156,7 @@ Quat QuatFromMatrix(const Matrix4& m)
 
 // The unit vector, from the table reciprocal square root. A vector whose
 // squared length is already exactly 1 is returned unchanged.
-//! codegen: y, x, z read in that order, x and y summed first -> PHYSICS_MATH.md#vec3normalize
+//! codegen: y, x, z read in that order, x and y summed first -> MECHANICS.md#vec3normalize
 Vec3 Vec3Normalize(const Vec3& v)
 {
     float y = v.y, x = v.x, z = v.z;

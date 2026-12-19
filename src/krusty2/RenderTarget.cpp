@@ -50,7 +50,7 @@ void RenderTarget::SetCamera(Camera* camera)
 }
 
 // The base target has no alpha test.
-//! order: these two are identical-code folds, so their place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: these two are identical-code folds, so their place is unknown -> UNITS.md#definition-order
 void RenderTarget::SetAlphaTest(int) {}
 
 void RenderTarget::DisableAlphaTest() {}

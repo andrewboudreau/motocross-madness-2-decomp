@@ -18,9 +18,9 @@ do not prove method identity. Prefer UnknownVirtualSlotN/field_0xNN names.
 
 ## Work loop
 
-Start with `make status`, [setup](docs/TOOLCHAIN.md),
+Start with `make status`, [setup](docs/BUILDING.md),
 [the last handoff](docs/HANDOFF.md) and
-[current matches/next targets](docs/VC6_MATCHING.md).
+[current matches/next targets](docs/MATCHING.md).
 
 1. Select a target with defensible VA and extent. Inspect RTTI/slot, inheritance,
    source hints, destructor/thunk and vptr-write evidence before naming it.
@@ -36,13 +36,13 @@ Start with `make status`, [setup](docs/TOOLCHAIN.md),
    aids that only the game build compiles go in `src/bringup/*.cpp` (none
    now). Once a unit is established, nonexact bodies move into it in retail
    order with a `//! nonmatching` tag and an entry in its unit doc
-   ([SOURCE_STYLE.md](docs/SOURCE_STYLE.md)) ([ORIGINAL_UNITS.md](docs/ORIGINAL_UNITS.md)).
+   ([SOURCE_STYLE.md](docs/SOURCE_STYLE.md)) ([UNITS.md](docs/UNITS.md)).
    Filename-only skeletons belong in ignored `generated/`.
 4. Compile with authentic VC6 SP3 and compare all bytes with relocations resolved.
    Clang is an ABI/code-shape check, not the historical compiler authority.
 5. Calibrate flags before distorting readable source. Inline assembly is
    allowed only where retail's bytes show the original source had it (for
-   example the fld/fistp helper in [INLINE_ASM_FLOATTOINT.md](docs/INLINE_ASM_FLOATTOINT.md)):
+   example the fld/fistp helper in [INLINE_ASM.md](docs/compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)):
    write it as readable `__asm` mnemonics, record the evidence, and verify it in
    the emulator. Match it first; make it more readable later. Never use asm for
    ordinary compiler output, and no `_emit`, copied machine-code arrays, .byte
@@ -67,7 +67,8 @@ regenerates and checks them; a failure is compiler/profile evidence first.
 
 ## Category and library evidence
 
-Read [CATEGORIES.md](docs/CATEGORIES.md) and [PROVENANCE.md](docs/PROVENANCE.md).
+Read the [categories](docs/EVIDENCE.md#allocation-categories-and-source-navigation) and
+[provenance](docs/EVIDENCE.md#code-and-library-ownership) sections of EVIDENCE.md.
 Categories describe accounting contexts, not exclusive source/class ownership.
 Inspect literal selectors, source-reference instructions and non-inherited
 primary RTTI slots. Do not propagate labels to callees, sibling methods, derived
@@ -78,7 +79,7 @@ External references are context until independently checked against retail.
 
 Never commit VC6 binaries/headers/libraries, game data, generated objects,
 signed bundle URLs or tokens. Use the verified installer and wrapper in
-[TOOLCHAIN.md](docs/TOOLCHAIN.md). A static fingerprint is not compiler execution:
+[BUILDING.md](docs/BUILDING.md). A static fingerprint is not compiler execution:
 readiness requires authentic CL.EXE to emit nonempty i386 COFF. Keep readiness,
 byte matching, source quality and library identity as separate claims.
 

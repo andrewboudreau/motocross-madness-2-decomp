@@ -127,7 +127,7 @@ of a call (in `st(0)`):
   and store x and y last, as retail does.
 
 So "a scalar is loaded first when it is a local of the inlined helper"
-(docs/PHYSICS_VALIDATION.md) is the same rule: the helper's `k` is the newest
+(docs/MATCHING.md#physics-reconstruction-and-verification) is the same rule: the helper's `k` is the newest
 leaf. Bike slot 76 (`v.x *= (s = ...)`) makes `s` newer than `v.x`; a named
 `s` first makes `v.x` the newer one.
 
@@ -212,7 +212,7 @@ below.
 `tools/decl_shift_scan.py` compiles a file with 0..63 prepended typedefs
 (0..31.5 units, one full period) and reports each bound function's strict
 score at every count. Run over the near misses of class (c)
-([VC6_FRAME_LAYOUT](VC6_FRAME_LAYOUT.md#applied-to-the-scan-of-every-near-miss))
+([FRAME_LAYOUT](FRAME_LAYOUT.md#applied-to-the-scan-of-every-near-miss))
 whose files compiled standalone with the default include paths (81 functions
 in 78 files) and every other bound function of those files (1356 functions,
 1252 of them exact at every count):
@@ -278,7 +278,7 @@ they are source-form differences under the deterministic rules of section 1.
   (2026-12-14) removed `GameObject.h` and `DebugAlloc.h` together with
   other header merges whose shifts put every window back; `MemTag.h` stays,
   since removing it as well moves Terrain::Render3D and CreateRacers
-  ([ORIGINAL_UNITS](ORIGINAL_UNITS.md#header-arrangement)).
+  ([UNITS](../UNITS.md#header-arrangement)).
 - A unit's RTTI COMDAT order (`??_R0` to `??_R4`) also follows the build
   environment. ProCircuitProcs.cpp from an unchanged tree reorders them
   when the tree's root path is longer, or when one empty `/I` folder is
@@ -740,7 +740,7 @@ trying on other `[base+index]` / `add r, r` order near misses.
 - A store through an accessor creates no leaf: after `basis(0, 0) = v.x;` (Matrix4's
   D3DMATRIX `operator()`) a later product loads the element first, after
   `basis._11 = v.x` or `basis.m[0][0] = v.x` the other operand. GraphicsTest::DrawCircle
-  `0x0047bd10` (836 to 885, [GRAPHICSTEST](GRAPHICSTEST.md)): retail's transform loads
+  `0x0047bd10` (836 to 885, [GRAPHICSTEST](../GRAPHICSTEST.md)): retail's transform loads
   every matrix element first and hoists the first above the point's by-value copy.
 - A named copy of a vector made in the same block as an earlier inline product is older
   than that product's result, wherever it is declared in the block: `Vec3 n = *axis;`
@@ -1011,7 +1011,7 @@ try on similar code. None is a rule.
   depends on how many displaced stores of it there are (offset-0 stores, pushes and
   tests do not count), whether the range spans a call, and whether a callee-saved
   register is already pushed. The measured thresholds (2/3/2/4) and the rows checked
-  against them are in [VC6_ZERO_REGISTER](VC6_ZERO_REGISTER.md).
+  against them are in [ZERO_REGISTER](ZERO_REGISTER.md).
 - **A whole-struct copy from a pointer still in use takes a second register.**
   D3DIMSoulTree UpdateMaterialTexelRatios (`0x00440810`): with
   `Vector3 p0 = v[face[0]].position;` and later reads of `v[face[0]].tu`, VC6 copies

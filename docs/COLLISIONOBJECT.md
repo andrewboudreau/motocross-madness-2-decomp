@@ -5,10 +5,10 @@
 helpers the tests share): the collision object and its shapes, the shape tests,
 the broad-phase query and the debug overlay. The unit's `__FILE__` evidence and
 bracket are in
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence), its `.col`
+[UNITS.md](UNITS.md#physics-unit-evidence), its `.col`
 loaders' stream and scene-finder connections in
 [FILESTREAM.md](FILESTREAM.md). The definitions follow
-retail order ([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#definition-order)).
+retail order ([UNITS.md](UNITS.md#definition-order)).
 
 The `//!` tags in the source point at the entries below, which hold the
 evidence, the status and the forms tried. Scores are strict, relocations
@@ -184,7 +184,7 @@ last, gives another x87 order.
 v * m plus the translation, with the signature and result of the out-of-line
 copy at `0x0042a510` (out, v by value, m). DrawTreeNormals calls that copy for
 its fourth transform: the inline budget runs out there
-([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)). The `_RC` member names matter:
+([INLINE_BUDGET.md](compiler/INLINE_BUDGET.md)). The `_RC` member names matter:
 `m[r][c]` costs more of the budget, and then DrawTreeNormals' later
 `operator*` is not inlined either.
 
@@ -195,7 +195,7 @@ last two products, which gives retail's operand order in every row of
 q[0..2]. Reading `v.x`, `v.y`, `v.z` directly with the same bracketing leaves
 q[0].z x first (1120/1130). It takes `v` by reference because q reads p in
 place, with no stack copy. The general lever (components read into scalars) is
-in [VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#source-form-levers-measured-on-the-2026-10-11-near-miss-pass).
+in [OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#source-form-levers-measured-on-the-2026-10-11-near-miss-pass).
 
 ### DrawPointTree
 
@@ -247,7 +247,7 @@ reference of their own.
 
 Some helpers are written-out copies of functions that also exist out of line.
 Retail expands them at some call sites and calls them at others, as the inline
-budget allows ([VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md)).
+budget allows ([INLINE_BUDGET.md](compiler/INLINE_BUDGET.md)).
 
 - CollisionInvertRigidInPlace: UpdateModelBounds and SegmentTouchesObject's
   hull case expand the rigid inverse on a stack copy (the transpose, then the
@@ -285,7 +285,7 @@ retail expands the Min argument's `operator-` but calls its Vec3 constructor
 because the inline budget runs out there. The named `lo`, the `continue`, the
 `toModel` pointer and the guarded do-while spend retail's budget; the
 measurements are in
-[VC6_INLINE_BUDGET.md](VC6_INLINE_BUDGET.md#how-to-read-a-near-miss).
+[INLINE_BUDGET.md](compiler/INLINE_BUDGET.md#how-to-read-a-near-miss).
 
 Left: retail clears i before the loop guard (+0x93; ours after it, +0x103),
 which a for loop gives, but a for loop compiles its entry test as
@@ -296,7 +296,7 @@ retail's `test eax, eax` before `fstp st(0)` (+0xfb)
 ### SetTransform
 
 `0x00435830`. Not exact: 890/1684; row 56 of
-[FAR_MISS_TRIAGE.md](FAR_MISS_TRIAGE.md) has the emulation check.
+[MATCHING.md](MATCHING.md#far-near-miss-triage) has the emulation check.
 
 - Only the hull case expands the point transform (CollisionTransformPointInline)
   and the length (CollisionLengthInline, whose dot product `0x0040ae30` is a
@@ -308,7 +308,7 @@ retail's `test eax, eax` before `fstp st(0)` (+0xfb)
   terms, which changes finite results (a retained native control differs by
   one ULP). The parentheses model the arithmetic, not a recovered spelling.
   The per-element load order still differs (retail 3,2,1,4 / 1,3,4,2 / ...;
-  [VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#32-effects-on-operand-order-and-other-instructions)).
+  [OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#32-effects-on-operand-order-and-other-instructions)).
   The term-order dead end (about 40 forms): retail's rows 1-3 share one
   per-element order and row 0 has its own, consistent with leaf ages fixed in
   row 0. Element pointers (float views of out, a and b), references, swapped
@@ -341,12 +341,12 @@ uninitialised locals; the source leaves c, h and m unset the same way. Two
 shapes give retail's code:
 
 - diag(half) is three Vec3 row assignments from Math3D temporaries
-  ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#levers-from-session-14));
+  ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#levers-from-session-14));
   element-wise stores trade two of the zero temporaries' stack slots
   (798/804), and inside an inline helper the assignments give a longer body.
 - The centre is one sum per component, written x, y, z, translation
   (CollisionTransformPoint), which VC6 emits z product first
-  ([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#source-shapes-measured-on-the-physics-class-c-near-misses));
+  ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#source-shapes-measured-on-the-physics-class-c-near-misses));
   one term per statement schedules the diagonal's zero stores and the
   `pop edi/esi` pair elsewhere (727).
 
@@ -371,11 +371,11 @@ rotation through an `xf` pointer with a grouped loop helper stopped at 936
 (stores through edi instead of retail's ebx, the loop's x and z products
 swapped). With the copy named, VC6 keeps `&q->contactNormal` in ebx and starts
 the copy before the first rotation's stores, as retail does
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#levers-from-the-second-2026-10-11-pass)).
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#levers-from-the-second-2026-10-11-pass)).
 
 CollisionScaledProducts makes the three products before it fills the result;
 VC6 then spills the z product and stores x and y after it, as retail does
-([VC6_OPERAND_ORDER.md 1.3](VC6_OPERAND_ORDER.md#13-a-scalar-on-the-x87-stack-times-a-vector)).
+([OPERAND_ORDER.md 1.3](compiler/OPERAND_ORDER.md#13-a-scalar-on-the-x87-stack-times-a-vector)).
 
 ### HullVsHullSwept
 
@@ -385,7 +385,7 @@ reads the matrix through `xf` or directly. `contactCount` is cleared before the
 relative-frame call; VC6 then puts the store between the call's pushes and the
 call, as retail does, but only with the grouped rows of
 CollisionRotateRowsNegated
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#levers-from-the-second-2026-10-11-pass)).
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#levers-from-the-second-2026-10-11-pass)).
 Without the grouping the store is hoisted above the push setup (805), and
 clearing it after the call gives 809. A `(float)` cast or outer parentheses on
 each row also give 844; the grouping is used because the inverse helpers in
@@ -450,7 +450,7 @@ mean is written per component with the scale assigned inside the x product:
 retail loads the scale first for x (`fld st(0); fmul sum.x`) and the component
 first for y and z, while `sum * (1.0f / count)`, a Vec3 constructor, member
 operators and a by-value helper all load the component first for x too
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#source-form-levers-measured-on-the-2026-10-11-near-miss-pass)).
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#source-form-levers-measured-on-the-2026-10-11-near-miss-pass)).
 
 Session 19 (712 kept): a tree local before the call, `(const Vec3*)` casts and
 an int overlap local give 712; the tree local at the top of the function 144.
@@ -527,7 +527,7 @@ v.z in place. The same grouping written in the expression
 ((v.y*d.y + v.x*d.x) + v.z*d.z, with or without parenthesised products) keeps
 v.z on the x87 stack and pops it after the divide (four bytes longer); the
 flat sum in any order, CollisionDot and by-value helpers emit v.z*d.z first
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#source-form-levers-measured-on-the-2026-10-11-near-miss-pass)).
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#source-form-levers-measured-on-the-2026-10-11-near-miss-pass)).
 The denominator stays written out as (d.y*d.y + d.x*d.x) + d.z*d.z: the helper
 with d twice is 2 bytes shorter.
 

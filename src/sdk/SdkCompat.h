@@ -6,7 +6,7 @@
 // the SDK headers themselves: VC98's are DirectX 5's (the names marked
 // DirectX 6 or DirectX 7 are newer), and every declaration a header adds
 // changes the unit's code (the declaration count is a compiler input,
-// VC6_OPERAND_ORDER.md). So this header holds macros only, and a name the SDK
+// compiler/OPERAND_ORDER.md). So this header holds macros only, and a name the SDK
 // declares as an enumerator is a macro here. D3DConstants.h, DIKeyCodes.h,
 // DirectPlayMessages.h, EAXProperties.h and Guid.h keep the rest.
 //

@@ -2429,7 +2429,7 @@ int MPOptionsDlg::OnNetworkMessage(int type, void* data, int from, int to, int f
 }
 
 // Does nothing.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 void MPOptionsDlg::SyncValues(int)
 {
 }
@@ -2451,7 +2451,7 @@ void MPOptionsDlg::EnableHostOptions()
 
 // These four are the same as SPBikeRiderDlg's and PCCentralBikeRiderDlg's.
 
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 int MPBikeRiderDlg::OnControlRelease(ControlEvent* event, InputButtonState* entry)
 {
     if (event->kind == 1 && event->control == 0)
@@ -2460,13 +2460,13 @@ int MPBikeRiderDlg::OnControlRelease(ControlEvent* event, InputButtonState* entr
 }
 
 // Marks the rider as changed.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 void MPBikeRiderDlg::ApplyChosenRider()
 {
     riderChanged = 1;
 }
 
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 void MPBikeRiderDlg::MarkPendingRelease()
 {
     LpGame->ui->HideScene();
@@ -2476,7 +2476,7 @@ void MPBikeRiderDlg::MarkPendingRelease()
 // D3DIMSoultreeObject, for RenderPre3D's texture replacement below.
 #include "D3DIMSoulTree.h"
 
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 int MPBikeRiderDlg::RenderPre3D()
 {
     if (bikeChanged) {

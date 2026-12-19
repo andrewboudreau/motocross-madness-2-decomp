@@ -57,7 +57,7 @@ SceneArchiveFinder::SceneArchiveFinder()
 }
 
 // Empty: the scene archive stays open.
-//! retail-quirk: the destructor leaves the scene archive open -> EMPTY_LIFECYCLE_PROVIDERS.md#complete-body-and-independent-roles
+//! retail-quirk: the destructor leaves the scene archive open -> GUIMANAGER.md#complete-body-and-independent-roles
 SceneArchiveFinder::~SceneArchiveFinder()
 {
 }
@@ -298,14 +298,14 @@ void SceneArchiveFinder::ReadCurrentSceneName(char* name, char* scene, int value
 
 // The scene reader's logging calls. The shipped game logs nothing: each
 // returns at once.
-//! order: these four are identical-code folds, so their place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: these four are identical-code folds, so their place is unknown -> UNITS.md#definition-order
 void Scene::LogParameter(const char*, const char*, const char*) {}
 void Scene::LogParameter(const char*, const char*, float) {}
 void Scene::LogParameter(const char*, const char*, int) {}
 void Scene::LogParameter(const char*, const char*, const Vector3*) {}
 //! codegen: its own function, so its calls stay apart from LogParameter's -> SCENEMANAGER.md#logdefaultparameter
 void Scene::LogDefaultParameter(const char*, const char*, const char*) {}
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 void Scene::LogMessage(const char*) {}
 
 Scene::Scene(int flags) : GameObject(flags)

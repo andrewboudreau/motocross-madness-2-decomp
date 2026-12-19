@@ -41,7 +41,7 @@ The former sample form (`Vec3 d = fromPos - toPos` read directly) gave 145/234
 with a 230-byte body; copies before the length give 137, only y 145, only z 226,
 all three components 145, `d = fromPos - toPos` with the copies 145, and a
 direct-initialised `dir` 109. It is not a declaration-count effect
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#2-scheduling-tie-break-and-the-declaration-count)):
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#2-scheduling-tie-break-and-the-declaration-count)):
 the copies left unread, or one to six dead `int` locals in their place or at the
 top, give 137, as the member-wise `d` alone does, and an extra dead local
 after the copies keeps the exact match. SteeringControl.cpp tags the
@@ -136,11 +136,11 @@ python -m unittest discover -s tests -p test_steering_axis_from_points.py -v
 ## The rest of SteeringControl.cpp
 
 The unit ends with two sets of the four vector initializers
-([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence)). Math3D.h gives
+([UNITS.md](UNITS.md#physics-unit-evidence)). Math3D.h gives
 the first. The second, which nothing in the unit reads, is taken to come from
 another header with the same four constants (tier 3); the file declares them
 itself as `kSecondVec3Zero` .. `kSecondVec3ZAxis`.
-[INITIALIZERS.md](INITIALIZERS.md#audit-table) leaves open that the second set
+[UNITS.md](UNITS.md#audit-table) leaves open that the second set
 opens SurfaceMap.cpp instead.
 
 ### Abs

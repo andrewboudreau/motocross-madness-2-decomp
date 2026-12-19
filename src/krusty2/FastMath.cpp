@@ -20,7 +20,7 @@ float g_TanTable[0x10000];
 // Fills the 256-entry square root mantissa table from sqrt over
 // two exponent octaves ([1,2) in the first half, [2,4) in the second), keeping
 // the result's top 7 mantissa bits in place.
-//! order: before InitFastMath, which needs the declaration -> ORIGINAL_UNITS.md#definition-order
+//! order: before InitFastMath, which needs the declaration -> UNITS.md#definition-order
 void InitFastSqrtTable()
 {
     for (unsigned int i = 0; i < 0x80; i++) {

@@ -68,10 +68,10 @@ def main() -> None:
     diff = staleness(ROOT)
     if diff is not None:
         sys.stderr.write(diff)
-        fail('docs/DECOMPILATION_PROGRESS.md is stale; run: make progress')
+        fail('docs/STATUS.md is stale; run: make progress')
 
     # The style ratchet: no tracked source may gain decompilation artifacts or
-    # style deviations beyond config/style_baseline.json (docs/STYLE_LINT.md).
+    # style deviations beyond config/style_baseline.json (docs/SOURCE_STYLE.md).
     from tools import style_lint
     try:
         lint = style_lint.check(ROOT)
@@ -79,7 +79,7 @@ def main() -> None:
         fail(f'style lint: {exc}')
     if not lint.ok:
         sys.stderr.write(f'{lint.report}\n{lint.verdict}\n')
-        fail('style counts rose above config/style_baseline.json (docs/STYLE_LINT.md)')
+        fail('style counts rose above config/style_baseline.json (docs/SOURCE_STYLE.md)')
     print(lint.verdict)
 
     # The doc ratchet: no tracked Markdown file may gain a dead path or anchor
@@ -95,7 +95,7 @@ def main() -> None:
     print(docs.verdict)
 
     # The function registry: well-formed rows, bound VAs, existing units, live doc
-    # anchors, and docs/NONEXACT.md as --page writes it (docs/TOOLCHAIN.md).
+    # anchors, and docs/NONEXACT.md as --page writes it (docs/BUILDING.md).
     from tools import function_registry
     registry = function_registry.check(ROOT)
     if not registry.ok:

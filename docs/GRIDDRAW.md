@@ -190,7 +190,7 @@ centre/extent spellings, references or pointer aliases to either operand
 The minimums go into float locals just before the products because, as the
 newer leaves, they then load first (`fld min; fmul cell`), where the members
 written in place load the cell size first
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) section 1.2). The extent test
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md) section 1.2). The extent test
 reads through GridExtentBelow's const reference, so the components are
 reloaded after their stores (retail's `fstp extent.y` followed by a reload); a
 direct test keeps extent.y on the x87 stack. A too small extent becomes
@@ -542,13 +542,13 @@ bare `fistp dword ptr [eax]` (0x4844aa, 0x4844be, 0x484670, 0x484687; the
 inlined `__asm { fld f ; mov eax, out ; fistp [eax] }` helper) while `__ftol` is
 still called for the other casts (0x483dd2, 0x483f96, 0x484d40, 0x484d57), so
 /QIfist is excluded. The source rounds them with the reconstructed helper
-(src/krusty2/FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md; it replaced
+(src/krusty2/FloatToIntFistp.h, docs/compiler/INLINE_ASM.md#inline-asm-float-to-int-helper; it replaced
 GridRoundToInt and X87FloatToInt): strict 165/4140, aligned 1218/1387.
 Retail has no range test on the rounded cell indices (only the child loop's
 `== 16 -> 15` clamp, 0x4844c3/0x4844d3).
 Differential emulation against retail (unicorn: random 1- to 3-level grid trees, lattice,
 tie and axis-aligned segments, every x87 rounding and precision mode) finds no behaviour
-difference in 6000 cases; see docs/GAME_BUILD.md (bodies checked by emulation).
+difference in 6000 cases; see docs/BUILDING.md#building-the-game-from-c (bodies checked by emulation).
 
 Logic fixes from the retail branches:
 - merge dedupe: after taking an x crossing, retail drops the next y crossing when
@@ -566,7 +566,7 @@ GridCopy(dst, src) pointer helper (one strength-reduced pointer instead of the
 per-member ones retail has); a struct-copy loop (becomes rep movsd); an inline
 rounding helper (VC6 inlines the long X87FloatToInt body at some sites).
 Frame: the helper's asm block gives the EBP frame (it replaced a
-`#pragma optimize("y", off)` region, docs/GAME_BUILD.md#frame-pointer-units). With it the leaf cell is an index into block->cells (retail
+`#pragma optimize("y", off)` region, docs/BUILDING.md#frame-pointer-units). With it the leaf cell is an index into block->cells (retail
 addresses `[cells + idx*8 + disp]` per corner; a cell pointer became `lea` + offsets)
 and out->y is stored before out->z, as retail does (0x484fa4..0x485029).
 Remaining: retail keeps p1 in its argument slot (`mov edx, [ebp+0xc] ; fld st(0) ;
@@ -575,7 +575,7 @@ fcomp [edx]`) and nx/ny in ebx/edi.
 
 Compiled behind 0..63 prepended typedefs, `0x00483d40` has the same code at
 every count, so its difference is not a declaration-count effect
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) section 2).
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md) section 2).
 
 ### GridNode::FindLeaf
 
@@ -605,7 +605,7 @@ All four agree with retail under `tools/emu_diff.py`
 `grid_viewer_detail`, `grid_walk_visibility`). Compiled behind 0..63
 prepended typedefs, all four have the same code at every count, so their
 differences are not a declaration-count effect
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) section 2).
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md) section 2).
 
 ## Not reconstructed
 

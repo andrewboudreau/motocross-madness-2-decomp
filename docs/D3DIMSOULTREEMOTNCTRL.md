@@ -6,11 +6,11 @@ resource, builds the model and the node table, and sets the nodes from the
 poses that Character's motion playback computes ([MOTNCTRL.md](MOTNCTRL.md)).
 The class is declared in `D3DIMSoultreeCharacter.h`. The unit's `__FILE__`
 evidence, bracket and vtables are in
-[ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#physics-unit-evidence): the string is
+[UNITS.md](UNITS.md#physics-unit-evidence): the string is
 pushed by LoadCharacter `0x00445680`, the destructor core `0x004459a0`,
 BuildModel `0x00445a70` and CopyModelFrom `0x00445ec0`. The definitions follow
 retail order and the includes stay ahead of them
-([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md#definition-order)).
+([UNITS.md](UNITS.md#definition-order)).
 
 Every function is exact: the 26 targets of the file in
 `src/krusty2/targets.json`, with `D3DIMSoultreeMotnctrl.bindings.json`. The
@@ -81,7 +81,7 @@ source writes each in that order.
 `NodeNameEntry*& names = nodeNames;`. With `nodeNames[i + 1]` VC6 forms the row
 address as offset + table, retail as table + offset. The other spellings tried
 are in the target's notes in `src/krusty2/targets.json`;
-[VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md) lists the SIB byte among the
+[OPERAND_ORDER.md](compiler/OPERAND_ORDER.md) lists the SIB byte among the
 shapes its operand-order levers do not move.
 
 ### DumpNodeTransforms

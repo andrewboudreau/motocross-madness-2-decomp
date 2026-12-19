@@ -6,7 +6,7 @@
 #ifndef FLOAT_TO_INT_FISTP_H
 #define FLOAT_TO_INT_FISTP_H
 
-//! asm -> INLINE_ASM_FLOATTOINT.md#evidence
+//! asm -> compiler/INLINE_ASM.md#evidence
 inline void FloatToIntFistp(float value, int* result)
 {
     __asm fld value

@@ -64,7 +64,7 @@ The accessor is the D3DMATRIX D3D_OVERLOADS member, and CarProcedural's
 sensor frame is written with it in the same way (`transform(0, 0) =
 rightAxis.x`). Inference (tier 2): a store through the accessor creates no
 leaf for the element, so the elements are the newer leaves at the products
-([VC6_OPERAND_ORDER](VC6_OPERAND_ORDER.md) section 1.2).
+([OPERAND_ORDER](compiler/OPERAND_ORDER.md) section 1.2).
 
 Two earlier forms still give retail's code with the accessor stores:
 

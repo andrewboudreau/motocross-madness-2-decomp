@@ -38,6 +38,6 @@ Slot 8. It only passes the context on to GameObject, but retail gives
 ArrowManager an override of its own: the body `0x00462e30`, which the
 identical overrides of ArrowManager, FogOff, NullManager and SphereManager
 share after identical-code folding (/OPT:ICF). That body lies outside
-Arrow.cpp ([UNIT_LAYOUT.md](UNIT_LAYOUT.md)), so the override's place in the
+Arrow.cpp ([UNITS.md](UNITS.md#unit-layout)), so the override's place in the
 unit is not known. Arrow.cpp defines it after the destructor, as the class
 declares it, and tags it `//! retail-quirk`.

@@ -1537,7 +1537,7 @@ int DrawableGridNode::TestVisibility(void* stream, void* screenMatrix)
 }
 
 // Called when the visibility walk clears a block's mask; it does nothing.
-//! order: an identical-code fold, so its place is unknown; before its first caller -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown; before its first caller -> UNITS.md#definition-order
 void DrawableGridNode::OnMaskCleared()
 {
 }

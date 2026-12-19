@@ -1,4 +1,4 @@
-# Explicit-output vector providers
+# VectorCalls.cpp: explicit-output vector providers
 
 `src/krusty2/VectorCalls.cpp` supplies four existing call signatures from
 `src/krusty2/Math3D.h`. Vehicle, motion, collision, BVH and scene-graph
@@ -32,7 +32,7 @@ translation unit or the original vector type. Each body is the out-of-line copy
 of a header inline operator that LINK kept in another unit's range, so none
 places this file in that unit; U3 left the planned merge into
 SoulTreePhysics.cpp undone, and the unit manifest lists the file as unnamed
-([MOVING_UNITS.md](MOVING_UNITS.md#the-unit-manifest)). Existing inline operator COMDATs
+([UNITS.md](UNITS.md#the-unit-manifest)). Existing inline operator COMDATs
 remain in other source objects under their own C++ names. This unit supplies
 the four formerly unresolved call signatures directly, with complete arithmetic
 bodies; it does not forward through wrappers or linker aliases. The probe-only

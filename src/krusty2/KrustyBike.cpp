@@ -142,7 +142,7 @@ static KbTrickRow s_kbAiTrickRows[12] = {
 
 // The clip frame after which a trick can be held, for the next two frames (t + 1 and
 // t + 2). A chained trick (motionIndex 16 + trick) reads entries 16..31.
-//! retail-quirk: chained tricks read past the 16 real entries; these copy what follows -> GAME_BUILD.md#chained-trick-frame-overread
+//! retail-quirk: chained tricks read past the 16 real entries; these copy what follows -> BUILDING.md#chained-trick-frame-overread
 static int s_kbTrickFrame[32] = {
     14, 16, 17, 18, 11, 14, 17, 18, 15, 17, 15, 18, 15, 15, 17, 16,
     1,                                                  // s_kbTimeTo60Armed

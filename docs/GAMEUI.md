@@ -433,7 +433,7 @@ listed after this paragraph. Retail keeps the
 current control in ebx across the section loop and the pass counter in
 memory; VC6 here gives ebx to the pass counter (and to the state and item
 counters), so the control is spilled. The frame rule
-(`docs/VC6_FRAME_LAYOUT.md`: slots by uses per byte, ties permuted by a
+(`docs/compiler/FRAME_LAYOUT.md`: slots by uses per byte, ties permuted by a
 quicksort over the last-use order) and `tools/frame_layout.py` (`python3
 tools/frame_layout.py OBJ ReadDialogResource --va 0x46a920`) map every
 buffer and array of the candidate to its retail slot. The large arrays

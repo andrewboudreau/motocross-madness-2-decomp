@@ -4,7 +4,7 @@
 [TextureCachePage.cpp](../src/krusty2/TextureCachePage.cpp) after `RemoveTexture`
 `0x005102b0`, in retail order, tagged `//! nonmatching`.
 TextureCachePage.cpp holds part of the retail `TextureCache.cpp` unit
-([ORIGINAL_UNITS.md](ORIGINAL_UNITS.md)). The behaviour test links a
+([UNITS.md](UNITS.md)). The behaviour test links a
 validation unit holding only this definition.
 
 ## Identity, extent and dependencies
@@ -182,7 +182,7 @@ Also 462 at the current order (s14 corpus pass): `goto failed` with
 `upload:`, `failed:` inside the else arm, and the Blt `return 0` as an
 if arm with the rest of the body in its else. `if (result) { return 0;
 }` ahead of the loop (braced or not) gives 545 bytes. In the exact
-loop-bottom examples (docs/VC6_PATTERN_CORPUS.md) the early return is
+loop-bottom examples (docs/compiler/PATTERN_CORPUS.md) the early return is
 the body's last test; here it is the first.
 s20 (409/462 strict, both worse than the current form): `if (result) return 0;`
 between the loops with the Blt failure as an in-loop `return 0` (545 bytes,
@@ -217,7 +217,7 @@ second loop's GetAttachedSurface failures go to the upload. Tried:
   `result = Blt; break` 277/614.
 k-scan (s22): compiled behind 0..63 prepended typedefs, 0x005102d0 has the
 same code at every count, so its difference is not a declaration-count
-effect (docs/VC6_OPERAND_ORDER.md section 2).
+effect (docs/compiler/OPERAND_ORDER.md section 2).
 2026-12-07 (none above the kept 466): the second loop built from a label
 and `if (sourceSide > 0) goto next;` behind an early `if (result) return 0;`
 250/590, or inside the `if (!result)` wrapper with `else return 0;` 294/586;

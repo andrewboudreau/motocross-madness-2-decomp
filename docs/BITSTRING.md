@@ -7,7 +7,7 @@ The complete retail body is **125 bytes**, `0x00423ef0..0x00423f6c`, including
 frame, `bswap`, `cmp eax, 0` and store-then-reload of the result mark it as
 inline assembly. The body is now one `__asm` block ending in
 `mov result, esi`, followed by a compiled `return result;`. VC6 SP3 emits all
-125 bytes: **strict exact**. The evidence is in [INLINE_ASM.md](INLINE_ASM.md).
+125 bytes: **strict exact**. The evidence is in [INLINE_ASM.md](compiler/INLINE_ASM.md).
 Production never maps retail code. The 205,632-case native comparison below
 passes, and the emu case `bitstring_read` agrees on 400 runs.
 

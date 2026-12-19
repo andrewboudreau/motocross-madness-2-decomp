@@ -465,7 +465,7 @@ class LimitPrefixTests(unittest.TestCase):
 
 
 class FaultFrameTests(unittest.TestCase):
-    """Both runs fault; registers differ only by the frame delta (docs/NONEXACT_PROOF.md)."""
+    """Both runs fault; registers differ only by the frame delta (docs/MATCHING.md)."""
     retail = fault_outcome(0x7fffefd0, 0xffffffd0)
 
     def agrees(self, candidate, delta=4):

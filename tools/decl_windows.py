@@ -2,7 +2,7 @@
 """Map the sentinels' declaration-count windows, and solve header arrangements.
 
 VC6 SP3 breaks some scheduling ties by how many declarations come before a
-function (docs/VC6_OPERAND_ORDER.md), so a header edit moves every unit that
+function (docs/compiler/OPERAND_ORDER.md), so a header edit moves every unit that
 includes the header by a fixed number of typedef-equivalents, modulo 64: a
 typedef, forward declaration, parameterless prototype or included file counts
 one, a one-parameter prototype or a small inline body two. The sentinels of
@@ -143,7 +143,7 @@ def main(argv=None) -> int:
         rows = [r for r in load_table() if not a.only or any(o in r['name'] for o in a.only)]
         vc6_root, exe = os.environ.get('VC6_ROOT'), os.environ.get('MCM2_EXE')
         if not vc6_root or not exe:
-            print('set VC6_ROOT and MCM2_EXE (docs/TOOLCHAIN.md)', file=sys.stderr)
+            print('set VC6_ROOT and MCM2_EXE (docs/BUILDING.md)', file=sys.stderr)
             return 2
         tree = Path(a.tree).resolve()
         result = map_tree(tree, rows, vc6_root, exe, a.jobs)

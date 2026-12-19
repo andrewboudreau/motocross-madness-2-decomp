@@ -32,14 +32,14 @@ extent (1,253,440 bytes); everything after it is library or compiler tail.
 |---|---:|---:|---:|---:|---|
 | `exact_src`: strict VC6 match, source under `src/` | 843,194 | 61.61 | 67.27 | 4,016 | 1: rerun verdicts, relocations resolved |
 | `exact_samples`: strict match, source only under `samples/` | 15,379 | 1.12 | 1.23 | 70 | 1 (not canonical source) |
-| `library_crt_atlas`: LIBCMT bodies | 77,929 | 5.69 | - | 443 | 1 masked match, [VC6_CRT_ATLAS](VC6_CRT_ATLAS.md) |
-| `library_span_tier1`: LIBCMT sections, atlas row or named by a decoded relocation | 4,696 | 0.34 | - | 86 | 1 whole-section masked match, [span attribution](VC6_CRT_ATLAS.md#span-attribution) |
+| `library_crt_atlas`: LIBCMT bodies | 77,929 | 5.69 | - | 443 | 1 masked match, [CRT_ATLAS](compiler/CRT_ATLAS.md) |
+| `library_span_tier1`: LIBCMT sections, atlas row or named by a decoded relocation | 4,696 | 0.34 | - | 86 | 1 whole-section masked match, [span attribution](compiler/CRT_ATLAS.md#span-attribution) |
 | `library_span_tier2`: LIBCMT sections matched in a gap | 860 | 0.06 | - | 35 | 2 |
 | `library_span_tier3`: short LIBCMT sections that fill a gap exactly | 14 | 0.00 | - | 2 | 3 |
 | `library_import_thunk`: `jmp [IAT]` | 186 | 0.01 | - | 31 | 1 decoded IAT target |
 | `library_data`: DINPUT.LIB tables | 4,912 | 0.36 | - | 3 | 1 byte match against VC6 `DINPUT.LIB` |
 | `compiler_eh_text_x`: `$ehhandler` stubs + unwind funclets | 23,542 | 1.72 | - | 394 | 1 decoded `mov eax, FuncInfo; jmp ___CxxFrameHandler` |
-| `inline_asm_excluded` | 42,650 | 3.12 | 3.40 | 33 | 1 instruction (`fistp`/`rdtsc`/`fs:[4]`); 2 where only an `__asm` block in our source marks the body (Halve555 and Halve565, [INLINE_ASM](INLINE_ASM.md#halve555-0x004ce5f0-and-halve565-0x004cea10)) |
+| `inline_asm_excluded` | 42,650 | 3.12 | 3.40 | 33 | 1 instruction (`fistp`/`rdtsc`/`fs:[4]`); 2 where only an `__asm` block in our source marks the body (Halve555 and Halve565, [INLINE_ASM](compiler/INLINE_ASM.md#halve555-0x004ce5f0-and-halve565-0x004cea10)) |
 | `near_miss`: registered partials / near misses | 320,804 | 23.44 | 25.59 | 169 | 1 verdict; extent 2 where padding-delimited |
 | `library_span_unlabeled`: LIBCMT span bytes nothing explains | 1 | 0.00 | - | - | - |
 | `library_unknown`: x87 span loops after LIBCMT, before the EH tail | 2,682 | 0.20 | - | - | 3 provider |
@@ -75,14 +75,14 @@ None of the four stubs is padding: each is the target of a `push imm32`
 before a call to `atexit`, and each starts on a 16-byte boundary after
 `nop` fill. No game function is a complete original
 translation unit yet. All translation units compile and link into a runnable
-`mcm2.exe` (`tools/build_game.py`, [GAME_BUILD](GAME_BUILD.md)); the
+`mcm2.exe` (`tools/build_game.py`, [BUILDING](BUILDING.md#building-the-game-from-c)); the
 near-miss and unregistered bodies in that build are best-effort stand-ins, so
 the build races but is not byte-identical to retail.
 
 Verdicts were rerun for the game rows (main adf12997 plus the four stubs,
 2026-11-12): `tools/run_calibration.py --compiler vc6 --profile vc6_o2_mt`
 gives 3005 of 3014 unique address/extent pairs strict exact (3058 cases; the
-nine others are recorded in [DECOMPILATION_PROGRESS](DECOMPILATION_PROGRESS.md)),
+nine others are recorded in [STATUS](STATUS.md)),
 and `tools/run_physics_samples.py --strict --profile vc6_o2_mt` 1,085 of 1,152
 `targets.json` entries under `samples/physics`, `src/krusty2` and the manual
 suite. Terrain slot 14 (0x00506220) is one of the 67 others since the bring-up
@@ -112,9 +112,9 @@ Rules (all in `tools/rebuild_coverage.py`):
 | `0x00533040..0x005330ee` | 29 import thunks: blade.dll 2 (`DirectDrawEnumerateA`, `DirectDrawCreateEx`), d3drm 1, MSVFW32 2, IMM32 11, DSOUND 2, WSOCK32 10, DINPUT 1 (`DirectInputCreateEx`) | 1 |
 | `0x005330f0..0x00534420` | DINPUT.LIB `dilib3.obj` `c_rgodfDIJoy` (704 B), `dilib2.obj` `c_rgodfDIKeyboard` (4,096 B), `dilib1.obj` `c_rgodfDIMouse` (112 B), contiguous | 1 bytes; 2 provider (see below) |
 | `0x00534420..0x00534426` | DPLAYX ordinal 4 thunk | 1 |
-| `0x00534426..0x00548b50` | LIBCMT: 443 atlas bodies in 165 object runs from `qsort.obj` on. The 5,825 gap bytes are LIBCMT sections (4,696 B tier 1, 874 B tier 2/3), 254 B alignment int3 and 1 unexplained byte (`0x0054550b`). The `jmp [IAT]` to `GetOEMCP`/`GetACP` at `0x0053e039`/`0x0053e04e` are tail calls inside `mbctype.obj` `_getSystemCP`, not thunks | 1 (atlas, tier 1) / 2-3 (rest), [span attribution](VC6_CRT_ATLAS.md#span-attribution) |
+| `0x00534426..0x00548b50` | LIBCMT: 443 atlas bodies in 165 object runs from `qsort.obj` on. The 5,825 gap bytes are LIBCMT sections (4,696 B tier 1, 874 B tier 2/3), 254 B alignment int3 and 1 unexplained byte (`0x0054550b`). The `jmp [IAT]` to `GetOEMCP`/`GetACP` at `0x0053e039`/`0x0053e04e` are tail calls inside `mbctype.obj` `_getSystemCP`, not thunks | 1 (atlas, tier 1) / 2-3 (rest), [span attribution](compiler/CRT_ATLAS.md#span-attribution) |
 | `0x00548b50..0x00548b56` | KERNEL32 `RtlUnwind` thunk | 1 |
-| `0x00548b56..0x005495d0` | int3, then two perspective-correct texture span loops (8-bit and 16-bit texels, `0x00548b60`, `0x00549038`), then int3. No caller or pointer was found. No VC6 SP3 library or object matches. The prologue and the Rich header's one Masm613 object beyond the 35 linked LIBCMT ones point to a MASM game module | 1 code / 2 MASM / 3 provider, [details](VC6_CRT_ATLAS.md#code-after-the-span-0x00548b560x005495d0) |
+| `0x00548b56..0x005495d0` | int3, then two perspective-correct texture span loops (8-bit and 16-bit texels, `0x00548b60`, `0x00549038`), then int3. No caller or pointer was found. No VC6 SP3 library or object matches. The prologue and the Rich header's one Masm613 object beyond the 35 linked LIBCMT ones point to a MASM game module | 1 code / 2 MASM / 3 provider, [details](compiler/CRT_ATLAS.md#code-after-the-span-0x00548b560x005495d0) |
 | `0x005495d0..0x0054f1c6` | `.text$x`: 394 `$ehhandler` stubs (all of them; none elsewhere) and unwind funclets; the tail starts at the first funclet named by the stubs' FuncInfo | 1 |
 
 The DINPUT tables are byte-identical to the VC6 SP3 `DINPUT.LIB` members, but
@@ -355,11 +355,11 @@ intrinsic) or a `mov eax, fs:[4]` stack-top read. "to padding" extents can
 span more than one function. Instruction presence is confirmed by a
 linear decode of the extent; that it needs `__asm` is strong inference. Three
 rows instead carry `bswap`, `cmp reg, 0` or `xor edx, edx` before `idiv`
-([INLINE_ASM.md](INLINE_ASM.md#markers)). The shadow fill `0x00461e60` was
+([INLINE_ASM.md](compiler/INLINE_ASM.md#markers)). The shadow fill `0x00461e60` was
 listed here from docs alone; it has an esp frame, `test` zero checks and
 three switch jump tables, so it is compiled C and is no longer listed.
 Six are strict exact with `__asm` and calibration entries
-([INLINE_ASM.md](INLINE_ASM.md)); 15 are unregistered; 9 are registered near
+([INLINE_ASM.md](compiler/INLINE_ASM.md)); 15 are unregistered; 9 are registered near
 misses.
 
 | Function | Bytes (extent) | Instructions | Evidence | Registration | Nearest `__FILE__` |
@@ -367,29 +367,29 @@ misses.
 | `0x00406ae0` | 2359 (registered) | fistp x3 | scan | registered near miss | Bike.cpp |
 | `0x0040c000` | 1015 (registered) | fistp x1 | scan | strict exact (physics runner) | Bike.cpp |
 | `0x00423ef0` | 125 (to padding) | bswap x1, cmp reg,0 x1 | scan + docs (`docs/BITSTRING.md`) | strict exact (calibration) | BlockAllocator.cpp |
-| `0x00446f40` | 1524 (registered) | fistp x6 | scan + docs (`docs/INLINE_ASM_FLOATTOINT.md`) | strict exact (physics runner) | D3DIMSoultreeShadow.cpp |
+| `0x00446f40` | 1524 (registered) | fistp x6 | scan + docs (`docs/compiler/INLINE_ASM.md#inline-asm-float-to-int-helper`) | strict exact (physics runner) | D3DIMSoultreeShadow.cpp |
 | `0x0045ff80` | 1290 (to padding) | mov fs:[4] x1 | scan + docs (`docs/EXCEPTIONHANDLER.md`) | strict exact (calibration) | EventManager.cpp |
 | `0x00461d60` | 251 (to padding) | cmp reg,0 x4, xor edx before idiv x2 | scan + docs (`docs/FILESTREAM.md`) | strict exact (calibration, src/krusty2/FillTriangle.cpp) | FollowCam.cpp |
 | `0x004685d0` | 683 (to padding) | rdtsc x2 | scan | strict exact (calibration, src/krusty2/Game.cpp) | Game.cpp |
 | `0x00483d40` | 4140 (registered) | fistp x4 | scan + docs (`docs/GRIDDRAW.md`) | registered near miss | GUIManager.cpp |
 | `0x00488440` | 196 (to padding) | rdtsc x2 | scan + docs (`docs/GUIMANAGER.md`) | strict exact (calibration, src/krusty2/GUIManager.cpp) | InGameProcs.cpp |
 | `0x0048d1e0` | 864 (to padding) | fistp x2 | scan | strict exact (calibration, src/krusty2/Krusty3DObjects.cpp) | Krusty3DObjects.cpp |
-| `0x0048d780` | 291 (to padding) | fistp x1 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | strict exact (`src/krusty2/targets.json`, src/krusty2/KrustyBike.cpp) | Krusty3DObjects.cpp |
-| `0x0048e3e0` | 2744 (to padding) | fistp x3 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | unregistered | KrustyBike.cpp |
+| `0x0048d780` | 291 (to padding) | fistp x1 | scan + docs (`docs/MATCHING.md#physics-reconstruction-and-verification`) | strict exact (`src/krusty2/targets.json`, src/krusty2/KrustyBike.cpp) | Krusty3DObjects.cpp |
+| `0x0048e3e0` | 2744 (to padding) | fistp x3 | scan + docs (`docs/MATCHING.md#physics-reconstruction-and-verification`) | unregistered | KrustyBike.cpp |
 | `0x0049e4a0` | 513 (to padding) | fistp x3 | scan | unregistered | LightEmitter.cpp |
 | `0x0049e6b0` | 2764 (to padding) | fistp x9 | scan | unregistered | LightEmitter.cpp |
 | `0x0049f1c0` | 4043 (to padding) | fistp x18 | scan | unregistered | LightEmitter.cpp |
 | `0x004a1b00` | 196 (to padding) | cmp reg,0 x1 | scan + docs (`docs/MATRIX_UTIL.md`) | strict exact (calibration) | MorphBastardModifier.cpp |
 | `0x004a8bf0` | 81 (to padding) | fistp x1 | scan | strict exact (calibration, src/krusty2/Motnctrl.cpp) | Motnctrl.cpp |
 | `0x004a8c50` | 1011 (to padding) | fistp x2 | scan | unregistered | Motnctrl.cpp |
-| `0x004a9050` | 2138 (registered) | fistp x4 | scan + docs (`docs/UNATTRIBUTED.md`) | registered near miss | Motnctrl.cpp |
-| `0x004bac60` | 2495 (to padding) | fistp x2 | scan + docs (`docs/ORIGINAL_UNITS.md`) | unregistered | Particles.cpp |
+| `0x004a9050` | 2138 (registered) | fistp x4 | scan + docs (`docs/UNITS.md#unattributed-text-gap-map-and-attribution`) | registered near miss | Motnctrl.cpp |
+| `0x004bac60` | 2495 (to padding) | fistp x2 | scan + docs (`docs/UNITS.md`) | unregistered | Particles.cpp |
 | `0x004db8c0` | 1074 (registered) | fistp x2 | scan | registered near miss | ProjectedShadow.cpp |
 | `0x004dc2b0` | 352 (registered) | fistp x2 | scan | registered near miss | Quadtree.cpp |
 | `0x004eab00` | 958 (to padding) | fistp x1 | scan | strict exact (calibration, src/krusty2/SceneManager.cpp) | SceneManager.cpp |
 | `0x00507610` | 783 (to padding) | fistp x1 | scan | unregistered | Terrain.cpp |
 | `0x00507c10` | 2963 (registered) | fistp x2 | scan + docs (`src/krusty2/targets.json`) | registered near miss | Terrain.cpp |
-| `0x00509aa0` | 1788 (registered) | fistp x6 | scan + docs (`docs/PHYSICS_VALIDATION.md`) | registered near miss | Texmap.cpp |
+| `0x00509aa0` | 1788 (registered) | fistp x6 | scan + docs (`docs/MATCHING.md#physics-reconstruction-and-verification`) | registered near miss | Texmap.cpp |
 | `0x00518f30` | 205 (to padding) | fistp x1 | scan + docs (`docs/TRACKOVERLAY.md`); behavioural body `NameOverlay::Tick` in `src/krusty2/TrackOverlay.cpp` | unregistered | Track.cpp |
 | `0x0051af00` | 361 (to padding) | fistp x2 | scan | strict exact (calibration, src/krusty2/TrackOverlay.cpp) | TrackOverlay.cpp |
 | `0x0051b070` | 123 (to padding) | fistp x1 | scan | unregistered | TrackOverlay.cpp |
@@ -401,8 +401,8 @@ misses.
 now strict exact with its `fs:[4]` load as inline assembly.
 AGENTS.md now admits `__asm` where retail's bytes show the original had it.
 The 25 `fistp` functions round with the reconstructed inline-asm helper
-`FloatToIntFistp` ([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)); the
-other sites are in [INLINE_ASM.md](INLINE_ASM.md).
+`FloatToIntFistp` ([INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)); the
+other sites are in [INLINE_ASM.md](compiler/INLINE_ASM.md).
 `NameOverlay::Tick`, `DropTextOverlay::Tick` and `LightManager::LightVertices`
 (`0x0049e4a0`) are now strict exact; the table above still lists them as this
 survey found them.
@@ -421,19 +421,19 @@ that `tools/build_game.py` links. This was checked on 2026-11-10 against
 |---|---:|---|---|
 | `0x00406ae0`, `0x0040c000` | 3, 1 | `src/krusty2/Bike.cpp` (`SelectRiderPose`, `ComputeSlideAngle`) | `FloatToIntFistp` (`src/krusty2/FloatToIntFistp.h`) |
 | `0x00446f40` | 6 | `src/krusty2/D3DIMSoultreeShadow.cpp` | `FloatToIntFistp` |
-| `0x00483d40` | 4 | `src/krusty2/GridNode.cpp` (`IntersectSegment`) | `FloatToIntFistp`; its 4 other casts are retail `__ftol` calls ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
+| `0x00483d40` | 4 | `src/krusty2/GridNode.cpp` (`IntersectSegment`) | `FloatToIntFistp`; its 4 other casts are retail `__ftol` calls ([BUILDING](BUILDING.md#collision-and-terrain-bodies-checked-by-emulation)) |
 | `0x0048d1e0` | 2 | `src/krusty2/Krusty3DObjects.cpp` (`ShowValue`, strict exact) | `FloatToIntFistp` |
 | `0x0048d780` | 1 | `src/krusty2/KrustyBike.cpp` (`PickTrick`, strict exact) | `FloatToIntFistp` |
 | `0x0048e3e0` | 3 | `src/krusty2/KrustyBike.cpp` (`SelectRiderPose`, near miss) | `FloatToIntFistp` (out-of-range steer values store 0x80000000, as retail) |
 | `0x0049e4a0` | 3 | `src/krusty2/LightEmitter.cpp` (`LightVertices` strict exact) | `FloatToIntFistp` |
-| `0x0049e6b0`, `0x0049f1c0`, `0x0049f8d0` | 9, 9, 9 | `src/krusty2/LightEmitter.cpp` | `FloatToIntFistp`; the light colours stay truncating casts, as retail's `__ftol`, in its `LightingColorByte` helper; the facing value is stored as binary32 first, as retail's asm spill does (see [GAME_BUILD.md](GAME_BUILD.md#grid-lighting-workers)) |
+| `0x0049e6b0`, `0x0049f1c0`, `0x0049f8d0` | 9, 9, 9 | `src/krusty2/LightEmitter.cpp` | `FloatToIntFistp`; the light colours stay truncating casts, as retail's `__ftol`, in its `LightingColorByte` helper; the facing value is stored as binary32 first, as retail's asm spill does (see [BUILDING.md](BUILDING.md#grid-lighting-workers)) |
 | `0x004a8bf0`, `0x004a8c50` | 1, 2 | `src/krusty2/Motnctrl.cpp` (`0x004a8bf0` strict exact; `ApplyMotionBlendAtPhase` near miss, was `CharacterMotionBlend.cpp`) | `FloatToIntFistp` |
 | `0x004a9050` | 4 | `src/krusty2/Motnctrl.cpp` | `FloatToIntFistp` |
 | `0x004bac60` | 2 | `src/krusty2/Particles.cpp` (near miss, moved from its sample) | `FloatToIntFistp` |
 | `0x004db8c0`, `0x004dc2b0` | 2, 2 | `src/krusty2/ProjectedShadow.cpp` | `FloatToIntFistp` |
 | `0x004eab00` | 1 | `src/krusty2/SceneManager.cpp` (`Scene::Tick`, strict exact) | `FloatToIntFistp` |
 | `0x00507610` | 1 | `src/krusty2/Terrain.cpp` (near miss, moved from its sample) | `FloatToIntFistp` |
-| `0x00507c10` | 2 | `src/krusty2/Terrain.cpp` (`QueryGround`, near miss strict 1634/2963; the `QueryGround` views forward to it) | `FloatToIntFistp`; the whole body matches retail in 6000 emulated cases ([GAME_BUILD](GAME_BUILD.md#collision-and-terrain-bodies-checked-by-emulation)) |
+| `0x00507c10` | 2 | `src/krusty2/Terrain.cpp` (`QueryGround`, near miss strict 1634/2963; the `QueryGround` views forward to it) | `FloatToIntFistp`; the whole body matches retail in 6000 emulated cases ([BUILDING](BUILDING.md#collision-and-terrain-bodies-checked-by-emulation)) |
 | `0x00509aa0` | 6 | `src/krusty2/TerrainShadow.cpp` | `FloatToIntFistp` |
 | `0x00518f30` | 1 | `src/krusty2/TrackOverlay.cpp` (`NameOverlay::Tick`, strict exact) | `FloatToIntFistp` |
 | `0x0051af00` | 2 | `src/krusty2/TrackOverlay.cpp` (`DropTextOverlay::Setup`, strict exact) | `FloatToIntFistp` |
@@ -441,11 +441,11 @@ that `tools/build_game.py` links. This was checked on 2026-11-10 against
 | `0x0052f570` | 6 | `src/krusty2/VisibilityQuadTree.cpp` (`TestBox`, near miss; Griddraw calls it directly) | `FloatToIntFistp` (a corner near the eye plane that projects outside `int` stores 0x80000000, as retail) |
 
 `FloatToIntFistp` is the reconstruction of retail's own inline-asm helper
-([INLINE_ASM_FLOATTOINT.md](INLINE_ASM_FLOATTOINT.md)); it rounds under the
+([INLINE_ASM.md](compiler/INLINE_ASM.md#inline-asm-float-to-int-helper)); it rounds under the
 x87 control word as retail does, and its asm block gives each caller retail's
 ebp frame.
 The `/QIfist` bring-up units and the truncating casts moved out of them are
-listed in [GAME_BUILD.md](GAME_BUILD.md#bring-up-fistp-units). No game code loads
+listed in [BUILDING.md](BUILDING.md#bring-up-fistp-units). No game code loads
 the control word: every `fldcw` in .text is in LIBCMT or in the uncalled
 `0x00548b60` span, which restores the word it saved. Round-to-nearest-even
 therefore stays the assumed mode, which is inference.
@@ -472,7 +472,7 @@ python tools/linked_accuracy.py --top 60
 The first run on 2026-11-10 scored 2,659 bound retail functions (1,111,710
 bytes, library members excluded); 676,545 of those bytes score 1.000. It
 showed bring-up bodies well below the near-miss sample for the same function.
-The game now links the sample bodies instead (docs/GAME_BUILD.md, collision and
+The game now links the sample bodies instead (docs/BUILDING.md#building-the-game-from-c, collision and
 contact near-miss bodies). Linked scores, before and after:
 
 | Function | Stand-in | Now |
@@ -490,7 +490,7 @@ It also flagged stand-ins with no sample: MorphBastard `ControllerAngles`
 bodies used to sit below their sample because the sample's helper views did
 not link and its casts truncated. `link_aliases` and a `/QIfist` build now let
 the game link the sample
-([GAME_BUILD.md](GAME_BUILD.md#projectedshadow-near-miss-bodies)).
+([BUILDING.md](BUILDING.md#projectedshadow-near-miss-bodies)).
 
 Targets named only by part of a symbol, a manifest entry's
 `candidate_symbol_contains` (in `targets.json` or a unit's `<Unit>.targets.json`)
@@ -506,7 +506,7 @@ is 0.986. It also lists linked bodies that
 call a function retail's body never calls (call targets are masked in the
 score); none remain. The last one, `KrustyBike::SelectRiderPose` calling
 `__ftol` where retail converts with inline `fistp`, became a `/QIfist`
-sample ([GAME_BUILD.md](GAME_BUILD.md#rider-pose-selection-rounding)).
+sample ([BUILDING.md](BUILDING.md#rider-pose-selection-rounding)).
 
 ## What is needed next
 
@@ -524,7 +524,7 @@ sample ([GAME_BUILD.md](GAME_BUILD.md#rider-pose-selection-rounding)).
 4. **Unit layout**: whole-object matching per retail unit (function order,
    COMDAT and `.text$x` placement), merging the `src/` files that do not fit
    the alphabetical link order into their owning units, and naming the units
-   between known extents. See [UNIT_LAYOUT.md](UNIT_LAYOUT.md): five units
+   between known extents. See [UNITS.md](UNITS.md#unit-layout): five units
    already lay out byte-identically with `tools/unit_layout.py`.
 5. **Inline assembly**: decide on the functions above.
 6. **Libraries**: LIBCMT is pinned, and the span attribution places LIBCMT
@@ -535,11 +535,11 @@ sample ([GAME_BUILD.md](GAME_BUILD.md#rider-pose-selection-rounding)).
      loops, 21 B of it int3). No VC6 library or object matches it, and the
      bundle has no MASM. It is the one Masm613 object the Rich header counts
      beyond the 35 linked LIBCMT ones, a game assembly module (strong
-     inference, [details](VC6_CRT_ATLAS.md#code-after-the-span-0x00548b560x005495d0));
+     inference, [details](compiler/CRT_ATLAS.md#code-after-the-span-0x00548b560x005495d0));
    - a source for the DirectX 7-era `dinput.lib` and the `blade.dll` import
      library.
 7. **Link**: `tools/build_game.py` links a runnable image
-   ([GAME_BUILD](GAME_BUILD.md)), but not in retail's layout: link order
+   ([BUILDING](BUILDING.md#building-the-game-from-c)), but not in retail's layout: link order
    (alphabetical objects, then the library order above) is inferred, and the
    image is not byte-identical.
 
@@ -831,7 +831,7 @@ game build rebuilds the icon file from the user's game copy, compiles the
 script with RC 5.00.1641 and links it with CVTRES 5.00.1736. The linked
 `.rsrc` equals retail's in all 12,288 bytes with the data RVAs taken relative
 to the section; it starts a page lower than retail's, because the build's
-`.data` is shorter ([GAME_BUILD.md](GAME_BUILD.md#resources)).
+`.data` is shorter ([BUILDING.md](BUILDING.md#resources)).
 
 ### Globals: declared vs defined
 
@@ -850,7 +850,7 @@ The four aliased addresses are the vector constants 0x00689c00/10/20/60, bound
 both as `kVec3ZAxis`/`kVec3Zero`/`kVec3XAxis`/`kVec3YAxis` and as
 `s_UnknownVector689cNN`. 0x0056e26c is bound only as `LpGame`, which
 `MSZoneInterface.cpp` defines as `TrackGame* LpGame = &g_TrackGameInstance;`
-([TRACKGAME_GLOBAL](TRACKGAME_GLOBAL.md)). A link resolves each aliased address only if
+([MSZONEINTERFACE](MSZONEINTERFACE.md)). A link resolves each aliased address only if
 there is one name and one definition. The lists are in `globals.json`
 (`python tools/rebuild_data_coverage.py --no-code-refs`, written under
 `analysis/rebuild_data_coverage/`).
@@ -1030,7 +1030,7 @@ or `__purecall` (106 slots).
     compares equal. So, since W4 U6 (2026-12-14), are RaceSound's Disable
     and Enable and ProjectedShadow's Render3D: their declarations moved
     `BikeRace::CreateRacers` out of its window, and U6's header merges move
-    it back ([ORIGINAL_UNITS](ORIGINAL_UNITS.md#header-arrangement)).
+    it back ([UNITS](UNITS.md#header-arrangement)).
     TextureMapManager's is written but held (`w3f-held-overrides`):
     TextureMapManager.h's one declaration moves the exact
     `ManagedTextureGroup::DrawSelection` (1834 of 1834 to 1025 of 1838),

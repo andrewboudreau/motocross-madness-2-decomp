@@ -28,7 +28,7 @@ SDK where noted. The `//!` tags in the source point at the entries below.
 | `MatrixMult` | `0x004a1860` | 123 | strict exact | Both matrices by value; `result(i, j) += a(k, j) * b(i, k)` |
 | `MatrixInverse` | `0x004a18e0` | 362 | strict exact | Upper 3x3 by cofactors, `inverse * (...)`; `ZeroMatrix` when the determinant is zero |
 | `ProjectPoints` (strided perspective transform) | `0x004a1a50` | 175 | not exact (171/175) | Tagged `//! nonmatching` ([ProjectPoints](#projectpoints)); one `fld`/`fmul` operand pair in the last row |
-| `TransformPoints` | `0x004a1b00` | 196 | strict exact | Inline assembly in retail and here, tagged `//! asm` ([INLINE_ASM.md](INLINE_ASM.md#transformpoints-0x004a1b00)): ebp frame, `fxch` pairing, `cmp edx, 0` negative-index loop |
+| `TransformPoints` | `0x004a1b00` | 196 | strict exact | Inline assembly in retail and here, tagged `//! asm` ([INLINE_ASM.md](compiler/INLINE_ASM.md#transformpoints-0x004a1b00)): ebp frame, `fxch` pairing, `cmp edx, 0` negative-index loop |
 | `kVec3` set `_$E1`..`_$E11` | `0x004a1bd0..0x004a1d0b` | | strict exact | 8 initializers, globals `0x685030..0x685068` |
 
 ## Types
@@ -52,7 +52,7 @@ TriangleNormal (`0x004a11e0`) share. The squared length is summed as
 `z*z + ((x*x) + (y*y))`: the natural x + y + z order swaps the x87 loads in
 both, and TriangleNormal's offset dot loads `normal` first only with the
 inner squares parenthesised
-([VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)).
+([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)).
 Tagged `//! codegen`.
 
 ### DotProduct
@@ -71,7 +71,7 @@ spilled. The cross product is built by the Vector3 constructor with
 parenthesised products, and which products carry the parentheses is a
 tie-break: every form with four parenthesised products matches, three or five
 do not (a probe of all 64 forms;
-[VC6_OPERAND_ORDER.md](VC6_OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)).
+[OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#3-redundant-parentheses-around-a-product)).
 Tagged `//! codegen`.
 
 ### ViewMatrix
@@ -91,7 +91,7 @@ Required source shapes: the scale goes through a named `scale` local before
 the `0x005015b0` call (otherwise VC6 stores the inverse square root straight
 into the argument slot); the cross product is stored member by member with
 both products of each component parenthesised, which places retail's integer
-column copies between the x87 instructions (docs/VC6_OPERAND_ORDER.md
+column copies between the x87 instructions (docs/compiler/OPERAND_ORDER.md
 section 3); the row-3 dots sum `z + (x + (y))` through member access
 (`DotMembers`). The index-accessor `DotProduct` in that association breaks
 `0x004a1300`, and in the `z + (x + y)` association swaps the x and y terms
@@ -141,7 +141,7 @@ moved into MatrixUtil.cpp:
   an inline point-transform helper (pointer, reference or by-value point),
   the rows computed into x/y/z/w locals and the divide written as `/ w`.
   Every extra live local (stride, counter, reference) reorders many products
-  at once. Redundant parentheses (docs/VC6_OPERAND_ORDER.md section 3): all
+  at once. Redundant parentheses (docs/compiler/OPERAND_ORDER.md section 3): all
   2112 bracketings, term orders and parenthesised products of the z row,
   and all 4096 combinations of parenthesised products over the four sums,
   in the sample and in MatrixUtil.cpp, give 171 at
@@ -185,7 +185,7 @@ moved into MatrixUtil.cpp:
 
 k-scan: compiled behind 0..63 prepended typedefs, 0x004a1a50 has the
 same code at every count, so its difference is not a declaration-count
-effect (docs/VC6_OPERAND_ORDER.md section 2).
+effect (docs/compiler/OPERAND_ORDER.md section 2).
 2026-11-28 ruler: one to four dead global probe stores after the stride
 default, before the loop or after `count--` never fix the product (2
 differing instructions at best with the probe stores stripped).

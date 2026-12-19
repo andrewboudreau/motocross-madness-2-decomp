@@ -80,7 +80,7 @@ forms tried and what is left are in
 [PCTEXTUREMAP.md](#source-form-and-access-order).
 Compiled behind 0..63 prepended
 typedefs, the three have the same code at every count, so their differences
-are not a declaration-count effect (docs/VC6_OPERAND_ORDER.md section 2).
+are not a declaration-count effect (docs/compiler/OPERAND_ORDER.md section 2).
 
 Also exact:
 - `0x004c68e0` (212 bytes), slot 4's format fallback: tries the

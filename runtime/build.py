@@ -42,7 +42,7 @@ def vc6_root() -> Path:
     for candidate in (os.environ.get('VC6_ROOT'), ROOT / 'work' / 'vc6sp3-disc'):
         if candidate and (Path(candidate) / 'VC98' / 'BIN').is_dir():
             return Path(candidate)
-    raise SystemExit('VC6 not found: set VC6_ROOT (see docs/TOOLCHAIN.md)')
+    raise SystemExit('VC6 not found: set VC6_ROOT (see docs/BUILDING.md)')
 
 
 def build(name: str, spec: dict, root: Path, runner: str) -> Path:

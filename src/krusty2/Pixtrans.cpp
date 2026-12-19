@@ -1287,7 +1287,7 @@ int Convert555To8(void* destination, void* source, int width, int height, int de
 // stride. The counted loops never test for a zero count (a width below 8 or a
 // height of 0 would run away), and the preload of the next step's third and
 // fourth pixels reads bytes 4 to 7 past the end of the source.
-//! asm -> INLINE_ASM.md#convert555to8fast-0x004d0d40
+//! asm -> compiler/INLINE_ASM.md#convert555to8fast-0x004d0d40
 void Convert555To8Fast(void* source, void* destination, int destinationStride, int width, int height,
                        unsigned char* table)
 {

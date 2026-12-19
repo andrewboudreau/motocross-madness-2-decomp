@@ -105,7 +105,7 @@ CLEAN_CASES = {
     'terrain_query_ground': 40,
     'collision_set_transform': 40,
     'gridnode_intersect_segment': 80,
-    # Second differential sweep (docs/GAME_BUILD.md): non-exact linked bodies that agree.
+    # Second differential sweep (docs/BUILDING.md): non-exact linked bodies that agree.
     'segment_segment_distance': 100,
     'rotate_pose': 100,
     'pose_rotation': 100,
@@ -187,12 +187,12 @@ CLEAN_CASES = {
     'vegetation_collision_object': 200,
     'track_place_near': 200,
     'car_procedural_tick': 200,
-    # Call-record/replay cases (docs/GAME_BUILD.md): every call leaving the body is replayed.
+    # Call-record/replay cases (docs/BUILDING.md): every call leaving the body is replayed.
     'vehicle_simulate_frame': 40,
     'kb_ai_step': 100,
     'kb_net_interpolate': 100,
     'game_tick': 60,
-    # Third sweep (docs/GAME_BUILD.md).
+    # Third sweep (docs/BUILDING.md).
     'tire_update_contact_patch': 100,
     'shadow_transform_projective': 60,
     'terrain_lookup_cell': 100,
@@ -659,7 +659,7 @@ class DifferentialTests(unittest.TestCase):
 
     def test_four_pose_needs_neither_op_nor_qifist(self):
         # The inline-asm helper's float parameter is the binary32 slot that /Op stood in for
-        # (docs/INLINE_ASM_FLOATTOINT.md); the stand-in body differed without /Op.
+        # (docs/compiler/INLINE_ASM.md); the stand-in body differed without /Op.
         summary = self.run_case('four_pose', 20, [])
         self.assertEqual(summary.mismatches, 0, summary.examples)
 

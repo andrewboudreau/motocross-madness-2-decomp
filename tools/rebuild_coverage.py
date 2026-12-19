@@ -10,7 +10,7 @@ from compiled source plus the original libraries:
   library_crt_atlas           VC6 LIBCMT bodies admitted by the CRT atlas
   library_span_tier1/2/3      whole LIBCMT code sections the atlas's span
                               attribution places in the gaps between atlas
-                              rows, by evidence tier (see docs/VC6_CRT_ATLAS.md)
+                              rows, by evidence tier (see docs/compiler/CRT_ATLAS.md)
   library_import_thunk        ``jmp [IAT]`` thunks (import libraries); a
                               ``jmp [IAT]`` inside a placed library section is
                               that section's tail call, not a thunk

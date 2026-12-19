@@ -195,7 +195,7 @@ the game through `GameSymbol` (retail's addresses from a table, a source build's
 
 ## Repeatable runs and the state log
 
-For comparing retail with a source build frame by frame (`docs/BUILD_TO_RACE.md`,
+For comparing retail with a source build frame by frame (`docs/BUILDING.md#from-the-source-build-to-a-running-race`,
 items 10 and 11):
 
 - `MCM2_FIXED_CLOCK=<ms>` makes `timeGetTime` a virtual clock. Every game timer goes

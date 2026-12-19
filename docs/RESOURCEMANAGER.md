@@ -184,7 +184,7 @@ More forms tried, all 120 strict of 804 unless noted:
   `0x004de590` (also a near miss) shows the same new-temporary homing.
 - Compiled behind 0 to 63 prepended typedefs, `0x004e9030` has the same
   code at every count, so its difference is not a declaration-count effect
-  (docs/VC6_OPERAND_ORDER.md section 2).
+  (docs/compiler/OPERAND_ORDER.md section 2).
 - 2026-11-28: early returns for the two failure paths (126 of 801) and one
   shared failure tail through a label (114) do not home `archive` in the
   new temporary's slot either.

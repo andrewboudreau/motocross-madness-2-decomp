@@ -8534,7 +8534,7 @@
     "symbol": "?SetUp@GUIManager@@QAEPAV1@PAVRenderTarget@@PAVPalette8@@PAVTextureMapManager@@PAVBackgroundImage@@HPAVSoundGroup@@PBDF5H@Z",
     "target_va": "0x004853b0",
     "target_size": 1085,
-    "reason": "EH 0x0054b7ba; a short fontSize parameter frees its slot at entry, which homes the ControlInterface pointer at +0x3c (docs/VC6_FRAME_LAYOUT.md)"
+    "reason": "EH 0x0054b7ba; a short fontSize parameter frees its slot at entry, which homes the ControlInterface pointer at +0x3c (docs/compiler/FRAME_LAYOUT.md)"
   },
   {
     "name": "GUIManager.cpp GUIManager destructor 0x00485320",
@@ -11081,7 +11081,7 @@
     "symbol": "?Load@Cube@@QAEPAV1@PAVFileStream@@HPAVManagedTextureGroup@@H@Z",
     "target_va": "0x0043d230",
     "target_size": 452,
-    "reason": "calls the file-static 0x43d0d0; argument stores ordered group, stream, baseOffset give the retail argument-slot homes (docs/VC6_FRAME_LAYOUT.md)"
+    "reason": "calls the file-static 0x43d0d0; argument stores ordered group, stream, baseOffset give the retail argument-slot homes (docs/compiler/FRAME_LAYOUT.md)"
   },
   {
     "name": "cube.cpp Cube deleting destructor",
@@ -19754,7 +19754,7 @@
     "symbol": "?ShowValue@BonusObjectManager@@QAEXMM@Z",
     "target_va": "0x0048d1e0",
     "target_size": 864,
-    "reason": "called by KrustyBike trick scoring and FollowRacer; digits rounded with the inline-asm fistp helper (FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md); model shows written per use"
+    "reason": "called by KrustyBike trick scoring and FollowRacer; digits rounded with the inline-asm fistp helper (FloatToIntFistp.h, docs/compiler/INLINE_ASM.md); model shows written per use"
   },
   {
     "name": "Krusty3DObjects.cpp BonusObjectManager hide digits",
@@ -21905,7 +21905,7 @@
     "symbol": "?TransformPoints@@YAXPAXPBXPBUMatrix4@@HHH@Z",
     "target_va": "0x004a1b00",
     "target_size": 196,
-    "reason": "inline-asm x87 loop (docs/INLINE_ASM.md): negative byte offsets counting up to zero, cmp edx, 0; compiled early-outs and matrix copy into the dead parameter slot"
+    "reason": "inline-asm x87 loop (docs/compiler/INLINE_ASM.md): negative byte offsets counting up to zero, cmp edx, 0; compiled early-outs and matrix copy into the dead parameter slot"
   },
   {
     "name": "MemTag accounting _$E4",
@@ -27149,7 +27149,7 @@
     "symbol": "?ReadBits@GR_BitString@@QAEIH@Z",
     "target_va": "0x00423ef0",
     "target_size": 125,
-    "reason": "inline-asm big-endian bit reader (docs/INLINE_ASM.md): bswap, cmp eax, 0, ebp frame saving ebx/esi/edi, result stored to a local the compiled return reloads"
+    "reason": "inline-asm big-endian bit reader (docs/compiler/INLINE_ASM.md): bswap, cmp eax, 0, ebp frame saving ebx/esi/edi, result stored to a local the compiled return reloads"
   },
   {
     "name": "Game::Tick 0x4685d0",
@@ -27158,7 +27158,7 @@
     "symbol": "?Tick@Game@@UAEHXZ",
     "target_va": "0x004685d0",
     "target_size": 683,
-    "reason": "two inline-asm RDTSC profiling helpers inlined after their arguments load (docs/INLINE_ASM.md); float frame delta, guard-bit timer registration"
+    "reason": "two inline-asm RDTSC profiling helpers inlined after their arguments load (docs/compiler/INLINE_ASM.md); float frame delta, guard-bit timer registration"
   },
   {
     "name": "HiResMeter::SetRenderContext 0x488440",
@@ -27167,7 +27167,7 @@
     "symbol": "?SetRenderContext@HiResMeter@@UAEPAVGameObject@@PAVRenderTarget@@@Z",
     "target_va": "0x00488440",
     "target_size": 196,
-    "reason": "RDTSC calibration over one QPC second, both stamps by inline asm (docs/INLINE_ASM.md); 1000.0f / signed cycle count"
+    "reason": "RDTSC calibration over one QPC second, both stamps by inline asm (docs/compiler/INLINE_ASM.md); 1000.0f / signed cycle count"
   },
   {
     "name": "BackgroundImage.cpp constructor 0x403d50",
@@ -27692,7 +27692,7 @@
     "includes": [
       "src/krusty2"
     ],
-    "reason": "the shadow fill edge: a constructor (this copied to eax) around two inline-asm FloorDivMod blocks; see docs/INLINE_ASM.md"
+    "reason": "the shadow fill edge: a constructor (this copied to eax) around two inline-asm FloorDivMod blocks; see docs/compiler/INLINE_ASM.md"
   },
   {
     "name": "InlineShock axis setup",
@@ -27866,7 +27866,7 @@
     "symbol": "?Tick@NameOverlay@@UAEHM@Z",
     "target_va": "0x00518f30",
     "target_size": 205,
-    "reason": "NameOverlay vtable 0x0055860c entry; alpha rounded with the inline-asm fistp helper at 0x00518ff0 (FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md)"
+    "reason": "NameOverlay vtable 0x0055860c entry; alpha rounded with the inline-asm fistp helper at 0x00518ff0 (FloatToIntFistp.h, docs/compiler/INLINE_ASM.md)"
   },
   {
     "name": "DropTextOverlay::Setup 0x51af00",
@@ -27902,6 +27902,6 @@
     "includes": [
       "src/krusty2"
     ],
-    "reason": "DropTextOverlay vtable 0x005586f0 slot 10; drop height rounded with the inline-asm fistp helper at 0x0051b0c3 (FloatToIntFistp.h, docs/INLINE_ASM_FLOATTOINT.md)"
+    "reason": "DropTextOverlay vtable 0x005586f0 slot 10; drop height rounded with the inline-asm fistp helper at 0x0051b0c3 (FloatToIntFistp.h, docs/compiler/INLINE_ASM.md)"
   }
 ]

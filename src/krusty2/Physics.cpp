@@ -14,7 +14,7 @@
 #include "Math3D.h"
 
 // Sign as -1 / +1 (zero counts as positive), and the magnitude.
-//! codegen: these two test against zero, no fabs -> PHYSICS_MATH.md#addaccelerationwithoutreversal
+//! codegen: these two test against zero, no fabs -> MECHANICS.md#addaccelerationwithoutreversal
 inline int SignOf(float x)
 {
     return x < 0.0f ? -1 : 1;
@@ -25,7 +25,7 @@ inline float Magnitude(float x)
     return x < 0.0f ? -x : x;
 }
 
-//! codegen: the three axes written out, each sum in its own operand order -> PHYSICS_MATH.md#addaccelerationwithoutreversal
+//! codegen: the three axes written out, each sum in its own operand order -> MECHANICS.md#addaccelerationwithoutreversal
 void AddAccelerationWithoutReversal(float* velocity, float* accel, const float* added, float dt,
                                     unsigned char mask)
 {

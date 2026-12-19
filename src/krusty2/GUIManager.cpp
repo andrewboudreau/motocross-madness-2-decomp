@@ -42,7 +42,7 @@ float FastSqrt(float value);
 #define SoundSystem() ((PCSoundInterface*)LpGame->soundInterface)
 
 // The ground fog base: no GroundFog object found yet.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 GroundFogableObject::GroundFogableObject()
 {
     groundFog = 0;
@@ -293,7 +293,7 @@ int GUIManager::OnControlRelease(ControlEvent* event, InputButtonState* entry)
 
 // GUIManager::Tick calls it when the palette has changed, and a dialog's
 // destructor in 8-bit modes when the GUI palette is not locked.
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 void GUIManager::OnPaletteChanged()
 {
 }

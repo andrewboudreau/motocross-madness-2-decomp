@@ -24,7 +24,7 @@ MovingPart::MovingPart(const char* name, SoultreeObject* root, int ownerRef_)
     ownerRef = ownerRef_;
 }
 
-//! order: an identical-code fold, so its place is unknown -> ORIGINAL_UNITS.md#definition-order
+//! order: an identical-code fold, so its place is unknown -> UNITS.md#definition-order
 MovingPart::~MovingPart()
 {
 }
