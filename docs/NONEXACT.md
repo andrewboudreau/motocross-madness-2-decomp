@@ -11,7 +11,7 @@ the score is the instruction similarity with registers and frame offsets kept, t
 the retail extent in bytes. An R reason quotes the census's masked comparison of the body,
 which `--check` holds it to. Until a row has a reason, the reason column gives its note,
 a line on what differs.
-Census: build-2cwndzke at f7b10628+dirty, bodies of 0 bytes or more.
+Census: build-lda39hij at 871c35f3+dirty, bodies of 0 bytes or more.
 
 158 nonexact functions in 63 units, 313,771 retail bytes, 158 with a search record.
 
@@ -216,7 +216,7 @@ Diagnosed: R 56, S 102, not yet 0.
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
 | `0x0048e3e0` | KrustyBike::SelectRiderPose | 0.999 | 2744 | R | scheduling only: 2 of 703 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [KRUSTYBIKE.md#selectriderpose](KRUSTYBIKE.md#selectriderpose) |
-| `0x0048eea0` | KrustyBike::UpdateRiderPose | 0.980 | 2920 | S | block layout: the trick-chain switch branches `jne call; jmp skip` in ours where retail branches `je skip; jmp call` (7 compares, +0x1fb..+0x262); the pending-trick `+0x153c = 0` block sits before the shared advance in ours (+0x27f), after it in retail (+0x2a7); and ours repeats the hold-and-scale stores in two head-turn arms (+0x551..+0x55d, +0x69f..+0x6c2) that retail shares (+0x6ee..+0x6fa): 755 instructions against 749 | [KRUSTYBIKE.md#updateriderpose](KRUSTYBIKE.md#updateriderpose) |
+| `0x0048eea0` | KrustyBike::UpdateRiderPose | 0.991 | 2920 | S | block layout: VC6 cross-jumps the head-turn arms the other way: retail's + side final-else retarget jumps into the - side's copy (+0x541..+0x54b, `jmp` to +0x6ee) and its - side hold block into the + side's after `fld head` (+0x684..+0x68a, `jmp` to +0x4c1), where ours merges the - side's retarget into the + side's (+0x725) and keeps both hold blocks whole (+0x544..+0x560, +0x696..+0x6c5): 755 instructions against 749 | [KRUSTYBIKE.md#updateriderpose](KRUSTYBIKE.md#updateriderpose) |
 | `0x004919a0` | KrustyBike::IsSpeedGainBelowLimit | 0.865 | 229 | R | scheduling only: 6 of 52 instructions differ with registers and frame offsets masked, each basic block holding the same instructions in another order | [KRUSTYBIKE.md#isspeedgainbelowlimit](KRUSTYBIKE.md#isspeedgainbelowlimit) |
 | `0x00491d10` | KrustyBike::FindPlacement | 0.867 | 1296 | S | block layout: the mode 2/3 normalise join (the 14-argument query call setup) follows the zero arm in retail (+0x1e7..+0x225) and the invsqrt arm in ours (+0x20a..+0x24b); retail keeps a separate `lea ecx, [esi + 0x10c]; jmp` block after the first `ret 0x14` (+0x2a3..+0x2a9), one more jmp, and homes the shared case 0/4 call in case 4 where ours homes it in case 0 | [KRUSTYBIKE.md#findplacement](KRUSTYBIKE.md#findplacement) |
 | `0x00492ad0` | KrustyBike::SendStateDelta | 0.986 | 2315 | S | block layout: the record-interval test branches `je end; jmp deltas` in ours (+0x59, +0x5f) where retail branches `jne deltas; jmp end`, and ours' network test jumps straight to the final call (+0xc2) where retail branches `jne deltas` and cross-jumps `push 0; jmp end+1` past the final block's `push ebx` (+0xc2..+0xc6), which leads its block in retail (+0x8f1) and follows the load in ours (+0x8f4) | [KRUSTYBIKE.md#sendstatedelta](KRUSTYBIKE.md#sendstatedelta) |

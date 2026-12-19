@@ -223,9 +223,10 @@ Emu case `kb_select_rider_pose`.
 
 ### UpdateRiderPose
 
-`0x0048eea0`, slot 102, overriding Bike's `0x00407440`. Not exact: 609/2952
-(2964 bytes against retail's 2920, `0x0048eea0..0x0048fa08` with the 8-entry
-switch table at `0x0048f9e8`), 740 of 753 instructions aligned;
+`0x0048eea0`, slot 102, overriding Bike's `0x00407440`. Not exact: 1396/2920
+(2960 bytes against retail's 2920, `0x0048eea0..0x0048fa08` with the 8-entry
+switch table at `0x0048f9e8`), 749 of 753 instructions aligned (2026-12-19;
+was 609 and 740);
 [MATCHING.md](MATCHING.md#far-near-miss-triage) row 23 has the triage. Calls, the
 0x50 frame, every branch, constant and store match.
 
@@ -244,26 +245,34 @@ Measured:
   KbMinF and KbMaxF: retail spills t to the dead dt slot and loads it twice,
   once as max's result and once for min's compare. The former
   `t > 0.25f ? KbMinF(t, 0.75f) : 0.25f` kept t on the x87 stack.
+- The trick chain (2026-12-19, by the
+  [cross-jump rule](compiler/CROSS_JUMP.md#the-rule); 609 -> 1396, aligned
+  740 -> 749): a switch on `motionIndex % 8` whose cases each test the three
+  blocked directions and call StartAltTrick themselves, and the two
+  advance calls written at the end of both arms of the pending-trick test
+  (inferred from the bytes). VC6 cross-jumps the eight calls into the last
+  case's, so each case ends `je skip; jmp call` as in retail, and the
+  pending-trick else block (`+0x153c = 0`) goes after the advance and jumps
+  back into it. Either change alone gives 635 (the predicate as an inline
+  `return a && b && c` and its spellings, `!(a || b || c)`, if/return, a
+  blocked predicate, nested ifs at the call site: all 609, the same code).
+  The inverted test with the copies is the same code as the plain one.
 
-Left:
-
-1. VC6 cross-jumps the head-turn arms differently. Retail keeps the + side's
-   hold block (the - side jumps into it after `fld head`) and the - side's
-   `1558 = angle; 1550 = target` tail (rivalBearing, rivalBearingScaled). The
-   store order of the hold block moves the merge: headTurnAngle,
-   headTurningToRival, rivalBearing (`1554/154d/1558`) gives retail's per-arm
-   schedule without the merge; `1554/1558/154d` merges into the - copy. Tried:
-   one `head` shared by both sides merges the hold blocks into the - copy
-   (retail keeps the + copy); head, angle and target shared merges every arm
-   (752 against retail's 753 instructions, 52 differing).
-2. The trick-chain switch ends each case with `jne call; jmp skip` where
-   retail has `je skip; jmp call`. An inline predicate, a blocked predicate,
-   per-case if/return and a goto-skip switch compile identically.
-3. The pending-trick else block (`+0x153c = 0`, trickPoseHeld) sits before
-   the shared advance instead of after it. Inverted, nested and goto forms, and
-   the advance copied into both arms, do not move it; neither do per-case
-   StartAltTrick calls in the body, which VC6 cross-jumps case into case, or
-   an `ok` local.
+Left: VC6 cross-jumps the head-turn arms differently. Retail keeps the + side's
+hold block (the - side jumps into it after `fld head`) and the - side's
+`1558 = angle; 1550 = target` tail (rivalBearing, rivalBearingScaled). The
+store order of the hold block moves the merge: headTurnAngle,
+headTurningToRival, rivalBearing (`1554/154d/1558`) gives retail's per-arm
+schedule without the merge; `1554/1558/154d` merges into the - copy. Tried:
+one `head` shared by both sides merges the hold blocks into the - copy
+(retail keeps the + copy); head, angle and target shared merges every arm
+(752 against retail's 753 instructions, 52 differing).
+On the 2026-12-19 form: in retail the + side's final-else retarget
+(`fstp [+0x1558]; mov eax, target`) jumps into the - side's copy (the one
+written last), and the - side's hold block into the + side's after `fld
+head`; VC6 merges the - side's retarget into the + side's and keeps both
+hold blocks. Every order of the two retarget stores in the four retarget
+arms (16) and of the three hold stores on each side (36): 1396 at best.
 
 The head turn's members: headTurnAngle (`+0x1554`) is the current head angle
 and rivalBearingScaled (`+0x1550`) its target, rivalBearing (`+0x1558`) scaled

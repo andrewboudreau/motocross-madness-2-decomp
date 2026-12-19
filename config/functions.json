@@ -1,6 +1,6 @@
 {
   "about": "The function registry: a row per retail VA, hand fields a person decides (unit, diagnosis, reason, doc, note, extent) and the census measures (measured). tools/function_registry.py checks, updates and imports it and writes docs/NONEXACT.md; docs/BUILDING.md, \"Function registry\", has the rules.",
-  "census": {"label": "build-2cwndzke at f7b10628+dirty", "min_size": 0},
+  "census": {"label": "build-lda39hij at 871c35f3+dirty", "min_size": 0},
   "lanes": {
     "src/krusty2/BackgroundImage.cpp": "render",
     "src/krusty2/Bike.cpp": "rider",
@@ -704,10 +704,10 @@
     "0x0048eea0": {
       "unit": "src/krusty2/KrustyBike.cpp",
       "diagnosis": "S",
-      "reason": "block layout: the trick-chain switch branches `jne call; jmp skip` in ours where retail branches `je skip; jmp call` (7 compares, +0x1fb..+0x262); the pending-trick `+0x153c = 0` block sits before the shared advance in ours (+0x27f), after it in retail (+0x2a7); and ours repeats the hold-and-scale stores in two head-turn arms (+0x551..+0x55d, +0x69f..+0x6c2) that retail shares (+0x6ee..+0x6fa): 755 instructions against 749",
+      "reason": "block layout: VC6 cross-jumps the head-turn arms the other way: retail's + side final-else retarget jumps into the - side's copy (+0x541..+0x54b, `jmp` to +0x6ee) and its - side hold block into the + side's after `fld head` (+0x684..+0x68a, `jmp` to +0x4c1), where ours merges the - side's retarget into the + side's (+0x725) and keeps both hold blocks whole (+0x544..+0x560, +0x696..+0x6c5): 755 instructions against 749",
       "doc": "KRUSTYBIKE.md#updateriderpose",
-      "note": "slot 102, frame 0x50 exact, aligned 740 of 753 (was 732); the crash clamp is Bike's min(max(t, 0.25), 0.75) through the inline helpers, which spills t to the dt slot as retail does; left: VC6 cross-jumps the head-turn arms differently (retail keeps the + side hold block and the - side retarget tail), `jne call ; jmp skip` vs retail `je skip ; jmp call` in the trick-chain switch, the `+0x153c = 0` else block before the shared advance",
-      "measured": {"symbol": "?UpdateRiderPose@KrustyBike@@UAEXM@Z", "object": "KrustyBike.obj", "score": 0.98, "size": 2920, "first_divergence": {"offset": 507, "retail": "je X", "built": "jne X"}, "shape": {"kind": "structural", "insns": [755, 749], "diffs": [23, 23, 23, 23], "calls": true, "misreads": null}}
+      "note": "slot 102, frame 0x50 exact, aligned 749 of 753 (was 740); the trick chain is a per-case StartAltTrick switch and the advance is written in both pending-trick arms (retail's `je skip; jmp call` and else-block placement, 2026-12-19); the crash clamp is Bike's min(max(t, 0.25), 0.75) through the inline helpers; left: the head-turn retarget and hold merges",
+      "measured": {"symbol": "?UpdateRiderPose@KrustyBike@@UAEXM@Z", "object": "KrustyBike.obj", "score": 0.991, "size": 2920, "first_divergence": {"offset": 1355, "retail": null, "built": "mov dword ptr [esi + 0x1550], eax"}, "shape": {"kind": "structural", "insns": [755, 749], "diffs": [12, 12, 12, 12], "calls": true, "misreads": null}}
     },
     "0x004919a0": {
       "unit": "src/krusty2/KrustyBike.cpp",

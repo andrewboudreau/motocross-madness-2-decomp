@@ -777,31 +777,6 @@ void KrustyBike::SelectRiderPose(float t)
     }
 }
 
-// Whether trick `trick` may chain from the current input direction (0..7): not when the
-// input is the trick's own direction or one of its two neighbours in the table.
-static inline int KbTrickChains(int trick, int input)
-{
-    switch (trick % 8) {
-    case 0:
-        return input != 0 && input != 4 && input != 5;
-    case 1:
-        return input != 1 && input != 5 && input != 6;
-    case 2:
-        return input != 2 && input != 6 && input != 7;
-    case 3:
-        return input != 3 && input != 4 && input != 7;
-    case 4:
-        return input != 4 && input != 0 && input != 3;
-    case 5:
-        return input != 5 && input != 0 && input != 1;
-    case 6:
-        return input != 6 && input != 1 && input != 2;
-    case 7:
-        return input != 7 && input != 2 && input != 3;
-    }
-    return 0;
-}
-
 // The smaller and the larger of two values.
 //! codegen: these two, nested in the crash clamp so that t goes through memory -> KRUSTYBIKE.md#updateriderpose
 static inline float KbMinF(float a, float b) { return min(a, b); }
@@ -858,13 +833,51 @@ void KrustyBike::UpdateRiderPose(float dt)
                         if (trickPoseHeld && motionIndex < 16 && riderAltTrickMotions[motionIndex]) {
                             trickPoseHeld = 0;
                             int input = ClassifyInputDirection();
-                            if (input != -1 && KbTrickChains(motionIndex, input))
-                                StartAltTrick(motionIndex);
+                            if (input != -1) {
+                                // Chain into the Alt clip unless the input (0..7) is the trick's
+                                // own direction or one of its two neighbours in the table.
+                                switch (motionIndex % 8) {
+                                case 0:
+                                    if (input != 0 && input != 4 && input != 5)
+                                        StartAltTrick(motionIndex);
+                                    break;
+                                case 1:
+                                    if (input != 1 && input != 5 && input != 6)
+                                        StartAltTrick(motionIndex);
+                                    break;
+                                case 2:
+                                    if (input != 2 && input != 6 && input != 7)
+                                        StartAltTrick(motionIndex);
+                                    break;
+                                case 3:
+                                    if (input != 3 && input != 4 && input != 7)
+                                        StartAltTrick(motionIndex);
+                                    break;
+                                case 4:
+                                    if (input != 4 && input != 0 && input != 3)
+                                        StartAltTrick(motionIndex);
+                                    break;
+                                case 5:
+                                    if (input != 5 && input != 0 && input != 1)
+                                        StartAltTrick(motionIndex);
+                                    break;
+                                case 6:
+                                    if (input != 6 && input != 1 && input != 2)
+                                        StartAltTrick(motionIndex);
+                                    break;
+                                case 7:
+                                    if (input != 7 && input != 2 && input != 3)
+                                        StartAltTrick(motionIndex);
+                                    break;
+                                }
+                            }
+                            riderCharacter->AdvanceMotionInterpolated(dt, 0, NULL);
+                            AdvanceMotionInterpolated(dt, 0, NULL);
                         } else {
                             trickPoseHeld = 0;
+                            riderCharacter->AdvanceMotionInterpolated(dt, 0, NULL);
+                            AdvanceMotionInterpolated(dt, 0, NULL);
                         }
-                        riderCharacter->AdvanceMotionInterpolated(dt, 0, NULL);
-                        AdvanceMotionInterpolated(dt, 0, NULL);
                     }
                 } else {
                     int frame = D3DIMSoultreeCharacter::currentFrame->frameIndex;

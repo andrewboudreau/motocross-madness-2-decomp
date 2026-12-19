@@ -93,6 +93,14 @@ names still needs the bytes to single it out
   arm's recursion tail in retail. Writing the leaf arms first gives the
   same code; one shared `hit` is worse
   ([BOUNDINGBOXTREE.md](../BOUNDINGBOXTREE.md#treetreequerynodes)).
+- KrustyBike::UpdateRiderPose `0x0048eea0`, near miss, 609 -> 1396 of
+  2920. Retail's trick-chain cases each end `je skip; jmp call` into one
+  StartAltTrick call after the last case: the "last arm's copy" row, so
+  each case had its own call. Those calls, with the two advance calls
+  written in both arms of the pending-trick test, give retail's polarity
+  and its else block after the advance; the shared inline predicate does
+  not. The head-turn arms still merge the other way
+  ([KRUSTYBIKE.md](../KRUSTYBIKE.md#updateriderpose)).
 
 ## Reproduce
 
