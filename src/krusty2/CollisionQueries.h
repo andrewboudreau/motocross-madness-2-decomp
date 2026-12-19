@@ -5,7 +5,7 @@
 #ifndef COLLISION_QUERIES_H
 #define COLLISION_QUERIES_H
 
-#include "Math3D.h"
+#include "Vec3.h"
 
 class CollisionObject;  // CollisionObject.h
 

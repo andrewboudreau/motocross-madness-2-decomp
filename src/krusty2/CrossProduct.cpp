@@ -2,7 +2,7 @@
 //
 // The out-of-line cross product, for the callers that call it rather than
 // expand Math3D.h's.
-#include "Math3D.h"
+#include "Vec3.h"
 
 // a x b.
 //! codegen: each component in two statements -> MECHANICS.md#crossproductcall

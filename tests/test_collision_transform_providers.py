@@ -74,11 +74,10 @@ class CollisionTransformProviders(unittest.TestCase):
             self.assertNotIn(MOVE,definitions(provider))
             self.assertIn(MOVE,definitions(objects['BoundingBoxTree']))
             self.assertEqual({s.name for s in provider.symbols if s.section_number==0},{'__fltused'})
-            constants=[s for s in provider.symbols if s.name.startswith('_kVec3')]
-            self.assertEqual(len(constants),4)
-            self.assertTrue(all(s.storage_class==3 for s in constants))
-            self.assertEqual([(s.raw_size,s.reloc_count) for s in provider.sections
-                              if s.name=='.CRT$XCU'],[(16,4)])
+            # Retail lists no initializer set between BoundingBoxTreeBuild's and
+            # Camera's (docs/UNITS.md#count-against-retail): no Math3D.h vectors.
+            self.assertEqual([s for s in provider.symbols if s.name.startswith('_kVec3')],[])
+            self.assertEqual([s for s in provider.sections if s.name=='.CRT$XCU'],[])
             matched=set()
             for target_file in ('samples/physics/bvh/targets.json','src/krusty2/targets.json'):
                 path=ROOT/target_file

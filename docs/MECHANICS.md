@@ -37,21 +37,21 @@ These are complete bodies, not replacements with simplified edge behavior.
 
 ## Initializer and ownership boundary
 
-Three of the units include the existing `Math3D.h`, which emits four local
-`Vec3` constants and four `.CRT$XCU` entries per unit. Mechanics.cpp, which
+Physics.cpp includes the existing `Math3D.h`, which emits four local `Vec3`
+constants and four `.CRT$XCU` entries per unit. CrossProduct.cpp and
+OrientationAngles.cpp include only `Vec3.h`: retail's table and `.bss` have no
+set where their objects sort ([UNITS](UNITS.md#count-against-retail)). Mechanics.cpp, which
 also holds the quaternion helpers, defines its own four `Vector3`s instead,
 as retail's object has one set ([QUATUTIL.md](QUATUTIL.md)). The constants and
 initializer functions have COFF static storage class, so different units do
-not define competing external symbols. The original header dependencies and
-declaration order are preserved.
+not define competing external symbols.
 
 Physics.cpp's eight initializer thunks/bodies also match retail exactly at
 `0x004cbb10..0x004cbc10`, with bindings for vector storage at
 `0x00689970..0x006899a0`. Their grouping with the axis function is a strong
 inference from the adjacent initializer set and surrounding units; no literal
 source name or RTTI confirms original ownership. Mechanics.cpp's set is
-retail's `0x004a2210..0x004a234f`; CrossProduct.cpp's and
-OrientationAngles.cpp's local copies have no assigned retail ownership.
+retail's `0x004a2210..0x004a234f`.
 Mechanics.cpp also holds MatrixZero and Vec3Normalize, identical-code folds
 whose retail copies lie in other ranges. Seven exact function bodies and
 the eight exact Physics.cpp initializer functions do not establish whole-unit

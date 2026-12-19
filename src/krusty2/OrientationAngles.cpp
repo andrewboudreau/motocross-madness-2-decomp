@@ -2,7 +2,7 @@
 //
 // The angles of an orientation given by its forward and up vectors.
 #include <math.h>
-#include "Math3D.h"
+#include "Vec3.h"
 
 static inline float AbsF(float x) { return x < 0.0f ? -x : x; }
 

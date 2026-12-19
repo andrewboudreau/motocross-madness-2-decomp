@@ -2,7 +2,7 @@
 //
 // The out-of-line rigid-transform inverse the collision objects call. MoveBox,
 // which grows a box to cover itself moved by a matrix, is BoundingBoxTree.cpp's.
-#include "BoundingBoxTreeQuery.h"
+#include "BoundingBoxTreeBuild.h"
 #include "CollisionTransforms.h"
 
 // Inverts a rigid transform in place: transposes the rotation, then computes

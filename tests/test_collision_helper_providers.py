@@ -99,13 +99,11 @@ class CollisionHelperProviderTests(unittest.TestCase):
                     continue
                 self.assertEqual({s.name for s in obj.symbols if s.section_number == 0},
                                  {'__fltused'})
-                # Header-generated vector storage and initializer entry points
-                # must remain private; no retail TU ownership is inferred here.
-                constants = [s for s in obj.symbols if s.name.startswith('_kVec3')]
-                self.assertEqual(len(constants), 4)
-                self.assertTrue(all(s.storage_class == 3 for s in constants))
-                self.assertEqual([(s.raw_size, s.reloc_count) for s in obj.sections
-                                  if s.name == '.CRT$XCU'], [(16, 4)])
+                # Retail lists no initializer set between CollisionObject's and
+                # CollisionPoint's (docs/UNITS.md#count-against-retail), so the
+                # unit takes no Math3D.h vectors.
+                self.assertEqual([s for s in obj.symbols if s.name.startswith('_kVec3')], [])
+                self.assertEqual([s for s in obj.sections if s.name == '.CRT$XCU'], [])
 
 
 if __name__ == '__main__':

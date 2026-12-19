@@ -17,6 +17,7 @@ from tools.match import compare
 ROOT = Path(__file__).resolve().parents[1]
 EXE = Path(os.environ.get('MCM2_EXE', ROOT / 'work/game/mcm2.exe'))
 PROVIDERS = ('CrossProduct', 'Mechanics', 'OrientationAngles', 'Physics')
+VECTOR_SET_FREE = ('CrossProduct', 'OrientationAngles')
 
 
 @unittest.skipUnless(os.environ.get('VC6_ROOT') and EXE.is_file(),
@@ -91,15 +92,22 @@ class PhysicsMathProviderTests(unittest.TestCase):
 
             for name in PROVIDERS:
                 obj = objects[name]
-                # These header-generated copies must remain local to each object.
-                # Only Physics.cpp's initializer addresses are attributed to retail.
                 constants = [s for s in obj.symbols if s.name.startswith('_kVec3')]
+                initializers = [s for s in obj.sections if s.name == '.CRT$XCU']
+                if name in VECTOR_SET_FREE:
+                    # Retail has no initializer set for these copies' objects
+                    # (docs/UNITS.md#count-against-retail): they take Vec3.h alone.
+                    self.assertEqual(constants, [])
+                    self.assertEqual(initializers, [])
+                    self.assertTrue(imports(obj) <= {'__fltused', '__CIacos'})
+                    continue
+                # These header-generated copies must remain local to each object.
+                # Mechanics.cpp's and Physics.cpp's sets are retail's.
                 self.assertEqual({s.name for s in constants}, {
                     '_kVec3Zero', '_kVec3XAxis', '_kVec3YAxis', '_kVec3ZAxis'})
                 for symbol in constants:
                     self.assertEqual(symbol.storage_class, 3)
                     self.assertEqual(obj.sections[symbol.section_number - 1].name, '.bss')
-                initializers = [s for s in obj.sections if s.name == '.CRT$XCU']
                 self.assertEqual([(s.raw_size, s.reloc_count) for s in initializers], [(16, 4)])
                 for section in initializers:
                     for relocation in obj.relocations:
