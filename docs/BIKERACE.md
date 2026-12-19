@@ -256,6 +256,13 @@ Tried:
   nested-if or `!(a && b)` heads, a `for (;;)` racers loop, and the
   caster flag passed through the `objects` parameter.
 
+2026-12-19 (census 0.633, strict 313/887): retail pushes `caster` from
+memory at all three AimCamera sites. `break` out of the objects scan in
+place of `AimCamera(caster); return;` scores 0.642 but has 266 instructions
+for retail's 276 (one call copy fewer), not kept; an explicit
+`AimCamera(...); return;` at the racers exit 0.570. `tools/mutation_search.py`
+(all kinds) raises nothing.
+
 ### OnControlPress
 
 Slot 23 `0x0041f5e0` (keys; jump tables `0x0041ff40`/`0x0041ff64` and

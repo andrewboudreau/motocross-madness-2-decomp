@@ -424,6 +424,14 @@ non-static `inline` clip, push and previousPush in one declaration. Worse:
 a `const Vector3& previous = probePositions[i]` alias for the previous
 reads (391).
 
+2026-12-19 (1200/1312, all 360 instructions aligned): retail's z clip
+branches into the first copy of WreckerClipAxis's out tail, ours into the
+second. Spellings of the clip: an early return after the positive arm 773,
+the negative arm first 1061, `else if` and a `return` after the first arm's
+out update unchanged (1200). `tools/frame_search.py` (budget 6) reports a
+model gap; `tools/mutation_search.py` (all kinds, 300 variants) raises
+nothing.
+
 ## Naming
 
 The collaborators' field names are the canonical krusty2 ones:

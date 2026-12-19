@@ -421,6 +421,11 @@ swapped outer operands (16..20 differing instructions). Earlier rounds (by value
 const reference, if/return bodies, macros, three-argument inlines, other argument
 orders) are in Git.
 
+2026-12-19: `tools/frame_search.py` (budget 6) finds no use-count change
+that gives retail's frame; `tools/frame_layout.py` wants seven more uses of
+`e2` and two of `boxRadius`, more than any plausible spelling adds.
+`tools/mutation_search.py` (all kinds) raises nothing.
+
 #### LeafPairQuery
 
 `0x004275f0`, exact. Case 1 reaches the second end point as in

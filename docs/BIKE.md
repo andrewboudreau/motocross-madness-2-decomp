@@ -157,6 +157,14 @@ kind 0x3ea block (otherVel points at it after the switch, so the scope
 cannot narrow); the `CanCrash()` accessor in place (1766); the accessor
 and tail kinds find nothing else.
 
+2026-12-19 (census 0.776, strict 1771): retail copies previousPoint twice
+(y and z to [esp+0x38]/[0x3c] with x read from the body, then a full copy at
+[esp+0x10..0x18] for the add). `+ other->body->previousPoint` in place of
+`prev` 677/677 instructions but census 0.700; the subtraction straight from
+the body with no copy 0.779 (strict 1803), which drops both of retail's
+copies and is not kept; a `cur` local 0.704; prev written first in the
+addition unchanged. `tools/frame_search.py` (budget 6) finds nothing.
+
 ### Collision callbacks
 
 BikeCollisionCallback `0x00405cd0` and BikeStaticCollisionCallback

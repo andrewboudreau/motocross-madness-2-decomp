@@ -241,6 +241,11 @@ while keeping the global in eax, where VC6 reuses the first table entry. A
 an inline definition accessor for either read (12 forms) all compile to one
 load.
 
+2026-12-19 (census 0.62, strict 103/386): x, y and z as one `Vec3 position`
+local scores 101, 384 bytes as before; the two definition lookups still merge
+into one load. `tools/mutation_search.py` (all kinds, 300 variants) raises
+nothing.
+
 ### EcoSystem::ReadEst
 
 `0x00457480`, near miss: 561 of 2629 bytes in the unit, 2626 compiled

@@ -313,6 +313,10 @@ pixels). The C packed loop scored 43. The evidence, the forms tried and the
 emulation runs are in
 [INLINE_ASM.md](compiler/INLINE_ASM.md#halve555-0x004ce5f0-and-halve565-0x004cea10).
 
+2026-12-19: the plain pixels as `unsigned short` 0.499 (census was 0.569).
+`tools/mutation_search.py` (all kinds) raises nothing for Halve555 or
+Halve565.
+
 ### Halve565
 
 `0x004cea10`, near miss: 367 of 1055 bytes strict, 1033 compiled.

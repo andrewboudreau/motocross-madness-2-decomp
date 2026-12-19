@@ -221,6 +221,14 @@ an inline swap by value 170, `i` assigned before the first store 122, a
 post-decrement mirror of the loop 60/417, an indexed `w[i]` loop 33/428, a
 `last` temporary 13.
 
+2026-12-19, not kept: `src = dst` (the pair folded) raises the census from
+0.741 to 0.946 but compiles to 438 bytes and 157 instructions, since VC6
+folds it to `mov esi, edx`. Retail's `lea esi, [edx - 4]` (+0x30) and
+`add esi, 4` (+0x55) show that the source had the pair, and the higher
+census comes from the registers that line up once the instruction is
+gone. `tools/mutation_search.py`'s swap of `src++` above the first store
+compiles to that same fold; no other kind raises the score.
+
 ### Identity, extent and dependencies
 
 Raw RTTI names `GR_BitString`, with COL `0x0055ae08`, primary table

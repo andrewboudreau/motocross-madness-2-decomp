@@ -293,6 +293,17 @@ which a for loop gives, but a for loop compiles its entry test as
 retail's `test eax, eax` before `fstp st(0)` (+0xfb)
 ([NONEXACT.md](NONEXACT.md#collisionobjectcpp)).
 
+2026-12-19 (census 0.695, strict 1666/1885): `int i = 0` above the loop
+guard, or `i = 0;` there, 473 (1884 bytes); the three axis rotations
+interleaved 0.674; grouped by matrix 0.743 (448 aligned); z rotated first
+0.814 but 464 aligned and 1884 bytes, an order nothing in the source
+motivates, not kept; the six orders of the extent initialisers 0.672-0.702,
+separate declarations or function-scope declarations 0.630.
+`tools/frame_search.py`: four more uses of `ax` would give retail's slot
+order (ax 0, ay 0xc, az 0x18); the instructions are otherwise retail's, so
+the rest is the frame. `tools/mutation_search.py` (all kinds) raises
+nothing.
+
 ### SetTransform
 
 `0x00435830`. Not exact: 890/1684; row 56 of

@@ -559,6 +559,20 @@ lower the census; ApplyContactImpulse's helpers give at most 2533
 ([CONSTRAINTMETHODCOLLISIONMODEL.md](CONSTRAINTMETHODCOLLISIONMODEL.md#applycontactimpulse)),
 HullVsModel's MatrixMultiplyInline one byte; none is taken.
 
+Every kind over the 35 rows below 0.80 that no search had covered
+(2026-12-19, `--budget 300`): one taken, RenderShadow clearing
+`clipRect.right` before `left`, a swap the order check supports (0.447 ->
+0.516, [PROJECTEDSHADOW.md](PROJECTEDSHADOW.md#rendershadow)). Not taken:
+ShiftBitsTowardBack's swap of `src++` above the first store (0.741 ->
+0.946), which folds away an instruction retail has
+([BITSTRING.md](BITSTRING.md#shiftbitstowardback)), and, as the bytes do
+not anchor them, Present's five introduced locals and two swaps (0.438 ->
+0.449), declaration swaps in ScoreGroundPlacement and FillBikeRiderLists
+(census unchanged), extra locals in ParticleManager::Render3D (0.774 ->
+0.775) and RenderShadow's `v1` before `v0` (+0.003). The search finds no
+symbol for BoxCapsuleOverlap (`0x00425900`) and no definition for
+Halve1555 (`0x004ce420`). The other 28 are flat.
+
 ```bash
 PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --budget 48 -j 2
 PYTHONPATH=. python tools/mutation_search.py 0x004ca5a0 --dry-run      # base, ranked sites, template
