@@ -1192,9 +1192,9 @@ GameObject* Bike::LoadBike(RenderTarget* context, const char* engineName, const 
     float depth = riderExtents.z * 2.0f;
     float d2 = depth * depth;
     float riderMk = riderMass * (1.0f / 12.0f);
-    field_0xfc.x = 1.0f / ((d2 + h2) * riderMk);
-    field_0xfc.y = 1.0f / ((w2 + d2) * riderMk);
-    field_0xfc.z = 1.0f / (riderMk * wh2);
+    riderInvInertia.x = 1.0f / ((d2 + h2) * riderMk);
+    riderInvInertia.y = 1.0f / ((w2 + d2) * riderMk);
+    riderInvInertia.z = 1.0f / (riderMk * wh2);
     float wheelMass = baseWeight * 0.05f;
     wheelMass = wheelMass * 0.0310559f;
     float wheelDiameter = frontWheel->wheelRadius * 2.0f;

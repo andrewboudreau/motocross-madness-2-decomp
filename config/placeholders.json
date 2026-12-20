@@ -1,23 +1,23 @@
 {
  "ArcadeObject::field_0x6c": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the ArcadeObject constructor stores 0 (0x00401290) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "ArcadeObject::field_0x8c": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the ArcadeObject constructor stores 0 (0x00401296) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "ArrowManager::field_0x2c": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access: the 1000 bytes between GameObject and +0x414.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "ArrowManager::field_0x414": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the ArrowManager constructor stores 0 (0x004019e3) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "ArrowManager::field_0x418": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the ArrowManager constructor stores 1.0 (0x004019ed) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "BackgroundImage::field_0x44": {
   "reason": "",
@@ -44,24 +44,24 @@
   "doc": ""
  },
  "Bike::field_0x634": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: ResetDynamicState stores 0 (0x0040768b) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "Bike::field_0x638": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: ResetDynamicState stores 0 (0x00407691) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "Bike::field_0x70c": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: LoadBike stores 0.85 (0x00407b9a) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "BikeBodyObj::UnknownVirtualSlot31": {
-  "reason": "",
-  "doc": ""
+  "reason": "The view's copy of PhysicsBody slot 31, which has no caller and keeps its placeholder.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "BikeBodyObj::UnknownVirtualSlot32": {
-  "reason": "",
-  "doc": ""
+  "reason": "The view's copy of PhysicsBody slot 32, which has no caller and keeps its placeholder.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "BikeRace::field_0x035": {
   "reason": "",
@@ -76,188 +76,188 @@
   "doc": ""
  },
  "BltFillEffects::field_0x04": {
-  "reason": "",
-  "doc": ""
+  "reason": "DDBLTFX members before dwFillColor; the SDK split was tried and reverted.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "BltFillEffects::field_0x54": {
-  "reason": "",
-  "doc": ""
+  "reason": "DDBLTFX members after dwFillColor; the SDK split was tried and reverted.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "CacheTexture::field_0x188": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor stores 0 (0x0050f7f1) and CopyMipLevels 1 when the display has no partial texture blits; nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "Camera::field_0x1e8": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the Camera constructor stores 0 (0x0042e398) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "Camera::field_0x1ec": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the Camera constructor stores 0 (0x0042e39e) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "Camera::field_0x1f0": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the Camera constructor stores 0 (0x0042e451) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "Camera::field_0x1f4": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the Camera constructor stores 0 (0x0042e46a) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "Camera::field_0x1f8": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the Camera constructor stores 0 (0x0042e470) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "Camera::field_0x1fc": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the Camera constructor stores 0 (0x0042e457) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "CarProcedural::field_0x178": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor stores 0 and Create one of its float arguments (0x0042f9d9), which the only caller passes as 0.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "CarProcedural::field_0x17c": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor stores 0 and Create one of its float arguments (0x0042f9d3), which the only caller passes as 0.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "CarProcedural::field_0x180": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor stores 0 and Create one of its float arguments (0x0042f9df), which the only caller passes as 0.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "CarProcedural::field_0x1b8": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the CarProcedural constructor stores a copy of kVec3Zero (0x0042f441) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "CarProcedural::field_0x1e8": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the CarProcedural constructor stores a copy of kVec3Zero (0x0042f4f5) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "CarProcedural::field_0x58": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the CarProcedural constructor stores 0 (0x0042f3b1) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "CarProcedural::field_0x68": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the CarProcedural constructor stores 0 (0x0042f3ba) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "CarProceduralBody::field_0x04": {
-  "reason": "",
-  "doc": ""
+  "reason": "View pad over several members of the hull; naming them needs a split.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "CollisionCharacter::field_0x230": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access found.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "CollisionCharacter::field_0x260": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access found.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "CollisionHullBody::field_0x194": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access found.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "CollisionHullShape::field_0x08": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access found.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "CollisionHullShape::field_0x88": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access found.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "CollisionModelShapeData::field_0x0c": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access found.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "CollisionPoint::field_0xb8": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: AddCollisionPoint (0x0043a480) and the VehicleWheel constructor (0x005130c0) store 1.0, and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "CollisionSourceNode::field_0x00": {
-  "reason": "",
-  "doc": ""
+  "reason": "View pad over several members of the node; naming them needs a split.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "ColorMapper::field_0x18710": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access: the tail of the allocation.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "ConstraintMethodCollisionModel::UnknownVirtualSlot2": {
-  "reason": "",
-  "doc": ""
+  "reason": "The shared bare ret 0x0044d710, and no retail caller.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "ConstraintMethodCollisionModel::field_0xbc": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the ConstraintMethodCollisionModel constructor stores 0.9 (0x0043b92d) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "ConstraintMethodCollisionModel::field_0xd8": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access: the scan hits at this offset go through this - 0xc.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "ConstraintMethodCollisionModel::field_0xdc": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access: the scan hits at this offset go through this - 0xc.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "ConstraintMethodCollisionModel::field_0xe0": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access: the scan hits at this offset go through this - 0xc.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "Cube::field_0x12": {
-  "reason": "",
-  "doc": ""
+  "reason": "Read from the cube header by Load (0x0043d282) and reset to 0xffff (0x0043d12b); nothing uses it.",
+  "doc": "NAMING.md#engine-members-read-from-a-file-or-passed-on-never-used-2026-12-20"
  },
  "Cube::field_0x20": {
-  "reason": "",
-  "doc": ""
+  "reason": "Read from the cube header by Load (0x0043d2fc) or copied by SetVectors, whose only caller passes null; nothing uses it.",
+  "doc": "NAMING.md#engine-members-read-from-a-file-or-passed-on-never-used-2026-12-20"
  },
  "Cube::field_0x2c": {
-  "reason": "",
-  "doc": ""
+  "reason": "Read from the cube header by Load (0x0043d313) or copied by SetVectors, whose only caller passes null; nothing uses it.",
+  "doc": "NAMING.md#engine-members-read-from-a-file-or-passed-on-never-used-2026-12-20"
  },
  "CubeFace::field_0x06": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: Cube::Reset (0x0043d110) stores 0, its only access.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "CubeFace::field_0x48": {
-  "reason": "",
-  "doc": ""
+  "reason": "Read from the stream by Cube::Load when the header flags have bit 0 (0x0043d360) and cleared by Reset; nothing uses it.",
+  "doc": "NAMING.md#engine-members-read-from-a-file-or-passed-on-never-used-2026-12-20"
  },
  "CubeFace::field_0x88": {
-  "reason": "",
-  "doc": ""
+  "reason": "Read from the stream by Cube::Load when the header flags have bit 2 (0x0043d332) and reset to 0xffff; nothing uses it.",
+  "doc": "NAMING.md#engine-members-read-from-a-file-or-passed-on-never-used-2026-12-20"
  },
  "CubeFace::field_0xa8": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: Cube::Reset (0x0043d110) stores -1 in each element, its only access.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "CubeFace::field_0xea": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access: Cube::Reset leaves it alone.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "CubeFace::field_0xec": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: Cube::Reset (0x0043d110) stores 0, its only access.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "CubeFace::field_0xf0": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: Cube::Reset (0x0043d110) stores 0, its only access.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "CubeFace::field_0xf4": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: Cube::Reset (0x0043d110) stores 0, its only access.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "D3DIMSoultreeObject::field_0x260": {
-  "reason": "",
-  "doc": ""
+  "reason": "Cleared by the constructor (0x0043f23d) and passed only as VisibilityClipper::TestBox's last argument, which TestBox never uses.",
+  "doc": "NAMING.md#engine-members-read-from-a-file-or-passed-on-never-used-2026-12-20"
  },
  "D3DIMSoultreeObject::field_0x2a8": {
-  "reason": "",
-  "doc": ""
+  "reason": "ClearScreenRects clears it (0x004444fa) and CopySubtree copies it; nothing reads a member of it.",
+  "doc": "NAMING.md#engine-members-read-from-a-file-or-passed-on-never-used-2026-12-20"
  },
  "D3DIMSoultreeShadow::field_0x3c": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the D3DIMSoultreeShadow constructor stores 0 (0x00446861) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "D3DIMSoultreeShadow::field_0x40": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the D3DIMSoultreeShadow constructor stores 0 (0x00446864) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "DDBltFx::field_0x04": {
   "reason": "",
@@ -268,12 +268,12 @@
   "doc": ""
  },
  "DDSurfaceDesc2::field_0x1c": {
-  "reason": "",
-  "doc": ""
+  "reason": "DDSURFACEDESC2 members; the SDK split was tried and reverted.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "DDSurfaceDesc2::field_0x28": {
-  "reason": "",
-  "doc": ""
+  "reason": "DDSURFACEDESC2 members; the SDK split was tried and reverted.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "DDSurfaceDesc::field_0x28": {
   "reason": "",
@@ -300,72 +300,72 @@
   "doc": ""
  },
  "DirtChunkParticleEmitter::field_0x38": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor stores 6.0 (0x004b8e26) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "DirtChunkParticleEmitter::field_0x68": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor (0x004b8e50) and Tick while the emitter is inactive (0x004b8f8d) store 0, and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "DirtSprayParticleEmitter::field_0x38": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor stores 6.0 (0x004b9350) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "DirtSprayParticleEmitter::field_0x68": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor (0x004b937a) and Tick while the emitter is inactive (0x004b94ad) store 0, and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "DrawableCube::field_0x38": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access found.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "DrawableCube::field_0x3c": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access found.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "DrawableCube::field_0x40": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the DrawableCube constructor stores 0 (0x0043d936) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "DustParticleEmitter::field_0x68": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor (0x004b8a1f) and Tick while the emitter is inactive (0x004b8ad8) store 0, and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "EcoCapsuleShape::field_0x00": {
-  "reason": "",
-  "doc": ""
+  "reason": "View pad over the shape's head; no retail access found and naming it needs a split.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "EcoHullShape::field_0x00": {
-  "reason": "",
-  "doc": ""
+  "reason": "View pad over the shape's head; no retail access found and naming it needs a split.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "EcoSphereShape::field_0x00": {
-  "reason": "",
-  "doc": ""
+  "reason": "View pad over the shape's head; no retail access found and naming it needs a split.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "EcoSystem::field_0x588": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access found.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "EcoSystem::field_0x598": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the EcoSystem constructor stores 0xcd (0x004572d4) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "EngineGearbox::field_0x14c": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor stores rpmHigh, or 10000.0 without one (0x004d2a16, 0x004d2a29), and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "EngineGearbox::field_0x1d8": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor stores its arg6 (0x004d296f), Vehicle's gearArg, and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "EngineGearbox::field_0x74": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor stores 0 (0x004d2a0e) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "EngineGearbox::field_0x80": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor stores 3000.0 (0x004d2ee7) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "EngineSoundChannel::field_0x40": {
   "reason": "",
@@ -384,20 +384,20 @@
   "doc": ""
  },
  "FollowCamera::field_0x33c": {
-  "reason": "",
-  "doc": ""
+  "reason": "LoadCameraFile fills it with the tenth number of each CAMERA record (0x0046521a, 0x0046526e) and nothing else reads it.",
+  "doc": "NAMING.md#engine-members-read-from-a-file-or-passed-on-never-used-2026-12-20"
  },
  "GR_BitString::field_0x0c": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor stores the buffer (0x00423d7b) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "GR_BitString::field_0x10": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor stores 0x80 (0x00423d7e) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "GR_BitString::field_0x14": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor stores 0 (0x00423d82) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "GUIManager::field_0x300": {
   "reason": "",
@@ -440,88 +440,88 @@
   "doc": ""
  },
  "GravityBody::UnknownVirtualSlot31": {
-  "reason": "",
-  "doc": ""
+  "reason": "The view's copy of PhysicsBody slot 31, which has no caller and keeps its placeholder.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "GravityBody::UnknownVirtualSlot32": {
-  "reason": "",
-  "doc": ""
+  "reason": "The view's copy of PhysicsBody slot 32, which has no caller and keeps its placeholder.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "GravityBody::field_0x2c": {
-  "reason": "",
-  "doc": ""
+  "reason": "View pad over PhysicsBody's members after GameObject; the view stays.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "Grid1Terrain::field_0x000": {
-  "reason": "",
-  "doc": ""
+  "reason": "Grid1Terrain view pad over several Terrain members; naming them needs a split (the view stays).",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "Grid1Terrain::field_0x01c": {
-  "reason": "",
-  "doc": ""
+  "reason": "Grid1Terrain view pad over several Terrain members; naming them needs a split (the view stays).",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "Grid1Terrain::field_0x074": {
-  "reason": "",
-  "doc": ""
+  "reason": "Grid1Terrain view pad over several Terrain members; naming them needs a split (the view stays).",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "Grid1Terrain::field_0xbec": {
-  "reason": "",
-  "doc": ""
+  "reason": "Grid1Terrain view pad over several Terrain members; naming them needs a split (the view stays).",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "Grid1Terrain::field_0xc28": {
-  "reason": "",
-  "doc": ""
+  "reason": "Grid1Terrain view pad over several Terrain members; naming them needs a split (the view stays).",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "GridBaseCell::field_0x7_b1": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access touches the seven bits above flipDiagonal.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "GridNode::field_0x2b": {
-  "reason": "",
-  "doc": ""
+  "reason": "ReadNode reads one byte of the node record into it (0x0047e8ef) and nothing uses it.",
+  "doc": "NAMING.md#engine-members-read-from-a-file-or-passed-on-never-used-2026-12-20"
  },
  "GridTerrain::field_0x000": {
-  "reason": "",
-  "doc": ""
+  "reason": "GridTerrain view pad over GameObject's head; naming it needs a split (the view stays).",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "GridTerrain::field_0x01c": {
-  "reason": "",
-  "doc": ""
+  "reason": "GridTerrain view pad over GameObject's head; naming it needs a split (the view stays).",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "GridTerrain::field_0x94": {
-  "reason": "",
-  "doc": ""
+  "reason": "The GridTerrain view's copy of Terrain's field_0x94, which stays.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "GridTerrain::field_0xbe8": {
-  "reason": "",
-  "doc": ""
+  "reason": "The GridTerrain view's copy of Terrain's field_0xbe8, which stays.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "GridTerrain::field_0xbf8": {
-  "reason": "",
-  "doc": ""
+  "reason": "The GridTerrain view's copy of Terrain's field_0xbf8, which stays.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "GridTerrain::field_0xc08": {
-  "reason": "",
-  "doc": ""
+  "reason": "The GridTerrain view's copy of Terrain's field_0xc08 and field_0xc0c, which stay.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "GridTerrain::field_0xc35": {
-  "reason": "",
-  "doc": ""
+  "reason": "GridTerrain view pad where Terrain declares the int hasLightManager; the view stays.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "GridTerrain::field_0xc94": {
-  "reason": "",
-  "doc": ""
+  "reason": "The GridTerrain view's copy of Terrain's field_0xc94 and field_0xc98, which stay.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "GridTerrain::field_0xc9c": {
-  "reason": "",
-  "doc": ""
+  "reason": "The float arm of the union with unlitColor; union arms stay by policy.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "GridTerrain::field_0xca0": {
-  "reason": "",
-  "doc": ""
+  "reason": "The float arm of the union with unlitSpecular; union arms stay by policy.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "GridVertexCache::field_0x2d54": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: GetVertex stores the vertex count, then 0, when it starts a node (0x0047df22), and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "GroundFog::field_0x00": {
   "reason": "",
@@ -548,28 +548,28 @@
   "doc": ""
  },
  "KrustyBike::field_0x1534": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: ResetTrickState stores 0 (0x0048d8ec) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "KrustyBike::field_0x15cc": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: Load stores 0 (0x00490a32) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "KrustyBike::field_0x15e5": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: ResetTrickState stores 0 (0x0048d8fe) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "KrustyBike::field_0x794": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: SnapshotRespawnPose stores 0 (0x0048df5c) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "KrustyBike::field_0x798": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: SnapshotRespawnPose stores 0 (0x0048df62) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "KrustyBike::field_0x810": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: Load stores 1 for an AI bike and 0 otherwise (0x00490bbc, 0x00490deb), and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "KrustyUI::field_0x49c": {
   "reason": "",
@@ -588,20 +588,20 @@
   "doc": ""
  },
  "LightEmitter::UnknownLightEmitterTarget": {
-  "reason": "",
-  "doc": ""
+  "reason": "The type of linkedTarget, which only the constructor writes, with 0 (0x0049df2a).",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "LightManager::field_0x104": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the LightManager constructor stores 0 (0x0049e3c0) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "LightManager::field_0x108": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the LightManager constructor stores 0 (0x0049e3c6) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "LightManager::field_0x10c": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the LightManager constructor stores 0 (0x0049e3cc) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "MSZoneInterfaceBase::field_0x248": {
   "reason": "",
@@ -612,12 +612,12 @@
   "doc": ""
  },
  "ManagedTexture::field_0xb4": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access found.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "ManagedTextureGroup::field_0x64": {
-  "reason": "",
-  "doc": ""
+  "reason": "A TextureMapList that only the constructor builds (0x0050bf10) and the destructor destroys (0x0050c458); nothing adds to it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "MediaControl::field_0x4c": {
   "reason": "",
@@ -632,20 +632,20 @@
   "doc": ""
  },
  "MorphBastardChannel::field_0x5c": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the channel loader stores -1 and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "MotionManager::field_0x08": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the MotionManager constructor stores 0 (0x004a584c) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "MotionManager::field_0x0c": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the MotionManager constructor stores 0 (0x004a584f) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "MovingPart::field_0x48": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the MovingPart constructor stores 0 (0x004a23c0) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "NameOverlay::field_0x170": {
   "reason": "",
@@ -656,12 +656,12 @@
   "doc": ""
  },
  "NullManager::field_0x2c": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access: the 1000 bytes between GameObject and +0x414.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "NullManager::field_0x414": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the NullManager constructor stores 0 (0x004b0173) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "OptionsBikeRecord::field_0x00": {
   "reason": "",
@@ -676,16 +676,16 @@
   "doc": ""
  },
  "PCRenderTarget::field_0x168": {
-  "reason": "",
-  "doc": ""
+  "reason": "D3DDEVICEDESC7 line caps; the SDK split was tried and reverted.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "PCRenderTarget::field_0x1cc": {
-  "reason": "",
-  "doc": ""
+  "reason": "D3DDEVICEDESC7 tail; the SDK split was tried and reverted.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "PCRenderTarget::field_0x64": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access: the 256 bytes before the device description.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "PCVideoCard::field_0x1c4": {
   "reason": "",
@@ -708,68 +708,68 @@
   "doc": ""
  },
  "ParameterBlock::field_0x004": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the ParameterBlock constructor stores 0 (0x004b7136) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "ParameterBlock::field_0x00c": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor and Attach store 0 (0x004b713c, 0x004b77ca) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "ParameterBlock::field_0x010": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor clears the first byte of this 0x104-byte buffer (0x004b7187) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "ParameterBlock::field_0x114": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the ParameterBlock constructor stores 0 (0x004b7181) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "ParameterBlock::field_0x534": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor and Attach store 0 (0x004b7169, 0x004b77c4) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "ParticleManager::field_0x1f90": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor and Create store 1 (0x004ba3e6, 0x004ba660) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "ParticleManager::field_0x34": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access: the only hit is particles[i - 1], an indexed access below the array.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "PhysicsBody::UnknownVirtualSlot31": {
-  "reason": "",
-  "doc": ""
+  "reason": "No typed retail caller; it stores its argument in field_0x180, which nothing reads.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "PhysicsBody::UnknownVirtualSlot32": {
-  "reason": "",
-  "doc": ""
+  "reason": "No typed retail caller; it stores its argument in field_0x184, which nothing reads.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "PhysicsBody::field_0x180": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor (0x004cbd1f) and virtual slot 31 (0x004cc0a0), which nothing calls, store it; nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "PhysicsBody::field_0x184": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor (0x004cbd50) and virtual slot 32 (0x004cc0b0), which nothing calls, store it; nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "PhysicsBody::field_0x34": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the PhysicsRigidBody constructor stores 0 (0x004cc14d) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "ProjectedShadow::field_0x50": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the ProjectedShadow constructor stores 0 (0x004da5ca) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "QuadTree::field_0x58": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access found.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "QuadTree::field_0x860": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: QuadTree::Reset stores 0 (0x004dc647) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "QuadTree::field_0x868": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: QuadTree::Reset stores 0 (0x004dc659) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "RaceGateEvent::field_0x000": {
   "reason": "",
@@ -876,72 +876,68 @@
   "doc": ""
  },
  "Scene::field_0x6a1": {
-  "reason": "",
-  "doc": ""
+  "reason": "Alignment bytes between a one-byte member and the next four-aligned one; no retail access.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "Scene::field_0x89": {
-  "reason": "",
-  "doc": ""
+  "reason": "Alignment bytes between a one-byte member and the next four-aligned one; no retail access.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "SceneAnimation::field_0x01": {
-  "reason": "",
-  "doc": ""
+  "reason": "Alignment bytes between a one-byte member and the next four-aligned one; no retail access.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "SceneLight::field_0x42": {
-  "reason": "",
-  "doc": ""
+  "reason": "Alignment bytes between a one-byte member and the next four-aligned one; no retail access.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "SceneRandomSet::field_0x01": {
-  "reason": "",
-  "doc": ""
+  "reason": "Alignment bytes between a one-byte member and the next four-aligned one; no retail access.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "SceneStaticModel::field_0x01": {
-  "reason": "",
-  "doc": ""
+  "reason": "Alignment bytes between a one-byte member and the next four-aligned one; no retail access.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "ShockCarrier::field_0x00": {
-  "reason": "",
-  "doc": ""
+  "reason": "View pad over the wheel before leanCos; naming it needs a split.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "SoultreeAttachTarget::field_0x00": {
-  "reason": "",
-  "doc": ""
+  "reason": "View pad over several members; naming them needs a split.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "SoultreeAttachedObject::field_0x00": {
-  "reason": "",
-  "doc": ""
+  "reason": "View pad over several members; naming them needs a split.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "SoultreeAttachedObject::field_0x64": {
-  "reason": "",
-  "doc": ""
+  "reason": "View pad over several members; naming them needs a split.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "SoultreeContact::field_0x50": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access found.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "SoultreeContact::field_0x84": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access found.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "SoultreeContact::field_0xb8": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access found.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "SoultreeMaterial::field_0xb8": {
-  "reason": "",
-  "doc": ""
+  "reason": "Stored as 1 by the constructor (0x004ff077), read from a saved material (0x004ff520) and copied by CopyFrom (0x005001e1); nothing tests it.",
+  "doc": "NAMING.md#engine-members-read-from-a-file-or-passed-on-never-used-2026-12-20"
  },
  "SoultreePhysicsBaseObject::field_0x164": {
-  "reason": "",
-  "doc": ""
- },
- "SoultreePhysicsBaseObject::field_0xfc": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: InitializePhysics copies a 3x3 identity into it (0x00500f98) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "SoultreeQuadTreeRenderer::field_0x40": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the SoultreeQuadTreeRenderer constructor stores 0 (0x005044c9) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "Sound::field_0x1f4_bit2": {
   "reason": "",
@@ -952,32 +948,32 @@
   "doc": ""
  },
  "SparkParticleEmitter::field_0x38": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor stores 0 (0x004b9866) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "SparkParticleEmitter::field_0x4e8": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access, not even by the constructor.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "SparkParticleEmitter::field_0x6c": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor (0x004b988f) and Tick while no burst is pending (0x004b99f9) store 0, and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "SphereManager::field_0x2c": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access: the 1000 bytes between GameObject and +0x414.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "SphereManager::field_0x414": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the SphereManager constructor stores 0 (0x005049d3) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "SteamParticleEmitter::field_0x38": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor stores 3.0 (0x004b9f79) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "SurfaceMap::field_0x50": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access: the tail SoultreeMaterial allocates with each surface.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "TagBall::field_0x000": {
   "reason": "",
@@ -1000,60 +996,60 @@
   "doc": ""
  },
  "Terrain::field_0x94": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor (0x0050588d) and PrepareGeometry (0x00507742) clear it with the frame counters; nothing increments or reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "Terrain::field_0xbe8": {
-  "reason": "",
-  "doc": ""
+  "reason": "Read from the terrain file header (0x00505d9f) and only compared with 1, by Bike slot 100 and FollowCamera slots 43 and 44; every shipped terrain stores 3.",
+  "doc": "NAMING.md#engine-members-read-from-a-file-or-passed-on-never-used-2026-12-20"
  },
  "Terrain::field_0xbf8": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the Terrain constructor stores 0 (0x005058ed) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "Terrain::field_0xc08": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the Terrain constructor stores 0 (0x0050590b) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "Terrain::field_0xc0c": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the Terrain constructor stores 0 (0x00505911) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "Terrain::field_0xc94": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: Terrain::Load stores 5 (0x00505bd2) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "Terrain::field_0xc98": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: Terrain::Load stores 6 (0x00505bda) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "TextService::field_0x08": {
   "reason": "",
   "doc": ""
  },
  "TextureMap::field_0x40": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the TextureMap constructor stores 0 (0x0050a547) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "TextureMapManager::field_0x6c": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access found.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "TextureMapManager::field_0x78": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the TextureMapManager constructor stores 0 (0x00510c3d) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "Tire::field_0x254": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the VehicleWheel constructor copies kVec3Zero into it (0x0051323e) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "Tire::field_0x298": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: the constructor stores its fifth argument (0x0051328a), 0 or 1 for the front or rear wheel as driven[i] also holds, and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "Tire::field_0x298_": {
-  "reason": "",
-  "doc": ""
+  "reason": "The constructor parameter stored in Tire::field_0x298; it carries the member's name, which stays (only written).",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "TrackGameGraphicsOptions::field_0x0c": {
   "reason": "",
@@ -1160,12 +1156,12 @@
   "doc": ""
  },
  "TreeBuildTriangle::field_0x24": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access: DebugMalloc'd and never written.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "TreeModelVertex::field_0x0c": {
-  "reason": "",
-  "doc": ""
+  "reason": "View pad over several vertex members the loader reads; naming them needs a split.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "UIControl::field_0x1c8": {
   "reason": "",
@@ -1268,20 +1264,20 @@
   "doc": ""
  },
  "UnknownLightEmitterTarget::field_0x00": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access: no object of the type is seen, since linkedTarget is only ever 0.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "UnknownLightEmitterTarget::field_0xc4": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail access: no object of the type is seen, since linkedTarget is only ever 0.",
+  "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "UnknownSoultreeStaticVector": {
-  "reason": "",
-  "doc": ""
+  "reason": "Fixed by the .bss order: the local statics' decorated names spell the type, and the names tried move them.",
+  "doc": "NAMING.md#engine-statics-fixed-by-the-bss-order-2026-12-20"
  },
  "UnknownVisibilityStatic": {
-  "reason": "",
-  "doc": ""
+  "reason": "The type of two file statics with no access but their empty initializers.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "UnknownZoneScoreGuid": {
   "reason": "",
@@ -1292,20 +1288,20 @@
   "doc": ""
  },
  "Vehicle::UnknownVirtualSlot78": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail caller; the body reads a joystick button or DIK_S, which fixes no role.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "Vehicle::UnknownVirtualSlot79": {
-  "reason": "",
-  "doc": ""
+  "reason": "No retail caller; the body reads a joystick button or DIK_X, which fixes no role.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "VehicleWheel::field_0x254": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: Vehicle::ResetWheelContacts copies kVec3Zero into it (0x00525b14) and nothing reads it.",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "VehicleWheel::field_0x298_": {
-  "reason": "",
-  "doc": ""
+  "reason": "The constructor parameter stored in Tire::field_0x298; it carries the member's name, which stays (only written).",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "VfwDecompressor::field_0x00": {
   "reason": "",
@@ -1352,12 +1348,12 @@
   "doc": ""
  },
  "VisibilityClipPoint::field_0x10": {
-  "reason": "",
-  "doc": ""
+  "reason": "Four floats the projections reserve and never use; naming them needs a split.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "VisibilityVertex::field_0x0c": {
-  "reason": "",
-  "doc": ""
+  "reason": "View pad over several members; naming them needs a split.",
+  "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "ZoneScoreInterface::UnknownMethod10": {
   "reason": "",
@@ -1396,60 +1392,60 @@
   "doc": ""
  },
  "field_0x298_": {
-  "reason": "",
-  "doc": ""
+  "reason": "The constructor parameter stored in Tire::field_0x298; it carries the member's name, which stays (only written).",
+  "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "g_UnknownGlobal59ae88": {
   "reason": "",
   "doc": ""
  },
  "g_UnknownGlobal59aefc": {
-  "reason": "",
-  "doc": ""
+  "reason": "Fixed by retail's .bss order: the names its role gives fall outside its bucket window.",
+  "doc": "NAMING.md#engine-statics-fixed-by-the-bss-order-2026-12-20"
  },
  "g_UnknownGlobal59af00": {
-  "reason": "",
-  "doc": ""
+  "reason": "Fixed by retail's .bss order: the names its role gives fall outside its bucket window.",
+  "doc": "NAMING.md#engine-statics-fixed-by-the-bss-order-2026-12-20"
  },
  "g_UnknownGlobal59af0c": {
-  "reason": "",
-  "doc": ""
+  "reason": "Fixed by retail's .bss order: the names its role gives fall outside its bucket window.",
+  "doc": "NAMING.md#engine-statics-fixed-by-the-bss-order-2026-12-20"
  },
  "g_UnknownGlobal59af10": {
-  "reason": "",
-  "doc": ""
+  "reason": "Fixed by retail's .bss order: the names its role gives fall outside its bucket window.",
+  "doc": "NAMING.md#engine-statics-fixed-by-the-bss-order-2026-12-20"
  },
  "g_UnknownGlobal59af14": {
-  "reason": "",
-  "doc": ""
+  "reason": "Fixed by retail's .bss order: the names its role gives fall outside its bucket window.",
+  "doc": "NAMING.md#engine-statics-fixed-by-the-bss-order-2026-12-20"
  },
  "g_UnknownGlobal689e04": {
   "reason": "",
   "doc": ""
  },
  "kOwnerUnknown102": {
-  "reason": "",
-  "doc": ""
+  "reason": "Nothing in retail sets owner type 102; the switches only handle it with 106.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "s_BikeAIUnknownStatic_0": {
-  "reason": "",
-  "doc": ""
+  "reason": "No access but its empty initializer.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "s_BikeAIUnknownStatic_1": {
-  "reason": "",
-  "doc": ""
+  "reason": "No access but its empty initializer.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "s_BikeAIUnknownStatic_2": {
-  "reason": "",
-  "doc": ""
+  "reason": "No access but its empty initializer.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "s_BikeAIUnknownStatic_3": {
-  "reason": "",
-  "doc": ""
+  "reason": "No access but its empty initializer.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "s_BikeAIUnknownStatic_4": {
-  "reason": "",
-  "doc": ""
+  "reason": "No access but its empty initializer.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "s_UnknownEmitterCount577734": {
   "reason": "",
@@ -1460,12 +1456,12 @@
   "doc": ""
  },
  "s_UnknownGlobal57ee94": {
-  "reason": "",
-  "doc": ""
+  "reason": "~DrawableCube frees and clears it, and nothing allocates it.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "s_UnknownGlobal57ee98": {
-  "reason": "",
-  "doc": ""
+  "reason": "Only written: ~DrawableCube stores 0.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "s_UnknownGlobal68a440": {
   "reason": "",
@@ -1504,20 +1500,20 @@
   "doc": ""
  },
  "s_UnknownVector689c98": {
-  "reason": "",
-  "doc": ""
+  "reason": "Fixed by retail's .bss order: every set of names tried reorders the four vectors.",
+  "doc": "NAMING.md#engine-statics-fixed-by-the-bss-order-2026-12-20"
  },
  "s_UnknownVector689ca8": {
-  "reason": "",
-  "doc": ""
+  "reason": "Fixed by retail's .bss order: every set of names tried reorders the four vectors.",
+  "doc": "NAMING.md#engine-statics-fixed-by-the-bss-order-2026-12-20"
  },
  "s_UnknownVector689cb8": {
-  "reason": "",
-  "doc": ""
+  "reason": "Fixed by retail's .bss order: every set of names tried reorders the four vectors.",
+  "doc": "NAMING.md#engine-statics-fixed-by-the-bss-order-2026-12-20"
  },
  "s_UnknownVector689cc8": {
-  "reason": "",
-  "doc": ""
+  "reason": "Fixed by retail's .bss order: every set of names tried reorders the four vectors.",
+  "doc": "NAMING.md#engine-statics-fixed-by-the-bss-order-2026-12-20"
  },
  "s_UnknownVector68a400": {
   "reason": "",
@@ -1552,11 +1548,11 @@
   "doc": ""
  },
  "s_visibilityUnknownStatic0": {
-  "reason": "",
-  "doc": ""
+  "reason": "No access but its empty initializer.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "s_visibilityUnknownStatic1": {
-  "reason": "",
-  "doc": ""
+  "reason": "No access but its empty initializer.",
+  "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  }
 }

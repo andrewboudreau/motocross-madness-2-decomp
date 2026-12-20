@@ -141,7 +141,7 @@ public:
     Vec3 angularVelocity;  // in the body's frame
     Vec3 invInertia;  // the inverse inertia in use, per body axis
     Vec3 shapeInvInertia;  // the shape's own, used while the body carries no load
-    Vec3 field_0xfc;  // the rider's inverse inertia, which Bike stores and nothing reads
+    Vec3 riderInvInertia;  // the rider's box inverse inertia, which Bike stores and nothing reads
     unsigned char airborne;  // no wheel and no body point touches the ground
     char respawnPending;  // move the body to respawnPosition next frame
     char asleep;  // at rest: Tick skips the body until something wakes it

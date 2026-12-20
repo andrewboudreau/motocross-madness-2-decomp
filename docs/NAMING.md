@@ -5398,8 +5398,10 @@ member name was varied with nothing else changed:
   15, 16, 20, 24, 28, 32, 36, 44 or 60 characters.
 
 So in that header the total length of the identifiers matters, not only
-the number of declarations. The member stays `field_0xfc`. Choosing an
-11-character name to fit the limit would be compiler gaming. The scripts are
+the number of declarations. The member stayed `field_0xfc`: choosing an
+11-character name to fit the limit would be compiler gaming. On a later tree
+the same rename left bikerace.cpp IDENTICAL and was applied
+([engine pass](#engine-rename-2026-12-20)). The scripts are
 in the session scratchpad (`each.sh`, `without.sh`, `cc.sh`). Each one
 compiles a single unit with `tools/compile.py` and compares it with the
 baseline object using `objcmp.py --norm`.
@@ -6652,3 +6654,258 @@ Gates: tools/build_game.py links (193/193 units), tools/sentinels.py 7/7
 unchanged, tools/audit_bindings.py 14,490 bindings and 0 findings,
 tools/static_check.py, tools/doc_lint.py and tools/style_lint.py pass, and
 the test modules for the touched files pass.
+
+## Placeholder ledger pass, engine (2026-12-20)
+
+This pass took the 206 [ledger](#placeholder-ledger) keys of the engine
+files (render, terrain, grid, cube, particles, physics, vehicle, bike,
+collision, camera, scene, ecosystem and textures). `tools/name_evidence.py`
+was run over all 172 `field_0x` keys of those files (with `--any-base
+--within` for Camera), and the retail bodies were read where the scan
+loses the type (Cube::Reset's face loop, for example). `tools/data_order.py --names` predicted the `.bss`
+place of each natural name for the statics. Renamed: 1. Left: 205, each
+with its reason in the ledger and in the lists below.
+
+### Engine rename (2026-12-20)
+
+| Owner | Old | New | Tier | Evidence |
+| --- | --- | --- | --- | --- |
+| SoultreePhysicsBaseObject (SoultreePhysicsBaseObjectCore.h) | `Vec3 field_0xfc` | `riderInvInertia` | 2 | Bike::LoadBike (`0x004079c0`) stores 1 / (riderMass / 12 * (a^2 + b^2)) per axis from the rider's bounding box (0x00408e19, 0x00408e2d, 0x00408e43), the rider's share beside the body's `invInertia`, which it computes the same way from the bike's box. Nothing reads it. |
+
+The [2026-11-28 recheck](#tried-and-reverted) found that this name moved
+bikerace.cpp's RTTI COMDATs. On the current tree objproof gives all 31
+units that include the header IDENTICAL, bikerace.cpp among them, at this
+worktree's objproof roots of 116, 119 and 148 characters. COMDAT order
+depends on the root length ([COMDAT_ORDER](compiler/COMDAT_ORDER.md#the-rule)),
+so the verdict is to be measured again at the main checkout's root.
+
+### Engine statics fixed by the `.bss` order (2026-12-20)
+
+The five EcoSystem statics and the four SceneManager vectors keep the
+placeholders the [2026-12-19 table](#fixed-by-retail-but-kept-bss-order-2026-12-19)
+gives a role. Each must keep its bucket between its neighbours in the
+object's walk ([DATA_ORDER](compiler/DATA_ORDER.md#the-rule)). EcoSystem's
+current walk puts `59aefc` (bucket 591) between `g_EcoSystem` (437) and
+`59af0c` (644), `59af0c` before `kVec3XAxis` (689), `59af00` (881),
+`59af10` (885) and `59af14` (889) between `s_prepareGeometryPeak` (767) and
+`s_billboardsDrawn` (891). The names tried, with their buckets, all fall
+outside:
+
+- `g_UnknownGlobal59aefc`: `s_texturesPreloaded` 357, `s_ecoTexturesPreloaded` 933, `s_preloaded` 179.
+- `g_UnknownGlobal59af00`: `s_viewMatrix` 59, `s_cameraViewMatrix` 305, `s_view` 426.
+- `g_UnknownGlobal59af0c`: `s_geometryBlockCount` 1012, `s_geometryBlocksAlive` 1013, `s_liveGeometryBlocks` 75.
+- `g_UnknownGlobal59af10`: `g_preloadedTextureCount` 564, `g_texturesPreloaded` 264, `g_ecoTexturesLoaded` 792.
+- `g_UnknownGlobal59af14`: `g_detailLevels` 87, `g_ecoDetailLevels` 82, `g_detailLevelTable` 625.
+- SceneManager's vectors walk as the x axis (`689cb8`, 593), the y axis
+  (`689cc8`, 597), zero (`689ca8`, 605) and the z axis (`689c98`, 763).
+  Each set of four names tried orders them differently: `kVec3Zero`,
+  `kVec3XAxis`, `kVec3YAxis`, `kVec3ZAxis` give 40, 689, 953, 146;
+  `s_zeroVector`, `s_xAxis`, `s_yAxis`, `s_zAxis` give 911, 902, 158, 406;
+  `kZeroVector`, `kXAxis`, `kYAxis`, `kZAxis` give 887, 531, 795, 48.
+- `UnknownSoultreeStaticVector`, the type of DrawCurrentLod's three local
+  statics, is spelt in their decorated names, which are what the walk
+  hashes. `viewPosition`, `viewDirection` and `eye` sit at 314, 491 and 657,
+  between the `$S1` guard (272) and `kVec3XAxis` (689). `SoultreeStaticVector`
+  gives 742, 473, 948 and `StaticVector3` 321, 610, 972, so both move them.
+  Beyond that, the type only adds an empty destructor to Vector3
+  ([D3DIMSOULTREE](D3DIMSOULTREE.md#unknownsoultreestaticvector)).
+
+### Engine members only written (2026-12-20)
+
+Each is stored and never read. The value is a constant, a cleared state or
+an argument nothing else uses, so it does not fix a role
+([2026-12-19](#left-with-the-reason-1)).
+
+- Constructor stores of 0 unless given:
+  - ArcadeObject `field_0x6c` (0x00401290) and `field_0x8c` (0x00401296).
+  - ArrowManager `field_0x414` (0x004019e3) and `field_0x418`, 1.0 (0x004019ed).
+  - NullManager `field_0x414` (0x004b0173), SphereManager `field_0x414` (0x005049d3).
+  - Camera `field_0x1e8`..`field_0x1fc` (0x0042e398..0x0042e470).
+  - CarProcedural `field_0x58` (0x0042f3b1) and `field_0x68` (0x0042f3ba);
+    `field_0x1b8` and `field_0x1e8` get a copy of `kVec3Zero` (0x0042f441, 0x0042f4f5).
+  - ConstraintMethodCollisionModel `field_0xbc`, 0.9 (0x0043b92d).
+  - D3DIMSoultreeShadow `field_0x3c` (0x00446861) and `field_0x40` (0x00446864).
+  - DrawableCube `field_0x40` (0x0043d936).
+  - EcoSystem `field_0x598`, 0xcd (0x004572d4).
+  - LightManager `field_0x104`, `field_0x108`, `field_0x10c` (0x0049e3c0..0x0049e3cc).
+  - MotionManager `field_0x08` (0x004a584c) and `field_0x0c` (0x004a584f).
+  - MovingPart `field_0x48` (0x004a23c0).
+  - ParameterBlock `field_0x004` (0x004b7136) and `field_0x114` (0x004b7181);
+    `field_0x00c` and `field_0x534` also from Attach (0x004b77ca, 0x004b77c4);
+    `field_0x010`, a 0x104-byte buffer, has only its first byte cleared (0x004b7187).
+  - ParticleManager `field_0x1f90`, 1, also from Create (0x004ba3e6, 0x004ba660).
+  - PhysicsBody `field_0x34`, from the PhysicsRigidBody constructor (0x004cc14d).
+  - ProjectedShadow `field_0x50` (0x004da5ca).
+  - SoultreeQuadTreeRenderer `field_0x40` (0x005044c9).
+  - Terrain `field_0xbf8`, `field_0xc08`, `field_0xc0c` (0x005058ed, 0x0050590b, 0x00505911).
+  - TextureMap `field_0x40` (0x0050a547), TextureMapManager `field_0x78` (0x00510c3d).
+  - The particle emitters: `field_0x38` is 6.0 in DirtChunk and DirtSpray
+    (0x004b8e26, 0x004b9350), 0 in Spark (0x004b9866) and 3.0 in Steam
+    (0x004b9f79). `field_0x68` of Dust, DirtChunk and DirtSpray and Spark's
+    `field_0x6c` are 0 in the constructor and set to 0 again by Tick while
+    the emitter is inactive, or for Spark while no burst is pending
+    (0x004b8ad8, 0x004b8f8d, 0x004b94ad, 0x004b99f9).
+- Reset and load stores:
+  - Bike `field_0x634` and `field_0x638`: ResetDynamicState stores 0 (0x0040768b, 0x00407691).
+  - Bike `field_0x70c`: LoadBike stores 0.85 (0x00407b9a).
+  - KrustyBike `field_0x1534` and `field_0x15e5`: ResetTrickState stores 0
+    (0x0048d8ec, 0x0048d8fe). `field_0x794` and `field_0x798`:
+    SnapshotRespawnPose stores 0 (0x0048df5c, 0x0048df62). `field_0x15cc`:
+    Load stores 0 (0x00490a32). `field_0x810`: Load stores 1 for an AI bike
+    and 0 otherwise (0x00490bbc, 0x00490deb), the same test that sets `aiTricksEnabled`.
+  - QuadTree `field_0x860` and `field_0x868`: Reset stores 0 (0x004dc647, 0x004dc659).
+  - GridVertexCache `field_0x2d54`: GetVertex stores the vertex count, 0
+    then, when it starts a node (0x0047df22).
+  - Terrain `field_0x94`: the constructor (0x0050588d) and PrepareGeometry
+    (0x00507742) clear it with the frame counters; nothing increments it.
+    Terrain `field_0xc94` and `field_0xc98`: Load stores 5 and 6 (0x00505bd2, 0x00505bda).
+  - Cube::Reset (`0x0043d110`) is the only access to CubeFace `field_0x06`,
+    `field_0xa8` (-1 in each of 16), `field_0xec`, `field_0xf0` and `field_0xf4`.
+  - Tire `field_0x254` (the VehicleWheel constructor, 0x0051323e) and
+    VehicleWheel `field_0x254` (ResetWheelContacts, 0x00525b14) get a copy
+    of `kVec3Zero`.
+  - CollisionPoint `field_0xb8`: AddCollisionPoint (0x0043a480) and the
+    VehicleWheel constructor (0x005130c0) store 1.0.
+  - SoultreePhysicsBaseObject `field_0x164`: InitializePhysics copies a 3x3
+    identity into it (0x00500f98).
+  - ManagedTextureGroup `field_0x64`: a TextureMapList that the constructor
+    builds (0x0050bf10) and the destructor destroys (0x0050c458); nothing
+    adds to it.
+- Stores of a value nothing decodes:
+  - CacheTexture `field_0x188`: 0 from the constructor (0x0050f7f1), 1 from
+    CopyMipLevels when the display has no partial texture blits; the
+    [2026-11-28 recheck](#write-only-or-unproven-left-as-placeholders) kept it.
+  - CarProcedural `field_0x178`, `field_0x17c`, `field_0x180`: Create stores
+    its last three float arguments (0x0042f9d9, 0x0042f9d3, 0x0042f9df), and
+    the only caller passes 0.
+  - EngineGearbox `field_0x74` (0, 0x004d2a0e), `field_0x80` (3000.0,
+    0x004d2ee7), `field_0x14c` (rpmHigh, or 10000.0; 0x004d2a16, 0x004d2a29)
+    and `field_0x1d8` (the constructor's `arg6`, 0x004d296f).
+  - GR_BitString `field_0x0c`, `field_0x10`, `field_0x14`: the constructor
+    stores the buffer, 0x80 and 0 (0x00423d7b, 0x00423d7e, 0x00423d82); see
+    [Proposed and not kept](#proposed-and-not-kept).
+  - MorphBastardChannel `field_0x5c`: only the loader's -1.
+  - PhysicsBody `field_0x180` and `field_0x184`: the constructor (0x004cbd1f,
+    0x004cbd50) and slots 31 and 32 (`0x004cc0a0`, `0x004cc0b0`) store them,
+    and nothing calls those slots ([Unnamed virtual slots](#unnamed-virtual-slots)).
+  - Tire `field_0x298`: the constructor stores its fifth argument
+    (0x0051328a); Bike's loader passes 0 and 1 for the front and rear
+    wheel, the values `driven[i]` also holds. The constructor parameters
+    `field_0x298_` (Tire.h, Tire.cpp) and VehicleWheel's (Vehicle.h) carry
+    the member's name.
+
+### Engine members read from a file or passed on, never used (2026-12-20)
+
+- Cube `field_0x12`: Reset stores 0xffff (0x0043d12b) and Load reads it
+  from the cube header (0x0043d282). `field_0x20`, `field_0x2c`: Reset
+  clears them, Load reads them (0x0043d2fc, 0x0043d313) and SetVectors
+  copies its second and third arguments, which SkyCube, its only caller,
+  passes as null. CubeFace `field_0x48` and `field_0x88`: Reset clears
+  them and Load reads them when the header flags have bit 0 or bit 2
+  (0x0043d360, 0x0043d332). No other function reads any of them.
+- GridNode `field_0x2b`: ReadNode reads one byte of the node record into
+  it (0x0047e8ef) and nothing reads it.
+- FollowCamera `field_0x33c`: LoadCameraFile allocates one float per
+  `CAMERA` record (0x0046521a) and `sscanf` fills it with the record's
+  tenth number; nothing reads it.
+- SoultreeMaterial `field_0xb8`: the constructor stores 1 (0x004ff077),
+  ReadSaved reads it from a saved material (0x004ff520) and CopyFrom copies
+  it (0x005001e1); nothing tests it.
+- D3DIMSoultreeObject `field_0x2a8`: ClearScreenRects clears it
+  (0x004444fa..0x0044450c) and CopySubtree copies it with `screenRect`;
+  nothing reads a member of it ([D3DIMSOULTREE](D3DIMSOULTREE.md#field-names)).
+  `field_0x260`: the constructor clears it (0x0043f23d) and PrepareGeometry
+  passes its address as VisibilityClipper::TestBox's last argument, which
+  TestBox never uses.
+- Terrain `field_0xbe8`: Load reads it from the file header (0x00505d9f).
+  Bike slot 100 (`0x0040a090`) and FollowCamera slots 43 and 44
+  (`0x00464ee0`, `0x00464f70`) only compare it with 1, which picks two
+  unrelated tunings, and every shipped terrain stores 3
+  ([wave 31](#left-for-wave-31)).
+
+### Engine members with no access (2026-12-20)
+
+The access scan finds no read, write or address use. Where a class is
+reached only through untyped registers this means none was found.
+
+- Pads between named members: ArrowManager, NullManager and SphereManager
+  `field_0x2c` (the 1000 bytes before +0x414); CollisionCharacter
+  `field_0x230` and `field_0x260`; ColorMapper `field_0x18710` (the
+  allocation's tail); ConstraintMethodCollisionModel `field_0xd8`,
+  `field_0xdc`, `field_0xe0` (the scan's hits there go through `this - 0xc`,
+  [held-back edits](#held-back-comment-edits)); CubeFace `field_0xea`
+  (Reset leaves it); DrawableCube `field_0x38` and `field_0x3c`; EcoSystem
+  `field_0x588`; ManagedTexture `field_0xb4`; QuadTree `field_0x58`;
+  SparkParticleEmitter `field_0x4e8`; SurfaceMap `field_0x50`;
+  TextureMapManager `field_0x6c`; PCRenderTarget `field_0x64` (the 256
+  bytes before the device description).
+- ParticleManager `field_0x34`: the only hit is `particles[i - 1]`, an
+  indexed access below the array ([2026-12-19](#left-with-the-reason)).
+- GridBaseCell `field_0x7_b1`: no access touches the seven bits above
+  `flipDiagonal`.
+- The bytes between a one-byte member and the next four-aligned one:
+  Scene `field_0x89` and `field_0x6a1`, SceneAnimation, SceneRandomSet and
+  SceneStaticModel `field_0x01`, SceneLight `field_0x42`.
+- The records of the [2026-12-19 pass](#left-with-the-reason-1):
+  CollisionHullBody `field_0x194`, CollisionHullShape `field_0x08` and
+  `field_0x88`, CollisionModelShapeData `field_0x0c`, TreeBuildTriangle
+  `field_0x24`, SoultreeContact `field_0x50`, `field_0x84`, `field_0xb8`.
+- UnknownLightEmitterTarget `field_0x00` and `field_0xc4`: no object of the
+  type is seen, since LightEmitter's `linkedTarget` is only ever 0 (below).
+
+### Engine view and SDK pads (2026-12-20)
+
+Each covers several members of the class or SDK structure it stands for, or
+copies a placeholder of that class. Naming them needs a declaration split
+or the view's retirement, which the [view table](#remaining-views-w6-t4)
+and the [SDK recheck](#tried-and-reverted) measured.
+
+- GridTerrain (Griddraw.h), Terrain's view: `field_0x000` and `field_0x01c`
+  (GameObject's head), `field_0xc35` (beside the byte Terrain declares as
+  the int `hasLightManager`), and the copies of Terrain's placeholders
+  `field_0x94`, `field_0xbe8`, `field_0xbf8`, `field_0xc08` (Terrain's
+  `field_0xc08` and `field_0xc0c`) and `field_0xc94` (`field_0xc94` and
+  `field_0xc98`). `field_0xc9c` and `field_0xca0` are the float arms of the
+  unions with `unlitColor` and `unlitSpecular`, and union arms stay
+  ([Wave 20](#wave-20-comparators-race-result-records-lobby-messages-and-read-backed-fields)).
+- Grid1Terrain (Grid1.h), Terrain's view: `field_0x000`, `field_0x01c`,
+  `field_0x074`, `field_0xbec` and `field_0xc28` span Terrain's members. The
+  reads at +0x30, +0x34, +0x38 and +0xc18 in AcquireOwnedObject
+  (`0x00505600`) fall inside them.
+- GravityBody `field_0x2c` (PhysicsBody's members after GameObject),
+  ShockCarrier `field_0x00` (the wheel before `leanCos`), CarProceduralBody
+  `field_0x04`, CollisionSourceNode `field_0x00`, EcoHullShape,
+  EcoCapsuleShape and EcoSphereShape `field_0x00`, SoultreeAttachTarget
+  `field_0x00`, SoultreeAttachedObject `field_0x00` and `field_0x64`,
+  TreeModelVertex `field_0x0c`, VisibilityClipPoint `field_0x10` and
+  VisibilityVertex `field_0x0c`
+  ([2026-12-19](#left-with-the-reason-1)).
+- SDK layouts: BltFillEffects `field_0x04` and `field_0x54` (DDBLTFX),
+  DDSurfaceDesc2 `field_0x1c` and `field_0x28`, PCRenderTarget
+  `field_0x168` and `field_0x1cc` (D3DDEVICEDESC7's line caps and its
+  tail).
+
+### Engine slots, types and statics (2026-12-20)
+
+- PhysicsBody `UnknownVirtualSlot31` and `32` (`0x004cc0a0`, `0x004cc0b0`)
+  have no typed caller ([Unnamed virtual slots](#unnamed-virtual-slots)).
+  BikeBodyObj (Bike.cpp) and GravityBody (SelectiveGravityModel.h) repeat
+  the same two slots of PhysicsRigidBody and PhysicsBody by name only.
+- ConstraintMethodCollisionModel `UnknownVirtualSlot2` (the shared bare
+  `ret` 0x0044d710) and Vehicle `UnknownVirtualSlot78` and `79` have no
+  retail caller ([Unnamed virtual slots](#unnamed-virtual-slots)).
+- `UnknownLightEmitterTarget`: LightEmitter's `linkedTarget`, which only the
+  constructor writes, with 0 (0x0049df2a); SetColor and SetPosition forward
+  to it when it is set.
+- `kOwnerUnknown102`: nothing in retail sets owner type 102
+  ([Collision owner types](#collision-owner-types)).
+- `UnknownVisibilityStatic`, `s_visibilityUnknownStatic0` and `1`, and
+  `s_BikeAIUnknownStatic_0`..`4`: no access but their empty initializers
+  ([VISIBILITYQUADTREE](VISIBILITYQUADTREE.md#the-file-statics),
+  [BIKEAI](BIKEAI.md#file-statics)).
+- cubedraw's `s_UnknownGlobal57ee94` is freed and cleared by ~DrawableCube,
+  and nothing allocates it; `s_UnknownGlobal57ee98` is only cleared there
+  ([CUBE](CUBE.md#data)).
+
+Gates for the rename: tools/build_game.py links (193/193 units),
+tools/sentinels.py 7/7 unchanged, objproof 31 units IDENTICAL.
