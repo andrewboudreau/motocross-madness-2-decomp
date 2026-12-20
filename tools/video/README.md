@@ -4,7 +4,7 @@
 one still of each slide, held while its line from `narration/<deck>.json` is
 spoken by ElevenLabs, with an `.srt` of the lines. The narration is written
 for speech (no hex, no symbols to spell out), so it is kept apart from the
-slides' speaker notes. The tool follows ThatLottoGame's `tools/tutorial`.
+slides' speaker notes. The tool follows the tutorial recorder in the sibling ThatLottoGame repo.
 
 ```bash
 python tools/build_pages.py --out work/video/site     # the decks' pages
