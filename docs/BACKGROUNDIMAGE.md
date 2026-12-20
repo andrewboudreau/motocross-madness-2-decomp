@@ -80,6 +80,13 @@ complete object preservation, the scratch globals' writable zero storage,
 actual strict helper integration and 21,611 native comparisons with
 scripted COM boundaries.
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 115/678, so no
+declaration-count tie moves the zero register; `tools/shift_score.py` 0.730
+(census 0.807), no code shift hides a gain. The difference is VC6's
+zero-register choice, which no merged tail takes part in
+([CROSS_JUMP](compiler/CROSS_JUMP.md) does not apply).
+
 ### DrawBackground
 
 Slot 27, the shared `return 1` body `0x004627f0`, an identical-code fold

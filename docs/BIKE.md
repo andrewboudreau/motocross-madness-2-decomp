@@ -165,6 +165,12 @@ the body with no copy 0.779 (strict 1803), which drops both of retail's
 copies and is not kept; a `cur` local 0.704; prev written first in the
 addition unchanged. `tools/frame_search.py` (budget 6) finds nothing.
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 1771/2874; shift score
+0.727 (census 0.776). The gap is the previousPoint copy shape recorded above;
+the kind arms do not share a cross-jumped tail, so the CROSS_JUMP rule names
+no other arrangement.
+
 ### Collision callbacks
 
 BikeCollisionCallback `0x00405cd0` and BikeStaticCollisionCallback
@@ -212,6 +218,11 @@ none better:
   parentheses (4 sites) are flat.
 
 Earlier forms are in its `targets.json` note.
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 1677/1678.
+`tools/register_web.py`: one point swap (eax/ecx at +0x172, the SIB order
+above). Stays R.
 
 ### ComputeDriveTorque
 
@@ -292,6 +303,11 @@ the exact ResetDynamicState share.
 
 Emu case `bike_select_rider_pose`.
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 2381/2396.
+`tools/register_web.py`: point swaps only (eax at +0x938/+0x93a); the two
+reordered instructions are the fcom residue above. Stays R.
+
 ### UpdateRiderPose
 
 `0x00407440`. Not exact: 188/485, candidate 474 bytes, 115 of 135
@@ -319,6 +335,12 @@ Not taken (2026-12-19, tools/mutation_search.py): `next = idx + 2;` moved
 ahead of the lean-blend `if` raises the census score from 0.858 to 0.955
 (194 of 485 strict, 474 bytes) but forms next before that block, where
 retail forms it after (`0x0040756a`).
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 188/485; shift score 0.806
+(census 0.858). The idx > 2 arm and the lean arm share their tail as retail
+does, so the CROSS_JUMP rule changes nothing; the dead `cnt += 2` store stays
+the gap.
 
 ### LoadBike
 
@@ -353,6 +375,11 @@ constants, the x87 stack use of the rider and wheel inertia rows, and the
 steer smoother's inline constructor (retail stores the time constant right
 after the value). Its `targets.json` note has the forms tried. The names of
 the per-wheel settings and of the arguments a callee does not fix are tier 3.
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 6428/6745; shift score
+0.927 (census 0.955). The AddWheel arms already merge as retail's; the gap is
+x87 stack order and spill homes, which no layout rule touches.
 
 ### CreateWrecker
 
@@ -423,6 +450,11 @@ misreads), so this is an exchange of operands, not a renaming of slots.
 
 In the air the front wheel's spin torque is computed and never used; retail
 computes it too (the airborne cross above).
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 2084/2272; shift score
+0.793 (census 0.810). The exchanged product operands are leaf order, not
+layout; nothing new.
 
 ### ApplyAirControl
 

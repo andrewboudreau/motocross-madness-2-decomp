@@ -130,6 +130,11 @@ two the other way round. `remap = 0;` at the top of the function gives
 retail's reload order before the 0x348 allocation; the cleared value is never
 read. The forms tried are [below](#gathermodeltriangles-0x0042c260-forms-tried).
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 1626/1627 except k = 48
+(1618). `tools/register_web.py`: one point swap (eax/esi at +0x5bc, the SIB
+order above). Stays R.
+
 ### The vector constants
 
 The four `$E` initializers `0x0042d250..0x0042d38b` (a jmp thunk and a body
@@ -381,6 +386,13 @@ constructor called; 2432 strict, 1293 aligned).
   normalise gives retail's letters but 1079 aligned; a helper for the half-segment
   projection calls the projections out of line.
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 2450/4314 (with the bound
+`?BoxCapsuleOverlap@@YAHPBUVec3@@...` symbol; the census's CollisionVec3 name
+is not in the /Z7 object, which is why shift_score skips this row). The
+DotProduct call retail keeps out of line for the seventh axis is an
+inline-budget boundary; nothing new.
+
 #### LeafNodeQuery
 
 `0x004269e0`, exact. Case 1 reaches the second end point as `ends[1]` through a
@@ -425,6 +437,12 @@ orders) are in Git.
 that gives retail's frame; `tools/frame_layout.py` wants seven more uses of
 `e2` and two of `boxRadius`, more than any plausible spelling adds.
 `tools/mutation_search.py` (all kinds) raises nothing.
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 1542/2576.
+`tools/frame_search.py` (budget 6) finds no edit set within 6;
+`tools/register_web.py` finds every register on its own partner. Stays R
+(frame slots only).
 
 #### LeafPairQuery
 
@@ -475,6 +493,11 @@ interleaves its stores with the segment[0] copy and pushes edi at 0x4f. Explicit
 `p0`/`p1` copies and in-place copies do not move it (943); transforming the end point
 first gives 917, both transforms before the subtraction 159.
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 943/1101.
+`tools/register_web.py`: one web swap of eax (edx 3 of 95) and a point swap at
++0x18. Stays R.
+
 #### TreeTreeQueryNodes
 
 `0x004280e0`, near miss: strict 450 of 2160 bytes, 589 of 631 instructions aligned,
@@ -512,6 +535,12 @@ and a[1]) only moves the expansion to the next constructor (472/177, 469/161
 bytes/differing; all three give 93/235), so one call stays missing in the s15 reference
 diff; its 0x22/0x86 immediates are the jump table after the function's ret
 (0x00428914), a false positive.
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 450/2160; shift score 0.735
+(census 0.908). The [CROSS_JUMP](compiler/CROSS_JUMP.md) forms recorded on
+2026-12-19 stand; the k-scan shows the leaf arms' merge is no
+declaration-count tie.
 
 #### GrowBoxByTransformedBox
 
@@ -578,6 +607,11 @@ first (+0x292..+0x2e3), where VC6 loads z last (ours +0x2ab).
   kept; without the z temporary VC6 compiled ((x + y) + z) + off, which rounds
   differently at 24-bit precision. [BUILDING.md](BUILDING.md#x87-sum-order-sweep) has
   retail's addresses for both sums and the scores before and after.
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 73/1471; shift score 0.462
+(census 0.622). The 0x60 against 0x80 frame (retail homes values in the dead
+argument slots) is unchanged by the scan.
 
 ## Collision shape construction connections
 

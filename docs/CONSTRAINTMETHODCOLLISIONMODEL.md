@@ -155,6 +155,10 @@ as well it is 2511, so the bytes single out no spelling; a further single
 bracket on top (27 sites) is flat. mutation_search's `float mass =
 body->mass` (2518, census unchanged) is not taken either.
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 2515/2619; shift score
+0.972 (census 0.976). termB's dup form is x87 operand form; nothing new.
+
 ### CollisionRotateVector
 
 `0x0043ca20`. It returns `out`: both calls (`0x0043c524`, `0x0043c75b`) are

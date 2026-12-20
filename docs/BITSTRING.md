@@ -189,6 +189,11 @@ src step in the for header, swap-macro spellings (operands and `+`), a
 for any subset of the carryShift uses (worse), and 0..8 dead initialised
 locals.
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 343/420.
+`tools/register_web.py`: web swaps of eax and ebx/ebp across the loop; shift
+score equals the census (0.893). Stays R.
+
 #### ShiftBitsTowardBack
 
 0x00423b70 (387/442): retail computes `src = dst - 1` (lea esi, [edx - 4]),
@@ -228,6 +233,11 @@ folds it to `mov esi, edx`. Retail's `lea esi, [edx - 4]` (+0x30) and
 census comes from the registers that line up once the instruction is
 gone. `tools/mutation_search.py`'s swap of `src++` above the first store
 compiles to that same fold; no other kind raises the score.
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 387/442.
+`tools/register_web.py`: web swaps of eax, ecx, edx and esi (this in ecx,
+retail eax 6 times); the `src = dst` fold above stays rejected. Stays R.
 
 ### Identity, extent and dependencies
 

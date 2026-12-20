@@ -333,6 +333,12 @@ the 80 sites nearest the divergences, lines 612..866) finds 0.5338 at best (alig
 and no edit that keeps the strict bytes and raises the score; 125 of its variants are
 contradicted at retail's bytes.
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 1751/17585; shift score
+0.390 (census 0.532), so no code shift hides a gain. The inline boundary at
+the end site (two out-of-line Vec3 constructor calls) stays the first
+structural difference.
+
 ### Vec3Magnitude
 
 `0x00413190` (106 bytes) is exact, matched as a plain function. BikeAILength, used in
@@ -417,6 +423,11 @@ roll scalar, `angularVelocity.x * Cross` or `+ Cross(up, fwd)` for the sum
 early clears, `if (steps > 0)` around the collision call (574..4039); declaration
 order of steps, impact, start, the placement vectors and airborneOut (no change);
 testing `airborne` instead of airborneOut after the store (no change).
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 4073/4112; shift score
+0.982 (census 0.992). The one-instruction gap (the lean kept on the x87 stack)
+is operand form; nothing new.
 
 ### UpdateAIRacingLine
 
@@ -506,6 +517,11 @@ the kind 2/3 code or the kind 1/5 code alone keeps the reload; cutting both remo
 The reload is a whole-function register-pressure decision, not the roam block's
 spelling.
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 792/4802; shift score 0.908
+(census 0.922). The constant-register difference (ebp cleared against retail's
+`mov ebp, 1`) is the ZERO_REGISTER choice; nothing new.
+
 ### QuerySegmentObstacles
 
 0x00415640 (6111 bytes plus one byte of nop padding, obstacle query along a
@@ -557,3 +573,11 @@ The obstacle owners' members are read at `0x00415db6` and `0x00416732` (tier 1):
 BikeAISegmentObstacle's start (+0x0c) and direction (+0x64), and
 BikeAIDirectionObstacle's direction (+0x40). [NAMING.md](NAMING.md) has their
 roles (tier 3).
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 6063/6112 except k = 37
+(2100). `tools/frame_search.py` (budget 6) now reports `found` at cost 4 (one
+use fewer of `p`, one more of `v` and `tmp`, the second `v` last used after
+the first) but only after a 4-edit calibration of its own model, so the model
+does not reproduce our order unaided; the edits are extra or removed
+references with no source meaning, so nothing is applied.

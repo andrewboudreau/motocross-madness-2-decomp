@@ -195,6 +195,11 @@ after FastInvSqrt (+0x3bb) and
 in the blend (+0x421), and the flat-axis dot's x operands (+0x900). A further
 bracket anywhere (13 sites) is flat.
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 2893/2909; shift score
+0.952 (census 0.990). The dup/load forms after the 0x460c00 call are x87
+operand form; nothing new.
+
 ### CarProcedural::PositionAtTime
 
 `0x00430b10`, near miss: 671/843 strict, 843 bytes compiled, 257 of 266
@@ -237,6 +242,11 @@ references and the named `operator+` (671/843 without padding, against
 instructions): the last `operator+` loads `t1 * time` before the other sum
 for y and z, and the four pops are scheduled into the final products instead
 of after the last stores.
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 671/843; shift score 0.731
+(census 0.778). The inline-budget reading above (retail's caller larger in
+front-end nodes) stands; no padding is applied.
 
 ## Grid1.cpp
 

@@ -201,6 +201,10 @@ not longer there. No form tried on 2026-11-28 moved it. 2026-12-19: the
 scale as a named local gives 16, and each of the five products bracketed
 alone gives 356.
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 356/369;
+`tools/register_web.py` every register on its own partner. Stays R.
+
 ### Vegetation::SetBillboard
 
 `0x00456a10`, exact (1512 bytes). It computes the minimum and maximum x of
@@ -246,6 +250,14 @@ local scores 101, 384 bytes as before; the two definition lookups still merge
 into one load. `tools/mutation_search.py` (all kinds, 300 variants) raises
 nothing.
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 103/386; shift score 0.528
+(census 0.581). Retail re-reads the index byte for the second
+`definitionTable[definitionIndex]` with no store or call between the two
+lookups (`mov al, [esi + 0x12]` at `0x004570aa`, `mov cl, [esi + 0x12]` at
+`0x004570eb`, only the position conversions between them), so nothing in the
+visible code kills VC6's common subexpression; the lookup stays merged.
+
 ### EcoSystem::ReadEst
 
 `0x00457480`, near miss: 561 of 2629 bytes in the unit, 2626 compiled
@@ -275,6 +287,11 @@ first loop, `for (i = 0; ++i < 256;)` and a `while` loop (all 561/2629 with
 the same three instructions; the `j` loop scores lower). The constant's
 registerization is not driven by the variables' types or the statement
 shape.
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 561/2629 bytes in place
+(790 of 792 instructions aligned); shift score 0.979 (census 0.997). The cached 1 in edi is the
+ZERO_REGISTER threshold; nothing new.
 
 ### EcoSystem::BuildCollisionObjects
 
@@ -338,6 +355,10 @@ Forms tried:
   parameters give 840, computing the angle inside the helper 841. Without the
   sum loop 830, a hand-written sum 846, a pointer loop with an inline sum
   1105.
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 1105/1153;
+`tools/register_web.py` every register on its own partner. Stays R.
 
 ### EcoSystem::ReadCollisionObjects
 
@@ -415,6 +436,10 @@ Forms tried:
   the order but changes bytes. Also 457: `i = 0` or `file = 0` early (five
   places each), a `type` local for the definition index, `while`/`do` loops;
   `int length = 0x103; if (pathLength <= length) ..` is 47.
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 457/461;
+`tools/register_web.py` point swaps of esi at four sites. Stays R.
 
 ### EcoSystem::ReadEsb
 
@@ -562,6 +587,16 @@ sums or interleaved all compile to the old code (521). The cluster loop as
 `while` or as `if (j < clusterCount) do .. while (++j < clusterCount)` is
 the same code as the `for` (no rotation).
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 524/3257. By the
+[CROSS_JUMP](compiler/CROSS_JUMP.md) reading this is jump threading, not a
+merged tail: retail's mode 5 arm jumps to the repeated `test ebx, ebx`
+(`0x00459e34` -> `0x00459e56`) and the mode 6 arm falls into it. The ring
+construction moved into an inline `BuildEcoRings(mode, spacing, outerRing,
+innerRing)` helper keeps both arms threaded past the test and compiles the
+Vector3 constructor out of line (unresolved, 3273 bytes), so it is worse and
+not kept.
+
 ### EcoSystem::LightingChanged
 
 `0x0045a9a0`, exact. The squared length of the light direction only compiles
@@ -654,6 +689,11 @@ Forms tried:
   register candidates, ours like stores at their definitions (inference);
   the lit-face x87 scheduling differences sit next to the reshuffled slots
   and may follow from them.
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 3728/3967; shift score
+0.813 (census 0.851). The offset stores below the first loop guard and the
+lights' slots are unchanged.
 
 ### PreloadEcosystem
 

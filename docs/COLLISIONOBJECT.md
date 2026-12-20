@@ -172,6 +172,11 @@ forms) from a separate helper for the second copy with reversed or reordered
 swaps, split swap temporaries, a `Matrix4&` alias, scalar or direct translation
 stores, or a by-value return.
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 441/458.
+`tools/register_web.py`: every register on its own partner; the one late store
+is scheduling. Stays R.
+
 ### DrawHull
 
 Mode 4 draws the triangle tree under localTransform * prevBodyTransform.
@@ -304,6 +309,11 @@ order (ax 0, ay 0xc, az 0x18); the instructions are otherwise retail's, so
 the rest is the frame. `tools/mutation_search.py` (all kinds) raises
 nothing.
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 1666/1885; shift score
+0.589 (census 0.695). The `i` clear above the guard stays: the for loop that
+gives it compiles retail's count load as `cmp [ebx], 0`.
+
 ### SetTransform
 
 `0x00435830`. Not exact: 890/1684; row 56 of
@@ -338,6 +348,11 @@ nothing.
   (863, d192; `e = model->elements; e += i` 882, d180). `e++`, char* or
   byte-offset strides, while and do forms and named prev and body element
   pointers score lower.
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 890/1676; shift score 0.710
+(census 0.749). The hull case's 4x4 product sums in VC6's arena order
+(OPERAND_ORDER 3.2), which a prefix does not move.
 
 ### CollisionLength
 
@@ -415,6 +430,11 @@ per-row grouping and cast combinations (64 for both uses, 64 for the first use
 only). Dead probe stores after `xf`, either rotation, the call or
 `contactCount` (k = 1..10) never align.
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 844/852;
+`tools/register_web.py` every register on its own partner. Stays R
+(CollisionObject's block-length interleave).
+
 ### HullVsModel
 
 `0x00436e50`. Not exact: 2109/2205, with retail's instructions. rel is b's body
@@ -445,6 +465,10 @@ taking references or a pointer (218..384), a named inverse (233/303), a
 wrapper inline for both steps (521), block scopes (11), `/Zd`, `/Z7` or `/Zi`
 (the same).
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 2109/2205;
+`tools/register_web.py` every register on its own partner. Stays R.
+
 ### HullVsModelSwept
 
 `0x004376f0`. Not exact: 695/707;
@@ -453,6 +477,10 @@ the inverse of a's body transform times b's. The bounding boxes (a's box tree
 root against the model bounds) come first, then HullVsHullSwept for every
 enabled element of b, the contacts averaged into `q->contact`. Retail makes the
 node-position call (`0x004fc9a0`) and never reads its result.
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 695/707;
+`tools/register_web.py` every register on its own partner. Stays R.
 
 ### ModelVsHull
 
@@ -471,6 +499,10 @@ inverted in place; worse: the element count read at the top (82), hit declared
 late (204). This one, ModelVsModel, HullVsModelSwept and CollisionRelativeFrame
 are each one scheduled instruction off and do not share a cause.
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 712/716;
+`tools/register_web.py` every register on its own partner. Stays R.
+
 ### ModelVsHullSwept
 
 `0x00437ef0`. Not exact: 857/906;
@@ -480,12 +512,20 @@ ModelVsHull, but rel uses the hull's body transform, a copy of the model box
 `0x004290d0` and kept in sweptCenter and sweptHalfExtents, and each enabled
 element is tested with HullVsHullSwept.
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 857/906;
+`tools/register_web.py` one point swap (esi at +0x195). Stays R.
+
 ### ModelVsModel
 
 `0x00438280`. Not exact: 705/710;
 [NONEXACT.md](NONEXACT.md#collisionobjectcpp) has the diagnosis. rel is the
 inverse of a's body transform times b's; after the two model bounds, every
 element of b is tested against the whole model a with ModelVsHull.
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 705/710;
+`tools/register_web.py` every register on its own partner. Stays R.
 
 ### ModelVsModelSwept
 
@@ -497,6 +537,10 @@ contact (copied out on each hit and back at the end), not the mean. Its rigid
 inverse is expanded with its own term order (CollisionInvertRigidModel): the x
 translation term pairs differ from CollisionInvertRigid, and y follows
 CollisionInvertRigidRelFrame.
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 734/783;
+`tools/register_web.py` one point swap (esi at +0x168). Stays R.
 
 ### TestMeshAgainst
 
@@ -564,6 +608,10 @@ instructions; [NONEXACT.md](NONEXACT.md#collisionobjectcpp) has the diagnosis.
   elementEnabled.
 - The empty case 2 stays: retail tests it (the lone `dec eax`) and falls into
   the return 0.
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 1309/1493;
+`tools/register_web.py` every register on its own partner. Stays R.
 
 ## Collision tick forwarding
 

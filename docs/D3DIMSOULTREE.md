@@ -208,6 +208,11 @@ Forms tried in the former sample, with its scores:
 // 473 differing, 1422 aligned).
 ```
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 2286/7851; shift score
+0.462 (census 0.625). The 0x10 frame difference and the vectors retail keeps
+on the x87 stack are unchanged.
+
 ### The vector constants
 
 `kVec3Zero`, `kVec3XAxis`, `kVec3YAxis` and `kVec3ZAxis`, the four constants
@@ -320,6 +325,11 @@ Forms tried in the former sample, with its scores:
 // into a local from t3 down moves it (805); the same form on _21.._23 gives
 // 739..741, so no uniform form exists and none is kept.
 ```
+
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 802/832; shift score 0.984
+(census 0.988). The one reversed sum is operand order (the bracket sweep
+already recorded); nothing new.
 
 ### SelectLod
 

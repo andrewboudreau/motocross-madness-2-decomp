@@ -160,6 +160,10 @@ alias), 719 with row 2 named; no `host` local 721 (685..693 in the body forms);
 `_21` bracketed in retail's sum order 723..727, `_24` bracketed 739 (no change),
 both 708..711.
 
+2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
+`tools/sweep_variants.py`, 64 compiles) is flat at 739/771; shift score equals
+the census (0.970). The two reversed sums are operand order; nothing new.
+
 ### BuildShadowVertices
 
 Slot 30 `0x00446f40` (1524 bytes). Exact since 2026-11-29 (was 147/1524);
