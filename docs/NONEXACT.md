@@ -11,7 +11,7 @@ the score is the instruction similarity with registers and frame offsets kept, t
 the retail extent in bytes. An R reason quotes the census's masked comparison of the body,
 which `--check` holds it to. Until a row has a reason, the reason column gives its note,
 a line on what differs.
-Census: build-5yw8dz9j at 25d753d4+dirty, bodies of 0 bytes or more.
+Census: build-a0g7xb_p at 58678970, bodies of 0 bytes or more.
 
 157 nonexact functions in 63 units, 307,026 retail bytes, 157 with a search record.
 
@@ -231,7 +231,7 @@ Diagnosed: R 55, S 102, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x0049e6b0` | LightManager::LightAny | 0.553 | 2764 | S | frame and stack cleanup: ours has a 0x104 frame against retail's 0xe8, and at both normalise sites passes FastInvSqrt's result to Vec3ScaleCall in the slot it pushed (`fstp [esp]` +0x575, +0x7a0; `add esp, 0xc`) where retail stores it to [ebp - 4] and pushes it again (`add esp, 0x10`); retail also keeps a value on the x87 stack (+0x72, +0xcb) and adds with load/add/store where ours writes `add [eax + esi*4], ebx` (+0x83a, +0x86c) | [LIGHTEMITTER.md#lightmanagerlightany](LIGHTEMITTER.md#lightmanagerlightany) |
+| `0x0049e6b0` | LightManager::LightAny | 0.647 | 2764 | S | frame and stack cleanup: ours has a 0x114 frame against retail's 0xe8, and at both normalise sites passes FastInvSqrt's result to Vec3ScaleCall in the slot it pushed (`fstp [esp]` +0x574, +0x7c7; `add esp, 0xc`) where retail stores it to [ebp - 4] and pushes it again (`add esp, 0x10`); retail also keeps a value on the x87 stack (+0x72, +0xcb) | [LIGHTEMITTER.md#lightmanagerlightany](LIGHTEMITTER.md#lightmanagerlightany) |
 | `0x0049f1c0` | LightManager::LightOne | 0.477 | 1808 | S | frame and temporaries: retail's frame is 0xb4 against our 0x98; retail builds the rigid inverse inside its matrix copy (swapping m01/m10, m02/m20, m12/m21, +0x79..+0x9a; the negated translation into row 3, +0xed..+0xf8) with more memory temporaries, where ours parks m12 in the dead [ebp + 8] home and keeps the rest on the x87 stack (6 fxch); at both normalise sites ours passes FastInvSqrt's result in its pushed slot (+0x1b1, +0x39b) where retail stores and pushes it: 554 instructions against 581 | [LIGHTEMITTER.md#lightmanagerlightone](LIGHTEMITTER.md#lightmanagerlightone) |
 | `0x0049f8d0` | LightManager::LightAmbientPlusOne | 0.309 | 2235 | S | x87 operand form: the directional case multiplies the negated light direction by the inverse's words in load form in ours (`fld [frame]; fmul st(N)`, +0xf4..+0x135, two more `fstp st(0)`) where retail uses the dup form (`fld st(N); fmul [frame]`, +0xfe..+0x13f); ours also keeps two inverted-translation components on the x87 stack across the light-type switch where retail stores one more (+0xac), so ours adds from the stack (+0x3d6, +0x655) and pops one more per case; frame 0xa8 against 0xac | [LIGHTEMITTER.md#lightmanagerlightambientplusone](LIGHTEMITTER.md#lightmanagerlightambientplusone) |
 
@@ -452,7 +452,7 @@ Diagnosed: R 55, S 102, not yet 0.
 
 | VA | function | score | size | diagnosis | reason | search record |
 |---|---|---:|---:|---|---|---|
-| `0x00517340` | Track::PlaceNear | 0.630 | 1509 | S | frame and block layout: VC6 gives candidates a home slot (`sub esp, 0x24` against 0x20; stored +0x196, reloaded +0x242, +0x5b7) where retail keeps it in ebp throughout; ours closes the walk loop with je/jmp (+0x215, +0x217) and places the out-of-memory FreeWorkList exit right after it (+0x21c..+0x235), where retail closes it with jne (+0x20b) and places that exit after the acceptance tests (+0x262..+0x27b); the rest is the path loop's registers and the two strip products in the other order (+0x119..+0x128) | [TRACK.md#placenear](TRACK.md#placenear) |
+| `0x00517340` | Track::PlaceNear | 0.641 | 1509 | S | frame and block layout: VC6 gives candidates a home slot (`sub esp, 0x24` against 0x20; reloaded +0x20b, +0x225, +0x5c6) where retail keeps it in ebp throughout; ours places the out-of-memory FreeWorkList exit right after the walk loop (`jmp` +0x223 past it, +0x225..+0x23e), where retail places it after the acceptance tests (+0x262..+0x27b); the rest is the path loop's registers and the two strip products in the other order (+0x119..+0x128) | [TRACK.md#placenear](TRACK.md#placenear) |
 
 ## TrackOverlay.cpp
 

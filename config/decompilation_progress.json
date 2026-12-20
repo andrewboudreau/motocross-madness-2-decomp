@@ -25,9 +25,9 @@
     "exact_bytes": 880272
   },
   "linked_census_all_sizes": {
-    "as_of": "2026-12-19",
-    "build": "build-5yw8dz9j",
-    "revision": "25d753d4+dirty",
+    "as_of": "2026-12-20",
+    "build": "build-a0g7xb_p",
+    "revision": "58678970",
     "functions": 3558,
     "exact": 3401,
     "bytes": 1200781,
