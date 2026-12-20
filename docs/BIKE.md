@@ -338,9 +338,13 @@ retail forms it after (`0x0040756a`).
 
 2026-12-20: a typedef-prefix scan (k = 0..63 typedefs ahead of the unit,
 `tools/sweep_variants.py`, 64 compiles) is flat at 188/485; shift score 0.806
-(census 0.858). The idx > 2 arm and the lean arm share their tail as retail
-does, so the CROSS_JUMP rule changes nothing; the dead `cnt += 2` store stays
-the gap.
+(census 0.858). Retail's lean arm, when idx is not the wheelie pose, jumps
+(`jne` at `0x0040756d`) into the final else arm's `add ecx, 2; mov [esp +
+0x10], ecx` (`0x0040757e`): the "last arm's copy" row of
+[CROSS_JUMP](compiler/CROSS_JUMP.md#the-rule), so both arms held `cnt += 2`
+and the tail is merged, not missing. Written that way (`else cnt += 2;` after
+the wheelie test) VC6 still drops both stores (188/485, 474 bytes): the gap
+is the dead store, not the layout.
 
 ### LoadBike
 
