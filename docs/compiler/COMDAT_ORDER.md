@@ -178,14 +178,14 @@ headers are not known.
 
 ## The three kept placeholders
 
-[NAMING](../NAMING.md#fixed-by-retail-but-kept-the-comdat-order) keeps
+[NAMING](../NAMING.md#fixed-by-retail-but-kept-the-comdat-order) kept
 three placeholders because their renames changed COMDAT order. Measured
 again on the current tree from copies at the four root lengths:
 
 | Rename | 54 | 78 | 96 | 120 | Why |
 |---|---|---|---|---|---|
 | RecorderRecordHeader `field_0x04` -> `tickCount` | bikerace | - | bikerace | - | At Recorder.h, `tickCount` is a new identifier; BikeRace.h declares it later. `field_0x04` already exists. So 12 bytes are added to the arena where Recorder.h is read, and every class defined after it moves. At 54 characters DemoDlg moves from `0x0998` to `0x161c`, past VCRDlg's unmoved `0x101c`. That is the swap NAMING records: DemoDlg before VCRDlg in the RTTI. At 96 characters KrustyVCR passes DemoDlg instead. |
-| SoultreeContact `field_0x08` -> `localPosition` | - | - | - | - | The keys move: at 54 characters SoultreePhysicsObject +68 and CollisionPoint -224; at 96 characters SoultreePhysicsObject +16. No pair crosses. The thunk order (Object, Character, BaseObject at 96) is kept. The reorder NAMING records happened in an earlier tree, or at the root length of the tree it was measured in. |
+| SoultreeContact `field_0x08` -> `localPosition` | - | - | - | - | The keys move: at 54 characters SoultreePhysicsObject +68 and CollisionPoint -224; at 96 characters SoultreePhysicsObject +16. No pair crosses. The thunk order (Object, Character, BaseObject at 96) is kept. The reorder NAMING recorded happened in an earlier tree, or at the root length of the tree it was measured in; the rename is now applied (39 units IDENTICAL). |
 | GameObject `field_0x24` -> `typeId` | bikerace | bikerace | - | bikerace | GameObject.h comes early in nearly every unit, so the shift reaches every class after it. The dialog units' groups pack 10 to 54 keys into 16 KiB, so almost any shift makes a pair cross. dlgprocs and krustyui change at all four lengths. |
 
 **What this says about the original names: nothing.** A key is a 16 KiB

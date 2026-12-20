@@ -6476,10 +6476,18 @@ names.
 | Member | Role | Evidence | What moved |
 | --- | --- | --- | --- |
 | RecorderRecordHeader (Recorder.h) `field_0x04` | the replay tick number (`tickCount`) | BikeRace::Tick queues the type -1 record as `QueueRecord(-1, 0, &recordTickTime, 0xc)` (0x0041d548..0x0041d54e): recordTickTime, recordTickCount and recordTickRecordCount (+0x1ac..+0x1b4). It increments recordTickCount just before (0x0041d533). VCRInterface::Tick reads the header only after `recordType == -1` (0x004e812a), taking +0 (0x004e814f) and +8 (0x004e816d). | bikerace.cpp: the RTTI COMDATs of VCRInterface, KrustyVCR, DemoDlg and VCRDlg, the swap that put DemoDlg before VCRDlg in the linked exe |
-| SoultreeContact `field_0x08` | CollisionPoint's `localPosition` | VehAddContact copies `kCollisionPointZero` (0x005797f0..f8) into +0x08..+0x10 (0x0043a5a6..0x0043a5be), as AddExistingCollisionPoint resets `localPosition`. | SoulTreePhysics.cpp: the vtordisp thunk COMDATs of SoultreePhysicsBaseObject and SoultreePhysicsCharacter. This happens with the name alone, with the `char[12]` type kept. |
 | GameObject `field_0x24` | a TypeRegistry type id (`typeId`) | The GameObject constructor stores 0xff (0x00468cef). The SoultreeObject constructor stores the result of `FindTypeId("SoultreeObject")` (call 0x004fb3da), the value it also stores in QuadTreeObject's `objectTypeId` (0x004fb3e3, 0x004fb3e6). Nothing reads it. | bikerace.cpp, dlgprocs.cpp and krustyui.cpp: their dialog RTTI COMDATs |
 
 Recorder.h carries the role in a comment with a `//! codegen:` tag.
+
+SoultreeContact `field_0x08` is now `localPosition` (tier 2, still
+`char[12]`): VehAddContact copies `kCollisionPointZero` (0x005797f0..f8)
+into +0x08..+0x10 (0x0043a5a6..0x0043a5be), as AddExistingCollisionPoint
+resets CollisionPoint's `localPosition`. Its earlier COMDAT-ORDER verdict
+did not hold on the current tree: re-measured at four root lengths no pair
+crosses ([COMDAT_ORDER](compiler/COMDAT_ORDER.md#the-three-kept-placeholders)),
+and objproof gives the 39 units that include the header IDENTICAL
+(2026-12-19).
 
 ### Left, with the reason
 

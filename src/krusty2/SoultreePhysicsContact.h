@@ -16,7 +16,7 @@ public:
     virtual ~SoultreeContact();
     virtual void ComputeFrictionForce();
     void* ownerNode;  // null for a wheel's point, which the body neither updates nor deletes
-    char field_0x08[0x0c];
+    char localPosition[0x0c];  // VehAddContact copies kCollisionPointZero here; CollisionPoint's localPosition
     Vec3 worldPosition;
     Vec3 surfacePosition;  // the ground under the point; contact dust starts there
     Vec3 contactNormal;  // the ground's normal there
