@@ -21,8 +21,8 @@ promote the rest of the suspension implementation.
 
 The complete 6,745-byte `Bike::LoadBike` body allocates `0xd8` bytes at `0x408258`,
 passes that allocation unchanged in ECX to the constructor at `0x4082b3`, and
-retains the returned primary pointer. It registers the object as a late ticker
-at `0x4082ce`, passes it to `AddWheel` at `0x408652`, and uses that same pointer
+retains the returned primary pointer. It registers the object as an early ticker
+(AddEarlyTicker, 0x525cb0) at `0x4082ce`, passes it to `AddWheel` at `0x408652`, and uses that same pointer
 as the receiver at `0x4086a8`. The two arguments come from the wheel's scene-node
 field at `+0x1bc` and the handlebar's node field at `+0x40`; neither argument is
 adjusted by the connection.

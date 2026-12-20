@@ -27,9 +27,9 @@ public:
     void SelectScene(char* name, const char* kind, int value);
     // Writes the scene name for `sceneFile` into `name`.
     void ReadCurrentSceneName(char* name, char* scene, int value);
-    // A track's display name (TrackRecord.cpp shows it). Clears *a and *b
-    // when given; the archive's GetFileTimes fills them.
-    void ReadSceneName(char* out, char* name, int index, const char* kind, int* a, int* b);
+    // A track's display name (TrackRecord.cpp shows it). Clears *fileTime and
+    // *fileSize when given; the archive's GetFileTimes fills them.
+    void ReadSceneName(char* out, char* name, int index, const char* kind, int* fileTime, int* fileSize);
 
     FileStream* sceneArchive;       // open scene archive
     char sceneArchiveName[0x40];              // its name

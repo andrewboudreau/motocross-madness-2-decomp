@@ -73,10 +73,11 @@ definition (`config/game_build.json` `link_aliases`).
   its role tier 3. AccumulateBounds' signature comes from its caller
   UpdateSubtreeBounds (tier 2). SetAxesIn's data flow is read from the code
   (tier 2); its argument names and keepZ's role are tier 3. SetPositionIn's
-  behaviour is tier 2.
+  and TranslateIn's behaviour (the 2026-12-20 swap,
+  [NAMING](NAMING.md#renames-2026-12-20)) is tier 2.
 - Names: tier 3, from the decoded bodies the header comments describe: the
   hierarchy helpers MarkSubtreeDirty through Scale, RegisterNode,
-  UnregisterNode, every method from SetPositionInFrame on, the primary virtual
+  UnregisterNode, every method from SetPositionInFrame on except TranslateIn, the primary virtual
   methods, the axis names of GetAxesIn and GetAxes, and the members.
   [NAMING.md](NAMING.md) has the member rows (hidden, boundsFound,
   drawsItself, prevSibling, inQuadtree and the two after it).

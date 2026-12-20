@@ -194,16 +194,16 @@ void SceneArchiveFinder::SetSceneFileNames(const char* name)
 // As ReadCurrentSceneName for scene `name` (with extension `kind` when it
 // has none), opened through OpenSceneArchive.
 void SceneArchiveFinder::ReadSceneName(char* out, char* name, int index,
-                                                      const char* kind, int* a, int* b)
+                                                      const char* kind, int* fileTime, int* fileSize)
 {
     char path[0x104];
     char scene[0x104];
     char base[0x104];
 
-    if (a)
-        *a = 0;
-    if (b)
-        *b = 0;
+    if (fileTime)
+        *fileTime = 0;
+    if (fileSize)
+        *fileSize = 0;
     if (sceneDirectory[0]) {
         if (!strrchr(name, '.'))
             sprintf(scene, "%s.%s", name, kind);
@@ -213,7 +213,7 @@ void SceneArchiveFinder::ReadSceneName(char* out, char* name, int index,
         ParameterBlock block;
         FileStream* archive = OpenSceneArchive(scene);
         if (archive) {
-            archive->GetFileTimes(a, b);
+            archive->GetFileTimes(fileTime, fileSize);
             block.OpenFromArchives(archive, scene, path, 0);
             block.SelectSection("SceneInfo");
             block.GetInt("NumberOfWaypointRaces", 0, &waypointRaceCount);

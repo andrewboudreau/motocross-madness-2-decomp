@@ -7113,22 +7113,37 @@ IDENTICAL or NAME-ONLY, and `tools/comdat_order.py --exe` on the game build
 still reports 76 of 93 runs and 346 of 412 adjacent pairs. Those counts
 depend on the build's object root
 ([Placeholder ledger pass, game and UI](#placeholder-ledger-pass-game-and-ui-2026-12-20)),
-so 76/346 is this worktree's baseline at the base revision, rebuilt twice.
+so 76/346 is this worktree's baseline at the base revision, rebuilt twice. In the main checkout the same check gives 73 of 93 runs and 348 of
+412 adjacent pairs at the base revision; the renames applied there keep 348,
+and the shock renames [held back](#held-back-the-bytes-moved-2026-12-20)
+bring it to 347.
 
 ### Renames (2026-12-20)
 
 | Old | New | Tier | Evidence |
 | --- | --- | --- | --- |
-| `BikeScale92` (Bike.cpp, static inline) | `BikeScaleByValue` | 2 | The body returns `v * k` component by component, by value; ApplyLeanCorrection's two scales use it. `92` names nothing. objproof: Bike.cpp IDENTICAL (inlined, no symbol). |
+| `BikeScale92` (Bike.cpp, static inline) | `BikeScaleByValue` | 2 | The body returns `v * k` component by component, by value; ApplyLeanCorrection's two scales use it. `92` was Bike's slot 92, the helper's only user when it was named (commit d87057006); that slot is now ApplyLeanCorrection, so the number no longer says anything. objproof: Bike.cpp IDENTICAL (inlined, no symbol). |
 | `g_BikeAISpeedTable_00566f74` (BikeAI.cpp, `.data` 0x00566f74) | `g_BikeAISpeedTable` | 2 | The name already gave the role (the racing line's target speeds, 3 engine classes x 200, passed to SimulateLookAhead's `speedTable`); the suffix only repeated the binding's VA. objproof: BikeAI.cpp NAME-ONLY; its three object and function pins repinned (sha256 only). |
 | `g_VehZeroVec3_005778c8` (Vehicle.h) | `g_VehYAxisVec3_005778c8` | 2 | 0x005778c8 is bound as Bike.obj's `kVec3YAxis` (Bike and VehicleReset bindings), and the declaration's own comment calls it the Y axis, so "Zero" misled. Nothing uses the declaration, and the comment that said "nothing reads" the two vectors now names them. objproof: the four Vehicle.h units IDENTICAL. |
 | `SoultreeObject::TranslateIn(SoultreeObject*, Vec3)` (0x004fc690) | `SetPositionIn`, parameter `delta` -> `position` | 2 | The two names were swapped. 0x004fc690 converts the point given in `frame` space (LocalToWorldPoint, then the parent's WorldToLocalPoint; a null frame keeps it unchanged) and calls SetPosition; only `frame == this` adds it to the local translation. Its 7 callers place nodes: the motion pose writer (0x004462f0, 0x004463e7, 0x0044646a, 0x0044650e, `pose->position` in the model frame), BonusObjectManager::Tick (0x0048ce24, the frame above the racer), KrustyBike (0x00491061, the rider back to the origin) and the wrecker (0x0053021f, the rider at y = 120). Retail's order fits: SetPosition(x, y, z) 0x004fc630, SetPosition(const Vec3&) 0x004fc660, this function, SetPositionInFrame 0x004fc740, Translate 0x004fc850, then 0x004fc890. |
 | `SoultreeObject::SetPositionIn(SoultreeObject*, const Vec3*)` (0x004fc890) | `TranslateIn`, parameter `p` -> `delta` | 2 | Every path ends in Translate (adds to the local translation): the offset goes through the frame's LocalToWorldDirection and the parent's WorldToLocalDirection, or the parent's WorldToLocalPoint for a null frame. The header comment began "Despite the name this TRANSLATES", and [BUILDING](BUILDING.md) records the bug the old name caused (a forwarder that called it to set a position). Its two callers pass deltas: PhysicsRigidBody (0x004cca2a, the body's position minus its centre-of-mass point) and the wrecker (0x0053170e, `delta = old - new`). objproof: D3DIMSoultreeMotnctrl, Krusty3DObjects, KrustyBike, PhysicsRigidBody, soultree and wrecker NAME-ONLY (the inferred map is exactly the two swapped symbols), the rest IDENTICAL; COMDAT order unchanged. |
+| `SceneArchiveFinder::ReadSceneName` parameters `a`, `b` (0x004ea010) | `fileTime`, `fileSize` | 2 | It clears both, then passes them unchanged to FileStream::GetFileTimes(time, size), which stores `_fstat`'s `st_mtime` and `st_size`. SelectGamePicProcs passes the two results to KrustyUI::AddEntry's `fileTime` and `fileSize`. |
 
 ### Held back: the bytes moved (2026-12-20)
 
 These have the evidence for a name, but the rename changed the game build:
 
+- `Vehicle::RunTickers` (0x00525c60) is `ResetShocks`, and the ticker
+  adders, arrays and counts are the vehicle's shocks: RunTickers calls slot 0,
+  Shock::Reset (0x004f9ba0), on every entry of both arrays, early first; its
+  three callers are reset paths (Bike::ResetToPlacement 0x00406a57,
+  ResetDynamicState 0x005256b3, SettleBodyToWheels 0x005289d6); the arrays
+  are `Shock**`, filled only by Bike's loader (0x00408242 AddLateTicker with
+  the RotatingShock, 0x004082ce AddEarlyTicker with the InlineShock), and
+  read only by RunTickers. VehicleCore.h is in bikerace.cpp's include
+  closure: in the main checkout the renames move bikerace.obj's COMDAT
+  order (348 to 347 pairs), so the ticker names stay. An independent review
+  confirmed the evidence.
 - `SoultreeObject::SetFlag14c` / `ClearFlag14c` (0x004fdb40 / 0x004fdb50)
   are `Hide` / `Show`. They store 1 / 0 in `hidden` (+0x14c), which
   D3DIMSoultreeShadow's IsShadowVisible (0x0044690a) and NeedsShadowRender
@@ -7153,3 +7168,40 @@ These have the evidence for a name, but the rename changed the game build:
   (SimulateAIFrame), but it is a `.bss` object beside BikeAI.obj's
   `g_ObstacleDebug*` statics, and any rename moves them (their offsets
   72 -> 48 and so on).
+
+### Looked at and kept (2026-12-20)
+
+- `BikeA644` (Bike.h) and `KbObj128` (KrustyBikeTypes.h): view types, not
+  names to fix by renaming. BikeA644 is the bike's `poseSmoother` view, and
+  KbObj128 is an empty struct the bike keeps a GhostMod1 through. Retiring
+  them is a type fold. Both are forward-declared in headers that bikerace.cpp
+  includes (BikeCore.h, KrustyBikeCore.h).
+- `chr_field_0x38` (Character +0x38) and `d3d_field_0x1f4`
+  (D3DIMSoultreeCharacter +0x1f4, `int[4]`): only written. Character's
+  constructor (0x004a68b7) stores 0, and CopyStateFrom (0x004a98f6) copies
+  it from the other character. The D3DIMSoultreeCharacter constructor
+  stores the four ints (0x0044563e..0x00445650). Their prefixes keep them
+  out of the ledger's `field_0x` scan.
+- `s_gridCounter68a088` (Terrain.cpp): only written, by PrepareGeometry's
+  per-frame clear (0x00507736). `g_unknown579668` (BoundingBoxTree.cpp):
+  read by SegmentTriangleQuery, never written (the read-as-flag,
+  never-set case kept [before](#left-with-the-reason)).
+  `g_CollisionVec3_5797b0` (CollisionTypes.h) and `g_VehZeroVec3_005778a8`
+  (Vehicle.h): unused declarations whose names are right. The first is
+  CollisionObject.obj's `kVec3Zero` (`.bss` 0x005797b0), the second
+  Bike.obj's.
+- `kMenu88e` and the numbered `kMenu*` ids (MenuId.h): the file keeps the
+  number for ids that share a dialog, and 0x88e has none of its own.
+  KrustyUI::OpenMenu opens PCLastRaceDlg or PCCentralDlg with a pro circuit,
+  else SinglePlayerDlg or MultiPlayerDlg. EventManager leaves a one-player
+  race for it (0x88e, else `kMenuMultiPlayer868`).
+- The Pixtrans `Convert*` / `Halve*` / `Downsample*` and `Pack555`-style
+  names: the digits are pixel formats, not addresses. The same goes for
+  `curve125cc` and the other engine sizes, and for `Pc98` (the NEC
+  keyboard).
+- Wave 12's single-site members `layOutOnRender`, `keepAnimationPhase`,
+  `drawnBefore` and `trackRecordReturnMenu`: `tools/name_evidence.py` finds
+  only the constructor write and the one reader each name cites.
+- Local `x`, `y` in SelectGamePicProcs.cpp (ReadSceneName's outputs, passed
+  to AddEntry): SelectGamePicProcs is one of the units whose RTTI COMDAT
+  order moves with identifier changes, so they were not tried.
