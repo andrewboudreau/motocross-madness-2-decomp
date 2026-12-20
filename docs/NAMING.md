@@ -6675,9 +6675,9 @@ with its reason in the ledger and in the lists below.
 The [2026-11-28 recheck](#tried-and-reverted) found that this name moved
 bikerace.cpp's RTTI COMDATs. On the current tree objproof gives all 31
 units that include the header IDENTICAL, bikerace.cpp among them, at this
-worktree's objproof roots of 116, 119 and 148 characters. COMDAT order
-depends on the root length ([COMDAT_ORDER](compiler/COMDAT_ORDER.md#the-rule)),
-so the verdict is to be measured again at the main checkout's root.
+worktree's objproof roots of 116, 119 and 148 characters, and all 52 changed
+units IDENTICAL at the main checkout's 54-character root, where COMDAT order
+was measured to differ ([COMDAT_ORDER](compiler/COMDAT_ORDER.md#the-rule)).
 
 ### Engine statics fixed by the `.bss` order (2026-12-20)
 
