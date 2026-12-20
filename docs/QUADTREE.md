@@ -114,6 +114,10 @@ cz-before-cx form above (607), which moves the scheduling and not the homes.
 tools/register_web.py finds three point swaps (eax, ebx, edx at single sites),
 no variable in another register.
 
+2026-12-20: `tools/frame_search.py` (budget 6) again finds `x last used after
+z` after a three-use calibration, the cz-before-cx form measured above;
+`tools/decl_shift_scan.py` 620 at every k = 0..63. Stays R.
+
 ### QuadTree::Remove
 
 Not exact: 182/331, aligned 87/111 (re-measured 2026-12-07 with
@@ -132,6 +136,9 @@ node/parent/index/level at function scope, `parent = 0` placements, a found
 flag against `node = kids ? kids[index] : 0; if (!node) break;` (163) or
 `goto next` (64), and a folded known-value test at four places. The target's
 note in `src/krusty2/targets.json` has the earlier sweeps.
+
+2026-12-20: `tools/decl_shift_scan.py` 182 at every k = 0..63;
+`tools/shift_score.py` 0.544 (5 of 12 jumps kept). Stays.
 
 ### QuadTreeNode::AddObject
 

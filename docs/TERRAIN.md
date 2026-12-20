@@ -162,6 +162,11 @@ in `src/krusty2/targets.json`. Row 59 of
 [MATCHING.md](MATCHING.md#far-near-miss-triage) holds the triage and
 [NONEXACT.md](NONEXACT.md#terraincpp) the census's reason.
 
+2026-12-20: a declaration-count scan (k = 0..63, scored with
+`sweep_variants.score_target`) gives 784 matching positions and 604 aligned at
+every k, so the cached 3 is no declaration-count effect;
+`tools/shift_score.py` 0.967. Stays.
+
 ### Render3D
 
 `0x00506220`. Retail reads `renderContext` again at every use. With a cached
@@ -243,6 +248,9 @@ three timings assign `last` right after the subtraction, retail copies the
 clock into edi straight after the call (+0x261) as for them, and with
 registers masked only one instruction fewer differs (15 -> 14).
 
+2026-12-20: `tools/decl_shift_scan.py` 586 at every k = 0..63;
+`tools/shift_score.py` 0.861. Stays.
+
 ### SelectQuality
 
 `0x00507960`. The if/else, not a `?:` expression: VC6 merges the two stores
@@ -277,6 +285,10 @@ the smooth normal of triangle (0, 1, 3) blends corners 0, 1 and 2, and its
 flat-shaded branch first stores the smooth blend of 0, 1 and 3, then overwrites
 it. Each height is `(base + slope_x) + slope_z`, so each branch names the
 partial sum `h`: VC6 compiles one `a + b + c` expression to `(b + c) + a`.
+
+2026-12-20: `tools/decl_shift_scan.py` 2934 at every k = 0..63;
+`tools/frame_search.py` (budget 6) is again a model gap;
+`tools/register_web.py` has every register on its partner. Stays R.
 
 ### GetHeightRange
 

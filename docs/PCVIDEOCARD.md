@@ -140,6 +140,14 @@ values, before the test or in the system-surface branch, is removed before
 the decision (26); a `pixels` and `memory` local pair at the top gives 6.
 More forms: [PCVIDEOCARD.md](#forms-tried).
 
+2026-12-20 (census 0.547): by [CROSS_JUMP](compiler/CROSS_JUMP.md) retail's
+windowed success jumps into the hardware arm's `return 1` copy (the `jne` at
++0x69 targets +0x54). Writing the windowed arm first (`if (!hardware) { if
+(CreateSystemRenderSurface(buffers - 1)) return 1; } else { ... }`) lays the
+arms out in that source order, windowed first, the opposite of retail's, and
+still keeps both epilogues. `tools/decl_shift_scan.py` 26 at every k = 0..63.
+Stays.
+
 ### PCVideoCard::ProbeNonLocalTextureMemory
 
 `0x004ca5a0`, 486 bytes, to its final `ret 8`. Exact (2026-12-19). The mode
@@ -173,6 +181,14 @@ instead of keeping ebx as the zero register, and retail places the
 CreateTextureSurface success arm after the `ret`. More:
 [PCVIDEOCARD.md](#forms-tried-1).
 
+2026-12-20 (census 0.786): retail lays the -4 arm out falling into the cleanup
+and puts the success arm after `ret 4`, as VC6 does here with the missing-file
+`-2` else. `goto release;` from the -4 arm, with the success code after the
+`if` and the label on the releases, gives the same object (425 of 1129); the
+swapped arms keep source order (152, and ebx then caches -1). No
+[CROSS_JUMP](compiler/CROSS_JUMP.md) row covers it: no tail is merged, only
+placed. `tools/decl_shift_scan.py` 425 at every k = 0..63. Stays.
+
 ### MeanTextureChannelDifference
 
 `0x004cb330`, 629 bytes with its zero-height cold branch. Near miss: strict
@@ -180,6 +196,10 @@ CreateTextureSurface success arm after the `ret`. More:
 Instructions, frame and x87 sequence match; the set-up block and the row
 latch colour the format, width and skips into other scratch registers
 ([PCVIDEOCARD.md](#forms-tried)).
+
+2026-12-20: `tools/decl_shift_scan.py` 561 at every k = 0..63;
+`tools/register_web.py --all-r` web swaps on eax, ebx and edx, the set-up
+block's colouring above; `tools/shift_score.py` 0.870. Stays R.
 
 ### PCVideoCard::SetGDISurfaceVisible
 

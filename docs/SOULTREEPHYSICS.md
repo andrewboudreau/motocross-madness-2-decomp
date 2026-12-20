@@ -195,6 +195,9 @@ CrossProduct), which the written operand order does not move, and retail gives
 the WorldToLocalDirection result the lower frame slot and `scaled` the higher
 one.
 
+2026-12-20: `tools/decl_shift_scan.py` 578 at every k = 0..63;
+`tools/shift_score.py` 0.717. Stays.
+
 ### ContactVec3
 
 Retail's ContactSolveImpulse calls the Vec3 (x, y, z) constructor `0x00404e60`
@@ -233,6 +236,9 @@ operand orders in the member-store and constructor forms, also written as
 n x r with the subtraction swapped), nor do pointer or reference aliases of n,
 a Vec3 copy of n (worse), the closing dot after the first cross, or named tail
 temporaries. The tail also schedules `mov edi, [esp+0xb0]` before a push.
+
+2026-12-20: `tools/decl_shift_scan.py` 940 at every k = 0..63;
+`tools/shift_score.py` 0.648. Stays.
 
 ### InitializePhysics
 
@@ -274,6 +280,10 @@ a member-wise zero 454, a struct assignment 168. Before it: the store after
 the copy 455, an `operator*` or constructor share 452 and 450, a torque or
 cross local (longer, or 399), and k dead int locals for k = 0..7: 456 456 452
 444 454 458 454 456.
+
+2026-12-20: `tools/decl_shift_scan.py` 460 at every k = 0..63;
+`tools/register_web.py` one point swap (edx at +0xb8); `tools/shift_score.py`
+0.981. Stays R.
 
 ### DivideVec
 

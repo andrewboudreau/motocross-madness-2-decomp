@@ -138,6 +138,11 @@ The RandomUnit inline written out in place (`(float)(rand() * (1.0f /
 Retail frees only `names`; `bikes` and `riders` are never freed, and the
 source keeps that.
 
+2026-12-20: a declaration-count scan (k = 0..63, scored with
+`sweep_variants.score_target`) gives 761 matching positions at 62 of the 64 k,
+397 at k = 26 and 762 at k = 46 (513 aligned against 512), so the declaration
+count moves it by one byte at most; `tools/shift_score.py` 0.805. Stays.
+
 ### MultiPlayerDlg::AddChatLine
 
 Exact: `0x004f3720` (380 bytes; 92/380 before). Retail quirk: a system
@@ -187,6 +192,11 @@ selection test written in each arm (103), the SP sibling's order
 (hidden-bike test in place, `entry` after it: 71), `if (flags)` first (89),
 and `if (flags && entry->engineSizeSelectable) continue;` ahead of the arms
 (74).
+
+2026-12-20: `tools/decl_shift_scan.py` 110 at every k = 0..63;
+`tools/shift_score.py` 0.672 (35 of 48 jumps kept). VC6 still keeps the bike
+index in ebp and `LpGame->ui` in edi, where retail has them the other way
+round (the web priority above). Stays.
 
 ### MPBikeRiderDlg::Tick
 

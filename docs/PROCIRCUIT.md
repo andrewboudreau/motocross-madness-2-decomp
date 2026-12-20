@@ -217,6 +217,11 @@ reads that eax again.
 `label = FindControl(id); label->SetTextFromResource(...)` at every site
 or at any single site stays at 836.
 
+2026-12-20: a declaration-count scan (k = 0..63, scored with
+`sweep_variants.score_target`) gives 586/201 at every k;
+`tools/register_web.py --all-r` web swaps on eax and ecx (`this` in ecx where
+retail has eax at 4 operands); `tools/shift_score.py` 0.917. Stays R.
+
 ### PCBunnyDlg::HandleEvent
 
 `0x004d9860`, 1122 bytes, tagged `//! nonmatching`: 1068/1122 (aligned
@@ -233,6 +238,11 @@ retail's first store but not its registers (135-141);
 Loading debt after fee or cash gives 1048-1054. The loan accepted as two
 statements (`money += loanAmount; money -= debts;`) is unchanged (1068;
 that case already matches).
+
+2026-12-20: a declaration-count scan (k = 0..63, scored with
+`sweep_variants.score_target`) gives 733/269 at every k;
+`tools/register_web.py --all-r` web swaps on eax and ecx (`this` in ecx where
+retail has eax at 4 operands); `tools/shift_score.py` 0.930. Stays R.
 
 ### PCBonusTrackDlg::HandleEvent
 

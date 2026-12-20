@@ -666,6 +666,16 @@ cases 0 and 1 (retail loads after the `fld`, and its unfiltered arm reloads
 `[edi]`) and the order of the frame locals. `tools/emu_diff.py
 joystick_read_buffered_state` runs 800 cases with 0 mismatches.
 
+2026-12-20 (census 0.979): retail's axis cases 2 to 5 load `events[i].data`
+once above the joystickFilter test (`mov ebp, [edi]` at 0x004c349a), as ours
+does in every case; only cases 0 and 1, whose result goes to
+ApplyAxisDeadZone, read it inside each arm. A probe with FilterAxisSpike
+taking `const unsigned long&` gives cases 0 and 1 retail's in-arm reads
+(strict 754 -> 827 of 1665 in `tools/match_one.py`), but cases 2 to 5 lose the
+hoisted load (aligned 461 -> 417, 1697 bytes); one helper cannot give both
+shapes and the bytes do not single out a reference parameter, so it is not
+kept. `tools/decl_shift_scan.py` 754 at every k; `tools/shift_score.py` 0.982.
+
 ### Behavior and dependency closure
 
 The reader requests up to sixteen 16-byte records using COM slot 10,
@@ -855,6 +865,10 @@ Before the chained copy, none of these forms moved the register cycle:
   block passing `pressed` (433 bytes, one merged call); zero stores from an
   `int time = 0` local, chained, or storing `pressed` (452 matching); a
   ControlInterface* local at loop, changed-block or arm scope.
+
+2026-12-20: `tools/decl_shift_scan.py` 453 of 454 at every k = 0..63;
+`tools/register_web.py` one point swap (eax for retail's ebp at +0x164);
+`tools/shift_score.py` 0.998. Stays R.
 
 ### Forms tried
 

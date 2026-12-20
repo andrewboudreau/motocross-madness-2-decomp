@@ -334,6 +334,11 @@ fps's home and keeps i's to itself, and reloads motionCount as
 [the forms of 2026-11-28](#readanimations-0x004edfe0-forms-tried-2026-11-28)
 hold the diagnosis and what was tried.
 
+2026-12-20: a declaration-count scan (k = 0..63, scored with
+`sweep_variants.score_target`) gives 4301/1361 at every k;
+`tools/frame_search.py` is again a model gap; `tools/register_web.py` point
+swaps at +0xa50 and +0xa66 (the motionCount reload). Stays R.
+
 ## Not reconstructed
 
 - `0x004f17a0` lies after the player-record initializers that open

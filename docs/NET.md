@@ -243,6 +243,13 @@ for ebx, and retail ranks it below. The current pointer-first form keeps
 retail's order, probably because its test is one more use of the pointer
 (inference).
 
+2026-12-20 (census 0.961): `tools/shift_score.py` gives 0.962 (+0.001, 18 of
+18 jumps kept), so no code shift hides a gain, and no merged tail differs, so
+[CROSS_JUMP](compiler/CROSS_JUMP.md) names no row for it; the
+declaration-count scan was already flat. Stays: the `from` load against the
+`lea` is the index/pointer register ranking above, which no recorded form
+moves.
+
 ### ReportDirectPlayError
 
 `0x004ad5a0` formats the error's name, then the whole report ("ERROR:

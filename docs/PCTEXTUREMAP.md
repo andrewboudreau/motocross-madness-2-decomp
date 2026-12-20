@@ -234,6 +234,11 @@ near miss.
 `tools/reference_diff.py` reads the DDSCAPS values 0x401008 and 0x401808
 (the mipmapped caps) as `.text` addresses; they are flags, not pointers.
 
+2026-12-20: the [CROSS_JUMP](compiler/CROSS_JUMP.md) form (the non-mip chain
+ending in `goto created;`) stays recorded, not applied.
+`tools/decl_shift_scan.py` gives 455 at every k = 0..63, so the mirrored
+merges are no declaration-count effect; `tools/shift_score.py` 0.924.
+
 ### Clone
 
 Slot 6, `0x004c71c0`, near miss: 333 of 600 bytes strict, 590 compiled.
@@ -271,6 +276,11 @@ helpers returning unsigned or int (one expression, two steps, a named
 result), a by-value three-byte helper, and the index in a local. VC6
 canonicalises all of them; retail's `mov eax, edx` before the push and
 the late vtable load do not appear.
+
+2026-12-20: `tools/decl_shift_scan.py` 333 at every k = 0..63;
+`tools/register_web.py --all-r` finds web swaps on every scratch register
+(`this` in ecx where retail has edx), the spill allocation the reason quotes;
+`tools/shift_score.py` 0.737. Stays R.
 
 ### Upload
 
@@ -592,6 +602,14 @@ the operands swapped, and `row`/`column` at function scope do not change
 Behaviour: the emu case `texture_copy_rect_to` (1600 runs at fpcw 0x27f and
 0x7f) has 0 mismatches and 0 retail faults, and the native validation below
 (72,899 scenarios, all 65,536 destination WORD faults included) matches.
+
+2026-12-20 (census 0.861): retail's 8-bit column loop reads the source byte at
+`line + (left - to) + pixel` (`line` spilled to [esp + 0x18], edi = `left -
+to`), both formed after the guard. `from[column - left]` with no `line` local,
+which leaves that invariant to the loop's preheader, gives 262/187 against
+402/199 (738 bytes). `tools/decl_shift_scan.py` 402 at every k;
+`tools/shift_score.py` 0.879 (+0.018, 19 of 20 jumps), the largest shift gain
+in this group, still far from exact.
 
 ### Functional build review
 

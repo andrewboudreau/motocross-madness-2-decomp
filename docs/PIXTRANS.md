@@ -250,6 +250,9 @@ blue 102/145. A diagnostic that reads red and the next alpha through a
 pointer to the lower-left alpha byte (`lowerAlpha[-3]`, `lowerAlpha[4]`,
 which is retail's addressing) gives 207/169; nobody would write it.
 
+2026-12-20: `tools/decl_shift_scan.py` 110 at every k = 0..63;
+`tools/shift_score.py` 0.885 (8 of 14 jumps kept). Stays.
+
 ### Halve4444
 
 `0x004ce190`, exact. Bit 0 of its last argument (always 0 from the
@@ -293,6 +296,10 @@ indexed from y 27/114; the source row indexed from y (`source + y *
 sourceStride * 2`) 269/117, with the next row formed by `shl ecx, 2; add ebp,
 ecx` where retail has `lea eax, [eax + esi*4]`.
 
+2026-12-20: `tools/decl_shift_scan.py` 280 at every k = 0..63;
+`tools/register_web.py --all-r` web swaps on eax, ecx, edx and ebp, the spill
+allocation the reason quotes; `tools/shift_score.py` 0.713. Stays R.
+
 ### Halve555
 
 `0x004ce5f0`, near miss: 364 of 1055 bytes strict, 1033 compiled.
@@ -317,12 +324,19 @@ emulation runs are in
 `tools/mutation_search.py` (all kinds) raises nothing for Halve555 or
 Halve565.
 
+2026-12-20: `tools/decl_shift_scan.py` 364 at every k = 0..63;
+`tools/shift_score.py` 0.529. Stays: the asm loop's frame and the 16-bit loads
+above.
+
 ### Halve565
 
 `0x004cea10`, near miss: 367 of 1055 bytes strict, 1033 compiled.
 Pixtrans.cpp tags it `//! nonmatching`. The same inline-assembly packed loop
 as [Halve555](#halve555) with the 565 masks, and the same remaining
 differences; the C packed loop scored 42.
+
+2026-12-20: `tools/decl_shift_scan.py` 367 at every k = 0..63;
+`tools/shift_score.py` 0.529, as for Halve555. Stays.
 
 ### Halve8
 
@@ -382,6 +396,11 @@ int) for the key store, and that store without its cast; stepping the
 `source`/`destination` parameters in place of the row locals is far worse
 (84 both branches, 163 keyed only).
 
+2026-12-20: `tools/decl_shift_scan.py` 1129 at every k = 0..63;
+`tools/frame_search.py` (budget 6) again finds the mapped locals in retail's
+order (the gaps at 0xc and 0x2b differ); `tools/register_web.py` point swaps
+only. Stays R.
+
 ### DitherConvert
 
 `0x004cf2a0`, near miss: 276 of 1759 bytes strict, 1745 compiled; 534 of
@@ -430,6 +449,11 @@ for-clause or `while` loop 330, after an early `if (height <= 0) return 1;`
 or inside `if (height > 0)` 292 (1762 bytes, a second test). Stepped at the
 top of the body 1422-1424 strict but 516 aligned (the x loop lands on
 retail's offsets), inside the test 143, passed as `nextRow + rowBytes` 120.
+
+2026-12-20: a declaration-count scan (k = 0..63, each object scored with
+`sweep_variants.score_target`; `tools/decl_shift_scan.py` cannot resolve its
+relocations) gives 212 matching positions and 529 aligned at every k;
+`tools/shift_score.py` 0.837. Stays.
 
 ### Convert24To8888
 

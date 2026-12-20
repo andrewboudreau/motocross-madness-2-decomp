@@ -241,6 +241,11 @@ channels = 2;` (34), an inline SetPcmFormat(format*, channels, rate,
 bits) helper (51) and rate first with (unsigned short) casts (68) are
 worse.
 
+2026-12-20: `tools/decl_shift_scan.py` 108 at every k = 0..63;
+`tools/register_web.py --all-r` finds one web swap (esi, 4 operands against 3
+on edx: `stereo` in esi where retail keeps `rate` there) and two edx point
+swaps, the load order described above; `tools/shift_score.py` 0.785. Stays R.
+
 ## Functional build review
 
 `PCSoundInterface::SetPrimaryFormat` at `0x004be910` sits between `0x004be8b0`
@@ -356,6 +361,12 @@ score 0.761 -> 0.831, strict 83/483). Retail sets `loaded` before the test
 the swapped stores alone give 90/483 and 123 aligned, and neither order
 gives retail's sequence (it works on byte 0x1f5 first and stores 0x1f4
 first).
+
+2026-12-20 (census 0.761): `tools/decl_shift_scan.py` (k = 0..63 typedefs
+prepended) gives 91 strict bytes at every k, so the import pointer cached in
+ebx is no declaration-count tie-break; `tools/shift_score.py` 0.694; no merged
+tail differs, so [CROSS_JUMP](compiler/CROSS_JUMP.md) has no row for it.
+Stays.
 
 ### Functional build review
 

@@ -175,6 +175,10 @@ Facts the loader establishes:
 - The visibility quadtree `0x0052d460` returns its GameObject base at
   +0x874.
 
+2026-12-20: a declaration-count scan (k = 0..63, scored with
+`sweep_variants.score_target`) gives 5119 matching positions and 2075 aligned
+at every k; `tools/shift_score.py` 0.972. Stays.
+
 ### EstimateRaceBytes
 
 `0x004e0560`, the race memory estimate, exact: it sums into a local and

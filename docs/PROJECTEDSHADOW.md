@@ -191,6 +191,9 @@ named *1000 vector; the mode-1 normalisation as an inline returning by value
 or in place (those change the instructions); the products written in the loop
 body.
 
+2026-12-20: `tools/decl_shift_scan.py` 227 at every k = 0..63;
+`tools/shift_score.py` 0.849. The difference is the slot sharing above. Stays.
+
 ### RenderShadow
 
 `0x004db8c0` (1074 bytes of code and a jump table, 1136 in all). Not exact:
@@ -230,6 +233,9 @@ The s15 reference diff's missing immediates
 (0xb980004d ...) are the jump table after the `ret` at `0x004dbcf1` read as
 code, a false positive.
 
+2026-12-20: `tools/decl_shift_scan.py` 154 at every k = 0..63 on the
+2026-12-19 clip-reset form; `tools/shift_score.py` 0.454. Stays.
+
 ### Present
 
 `0x004dbd30` (1218 bytes of code and three 15-entry jump tables, 1400 in all).
@@ -252,6 +258,9 @@ the candidate zero-extends them as it loads them.
 The s15 reference diff matches when masked; its missing immediates lie in the
 three jump tables after the `ret` at `0x004dc1f1`, read as code, a false
 positive.
+
+2026-12-20: `tools/decl_shift_scan.py` 282 at every k = 0..63;
+`tools/shift_score.py` 0.359 (14 of 38 jumps kept). Stays.
 
 ### TintCasterVertices
 
@@ -281,6 +290,11 @@ Retail's tests are as written: x and y may equal the texture width, one past
 the last texel (`cmp; jg`), and the texel, a signed short, is compared with
 the zero-extended colorKeyLow (`movsx` against `mov cx`), so with the 0xffff
 key no vertex is tinted.
+
+2026-12-20: `tools/decl_shift_scan.py` 350 at every k = 0..63, so the `[base +
+index]` order is the folded-test effect above, not the declaration count;
+`tools/register_web.py` point swaps at +0x8f and +0xa9; `tools/shift_score.py`
+0.980. Stays R.
 
 ## Garage shadow provider connections
 

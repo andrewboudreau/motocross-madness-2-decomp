@@ -125,6 +125,13 @@ What still differs (775 instructions against retail's 773):
 - Scheduling around LightVertices: retail stores the frame's zero entries
   after pushing its arguments (+0x462..+0x4dc), ours before (+0x454..+0x48d).
 
+2026-12-20 (census 0.774): a declaration-count scan (k = 0..63 typedefs
+prepended, each object scored with `sweep_variants.score_target`, as
+`tools/decl_shift_scan.py` cannot resolve this body's relocations) gives 803
+matching positions and 713 aligned instructions at every k, so neither the
+frame size nor the x87 forms are a declaration-count effect;
+`tools/shift_score.py` 0.709. Stays.
+
 ## Particle emitter construction and Spark positioning
 
 This slice connects four existing allocation calls to the genuine Dust,

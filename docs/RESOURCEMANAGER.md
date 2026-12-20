@@ -193,6 +193,10 @@ More forms tried, all 120 strict of 804 unless noted:
   `mov [esp+0x14], ebx` after the EH state reset and the return from that
   slot; nothing new tried.
 
+2026-12-20: `tools/decl_shift_scan.py` 120 at every k = 0..63;
+`tools/register_web.py --all-r` has every register on its own partner (the
+difference is spill moves); `tools/shift_score.py` 0.953. Stays R.
+
 ### RemoveArchiveItems
 
 Retail tests each item's reference count with an unsigned compare (`ja`):
