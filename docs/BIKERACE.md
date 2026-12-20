@@ -276,7 +276,14 @@ code (313). Retail keeps `caster` in the third argument slot and pushes it
 from memory at all three call sites. The `objects` parameter as the flag (in
 place of `caster`) is unchanged at 313. That with an explicit
 `AimCamera(objects); return;` after the racers loop gives 114 of 893.
-`int caster = 0;` at the top gives 313. It stays.
+`int caster = 0;` at the top gives 313. An explicit
+`AimCamera(caster); return;` after the racers loop gives retail's `jne`
+close and its own copy, but VC6 pushes the known 0 (114 of 893). The flag
+computed once before the branches is worse, with or without that call:
+`caster = !racers && !objects;` gives 121 or 100, and `== 0` tests give 100.
+So does `int caster = 0;` with only the else arm setting 1 (54 of 915).
+Retail's memory push means its compiler did not know the flag there; no
+form found reproduces that. It stays.
 
 ### OnControlPress
 
