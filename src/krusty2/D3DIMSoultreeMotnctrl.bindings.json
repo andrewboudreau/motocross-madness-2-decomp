@@ -62,7 +62,7 @@
   "?SetPosition@SoultreeObject@@QAEXABUVec3@@@Z": "0x004fc660",
   "?SetPositionVec3@SoultreeObject@@QAEXUVec3@@@Z": "0x004fc630",
   "?SortPoseList@Character@@QAEXPAX@Z": "0x004a6b10",
-  "?TranslateIn@SoultreeObject@@QAEXPAV1@UVec3@@@Z": "0x004fc690",
+  "?SetPositionIn@SoultreeObject@@QAEXPAV1@UVec3@@@Z": "0x004fc690",
   "?UnregisterNode@SoultreeObject@@QAEXXZ": "0x004fee30",
   "?UpdateWorldMatrix@SoultreeObject@@QAEXXZ": "0x004fb4f0",
   "?g_ResourceManager@@3PAVResourceManager@@A": "0x00572b44",

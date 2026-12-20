@@ -85,11 +85,11 @@ public:
     // converted in place, so m is not const.
     void SetMatrixIn(SoultreeObject* frame, Matrix4* m);
 
-    // Despite the name this TRANSLATES: it converts the offset *p from 'frame'
-    // space (directions through frame->LocalToWorldDirection and
-    // parent->WorldToLocalDirection; frame == 0 through parent->WorldToLocalPoint
-    // when there is a parent) and adds it with Translate.
-    void SetPositionIn(SoultreeObject* frame, const Vec3* p);
+    // Converts the offset *delta from 'frame' space (directions through
+    // frame->LocalToWorldDirection and parent->WorldToLocalDirection; frame == 0
+    // through parent->WorldToLocalPoint when there is a parent) and adds it with
+    // Translate.
+    void TranslateIn(SoultreeObject* frame, const Vec3* delta);
 
     // The inverse of GetAxesIn. It builds a rotation whose row 2 is *axisZ and
     // row 1 is *axisY, given in 'frame' space, and stores it into localMatrix.
@@ -147,12 +147,12 @@ public:
     // calls it.
     void RotateAbout(float x, float y, float z, float angle);
 
-    // For frame == this it adds 'delta' to the local translation and
-    // invalidates the world matrix; otherwise it SETS the position to 'delta'
-    // given in 'frame' space (frame->LocalToWorldPoint, then
+    // For frame == this it adds 'position' to the local translation and
+    // invalidates the world matrix; otherwise it sets the position to
+    // 'position' given in 'frame' space (frame->LocalToWorldPoint, then
     // parent->WorldToLocalPoint; frame == 0 stores it unchanged) through
     // SetPosition.
-    void TranslateIn(SoultreeObject* frame, Vec3 delta);
+    void SetPositionIn(SoultreeObject* frame, Vec3 position);
 
     // Local rotation rows 2 and 1: the frame-less form of GetAxesIn.
     void GetAxes(Vec3* axisZ, Vec3* axisY);

@@ -75,7 +75,7 @@ Wrecker* Wrecker::SetupWrecker(RenderTarget* owner, D3DIMSoultreeCharacter* ride
 void Wrecker::CreateBodies(D3DIMSoultreeCharacter* rider, const char* name)
 {
     character = rider;
-    rider->modelNode->TranslateIn(NULL, Vec3(0.0f, 120.0f, 0.0f));
+    rider->modelNode->SetPositionIn(NULL, Vec3(0.0f, 120.0f, 0.0f));
     gravityModel = new (__FILE__, 91) SelectiveGravityModel(1);
     gravityModel->SetRenderContext(renderContext);
     AppendChild(gravityModel, -1);
@@ -393,7 +393,7 @@ int Wrecker::Tick(float frameTime)
         Vector3 position;
         poseNode->GetPositionIn(NULL, reinterpret_cast<Vec3*>(&position));
         Vector3 delta = WreckerSubtractValue(oldPosition, position);
-        character->modelNode->SetPositionIn(NULL, reinterpret_cast<const Vec3*>(&delta));
+        character->modelNode->TranslateIn(NULL, reinterpret_cast<const Vec3*>(&delta));
         carryRiderPose = 0;
     }
     UpdateInertia();

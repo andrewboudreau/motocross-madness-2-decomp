@@ -171,7 +171,7 @@ int PhysicsRigidBody::Step(float dt)
         node->SetMatrixIn(NULL, &rotation);
         Vec3 offset = node->LocalToWorldPoint(centerOfMass);
         position = position - offset;
-        node->SetPositionIn(NULL, &position);
+        node->TranslateIn(NULL, &position);
     }
     force = kVec3Zero;
     torque = kVec3Zero;

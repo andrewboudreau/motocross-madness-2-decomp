@@ -109,9 +109,9 @@ Wrecker's character and scene-node calls go to these shared bodies:
 | `0x004a8b10` | 33 | Character::SetMotionByName |
 | `0x004a8b40` | 27 | Character::SetMotion |
 | `0x004a8b80` | 107 | Character::BlendToMotion(Motion*, float) |
-| `0x004fc690` | 175 | SoultreeObject::TranslateIn |
+| `0x004fc690` | 175 | SoultreeObject::SetPositionIn |
 | `0x004fc740` | 265 | SoultreeObject::SetPositionInFrame |
-| `0x004fc890` | 222 | SoultreeObject::SetPositionIn |
+| `0x004fc890` | 222 | SoultreeObject::TranslateIn |
 | `0x004fc9a0` | 134 | SoultreeObject::GetPositionIn |
 | `0x004fca80` | 494 | SoultreeObject::GetMatrixIn |
 | `0x004fcc70` | 109 | SoultreeObject::ResetMatrices |

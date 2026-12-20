@@ -1545,7 +1545,7 @@ GameObject* KrustyBike::Load(RenderTarget* context, const char* engineName, cons
     }
     if (withRider) {
         riderCharacter->ApplyRestPose();
-        riderCharacter->modelNode->TranslateIn(NULL, Vec3(0.0f, 0.0f, 0.0f));
+        riderCharacter->modelNode->SetPositionIn(NULL, Vec3(0.0f, 0.0f, 0.0f));
         Vec3 axisY(0.0f, 1.0f, 0.0f);
         Vec3 axisZ(0.0f, 0.0f, 1.0f);
         riderCharacter->modelNode->SetAxesIn(NULL, &axisZ, &axisY, 0, 1);

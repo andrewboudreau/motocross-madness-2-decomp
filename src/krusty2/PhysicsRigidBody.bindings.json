@@ -17,7 +17,7 @@
   "?QuatToMatrix@@YA?AUMatrix4@@ABUQuat@@@Z": "0x004a1e10",
   "?ResetState@PhysicsRigidBody@@UAEXXZ": "0x004cc500",
   "?SetMatrixIn@SoultreeObject@@QAEXPAV1@PAUMatrix4@@@Z": "0x004fb8c0",
-  "?SetPositionIn@SoultreeObject@@QAEXPAV1@PBUVec3@@@Z": "0x004fc890",
+  "?TranslateIn@SoultreeObject@@QAEXPAV1@PBUVec3@@@Z": "0x004fc890",
   "?WorldToLocalDirection@SoultreeObject@@QAE?AUVec3@@ABU2@@Z": "0x004fd710",
   "?WorldToLocalPoint@SoultreeObject@@QAE?AUVec3@@ABU2@@Z": "0x004fd7f0",
   "?g_QuatIdentity@@3UQuat@@A": "0x006850b0",

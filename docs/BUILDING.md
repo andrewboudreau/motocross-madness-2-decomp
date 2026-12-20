@@ -1085,8 +1085,8 @@ clearly more faithful, the game now links the sample's text:
   Each alias was checked against both `*.bindings.json` files. The view's
   address must equal the provider's. That check found one bug that predates
   this work. `GatherModelTriangles` calls 0x004fc740, which sets the
-  position, but the former forwarder called `SoultreeObject::SetPositionIn`
-  (0x004fc890), which translates by the vector. So the model was never moved
+  position, but the former forwarder called 0x004fc890 (then named
+  `SoultreeObject::SetPositionIn`, now `TranslateIn`), which translates by the vector. So the model was never moved
   to the origin before its triangles were gathered. The masked score cannot
   see a wrong call target.
 

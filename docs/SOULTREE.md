@@ -72,7 +72,7 @@ definition (`config/game_build.json` `link_aliases`).
   conversion), so both are ints (tier 1). SetAxesPtr's signature is tier 2,
   its role tier 3. AccumulateBounds' signature comes from its caller
   UpdateSubtreeBounds (tier 2). SetAxesIn's data flow is read from the code
-  (tier 2); its argument names and keepZ's role are tier 3. TranslateIn's
+  (tier 2); its argument names and keepZ's role are tier 3. SetPositionIn's
   behaviour is tier 2.
 - Names: tier 3, from the decoded bodies the header comments describe: the
   hierarchy helpers MarkSubtreeDirty through Scale, RegisterNode,
@@ -547,8 +547,9 @@ vectors the shared `Vec3`.
 
 These providers are emitted by the actual canonical `soultree.cpp` object and
 match their complete retail bodies. The setter deliberately uses
-`SetPositionInFrame`: the similarly named canonical `SetPositionIn` at
-`0x4fc890` translates instead of setting the position. Both getter/setter pairs
+`SetPositionInFrame`: the canonical `TranslateIn` at `0x4fc890` (named
+`SetPositionIn` before the [2026-12-20 audit](NAMING.md#naming-audit-2026-12-20))
+translates instead of setting the position. Both getter/setter pairs
 in the constraint solver pass a null frame. The third call transforms a probe
 point and returns a 12-byte vector through the VC6 hidden result pointer.
 The temporary is assigned straight into the `Vec3` local.

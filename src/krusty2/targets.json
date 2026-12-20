@@ -5872,7 +5872,7 @@
   {
     "class": "SoultreeObject",
     "source": "soultree.cpp",
-    "candidate_symbol_contains": "?TranslateIn@SoultreeObject@@QAEXPAV1@UVec3@@@Z",
+    "candidate_symbol_contains": "?SetPositionIn@SoultreeObject@@QAEXPAV1@UVec3@@@Z",
     "target_va": "0x004fc690",
     "target_size": 175,
     "expect": "exact",
@@ -5902,7 +5902,7 @@
   {
     "class": "SoultreeObject",
     "source": "soultree.cpp",
-    "candidate_symbol_contains": "?SetPositionIn@SoultreeObject@@QAEXPAV1@PBUVec3@@@Z",
+    "candidate_symbol_contains": "?TranslateIn@SoultreeObject@@QAEXPAV1@PBUVec3@@@Z",
     "target_va": "0x004fc890",
     "target_size": 222,
     "expect": "exact",

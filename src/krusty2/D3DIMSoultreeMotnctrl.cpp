@@ -295,7 +295,7 @@ void D3DIMSoultreeCharacter::ApplyPose(const CharacterPose* pose, const int* row
         if (nodeNames[pose->nodeIndex].applyRotation)
             node->SetAxesIn(modelNode, &pose->axisZ, &pose->axisY, 0, 1);
         if (nodeNames[pose->nodeIndex].applyTranslation)
-            node->TranslateIn(modelNode, pose->position);
+            node->SetPositionIn(modelNode, pose->position);
     }
 }
 
@@ -325,7 +325,7 @@ void D3DIMSoultreeCharacter::ApplyMirroredPose(const CharacterPose* pose, const 
             position.x = -pose->position.x;
             position.y = pose->position.y;
             position.z = pose->position.z;
-            node->TranslateIn(modelNode, position);
+            node->SetPositionIn(modelNode, position);
         }
     } else {
         if (table[pose->nodeIndex].applyRotation)
@@ -335,7 +335,7 @@ void D3DIMSoultreeCharacter::ApplyMirroredPose(const CharacterPose* pose, const 
             position.x = -pose->position.x;
             position.y = pose->position.y;
             position.z = pose->position.z;
-            node->TranslateIn(modelNode, position);
+            node->SetPositionIn(modelNode, position);
         }
     }
 }
@@ -352,7 +352,7 @@ void D3DIMSoultreeCharacter::ApplyFullPose(const CharacterPose* pose, const int*
         node->SetPosition(pose->position);
     } else {
         node->SetAxesIn(modelNode, &pose->axisZ, &pose->axisY, 0, 1);
-        node->TranslateIn(modelNode, pose->position);
+        node->SetPositionIn(modelNode, pose->position);
     }
 }
 

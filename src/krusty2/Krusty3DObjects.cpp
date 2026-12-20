@@ -700,7 +700,7 @@ int BonusObjectManager::Tick(float frameTime)
         Vector3 position;
         raceView->localRacer->modelNode->GetPosition((Vec3*)&position);
         position += t * keyPositionChange + keyPosition;
-        baseFrame->TranslateIn(NULL, *(Vec3*)&position);
+        baseFrame->SetPositionIn(NULL, *(Vec3*)&position);
         if (camera != LpGame->renderTarget->currentCamera || camera->fieldOfView != placedFieldOfView ||
             isResizePending) {
             camera = LpGame->renderTarget->currentCamera;

@@ -468,20 +468,20 @@ void SoultreeObject::SetPosition(const Vec3& p)
     InvalidateWorldMatrix();
 }
 
-void SoultreeObject::TranslateIn(SoultreeObject* frame, Vec3 delta)
+void SoultreeObject::SetPositionIn(SoultreeObject* frame, Vec3 position)
 {
     if (frame == this) {
-        localMatrix._41 = delta.x + localMatrix._41;
-        localMatrix._42 = delta.y + localMatrix._42;
-        localMatrix._43 = delta.z + localMatrix._43;
+        localMatrix._41 = position.x + localMatrix._41;
+        localMatrix._42 = position.y + localMatrix._42;
+        localMatrix._43 = position.z + localMatrix._43;
         InvalidateWorldMatrix();
         return;
     }
     if (frame) {
-        delta = frame->LocalToWorldPoint(delta);
-        delta = parent->WorldToLocalPoint(delta);
+        position = frame->LocalToWorldPoint(position);
+        position = parent->WorldToLocalPoint(position);
     }
-    SetPosition(delta);
+    SetPosition(position);
 }
 
 void SoultreeObject::SetPositionInFrame(SoultreeObject* frame, const Vec3* p)
@@ -515,23 +515,23 @@ void SoultreeObject::Translate(const Vec3* delta)
     InvalidateWorldMatrix();
 }
 
-void SoultreeObject::SetPositionIn(SoultreeObject* frame, const Vec3* p)
+void SoultreeObject::TranslateIn(SoultreeObject* frame, const Vec3* delta)
 {
     Vec3 localDelta;
     if (frame == this) {
-        Translate(p);
+        Translate(delta);
         return;
     }
     if (frame) {
-        localDelta = frame->LocalToWorldDirection(*p);
+        localDelta = frame->LocalToWorldDirection(*delta);
         localDelta = parent->WorldToLocalDirection(localDelta);
         Translate(&localDelta);
         return;
     }
     if (parent)
-        localDelta = parent->WorldToLocalPoint(*p);
+        localDelta = parent->WorldToLocalPoint(*delta);
     else
-        localDelta = *p;
+        localDelta = *delta;
     Translate(&localDelta);
 }
 

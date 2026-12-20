@@ -14,7 +14,7 @@ struct CharacterPose {
     int hasPose;              // 1 once the pose is captured; the Apply methods test it
     Vec3 axisZ;               // passed as axisZ to SetAxesPtr/SetAxesIn
     Vec3 axisY;               // passed as axisY
-    Vec3 position;            // passed to SetPosition/TranslateIn
+    Vec3 position;            // passed to SetPosition/SetPositionIn
 };
 
 // MotionPoseList (the {int, records, count} list) is declared with Character in
