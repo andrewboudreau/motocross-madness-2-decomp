@@ -489,6 +489,13 @@ argument, a dead pointer to it or `sizeof`. A condition VC6 cannot fold
 The jump table makes `ckm` report an unresolved `$L` label; compare with
 `sdiff`.
 
+2026-12-20 (census 0.837, shift-normalised 0.734): the loop-close scan (a
+`jcc` out of a loop then a `jmp` back, PlaceNear's do-while shape) finds
+retail's loop bottoms in ours (19 backward branches each). Its two do-whiles
+sit under a first `GetString` call with other arguments (`defaultItems[1]`,
+the default flag). A `while` form would change that call, so PlaceNear's
+lever does not apply. The frame and the sound sites stay as recorded.
+
 ### UIDropDownList::LayoutParts
 
 Near miss, 887 of 962 bytes strict. The open area is written before the
@@ -508,6 +515,10 @@ then `scroll.bottom -= 2` folds the sum into one lea (725); a `bottom` local
 read from scroll.bottom grows the frame to 0x78 (9 instructions); the area
 bottom from the list with `scroll.bottom -= 2` kept first gives 702. 0..8
 dead initialised locals and a 0..47 typedef prefix change neither family.
+
+2026-12-20 (census 0.898, shift-normalised 0.901): the single
+`list.bottom - 2` and the ebx/edi swap have no merged tail and no loop, so
+[CROSS_JUMP.md](compiler/CROSS_JUMP.md#the-rule) names no form. It stays.
 
 ## Functional build review
 
@@ -858,6 +869,18 @@ at 4, the description at 8) rules out an aggregate there:
 250-284 with the local read before the Lock). A union, a one-member struct,
 a constructor-initialised wrapper and `volatile` (148-151) do not expose it.
 
+2026-12-20 (census 0.943): by
+[CROSS_JUMP.md](compiler/CROSS_JUMP.md#the-rule)'s first rows, retail's own
+Lock-failure `return opaque` epilogue is an early copy of the final return
+kept apart. Our build folds that return to the shared one because `opaque`
+is scalarised. The exposed-flag probes above give all 354 bytes, but only
+through a statement with no evidence. Nothing new; it stays.
+
+2026-12-20 (census 0.939): as UIButton::ContainsPoint. The separate
+Lock-failure epilogue is an early copy of the final return kept apart
+(CROSS_JUMP.md's first rows), and the frame rules out the aggregate. The
+318/329 exposed-flag probe stays unapplied.
+
 ## UIEditBox::Draw
 
 `src/krusty2/gameui.cpp` contains the complete readable candidate for the
@@ -1091,6 +1114,12 @@ retail falls through. The `GetWidth()` accessor written in place and every
 `tools/mutation_search.py` kind (95 variants, including `accessor`,
 `tail` and `declplace`) leave 76/973. Not kept.
 
+2026-12-20 (census 0.643, shift-normalised 0.536): its draw loop
+`do { ... } while (more);` tests `more`, which BeginControlDraw sets in the
+body, so a `while` form is not equivalent and PlaceNear's lever does not
+apply. The per-arm `redrawFrames` stores and the centred-arm cross-jump stay
+as recorded on 2026-12-19.
+
 ## Edit-box character input
 
 `src/krusty2/gameui.cpp` reconstructs the complete
@@ -1319,6 +1348,10 @@ Forms tried (strict positions of 1,044):
   count, the decrements and a length parameter), comma and ternary
   conditions and a negated test.
 
+2026-12-20 (census 0.970, shift-normalised 0.967):
+`tools/register_web.py --all-r` finds point swaps only (eax at +0xcf/+0x10b,
+ecx at +0x140, edx at +0xc5/+0x111). R confirmed. No new form.
+
 ## List-box mouse button handling
 
 ### Identity and complete body
@@ -1471,6 +1504,11 @@ A `height` local (also as an embedded assignment) gives point ebx but reads
 x first (322/319). The copies in y, x order (319), `POINT hitPoint = {..}`,
 an (x, y) inline wrapper and the copies ahead of the bottom store (117 or
 less) are not better.
+
+2026-12-20 (census 0.912, shift-normalised 0.895):
+`tools/register_web.py --all-r` finds a short web (`this` in ecx, retail's
+eax for 3 operands) and two point swaps, the ebx/ebp row-offset swap
+recorded above. R confirmed. No new form.
 
 ## Multistate menu drawing
 
@@ -1906,6 +1944,16 @@ bytes for the complete key); red, green and blue extracted before the arms
 first and the key spilled); the key reusing the `key` parameter 110; green
 computed before the pixel load 95; `pixel |= green; pixel |= blue` as two
 statements and a separate `blue` local 119 (the same code).
+
+2026-12-20 (strict 119 of 220): retail tests Unlock's result with `jne` to a
+`return found` block placed after the `return 0` it shares with the Lock
+failure. Probed with [CROSS_JUMP.md](compiler/CROSS_JUMP.md#the-rule)'s
+bare-return rows. `if (Unlock) return found;` falling out of the `if (bits)`
+block to the final `return 0` gives 116 at 218 bytes, with `return found`
+first and `je` (also with `!= 0`). The same with its own `return 0` after it
+gives 119 (220 bytes, the same blocks).
+`if (Unlock == 0) found = 0; return found;` gives 15. No form gives retail's
+block order without the if-conversion, and it stays.
 
 ## UI animation texture connections
 

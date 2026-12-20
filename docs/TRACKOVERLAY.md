@@ -240,6 +240,14 @@ Tried on 2026-12-07, none taken:
 - `if (i == row) return 1;` after the strcmp inside the loop: 321/1002.
   It would also draw for a negative `row`, where retail returns 1.
 
+2026-12-20 (census 0.889, shift-normalised 0.867): the redundant `row < i`
+test is not a merged tail, so
+[CROSS_JUMP.md](compiler/CROSS_JUMP.md#the-rule) names no form. The
+loop-close scan (a `jcc` out of a loop then a `jmp` back, PlaceNear's
+do-while shape) finds retail's loop bottoms in ours (6 backward branches
+each), and the compare loop's `while`/`for`/`&&` forms are recorded above.
+It stays.
+
 ### StatsOverlay::DrawViewModePanel
 
 `0x00519ef0`, exact. The lap count is read as `(unsigned short)lapCount + 1`:
@@ -357,6 +365,11 @@ position; d.x -= ...; d.z -= ...;` (393). Probe reads of `outside` (one to
 three extra uses) move its int-to-float slot to 0x24 or 0x20, never to
 retail's 0x18; extra reads of `x` change nothing. frame_layout reports
 retail as if `x` had one more use, but no natural use was found.
+
+2026-12-20 (census 0.951, shift-normalised 0.924):
+`tools/register_web.py --all-r` puts every register on its own partner (314
+of 326 aligned). The difference is order and frame slots, as recorded. R
+confirmed.
 
 ### RadarOverlay::IntersectLineCircle
 

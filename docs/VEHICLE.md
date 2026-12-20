@@ -141,6 +141,10 @@ Measured 2026-11-14 (about 900 orderings):
 
 Sessions 20, 23 and 25 are in its `targets.json` note.
 
+2026-12-20 (census 0.993; shift-normalised 0.881, its one jump kept):
+`tools/register_web.py --all-r` finds point swaps only (eax and ebx at
++0x17c..+0x1db, the swapped store pair above). R confirmed. No new form.
+
 ### AddWheel
 
 `0x00525d30`. The shock parameters stay `int`: typed, they need two forward
@@ -257,6 +261,11 @@ Forms tried for the `normalLoad` store, none better:
 
 Sessions 21, 24 and 25 are in its `targets.json` note.
 
+2026-12-20 (census 0.996, shift-normalised 0.989):
+`tools/register_web.py --all-r` puts every register on its own partner (226
+of 237 aligned). The block-distance ruler above still explains the store
+placement. R confirmed.
+
 ### ComputeGroundNormalAndTurn
 
 `0x00527e30`. Retail keeps the argument wheel (tested from its stack slot, also
@@ -306,6 +315,11 @@ forward.x * side.z).
   parenthesisations of the cross are inert at this count too).
 
 The levers before the count and the slot homes are in its `targets.json` note.
+
+2026-12-20 (census 0.957, shift-normalised 0.943): the two side-cross
+products and the temporaries' slots have no merged tail, and the function
+has no loop. No rule of [CROSS_JUMP.md](compiler/CROSS_JUMP.md#the-rule)
+applies. It stays.
 
 ### IsPovHatPressed
 
@@ -368,6 +382,11 @@ block (390) are worse; a named `Vec3 axis` result
 arms swapped (`turnMagnitude < 0.0001f` first) lose the layout (2326 of
 3251). `tools/mutation_search.py` (120 variants, every kind, then 400 sites
 and 400 variants): flat at 3229.
+
+2026-12-20 (census 0.996, shift-normalised 0.976):
+`tools/register_web.py --all-r` finds two point swaps (ecx at +0x95b, edx at
++0x962), the prevSpeed load recorded above. R confirmed. The one-call
+pointer copy stays rejected.
 
 ### ComputeWheelForwardAlignment
 

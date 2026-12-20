@@ -340,6 +340,11 @@ differing instructions against 29 and 1359 aligned against 1369). Retail
 schedules that store between the constructor's argument pushes, so it
 comes before the `??_L` call in the source.
 
+2026-12-20 (census 0.984, shift-normalised 0.960): the constant-1 register
+and the `repe cmpsd` operand order have no merged tail. The loop-close scan
+(a `jcc` out of a loop then a `jmp` back, PlaceNear's do-while shape) finds
+retail's loop bottoms in ours (2 each). It stays.
+
 ### SPBikeRiderDlg::Tick
 
 `0x0044fae0`, 1235 bytes, exact since 2026-11-28: a `(float)` cast on each

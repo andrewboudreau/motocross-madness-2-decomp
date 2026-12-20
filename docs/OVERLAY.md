@@ -69,6 +69,12 @@ the source has them; an `int right` local gives retail's 0x18 frame only
 by spilling the width, where retail spills the byte count (`[esp+0x10]`
 +0x4c, reloaded +0x111).
 
+2026-12-20 (census 0.475, shift-normalised 0.392): the slot and register
+difference (byte count in a slot, rows counted in eax) has no merged tail.
+The loop-close scan (a `jcc` out of a loop then a `jmp` back, PlaceNear's
+do-while shape) finds retail's loop bottoms in ours (1 each), and the
+countdown loops are recorded above (105/26). It stays.
+
 ## Function names
 
 Names given from each function's behaviour (string literals, D3D/DirectDraw

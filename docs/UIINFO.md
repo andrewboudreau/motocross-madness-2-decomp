@@ -197,6 +197,11 @@ of the second `rep movsd` is decided inside this function.
 2026-11-28: bikeUnlockFlags as an unsigned char, unsigned or int
 bitfield (383/381/381), cleared with `&= ~1` (381) or as a char (383).
 
+2026-12-20 (census 0.979, shift-normalised 0.984):
+`tools/register_web.py --all-r` puts every register on its own partner (93
+of 96 aligned). The second `rep movsd`'s placement above is the gap. R
+confirmed.
+
 ### TrackGameMode::FindDataFile
 
 `0x005238f0`, 355 bytes: 190/357 against a 357-byte candidate (aligned
@@ -228,3 +233,8 @@ in the condition (159/370), `file == NULL` (190), the second fopen tested
 in its own branch with the found block written once after it (189/379),
 and `register FILE* file` (no change). Each keeps `file` in edx from the
 fopen on.
+
+2026-12-20 (census 0.958, shift-normalised 0.966):
+`tools/register_web.py --all-r` finds one web: `file` in edx from the fopen
+on, where retail uses eax for 4 of its operands, as recorded. R confirmed.
+No new form.

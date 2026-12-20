@@ -183,6 +183,11 @@ Forms tried:
   Vec3 projection stay at 1623 to 1630.
 - Moving any body statement by one to three lines keeps 1630 at best.
 
+2026-12-20 (census 0.990, shift-normalised 0.975):
+`tools/register_web.py --all-r` puts every register on its own partner (458
+of 492 aligned), so the 6 differing instructions are in-block order only. No
+new lever; R confirmed.
+
 ### UpdateShock
 
 `0x00513c70`, 797 bytes. The shapes that give retail's code:
@@ -251,6 +256,11 @@ next step. The shapes kept:
 - D3DRMVectorRotate (import thunk `0x0053304c`) is declared stdcall
   ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md#levers-from-session-14)).
 - The [helpers](#helpers) it calls carry the rest.
+
+2026-12-20 (census 0.985, shift-normalised 0.952): the one differing block
+is the inlined cross's first component. No merged tail, and the loop-close
+scan (a `jcc` out of a loop then a `jmp` back, PlaceNear's do-while shape)
+finds retail's loop bottoms in ours (1 each). It stays.
 
 ### TireBuildFrame
 

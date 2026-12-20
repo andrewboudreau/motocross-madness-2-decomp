@@ -109,6 +109,13 @@ Retail's `add eax, 0x17c` before the mode 2 step is a reference
 to look: a scale helper taking `const TerrainShadowVec&` gives it (3094 bytes,
 51 differing instructions) but scored 1557 before the cross grouping.
 
+2026-12-20 (census 0.979, shift-normalised 0.971): no merged tail in the
+listing, so [CROSS_JUMP.md](compiler/CROSS_JUMP.md#the-rule) names no form.
+The loop-close scan (a `jcc` out of a loop then a `jmp` back, PlaceNear's
+do-while shape) finds retail's loop bottoms in ours (3 backward branches
+each). The cross-product operand orders and the look-vector address stay as
+recorded above.
+
 ### UpdateTexelSize
 
 Slot 28 `0x005097d0` (486 bytes), exact; a calibration case. The two-mode
@@ -191,3 +198,10 @@ with any one of four unrelated edits from the mutation sweep: the cull
 test's second product with its factors commuted, a named `outcodes[...]`
 element in the reject test, or a named `sec - 1` at either of its uses.
 The bytes single out none of them.
+
+2026-12-20 (census 0.990, shift-normalised 0.983): no merged tail, so
+[CROSS_JUMP.md](compiler/CROSS_JUMP.md#the-rule) does not apply. The
+loop-close scan (a `jcc` out of a loop then a `jmp` back, PlaceNear's
+do-while shape) finds retail's loop bottoms in ours (6 each). The reject
+test's operand order stays. The four single edits above still fix only the
+product, and the bytes single out none of them.

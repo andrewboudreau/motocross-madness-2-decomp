@@ -90,6 +90,11 @@ after case 2's; aligned 586 -> 590, 13 hunks either way, so not kept.
 `continue` for case 2's or case 4's break changes nothing (652).
 ```
 
+2026-12-20 (census 0.968, shift-normalised 0.970):
+`tools/register_web.py --all-r` finds point swaps only (eax, ecx, edi and
+edx at +0x195..+0x21d), the spill homes of case 2's cross-jump recorded
+above. R confirmed.
+
 ### VCRInterface::Tick
 
 `0x004e7d60`, slot 10, which KrustyVCR does not override; it sits between
@@ -122,6 +127,15 @@ retail does, but rotates the scratch registers of the switch cases
 readingReverse test and `while (1)` for the reverse loop do not give
 retail's `xor eax, eax ; cmp ecx, eax` zero there.
 ```
+
+2026-12-20 (census 0.857, shift-normalised 0.812): the loop-close scan finds
+two `je`/`jmp` loop bottoms and 7 backward branches in both builds, so the
+loop forms are retail's and PlaceNear's lever does not apply. Ours
+cross-jumps into the later copy of the shared [esi + 0xd4] tail (+0x902;
+retail +0x8d9). The [branch-target row](compiler/CROSS_JUMP.md#the-rule) has
+VC6 keep the copy written last. Retail keeping the earlier one points at
+another arm order, but that order was not found on this date. The zero and
+one registers stay as recorded.
 
 ## Replay playback tick
 

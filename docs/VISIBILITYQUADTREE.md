@@ -157,6 +157,12 @@ Forms tried on 2026-11-29 (none kept):
   reference; locals for the clamped edges. All of these are worse (strict
   586 to 984).
 
+2026-12-20 (census 0.816; match_one strict 1000 of 1358, 1353 bytes):
+retail's width clamp keeps the viewport as the default. The two upper clamps
+written as `if (r > viewport) r = viewport;` or with `>=` give 982 at 1334
+bytes. The `>=` ternary with the viewport first scores the current 1000. No
+form gives retail's branch, and it stays.
+
 ### VisibilityClipper::SphereInFrustum
 
 `0x0052fbb0`, exact. `side` is taken before the depth is computed: VC6 homes

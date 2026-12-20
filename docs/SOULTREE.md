@@ -131,6 +131,10 @@ With three component stores (262) these change nothing: `operator-` on
 `*(Vec3*)&transposed._41`, `else if (frame)`, const& casts on MatrixProduct's
 arguments, one to eight empty blocks before the transpose.
 
+2026-12-20 (census 0.990, shift-normalised 0.984):
+`tools/register_web.py --all-r` puts every register on its own partner (291
+of 293 aligned). The early `lea`/`push` above is the whole gap. R confirmed.
+
 ### CrossOfYAndZ
 
 SetAxesIn's orthogonalising cross product y x z, written with z's components
@@ -204,6 +208,11 @@ bytes) stored to the member, 580-586 through the `local` pointer, s._13 still
 first. Row 1 written literally in retail's order: 550; with its three
 off-diagonal terms parenthesised 591 or 547; m._3j first in the present order
 606; the diagonal stores in reverse order 618; no `local` pointer 38.
+
+2026-12-20 (census 0.937, shift-normalised 0.933): the local-matrix product
+orders have no merged tail and no loop. No rule of
+[CROSS_JUMP.md](compiler/CROSS_JUMP.md#the-rule) applies, and the orders
+above stay measured inert. It stays.
 
 ### LocalToWorldPoint
 

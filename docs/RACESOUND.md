@@ -111,6 +111,12 @@ agrees with retail in the native and the emulated differential tests
 preservation evidence, independent buffer oracles, scripted COM/random
 boundaries and the excluded unwritten-cursor paths.
 
+2026-12-20 (census 0.940, shift-normalised 0.939): the 2026-12-19 cross-jump
+record ([forms tried](#forms-tried)) stands. The un-merged
+`sampleOffset = rest` store is a register choice, so there is no survivor to
+pick. The function has no loop, so PlaceNear's lever does not apply. It
+stays.
+
 ## RaceSound stream refill
 
 `RaceSound::RefillStream` (`0x004e4d10`) is defined in its original unit,

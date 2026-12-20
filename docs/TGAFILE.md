@@ -223,3 +223,9 @@ declared in their `for` as the sibling readers do (423 strict but 1087
 bytes and one aligned instruction fewer; not kept), only `row` there
 (422/1087), only `column` (418), and an explicit `int offset = 0;` row
 offset stepped in the 24-bit loop's increment (418, the same code).
+
+2026-12-20 (census 0.820, shift-normalised 0.778): the zero-register sides
+and the `lea; movsx` reads have no merged tail, so
+[CROSS_JUMP.md](compiler/CROSS_JUMP.md#the-rule) does not apply. The
+loop-close scan (a `jcc` out of a loop then a `jmp` back, PlaceNear's
+do-while shape) finds retail's loop bottoms in ours (8 each). It stays.

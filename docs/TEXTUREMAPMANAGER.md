@@ -244,6 +244,13 @@ data pointer local, a Find helper (`!= -1` or `>= 0`), a function-scope
 call site, the `largestUse` test as its own `if`, the Add as its own `if`,
 `== 0` / `!= 0` spellings and `textureHeight * textureWidth`.
 
+2026-12-20 (census 0.924): the debug block's texture scan (`if (texture) {
+sprintf(...); do { ... } while ((texture = Next()) != NULL); }`) written as
+`while (texture) { ...; texture = Next(); }` or as a `for` over Next()
+compiles to the same code (136 of 3754, aligned 1127 of 1151). This is the
+do-while to while lever that moved PlaceNear on this date. The frame and the
+hoisted bound stay.
+
 ### RepackWithPartialBlits
 
 `0x0050dad0`, near miss: 4913 of 5020 bytes strict in place, 5020
@@ -278,6 +285,10 @@ after `add esp`. 11 of 1597 instructions differ (tools/rank_near_misses.py,
 was 206); the size is 5020 as retail's. Declaration order,
 block scopes around the arrays and the memset order do not move the
 arrays; computing `managedTexels` at its row is worse.
+
+2026-12-20 (census 0.996): its texture scan as a `while` or `for` loop in
+place of the guarded do-while is the same code (4913 of 5020, 6 differing
+instructions). The `dropped = 0` placement and the in-block orders stay.
 
 ### DrawSelection
 

@@ -432,6 +432,17 @@ out update unchanged (1200). `tools/frame_search.py` (budget 6) reports a
 model gap; `tools/mutation_search.py` (all kinds, 300 variants) raises
 nothing.
 
+2026-12-20 (strict 1200 of 1312, all 360 aligned): by
+[CROSS_JUMP.md](compiler/CROSS_JUMP.md#the-rule)'s branch-target row, VC6
+keeps the copy written last. Here that is the negative arm's out update, and
+retail keeps the positive arm's. Retail's negative-arm skip is a backward
+`jne` to +0x338. Written with the negative arm first (`if (!(p >= 0.0f))` or
+`if (p < 0.0f) ... else if (p < extent)`), the clip gives 1061 (319 of 360
+aligned) because the arm layout moves too. `p >= 0.0f && p < extent` /
+`else if (p < 0.0f && -extent > p)` gives 1200, the same jump. One shared
+out update after early returns gives 773. No form found keeps the positive
+arm first and also makes its copy the one kept. It stays.
+
 ## Naming
 
 The collaborators' field names are the canonical krusty2 ones:

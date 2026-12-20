@@ -53,6 +53,13 @@ body has retail's instructions, but VC6 keeps glyphWidth in a stack slot and
 srcY in esi where retail has the reverse, and forms the row offsets in other
 registers. Forms tried: [Near misses: forms tried](#near-misses-forms-tried).
 
+2026-12-20 (census 0.802, shift-normalised 0.746): the glyphWidth/srcY
+register and slot swap has no merged tail, so
+[CROSS_JUMP.md](compiler/CROSS_JUMP.md#the-rule) names no form. The
+loop-close scan (a `jcc` out of a loop then a `jmp` back, PlaceNear's
+do-while shape) finds retail's loop bottoms in ours (3 each). No new lever;
+it stays.
+
 ### DrawText4444
 
 `0x0050b400`, near miss: strict 398 of 758 bytes, 187 of 218 instructions
@@ -63,11 +70,21 @@ the six top declarations: [Near misses: forms tried](#near-misses-forms-tried).
 398. Here and in DrawText1555, `GetRect()` and the RectWidth/RectHeight
 accessors written in place are worse.
 
+2026-12-20 (census 0.754, shift-normalised 0.698): as DrawTextInto. No
+merged tail, and the loop-close scan (a `jcc` out of a loop then a `jmp`
+back, PlaceNear's do-while shape) finds retail's loop bottoms in ours (3
+each). It stays.
+
 ### DrawText1555
 
 `0x0050b700`, near miss: strict 398 of 758 bytes, 187 of 218 instructions
 aligned (re-measured 2026-12-07); the same shape and the same difference as
 DrawText4444.
+
+2026-12-20 (census 0.754, shift-normalised 0.698): as DrawText4444. No
+merged tail, and the loop-close scan (a `jcc` out of a loop then a `jmp`
+back, PlaceNear's do-while shape) finds retail's loop bottoms in ours (3
+each). It stays.
 
 ### LayoutText
 

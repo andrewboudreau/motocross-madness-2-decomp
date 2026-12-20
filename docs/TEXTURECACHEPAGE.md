@@ -232,3 +232,10 @@ applies: the copy written last survives wherever it is laid out. The rule
 does not decide the layout, and every placement of that copy listed above
 (after the loop, in an else arm, behind `failed:` or `goto upload`) has been
 compiled: 466 at best. Nothing new to try from the rule.
+
+2026-12-20 (census 0.954): the loop-close scan over the group D rows finds
+retail's `jle; jmp top` bottom only here, and ours closes with `jg top`.
+PlaceNear's lever (a do-while walk written as `while`, with an entry test
+VC6 folds) does not apply: the second loop is already a `while`, its entry
+test `sourceSide > 0` is not known, and the do/while forms above score 293.
+It stays.

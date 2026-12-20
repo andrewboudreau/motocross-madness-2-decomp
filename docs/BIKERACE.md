@@ -203,6 +203,10 @@ retiring the race camera views for `KrustyBikeCamera` swapped them again
 vector-length squares swapped them again (13394) and its shared `length`
 local moved them back (13400).
 
+2026-12-20 (census 0.995): `tools/register_web.py --all-r` finds point swaps
+only (eax, ecx and edx at +0x19d, +0x1c9, +0x280, +0x17b4), and this row is
+a declaration-count sentinel (13400/13428, unchanged). R confirmed.
+
 ### Tick
 
 Slot 10 `0x0041d2b0`, exact: the message buffer is `char[0x100]` (only 0x80
@@ -262,6 +266,17 @@ place of `AimCamera(caster); return;` scores 0.642 but has 266 instructions
 for retail's 276 (one call copy fewer), not kept; an explicit
 `AimCamera(...); return;` at the racers exit 0.570. `tools/mutation_search.py`
 (all kinds) raises nothing.
+
+2026-12-20 (strict 313 of 887): the loop-close scan finds ours closing both
+do-while scans `je`/`jmp` (+0x15b, +0x232) where retail closes the racers
+loop with `jne` and falls into its own AimCamera copy. PlaceNear's while
+lever needs a test at the loop top, and these loops test at the bottom.
+Writing both as `for (;;)`/`while (1)` with a closing `break` gives the same
+code (313). Retail keeps `caster` in the third argument slot and pushes it
+from memory at all three call sites. The `objects` parameter as the flag (in
+place of `caster`) is unchanged at 313. That with an explicit
+`AimCamera(objects); return;` after the racers loop gives 114 of 893.
+`int caster = 0;` at the top gives 313. It stays.
 
 ### OnControlPress
 
@@ -341,6 +356,10 @@ Tried for the swap (2026-12-19), none above 2979:
 - `tools/decl_shift_scan.py` k = 0..63: flat, never exact, so it is not a
   declaration-count tie;
 - `tools/mutation_search.py` (300 variants, 64 sites): no gain.
+
+2026-12-20 (census 0.998, shift-normalised 0.999):
+`tools/register_web.py --all-r` puts every register on its own partner (849
+of 885 aligned). The two scheduling differences above remain. R confirmed.
 
 ### RecordFrame
 
