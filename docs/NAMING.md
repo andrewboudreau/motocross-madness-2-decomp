@@ -7086,3 +7086,68 @@ and the generic parameters were checked against their callers. Renamed: 0.
   ledger already gives (LoadingDlg's store at 0x00451245, MultiPlayerDlg's
   three stores at 0x004f48ae..0x004f48d8, Game's file handle and
   ~DrawableCube's frees). The rest are fixed by the `.bss` order.
+
+## Naming audit (2026-12-20)
+
+This pass audited existing names against retail rather than naming
+placeholders. It covered three sources: `tools/check_signatures.py`,
+identifiers built from an offset or an address that `config/placeholders.json`
+does not list, and tier-3 rows whose evidence has since grown. A name was
+replaced only where the decoded body and its callers show it is wrong or
+says nothing.
+
+`check_signatures.py` finds no `const` pointer parameter stored through
+(636 functions). Its 9 stack-byte rows are the virtual-base constructors'
+hidden most-derived flag (Bike, CollisionCharacter, D3DIMSoultreeCharacter,
+KrustyBike, Character, the three SoultreePhysics classes and Vehicle), which
+`tests/test_check_signatures.py` accounts for. Its `--all` rows (written
+non-`const` pointers) were mapped to their source parameter names. Every
+input-like name there (`source`, `from`, `pos`, `a`/`b` and so on) is an
+in-out value, a handle output or a taint false positive: the Pixtrans
+converters and CountLap never store through `source` or `from`. The one
+exception is `ReadSceneName`, [below](#renames-2026-12-20).
+
+Byte checks for each batch: `tools/build_game.py` links,
+`tools/sentinels.py` reports 7 unchanged, objproof finds every unit
+IDENTICAL or NAME-ONLY, and `tools/comdat_order.py --exe` on the game build
+still reports 76 of 93 runs and 346 of 412 adjacent pairs. Those counts
+depend on the build's object root
+([Placeholder ledger pass, game and UI](#placeholder-ledger-pass-game-and-ui-2026-12-20)),
+so 76/346 is this worktree's baseline at the base revision, rebuilt twice.
+
+### Renames (2026-12-20)
+
+| Old | New | Tier | Evidence |
+| --- | --- | --- | --- |
+| `BikeScale92` (Bike.cpp, static inline) | `BikeScaleByValue` | 2 | The body returns `v * k` component by component, by value; ApplyLeanCorrection's two scales use it. `92` names nothing. objproof: Bike.cpp IDENTICAL (inlined, no symbol). |
+| `g_BikeAISpeedTable_00566f74` (BikeAI.cpp, `.data` 0x00566f74) | `g_BikeAISpeedTable` | 2 | The name already gave the role (the racing line's target speeds, 3 engine classes x 200, passed to SimulateLookAhead's `speedTable`); the suffix only repeated the binding's VA. objproof: BikeAI.cpp NAME-ONLY; its three object and function pins repinned (sha256 only). |
+| `g_VehZeroVec3_005778c8` (Vehicle.h) | `g_VehYAxisVec3_005778c8` | 2 | 0x005778c8 is bound as Bike.obj's `kVec3YAxis` (Bike and VehicleReset bindings), and the declaration's own comment calls it the Y axis, so "Zero" misled. Nothing uses the declaration, and the comment that said "nothing reads" the two vectors now names them. objproof: the four Vehicle.h units IDENTICAL. |
+
+### Held back: the bytes moved (2026-12-20)
+
+These have the evidence for a name, but the rename changed the game build:
+
+- `SoultreeObject::SetFlag14c` / `ClearFlag14c` (0x004fdb40 / 0x004fdb50)
+  are `Hide` / `Show`. They store 1 / 0 in `hidden` (+0x14c), which
+  D3DIMSoultreeShadow's IsShadowVisible (0x0044690a) and NeedsShadowRender
+  (0x00446c43) test before drawing, and BonusObjectManager::Tick
+  (0x0048d18c) copies inverted into `subtreeDirty`.
+  D3DIMSoultreeObject::Enable calls ClearFlag14c, Disable reaches
+  SetFlag14c through ClearScreenRects, and BikeCamera's ShowSubject calls
+  ClearFlag14c. The rename reorders bikerace.obj's `??_R0`/`??_R3`/`??_R4`
+  (DemoDlg and VCRDlg swap) and dlgprocs.obj's (ChooseTCPMethodDlg and
+  TrackRecordDlg swap), and the pair count moves from 346 to 350.
+- Terrain's `g_terrainToggle314` is the F9 freeze of the visibility camera
+  (OnControlPress 0x0050887b flips it and copies the current camera into
+  `g_terrainSharedState`; PrepareGeometry 0x00507706 then uses that copy).
+  `g_terrainToggle718` is the "2" key's terrain switch (Render3D 0x00506220
+  and PrepareGeometry 0x00507616 return at once while it is 0). Load's
+  parameter `field0xc40` is the `lightManager` argument: it sets
+  `hasLightManager` and is stored in `lightManager` (+0xc40, 0x00505ac1).
+  Renaming the parameter alone flips bikerace.obj's RTTI order through
+  Terrain.h (346 to 350). Renaming the `.bss` global also moves Terrain.obj's
+  `.bss` (size 820 to 824), the effect [measured before](#fixed-by-retail-but-kept-bss-order).
+- `g_BikeAIFilter_00577ac0` eases the AI's lean toward +1 or -1 in the air
+  (SimulateAIFrame), but it is a `.bss` object beside BikeAI.obj's
+  `g_ObstacleDebug*` statics, and any rename moves them (their offsets
+  72 -> 48 and so on).

@@ -11,9 +11,10 @@
 
 struct VehBlock7 { float f[7]; };   // seven floats; nothing uses them
 
-// Two vectors nothing reads: the first is zero, the second the Y axis.
+// Bike.obj's copies of Math3D.h's kVec3Zero and kVec3YAxis (bound at these
+// addresses); nothing uses these two declarations.
 extern Vec3 g_VehZeroVec3_005778a8;
-extern Vec3 g_VehZeroVec3_005778c8;
+extern Vec3 g_VehYAxisVec3_005778c8;
 
 // Views of the vehicle's collaborators: each declares only what the vehicle's code
 // touches.

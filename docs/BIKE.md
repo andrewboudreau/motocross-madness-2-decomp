@@ -489,7 +489,7 @@ and front locals give retail's register pair.
 [MATCHING.md](MATCHING.md#vehicle-and-bike-round-out)
 has the shapes: the lean error goes through a float local (retail stores
 leanError before reserving `_finite`'s argument), RotateAboutPoint takes the
-pivot first, the scales go through the by-value BikeScale92, BikeCancelToward
+pivot first, the scales go through the by-value BikeScaleByValue, BikeCancelToward
 reads each delta from scratchVector2 by reference, and the negative-side clamp
 is `0.0f > n`. Tried, no better: BikeAbsRef in the condition, az/ay/ax locals,
 an explicit t/r scale.

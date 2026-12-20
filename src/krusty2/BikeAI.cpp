@@ -1181,7 +1181,7 @@ extern float g_TrackSearchAhead;
 
 // Target speeds along the racing line, 200 entries per engine class; only
 // SimulateAIFrame uses them.
-float g_BikeAISpeedTable_00566f74[3][200] = {
+float g_BikeAISpeedTable[3][200] = {
     {
         39.4245491f, 44.388916f, 29.1987095f, 31.4544601f, 33.5318718f, 34.4197083f, 35.3968506f, 35.9044495f,
         21.9302959f, 36.5116463f, 36.8123817f, 37.1613426f, 37.3785553f, 37.6209946f, 37.7651558f, 37.9503746f,
@@ -1438,7 +1438,7 @@ int KrustyBike::SimulateAIFrame(float dt)
                           &bodyForward, &bodyUp, dt, dt, race->raceTerrain, &airborneOut,
                           &impact, probeSegment, &lookAheadFrontTravel, &lookAheadRearTravel,
                           &frontWheel->inContact, &rearWheel->inContact, &aiPath,
-                          g_BikeAISpeedTable_00566f74[engineClass], aiLineOffset, avoidNearOnly);
+                          g_BikeAISpeedTable[engineClass], aiLineOffset, avoidNearOnly);
     worldAngularVelocity = -CrossProduct(lookAheadFrontVelocity - velocity, bodyForward) * 0.2857f;
     angularVelocity = modelNode->WorldToLocalDirection(worldAngularVelocity);
     linearSpeed = BikeAILength(velocity);

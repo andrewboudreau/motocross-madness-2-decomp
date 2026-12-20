@@ -96,7 +96,7 @@ bare ret (`0x0040d0c0`, `0x0040d0e0` and `0x0040d100` before SafeNormalize,
 `0x0040d1e0` after it, and `0x00414350` after the Math3D set). Their addresses never
 appear in the code, so their type and identity are unknown; `Vec3`, whose user
 constructor is empty, gives the same initializers. The speed table
-`g_BikeAISpeedTable_00566f74` holds the three initialised rows of retail's .data
+`g_BikeAISpeedTable` holds the three initialised rows of retail's .data
 (tier 1).
 
 ### PredictPathMotion

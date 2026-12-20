@@ -35,7 +35,7 @@ SYMBOL = ('?SimulateLookAhead@@YAHPAUVec3@@000PAM000MMPAVTerrain@@PAE1PAVCollisi
           'PAUBikeAIRacingLine@@1MH@Z')
 SOURCE = 'src/krusty2/BikeAI.cpp'
 TRACK_GAME = 0x0056e26c
-SPEED_TABLE = 0x00566f74           # g_BikeAISpeedTable_00566f74[3][200]
+SPEED_TABLE = 0x00566f74           # g_BikeAISpeedTable[3][200]
 FAST_TABLE_INITS = (0x00460ae0, 0x00460bb0)
 QUERY_GROUND = 0x00507c10
 SET_TRANSFORM = 0x00435830

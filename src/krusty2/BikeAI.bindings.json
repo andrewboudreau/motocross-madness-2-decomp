@@ -117,7 +117,7 @@
   "?SimulateLookAhead@@YAHPAUVec3@@000PAM000MMPAVTerrain@@PAE1PAVCollisionObject@@11PAH5PAUBikeAIRacingLine@@1MH@Z": "0x0040eca0",
   "?UpdateWheelRampLevels@Vehicle@@QAEHXZ": "0x00529280",
   "?WorldToLocalDirection@SoultreeObject@@QAE?AUVec3@@ABU2@@Z": "0x004fd710",
-  "?g_BikeAISpeedTable_00566f74@@3PAY0MI@MA": "0x00566f74",
+  "?g_BikeAISpeedTable@@3PAY0MI@MA": "0x00566f74",
   "__real@4@3ffbb22d0e0000000000": "0x00550b28",
   "__real@4@3ffc8000000000000000": "0x0055080c",
   "__real@4@3ffd9247450000000000": "0x00550ba4",

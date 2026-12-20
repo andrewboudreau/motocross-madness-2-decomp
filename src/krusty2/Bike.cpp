@@ -1927,7 +1927,7 @@ static inline void BikeCancelToward(float* value, const float& delta)
 
 // v * k, component by component.
 //! codegen: by value, for ApplyLeanCorrection's scales -> BIKE.md#applyleancorrection
-static inline Vec3 BikeScale92(const Vec3& v, float k)
+static inline Vec3 BikeScaleByValue(const Vec3& v, float k)
 {
     Vec3 r;
     r.x = v.x * k;
@@ -1979,8 +1979,8 @@ void Bike::ApplyLeanCorrection(const Vec3* worldDir, const Vec3* point)
                 || ((localAxis.y < 0.0f) ? -localAxis.y : localAxis.y) > 0.001f
                 || ((localAxis.x < 0.0f) ? -localAxis.x : localAxis.x) > 0.001f) {
                 modelNode->RotateAboutPoint(*point, localAxis, leanError);
-                Vec3 scaled = BikeScale92(localAxis, leanError);
-                scratchVector2 = BikeScale92(scaled, invStepTime);
+                Vec3 scaled = BikeScaleByValue(localAxis, leanError);
+                scratchVector2 = BikeScaleByValue(scaled, invStepTime);
                 BikeCancelToward(&angularVelocity.x, scratchVector2.x);
                 BikeCancelToward(&angularVelocity.y, scratchVector2.y);
                 BikeCancelToward(&angularVelocity.z, scratchVector2.z);
