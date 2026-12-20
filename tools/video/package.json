@@ -1,0 +1,9 @@
+{
+  "name": "mcm2-video",
+  "private": true,
+  "description": "Narrated videos of the slide decks (tools/video/README.md)",
+  "type": "module",
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

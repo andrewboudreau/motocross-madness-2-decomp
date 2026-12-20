@@ -1,0 +1,87 @@
+{
+  "title": "Motocross Madness 2: Zero to Hero",
+  "deck": "zero-to-hero",
+  "voice": {},
+  "lines": [
+    {
+      "slide": "cover",
+      "text": "Welcome. This video walks from what Motocross Madness 2 is, all the way down to how the decompilation proves its reconstructed C++ matches the retail executable byte for byte. Everything about the internals comes from the project's docs. Most names are reconstruction names, not the original symbols, and I'll say where the evidence is thin. The path at the top is the real source folder, recovered from file-name strings inside the executable."
+    },
+    {
+      "slide": "agenda",
+      "text": "Each lap builds on the last. We start with the game a player sees, then the shape of the binary, and then go down layer by layer: architecture, the object model, the world, the vehicle, and the game systems. The last lap is the decompilation itself: how you prove that reconstructed C++ is the original."
+    },
+    {
+      "slide": "the-game",
+      "text": "The game came out on May twenty-fifth, 2000, in North America. The designers were Robb Rinard and Stephane Roncada, a pro Supercross racer who designed the Supercross tracks. Glenn O'Bannon was lead programmer on physics and gameplay, and Mark DeSimone was technology lead. He built the eco-system that places tens of thousands of trees and shrubs by rules. The goal was to get past the fantasy barrier and reach racing fans beyond motocross. Computer Gaming World named it the best racing game of 2000."
+    },
+    {
+      "slide": "the-binary",
+      "text": "Before reading any function, the executable itself tells a story. Its Rich header shows 197 C++ objects compiled with Visual C++ 6, build 8447. Optimize for speed, without the Pentium Pro flag, is the only compiler setting that matches every calibration target. Debug asserts and allocation tags embed source file paths, which recovered the original folder name: krusty2. Krusty is also the prefix of KrustyBike, KrustyUI and KrustyVCR. And the files were linked in alphabetical order, which is the single most useful fact for deciding which source file a function came from."
+    },
+    {
+      "slide": "layers",
+      "text": "The run-time type information gives us the inheritance chains directly, so this layering is solid evidence, not guesswork. A portable layer defines abstract services: Game, RenderTarget, TextureMap, VideoCard, InputDevice, SoundInterface, Camera and ControlInterface. Each has a PC subclass that does the Windows and DirectX work, and the game itself, TrackGame, derives from PCGame. A curiosity: DirectDraw isn't imported from ddraw dot dll at all. It comes from blade dot dll, which calls itself the Microsoft Blade Software Rasterizer."
+    },
+    {
+      "slide": "boot",
+      "text": "WinMain wraps everything in structured exception handling. PCGame's startup maps the Renderer setting to a device, enumerates the displays, and re-profiles a display driver whose saved profile is stale; that test checks whether ten 256 by 256 textures fit. The Game initializer creates two root objects, the sound interface and the texture manager, and a debug overlay only when a hidden TestKey registry value is set. It also seeds the random number generator from the CPU's timestamp counter. Then TrackGame's virtual functions do the game's own work: startup checks, mounting ten resource archives, and building the scene, audio, collision, input, the menus and the event manager."
+    },
+    {
+      "slide": "frame",
+      "text": "The architecture is classic for the year 2000: a PeekMessage loop that calls one virtual tick per iteration. The update step measures time with the timestamp counter and stores the scaled delta as the frame time. Update and render are both virtual calls sent down the GameObject tree, which comes next. The render step times each phase, including the wait for the page flip, and feeds the debug overlay's profiler and memory pages."
+    },
+    {
+      "slide": "object-tree",
+      "text": "This is the spine of the engine. BaseObject is a tiny reference count in the style of COM, and all six of its functions match the compiler's output byte for byte. GameObject adds a tree. Update, rendering, input and network messages are all virtual calls that walk this tree. Every constructor appends its class name to a string, so an object can be found by class name while the game runs. KrustyBike reaches GameObject as a virtual base through the Vehicle chain, which is why it has three virtual function tables."
+    },
+    {
+      "slide": "memory",
+      "text": "Memory accounting mattered on 64 megabyte machines. A stack of fifteen memory tags labels every allocation: 3D objects, audio, the race, collision, the debug overlay, the eco-system, particles, the quad tree, the scene, shadows, the sky, startup, terrain, the texture cache and the user interface. A block allocator pools forty-byte blocks, and an age manager is the cache-eviction policy shared by terrain, the eco-system and textures. One consequence for the decompilation: the debug allocator takes the source file and line number, and those line numbers are compiled into the code. So each reconstructed file has to put every allocation on its original line."
+    },
+    {
+      "slide": "terrain",
+      "text": "The terrain is a grid of nodes. Each block holds 17 by 17 eight-byte samples, compressed with LZW when that's smaller. Heights pass through a non-linear curve: zero maps to zero, and 255 maps to 256 squared minus one. Nodes subdivide by screen-space error across nine levels, pin their edge vertices to their neighbours to avoid cracks, and free their GPU buffers when the age manager evicts them. Ray casts against the height field use hand-written assembly. Collision uses a separate quad tree, and visibility uses another, with sphere-in-frustum tests."
+    },
+    {
+      "slide": "ecosystem",
+      "text": "The team said Mark DeSimone's eco-system manages tens of thousands of trees, bushes and shrubs, placed by rules to make forests and deserts. The decompilation shows how. Species are defined in dot E S T files. Instances come from a placement bitmap, from stored data decoded with a running XOR key, or from an automatic generator. The generator weighs slope and altitude through a table of the normal distribution, and samples the green channel of probability images. A billboard is drawn when its radius times its scale, over its depth, is greater than two."
+    },
+    {
+      "slide": "textures",
+      "text": "Textures pass through four stages. The TGA reader understands 34 format codes, and fourteen of them are compressed with a variable-width LZW decoder. A pixel translator converts between the engine's pixel formats, downsamples and dithers, and a color mapper builds 16-bit palette tables. The texture manager packs small textures onto 256 by 256 cache pages within a budget that the race loader sizes from video memory. The model system is called Soultree. It loads models through the parameter-block reader, with levels of detail and modifiers like the rider morph and the ghost rider."
+    },
+    {
+      "slide": "physics",
+      "text": "The physics core uses a fixed-step accumulator, so the simulation stays stable at any frame rate. It counts how many whole steps fit in the elapsed time, keeps the remainder, and caps the count per frame. If less than one step has passed, it runs a single shorter step instead. Gravity is 32.2 in the selective gravity model. Reading that as feet per second squared is an inference. Loading a vehicle sets a maximum lean of 40 degrees and a maximum lean rate of 120 degrees per second, and builds a gearbox from the powertrain."
+    },
+    {
+      "slide": "bike-anatomy",
+      "text": "Loading a bike is one of the big loaders, almost seven kilobytes of code. It sets the load weight to 165 and a side-lie threshold of the cosine of five degrees. It builds the rider as a Soultree character, and adds the handlebars, two wheels with a rotating rear shock and an inline front shock, each with a tire. It attaches dust, dirt-chunk and steam emitters, and sets three contact points: the two bar ends and one on the model. The vehicle loader adds the gearbox, smoothers, a spark emitter, steering, and the crash callbacks."
+    },
+    {
+      "slide": "camera-ai",
+      "text": "The camera stack is a six-deep inheritance chain, and a shadow camera also derives from the PC camera for terrain shadows. The follow camera keeps eased values that move toward their targets a little each frame, which gives the smooth chase feel. The AI code contains landing and jump prediction, obstacle queries, a racing-line builder, and a seventeen-kilobyte look-ahead that simulates the bike forward. Separately, procedural cars drive scene vehicles along Hermite curves, with steering clamped to thirty degrees either way."
+    },
+    {
+      "slide": "race-lifecycle",
+      "text": "The event manager owns the race lifecycle. It loads the track's environment and scene data, then creates the race object for the mode: a quarry event, or a national race that adds runway lights. Races end at a hard cap of 315 seconds, or by each mode's finish rules, with 30 or 120 second grace periods online. Replays save to the Record folder, named by scene, racer, date and time, and ghost runs save their own files. The podium uses its own model, motions and a crowd loop. Pro Circuit is the career mode, where the designers said the goal is to keep your cash flow above zero."
+    },
+    {
+      "slide": "replays-net",
+      "text": "The VCR hands recording and playback to a worker thread, with eleven events and a 256-slot ring. Replay files can live in memory, in hundred-kilobyte blocks, or on disk. A replay file starts with M C M V C R and version 2.0, followed by eleven racer records: up to ten AI opponents plus the player. Networking wraps DirectPlay 4 with its lobby interface, with room for up to seven players, and a separate interface reports scores to the MSN Gaming Zone."
+    },
+    {
+      "slide": "audio-input",
+      "text": "The team said they invented recording techniques to capture real motocross engines, so that the sound feels like riding in a pack. In the code, the race sound sorts eleven channels by distance to the camera, and gives the nearest four full engine voices. The sound interface wraps DirectSound with a 3D listener, and checks for EAX 1.0. On input, there are keyboard, mouse and joystick devices on DirectInput. The control interface manages up to eight joysticks, with twelve named force-feedback effects, and the menus support up to four users at once."
+    },
+    {
+      "slide": "data-formats",
+      "text": "A quick map for modders. The ten resource archives are managed by a resource manager. The parameter-block reader reads I N I style sections, with key equals value lines or comma rows of up to sixteen values, and booleans written as true, false, on, off, yes or no. A second parser reads tag-style lists. The file stream can read a whole file or a slice of an archive, and decodes some files with a running XOR key."
+    },
+    {
+      "slide": "decomp-method",
+      "text": "Finally, how you prove reconstructed code is the original. Exact means every byte in a function's extent matches once relocations are resolved, and every relocation must be backed by a bindings file that maps symbols to retail addresses. Constants are checked to point at the right values. Visual C++ 6 itself is the authority: nothing counts that only another compiler accepts. To work out which source file a function belongs to, the project combines independent clues: file-name strings, the alphabetical link order, and the order of static initializers. Today, about three quarters of the game's code bytes match exactly, and every function that doesn't has a recorded reason."
+    }
+  ]
+}

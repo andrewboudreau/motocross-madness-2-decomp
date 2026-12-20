@@ -27,3 +27,7 @@ toolchains/
 /generated/
 .claude/settings.local.json
 _site/
+
+# Local secrets (ElevenLabs key for tools/video); never commit
+.env
+tools/video/node_modules/
