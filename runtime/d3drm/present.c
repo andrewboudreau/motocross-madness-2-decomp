@@ -454,6 +454,7 @@ static void Present(EmulatedPrimary* self)
     FixedClockFrame();
     RunAutoRaceTick();
     LogFrameState();
+    WatchFrame();
     PresentFrame(self);
 }
 

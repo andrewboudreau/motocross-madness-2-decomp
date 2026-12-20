@@ -77,6 +77,12 @@ DWORD FixedClockFrames(void)
     return s_clockFrames;
 }
 
+/* The fixed clock's time, without counting a call (watch.c logs it). */
+DWORD FixedClockTime(void)
+{
+    return s_clockNow;
+}
+
 /* ---- game symbols ----
  *
  * A source build is read through the mcm2.map beside it; retail through the
@@ -330,6 +336,42 @@ static void FormatState(char* line, BYTE* game)
             LogRacer(line + strlen(line), ai[i]);
         else
             strcat(line, " | none");
+    }
+}
+
+/* A short description of what the game is showing, for watch.c's state
+   column: "M<menu>" with " R" while a race view exists (" Rb" while UI
+   interaction is blocked or several players race), or "-" before the game
+   object exists. */
+void DescribeGameState(char* out, int size)
+{
+    static BYTE** s_trackGame;
+    static int s_resolved;
+    BYTE* game;
+    BYTE* ui;
+    BYTE* event = NULL;
+    int i;
+
+    lstrcpynA(out, "-", size);
+    if (!s_resolved) {
+        s_resolved = 1;
+        s_trackGame = (BYTE**)GameSymbol("?LpGame@@3PAVTrackGame@@A");
+    }
+    if (!s_trackGame)
+        return;
+    __try {
+        game = *s_trackGame;
+        if (!game || !(ui = AT(game, TRACKGAME_UI, BYTE*)))
+            return;
+        for (i = 0; i < TRACKGAME_EVENT_COUNT && !event; i++)
+            event = AT(game, TRACKGAME_SUPERCROSS_EVENT + 4 * i, BYTE*);
+        _snprintf(out, size, "M%d%s", AT(ui, UI_CURRENT_MENU, int),
+                  !event || !AT(event, EVENT_RACE_VIEW, BYTE*) ? ""
+                  : AT(game, TRACKGAME_UI_BLOCKED, int) || AT(game, TRACKGAME_PLAYER_COUNT, int) != 1
+                  ? " Rb" : " R");
+        out[size - 1] = 0;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        lstrcpynA(out, "fault", size);
     }
 }
 

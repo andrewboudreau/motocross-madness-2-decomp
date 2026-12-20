@@ -29,6 +29,7 @@ void LogLine(const char* format, ...)
 void FixedClockFrame(void) {}
 void PortedAutoRaceTick(void) {}
 void LogFrameState(void) {}
+void WatchFrame(void) {}
 
 static int s_failures;
 

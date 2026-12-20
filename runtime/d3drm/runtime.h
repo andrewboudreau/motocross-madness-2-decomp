@@ -19,9 +19,14 @@ int FixedClockEnabled(void);
 DWORD FixedClockNow(void);
 void FixedClockFrame(void);
 DWORD FixedClockFrames(void);
+DWORD FixedClockTime(void);
 DWORD GameSymbol(const char* decoratedName);
 void PortedAutoRaceTick(void);
 void LogFrameState(void);
+void DescribeGameState(char* out, int size);
+
+/* watch.c: memory watch, poke and data breakpoints (MCM2_WATCH, MCM2_POKE). */
+void WatchFrame(void);
 
 /* present.c: emulated 16-bit full screen. */
 int EmulatesFullscreen(void);
