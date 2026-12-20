@@ -123,6 +123,11 @@ compare or the stores instead:
 - Moving the picker into the unit (2026-12-07) left it at 259 with the same
   resolved digest.
 
+2026-12-20 (R): `tools/register_web.py` finds every register on its own
+partner (76 of 78 aligned); shift-normalised 0.978, all 10 jumps on
+target. The 2 differing instructions are the join block's order, which the
+forms above do not move. Confirmed.
+
 ### TrackGameViewOwner::AnnounceFollowedRacer
 
 `0x004a9f90` is a `for` loop whose increment is the iterator call, with a

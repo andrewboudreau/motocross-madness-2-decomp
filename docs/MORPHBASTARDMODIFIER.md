@@ -149,6 +149,10 @@ section 2). That scan covers prepended typedefs only. Local declarations
 are another lever: two extra ones move four of
 [ControllerAngles](#controllerangles)' product sums.
 
+2026-12-20: shift-normalised 0.844 against the census 0.893 (32 of 38
+jumps on target). The m[3][0] operand order is the indirect-word order VC6
+fixes; no new form. Stays.
+
 ### ControllerAngles
 
 `0x004a3c80..0x004a4ba5`, 3878 bytes (not 2340), `ret 0x44`: 3137 of 3878
@@ -299,6 +303,10 @@ Compiled behind 0..63 prepended typedefs, ControllerAngles has the same
 code at every count ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md)
 section 2). Two extra declarations in the function do move four of its
 product sums (above); only prepended typedefs were scanned at file scope.
+
+2026-12-20: shift-normalised 0.934 against the census 0.948 (21 of 21
+jumps on target), so the gap is in-block x87 form (`fstp` and memory
+operands against `fst` and stack copies). No new form; stays.
 
 ### ModifyMesh
 

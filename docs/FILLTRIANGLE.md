@@ -58,3 +58,8 @@ Reproduce:
 PYTHONPATH=. python tools/match_one.py src/krusty2/FillTriangle.cpp 0x461e60 1636 ShadowFillTriangle -q
 PYTHONPATH=. python tools/match_one.py src/krusty2/FillTriangle.cpp 0x461d60 251 "??0ShadowEdge" -q
 ```
+
+2026-12-20: shift-normalised 0.670 against the census 0.700 (29 of 43
+jumps on target). Not a cross-jump case: the three span fills are inlined
+copies that both builds keep apart; each differs only in which register
+takes the block count's `lea`. No new form; stays.

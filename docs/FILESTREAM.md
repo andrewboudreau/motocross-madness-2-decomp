@@ -221,6 +221,14 @@ Forms tried:
   with the skip cases first fails to compile without braces around the
   case (C2360) and was not measured.
 
+2026-12-20: `tools/shift_score.py` gives 0.728 against the census 0.771
+(22 of 37 jumps on retail's targets), so no code shift hides a gain. The
+2026-12-19 cross-jump form above already gives retail's jump target; what
+is left is the origin/offset ebx/ebp swap. Backward branches, 5 in retail
+and 6 in ours: the loops close alike (+0x49, +0x198, +0x222); the extra one
+is that failed-read `je` (+0x21f) back to the earlier `return -1` copy,
+the diagnosed cross-jump, not a loop form. No new form; stays.
+
 ### Read
 
 `0x00461640`, near miss: 545 of 663 bytes strict, 663 compiled (re-measured
@@ -268,6 +276,12 @@ Forms tried:
   around one `return count` gives 545 (VC6 still keeps the later copy).
   The empty-buffer branch before the buffered one changes the layout (50
   of 678).
+
+2026-12-20: shift-normalised 0.947 against the census 0.931, every jump
+(24 of 24) on retail's target: the gap is the one decoded-read tail that
+survives. By CROSS_JUMP.md's branch-target row VC6 keeps the copy written
+last; retail keeps the first, and the three arrangements measured on
+2026-12-19 cover the orders that keep the code readable. Stays.
 
 ### Write
 
@@ -335,6 +349,11 @@ Forms tried:
   `textMode += (textMode + 3) ^ c` and an uncast `0xfa`. Worse: the seed just
   before the strcat (248), and the `headerSize` store (201) or the
   `fileEncoded`/`headerSize` pair (192) moved after the seed.
+
+2026-12-20 (R): `tools/register_web.py` finds every register on its own
+partner (102 of 103 aligned), and the shift-normalised score is 0.986:
+the two differing instructions are one block's order. Confirmed; nothing
+new to try.
 
 ### GetFileTimes
 

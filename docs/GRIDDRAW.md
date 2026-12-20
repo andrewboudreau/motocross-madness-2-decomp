@@ -159,6 +159,13 @@ dx/dz locals shared by the u, ny and packed terms give 744; the operand
 order of the index and origin sums, and ten more packed-word spellings
 (`* 65536` distributed or not, `- gz + z`, `x + -gx`), leave 1069.
 
+2026-12-20: shift-normalised 0.886 against the census 0.867, the largest
+rise of any registry row (+0.019): retail's three extra key instructions
+shift the tail. Retail builds the key as `((gx << 16) - gx + x) << 16`,
+a multiply of gx by 0xffff that equals `(x - gx) << 16` modulo 2^32; no
+spelling measured gives VC6 a 0xffff product, and none a person would
+write. Stays.
+
 ### FindEdgeNeighbours
 
 Writes each link as x0, z0, x1, dir0, z1, dir1. Other orders, or
@@ -218,6 +225,10 @@ them; retail keeps both, so x steps inside the body), three
 triangles/prevTriangles initialisations and the origin taken from x/z.
 2026-11-28: the centreY store ahead of the two running-total updates is
 worse (405 of 1585).
+
+2026-12-20: shift-normalised 0.843 against the census 0.876 (29 of 38
+jumps on target). The minY/maxY order and the dead `vertexStart * 32`
+store are the items above; no new form. Stays.
 
 ### DrawableGridNode::RebuildWholeNodeBuffers
 
@@ -316,6 +327,23 @@ the x branch (`fld [ecx+0x68]; fsub [edx+0x168]` +0x9d) and, in the
 below-minimum arm, spills bx and squares ax first (`fstp [esp+0x10]; fld
 st(0); fmulp` +0x2b). The variant only lines up the stack-relative shapes:
 its `fld st(0); fmulp` squares bx where retail's squares ax.
+
+2026-12-20, by [SHRINK_WRAP.md](compiler/SHRINK_WRAP.md) and
+[CROSS_JUMP.md](compiler/CROSS_JUMP.md): retail pushes edi only after the
+coarse guard, which keeps its own epilogue (`fld [esp + 0x1c]; pop esi;
+add esp, 0x1c; ret 4`, +0x1d2), the delayed-push shape that another
+`return` prevents. Ours has a second return, the full error arm's
+`return distance;`. That return as `goto done;` to a label on the final
+return (a probe) gives retail's late `push edi` and the guard's epilogue:
+245 -> 251 of 314 aligned, strict 64 -> 80, 1090 bytes. The full arm and
+the simple path as one if/else around a single return (`appliedDrawDistance
+!= 0 && near2 != 0.0f && far2 != 0.0f`) also delays the push (strict 115)
+but merges the two 0xffff stores retail keeps apart (199 aligned); the
+simple path copied into the three arms is not merged (1328 bytes);
+`if (!coarse) { ... }` around the detail code changes nothing (64). Not
+applied: the goto only fixes the prologue (the x87 deltas and the
+grid/drawData registers stay), and no if/else-chain spelling without it
+was found.
 
 ### DrawableGridNode::TestBlockFrustum
 
@@ -417,6 +445,21 @@ Reordering the condition: `(size == 8 && corners == 0) || size == 16` 80
 (1743 bytes), `size == 16 || (size == 8 && corners == 0)` 78,
 `size == 16 || (corners == 0 && size == 8)` 74, `!corners` 73; all keep 43 jcc.
 Not kept.
+
+2026-12-20: not a cross-jump difference. In retail the size == 16 arms
+all end in jumps (`jmp 0x352`, the `!visible` arm `jmp 0x5d8`), so the
+`size <= 1` block follows them and falls into the subdivision; in ours
+the `b0` arm falls into the visible test, and the two `childMask = 0` arms
+and the `size <= 1` block are placed after the corner loops. The size == 16
+arms written `if (!visible) childMask = 0; else ...` (strict 87), `if
+(!data->b0) childMask = 0; else ...` (89) and both (66) leave that layout
+and the ebx/ebp roles (185 of 500 aligned against 186). Shift-normalised
+0.296 (15 of 41 jumps on target). Backward branches, 9 in retail and 6
+in ours: the five loop closings agree (corner loops `jl`/`jne`, clearing
+loops `jl`/`jne`, the parent walk's `jne`); retail's four others are this
+layout's jumps back (`je` +0x364 to the subdivision, `jne`/`je` +0x56f,
++0x59f, +0x5be to the visible switch), so no while/do-while/for change
+explains them. Stays.
 
 ### DrawableGridNode::UpdateLevelOfDetail
 
@@ -576,6 +619,11 @@ fcomp [edx]`) and nx/ny in ebx/edi.
 Compiled behind 0..63 prepended typedefs, `0x00483d40` has the same code at
 every count, so its difference is not a declaration-count effect
 ([OPERAND_ORDER.md](compiler/OPERAND_ORDER.md) section 2).
+
+2026-12-20: shift-normalised 0.595 against the census 0.691 (62 of 134
+jumps on target), so the gap is not a shift: retail's p1 reload before each
+axis's first-crossing compare changes every later block. No new form;
+stays.
 
 ### GridNode::FindLeaf
 

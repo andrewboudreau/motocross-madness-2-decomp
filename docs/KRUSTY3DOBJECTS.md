@@ -211,6 +211,10 @@ hides follow its first row. They are early `return 1` arms of the function's
 final value, and each early one keeps its own epilogue. That is what the
 `== 2` diagnostic gives as well, so the hide merges follow from the zero
 register, and no spelling of the hides is left to try.
+
+2026-12-20: shift-normalised 0.936, equal to the census (18 of 25 jumps
+on target). The 2026-12-19 cross-jump record stands: the hides' merges
+follow the zero register, which no spelling of the hides moves. Stays.
 ### NumberObjectManager::SetupDigits
 
 `0x0048bd00`: the local name table is declared after slot 8 and the racer

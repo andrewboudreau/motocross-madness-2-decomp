@@ -221,6 +221,10 @@ stores. BIKE.md lists the reset forms tried there.
 
 Emu case `kb_select_rider_pose`.
 
+2026-12-20 (R): `tools/register_web.py` finds every register on its own
+partner (589 of 718 aligned); shift-normalised 0.998, all 91 jumps on
+target. The 2 differing instructions are one block's order. Confirmed.
+
 ### UpdateRiderPose
 
 `0x0048eea0`, slot 102, overriding Bike's `0x00407440`. Not exact: 1396/2920
@@ -285,6 +289,11 @@ the trick tables `s_kbTrickLength` and `s_kbTrickFrame` ([Data](#data)) and
 blends four poses through `0x004a9050`
 ([BUILDING.md](BUILDING.md#four-pose-motion-blend)). Emu case
 `kb_update_rider_pose`.
+
+2026-12-20: shift-normalised 0.982 against the census 0.991 (137 of 144
+jumps on target). The trick-chain form of 2026-12-19 is in; the head-turn
+arms' retarget and hold blocks still merge the other way, as recorded
+above. No new form; stays.
 
 ### Constructor
 
@@ -378,6 +387,10 @@ arrays.
 
 The 168- and 84-variant sweeps are in its `targets.json` note.
 
+2026-12-20 (R): `tools/register_web.py` finds point swaps only (eax/edx
+at +0x7f and +0xb0, esi at +0x7f; 47 of 52 aligned); shift-normalised
+0.847. The sweeps above cover the expression spellings. Confirmed.
+
 ### UpdateWheelDriveForces
 
 `0x00491b70`. KbFloat passes linearSpeed and driveForceScale to the engine's
@@ -436,6 +449,11 @@ Tried:
   call with its multiplies, where retail's arm ends `add esp, 4` before
   the jump back), the same with `!=` 341; the tag case after the baja
   case 518/1324, with `!=` 475/1320.
+
+2026-12-20: shift-normalised 0.836 against the census 0.867 (16 of 24
+jumps on target). The 2026-12-19 cross-jump record stands: both builds
+home the query-call tail in the tag case, and the nationals call joins
+another copy because of its push schedule. Stays.
 
 ### SendStateDelta
 
@@ -502,6 +520,11 @@ Shapes that matter:
 - `scratchVector[1] += turnRate` and KbCopy before
   `state->angularVelocity.y += turnRate` make VC6 load turnRate first; a
   plain aggregate copy before `.y +=` gives the read-modify-write order.
+
+2026-12-20: shift-normalised 0.974 against the census 0.986 (48 of 52
+jumps on target). The 2026-12-19 cross-jump record stands: the record and
+network tests meet at a block with code, so the rule keeps the first copy,
+and retail keeps the end block. Stays.
 
 ### InterpolateNetworkState
 
@@ -615,6 +638,10 @@ the pose, lap and crash flag block has a copy per mode that differ only in
 throttleOn (`+0x478`), which the interpolating copy clears while a replay is
 paused. The pose values travel as bytes 0..255 (KB_BYTE_SCALE is the 1/255
 at `0x005511e4`; tier 3).
+
+2026-12-20: shift-normalised 0.972, equal to the census (245 of 252
+jumps on target). The poseBlend recompute and the `c` widening are the
+items above; no new form. Stays.
 
 ### AwardTrickScore
 

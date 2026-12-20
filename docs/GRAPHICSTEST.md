@@ -139,6 +139,10 @@ These scored lower:
 
 The last of these is the pointer local that made DrawBox exact.
 
+2026-12-20: shift-normalised 0.937 against the census 0.949 (8 of 9
+jumps on target). The cross product's operand order is the indirect-word
+order VC6 fixes whatever the written order; no new form. Stays.
+
 ### DrawBox
 
 `0x0047c270`, exact. The corners are moved through a pointer local

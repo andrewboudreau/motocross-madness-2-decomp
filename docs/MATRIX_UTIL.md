@@ -190,3 +190,7 @@ effect (docs/compiler/OPERAND_ORDER.md section 2).
 default, before the loop or after `count--` never fix the product (2
 differing instructions at best with the probe stores stripped).
 ```
+
+2026-12-20: shift-normalised 0.966 against the census 0.971 (3 of 3
+jumps on target): the one product's operand order, which VC6 fixes for two
+indirect words. Stays.

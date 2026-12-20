@@ -137,6 +137,10 @@ branch, so the ladder keeps the folded form. tools/decl_shift_scan.py on
 the current form gives 213 at every k = 0..63, so neither the ladder nor
 the spilled `block` is the symbol-arena tie-break.
 
+2026-12-20: shift-normalised 0.886 against the census 0.910 (50 of 53
+jumps on target). The gap is retail's fourth stage compare that nothing
+reads; no readable source keeps a compare VC6 folds, so stays.
+
 ### BindBlockTexture
 
 Slot 7 `0x0047d370`, exact. The record's index and own bits share one word,
@@ -211,3 +215,8 @@ first 258/263, with y cleared before x as well 260/263; y before x alone
 changes nothing (retail stores y first here too). The source pointer named
 before the test plus the copy-back 141/153 in all three spellings, 141/153
 with y first.
+
+2026-12-20: shift-normalised 0.445 against the census 0.524 (10 of 21
+jumps on target). The head pointer placed before the test is the
+code-placement difference measured above (4 jmps against 3); no new form.
+Stays.

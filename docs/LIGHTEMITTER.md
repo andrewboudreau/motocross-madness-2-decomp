@@ -242,6 +242,13 @@ What differs:
 - The frame is 0xa8 against retail's 0xac: 4 bytes, the size of that
   store's slot (inferred, not traced slot by slot).
 
+2026-12-20: its point site written as LightAny's now is (`Vector3
+toLight = Vector3(...); toLight = LightingNormalizedByConstructor(toLight);`)
+gives 544 -> 551 of 697 aligned but strict 244 -> 231 and 2279 bytes
+against 2232 (retail 2235); through Vector3Call 536 aligned. Not kept. The
+named `scale` of the ScaleCall helper ([Helpers](#helpers)) does not
+reach this worker, which normalises through the constructor helper.
+
 ## MSZoneInterface.cpp functions
 
 ### The lobby queries

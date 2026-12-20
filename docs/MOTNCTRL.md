@@ -87,6 +87,11 @@ A batch mutation search (2026-12-19) found nothing better in strict bytes:
 its best census score, `transforms` initialised before `poses` (0.900),
 is 500 of 1090 strict against the kept 505.
 
+2026-12-20 (R): `tools/register_web.py` finds web swaps of ebp, ebx, edi
+and esi (272 of 301 aligned), a callee-saved permutation; shift-normalised
+0.890. The mutation search of 2026-12-19 covers the declaration orders.
+Confirmed.
+
 ### SmoothStep
 
 Retail (`0x004a6cd3` in AdvanceMotion, `0x004a7711` in
@@ -222,6 +227,10 @@ expands them (3511 bytes). InterpolatePose made inline is expanded here too
 (3929 bytes, aligned 642), although its definition follows this function. The
 emu case (`character_slot7`) passes 1000 cases at 0x27f and 0x7f.
 
+2026-12-20: shift-normalised 0.436 against the census 0.593 (14 of 45
+jumps on target). The operator* call against the expanded Vec3 product is
+the inline boundary measured above; no new form. Stays.
+
 ### RotatePose
 
 `0x004a7dc0` (cdecl; AdvanceMotionInterpolated calls it when the angle is
@@ -255,6 +264,10 @@ Forms tried (476 unless noted):
 - A pointer API `Vec3* Vec3Normalize(Vec3*, const Vec3*)` (bound to
   `0x005087b0` for the trial): 448 with one named out local, 111 with two, 476
   with two bare blocks, 448 with the local at the top. Not kept.
+
+2026-12-20 (R): `tools/register_web.py` finds point swaps of eax and ecx
+and a web swap of edx (133 of 137 aligned); shift-normalised 0.964. The
+179 statement-move variants above cover the order. Confirmed.
 
 ### PoseRotation
 
@@ -350,6 +363,10 @@ calls InterpolatedUnitVector's out-of-line copy, which is not retail's
 341 aligned here but costs slot 7 (aligned 642) and the four-pose blend
 (3369 bytes).
 
+2026-12-20: shift-normalised 0.673 against the census 0.772 (6 of 10
+jumps on target). Retail's two out-of-line CharacterPose constructions come
+from InterpolatePose's inline expansion (above); no new form. Stays.
+
 ### BlendFirst4
 
 ApplyFourMotionBlendAtPhase's copy of [BlendFirst](#blendfirst), with the
@@ -393,6 +410,10 @@ On 2026-12-07 the nine sum temporaries above were kept;
 score as the base did (census 0.412, strict 98); natural operators under
 `__forceinline` expand (census 0.281, 2771 bytes); plain `inline` calls
 BlendFirst4 out of line at the second site.
+
+2026-12-20: shift-normalised 0.359 against the census 0.439 (9 of 14
+jumps on target). The seven constructed poses and the stored weighted
+sums are the frame difference measured above; no new form. Stays.
 
 ## Character two-motion pose blending
 

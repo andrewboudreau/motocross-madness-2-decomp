@@ -80,6 +80,11 @@ aligned, 888 bytes compiled (re-measured 2026-12-07), tagged
 texture from edi. The extent, the behaviour review and the forms tried are
 in [GUIMANAGER.md](#forms-tried-1).
 
+2026-12-20: shift-normalised 0.622 against the census 0.702 (19 of 28
+jumps on target). The ebx zero register and the 0xb0 frame are the open
+items listed under [Forms tried](#forms-tried-1); neither is a merged-tail
+choice, so CROSS_JUMP.md names no form. Stays.
+
 ### ToolTip::ShowControlToolTip
 
 `0x00486b10`, exact. The pointer branch copies the device's `POINT` and
@@ -107,6 +112,12 @@ aligned, equal size (re-measured 2026-12-07), tagged `//! nonmatching`.
 Retail materialises `device ? owner : 0` before the zero test; VC6 threads
 the ternary's null arm into it. The forms tried are in
 [GUIMANAGER.md](#forms-tried).
+
+2026-12-20: by [CROSS_JUMP.md](compiler/CROSS_JUMP.md#the-rule) this is
+not a merged tail: neither build duplicates a tail, and the difference is
+VC6 threading the ternary's null arm into the zero test. Shift-normalised
+0.846 (2 of 4 jumps on target). The forms below cover every arrangement of
+the two tests; stays.
 
 ## Shared caller connections
 

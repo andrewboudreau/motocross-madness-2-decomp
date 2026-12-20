@@ -426,6 +426,11 @@ Tried on 2026-12-07, none taken:
 - tools/decl_shift_scan.py on the plain store list in FollowCam.cpp gives
   511 at every k = 0..63, so that fill is not the symbol-arena tie-break.
 
+2026-12-20: shift-normalised 0.830 against the census 0.913 (no
+jumps): the census score's partial credit is above the exact-pair count.
+The single Vec3 copy of kVec3ZAxis and the slot-71 push placement are the
+forms recorded above; nothing new to try.
+
 ### FollowCameraTurn and FollowCameraTilt
 
 Slots 38 and 45 turn the yaw (wrapped to [-pi, pi]) and tilt the pitch
@@ -527,6 +532,11 @@ at 0x27f and 0x7f. Tried at the same time, none taken:
   but 213 aligned and 70 differing): more bytes fall in place by offset,
   fewer instructions line up.
 
+2026-12-20: shift-normalised 0.526 against the census 0.594 (12 of 14
+jumps on target). The difference is which of the two side crosses VC6
+expands (19 calls against 18), the inline budget's choice
+([INLINE_BUDGET.md](compiler/INLINE_BUDGET.md)). No new form; stays.
+
 ### FollowCamera::BuildOrientationBasis
 
 Slot 46 (`0x004654e0`) expands the two cross products of its up vector
@@ -602,6 +612,10 @@ separate result variable, the call's return value, D3DVECTOR casts and
 The canonical body needs no member-pointer or reference-cast workarounds.
 The state-5 distance is `dz*dz + dx*dx + dy`: the y delta is not squared in
 retail.
+
+2026-12-20 (R): `tools/register_web.py` finds every register on its own
+partner (1006 of 1036 aligned); shift-normalised 0.999, all 91 jumps on
+target. The 4 differing instructions are in-block order. Confirmed.
 
 ### FollowCamera::RefreshCachedTarget
 
@@ -776,6 +790,11 @@ shared WriteRelativePositions call, and `raceView` copied into a
 `BikeRace* view` local for that call, both 313.
 0x004210f0 has no absolute reference in the image, so it is in no vtable;
 retail's direct call is not a qualified virtual call.
+
+2026-12-20 (R): `tools/register_web.py` finds web swaps of eax, ecx and
+edx (85 of 95 aligned), with `this` in ecx where retail has edx at 5
+operands; shift-normalised 0.804. The forms above cover the call setup.
+Confirmed.
 
 ## FollowCamera construction
 
