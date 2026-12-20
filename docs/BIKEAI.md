@@ -337,7 +337,11 @@ contradicted at retail's bytes.
 `tools/sweep_variants.py`, 64 compiles) is flat at 1751/17585; shift score
 0.390 (census 0.532), so no code shift hides a gain. The inline boundary at
 the end site (two out-of-line Vec3 constructor calls) stays the first
-structural difference.
+structural difference. A loop-close scan finds one backward branch fewer in
+ours: retail closes the step loop with `jne` straight to its top
+(+0x3f5f), where ours reloads ebx on the back edge (`mov ebx, [esp + 0x990]`
++0x3f46) and so needs `je` past a `jmp` back. That is a register carried
+round the loop, not a loop form, so no loop spelling was compiled.
 
 ### Vec3Magnitude
 

@@ -260,7 +260,9 @@ three jump tables after the `ret` at `0x004dc1f1`, read as code, a false
 positive.
 
 2026-12-20: `tools/decl_shift_scan.py` 282 at every k = 0..63;
-`tools/shift_score.py` 0.359 (14 of 38 jumps kept). Stays.
+`tools/shift_score.py` 0.359 (14 of 38 jumps kept). A loop-close scan that
+counted 9 backward branches in retail against 8 read the jump tables as
+code; over the code alone both have 8, closing the same loops. Stays.
 
 ### TintCasterVertices
 
