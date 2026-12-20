@@ -20,28 +20,28 @@
   "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "BackgroundImage::field_0x44": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: SetRenderContext stores 0 (0x00403fc8) and nothing reads it",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "BackgroundImage::field_0x54": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail, though typed registers reach the class's other members",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "BaseQuarryEvent::UnknownVirtualSlot28": {
-  "reason": "",
-  "doc": ""
+  "reason": "a shared empty body; the one typed call site (LoadEventObjects, slot 28) does not fix a role",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-19"
  },
  "BaseQuarryEvent::UnknownVirtualSlot34": {
-  "reason": "",
-  "doc": ""
+  "reason": "a shared empty body; the one typed call site (LoadEventObjects, slot 28) does not fix a role",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-19"
  },
  "BaseQuarryEvent::field_0x4c": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the BaseQuarryEvent constructor stores 0 at +0x4c (0x004de2f2); +0x8c..+0x93 has no access",
+  "doc": "NAMING.md#kept-placeholders"
  },
  "BaseQuarryEvent::field_0x8c": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the BaseQuarryEvent constructor stores 0 at +0x4c (0x004de2f2); +0x8c..+0x93 has no access",
+  "doc": "NAMING.md#kept-placeholders"
  },
  "Bike::field_0x634": {
   "reason": "Only written: ResetDynamicState stores 0 (0x0040768b) and nothing reads it.",
@@ -62,18 +62,6 @@
  "BikeBodyObj::UnknownVirtualSlot32": {
   "reason": "The view's copy of PhysicsBody slot 32, which has no caller and keeps its placeholder.",
   "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
- },
- "BikeRace::field_0x035": {
-  "reason": "",
-  "doc": ""
- },
- "BikeRace::field_0x0b1": {
-  "reason": "",
-  "doc": ""
- },
- "BikeRace::field_0x191": {
-  "reason": "",
-  "doc": ""
  },
  "BltFillEffects::field_0x04": {
   "reason": "DDBLTFX members before dwFillColor; the SDK split was tried and reverted.",
@@ -260,12 +248,12 @@
   "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "DDBltFx::field_0x04": {
-  "reason": "",
-  "doc": ""
+  "reason": "a pad over several DDBLTFX or DDCAPS members: naming them needs a declaration split, which was tried and reordered RTTI COMDATs",
+  "doc": "NAMING.md#tried-and-reverted"
  },
  "DDBltFx::field_0x54": {
-  "reason": "",
-  "doc": ""
+  "reason": "a pad over several DDBLTFX or DDCAPS members: naming them needs a declaration split, which was tried and reordered RTTI COMDATs",
+  "doc": "NAMING.md#tried-and-reverted"
  },
  "DDSurfaceDesc2::field_0x1c": {
   "reason": "DDSURFACEDESC2 members; the SDK split was tried and reverted.",
@@ -276,28 +264,28 @@
   "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "DDSurfaceDesc::field_0x28": {
-  "reason": "",
-  "doc": ""
+  "reason": "a pad over several DDSURFACEDESC, DIDEVCAPS or DIDEVICEOBJECTINSTANCEA members: the split was tried and reordered RTTI COMDATs",
+  "doc": "NAMING.md#tried-and-reverted"
  },
  "DIDevCaps::field_0x18": {
-  "reason": "",
-  "doc": ""
+  "reason": "a pad over several DDSURFACEDESC, DIDEVCAPS or DIDEVICEOBJECTINSTANCEA members: the split was tried and reordered RTTI COMDATs",
+  "doc": "NAMING.md#tried-and-reverted"
  },
  "DIDeviceObjectInstance::field_0x124": {
-  "reason": "",
-  "doc": ""
+  "reason": "a pad over several DDSURFACEDESC, DIDEVCAPS or DIDEVICEOBJECTINSTANCEA members: the split was tried and reordered RTTI COMDATs",
+  "doc": "NAMING.md#tried-and-reverted"
  },
  "DebugOverlay::field_0xb0": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail, though typed registers reach the class's other members",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "DebugSocket::field_0x08": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the constructor stores 1000 (0x004ad3b8) and nothing reads it",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "DirectoryEntry::field_0x108": {
-  "reason": "",
-  "doc": ""
+  "reason": "CombinedDirectoryList's merge stores 3 or 5 and no reader fixes what they mean",
+  "doc": "NAMING.md#write-only-or-unproven-left-as-placeholders"
  },
  "DirtChunkParticleEmitter::field_0x38": {
   "reason": "Only written: the constructor stores 6.0 (0x004b8e26) and nothing reads it.",
@@ -368,20 +356,16 @@
   "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "EngineSoundChannel::field_0x40": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: AssignChannels clears it (0x004e3480) and nothing reads it",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "EventManager::field_0x3fc": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail, though typed registers reach the class's other members",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "EventManager::field_0x43c": {
-  "reason": "",
-  "doc": ""
- },
- "FileStream::field_0x019": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail, though typed registers reach the class's other members",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "FollowCamera::field_0x33c": {
   "reason": "LoadCameraFile fills it with the tenth number of each CAMERA record (0x0046521a, 0x0046526e) and nothing else reads it.",
@@ -400,44 +384,40 @@
   "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "GUIManager::field_0x300": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail, though typed registers reach the class's other members",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "GUIManager::field_0x304": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the constructor stores 0 and nothing reads it",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "GUIUser::field_0x1dc": {
-  "reason": "",
-  "doc": ""
- },
- "Game::field_0x02d6": {
-  "reason": "",
-  "doc": ""
+  "reason": "only cleared (0x0046f172) and compared (0x004720b8); nothing stores another value",
+  "doc": "NAMING.md#kept-placeholders"
  },
  "Game::field_0x2d5_bits": {
-  "reason": "",
-  "doc": ""
+  "reason": "the unused high nibble of a flag byte: no retail access tests or sets these bits",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "Game::field_0x2e4": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the Game constructor stores 1.0, 0 and 0.05 and nothing reads them",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "Game::field_0x2e8": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the Game constructor stores 1.0, 0 and 0.05 and nothing reads them",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "Game::field_0x2ec": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the Game constructor stores 1.0, 0 and 0.05 and nothing reads them",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "Game::field_0x40": {
-  "reason": "",
-  "doc": ""
+  "reason": "only the Game constructor touches it, storing an empty string (lea at 0x004679fc)",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "GameObject::field_0x24": {
-  "reason": "",
-  "doc": ""
+  "reason": "a TypeRegistry type id by its stores, kept because the rename moved RTTI COMDAT order in bikerace, dlgprocs and krustyui",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-the-comdat-order"
  },
  "GravityBody::UnknownVirtualSlot31": {
   "reason": "The view's copy of PhysicsBody slot 31, which has no caller and keeps its placeholder.",
@@ -524,28 +504,28 @@
   "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "GroundFog::field_0x00": {
-  "reason": "",
-  "doc": ""
+  "reason": "a view pad over several GameObject members; only FogVertices reaches this view",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "GroundFog::field_0x1c": {
-  "reason": "",
-  "doc": ""
+  "reason": "a view pad over several GameObject members; only FogVertices reaches this view",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "GroundFog::field_0x3c": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail, though typed registers reach the class's other members",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "HiResMeter::field_0x38": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: registration and the resets store it, and no reader is known",
+  "doc": "NAMING.md#wave-12-read-backed-placeholder-fields"
  },
  "KbBikeMessage::field_0x24": {
-  "reason": "",
-  "doc": ""
+  "reason": "the send code never stores +0x24 and nothing reads it, so the wire carries stack bytes",
+  "doc": "NAMING.md#left-with-the-reason-1"
  },
  "KbBikeState::field_0x30": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail, though typed registers reach the class's other members",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "KrustyBike::field_0x1534": {
   "reason": "Only written: ResetTrickState stores 0 (0x0048d8ec) and nothing reads it.",
@@ -572,20 +552,20 @@
   "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "KrustyUI::field_0x49c": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the constructor stores 0 and nothing reads it",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "KrustyUI::field_0x4a0": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the constructor stores 0 and nothing reads it",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "KrustyUI::field_0x4a4": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the constructor and slot function 0x00499a40 store 0",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "KrustyUI::field_0x4ac": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the constructor and BuildGarageScene store 0 and LeaveMenusForRace 1; nothing reads it",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "LightEmitter::UnknownLightEmitterTarget": {
   "reason": "The type of linkedTarget, which only the constructor writes, with 0 (0x0049df2a).",
@@ -604,12 +584,12 @@
   "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "MSZoneInterfaceBase::field_0x248": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in the constructor, MSZoneInterface.cpp or the lobby code",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "MainDlg::field_0x7f5c": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail, though typed registers reach the class's other members",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "ManagedTexture::field_0xb4": {
   "reason": "No retail access found.",
@@ -620,16 +600,16 @@
   "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "MediaControl::field_0x4c": {
-  "reason": "",
-  "doc": ""
+  "reason": "only released by the destructor; nothing creates or reads the surface",
+  "doc": "NAMING.md#write-only-or-unproven-left-as-placeholders"
  },
  "MemTagStack::field_0x14": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the constructor stores 0 and -1 (0x004a2b0a, 0x004a2b1e)",
+  "doc": "NAMING.md#write-only-or-unproven-left-as-placeholders"
  },
  "MemTagStack::field_0x18": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the constructor stores 0 and -1 (0x004a2b0a, 0x004a2b1e)",
+  "doc": "NAMING.md#write-only-or-unproven-left-as-placeholders"
  },
  "MorphBastardChannel::field_0x5c": {
   "reason": "Only written: the channel loader stores -1 and nothing reads it.",
@@ -648,12 +628,12 @@
   "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "NameOverlay::field_0x170": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the constructor stores 0 and nothing reads it",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "NetPendingMessage::field_0x900": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the constructor stores 0 and nothing reads it",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "NullManager::field_0x2c": {
   "reason": "No retail access: the 1000 bytes between GameObject and +0x414.",
@@ -664,16 +644,12 @@
   "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "OptionsBikeRecord::field_0x00": {
-  "reason": "",
-  "doc": ""
- },
- "OptionsBikeRecord::field_0x90": {
-  "reason": "",
-  "doc": ""
+  "reason": "a view pad over four KrustyUIBikeRecord members; naming them needs a declaration split",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "OverlayIconService::field_0x04": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail, though typed registers reach the class's other members",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "PCRenderTarget::field_0x168": {
   "reason": "D3DDEVICEDESC7 line caps; the SDK split was tried and reverted.",
@@ -688,24 +664,24 @@
   "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "PCVideoCard::field_0x1c4": {
-  "reason": "",
-  "doc": ""
+  "reason": "a pad over several DDBLTFX or DDCAPS members: naming them needs a declaration split, which was tried and reordered RTTI COMDATs",
+  "doc": "NAMING.md#tried-and-reverted"
  },
  "PCVideoCard::field_0x1f4": {
-  "reason": "",
-  "doc": ""
+  "reason": "a pad over many DDCAPS members with no access; naming them needs a declaration split",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "PCVideoCard::field_0x334": {
-  "reason": "",
-  "doc": ""
+  "reason": "a pad over many DDCAPS members with no access; naming them needs a declaration split",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "PCVideoCard::field_0x9f4": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail, though typed registers reach the class's other members",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "PCVideoCard::field_0xb74_bits": {
-  "reason": "",
-  "doc": ""
+  "reason": "the unused high nibble of a flag byte: no retail access tests or sets these bits",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "ParameterBlock::field_0x004": {
   "reason": "Only written: the ParameterBlock constructor stores 0 (0x004b7136) and nothing reads it.",
@@ -772,108 +748,100 @@
   "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "RaceGateEvent::field_0x000": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access even with parameter typing; the view covers an event retail never creates",
+  "doc": "NAMING.md#left-with-the-reason-1"
  },
  "RaceGateEvent::field_0x0b8": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access even with parameter typing; the view covers an event retail never creates",
+  "doc": "NAMING.md#left-with-the-reason-1"
  },
  "RaceGateMarker::field_0x00": {
-  "reason": "",
-  "doc": ""
+  "reason": "a view pad over several members of a class not identified; naming it needs a declaration split",
+  "doc": "NAMING.md#left-with-the-reason-1"
  },
  "RaceGateMarker::field_0x44": {
-  "reason": "",
-  "doc": ""
+  "reason": "SelectLapGates sets it to 1 or 0 and its reader, in the marker's own class, is not identified",
+  "doc": "NAMING.md#left-with-the-reason-1"
  },
  "RaceGateObject::field_0x00": {
-  "reason": "",
-  "doc": ""
+  "reason": "a view pad over several members of a class not identified; naming it needs a declaration split",
+  "doc": "NAMING.md#left-with-the-reason-1"
  },
  "RaceGateObject::field_0x34": {
-  "reason": "",
-  "doc": ""
- },
- "RaceSettings::field_0x2e": {
-  "reason": "",
-  "doc": ""
+  "reason": "a view pad over several members of a class not identified; naming it needs a declaration split",
+  "doc": "NAMING.md#left-with-the-reason-1"
  },
  "RaceSettings::field_0x56": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail, though typed registers reach the class's other members",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "RaceSound::field_0x1188": {
-  "reason": "",
-  "doc": ""
+  "reason": "a multi-member byte span with no named reader; naming its parts needs a declaration split",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "RaceSound::field_0x1200": {
-  "reason": "",
-  "doc": ""
+  "reason": "constructor stores only (0x004e203d..0x004e205e) or no access",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "RaceSound::field_0x30": {
-  "reason": "",
-  "doc": ""
+  "reason": "constructor stores only (0x004e203d..0x004e205e) or no access",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "RaceSound::field_0x40": {
-  "reason": "",
-  "doc": ""
+  "reason": "a SoundGroup* that is cleared, null-tested and paused by slot 23, and never assigned",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "RaceSound::field_0x48": {
-  "reason": "",
-  "doc": ""
+  "reason": "the fourth SoundGroup (stored at 0x004e25a0); no Sound is created in it",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "RaceSound::field_0x4a0": {
-  "reason": "",
-  "doc": ""
+  "reason": "a multi-member byte span with no named reader; naming its parts needs a declaration split",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "RaceSound::field_0x58": {
-  "reason": "",
-  "doc": ""
+  "reason": "constructor stores only (0x004e203d..0x004e205e) or no access",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "RaceSound::field_0x5c": {
-  "reason": "",
-  "doc": ""
+  "reason": "constructor stores only (0x004e203d..0x004e205e) or no access",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "RaceSound::field_0x60": {
-  "reason": "",
-  "doc": ""
+  "reason": "constructor stores only (0x004e203d..0x004e205e) or no access",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "RaceSound::field_0x64": {
-  "reason": "",
-  "doc": ""
+  "reason": "constructor stores only (0x004e203d..0x004e205e) or no access",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "RaceSound::field_0xfc0": {
-  "reason": "",
-  "doc": ""
+  "reason": "a multi-member byte span with no named reader; naming its parts needs a declaration split",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "RacerDeltaMessage::field_0x00": {
-  "reason": "",
-  "doc": ""
- },
- "RacerResult::field_0x31": {
-  "reason": "",
-  "doc": ""
+  "reason": "the split into the layout's names was tried and changed objects through the declaration count",
+  "doc": "NAMING.md#tried-and-reverted-1"
  },
  "RacerStanding::field_0x04": {
-  "reason": "",
-  "doc": ""
+  "reason": "read as CompareStandings' tie-breakers but never written: EndRace leaves them unset",
+  "doc": "NAMING.md#left-with-the-reason-1"
  },
  "RacerStanding::field_0x08": {
-  "reason": "",
-  "doc": ""
+  "reason": "read as CompareStandings' tie-breakers but never written: EndRace leaves them unset",
+  "doc": "NAMING.md#left-with-the-reason-1"
  },
  "RacerStateMessage::field_0x24": {
-  "reason": "",
-  "doc": ""
+  "reason": "the send code never stores +0x24 and nothing reads it, so the wire carries stack bytes",
+  "doc": "NAMING.md#left-with-the-reason-1"
  },
  "RacerStateMessage::field_0x50": {
-  "reason": "",
-  "doc": ""
+  "reason": "KbNetState::motionFlags by its layout, held back because the rename with poseBytes swapped BikeRace.obj's RTTI COMDATs",
+  "doc": "NAMING.md#held-back-racerstatemessage-field_0x50"
  },
  "RecorderRecordHeader::field_0x04": {
-  "reason": "",
-  "doc": ""
+  "reason": "the replay tick count by its layout, kept because the rename moved bikerace.cpp's RTTI COMDAT order",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-the-comdat-order"
  },
  "Scene::field_0x6a1": {
   "reason": "Alignment bytes between a one-byte member and the next four-aligned one; no retail access.",
@@ -940,12 +908,12 @@
   "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "Sound::field_0x1f4_bit2": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access narrowed to the bit: the constructor and UpdateFade store the flag byte whole",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "SoundEmitter::field_0x1a0_bit2": {
-  "reason": "",
-  "doc": ""
+  "reason": "Create's set condition and its readers' comparison with the free 3D buffers fit no single meaning",
+  "doc": "NAMING.md#left-with-the-reason"
  },
  "SparkParticleEmitter::field_0x38": {
   "reason": "Only written: the constructor stores 0 (0x004b9866) and nothing reads it.",
@@ -976,24 +944,24 @@
   "doc": "NAMING.md#engine-members-with-no-access-2026-12-20"
  },
  "TagBall::field_0x000": {
-  "reason": "",
-  "doc": ""
+  "reason": "a multi-member byte span with no named reader; naming its parts needs a declaration split",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TagBall::field_0x10b": {
-  "reason": "",
-  "doc": ""
+  "reason": "a multi-member byte span with no named reader; naming its parts needs a declaration split",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TagBall::field_0x50c": {
-  "reason": "",
-  "doc": ""
+  "reason": "a multi-member byte span with no named reader; naming its parts needs a declaration split",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TagBall::field_0x608": {
-  "reason": "",
-  "doc": ""
+  "reason": "a multi-member byte span with no named reader; naming its parts needs a declaration split",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TagBallState::field_0x38": {
-  "reason": "",
-  "doc": ""
+  "reason": "no reader: TagBallState +0x38 has no access and TrackRecordRow +0x04 is only set to 0 (0x0052027f)",
+  "doc": "NAMING.md#left-with-the-reason-1"
  },
  "Terrain::field_0x94": {
   "reason": "Only written: the constructor (0x0050588d) and PrepareGeometry (0x00507742) clear it with the frame counters; nothing increments or reads it.",
@@ -1024,8 +992,8 @@
   "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "TextService::field_0x08": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the constructor stores 0.2",
+  "doc": "NAMING.md#write-only-or-unproven-left-as-placeholders"
  },
  "TextureMap::field_0x40": {
   "reason": "Only written: the TextureMap constructor stores 0 (0x0050a547) and nothing reads it.",
@@ -1052,108 +1020,108 @@
   "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "TrackGameGraphicsOptions::field_0x0c": {
-  "reason": "",
-  "doc": ""
+  "reason": "only the reset helpers store it and the profile copies its block whole; no OptionProcs control binds it and nothing reads it",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameGraphicsOptions::field_0x14": {
-  "reason": "",
-  "doc": ""
+  "reason": "only the reset helpers store it and the profile copies its block whole; no OptionProcs control binds it and nothing reads it",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameInterfaceOptions::field_0x34": {
-  "reason": "",
-  "doc": ""
+  "reason": "only the reset helpers store it and the profile copies its block whole; no OptionProcs control binds it and nothing reads it",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameInterfaceOptions::field_0x38": {
-  "reason": "",
-  "doc": ""
+  "reason": "only the reset helpers store it and the profile copies its block whole; no OptionProcs control binds it and nothing reads it",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameInterfaceOptions::field_0x3c": {
-  "reason": "",
-  "doc": ""
+  "reason": "only the reset helpers store it and the profile copies its block whole; no OptionProcs control binds it and nothing reads it",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameInterfaceOptions::field_0x40": {
-  "reason": "",
-  "doc": ""
+  "reason": "only the reset helpers store it and the profile copies its block whole; no OptionProcs control binds it and nothing reads it",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameInterfaceOptions::field_0x44": {
-  "reason": "",
-  "doc": ""
+  "reason": "only the reset helpers store it and the profile copies its block whole; no OptionProcs control binds it and nothing reads it",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameInterfaceOptions::field_0x48": {
-  "reason": "",
-  "doc": ""
+  "reason": "the split into the layout's names was tried and changed objects through the declaration count",
+  "doc": "NAMING.md#tried-and-reverted-1"
  },
  "TrackGameMode::field_0x1bdc": {
-  "reason": "",
-  "doc": ""
+  "reason": "cleared by ResetDefaults and saved and loaded whole with the profile; nothing else reads it",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameMode::field_0x25e8": {
-  "reason": "",
-  "doc": ""
+  "reason": "a CombinedDirectoryList that CreateDirectoryLists makes and the destructor deletes; nothing fills or reads it",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameMode::field_0x6a4": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: ResetNetworkRace and LoadingDlg clear it (0x00522692, 0x0045106e)",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameMode::field_0x6e0": {
-  "reason": "",
-  "doc": ""
+  "reason": "only the reset helpers store it and the profile copies its block whole; no OptionProcs control binds it and nothing reads it",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameMode::field_0xa2c": {
-  "reason": "",
-  "doc": ""
+  "reason": "only the reset helpers store it and the profile copies its block whole; no OptionProcs control binds it and nothing reads it",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameMode::field_0xa44": {
-  "reason": "",
-  "doc": ""
+  "reason": "only the reset helpers store it and the profile copies its block whole; no OptionProcs control binds it and nothing reads it",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameMode::field_0xa58": {
-  "reason": "",
-  "doc": ""
+  "reason": "only the reset helpers store it and the profile copies its block whole; no OptionProcs control binds it and nothing reads it",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameMode::field_0xa60": {
-  "reason": "",
-  "doc": ""
+  "reason": "only the reset helpers store it and the profile copies its block whole; no OptionProcs control binds it and nothing reads it",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameSoundOptions::field_0x0c": {
-  "reason": "",
-  "doc": ""
+  "reason": "only the reset helpers store it and the profile copies its block whole; no OptionProcs control binds it and nothing reads it",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameSoundOptions::field_0x24": {
-  "reason": "",
-  "doc": ""
+  "reason": "only the reset helpers store it and the profile copies its block whole; no OptionProcs control binds it and nothing reads it",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameViewOwner::field_0x40": {
-  "reason": "",
-  "doc": ""
+  "reason": "the split into the layout's names was tried and changed objects through the declaration count",
+  "doc": "NAMING.md#tried-and-reverted-1"
  },
  "TrackGameViewOwner::field_0x78": {
-  "reason": "",
-  "doc": ""
+  "reason": "the split into the layout's names was tried and changed objects through the declaration count",
+  "doc": "NAMING.md#tried-and-reverted-1"
  },
  "TrackGameViewOwner::field_0xa0": {
-  "reason": "",
-  "doc": ""
+  "reason": "a multi-member byte span with no named reader; naming its parts needs a declaration split",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameViewOwner::field_0xb8": {
-  "reason": "",
-  "doc": ""
+  "reason": "a multi-member byte span with no named reader; naming its parts needs a declaration split",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameViewOwner::field_0xe0": {
-  "reason": "",
-  "doc": ""
+  "reason": "a multi-member byte span with no named reader; naming its parts needs a declaration split",
+  "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackListItem::field_0x01": {
-  "reason": "",
-  "doc": ""
+  "reason": "alignment padding, but `pad_0x01` moved bikerace.cpp's RTTI COMDAT order at the 54-character build root",
+  "doc": "NAMING.md#held-back-by-the-comdat-order-2026-12-20"
  },
  "TrackNode::field_0x01": {
-  "reason": "",
-  "doc": ""
+  "reason": "alignment padding, but `pad_0x01` moved bikerace.cpp's RTTI COMDAT order at the 54-character build root",
+  "doc": "NAMING.md#held-back-by-the-comdat-order-2026-12-20"
  },
  "TrackRecordRow::field_0x04": {
-  "reason": "",
-  "doc": ""
+  "reason": "no reader: TagBallState +0x38 has no access and TrackRecordRow +0x04 is only set to 0 (0x0052027f)",
+  "doc": "NAMING.md#left-with-the-reason-1"
  },
  "TreeBuildTriangle::field_0x24": {
   "reason": "No retail access: DebugMalloc'd and never written.",
@@ -1164,104 +1132,96 @@
   "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "UIControl::field_0x1c8": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the constructor stores 0 and nothing reads it",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "UIControl::field_0x1e4": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail",
+  "doc": "NAMING.md#kept-placeholders"
  },
  "UIDialog::UnknownVirtualSlot30": {
-  "reason": "",
-  "doc": ""
+  "reason": "it calls the +0xd4 callback that only the constructor sets (to 0), and no typed caller of slot 30 is known",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-19"
  },
  "UIDialog::field_0x150": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail",
+  "doc": "NAMING.md#kept-placeholders"
  },
  "UIDialog::field_0x180": {
-  "reason": "",
-  "doc": ""
+  "reason": "the constructor stores 7 and it is passed only as PlayControlSound's argument, which the implementation ignores",
+  "doc": "NAMING.md#kept-placeholders"
  },
  "UIDialog::field_0x184": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the UIDialog constructor stores 0",
+  "doc": "NAMING.md#kept-placeholders"
  },
  "UIDialog::field_0x188": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the UIDialog constructor stores 0",
+  "doc": "NAMING.md#kept-placeholders"
  },
  "UIDialog::field_0x7f08": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail",
+  "doc": "NAMING.md#kept-placeholders"
  },
  "UIDialog::field_0x7f14": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the UIDialog constructor stores 0",
+  "doc": "NAMING.md#kept-placeholders"
  },
  "UIDialog::field_0x7f38": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail",
+  "doc": "NAMING.md#kept-placeholders"
  },
  "UIDialog::field_0xc0": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the UIDialog constructor stores 0",
+  "doc": "NAMING.md#kept-placeholders"
  },
  "UIEditBox::field_0x1f4": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail",
+  "doc": "NAMING.md#kept-placeholders"
  },
  "UIEditBox::field_0x1f8": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail",
+  "doc": "NAMING.md#kept-placeholders"
  },
  "UIEditBox::field_0x204": {
-  "reason": "",
-  "doc": ""
+  "reason": "an int union arm of a named member, kept by the union-arm policy",
+  "doc": "NAMING.md#left-for-wave-31"
  },
  "UIEditBox::field_0x208": {
-  "reason": "",
-  "doc": ""
+  "reason": "an int union arm of a named member, kept by the union-arm policy",
+  "doc": "NAMING.md#left-for-wave-31"
  },
  "UIListBox::field_0x1f8": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail",
+  "doc": "NAMING.md#kept-placeholders"
  },
  "UIListBox::field_0x218": {
-  "reason": "",
-  "doc": ""
+  "reason": "an int union arm of a named member, kept by the union-arm policy",
+  "doc": "NAMING.md#left-for-wave-31"
  },
  "UIListBoxRow::field_0x2c": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail",
+  "doc": "NAMING.md#kept-placeholders"
  },
  "UIListBoxRow::field_0x30": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail",
+  "doc": "NAMING.md#kept-placeholders"
  },
  "UIScrollBar::field_0x1ec": {
-  "reason": "",
-  "doc": ""
+  "reason": "an int union arm of a named member, kept by the union-arm policy",
+  "doc": "NAMING.md#left-for-wave-31"
  },
  "UIScrollBar::field_0x204": {
-  "reason": "",
-  "doc": ""
+  "reason": "an int union arm of a named member, kept by the union-arm policy",
+  "doc": "NAMING.md#left-for-wave-31"
  },
  "UIScrollBar::field_0x218": {
-  "reason": "",
-  "doc": ""
- },
- "UnknownEventPlayerMessage": {
-  "reason": "",
-  "doc": ""
- },
- "UnknownFilterKeys": {
-  "reason": "",
-  "doc": ""
+  "reason": "an int union arm of a named member, kept by the union-arm policy",
+  "doc": "NAMING.md#left-for-wave-31"
  },
  "UnknownKrustyUIVector": {
-  "reason": "",
-  "doc": ""
+  "reason": "fixed by retail's .bss order: the type is spelled in six local statics' decorated names, which the .bss walk hashes",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "UnknownLightEmitterTarget::field_0x00": {
   "reason": "No retail access: no object of the type is seen, since linkedTarget is only ever 0.",
@@ -1280,12 +1240,12 @@
   "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "UnknownZoneScoreGuid": {
-  "reason": "",
-  "doc": ""
+  "reason": "no code or data reference, and no available header holds its value",
+  "doc": "NAMING.md#left-with-the-reason"
  },
  "VCRInterface::field_0x8c": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail, though typed registers reach the class's other members",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "Vehicle::UnknownVirtualSlot78": {
   "reason": "No retail caller; the body reads a joystick button or DIK_S, which fixes no role.",
@@ -1304,48 +1264,44 @@
   "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "VfwDecompressor::field_0x00": {
-  "reason": "",
-  "doc": ""
+  "reason": "a debug-allocated buffer that is only freed; no reader fixes its role",
+  "doc": "NAMING.md#placeholder-pass-w6-t7"
  },
  "VfwDecompressor::field_0x04": {
-  "reason": "",
-  "doc": ""
+  "reason": "no access in retail, though typed registers reach the class's other members",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "VfwDecompressor::field_0x10": {
-  "reason": "",
-  "doc": ""
+  "reason": "a debug-allocated buffer that is only freed; no reader fixes its role",
+  "doc": "NAMING.md#placeholder-pass-w6-t7"
  },
  "VfwDecompressor::field_0x14": {
-  "reason": "",
-  "doc": ""
+  "reason": "a debug-allocated buffer that is only freed; no reader fixes its role",
+  "doc": "NAMING.md#placeholder-pass-w6-t7"
  },
  "VideoCard::field_0x68": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the constructor stores 0 and nothing reads it",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "VideoCard::field_0x70_bit1": {
-  "reason": "",
-  "doc": ""
+  "reason": "no retail access touches these bits",
+  "doc": "NAMING.md#left-with-the-reason"
  },
  "VideoCard::field_0x70_bits": {
-  "reason": "",
-  "doc": ""
- },
- "VideoCard::field_0x71": {
-  "reason": "",
-  "doc": ""
+  "reason": "no retail access touches these bits",
+  "doc": "NAMING.md#left-with-the-reason"
  },
  "VideoCard::field_0x88": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the constructor stores 0 and nothing reads it",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "VideoCard::field_0x8c": {
-  "reason": "",
-  "doc": ""
+  "reason": "only written: the constructor stores 0 and nothing reads it",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "VideoCard::field_0x90": {
-  "reason": "",
-  "doc": ""
+  "reason": "only the VideoCard constructor touches it, clearing it (lea at 0x0052d1a7)",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "VisibilityClipPoint::field_0x10": {
   "reason": "Four floats the projections reserve and never use; naming them needs a split.",
@@ -1356,48 +1312,48 @@
   "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
  },
  "ZoneScoreInterface::UnknownMethod10": {
-  "reason": "",
-  "doc": ""
+  "reason": "retail calls none of these slots and the Zone SDK is not among the VC6 or DirectX headers",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-19"
  },
  "ZoneScoreInterface::UnknownMethod11": {
-  "reason": "",
-  "doc": ""
+  "reason": "retail calls none of these slots and the Zone SDK is not among the VC6 or DirectX headers",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-19"
  },
  "ZoneScoreInterface::UnknownMethod12": {
-  "reason": "",
-  "doc": ""
+  "reason": "retail calls none of these slots and the Zone SDK is not among the VC6 or DirectX headers",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-19"
  },
  "ZoneScoreInterface::UnknownMethod13": {
-  "reason": "",
-  "doc": ""
+  "reason": "retail calls none of these slots and the Zone SDK is not among the VC6 or DirectX headers",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-19"
  },
  "ZoneScoreInterface::UnknownMethod14": {
-  "reason": "",
-  "doc": ""
+  "reason": "retail calls none of these slots and the Zone SDK is not among the VC6 or DirectX headers",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-19"
  },
  "ZoneScoreInterface::UnknownMethod5": {
-  "reason": "",
-  "doc": ""
+  "reason": "retail calls none of these slots and the Zone SDK is not among the VC6 or DirectX headers",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-19"
  },
  "ZoneScoreInterface::UnknownMethod7": {
-  "reason": "",
-  "doc": ""
+  "reason": "retail calls none of these slots and the Zone SDK is not among the VC6 or DirectX headers",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-19"
  },
  "ZoneScoreInterface::UnknownMethod8": {
-  "reason": "",
-  "doc": ""
+  "reason": "retail calls none of these slots and the Zone SDK is not among the VC6 or DirectX headers",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-19"
  },
  "ZoneScoreInterface::UnknownMethod9": {
-  "reason": "",
-  "doc": ""
+  "reason": "retail calls none of these slots and the Zone SDK is not among the VC6 or DirectX headers",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-19"
  },
  "field_0x298_": {
   "reason": "The constructor parameter stored in Tire::field_0x298; it carries the member's name, which stays (only written).",
   "doc": "NAMING.md#engine-members-only-written-2026-12-20"
  },
  "g_UnknownGlobal59ae88": {
-  "reason": "",
-  "doc": ""
+  "reason": "only a constant is stored and nothing reads it",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-19"
  },
  "g_UnknownGlobal59aefc": {
   "reason": "Fixed by retail's .bss order: the names its role gives fall outside its bucket window.",
@@ -1420,8 +1376,8 @@
   "doc": "NAMING.md#engine-statics-fixed-by-the-bss-order-2026-12-20"
  },
  "g_UnknownGlobal689e04": {
-  "reason": "",
-  "doc": ""
+  "reason": "only a constant is stored and nothing reads it",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-19"
  },
  "kOwnerUnknown102": {
   "reason": "Nothing in retail sets owner type 102; the switches only handle it with 106.",
@@ -1448,12 +1404,12 @@
   "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "s_UnknownEmitterCount577734": {
-  "reason": "",
-  "doc": ""
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownFile65b4ac": {
-  "reason": "",
-  "doc": ""
+  "reason": "the constructor stores NULL and the destructor closes it if set; nothing opens it",
+  "doc": "NAMING.md#left-with-the-reason-2026-12-19"
  },
  "s_UnknownGlobal57ee94": {
   "reason": "~DrawableCube frees and clears it, and nothing allocates it.",
@@ -1464,40 +1420,40 @@
   "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "s_UnknownGlobal68a440": {
-  "reason": "",
-  "doc": ""
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownGlobal68a444": {
-  "reason": "",
-  "doc": ""
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownGlobal68a448": {
-  "reason": "",
-  "doc": ""
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownListenerPositions5776f8": {
-  "reason": "",
-  "doc": ""
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownStatic578e8c": {
-  "reason": "",
-  "doc": ""
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownVector689bc0": {
-  "reason": "",
-  "doc": ""
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownVector689bd0": {
-  "reason": "",
-  "doc": ""
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownVector689be0": {
-  "reason": "",
-  "doc": ""
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownVector689bf0": {
-  "reason": "",
-  "doc": ""
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownVector689c98": {
   "reason": "Fixed by retail's .bss order: every set of names tried reorders the four vectors.",
@@ -1516,36 +1472,36 @@
   "doc": "NAMING.md#engine-statics-fixed-by-the-bss-order-2026-12-20"
  },
  "s_UnknownVector68a400": {
-  "reason": "",
-  "doc": ""
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownVector68a410": {
-  "reason": "",
-  "doc": ""
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownVector68a420": {
-  "reason": "",
-  "doc": ""
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownVector68a430": {
-  "reason": "",
-  "doc": ""
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownVector68a450": {
-  "reason": "",
-  "doc": ""
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownVector68a460": {
-  "reason": "",
-  "doc": ""
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownVector68a470": {
-  "reason": "",
-  "doc": ""
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownVector68a480": {
-  "reason": "",
-  "doc": ""
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_visibilityUnknownStatic0": {
   "reason": "No access but its empty initializer.",
