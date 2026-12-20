@@ -82,7 +82,7 @@ struct RacerResult {
     int points;                                    // championship points (AddChampionshipPoints)
     float score;
     unsigned char aiIndex;                    // the racer's loaderKind; RemovePlayer counts a nonzero one as a network AI racer
-    unsigned char field_0x31[0x34 - 0x31];
+    unsigned char pad_0x31[0x34 - 0x31];
     float repairDamage;                       // PayOutRace charges it times 500 as repairs
     float injuryDamage;                       // charged times 250 as medical costs
     float stuntEarnings;                      // paid times 400 as stunt winnings

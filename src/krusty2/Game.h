@@ -132,7 +132,7 @@ public:
     unsigned char texturesCached : 1;         // debug overlay label "TexturesCached"; set by the constructor, cleared by the quarry loader when texture memory suffices
     unsigned char useZBuffer : 1;             // set by the constructor; Z enable/write and the render target's z-buffer
     unsigned char field_0x2d5_bits : 4;
-    unsigned char field_0x02d6[2];
+    unsigned char pad_0x2d6[2];
     unsigned int frameClock;                  // ReadClock ms at the start of this frame's tick; ResetClock sets both stamps
     unsigned int previousFrameClock;          // frameClock of the previous tick (0 until the first one); frameTime is the difference
     float replaySpeed;                        // 1.0 normal; the replay dialog sets 2/8 for TogFF/TogFFF, 0 reversing, 30 for ButEnd; scales replay time

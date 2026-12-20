@@ -88,7 +88,7 @@ public:
     int headerSize;                           // header size before the data (4 when encoded)
     FILE* fileHandle;                         // the open file
     char headerByte3;                         // 'E', fourth header byte
-    unsigned char field_0x019[0x1c - 0x19];
+    unsigned char pad_0x019[0x1c - 0x19];
     FileStream* innerStream;        // inner stream
     char headerByte2;                         // 'O', third header byte
     char readBuffer[0x124 - 0x21];            // read buffer
