@@ -195,12 +195,12 @@ static void WatchedRun(void)
         g_ticker = i;
         Frames(1);
     }
-    fflush(s_log);
+    WatchShutdown();                             /* flushes the last busy window */
     Check(s_targetCalls == 2, "the execute breakpoint let both calls run");
 
-    Check(FileContains("watchlog.txt", "\tinit\tobj.count\t?\t5\t"), "init line with the first value");
+    Check(FileContains("watchlog.txt", "\tinit\tobj.count\t?\t5\ti32"), "init line with the first value and the type");
     Check(FileContains("watchlog.txt", "\tinit\tobj.speed\t?\t1.5\t"), "f32 formatted");
-    Check(FileContains("watchlog.txt", "\tinit\tobj.tag\t?\t010203040506\t"), "bytes formatted as hex");
+    Check(FileContains("watchlog.txt", "\tinit\tobj.tag\t?\t010203040506\tbytes:6"), "bytes formatted as hex");
     Check(FileContains("watchlog.txt", "\tinit\tobj.guarded\t?\t5\t"), "a matching vtable guard reads");
     Check(FileContains("watchlog.txt", "\tinit\tobj.wrong\t?\t-\t"), "a failing vtable guard reads -");
     Check(FileContains("watchlog.txt", "\tinit\tnull.count\t?\t-\t"), "a null hop reads -");

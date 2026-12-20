@@ -27,6 +27,7 @@ void DescribeGameState(char* out, int size);
 
 /* watch.c: memory watch, poke and data breakpoints (MCM2_WATCH, MCM2_POKE). */
 void WatchFrame(void);
+void WatchShutdown(void);
 
 /* present.c: emulated 16-bit full screen. */
 int EmulatesFullscreen(void);

@@ -14,7 +14,8 @@
  *   Example:  game.field_0x4c  ?LpGame@@3PAVTrackGame@@A -> +0x4c : i32
  *   Every presented frame each entry is read (a fault or a null hop reads
  *   `-`), and watchlog.txt beside the executable gets a line when its value
- *   changes. An entry that changes more than BURST_LINES times in
+ *   changes (tab-separated: frame, time, state, event, name, old, new, note;
+ *   the first line of an entry is `init`, its note the type). An entry that changes more than BURST_LINES times in
  *   BURST_FRAMES frames is summarised once a window instead ("busy").
  *
  * MCM2_POKE=<file>    writes, logged in watchlog.txt:
@@ -25,12 +26,13 @@
  *
  * break / breakrw / breakx (at most 4 entries): a hardware breakpoint on the
  * entry's address in the game thread's debug registers (write, read or
- * write, execute). A hit does not stop the game: the vectored handler
- * records the instruction pointer after the access (for breakx, the address
- * executed) and the nearest return address into the executable on the
- * stack, and the next frame logs each distinct pair once, then its count
- * every HIT_REPORT_FRAMES frames. The address is re-armed when the pointer
- * chain moves. Other threads do not get the breakpoints.
+ * write, execute; logged as write, access, exec). A hit does not stop the
+ * game: the vectored handler records the instruction pointer after the
+ * access (for breakx, the address executed) and the nearest return address
+ * into the executable on the stack, and the next frame logs each distinct
+ * pair once, then its count every HIT_REPORT_FRAMES frames; WatchShutdown
+ * writes the last counts when the DLL unloads. The address is re-armed when
+ * the pointer chain moves. Other threads do not get the breakpoints.
  *
  * With neither variable set WatchFrame returns at once and nothing else
  * runs. tests/test_runtime_watch.py drives this file without the game.
@@ -433,7 +435,13 @@ static void WatchEntryFrame(WatchEntry* e)
     if (state == e->lastState && (state != READ_VALUE || !memcmp(value, e->last, e->size)))
         return;
     if (e->lastState == READ_NONE) {
-        LogEntry(e, "init", state, value, NULL);
+        char type[16];
+        static const char* kTypes[] = {"", "i8", "u8", "i16", "u16", "i32", "u32", "f32", "ptr"};
+        if (e->type == T_BYTES)
+            sprintf(type, "bytes:%d", e->size);
+        else
+            lstrcpyA(type, kTypes[e->type]);
+        LogEntry(e, "init", state, value, type); /* the note names the type */
     } else if (e->burstLines >= BURST_LINES && state == READ_VALUE && e->lastState == READ_VALUE) {
         double n = Numeric(e, value);
         if (!e->suppressed) {
@@ -805,11 +813,35 @@ static void InstallBreakpoints(void)
     LogLine("watch: %d hardware breakpoint(s) on the game thread", s_breakCount);
 }
 
+/* Logs each distinct hit once, then its count every HIT_REPORT_FRAMES. */
+static void ReportHits(void)
+{
+    static const char* kEvents[] = {"", "write", "", "access", "exec"};
+    LONG i, count = s_hitCount;
+    char eip[16], caller[16], note[64];
+
+    for (i = 0; i < count; i++) {
+        Hit* h = &s_hits[i];
+        LONG n = h->count;
+        WatchEntry* e = &s_entries[s_breakEntry[h->slot]];
+        if (n == h->reported)
+            continue;
+        if (h->reported && s_frame - h->reportedFrame < HIT_REPORT_FRAMES)
+            continue;
+        sprintf(eip, "0x%08lx", h->eip);
+        sprintf(caller, "0x%08lx", h->caller);
+        _snprintf(note, sizeof(note), "hits=%ld", n);
+        note[sizeof(note) - 1] = 0;
+        LogEvent(kEvents[e->breakKind], e->name, eip, caller, note);
+        h->reported = n;
+        h->reportedFrame = s_frame;
+    }
+}
+
+/* Re-arms the debug registers when an entry's pointer chain moved. */
 static void BreakFrame(void)
 {
     int slot, moved = 0;
-    LONG i, count;
-    char eip[16], caller[16], note[64];
 
     for (slot = 0; slot < s_breakCount; slot++) {
         DWORD a = 0;
@@ -822,23 +854,7 @@ static void BreakFrame(void)
     }
     if (moved)
         Arm();
-    count = s_hitCount;
-    for (i = 0; i < count; i++) {
-        Hit* h = &s_hits[i];
-        LONG n = h->count;
-        if (n == h->reported)
-            continue;
-        if (h->reported && s_frame - h->reportedFrame < HIT_REPORT_FRAMES)
-            continue;
-        sprintf(eip, "0x%08lx", h->eip);
-        sprintf(caller, "0x%08lx", h->caller);
-        _snprintf(note, sizeof(note), "hits=%ld", n);
-        note[sizeof(note) - 1] = 0;
-        LogEvent(s_entries[s_breakEntry[h->slot]].breakKind == BREAK_EXECUTE ? "exec" : "write",
-                 s_entries[s_breakEntry[h->slot]].name, eip, caller, note);
-        h->reported = n;
-        h->reportedFrame = s_frame;
-    }
+    ReportHits();
 }
 
 /* ---- set-up ---- */
@@ -951,4 +967,26 @@ void WatchFrame(void)
     if (s_breakCount)
         BreakFrame();
     fflush(s_log); /* a crash keeps every frame before it */
+}
+
+/* Writes what the last frames held back (busy summaries, hit counts); called
+   when the DLL unloads. */
+void WatchShutdown(void)
+{
+    int i;
+    LONG k;
+    if (!s_log)
+        return;
+    for (i = 0; i < s_entryCount; i++)
+        FlushBusy(&s_entries[i]);
+    if (s_breakCount) {
+        for (k = 0; k < s_hitCount; k++)
+            s_hits[k].reportedFrame = s_frame - HIT_REPORT_FRAMES; /* report every count now */
+        ReportHits(); /* no re-arming: the arming thread is gone at unload */
+    }
+    if (s_hitsLost)
+        LogEvent("lost", "-", "", "", "more than HIT_MAX distinct breakpoint hits");
+    fprintf(s_log, "# end at frame %lu\n", s_frame);
+    fclose(s_log);
+    s_log = NULL;
 }

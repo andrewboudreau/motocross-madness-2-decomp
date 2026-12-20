@@ -271,6 +271,7 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID reserved)
         DisableThreadLibraryCalls(instance);
         Startup();
     } else if (reason == DLL_PROCESS_DETACH) {
+        WatchShutdown();
         LogLine("unloading after %ld D3DRMVectorRotate calls", g_rotateCalls);
     }
     return TRUE;
