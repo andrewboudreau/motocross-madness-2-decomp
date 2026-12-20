@@ -155,15 +155,18 @@ static int ParseNumber(const char* text, DWORD* value)
     return *end == 0;
 }
 
-/* Splits `line` into whitespace-separated tokens in `buffer`, dropping a #
-   comment. A colon is a token of its own ("x:i32" is "x", ":", "i32"),
-   except in "bytes:N". */
+/* Splits `line` into whitespace-separated tokens in `buffer`, dropping a
+   comment (a # at the start of a token). A colon is a token of its own ("x:i32" is "x", ":", "i32"),
+   except in "bytes:N" and in a scope "::" ("Class::member"). */
 static int Tokenize(const char* line, char* buffer, int bufferSize, char** tokens, int capacity)
 {
     int count = 0, n = 0;
     const char* p;
-    for (p = line; *p && *p != '#' && n < bufferSize - 4; p++) {
-        if (*p == ':' && !(p - line >= 5 && !strncmp(p - 5, "bytes", 5))) {
+    for (p = line; *p && n < bufferSize - 4; p++) {
+        if (*p == '#' && (p == line || p[-1] == ' ' || p[-1] == 9))
+            break; /* a comment; a # inside a name ("Key#2") stays */
+        if (*p == ':' && p[1] != ':' && !(p > line && p[-1] == ':') &&
+            !(p - line >= 5 && !strncmp(p - 5, "bytes", 5))) {
             buffer[n++] = ' ';
             buffer[n++] = ':';
             buffer[n++] = ' ';

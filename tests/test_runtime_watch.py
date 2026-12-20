@@ -5,7 +5,9 @@ runtime, and checks the watch-list and poke parsers, change logging through
 pointer hops and vtable guards (a null hop and a failed guard read `-`), busy
 summaries, a poke at a frame, and a hardware write and execute breakpoint on
 its own thread. A second run without MCM2_WATCH checks that nothing happens.
-tools/watchlog_report.py then summarises the log the harness wrote.
+tools/watchlog_report.py then summarises the log the harness wrote, and the
+watch lists tools/runtime_watchlist.py writes for a synthetic tree must load
+without an error.
 """
 import json
 import os
@@ -59,6 +61,18 @@ class WatchHarnessTests(unittest.TestCase):
                 cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(report.returncode, 0, report.stdout + report.stderr)
             names = json.loads((Path(directory) / 'r.json').read_text())['names']
+            # the lists tools/runtime_watchlist.py writes load without an error
+            from test_runtime_watchlist import make_tree
+            from tools import runtime_watchlist
+            tree = Path(directory) / 'tree'
+            tree.mkdir()
+            self.assertEqual(runtime_watchlist.main(make_tree(tree)), 0)
+            for name, expected in (('watch.txt', 'parsed 6 entries, 0 break, 0 error(s)'),
+                                   ('break-slots-1.txt', 'parsed 7 entries, 1 break, 0 error(s)')):
+                parsed = subprocess.run([str(exe), 'parse', str(tree / 'out' / name)], cwd=directory,
+                                        env=run_env, capture_output=True, text=True, timeout=60)
+                self.assertEqual(parsed.returncode, 0, parsed.stdout)
+                self.assertIn(expected, parsed.stdout)
         self.assertEqual(names['obj.level']['values'], ['-2', '40', '-'])
         self.assertEqual(names['ticker']['numeric'], {'min': 0.0, 'max': 199.0})
         self.assertTrue(names['obj.count']['writers'])

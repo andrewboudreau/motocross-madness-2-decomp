@@ -8,6 +8,7 @@
  *
  *   harness.exe          parser checks, then a watched run (needs a writable cwd)
  *   harness.exe unset    MCM2_WATCH unset: WatchFrame must do nothing
+ *   harness.exe parse F  load watch list F as the runtime would, count errors
  */
 #include "watch.c"
 
@@ -100,6 +101,9 @@ static void ParserChecks(void)
           && e.ops[3].kind == OP_GUARD && e.ops[3].guardCount == 2 && e.ops[3].guards[1] == 0x552b00
           && e.type == T_BYTES && e.size == 12 && e.breakKind == BREAK_READWRITE,
           "negative and decimal offsets, a vtable guard, bytes:N, breakrw");
+    r = ParseWatchLine("TrackGameMode::field_0x6e0#2  0x006851a0 +0x2b60:u16", &e, error, sizeof(error));
+    Check(r == 1 && !strcmp(e.name, "TrackGameMode::field_0x6e0#2") && e.type == T_U16 &&
+          e.ops[0].offset == 0x2b60, "a Class::member name keeps its scope colons");
     r = ParseWatchLine("x 0x401000 : u8 breakx", &e, error, sizeof(error));
     Check(r == 1 && e.type == T_U8 && e.size == 1 && e.breakKind == BREAK_EXECUTE, "u8 and breakx");
     Check(ParseWatchLine("   # only a comment", &e, error, sizeof(error)) == 0, "a comment line is skipped");
@@ -233,6 +237,14 @@ static void WatchedRun(void)
 
 int main(int argc, char** argv)
 {
+    if (argc > 2 && !strcmp(argv[1], "parse")) {
+        /* harness.exe parse FILE: load a watch list as the runtime would */
+        int errors = LoadLists(argv[2], NULL), i, breaks = 0;
+        for (i = 0; i < s_entryCount; i++)
+            breaks += s_entries[i].breakKind != BREAK_NONE;
+        printf("parsed %d entries, %d break, %d error(s)\n", s_entryCount, breaks, errors);
+        return errors != 0;
+    }
     if (argc > 1 && !strcmp(argv[1], "unset")) {
         DeleteFileA("watchlog.txt");
         SetEnvironmentVariableA("MCM2_WATCH", NULL);
