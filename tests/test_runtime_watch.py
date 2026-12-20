@@ -78,6 +78,7 @@ class WatchHarnessTests(unittest.TestCase):
         self.assertTrue(names['obj.count']['writers'])
         self.assertEqual(names['target']['executions'][0]['hits'], 2)
         self.assertEqual(names['obj.wrong']['changes'], 0)
+        self.assertEqual(names['ticker']['near_marks'], [1])
 
 
 if __name__ == '__main__':

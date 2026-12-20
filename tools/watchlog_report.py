@@ -6,7 +6,8 @@ usage:
 
 For each name: how often and when (frames, time) it changed, the values it took (in the
 order first seen) and their numeric range, the game state column at each change (menu
-id, ` R` in a race), a shape hint (constant, flag, small enum, counter, float, pointer,
+id, ` R` in a race), the Scroll Lock marks within MARK_WINDOW frames before a change
+(the player's notes say what each mark was), a shape hint (constant, flag, small enum, counter, float, pointer,
 bytes, unreadable), pokes, and for break entries every distinct writer (the EIP after
 the access and the nearest return address into mcm2.exe) or execution, named by the
 nearest bound function at or before it (`*.bindings.json`; `+0xNN` past its start, so
@@ -30,6 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CODE_END = 0x00550000          # retail .text ends below the first vtable (0x00550414)
 MAX_VALUES = 24
+MARK_WINDOW = 300               # frames after a Scroll Lock mark that count as near it
 
 
 def load_functions(root: Path) -> tuple[list[int], list[str]]:
@@ -137,7 +139,8 @@ def report(rows: list[dict], functions, watch: dict[str, dict]) -> dict:
             names[name] = {'key': key, 'type': '', 'changes': 0, 'values': [], 'numeric': None,
                            'first_change': None, 'last_change': None, 'states': Counter(),
                            'busy': 0, 'pokes': [], 'writers': [], 'executions': [],
-                           'monotonic': True, 'last_numeric': None, **watch.get(name, {})}
+                           'monotonic': True, 'last_numeric': None, '_frames': [],
+                           **watch.get(name, {})}
         return names[name]
 
     def see(e, value, frame=None):
@@ -151,9 +154,14 @@ def report(rows: list[dict], functions, watch: dict[str, dict]) -> dict:
                 e['monotonic'] = False
             e['last_numeric'] = n
 
+    marks = []
     for r in rows:
-        e = entry(r['name'])
         ev = r['event']
+        if ev == 'mark':
+            marks.append({'mark': int(r['new']), 'frame': r['frame'], 'time': r['time'],
+                          'state': r['state']})
+            continue
+        e = entry(r['name'])
         if ev == 'init':
             e['type'] = r['note']
             e['first_frame'] = r['frame']
@@ -177,6 +185,7 @@ def report(rows: list[dict], functions, watch: dict[str, dict]) -> dict:
                     if k == 'min' and e['last_numeric'] is not None and v < e['last_numeric']:
                         e['monotonic'] = False
             e['changes'] += n
+            e['_frames'].append(r['frame'])
             e['states'][r['state']] += n
             e['first_change'] = e['first_change'] or {'frame': r['frame'], 'time': r['time']}
             e['last_change'] = {'frame': r['frame'], 'time': r['time']}
@@ -206,7 +215,10 @@ def report(rows: list[dict], functions, watch: dict[str, dict]) -> dict:
             w['states'] = dict(w['states'])
         del e['last_numeric']
     frames = [r['frame'] for r in rows]
-    return {'frames': max(frames) if frames else 0, 'names': names,
+    for e in names.values():          # the marks just before each change, to tie it to an action
+        e['near_marks'] = sorted({m['mark'] for m in marks for c in e.pop('_frames')
+                                  if 0 <= c - m['frame'] <= MARK_WINDOW} if marks else set())
+    return {'frames': max(frames) if frames else 0, 'marks': marks, 'names': names,
             'states': dict(Counter(r['state'] for r in rows if r['event'] == 'change').most_common())}
 
 
@@ -230,6 +242,8 @@ def text(result: dict, show_all: bool) -> str:
         out.append('    values: ' + ' '.join(e['values']) + (' ...' if len(e['values']) >= MAX_VALUES else ''))
         if e['states']:
             out.append('    states: ' + ', '.join(f'{s} x{c}' for s, c in e['states'].items()))
+        if e['near_marks']:
+            out.append('    after marks: ' + ' '.join(str(m) for m in e['near_marks']))
         for p in e['pokes']:
             out.append(f'    poke frame {p["frame"]}: {p["value"]} {p["note"]}')
         for kind in ('writers', 'executions'):
@@ -237,6 +251,9 @@ def text(result: dict, show_all: bool) -> str:
                 out.append(f'    {kind[:-1]} {w["eip"]} {w["eip_function"]}  from {w["caller"]} '
                            f'{w["caller_function"]}  hits {w["hits"]}, frames '
                            f'{w["first_frame"]}-{w["last_frame"]}')
+    if result['marks']:
+        out += ['', 'marks: ' + ', '.join(f'{m["mark"]} at frame {m["frame"]} ({m["state"]})'
+                                         for m in result['marks'])]
     out += ['', 'constant:']
     out += [f'  {n}  [{names[n]["type"]}] = {names[n]["values"][0]}' for n in sorted(constant)]
     if show_all:

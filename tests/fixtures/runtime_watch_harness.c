@@ -199,6 +199,7 @@ static void WatchedRun(void)
         g_ticker = i;
         Frames(1);
     }
+    LogMark();                                   /* what Scroll Lock does */
     WatchShutdown();                             /* flushes the last busy window */
     Check(s_targetCalls == 2, "the execute breakpoint let both calls run");
 
@@ -223,6 +224,8 @@ static void WatchedRun(void)
     Check(FileContains("watchlog.txt", text), "the execute hit names the function");
     Check(FileContains("watchlog.txt", "\twrite\tobj.count\t0x"), "the write hit is logged");
     Check(FileContains("watchlog.txt", "hits=2"), "the execute hit counts both calls");
+    Check(FileContains("watchlog.txt", "\tmark\t-\t\t1\tScroll Lock"), "a numbered mark line");
+    Check(FileContains("watchlog.txt", "# end at frame 206"), "the unload line closes the log");
     {
         /* The write's EIP is just after the store inside SetCount. */
         LONG k;

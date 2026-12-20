@@ -32,6 +32,9 @@ emulates the 16-bit full-screen display around the game's renderer.
 | `MCM2_AUTORACE=1`, `MCM2_AUTORACE_EXIT` | Fast race start from `autorace.bin` (below). |
 | `MCM2_FIXED_CLOCK=<ms>` | Repeatable game clock, advancing that many milliseconds per frame (below). |
 | `MCM2_STATE_LOG=1` | Per-frame racer state to `statelog.txt` (below). |
+| `MCM2_WATCH=<file>` | Watch list: logs value changes of globals and pointer chains to `watchlog.txt`; entries marked `break` get hardware breakpoints (below). |
+| `MCM2_POKE=<file>` | With `MCM2_WATCH`: writes watched values at a frame or on a function key (below). |
+| `MCM2_SAMPLE=<seconds>` | Profiles the main thread after that many seconds (`sampler.c`). |
 
 Two more aids need no variable. An `inject.txt` in the working directory, one
 `dx dy buttons calls` step per line (bit 0 of `buttons` is the left button,
@@ -277,3 +280,111 @@ items 10 and 11):
 - Addresses: a source build's come from its `mcm2.map`; retail's come from a table that
   `tests/test_runtime_replay.py` checks against the bindings. That test also checks every
   layout offset with VC6 `offsetof` over the reconstructed headers.
+
+## Memory watch, poke and breakpoints (`MCM2_WATCH`)
+
+`watch.c` observes game memory while someone plays, for naming the
+placeholders static evidence left (`config/placeholders.json`). It runs once
+per presented frame on the game thread, after the state log, on retail and on
+a source build alike. Unset, it does nothing.
+
+- `MCM2_WATCH=<file>` (an absolute path; the game's working directory is its
+  own) names a watch list, one entry per line, `#` starting a comment:
+  ```
+  name  base  [op ...]  [: type]  [break | breakrw | breakx]
+  game.field_0x4c  ?LpGame@@3PAVTrackGame@@A -> +0x4c : i32
+  Terrain::field_0xbe8  0x0059aebc -> +0x44 -> vt=0x0055825c +0xbe8 : i32
+  ```
+  - `base` is a VA or a decorated symbol (`GameSymbol`: retail knows only the
+    symbols in `replay.c`'s table, a source build every symbol in its map).
+  - `->` reads the pointer at the current address, `+0x4c`/`-8` add an offset,
+    and `vt=0xA|0xB` requires the object there to have one of those vtables.
+  - Types: `i8 u8 i16 u16 i32 u32 f32 ptr bytes:N` (N up to 64, default
+    `i32`). Names may hold `::` and `#`.
+  - Up to 1024 entries, 24 operations and 16 vtables each. A malformed line is
+    logged in `mcm2_runtime.log` and skipped.
+- Each frame every entry is read under SEH. A fault, a null pointer or a
+  failed `vt=` reads `-`. `watchlog.txt` beside the executable (rewritten each
+  run) gets a tab-separated line per change: frame, time (fixed-clock
+  milliseconds with `MCM2_FIXED_CLOCK`, else wall milliseconds since the first
+  frame), state, event, name, old, new, note.
+  - The state is `M<menu id>`, with ` R` while a race view exists (` Rb` while
+    it is blocked or several play), or `-` before the game object exists.
+  - Events: `init` (first read; the note is the type), `change`, `busy`,
+    `poke`, `mark`, `arm`, and `write`, `access`, `exec` for breakpoint hits.
+  - An entry that changes more than 10 times in 60 frames is summarised once
+    per 60 frames instead (`busy`, with the count and range in the note).
+  - Scroll Lock logs a numbered `mark`, so the player can note what they did.
+  - The last summaries and hit counts are written when the DLL unloads; a
+    crash keeps every line before it.
+- `MCM2_POKE=<file>`: `<frame> <name> <value>` writes once at that watch frame,
+  `key F<1-12> <name> <value>` on each press. The name is a watch entry; the
+  value is decimal, `0x` hex, a float for `f32` or hex bytes for `bytes:N`.
+  Each write is logged. A poke can crash the game.
+- `break` (write), `breakrw` (read or write) and `breakx` (execute), at most
+  four entries: a hardware breakpoint in the game thread's debug registers,
+  set by a helper thread (a thread cannot load its own). A vectored handler
+  records each hit without stopping the game: the EIP after the access (for
+  `breakx` the address executed) and the nearest return address into
+  `mcm2.exe` on the stack. The next frame logs each distinct pair once, then
+  its count every 600 frames. The breakpoint follows the chain when it moves
+  (`arm` lines). Limits: other threads are not covered; a write hit names
+  the instruction after the store; a 4-byte breakpoint needs a 4-aligned
+  address, else 2 or 1 bytes are covered; the runtime's own pokes hit too.
+
+`tools/runtime_watchlist.py` writes the watch lists from the placeholders,
+`tools/watchlog_report.py` summarises a log, and `tests/test_runtime_watch.py`
+drives `watch.c` (parser, logging, pokes, both breakpoint kinds) without the
+game.
+
+## Naming session
+
+A play session at the console, recording which placeholders change and when.
+Nothing here needs the agent to run the game.
+
+1. Build and stage, then write the watch list (from the main checkout; the
+   layout comes from `tools/layout_report.py`):
+   ```
+   python runtime/build.py --stage work/run/demo
+   PYTHONPATH=. python tools/runtime_watchlist.py --analysis analysis --layout work/layout/layout.json
+   ```
+   This writes `work/runtime-watch/watch.txt` and `summary.txt` (which keys are
+   watched, through which chains, and which cannot be and why).
+2. In PowerShell, in the same window you start the game from:
+   ```
+   $env:MCM2_WATCH = "$PWD\work\runtime-watch\watch.txt"
+   work\run\demo\mcm2.exe
+   ```
+   `mcm2_runtime.log` should say `watch: N entries`. Accept the EULA and the
+   hardware-test message as usual.
+3. Play for about 30 minutes, pressing Scroll Lock before each step and noting
+   the mark number and what you did (if no `mark` lines appear, note the
+   clock time instead; the log's time column is milliseconds since the first
+   frame):
+   - Menus (5 minutes): create a new profile; in Options visit every tab and
+     change something on each (resolution, detail levels, sound volumes and
+     toggles, controls, game settings, garage); back out; open the track
+     records.
+   - Nationals, Voodoo Basin (10 minutes): Single Player, Practice. Change the
+     bike, its class and the rider before starting. Ride a lap, crash on
+     purpose a few times, switch camera views, pause (and restart if the pause
+     menu offers it), then finish a race and stay on the results.
+   - Stunt Quarry, Donner Pass (5 minutes): big jumps, a few stunts, crashes,
+     then quit to the menu from the pause menu.
+   - Nationals again with another bike (two-stroke or four-stroke, another
+     engine size) and other options; finish the race.
+   - Quit from the main menu, so the last counts are written.
+4. Keep the log: copy `work/run/demo/watchlog.txt` (rewritten by the next run)
+   and the notes beside it, then
+   ```
+   python tools/watchlog_report.py work/run/demo/watchlog.txt --watch work/runtime-watch/watch.txt --json work/runtime-watch/report.json
+   ```
+   lists, per name, its changes, values, range, menu or race state at each
+   change, the marks before them and a shape hint, for proposing names.
+5. Optional second session, for up to four names that changed: write
+   `watch-break.txt` with
+   `tools/runtime_watchlist.py ... --break NAME` (repeat up to four times) and
+   play the steps that changed them with `MCM2_WATCH` pointing at it. The
+   report then names the writing functions. Pokes (`MCM2_POKE`) are for a
+   later step: set a value and watch how the game reacts.
+

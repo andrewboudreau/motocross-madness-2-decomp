@@ -24,6 +24,9 @@
  *   The name is a watch entry; the value is decimal, 0x hex, a float for f32
  *   or hex bytes for bytes:N.
  *
+ * Pressing Scroll Lock logs a numbered `mark` line, for tying what the
+ * player did to the frames around it.
+ *
  * break / breakrw / breakx (at most 4 entries): a hardware breakpoint on the
  * entry's address in the game thread's debug registers (write, read or
  * write, execute; logged as write, access, exec). A hit does not stop the
@@ -952,6 +955,27 @@ static int StartWatch(void)
     return 1;
 }
 
+/* Scroll Lock writes a numbered `mark` line, so the player can note what they
+   did at that moment (a key players rarely bind). Untested in the game: if
+   its DirectInput keyboard hides the key from GetAsyncKeyState, no marks
+   appear. */
+static void LogMark(void)
+{
+    static int s_marks;
+    char number[16];
+    sprintf(number, "%d", ++s_marks);
+    LogEvent("mark", "-", "", number, "Scroll Lock");
+}
+
+static void MarkFrame(void)
+{
+    static int s_down;
+    int down = (GetAsyncKeyState(VK_SCROLL) & 0x8000) != 0;
+    if (down && !s_down)
+        LogMark();
+    s_down = down;
+}
+
 void WatchFrame(void)
 {
     static int s_state; /* 0 untried, 1 on, 2 off */
@@ -964,6 +988,7 @@ void WatchFrame(void)
     if (s_state != 1)
         return;
     s_frame++;
+    MarkFrame();
     PokeFrame();
     for (i = 0; i < s_entryCount; i++)
         WatchEntryFrame(&s_entries[i]);
