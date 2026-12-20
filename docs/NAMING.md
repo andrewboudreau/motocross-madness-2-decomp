@@ -7025,3 +7025,64 @@ Reasons not already given in an earlier section:
   symbols; `GarageSceneVector`, `GarageVector` and `GarageLightVector` put
   them at other buckets (253..1004, 136..912, 159..678) and so reorder the
   walk (`tools/data_order.py`'s hash). It keeps its placeholder.
+
+## Naming pass, placeholders (2026-12-20, second)
+
+This pass looked for evidence that the two
+[ledger passes](#placeholder-ledger-pass-engine-2026-12-20) missed. It did not
+re-derive their reasons. `tools/name_evidence.py` was run over the 318
+`field_0x` keys, first typed and then with `--any-base`, using `--within`
+the unit span from `config/units.json` (`0xLO-0xHI`). The span matters:
+`--within STEM` also matches any decorated name that contains the stem, so
+`Bike` takes in BikeRace and KrustyBike. Each untyped read at an offset of
+0x40 or more was traced back to its base register. The globals, the slots
+and the generic parameters were checked against their callers. Renamed: 0.
+
+### Rejected (2026-12-20, second)
+
+- GUIUser `field_0x1dc`. UpdatePointerHover clears it (0x0046f172) just
+  before it calls UIControl::UpdateHoverAt (`0x00472480`), and
+  UpdateHoverAt never writes +0x1dc. So the only reader, OnControlPress's
+  `cmp [eax+0x1dc], esi` (0x004720b8, the DIK_M `moveable` test), always
+  sees 0.
+- UIDialog `field_0x180`. The vtables of UIControl and its 16 derived classes
+  point at the same body, PlayControlSound (`0x00472670`), and it ignores
+  its second argument.
+- HiResMeter `field_0x38`. Game.cpp's RegisterHiResTimer stores the index
+  of the timer it finds or adds, and the resets store 0. It has no reader.
+- DirectoryEntry `field_0x108`. CombinedDirectoryList::Scan's last loop
+  passes it to `Set` as the new entry's `attributes`. The only tests of
+  `attributes` are for FILE_ATTRIBUTE_DIRECTORY (0x10), which neither 3
+  nor 5 sets, so no reader gives the values a meaning.
+- Vehicle `UnknownVirtualSlot78` and `79`. A linear sweep of `.text`
+  finds no `call dword ptr [reg+0x138]` or `[reg+0x13c]`.
+- Untyped reads that point at another record:
+  - KbBikeState `field_0x30`: the reads at 0x004944a3 and 0x004944db in
+    InterpolateNetworkState go through KrustyBike +0x11c8 and +0x11cc,
+    which are `states[0]` and `states[1]` (KbBikeNetState*).
+  - QuadTree `field_0x58`: CollisionObject::Render3D's
+    `fadd [eax+0x58]` (0x0043473e) is a row of the matrix loaded from
+    `[esi+0x48]`.
+  - RaceSound `field_0x4a0`: UpdateRacerSounds's `cmp [eax+0x4a0], ebx`
+    (0x004e39d0) goes through `engineChannels[i].channelRacer` (this+0x98,
+    stride 0x54), a KrustyBike.
+  - TrackGameGraphicsOptions and TrackGameSoundOptions `field_0x0c`, `0x14`
+    and `0x24`: the hits in OptGraphicsDlg::HandleEvent (0x004b24e8,
+    0x004b2502) read the display-mode rows (`%d X %d`), and the hits in
+    TrackGame::SetMenuOpen are vtable calls and bit tests on other
+    objects.
+- Generic parameters. The `p0`/`p1`, `v0`/`v1`, `s0`/`s1` and `x0`/`x1`
+  names in EventManager, DebugOverlay, Quadtree, BoundingBoxTree and
+  Griddraw are coordinate pairs, glyph texture rows and segment ends. They
+  stay. CarProcedural::Create's `a11` and `a13`..`a15` get the scene
+  loader's constants `1.0f, 0, 0, 0` (SceneManager.cpp, the call after
+  `new(__FILE__, 2305) CarProcedural(1)`), and no keyword string names
+  them. `a13`..`a15` go only to the write-only `field_0x178`..`field_0x180`.
+  LightEmitter's `a8`, Bike's `a19`, KrustyBike's `a16` and Powertrain's `arg6` keep the
+  reasons [Wave 21](#wave-21-score-interface-slots-the-race-view-hook-and-generic-parameters)
+  and [Wave 22](#wave-22-krusty2-slots-the-vehicle-helpers-and-the-motion-parameters)
+  give.
+- The `g_`/`s_Unknown*` globals: name_evidence finds only the accesses the
+  ledger already gives (LoadingDlg's store at 0x00451245, MultiPlayerDlg's
+  three stores at 0x004f48ae..0x004f48d8, Game's file handle and
+  ~DrawableCube's frees). The rest are fixed by the `.bss` order.
