@@ -610,7 +610,7 @@ int Track::PlaceNear(Vector3 p, TrackPos from, float distance, float range, int 
     }
     item->node = startNode;
     list = item;
-    do {
+    while (list) {
         TrackNode* node = list->node;
         if (node->flags & 4) {
             node->flags &= ~4;
@@ -659,7 +659,7 @@ int Track::PlaceNear(Vector3 p, TrackPos from, float distance, float range, int 
                 }
             }
         }
-    } while (list);
+    }
     while (candidates) {
         if (distance < 0.0f || range < 0.0f) {
             if (!found && out)

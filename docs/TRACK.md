@@ -222,6 +222,21 @@ tools/variant_checks.py supports the move (the mutation sweep's SWAP21).
 The home-slot store is now at +0x196 (was +0x199); the code after the
 candidate's stores keeps its offsets.
 
+2026-12-20 (census 0.630 -> 0.641, strict 102 of 1532): the walk is a
+`while (list)` loop, not a do-while. Retail closes the walk with `jne` to
+its top (+0x20b) and falls into the candidates loop's `test ebp, ebp`.
+The do-while closed it with `je`/`jmp` (+0x215, +0x217), with the
+out-of-memory exit after it. With `while (list)`, VC6 folds the entry
+test (list is the checked `item`) and gives retail's close and fall-through
+(inferred from the bytes; both loops read naturally). The out-of-memory
+FreeWorkList exit still comes right after the walk here, before the
+candidates loop's first `if` block. Retail places it after that block
+(+0x262). Neither `if (item) {...} else {FreeWorkList; return 0;}` nor
+the same arm order for the candidate allocation moves the exit (102,
+1533 bytes, with or without the while walk; CROSS_JUMP.md's rule only names
+the survivor, here the FreeWorkList copy in both builds). The emulation case
+is unchanged (2 of 800 differ, both at retail-faulting inputs, as before).
+
 ### ShortestPath
 
 `0x005179f0` (929 bytes), the path search, exact; Track.cpp tags it
