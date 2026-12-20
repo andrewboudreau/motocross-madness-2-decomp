@@ -486,7 +486,7 @@
     "d3dim_vtable:src/krusty2/D3DIMSoultreeMotnctrl.cpp": {
       "covers": ["src/krusty2/D3DIMSoultreeMotnctrl.cpp"],
       "tests": ["tests/test_scene_connections.py"],
-      "value": {"sections": 62, "relocations": 273, "sha256": "0d13685ee7ee7959784e7bb08bff77f2e6d917b601b9278afaf0e73d70199b84"}
+      "value": {"sections": 62, "relocations": 273, "sha256": "24cfd74f191ad0b7ca764042f7ce3f9da21acc3ffce596f1563c169ea96c96a8"}
     },
     "d3dim_vtable:src/krusty2/KrustyBike.cpp": {
       "covers": ["src/krusty2/KrustyBike.cpp"],
