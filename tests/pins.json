@@ -521,7 +521,7 @@
     "eco_light:src/krusty2/LightEmitter.cpp": {
       "covers": ["src/krusty2/LightEmitter.cpp"],
       "tests": ["tests/test_ecosystem_connections.py"],
-      "value": {"sections": 65, "relocations": 366, "sha256": "03ab6608f3d1ff000df87d36763b6b63efabf39f90c0fb6215e5d9db851f7588"}
+      "value": {"sections": 65, "relocations": 366, "sha256": "20c3dd49fa1fd23a325a47fc72ca7cb3f96680fda1c855f64f1a7c906f4aada0"}
     },
     "eco_light:src/krusty2/QuarryStuntEvent.cpp": {
       "covers": ["src/krusty2/QuarryStuntEvent.cpp"],
@@ -1547,7 +1547,7 @@
     "soultree_position:src/krusty2/LightEmitter.cpp": {
       "covers": ["src/krusty2/LightEmitter.cpp"],
       "tests": ["tests/test_soultree_position_value.py"],
-      "value": {"sections": 65, "relocations": 366, "sha256": "b1c6508a15959018b9e11c733d84f1f658a3f9fad08b5aba3bed400735416b6f"}
+      "value": {"sections": 65, "relocations": 366, "sha256": "2c360f9b53eb8145e448a901e6635c1a5766f74895d0ae14988a600628931201"}
     },
     "soultree_position:src/krusty2/SceneManager.cpp": {
       "covers": ["src/krusty2/SceneManager.cpp"],

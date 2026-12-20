@@ -189,6 +189,21 @@ established.
 written in place at its uses raises the census score 0.553 to 0.569 but
 lowers strict 382 to 374; not kept. The other accessors are flat.
 
+2026-12-20, the point light: retail copies Vector3Call's result into a
+frame vector before the normalise (`mov ecx, [eax]; mov [ebp - 0x30], ecx`
+...). Written as the positional case in the same function already is,
+`Vector3 direction = Vector3Call(...); direction =
+LightingNormalizedByScaleCall(direction);` gives that copy: census 0.553 ->
+0.647, 584 -> 667 of 867 instructions aligned; strict 382 -> 331, as the
+frame grows to 0x114 against retail's 0xe8 (candidate 2820 bytes). Taken.
+A separate `toLight` local for the call's result scores lower (0.639).
+Probe, not kept: naming the inverse length in LightingNormalizedByScaleCall
+(`float scale = FastInvSqrt(lengthSquared); return Vec3ScaleCall(v,
+scale);`, the Constructor sibling's form) gives the first site retail's
+store and push of the scale (`fstp [ebp - 4]; mov r, [ebp - 4]; push r`)
+and LightAny 0.653 with the form above, but it lowers LightOne
+([below](#lightmanagerlightone)).
+
 ### LightManager::LightOne
 
 `0x0049f1c0`, near miss: strict 53 of 1808 bytes (code and a 6-entry jump
@@ -211,6 +226,16 @@ light writes back-facing vertices with negative terms, unclamped.
 
 2026-12-19 (`tools/mutation_search.py`, accessor kind): LightingPackOpaque
 in place gives census 0.477 to 0.486 but strict 53 to 49; not kept.
+
+2026-12-20: the named `scale` in LightingNormalizedByScaleCall (probe, see
+[LightAny](#lightmanagerlightany)) makes both normalise sites store and push
+the scale as retail does (ours +0x1b4/+0x1b7, +0x3a2/+0x3a5) and raises 406
+-> 413 of 590 instructions aligned, but census falls 0.477 -> 0.472
+(shift-normalised 0.413 -> 0.412) as the slot homes and ebp offsets move,
+strict 53 unchanged; not kept, since the helper is shared. With the named
+scale, the point site in LightAny's copy-then-normalise form or with a
+separate `toLight` local gives 409 and 414 aligned against 413. The frame (0x98 against 0xb4) and the rigid
+inverse kept on the x87 stack stay.
 
 ### LightManager::LightAmbientPlusOne
 

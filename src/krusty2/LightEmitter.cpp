@@ -544,9 +544,9 @@ void LightManager::LightAny(const Matrix4* matrix, int count, void* normals, voi
             LightingTransformPointAny(&position, emitter->lightPosition, inverse);
             for (i = 0; i < count; i++) {
                 const Vector3* vertex = LightingVertexPosition(buffer, i);
-                Vector3 direction = LightingNormalizedByScaleCall(
-                    Vector3Call(position.x - vertex->x, position.y - vertex->y,
-                                position.z - vertex->z));
+                Vector3 direction = Vector3Call(position.x - vertex->x, position.y - vertex->y,
+                                                position.z - vertex->z);
+                direction = LightingNormalizedByScaleCall(direction);
                 float dot = LightingDot(direction, LightingVertexNormal(normals, stride, i));
                 float facing = LightingBinary32(dot);
                 if (dot > 0.0f) {
