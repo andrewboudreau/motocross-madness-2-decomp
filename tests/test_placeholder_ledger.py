@@ -87,8 +87,8 @@ class ScanTest(unittest.TestCase):
 
 
 class TreeTest(unittest.TestCase):
-    def test_every_placeholder_has_a_ledger_entry(self):
-        found = pl.problems(pl.scan(), pl.load(), strict=False)
+    def test_every_placeholder_has_a_reason(self):
+        found = pl.problems(pl.scan(), pl.load(), strict=True)
         self.assertEqual(found, [], 'run tools/placeholder_ledger.py --sync, then give the new '
                          'entries a reason and a doc')
 

@@ -54,7 +54,7 @@ public:
     unsigned char lastFlipFailed : 1;          // last flip failed; gates RetryFlip (Game's RenderFrame)
     unsigned char useFlipChain : 1;            // full-screen flipping chain (SetFullscreenDisplayMode)
     unsigned char field_0x70_bits : 4;
-    unsigned char pad_0x71[0x74 - 0x71];
+    unsigned char field_0x71[0x74 - 0x71];
     int videoMemoryBudget;                     // video memory: caps total plus the desktop
     int frameBufferCount;                      // back buffers + 1
     unsigned int lastPresentTime;              // time stamp of the last present (ReadClock)

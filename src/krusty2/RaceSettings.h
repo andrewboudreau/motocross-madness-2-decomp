@@ -36,7 +36,7 @@ struct RaceSettings {
     int multiplayerAiRacerCount;              // MPEventDlg OpponentsListBox row data; multiplayer racer count is this plus playerCount (BikeRace::SetSceneTime); cleared by EndNetworkGame (NetProcs.cpp)
     unsigned char randomGates;                // ChkRandomGates (SPEventDlg::SyncValues); cleared by TrackGameMode::ResetDefaults
     unsigned char gateCount;                  // LstNumGates row data (SPEventDlg::SyncValues); 30 (TrackGameMode::ResetDefaults)
-    unsigned char pad_0x2e[0x30 - 0x2e];
+    unsigned char field_0x2e[0x30 - 0x2e];
     int gateSeed;                             // atoi of the seed text (SPEventDlg::SyncValues); 1 (TrackGameMode::ResetDefaults)
     unsigned char trackNumber;                // the selected track entry's scene (SPEventDlg::SyncValues)
     unsigned char networkPlayerCount;         // lobby message players; decremented when a player leaves (EventManager::RemovePlayer)

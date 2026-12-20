@@ -35,7 +35,10 @@ containing `Unknown`) with the reason it stays and the doc section that shows
 it. `tools/placeholder_ledger.py --check` fails when a placeholder has no entry
 or an entry names one that is gone; `--sync` adds and drops keys after a rename;
 `--strict` also requires every entry to have a reason and a doc anchor.
-`tests/test_placeholder_ledger.py` runs the check on the tree.
+`tests/test_placeholder_ledger.py` runs the strict check on the tree: since
+the 2026-12-20 passes ([engine](#placeholder-ledger-pass-engine-2026-12-20),
+[game and UI](#placeholder-ledger-pass-game-and-ui-2026-12-20)) every
+placeholder has its reason, so a new one needs a reason too.
 
 `tools/source_inventory.py` and `tools/type_census.py` measure what is still
 unnamed: offset-named members, stand-in view types (`source_inventory.py`
@@ -6924,42 +6927,12 @@ offsets were also searched with `--any-base` inside the owner's unit. A
 reason already written in an earlier section was checked against the new
 reports and cited from the ledger; the rest are below.
 
-Renamed: 11. Held back by the COMDAT order: 2. Left: 171.
+Renamed: 2. Held back by the COMDAT order: 11. Left: 171.
 
 | Owner | Old | New | Tier | Evidence |
 | --- | --- | --- | --- | --- |
-| BikeRace (BikeRaceCore.h) | `field_0x035`, `field_0x0b1`, `field_0x191` | `pad_0x035`, `pad_0x0b1`, `pad_0x191` | 2 | Alignment padding: each follows a byte member (`debugDraw`, `targetKind`, `chatOpen`) and ends at a 4-aligned pointer or float. No access in retail, and typed registers reach BikeRace 1,385 times. |
-| FileStream (FileStream.h) | `field_0x019` | `pad_0x019` | 2 | After the char `headerByte3`, before the pointer `innerStream`; no access, typed or `--any-base` in FileStream's methods. |
-| RacerResult (EventManager.h) | `field_0x31` | `pad_0x31` | 2 | After the byte `aiIndex`, before the float `repairDamage`; no access. |
-| RaceSettings (RaceSettings.h) | `field_0x2e` | `pad_0x2e` | 2 | After the bytes `randomGates` and `gateCount`, before the int `gateSeed`; no access. |
-| Game (Game.h) | `field_0x02d6` | `pad_0x2d6` | 2 | After the flag byte +0x2d5, before the unsigned `frameClock` at +0x2d8; no access. |
-| VideoCard (VideoCard.h) | `field_0x71` | `pad_0x71` | 2 | After the flag byte +0x70, before the int `videoMemoryBudget`; no access. |
-| OptionsBikeRecord (OptionProcs.h) | `field_0x90[4]` | `fourStroke[4]` | 2 | The struct is OptionsDlg's view of KrustyUI's bike records, whose stride (0x94) and +0x8c `engineSize` it shares. KrustyUIBikeRecord (SelectGamePicProcs.h) declares +0x90 `fourStroke` ("BikeFourStroke_%02d"). Bytes kept. |
 | EventManager.cpp | `UnknownEventPlayerMessage` | `PlayerIdMessage` | 2 | The view OnNetworkMessage reads a player id from: +0x08 for DPSYS_DESTROYPLAYERORGROUP (DPMSG_DESTROYPLAYERORGROUP's dpId), +0x04 for message types 0xcc and 0x8e. A local struct with no symbol. |
 | PCGame.cpp | `UnknownFilterKeys` | `FilterKeys` | 2 | The type of `g_FilterKeys`: six dwords, 24 bytes, whose first word the PCGame constructor sets to its size after clearing it (0x004bfbd9, 0x004bfbe5), the cbSize idiom of the Win32 FILTERKEYS it lays out. A global's `.bss` bucket hashes its identifier only ([DATA_ORDER](compiler/DATA_ORDER.md#the-rule)), so the type rename does not move it. The binding key was rekeyed. |
-
-The pads take the `pad_0xNN` form the [2026-11-28 pass](#placeholder-members-of-the-race-track-and-sound-headers-2026-11-28)
-gave alignment gaps. A pad between two ints (UIControl `field_0x1e4`,
-MainDlg `field_0x7f5c`, VCRInterface `field_0x8c`, the TrackGameMode
-4-byte slots) is an unread member, not padding, so it keeps its
-placeholder.
-
-### Root lengths
-
-objproof was run with both trees copied to roots of 54 (main's checkout),
-78, 96 and 120 characters, the lengths
-[COMDAT_ORDER](compiler/COMDAT_ORDER.md#the-three-kept-placeholders)
-measures. The two type renames leave PCGame.obj NAME-ONLY (the
-`g_FilterKeys` symbol) and every other object IDENTICAL at all four.
-`fourStroke` is IDENTICAL at 54, 96 and 120 and moves SelectGamePicProcs'
-RTTI COMDAT order at 78. With the eight pads as well, every object is
-IDENTICAL or NAME-ONLY at 54; at 78 SoulTreePhysics and
-VisibilityQuadTree, at 96 bikerace and at 120 krustyui are COMDAT-ORDER.
-Shorter identifiers shift the class records' arena addresses, and which
-pair of keys crosses depends on the root. At the worktree's objproof root
-each header's pads alone left krustyui IDENTICAL; together they did not.
-The build root of the main checkout is 54 characters, where the whole set
-is clean; the other lengths are recorded for a re-measurement.
 
 ### Held back by the COMDAT order (2026-12-20)
 
@@ -6972,6 +6945,34 @@ krustyui. `pad_0x01` is a new identifier where `field_0x01` already exists
 in SceneManager.h, so the rename adds to the arena as `tickCount` does in
 [COMDAT_ORDER](compiler/COMDAT_ORDER.md#the-three-kept-placeholders). They
 keep their placeholders.
+
+Nine more were renamed and measured, then reverted. Eight are alignment
+pads with no access in retail, which would take the `pad_0xNN` form the
+[2026-11-28 pass](#placeholder-members-of-the-race-track-and-sound-headers-2026-11-28)
+gave such gaps: BikeRace (BikeRaceCore.h) `field_0x035`, `field_0x0b1` and
+`field_0x191` (after the bytes `debugDraw`, `targetKind` and `chatOpen`),
+FileStream `field_0x019` (after `headerByte3`), RacerResult `field_0x31`
+(after `aiIndex`), RaceSettings `field_0x2e` (after `gateCount`), Game
+`field_0x02d6` (after the flag byte +0x2d5) and VideoCard `field_0x71`
+(after the flag byte +0x70). The ninth is OptionsBikeRecord (OptionProcs.h)
+`field_0x90[4]`: OptionsDlg's view of KrustyUI's bike records, whose
++0x90 KrustyUIBikeRecord declares `fourStroke` ("BikeFourStroke_%02d"), so
+`fourStroke` is its name (tier 2).
+
+objproof run on copies of the tree at roots of 54, 78, 96 and 120
+characters found every object IDENTICAL or NAME-ONLY at 54, and
+COMDAT-ORDER objects at the others (SoulTreePhysics and VisibilityQuadTree
+at 78, bikerace at 96, krustyui at 120; `fourStroke` alone moves
+SelectGamePicProcs at 78). In the game build itself
+(`tools/build_game.py`, whose object root differs from the checkout's), the
+set reverses bikerace.obj's `??_R0`/`??_R3`/`??_R4` order to KrustyVCR,
+DemoDlg, VCRDlg, and `tools/comdat_order.py --exe` then finds one adjacent
+pair fewer in retail's order (347 of 412, from 348). So they keep their
+placeholders, as `tickCount` does
+([COMDAT_ORDER](compiler/COMDAT_ORDER.md#the-three-kept-placeholders)).
+The two type renames above (`PlayerIdMessage`, `FilterKeys`) are IDENTICAL
+or NAME-ONLY at all four roots and leave the game build's COMDAT order
+unchanged.
 
 ### Left, with the reason (2026-12-20)
 

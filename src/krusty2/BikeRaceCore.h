@@ -109,7 +109,7 @@ public:
     void SetDetailLevel(int level);    // detail level
 
     unsigned char debugDraw;                  // toggled by control 0x1f (modifier 0x80): Render3D draws the track, probes and debug lines
-    unsigned char pad_0x035[0x38 - 0x35];
+    unsigned char field_0x035[0x38 - 0x35];
     KrustyBike* localRacer;        // its own racer
     KrustyBike** racerSlots;       // all racers, by racer slot
     KrustyBike** aiRacers;       // AI racers (the race settings' aiRacerCount of them)
@@ -131,7 +131,7 @@ public:
     int lodDebugPage;
     int targetIndex;                          // caster or scene entry index the camera targets
     unsigned char targetKind;                 // camera target: 0xff a racer, 0 a static caster, 1 a scene entry
-    unsigned char pad_0x0b1[0xb4 - 0xb1];
+    unsigned char field_0x0b1[0xb4 - 0xb1];
     ObjectPicker* objectPicker;                // debug object picker
     int forceAiStep;  // KrustyBike::SimulateFrame takes the AI step (SimulateAIFrame) when aiKind or this is set; Create clears it
     BonusObjectManager* scoreBoard;           // score board: BonusObjectManager::SetupCounter's object
@@ -160,7 +160,7 @@ public:
     bool networkStartPending;                   // set when playerCount > 1; cleared when the per-racer network check passes and the countdown resets
     bool startStampSent;                      // the 0x84 start time stamp was sent
     bool chatOpen;                            // the chat input line is open and takes keys
-    unsigned char pad_0x191[0x194 - 0x191];
+    unsigned char field_0x191[0x194 - 0x191];
     float chatHideTimer;                      // seconds until the chat input line hides (10 after a message)
     int chatInputLineSetting;  // the constructor copies TrackGameMode chatInputLine
     ChatOverlay* chatOverlay;

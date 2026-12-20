@@ -131,7 +131,7 @@ public:
 struct OptionsBikeRecord {
     unsigned char field_0x00[0x8c];
     int engineSize;                           // engine size (cc), as KrustyUIBikeRecord's
-    unsigned char fourStroke[0x94 - 0x90];    // KrustyUIBikeRecord::fourStroke ("BikeFourStroke_%02d")
+    unsigned char field_0x90[0x94 - 0x90];
 };
 
 // The options dialog. Its tabs open the six pages, and the page pointers

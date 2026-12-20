@@ -63,6 +63,18 @@
   "reason": "The view's copy of PhysicsBody slot 32, which has no caller and keeps its placeholder.",
   "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
+ "BikeRace::field_0x035": {
+  "reason": "fixed by the COMDAT order: renamed (alignment pad as pad_0xNN, or OptionsBikeRecord's fourStroke) it reverses bikerace.obj's RTTI order in the game build and one pair fewer follows retail's order",
+  "doc": "NAMING.md#held-back-by-the-comdat-order-2026-12-20"
+ },
+ "BikeRace::field_0x0b1": {
+  "reason": "fixed by the COMDAT order: renamed (alignment pad as pad_0xNN, or OptionsBikeRecord's fourStroke) it reverses bikerace.obj's RTTI order in the game build and one pair fewer follows retail's order",
+  "doc": "NAMING.md#held-back-by-the-comdat-order-2026-12-20"
+ },
+ "BikeRace::field_0x191": {
+  "reason": "fixed by the COMDAT order: renamed (alignment pad as pad_0xNN, or OptionsBikeRecord's fourStroke) it reverses bikerace.obj's RTTI order in the game build and one pair fewer follows retail's order",
+  "doc": "NAMING.md#held-back-by-the-comdat-order-2026-12-20"
+ },
  "BltFillEffects::field_0x04": {
   "reason": "DDBLTFX members before dwFillColor; the SDK split was tried and reverted.",
   "doc": "NAMING.md#engine-view-and-sdk-pads-2026-12-20"
@@ -367,6 +379,10 @@
   "reason": "no access in retail, though typed registers reach the class's other members",
   "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
+ "FileStream::field_0x019": {
+  "reason": "fixed by the COMDAT order: renamed (alignment pad as pad_0xNN, or OptionsBikeRecord's fourStroke) it reverses bikerace.obj's RTTI order in the game build and one pair fewer follows retail's order",
+  "doc": "NAMING.md#held-back-by-the-comdat-order-2026-12-20"
+ },
  "FollowCamera::field_0x33c": {
   "reason": "LoadCameraFile fills it with the tenth number of each CAMERA record (0x0046521a, 0x0046526e) and nothing else reads it.",
   "doc": "NAMING.md#engine-members-read-from-a-file-or-passed-on-never-used-2026-12-20"
@@ -394,6 +410,10 @@
  "GUIUser::field_0x1dc": {
   "reason": "only cleared (0x0046f172) and compared (0x004720b8); nothing stores another value",
   "doc": "NAMING.md#kept-placeholders"
+ },
+ "Game::field_0x02d6": {
+  "reason": "fixed by the COMDAT order: renamed (alignment pad as pad_0xNN, or OptionsBikeRecord's fourStroke) it reverses bikerace.obj's RTTI order in the game build and one pair fewer follows retail's order",
+  "doc": "NAMING.md#held-back-by-the-comdat-order-2026-12-20"
  },
  "Game::field_0x2d5_bits": {
   "reason": "the unused high nibble of a flag byte: no retail access tests or sets these bits",
@@ -647,6 +667,10 @@
   "reason": "a view pad over four KrustyUIBikeRecord members; naming them needs a declaration split",
   "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
+ "OptionsBikeRecord::field_0x90": {
+  "reason": "fixed by the COMDAT order: renamed (alignment pad as pad_0xNN, or OptionsBikeRecord's fourStroke) it reverses bikerace.obj's RTTI order in the game build and one pair fewer follows retail's order",
+  "doc": "NAMING.md#held-back-by-the-comdat-order-2026-12-20"
+ },
  "OverlayIconService::field_0x04": {
   "reason": "no access in retail, though typed registers reach the class's other members",
   "doc": "NAMING.md#left-with-the-reason-2026-12-20"
@@ -771,6 +795,10 @@
   "reason": "a view pad over several members of a class not identified; naming it needs a declaration split",
   "doc": "NAMING.md#left-with-the-reason-1"
  },
+ "RaceSettings::field_0x2e": {
+  "reason": "fixed by the COMDAT order: renamed (alignment pad as pad_0xNN, or OptionsBikeRecord's fourStroke) it reverses bikerace.obj's RTTI order in the game build and one pair fewer follows retail's order",
+  "doc": "NAMING.md#held-back-by-the-comdat-order-2026-12-20"
+ },
  "RaceSettings::field_0x56": {
   "reason": "no access in retail, though typed registers reach the class's other members",
   "doc": "NAMING.md#left-with-the-reason-2026-12-20"
@@ -822,6 +850,10 @@
  "RacerDeltaMessage::field_0x00": {
   "reason": "the split into the layout's names was tried and changed objects through the declaration count",
   "doc": "NAMING.md#tried-and-reverted-1"
+ },
+ "RacerResult::field_0x31": {
+  "reason": "fixed by the COMDAT order: renamed (alignment pad as pad_0xNN, or OptionsBikeRecord's fourStroke) it reverses bikerace.obj's RTTI order in the game build and one pair fewer follows retail's order",
+  "doc": "NAMING.md#held-back-by-the-comdat-order-2026-12-20"
  },
  "RacerStanding::field_0x04": {
   "reason": "read as CompareStandings' tie-breakers but never written: EndRace leaves them unset",
@@ -1290,6 +1322,10 @@
  "VideoCard::field_0x70_bits": {
   "reason": "no retail access touches these bits",
   "doc": "NAMING.md#left-with-the-reason"
+ },
+ "VideoCard::field_0x71": {
+  "reason": "fixed by the COMDAT order: renamed (alignment pad as pad_0xNN, or OptionsBikeRecord's fourStroke) it reverses bikerace.obj's RTTI order in the game build and one pair fewer follows retail's order",
+  "doc": "NAMING.md#held-back-by-the-comdat-order-2026-12-20"
  },
  "VideoCard::field_0x88": {
   "reason": "only written: the constructor stores 0 and nothing reads it",
