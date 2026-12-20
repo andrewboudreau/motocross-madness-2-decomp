@@ -59,7 +59,7 @@ static Vector3 kVec3ZAxis = Vector3(0.0f, 0.0f, 1.0f);
 // The network messages OnNetworkMessage reads a player from (the layout
 // depends on the type). For DPSYS_DESTROYPLAYERORGROUP the fields are
 // DPMSG_DESTROYPLAYERORGROUP's dwType, dwPlayerType and dpId.
-struct UnknownEventPlayerMessage {
+struct PlayerIdMessage {
     int header;                                    // type (DPMSG dwType for system messages)
     int player;                                    // player (types 0xcc and 0x8e)
     int dpId;                                      // DPSYS_DESTROYPLAYERORGROUP
@@ -1104,7 +1104,7 @@ int EventManager::OnNetworkMessage(int type, void* data, int from, int to, int f
 {
     if (GameObject::OnNetworkMessage(type, data, from, to, flags))
         return 1;
-    UnknownEventPlayerMessage* message = (UnknownEventPlayerMessage*)data;
+    PlayerIdMessage* message = (PlayerIdMessage*)data;
     char name[16];
     char text[128];
     char line[260];

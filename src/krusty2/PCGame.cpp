@@ -89,9 +89,9 @@ int ChooseJoystick(int useLast);                 // chooses the joystick
 // Fills a pixel format for texture format `format`.
 void FillPixelFormat(int format, void* pixelFormat);
 
-// A FILTERKEYS-sized structure that the constructor clears and nothing else
-// uses.
-struct UnknownFilterKeys {
+// The Win32 FILTERKEYS layout: the constructor clears it and stores its size
+// in the first word, as for SystemParametersInfo; nothing else uses it.
+struct FilterKeys {
     unsigned int size;
     unsigned int flags;
     unsigned int waitMSec;
@@ -99,7 +99,7 @@ struct UnknownFilterKeys {
     unsigned int repeatMSec;
     unsigned int bounceMSec;
 };
-UnknownFilterKeys g_FilterKeys;
+FilterKeys g_FilterKeys;
 
 // The current time in milliseconds, read at 1 ms timer resolution.
 unsigned int ReadClock()
