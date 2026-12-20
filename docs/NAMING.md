@@ -27,6 +27,16 @@ retail writes is an output, so its name and the names around it are usually
 backwards. `tests/test_check_signatures.py` runs the check when `MCM2_EXE` is
 set.
 
+## Placeholder ledger
+
+`config/placeholders.json` lists every placeholder still in `src/krusty2`
+(declared `field_0xNN` members, keyed `Owner::name`, and every identifier
+containing `Unknown`) with the reason it stays and the doc section that shows
+it. `tools/placeholder_ledger.py --check` fails when a placeholder has no entry
+or an entry names one that is gone; `--sync` adds and drops keys after a rename;
+`--strict` also requires every entry to have a reason and a doc anchor.
+`tests/test_placeholder_ledger.py` runs the check on the tree.
+
 `tools/source_inventory.py` and `tools/type_census.py` measure what is still
 unnamed: offset-named members, stand-in view types (`source_inventory.py`
 by name: `*View`, `Unknown*`, `<Class>A<hex>`, ...; `type_census.py` by

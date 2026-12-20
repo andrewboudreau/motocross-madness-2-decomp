@@ -1,0 +1,1562 @@
+{
+ "ArcadeObject::field_0x6c": {
+  "reason": "",
+  "doc": ""
+ },
+ "ArcadeObject::field_0x8c": {
+  "reason": "",
+  "doc": ""
+ },
+ "ArrowManager::field_0x2c": {
+  "reason": "",
+  "doc": ""
+ },
+ "ArrowManager::field_0x414": {
+  "reason": "",
+  "doc": ""
+ },
+ "ArrowManager::field_0x418": {
+  "reason": "",
+  "doc": ""
+ },
+ "BackgroundImage::field_0x44": {
+  "reason": "",
+  "doc": ""
+ },
+ "BackgroundImage::field_0x54": {
+  "reason": "",
+  "doc": ""
+ },
+ "BaseQuarryEvent::UnknownVirtualSlot28": {
+  "reason": "",
+  "doc": ""
+ },
+ "BaseQuarryEvent::UnknownVirtualSlot34": {
+  "reason": "",
+  "doc": ""
+ },
+ "BaseQuarryEvent::field_0x4c": {
+  "reason": "",
+  "doc": ""
+ },
+ "BaseQuarryEvent::field_0x8c": {
+  "reason": "",
+  "doc": ""
+ },
+ "Bike::field_0x634": {
+  "reason": "",
+  "doc": ""
+ },
+ "Bike::field_0x638": {
+  "reason": "",
+  "doc": ""
+ },
+ "Bike::field_0x70c": {
+  "reason": "",
+  "doc": ""
+ },
+ "BikeBodyObj::UnknownVirtualSlot31": {
+  "reason": "",
+  "doc": ""
+ },
+ "BikeBodyObj::UnknownVirtualSlot32": {
+  "reason": "",
+  "doc": ""
+ },
+ "BikeRace::field_0x035": {
+  "reason": "",
+  "doc": ""
+ },
+ "BikeRace::field_0x0b1": {
+  "reason": "",
+  "doc": ""
+ },
+ "BikeRace::field_0x191": {
+  "reason": "",
+  "doc": ""
+ },
+ "BltFillEffects::field_0x04": {
+  "reason": "",
+  "doc": ""
+ },
+ "BltFillEffects::field_0x54": {
+  "reason": "",
+  "doc": ""
+ },
+ "CacheTexture::field_0x188": {
+  "reason": "",
+  "doc": ""
+ },
+ "Camera::field_0x1e8": {
+  "reason": "",
+  "doc": ""
+ },
+ "Camera::field_0x1ec": {
+  "reason": "",
+  "doc": ""
+ },
+ "Camera::field_0x1f0": {
+  "reason": "",
+  "doc": ""
+ },
+ "Camera::field_0x1f4": {
+  "reason": "",
+  "doc": ""
+ },
+ "Camera::field_0x1f8": {
+  "reason": "",
+  "doc": ""
+ },
+ "Camera::field_0x1fc": {
+  "reason": "",
+  "doc": ""
+ },
+ "CarProcedural::field_0x178": {
+  "reason": "",
+  "doc": ""
+ },
+ "CarProcedural::field_0x17c": {
+  "reason": "",
+  "doc": ""
+ },
+ "CarProcedural::field_0x180": {
+  "reason": "",
+  "doc": ""
+ },
+ "CarProcedural::field_0x1b8": {
+  "reason": "",
+  "doc": ""
+ },
+ "CarProcedural::field_0x1e8": {
+  "reason": "",
+  "doc": ""
+ },
+ "CarProcedural::field_0x58": {
+  "reason": "",
+  "doc": ""
+ },
+ "CarProcedural::field_0x68": {
+  "reason": "",
+  "doc": ""
+ },
+ "CarProceduralBody::field_0x04": {
+  "reason": "",
+  "doc": ""
+ },
+ "CollisionCharacter::field_0x230": {
+  "reason": "",
+  "doc": ""
+ },
+ "CollisionCharacter::field_0x260": {
+  "reason": "",
+  "doc": ""
+ },
+ "CollisionHullBody::field_0x194": {
+  "reason": "",
+  "doc": ""
+ },
+ "CollisionHullShape::field_0x08": {
+  "reason": "",
+  "doc": ""
+ },
+ "CollisionHullShape::field_0x88": {
+  "reason": "",
+  "doc": ""
+ },
+ "CollisionModelShapeData::field_0x0c": {
+  "reason": "",
+  "doc": ""
+ },
+ "CollisionPoint::field_0xb8": {
+  "reason": "",
+  "doc": ""
+ },
+ "CollisionSourceNode::field_0x00": {
+  "reason": "",
+  "doc": ""
+ },
+ "ColorMapper::field_0x18710": {
+  "reason": "",
+  "doc": ""
+ },
+ "ConstraintMethodCollisionModel::UnknownVirtualSlot2": {
+  "reason": "",
+  "doc": ""
+ },
+ "ConstraintMethodCollisionModel::field_0xbc": {
+  "reason": "",
+  "doc": ""
+ },
+ "ConstraintMethodCollisionModel::field_0xd8": {
+  "reason": "",
+  "doc": ""
+ },
+ "ConstraintMethodCollisionModel::field_0xdc": {
+  "reason": "",
+  "doc": ""
+ },
+ "ConstraintMethodCollisionModel::field_0xe0": {
+  "reason": "",
+  "doc": ""
+ },
+ "Cube::field_0x12": {
+  "reason": "",
+  "doc": ""
+ },
+ "Cube::field_0x20": {
+  "reason": "",
+  "doc": ""
+ },
+ "Cube::field_0x2c": {
+  "reason": "",
+  "doc": ""
+ },
+ "CubeFace::field_0x06": {
+  "reason": "",
+  "doc": ""
+ },
+ "CubeFace::field_0x48": {
+  "reason": "",
+  "doc": ""
+ },
+ "CubeFace::field_0x88": {
+  "reason": "",
+  "doc": ""
+ },
+ "CubeFace::field_0xa8": {
+  "reason": "",
+  "doc": ""
+ },
+ "CubeFace::field_0xea": {
+  "reason": "",
+  "doc": ""
+ },
+ "CubeFace::field_0xec": {
+  "reason": "",
+  "doc": ""
+ },
+ "CubeFace::field_0xf0": {
+  "reason": "",
+  "doc": ""
+ },
+ "CubeFace::field_0xf4": {
+  "reason": "",
+  "doc": ""
+ },
+ "D3DIMSoultreeObject::field_0x260": {
+  "reason": "",
+  "doc": ""
+ },
+ "D3DIMSoultreeObject::field_0x2a8": {
+  "reason": "",
+  "doc": ""
+ },
+ "D3DIMSoultreeShadow::field_0x3c": {
+  "reason": "",
+  "doc": ""
+ },
+ "D3DIMSoultreeShadow::field_0x40": {
+  "reason": "",
+  "doc": ""
+ },
+ "DDBltFx::field_0x04": {
+  "reason": "",
+  "doc": ""
+ },
+ "DDBltFx::field_0x54": {
+  "reason": "",
+  "doc": ""
+ },
+ "DDSurfaceDesc2::field_0x1c": {
+  "reason": "",
+  "doc": ""
+ },
+ "DDSurfaceDesc2::field_0x28": {
+  "reason": "",
+  "doc": ""
+ },
+ "DDSurfaceDesc::field_0x28": {
+  "reason": "",
+  "doc": ""
+ },
+ "DIDevCaps::field_0x18": {
+  "reason": "",
+  "doc": ""
+ },
+ "DIDeviceObjectInstance::field_0x124": {
+  "reason": "",
+  "doc": ""
+ },
+ "DebugOverlay::field_0xb0": {
+  "reason": "",
+  "doc": ""
+ },
+ "DebugSocket::field_0x08": {
+  "reason": "",
+  "doc": ""
+ },
+ "DirectoryEntry::field_0x108": {
+  "reason": "",
+  "doc": ""
+ },
+ "DirtChunkParticleEmitter::field_0x38": {
+  "reason": "",
+  "doc": ""
+ },
+ "DirtChunkParticleEmitter::field_0x68": {
+  "reason": "",
+  "doc": ""
+ },
+ "DirtSprayParticleEmitter::field_0x38": {
+  "reason": "",
+  "doc": ""
+ },
+ "DirtSprayParticleEmitter::field_0x68": {
+  "reason": "",
+  "doc": ""
+ },
+ "DrawableCube::field_0x38": {
+  "reason": "",
+  "doc": ""
+ },
+ "DrawableCube::field_0x3c": {
+  "reason": "",
+  "doc": ""
+ },
+ "DrawableCube::field_0x40": {
+  "reason": "",
+  "doc": ""
+ },
+ "DustParticleEmitter::field_0x68": {
+  "reason": "",
+  "doc": ""
+ },
+ "EcoCapsuleShape::field_0x00": {
+  "reason": "",
+  "doc": ""
+ },
+ "EcoHullShape::field_0x00": {
+  "reason": "",
+  "doc": ""
+ },
+ "EcoSphereShape::field_0x00": {
+  "reason": "",
+  "doc": ""
+ },
+ "EcoSystem::field_0x588": {
+  "reason": "",
+  "doc": ""
+ },
+ "EcoSystem::field_0x598": {
+  "reason": "",
+  "doc": ""
+ },
+ "EngineGearbox::field_0x14c": {
+  "reason": "",
+  "doc": ""
+ },
+ "EngineGearbox::field_0x1d8": {
+  "reason": "",
+  "doc": ""
+ },
+ "EngineGearbox::field_0x74": {
+  "reason": "",
+  "doc": ""
+ },
+ "EngineGearbox::field_0x80": {
+  "reason": "",
+  "doc": ""
+ },
+ "EngineSoundChannel::field_0x40": {
+  "reason": "",
+  "doc": ""
+ },
+ "EventManager::field_0x3fc": {
+  "reason": "",
+  "doc": ""
+ },
+ "EventManager::field_0x43c": {
+  "reason": "",
+  "doc": ""
+ },
+ "FileStream::field_0x019": {
+  "reason": "",
+  "doc": ""
+ },
+ "FollowCamera::field_0x33c": {
+  "reason": "",
+  "doc": ""
+ },
+ "GR_BitString::field_0x0c": {
+  "reason": "",
+  "doc": ""
+ },
+ "GR_BitString::field_0x10": {
+  "reason": "",
+  "doc": ""
+ },
+ "GR_BitString::field_0x14": {
+  "reason": "",
+  "doc": ""
+ },
+ "GUIManager::field_0x300": {
+  "reason": "",
+  "doc": ""
+ },
+ "GUIManager::field_0x304": {
+  "reason": "",
+  "doc": ""
+ },
+ "GUIUser::field_0x1dc": {
+  "reason": "",
+  "doc": ""
+ },
+ "Game::field_0x02d6": {
+  "reason": "",
+  "doc": ""
+ },
+ "Game::field_0x2d5_bits": {
+  "reason": "",
+  "doc": ""
+ },
+ "Game::field_0x2e4": {
+  "reason": "",
+  "doc": ""
+ },
+ "Game::field_0x2e8": {
+  "reason": "",
+  "doc": ""
+ },
+ "Game::field_0x2ec": {
+  "reason": "",
+  "doc": ""
+ },
+ "Game::field_0x40": {
+  "reason": "",
+  "doc": ""
+ },
+ "GameObject::field_0x24": {
+  "reason": "",
+  "doc": ""
+ },
+ "GravityBody::UnknownVirtualSlot31": {
+  "reason": "",
+  "doc": ""
+ },
+ "GravityBody::UnknownVirtualSlot32": {
+  "reason": "",
+  "doc": ""
+ },
+ "GravityBody::field_0x2c": {
+  "reason": "",
+  "doc": ""
+ },
+ "Grid1Terrain::field_0x000": {
+  "reason": "",
+  "doc": ""
+ },
+ "Grid1Terrain::field_0x01c": {
+  "reason": "",
+  "doc": ""
+ },
+ "Grid1Terrain::field_0x074": {
+  "reason": "",
+  "doc": ""
+ },
+ "Grid1Terrain::field_0xbec": {
+  "reason": "",
+  "doc": ""
+ },
+ "Grid1Terrain::field_0xc28": {
+  "reason": "",
+  "doc": ""
+ },
+ "GridBaseCell::field_0x7_b1": {
+  "reason": "",
+  "doc": ""
+ },
+ "GridNode::field_0x2b": {
+  "reason": "",
+  "doc": ""
+ },
+ "GridTerrain::field_0x000": {
+  "reason": "",
+  "doc": ""
+ },
+ "GridTerrain::field_0x01c": {
+  "reason": "",
+  "doc": ""
+ },
+ "GridTerrain::field_0x94": {
+  "reason": "",
+  "doc": ""
+ },
+ "GridTerrain::field_0xbe8": {
+  "reason": "",
+  "doc": ""
+ },
+ "GridTerrain::field_0xbf8": {
+  "reason": "",
+  "doc": ""
+ },
+ "GridTerrain::field_0xc08": {
+  "reason": "",
+  "doc": ""
+ },
+ "GridTerrain::field_0xc35": {
+  "reason": "",
+  "doc": ""
+ },
+ "GridTerrain::field_0xc94": {
+  "reason": "",
+  "doc": ""
+ },
+ "GridTerrain::field_0xc9c": {
+  "reason": "",
+  "doc": ""
+ },
+ "GridTerrain::field_0xca0": {
+  "reason": "",
+  "doc": ""
+ },
+ "GridVertexCache::field_0x2d54": {
+  "reason": "",
+  "doc": ""
+ },
+ "GroundFog::field_0x00": {
+  "reason": "",
+  "doc": ""
+ },
+ "GroundFog::field_0x1c": {
+  "reason": "",
+  "doc": ""
+ },
+ "GroundFog::field_0x3c": {
+  "reason": "",
+  "doc": ""
+ },
+ "HiResMeter::field_0x38": {
+  "reason": "",
+  "doc": ""
+ },
+ "KbBikeMessage::field_0x24": {
+  "reason": "",
+  "doc": ""
+ },
+ "KbBikeState::field_0x30": {
+  "reason": "",
+  "doc": ""
+ },
+ "KrustyBike::field_0x1534": {
+  "reason": "",
+  "doc": ""
+ },
+ "KrustyBike::field_0x15cc": {
+  "reason": "",
+  "doc": ""
+ },
+ "KrustyBike::field_0x15e5": {
+  "reason": "",
+  "doc": ""
+ },
+ "KrustyBike::field_0x794": {
+  "reason": "",
+  "doc": ""
+ },
+ "KrustyBike::field_0x798": {
+  "reason": "",
+  "doc": ""
+ },
+ "KrustyBike::field_0x810": {
+  "reason": "",
+  "doc": ""
+ },
+ "KrustyUI::field_0x49c": {
+  "reason": "",
+  "doc": ""
+ },
+ "KrustyUI::field_0x4a0": {
+  "reason": "",
+  "doc": ""
+ },
+ "KrustyUI::field_0x4a4": {
+  "reason": "",
+  "doc": ""
+ },
+ "KrustyUI::field_0x4ac": {
+  "reason": "",
+  "doc": ""
+ },
+ "LightEmitter::UnknownLightEmitterTarget": {
+  "reason": "",
+  "doc": ""
+ },
+ "LightManager::field_0x104": {
+  "reason": "",
+  "doc": ""
+ },
+ "LightManager::field_0x108": {
+  "reason": "",
+  "doc": ""
+ },
+ "LightManager::field_0x10c": {
+  "reason": "",
+  "doc": ""
+ },
+ "MSZoneInterfaceBase::field_0x248": {
+  "reason": "",
+  "doc": ""
+ },
+ "MainDlg::field_0x7f5c": {
+  "reason": "",
+  "doc": ""
+ },
+ "ManagedTexture::field_0xb4": {
+  "reason": "",
+  "doc": ""
+ },
+ "ManagedTextureGroup::field_0x64": {
+  "reason": "",
+  "doc": ""
+ },
+ "MediaControl::field_0x4c": {
+  "reason": "",
+  "doc": ""
+ },
+ "MemTagStack::field_0x14": {
+  "reason": "",
+  "doc": ""
+ },
+ "MemTagStack::field_0x18": {
+  "reason": "",
+  "doc": ""
+ },
+ "MorphBastardChannel::field_0x5c": {
+  "reason": "",
+  "doc": ""
+ },
+ "MotionManager::field_0x08": {
+  "reason": "",
+  "doc": ""
+ },
+ "MotionManager::field_0x0c": {
+  "reason": "",
+  "doc": ""
+ },
+ "MovingPart::field_0x48": {
+  "reason": "",
+  "doc": ""
+ },
+ "NameOverlay::field_0x170": {
+  "reason": "",
+  "doc": ""
+ },
+ "NetPendingMessage::field_0x900": {
+  "reason": "",
+  "doc": ""
+ },
+ "NullManager::field_0x2c": {
+  "reason": "",
+  "doc": ""
+ },
+ "NullManager::field_0x414": {
+  "reason": "",
+  "doc": ""
+ },
+ "OptionsBikeRecord::field_0x00": {
+  "reason": "",
+  "doc": ""
+ },
+ "OptionsBikeRecord::field_0x90": {
+  "reason": "",
+  "doc": ""
+ },
+ "OverlayIconService::field_0x04": {
+  "reason": "",
+  "doc": ""
+ },
+ "PCRenderTarget::field_0x168": {
+  "reason": "",
+  "doc": ""
+ },
+ "PCRenderTarget::field_0x1cc": {
+  "reason": "",
+  "doc": ""
+ },
+ "PCRenderTarget::field_0x64": {
+  "reason": "",
+  "doc": ""
+ },
+ "PCVideoCard::field_0x1c4": {
+  "reason": "",
+  "doc": ""
+ },
+ "PCVideoCard::field_0x1f4": {
+  "reason": "",
+  "doc": ""
+ },
+ "PCVideoCard::field_0x334": {
+  "reason": "",
+  "doc": ""
+ },
+ "PCVideoCard::field_0x9f4": {
+  "reason": "",
+  "doc": ""
+ },
+ "PCVideoCard::field_0xb74_bits": {
+  "reason": "",
+  "doc": ""
+ },
+ "ParameterBlock::field_0x004": {
+  "reason": "",
+  "doc": ""
+ },
+ "ParameterBlock::field_0x00c": {
+  "reason": "",
+  "doc": ""
+ },
+ "ParameterBlock::field_0x010": {
+  "reason": "",
+  "doc": ""
+ },
+ "ParameterBlock::field_0x114": {
+  "reason": "",
+  "doc": ""
+ },
+ "ParameterBlock::field_0x534": {
+  "reason": "",
+  "doc": ""
+ },
+ "ParticleManager::field_0x1f90": {
+  "reason": "",
+  "doc": ""
+ },
+ "ParticleManager::field_0x34": {
+  "reason": "",
+  "doc": ""
+ },
+ "PhysicsBody::UnknownVirtualSlot31": {
+  "reason": "",
+  "doc": ""
+ },
+ "PhysicsBody::UnknownVirtualSlot32": {
+  "reason": "",
+  "doc": ""
+ },
+ "PhysicsBody::field_0x180": {
+  "reason": "",
+  "doc": ""
+ },
+ "PhysicsBody::field_0x184": {
+  "reason": "",
+  "doc": ""
+ },
+ "PhysicsBody::field_0x34": {
+  "reason": "",
+  "doc": ""
+ },
+ "ProjectedShadow::field_0x50": {
+  "reason": "",
+  "doc": ""
+ },
+ "QuadTree::field_0x58": {
+  "reason": "",
+  "doc": ""
+ },
+ "QuadTree::field_0x860": {
+  "reason": "",
+  "doc": ""
+ },
+ "QuadTree::field_0x868": {
+  "reason": "",
+  "doc": ""
+ },
+ "RaceGateEvent::field_0x000": {
+  "reason": "",
+  "doc": ""
+ },
+ "RaceGateEvent::field_0x0b8": {
+  "reason": "",
+  "doc": ""
+ },
+ "RaceGateMarker::field_0x00": {
+  "reason": "",
+  "doc": ""
+ },
+ "RaceGateMarker::field_0x44": {
+  "reason": "",
+  "doc": ""
+ },
+ "RaceGateObject::field_0x00": {
+  "reason": "",
+  "doc": ""
+ },
+ "RaceGateObject::field_0x34": {
+  "reason": "",
+  "doc": ""
+ },
+ "RaceSettings::field_0x2e": {
+  "reason": "",
+  "doc": ""
+ },
+ "RaceSettings::field_0x56": {
+  "reason": "",
+  "doc": ""
+ },
+ "RaceSound::field_0x1188": {
+  "reason": "",
+  "doc": ""
+ },
+ "RaceSound::field_0x1200": {
+  "reason": "",
+  "doc": ""
+ },
+ "RaceSound::field_0x30": {
+  "reason": "",
+  "doc": ""
+ },
+ "RaceSound::field_0x40": {
+  "reason": "",
+  "doc": ""
+ },
+ "RaceSound::field_0x48": {
+  "reason": "",
+  "doc": ""
+ },
+ "RaceSound::field_0x4a0": {
+  "reason": "",
+  "doc": ""
+ },
+ "RaceSound::field_0x58": {
+  "reason": "",
+  "doc": ""
+ },
+ "RaceSound::field_0x5c": {
+  "reason": "",
+  "doc": ""
+ },
+ "RaceSound::field_0x60": {
+  "reason": "",
+  "doc": ""
+ },
+ "RaceSound::field_0x64": {
+  "reason": "",
+  "doc": ""
+ },
+ "RaceSound::field_0xfc0": {
+  "reason": "",
+  "doc": ""
+ },
+ "RacerDeltaMessage::field_0x00": {
+  "reason": "",
+  "doc": ""
+ },
+ "RacerResult::field_0x31": {
+  "reason": "",
+  "doc": ""
+ },
+ "RacerStanding::field_0x04": {
+  "reason": "",
+  "doc": ""
+ },
+ "RacerStanding::field_0x08": {
+  "reason": "",
+  "doc": ""
+ },
+ "RacerStateMessage::field_0x24": {
+  "reason": "",
+  "doc": ""
+ },
+ "RacerStateMessage::field_0x50": {
+  "reason": "",
+  "doc": ""
+ },
+ "RecorderRecordHeader::field_0x04": {
+  "reason": "",
+  "doc": ""
+ },
+ "Scene::field_0x6a1": {
+  "reason": "",
+  "doc": ""
+ },
+ "Scene::field_0x89": {
+  "reason": "",
+  "doc": ""
+ },
+ "SceneAnimation::field_0x01": {
+  "reason": "",
+  "doc": ""
+ },
+ "SceneLight::field_0x42": {
+  "reason": "",
+  "doc": ""
+ },
+ "SceneRandomSet::field_0x01": {
+  "reason": "",
+  "doc": ""
+ },
+ "SceneStaticModel::field_0x01": {
+  "reason": "",
+  "doc": ""
+ },
+ "ShockCarrier::field_0x00": {
+  "reason": "",
+  "doc": ""
+ },
+ "SoultreeAttachTarget::field_0x00": {
+  "reason": "",
+  "doc": ""
+ },
+ "SoultreeAttachedObject::field_0x00": {
+  "reason": "",
+  "doc": ""
+ },
+ "SoultreeAttachedObject::field_0x64": {
+  "reason": "",
+  "doc": ""
+ },
+ "SoultreeContact::field_0x50": {
+  "reason": "",
+  "doc": ""
+ },
+ "SoultreeContact::field_0x84": {
+  "reason": "",
+  "doc": ""
+ },
+ "SoultreeContact::field_0xb8": {
+  "reason": "",
+  "doc": ""
+ },
+ "SoultreeMaterial::field_0xb8": {
+  "reason": "",
+  "doc": ""
+ },
+ "SoultreePhysicsBaseObject::field_0x164": {
+  "reason": "",
+  "doc": ""
+ },
+ "SoultreePhysicsBaseObject::field_0xfc": {
+  "reason": "",
+  "doc": ""
+ },
+ "SoultreeQuadTreeRenderer::field_0x40": {
+  "reason": "",
+  "doc": ""
+ },
+ "Sound::field_0x1f4_bit2": {
+  "reason": "",
+  "doc": ""
+ },
+ "SoundEmitter::field_0x1a0_bit2": {
+  "reason": "",
+  "doc": ""
+ },
+ "SparkParticleEmitter::field_0x38": {
+  "reason": "",
+  "doc": ""
+ },
+ "SparkParticleEmitter::field_0x4e8": {
+  "reason": "",
+  "doc": ""
+ },
+ "SparkParticleEmitter::field_0x6c": {
+  "reason": "",
+  "doc": ""
+ },
+ "SphereManager::field_0x2c": {
+  "reason": "",
+  "doc": ""
+ },
+ "SphereManager::field_0x414": {
+  "reason": "",
+  "doc": ""
+ },
+ "SteamParticleEmitter::field_0x38": {
+  "reason": "",
+  "doc": ""
+ },
+ "SurfaceMap::field_0x50": {
+  "reason": "",
+  "doc": ""
+ },
+ "TagBall::field_0x000": {
+  "reason": "",
+  "doc": ""
+ },
+ "TagBall::field_0x10b": {
+  "reason": "",
+  "doc": ""
+ },
+ "TagBall::field_0x50c": {
+  "reason": "",
+  "doc": ""
+ },
+ "TagBall::field_0x608": {
+  "reason": "",
+  "doc": ""
+ },
+ "TagBallState::field_0x38": {
+  "reason": "",
+  "doc": ""
+ },
+ "Terrain::field_0x94": {
+  "reason": "",
+  "doc": ""
+ },
+ "Terrain::field_0xbe8": {
+  "reason": "",
+  "doc": ""
+ },
+ "Terrain::field_0xbf8": {
+  "reason": "",
+  "doc": ""
+ },
+ "Terrain::field_0xc08": {
+  "reason": "",
+  "doc": ""
+ },
+ "Terrain::field_0xc0c": {
+  "reason": "",
+  "doc": ""
+ },
+ "Terrain::field_0xc94": {
+  "reason": "",
+  "doc": ""
+ },
+ "Terrain::field_0xc98": {
+  "reason": "",
+  "doc": ""
+ },
+ "TextService::field_0x08": {
+  "reason": "",
+  "doc": ""
+ },
+ "TextureMap::field_0x40": {
+  "reason": "",
+  "doc": ""
+ },
+ "TextureMapManager::field_0x6c": {
+  "reason": "",
+  "doc": ""
+ },
+ "TextureMapManager::field_0x78": {
+  "reason": "",
+  "doc": ""
+ },
+ "Tire::field_0x254": {
+  "reason": "",
+  "doc": ""
+ },
+ "Tire::field_0x298": {
+  "reason": "",
+  "doc": ""
+ },
+ "Tire::field_0x298_": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameGraphicsOptions::field_0x0c": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameGraphicsOptions::field_0x14": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameInterfaceOptions::field_0x34": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameInterfaceOptions::field_0x38": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameInterfaceOptions::field_0x3c": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameInterfaceOptions::field_0x40": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameInterfaceOptions::field_0x44": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameInterfaceOptions::field_0x48": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameMode::field_0x1bdc": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameMode::field_0x25e8": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameMode::field_0x6a4": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameMode::field_0x6e0": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameMode::field_0xa2c": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameMode::field_0xa44": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameMode::field_0xa58": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameMode::field_0xa60": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameSoundOptions::field_0x0c": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameSoundOptions::field_0x24": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameViewOwner::field_0x40": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameViewOwner::field_0x78": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameViewOwner::field_0xa0": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameViewOwner::field_0xb8": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackGameViewOwner::field_0xe0": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackListItem::field_0x01": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackNode::field_0x01": {
+  "reason": "",
+  "doc": ""
+ },
+ "TrackRecordRow::field_0x04": {
+  "reason": "",
+  "doc": ""
+ },
+ "TreeBuildTriangle::field_0x24": {
+  "reason": "",
+  "doc": ""
+ },
+ "TreeModelVertex::field_0x0c": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIControl::field_0x1c8": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIControl::field_0x1e4": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIDialog::UnknownVirtualSlot30": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIDialog::field_0x150": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIDialog::field_0x180": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIDialog::field_0x184": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIDialog::field_0x188": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIDialog::field_0x7f08": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIDialog::field_0x7f14": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIDialog::field_0x7f38": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIDialog::field_0xc0": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIEditBox::field_0x1f4": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIEditBox::field_0x1f8": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIEditBox::field_0x204": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIEditBox::field_0x208": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIListBox::field_0x1f8": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIListBox::field_0x218": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIListBoxRow::field_0x2c": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIListBoxRow::field_0x30": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIScrollBar::field_0x1ec": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIScrollBar::field_0x204": {
+  "reason": "",
+  "doc": ""
+ },
+ "UIScrollBar::field_0x218": {
+  "reason": "",
+  "doc": ""
+ },
+ "UnknownEventPlayerMessage": {
+  "reason": "",
+  "doc": ""
+ },
+ "UnknownFilterKeys": {
+  "reason": "",
+  "doc": ""
+ },
+ "UnknownKrustyUIVector": {
+  "reason": "",
+  "doc": ""
+ },
+ "UnknownLightEmitterTarget::field_0x00": {
+  "reason": "",
+  "doc": ""
+ },
+ "UnknownLightEmitterTarget::field_0xc4": {
+  "reason": "",
+  "doc": ""
+ },
+ "UnknownSoultreeStaticVector": {
+  "reason": "",
+  "doc": ""
+ },
+ "UnknownVisibilityStatic": {
+  "reason": "",
+  "doc": ""
+ },
+ "UnknownZoneScoreGuid": {
+  "reason": "",
+  "doc": ""
+ },
+ "VCRInterface::field_0x8c": {
+  "reason": "",
+  "doc": ""
+ },
+ "Vehicle::UnknownVirtualSlot78": {
+  "reason": "",
+  "doc": ""
+ },
+ "Vehicle::UnknownVirtualSlot79": {
+  "reason": "",
+  "doc": ""
+ },
+ "VehicleWheel::field_0x254": {
+  "reason": "",
+  "doc": ""
+ },
+ "VehicleWheel::field_0x298_": {
+  "reason": "",
+  "doc": ""
+ },
+ "VfwDecompressor::field_0x00": {
+  "reason": "",
+  "doc": ""
+ },
+ "VfwDecompressor::field_0x04": {
+  "reason": "",
+  "doc": ""
+ },
+ "VfwDecompressor::field_0x10": {
+  "reason": "",
+  "doc": ""
+ },
+ "VfwDecompressor::field_0x14": {
+  "reason": "",
+  "doc": ""
+ },
+ "VideoCard::field_0x68": {
+  "reason": "",
+  "doc": ""
+ },
+ "VideoCard::field_0x70_bit1": {
+  "reason": "",
+  "doc": ""
+ },
+ "VideoCard::field_0x70_bits": {
+  "reason": "",
+  "doc": ""
+ },
+ "VideoCard::field_0x71": {
+  "reason": "",
+  "doc": ""
+ },
+ "VideoCard::field_0x88": {
+  "reason": "",
+  "doc": ""
+ },
+ "VideoCard::field_0x8c": {
+  "reason": "",
+  "doc": ""
+ },
+ "VideoCard::field_0x90": {
+  "reason": "",
+  "doc": ""
+ },
+ "VisibilityClipPoint::field_0x10": {
+  "reason": "",
+  "doc": ""
+ },
+ "VisibilityVertex::field_0x0c": {
+  "reason": "",
+  "doc": ""
+ },
+ "ZoneScoreInterface::UnknownMethod10": {
+  "reason": "",
+  "doc": ""
+ },
+ "ZoneScoreInterface::UnknownMethod11": {
+  "reason": "",
+  "doc": ""
+ },
+ "ZoneScoreInterface::UnknownMethod12": {
+  "reason": "",
+  "doc": ""
+ },
+ "ZoneScoreInterface::UnknownMethod13": {
+  "reason": "",
+  "doc": ""
+ },
+ "ZoneScoreInterface::UnknownMethod14": {
+  "reason": "",
+  "doc": ""
+ },
+ "ZoneScoreInterface::UnknownMethod5": {
+  "reason": "",
+  "doc": ""
+ },
+ "ZoneScoreInterface::UnknownMethod7": {
+  "reason": "",
+  "doc": ""
+ },
+ "ZoneScoreInterface::UnknownMethod8": {
+  "reason": "",
+  "doc": ""
+ },
+ "ZoneScoreInterface::UnknownMethod9": {
+  "reason": "",
+  "doc": ""
+ },
+ "field_0x298_": {
+  "reason": "",
+  "doc": ""
+ },
+ "g_UnknownGlobal59ae88": {
+  "reason": "",
+  "doc": ""
+ },
+ "g_UnknownGlobal59aefc": {
+  "reason": "",
+  "doc": ""
+ },
+ "g_UnknownGlobal59af00": {
+  "reason": "",
+  "doc": ""
+ },
+ "g_UnknownGlobal59af0c": {
+  "reason": "",
+  "doc": ""
+ },
+ "g_UnknownGlobal59af10": {
+  "reason": "",
+  "doc": ""
+ },
+ "g_UnknownGlobal59af14": {
+  "reason": "",
+  "doc": ""
+ },
+ "g_UnknownGlobal689e04": {
+  "reason": "",
+  "doc": ""
+ },
+ "kOwnerUnknown102": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_BikeAIUnknownStatic_0": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_BikeAIUnknownStatic_1": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_BikeAIUnknownStatic_2": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_BikeAIUnknownStatic_3": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_BikeAIUnknownStatic_4": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownEmitterCount577734": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownFile65b4ac": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownGlobal57ee94": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownGlobal57ee98": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownGlobal68a440": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownGlobal68a444": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownGlobal68a448": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownListenerPositions5776f8": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownStatic578e8c": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownVector689bc0": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownVector689bd0": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownVector689be0": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownVector689bf0": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownVector689c98": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownVector689ca8": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownVector689cb8": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownVector689cc8": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownVector68a400": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownVector68a410": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownVector68a420": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownVector68a430": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownVector68a450": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownVector68a460": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownVector68a470": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_UnknownVector68a480": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_visibilityUnknownStatic0": {
+  "reason": "",
+  "doc": ""
+ },
+ "s_visibilityUnknownStatic1": {
+  "reason": "",
+  "doc": ""
+ }
+}
