@@ -7205,3 +7205,162 @@ These have the evidence for a name, but the rename changed the game build:
 - Local `x`, `y` in SelectGamePicProcs.cpp (ReadSceneName's outputs, passed
   to AddEntry): SelectGamePicProcs is one of the units whose RTTI COMDAT
   order moves with identifier changes, so they were not tried.
+
+## Naming session 1 (runtime watch, 2026-12-20)
+
+The first [naming session](../runtime/README.md#naming-session): 50,920
+frames of the retail demo (hash-verified) with the 562-entry watch list
+`tools/runtime_watchlist.py` wrote, driven through SendInput and marked 45
+times with Scroll Lock. It covered every Options tab and the Advanced
+dialog, a Voodoo Basin Nationals practice (cameras, crashes, stunts, pause,
+restart, quit), a Donner Pass Stunt Quarry and a second Nationals on Easy
+with vegetation collision off, then the profile screen and the quit. The
+log, the marks and the `tools/watchlog_report.py` output stay in
+`work/runtime-watch/session1/`. Runtime values alone are at most tier 3
+evidence; they were used to confirm or reject roles that retail's code
+gives.
+
+267 watch entries (128 keys) changed. 212 of them moved only between `-`
+and one value: the object came and went with its menu or race, so the
+change says nothing about writes (the 82 keys that only did that). Of the
+46 keys with more than one value, 18 are real writes and 28 are artefacts
+of the chain. Applied: 0. Held back: 1 new rename (1 key), and 9 earlier
+held-back names the session confirms (14 keys). Rejected: 113 keys, the 82
+and 31 of the 46.
+
+### What the real writes show (session 1)
+
+Each of these confirms a role the earlier passes derived from retail and
+could not apply:
+
+- `s_UnknownGlobal68a448` (TrackOverlay, [`s_airborneSpeed`](#fixed-by-retail-but-kept-bss-order-2026-12-19)):
+  a float, not an integer. In the air it jumps to the take-off speed (about
+  50 to 66) and falls by exactly 0.5 a frame, clamped at 0; it changes only
+  in a race (frames 25934 to 48000).
+- `g_UnknownGlobal59af0c` (EcoSystem, `s_geometryBlockCount`): rises and
+  falls while riding (0 to 2311). It is not cleared when a race ends: the
+  second race starts from the first race's count, so the blocks freed at
+  teardown are not counted down (the only decrement is in
+  Vegetation::SetBillboard).
+- `g_UnknownGlobal59aefc` (`s_texturesPreloaded`) and `g_UnknownGlobal59af10`
+  (`g_preloadedTextureCount`): 1 and 5 from each race load to the race's
+  end, 0 between; the restart keeps them.
+- `g_UnknownGlobal59af14` (`g_detailLevels`): 0x0056a740,
+  `s_hardwareDetailLevels`, from the first race load on.
+  `g_UnknownGlobal59af00` (`s_viewMatrix`): a new heap address at each race
+  start, never cleared.
+- `s_UnknownEmitterCount577734` (AuralScape, `s_nextEmitterSerial`): 0, 1,
+  16, 17. Each Nationals load creates one SoundEmitter and the Stunt Quarry
+  load 15. The count is never reset.
+- `UnknownKrustyUIVector`'s six garage-scene statics: initialised once, at
+  frames 19 and 23, to (-12, -8, 0), (12, 8, 0), (12, -8, 0), (-12, 8, 0),
+  (-15, -40, 0) and (15, 40, 0).
+
+All of these stay as placeholders for the `.bss` order, as before.
+`tools/data_order.py --names` still puts `s_airborneSpeed` at bucket 611,
+ahead of `s_UnknownGlobal68a440` (742), where retail's walk has it last.
+
+### Held back: the bytes moved (session 1)
+
+| Old | New | Tier | Evidence |
+| --- | --- | --- | --- |
+| KrustyUI `field_0x4ac` (KrustyUI.h) | `leftMenusForRace` | 2 | Only three retail stores: the constructor (0x00498854) and BuildGarageScene (0x00498dde) store 0, and LeaveMenusForRace (0x00453718) stores 1. `tools/name_evidence.py`, typed and `--any-base`, finds no read. In the session it went 0 to 1 at each of the three race loads (frames 24267, 38533, 44974), stayed 1 through the restart, and went back to 0 as the menus returned (frames 34730, 43746, 48280). |
+
+The rename built 193 of 193 units, and `tools/sentinels.py` reported 7
+unchanged. objproof found CollisionObject, SoulTreePhysics, dlgprocs and
+krustyui COMDAT-ORDER. In the game build, `tools/comdat_order.py --exe`
+went from 346 to 349 of 412 adjacent pairs at this worktree's root (76 of
+93 runs both times). The order depends on the identifiers in the arena
+([COMDAT_ORDER](compiler/COMDAT_ORDER.md#the-rule)), not on whether a name
+is right, so more pairs in retail's order are not evidence either way, and
+the rename was reverted like the [earlier ones](#held-back-the-bytes-moved-2026-12-20).
+The name still needs a reader to say what the flag is for.
+
+Already held back, and confirmed by the session:
+
+- TrackGameInterfaceOptions `field_0x48`: opening Options copied
+  `"_Donner Pass - Trial Version"` into `g_EditedGameSettings` at +0x48,
+  the first entry of the `trackNames[6][0x80]` that the
+  [tried split](#tried-and-reverted-1) names after TrackGameMode +0x6f4.
+  That split still changes objects through the declaration count.
+
+### Rejected (session 1)
+
+Artefacts of the chain, not writes:
+
+- UIDialog `field_0xc0`, `0x180`, `0x184`, `0x188` and `0x7f14` read through
+  `g_SortingDialog`. That pointer is assigned only by UIListBox::Sort and
+  never cleared, so in the race and pause states it points at
+  freed memory, and the values (floats such as 1153403032) belong to
+  whatever reused it. Through `parentDialog` and `progressDialog` the same
+  members stay 7 and 0, as the ledger says.
+- ParameterBlock `field_0x004`, `0x00c`, `0x010`, `0x114` and `0x534`
+  read through D3DIMSoultreeCharacter `sltFile`. LoadCharacter deletes the
+  block when the file is read and leaves the pointer
+  (D3DIMSoultreeMotnctrl.cpp, `delete sltFile`). The values go from leftover
+  heap bytes (only the first byte of +0x10 is cleared) to 0x80808080 fill,
+  then to other objects' text and floats. Through `eventScene.parameters`
+  they are the constants the ledger gives.
+- TrackGameViewOwner `field_0xb8` and `field_0xe0`, and TagBall's spans,
+  read through `nationalEvent`. NationalRace is 0xb0 bytes, so these chains
+  read the next heap block (its `0xc1`/`0x21` size words lead each value).
+- FileStream `field_0x019`, BikeRace `field_0x035`/`0x0b1` and the other
+  alignment pads: different streams and race views carry different stale
+  bytes. TrackGameViewOwner `field_0x40`, `0x78` and `0xa0`, RaceSound's
+  spans, FollowCamera `field_0x33c` (the per-race `new float[]`), RaceSound
+  `field_0x48`, GridTerrain `field_0x000` and `0x01c` (the GameObject head
+  of each terrain), D3DIMSoultreeObject `field_0x2a8` and UIListBox
+  `field_0x218` changed only because each race or dialog made a new object.
+  UIListBox `field_0x218` is always the list's own address, the `selfList`
+  arm of its union, which stays by the union-arm policy.
+- GridNode `field_0x2b` (3232 changes) and UIControl `field_0x1c8` through
+  `hoverControl` and `focusControl` (300): the chain lands on a different
+  node or control nearly every frame. The value is always 21 or 0.
+- GridTerrain `field_0xc9c`/`0xca0`: read as floats they give NaN and
+  -1.78e38, which are 0xff-alpha colours, so the int arms
+  (`unlitColor`, `unlitSpecular`) are the live ones.
+
+Values that give no name:
+
+- TrackGameSoundOptions `field_0x0c` (1) and `field_0x24` (100) were copied
+  in when Options opened. The sound tab's toggles and both volume sliders
+  (mark 6) left them unchanged, so no control binds them. The defaults pair
+  them with `soundOn` and `soundVolume` (ResetSoundOptions), but no reader
+  says what they control. TrackGameMode `field_0x25e8` was set once, at
+  frame 14 (CreateDirectoryLists), and nothing else happened to it.
+- D3DIMSoultreeObject `field_0x2a8`, a SoultreeScreenRect: zero on the
+  Nationals podium model, but four heap-like words (0x1307ae30 down to
+  0x1307ace0, 0x70 apart) on the Stunt Quarry's. The constructor does not
+  clear it, and that model never reached ClearScreenRects.
+- Write-only constants: the "only written" keys of the
+  [engine](#engine-members-only-written-2026-12-20) and
+  [game and UI](#left-with-the-reason-2026-12-20) lists held the value
+  their one store gives (Bike `field_0x70c` 0.85, EcoSystem `field_0x598`
+  0xcd, Terrain `field_0xc94`/`0xc98` 5 and 6, TextService `field_0x08`
+  0.2, ParticleManager `field_0x1f90` 1, and so on) for the whole session.
+- Read members whose values do not settle their meaning: Terrain
+  `field_0xbe8` is 3 on both demo terrains (only 1 changes the behaviour);
+  DirectoryEntry `field_0x108` is the constructor's 3; SoundEmitter
+  `field_0x1a0_bit2` is clear on the one Stunt Quarry emitter seen (its byte
+  is 8, `forced2D` alone); RaceSound `field_0x40` stays null through every
+  race, as "never assigned" says; UIDialog `field_0x180` is always 7.
+
+### For a second session (write breakpoints)
+
+`tools/runtime_watchlist.py ... --break NAME` marks a watch entry `break`
+(write). For a read check change the mark to `breakrw` by hand.
+
+1. KrustyUI `field_0x4ac`, `breakrw`, from the menus into a race and back.
+   One read would show what `leftMenusForRace` is for, the evidence the
+   held-back name lacks.
+2. TrackGameMode `field_0xa44` (the live sound block's +0x24, the 100
+   above), `breakrw`, across a race load and the Options sound tab. A
+   reader that the static scan misses (an untyped base) would name it and
+   its partner +0xa2c.
+3. D3DIMSoultreeObject `field_0x2a8` (`#2`..`#4`, the score board's
+   models), `break`, in a Stunt Quarry. A writer other than ClearScreenRects
+   and CopySubtree would explain the quarry podium's words; no hit makes
+   them uninitialised memory.
+4. RaceSound `field_0x48`, `breakrw`, through a race with crashes and the
+   pause. It shows whether anything plays through the fourth SoundGroup,
+   in which no Sound is created.

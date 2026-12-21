@@ -248,7 +248,7 @@
   "doc": "NAMING.md#engine-members-read-from-a-file-or-passed-on-never-used-2026-12-20"
  },
  "D3DIMSoultreeObject::field_0x2a8": {
-  "reason": "ClearScreenRects clears it (0x004444fa) and CopySubtree copies it; nothing reads a member of it.",
+  "reason": "ClearScreenRects clears it (0x004444fa) and CopySubtree copies it; nothing reads a member of it. Session 1: 0 on the Nationals podium, stale heap words on the Stunt Quarry podium (the constructor does not clear it).",
   "doc": "NAMING.md#engine-members-read-from-a-file-or-passed-on-never-used-2026-12-20"
  },
  "D3DIMSoultreeShadow::field_0x3c": {
@@ -584,8 +584,8 @@
   "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "KrustyUI::field_0x4ac": {
-  "reason": "only written: the constructor and BuildGarageScene store 0 and LeaveMenusForRace 1; nothing reads it",
-  "doc": "NAMING.md#left-with-the-reason-2026-12-20"
+  "reason": "only written: the constructor and BuildGarageScene store 0 and LeaveMenusForRace 1; nothing reads it; session 1: 1 from each race load until the menus return, the restart leaves it; `leftMenusForRace` moved COMDAT order and was held back",
+  "doc": "NAMING.md#held-back-the-bytes-moved-session-1"
  },
  "LightEmitter::UnknownLightEmitterTarget": {
   "reason": "The type of linkedTarget, which only the constructor writes, with 0 (0x0049df2a).",
@@ -816,7 +816,7 @@
   "doc": "NAMING.md#left-as-placeholders"
  },
  "RaceSound::field_0x40": {
-  "reason": "a SoundGroup* that is cleared, null-tested and paused by slot 23, and never assigned",
+  "reason": "a SoundGroup* that is cleared, null-tested and paused by slot 23, and never assigned; session 1: null through every race",
   "doc": "NAMING.md#left-as-placeholders"
  },
  "RaceSound::field_0x48": {
@@ -1080,7 +1080,7 @@
   "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameInterfaceOptions::field_0x48": {
-  "reason": "the split into the layout's names was tried and changed objects through the declaration count",
+  "reason": "the split into the layout's names was tried and changed objects through the declaration count; session 1: holds \"_Donner Pass - Trial Version\" at +0x48, the first trackNames entry",
   "doc": "NAMING.md#tried-and-reverted-1"
  },
  "TrackGameMode::field_0x1bdc": {
@@ -1116,11 +1116,11 @@
   "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameSoundOptions::field_0x0c": {
-  "reason": "only the reset helpers store it and the profile copies its block whole; no OptionProcs control binds it and nothing reads it",
+  "reason": "only the reset helpers store it and the profile copies its block whole; no OptionProcs control binds it and nothing reads it; session 1: 1 copied in when Options opens; the sound tab's toggles and sliders leave it",
   "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameSoundOptions::field_0x24": {
-  "reason": "only the reset helpers store it and the profile copies its block whole; no OptionProcs control binds it and nothing reads it",
+  "reason": "only the reset helpers store it and the profile copies its block whole; no OptionProcs control binds it and nothing reads it; session 1: 100 copied in when Options opens; the sound tab's toggles and sliders leave it",
   "doc": "NAMING.md#left-as-placeholders"
  },
  "TrackGameViewOwner::field_0x40": {
@@ -1228,7 +1228,7 @@
   "doc": "NAMING.md#kept-placeholders"
  },
  "UIListBox::field_0x218": {
-  "reason": "an int union arm of a named member, kept by the union-arm policy",
+  "reason": "an int union arm of a named member, kept by the union-arm policy; session 1: always the list's own address, the selfList arm",
   "doc": "NAMING.md#left-for-wave-31"
  },
  "UIListBoxRow::field_0x2c": {
@@ -1252,7 +1252,7 @@
   "doc": "NAMING.md#left-for-wave-31"
  },
  "UnknownKrustyUIVector": {
-  "reason": "fixed by retail's .bss order: the type is spelled in six local statics' decorated names, which the .bss walk hashes",
+  "reason": "fixed by retail's .bss order: the type is spelled in six local statics' decorated names, which the .bss walk hashes; session 1: the six statics are set once, to the (+-12, +-8, 0) and (+-15, +-40, 0) light vectors",
   "doc": "NAMING.md#left-with-the-reason-2026-12-20"
  },
  "UnknownLightEmitterTarget::field_0x00": {
@@ -1392,23 +1392,23 @@
   "doc": "NAMING.md#left-with-the-reason-2026-12-19"
  },
  "g_UnknownGlobal59aefc": {
-  "reason": "Fixed by retail's .bss order: the names its role gives fall outside its bucket window.",
+  "reason": "Fixed by retail's .bss order: the names its role gives fall outside its bucket window. Session 1: 1 from each race load to the race's end.",
   "doc": "NAMING.md#engine-statics-fixed-by-the-bss-order-2026-12-20"
  },
  "g_UnknownGlobal59af00": {
-  "reason": "Fixed by retail's .bss order: the names its role gives fall outside its bucket window.",
+  "reason": "Fixed by retail's .bss order: the names its role gives fall outside its bucket window. Session 1: a new heap address at each race start.",
   "doc": "NAMING.md#engine-statics-fixed-by-the-bss-order-2026-12-20"
  },
  "g_UnknownGlobal59af0c": {
-  "reason": "Fixed by retail's .bss order: the names its role gives fall outside its bucket window.",
+  "reason": "Fixed by retail's .bss order: the names its role gives fall outside its bucket window. Session 1: counts up and down while riding (0..2311) and is not cleared when a race ends.",
   "doc": "NAMING.md#engine-statics-fixed-by-the-bss-order-2026-12-20"
  },
  "g_UnknownGlobal59af10": {
-  "reason": "Fixed by retail's .bss order: the names its role gives fall outside its bucket window.",
+  "reason": "Fixed by retail's .bss order: the names its role gives fall outside its bucket window. Session 1: 5 from each race load to the race's end, 0 between.",
   "doc": "NAMING.md#engine-statics-fixed-by-the-bss-order-2026-12-20"
  },
  "g_UnknownGlobal59af14": {
-  "reason": "Fixed by retail's .bss order: the names its role gives fall outside its bucket window.",
+  "reason": "Fixed by retail's .bss order: the names its role gives fall outside its bucket window. Session 1: 0x0056a740 (s_hardwareDetailLevels) from the first race load.",
   "doc": "NAMING.md#engine-statics-fixed-by-the-bss-order-2026-12-20"
  },
  "g_UnknownGlobal689e04": {
@@ -1440,7 +1440,7 @@
   "doc": "NAMING.md#engine-slots-types-and-statics-2026-12-20"
  },
  "s_UnknownEmitterCount577734": {
-  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER); session 1: 0, 1, 16, 17 (one emitter per Nationals load, 15 at the Stunt Quarry); never reset",
   "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownFile65b4ac": {
@@ -1464,7 +1464,7 @@
   "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownGlobal68a448": {
-  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER)",
+  "reason": "fixed by retail's .bss order: the name its accesses give moves the symbol in VC6's .bss walk (BSS-ORDER); session 1: a float that jumps to the take-off speed and falls 0.5 a frame in the air, only in races",
   "doc": "NAMING.md#fixed-by-retail-but-kept-bss-order-2026-12-19"
  },
  "s_UnknownListenerPositions5776f8": {
