@@ -216,8 +216,9 @@ def report(rows: list[dict], functions, watch: dict[str, dict]) -> dict:
         del e['last_numeric']
     frames = [r['frame'] for r in rows]
     for e in names.values():          # the marks just before each change, to tie it to an action
-        e['near_marks'] = sorted({m['mark'] for m in marks for c in e.pop('_frames')
-                                  if 0 <= c - m['frame'] <= MARK_WINDOW} if marks else set())
+        changed = e.pop('_frames')
+        e['near_marks'] = sorted({m['mark'] for m in marks for c in changed
+                                  if 0 <= c - m['frame'] <= MARK_WINDOW})
     return {'frames': max(frames) if frames else 0, 'marks': marks, 'names': names,
             'states': dict(Counter(r['state'] for r in rows if r['event'] == 'change').most_common())}
 

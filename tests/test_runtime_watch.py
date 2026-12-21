@@ -81,5 +81,27 @@ class WatchHarnessTests(unittest.TestCase):
         self.assertEqual(names['ticker']['near_marks'], [1])
 
 
+class WatchlogReportTests(unittest.TestCase):
+    def test_several_marks(self):
+        # Every name gets its near marks even when the log holds more than one mark
+        # (the change frames used to be popped once per mark).
+        from tools import watchlog_report
+        log = '\n'.join([
+            '10\t0\tM100\tmark\t-\t\t1\tScroll Lock',
+            '20\t0\tM100\tchange\ta\t0\t1\t',
+            '400\t0\tM100\tmark\t-\t\t2\tScroll Lock',
+            '410\t0\tM100\tchange\ta\t1\t2\t',
+            '420\t0\tM100\tchange\tb\t0\t5\t',
+            '2000\t0\tM100\tchange\tc\t0\t7\t',
+        ])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'watchlog.txt'
+            path.write_text(log + '\n')
+            names = watchlog_report.report(watchlog_report.parse(path), ([], []), {})['names']
+        self.assertEqual(names['a']['near_marks'], [1, 2])
+        self.assertEqual(names['b']['near_marks'], [2])
+        self.assertEqual(names['c']['near_marks'], [])
+
+
 if __name__ == '__main__':
     unittest.main()
