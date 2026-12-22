@@ -857,11 +857,21 @@ static void ApplyInject(LONG* m)
     }
 }
 
+/* The device read as 256 key states, for the scripted keys (replay.c). */
+static void* s_keyboard;
+
 static HRESULT __stdcall DIDGetDeviceState(void* self, DWORD size, void* data)
 {
     HRESULT result =
         ((HRESULT(__stdcall*)(void*, DWORD, void*))Original(s_inputDevice, self, 9))(self, size,
                                                                                       data);
+    if (size == 256) {
+        s_keyboard = self;
+        if (ScriptedKeysEnabled()) {
+            memset(data, 0, size);
+            result = 0;
+        }
+    }
     if (result == 0 && size == 16)
         ApplyInject((LONG*)data);
     if (result && InterlockedIncrement(&s_inputFailures) <= 20)
@@ -883,8 +893,13 @@ static HRESULT __stdcall DIDGetDeviceState(void* self, DWORD size, void* data)
 static HRESULT __stdcall DIDGetDeviceData(void* self, DWORD size, void* data, DWORD* count,
                                           DWORD flags)
 {
+    DWORD room = count ? *count : 0;
     HRESULT result = ((HRESULT(__stdcall*)(void*, DWORD, void*, DWORD*, DWORD))Original(
         s_inputDevice, self, 10))(self, size, data, count, flags);
+    if (self == s_keyboard && count && ScriptedKeysEnabled()) {
+        *count = ScriptedKeyEvents(size, (BYTE*)data, data ? room : (DWORD)-1);
+        return 0;
+    }
     if (result && result != 1 && InterlockedIncrement(&s_inputFailures) <= 20)
         LogLine("IDirectInputDevice7(%p)::GetDeviceData -> 0x%08lx", self, result);
     {

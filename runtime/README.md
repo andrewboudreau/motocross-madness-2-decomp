@@ -31,6 +31,7 @@ emulates the 16-bit full-screen display around the game's renderer.
 | `MCM2_FORCE_RUNTIME=1` | Turns the hooks on for an executable that is neither the demo build nor a source build with its own `mcm2.map` beside it. |
 | `MCM2_AUTORACE=1`, `MCM2_AUTORACE_EXIT` | Fast race start from `autorace.bin` (below). |
 | `MCM2_FIXED_CLOCK=<ms>` | Repeatable game clock, advancing that many milliseconds per frame (below). |
+| `MCM2_KEYS=<file>` | Scripted keys: lines of `<race frame> <scancode hex> <1 or 0>`, replacing the keyboard, for repeatable riding. |
 | `MCM2_STATE_LOG=1` | Per-frame racer state to `statelog.txt` (below). |
 | `MCM2_WATCH=<file>` | Watch list: logs value changes of globals and pointer chains to `watchlog.txt`; entries marked `break` get hardware breakpoints (below). |
 | `MCM2_POKE=<file>` | With `MCM2_WATCH`: writes watched values at a frame or on a function key (below). |
@@ -249,7 +250,10 @@ Without `MCM2_AUTORACE` nothing is called. Run loop: build with `tools/build_gam
 `errorlog.txt` (map the EIP through `mcm2.map`) and `frames/*.bmp`.
 
 `MCM2_AUTORACE_EXIT=<seconds>` also leaves the race for the main menu after that many
-seconds (`EventManager::LeaveRaceForMenu(kMenuMain)`), to exercise the return-to-menu path.
+seconds, counted as 60 presented frames each, to exercise the return-to-menu path: it opens
+the pause menu (`TrackGame::SetMenuOpen`), then makes the calls its Quit Event button makes,
+ending in `EventManager::LeaveRaceForMenu(kMenuMain)`. `MCM2_AUTORACE_ROUNDS=<n>` repeats the race and the return
+n times and then stays at the menu; `autorace.log` gets a `leaving` and a `back` line a round.
 
 Neither build has an `AutoRaceTick` of its own: the game sources hold retail code only,
 and the source build's former bring-up hook was removed on 2026-12-07. The port reaches

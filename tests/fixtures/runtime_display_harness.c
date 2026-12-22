@@ -30,6 +30,9 @@ void FixedClockFrame(void) {}
 void PortedAutoRaceTick(void) {}
 void LogFrameState(void) {}
 void WatchFrame(void) {}
+void CountRaceFrame(void) {}
+int ScriptedKeysEnabled(void) { return 0; }
+DWORD ScriptedKeyEvents(DWORD size, BYTE* data, DWORD room) { return 0; }
 
 static int s_failures;
 

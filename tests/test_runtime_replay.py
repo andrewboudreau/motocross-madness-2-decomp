@@ -50,6 +50,7 @@ LAYOUT = {
     'BIKE_LAP_COUNT': 'offsetof(KrustyBike, lapCount)',
     'MENU_MAIN': 'kMenuMain',
     'MENU_LOADING': 'kMenuLoading',
+    'MENU_EXIT': 'kMenuExit',
 }
 # The five event owners FormatState walks, four bytes apart from the first.
 EVENTS = ('supercrossEvent', 'quarryEvent', 'bajaEnduroEvent', 'nationalEvent', 'tagEvent')
@@ -69,7 +70,7 @@ def retail_symbols():
 class ReplaySourceTests(unittest.TestCase):
     def test_retail_symbols_equal_the_bindings(self):
         symbols = retail_symbols()
-        self.assertEqual(len(symbols), 7)
+        self.assertEqual(len(symbols), 9)
         found = {}
         for path in glob.glob(str(ROOT / 'src/**/*.bindings.json'), recursive=True):
             data = json.loads(Path(path).read_text())
@@ -79,6 +80,31 @@ class ReplaySourceTests(unittest.TestCase):
                         found.setdefault(name, set()).add(int(data[name], 0))
         for name, address in symbols.items():
             self.assertEqual(found.get(name), {int(address, 0)}, name)
+
+    def test_the_exit_makes_the_quit_event_calls_in_order(self):
+        """LeaveRaceForMenu alone crashed retail and left the pause menu marked open."""
+        def calls(text, names):
+            return [m for m in re.findall(r'\b(%s)\(' % '|'.join(names), text)]
+        handler = (ROOT / 'src/krusty2/dlgprocs.cpp').read_text()
+        quit_case = handler[handler.index('case kMenuExit: {'):]
+        quit_case = quit_case[:quit_case.index('LeaveRaceForMenu(kMenuSinglePlayer)') + 40]
+        game = calls(quit_case, ['SetMenuOpen', 'CloseRace', 'LeaveRaceForMenu'])
+        self.assertEqual(game[:3], ['SetMenuOpen', 'CloseRace', 'LeaveRaceForMenu'])
+        tick = REPLAY.read_text()
+        tick = tick[tick.index('++s_pausedTicks'):tick.index('back round')]
+        self.assertEqual(calls(tick, ['s_setMenuOpen', 's_closeRace', 's_leaveRaceForMenu']),
+                         ['s_setMenuOpen', 's_closeRace', 's_leaveRaceForMenu'])
+
+    def test_present_survives_a_tick_that_presents_or_switches_modes(self):
+        """The tick must not nest, and Present must drop a primary the tick freed."""
+        present = (ROOT / 'runtime/d3drm/present.c').read_text()
+        hook = present[present.index('static void RunAutoRaceTick'):]
+        hook = hook[:hook.index('\n}\n')]
+        self.assertLess(hook.index('s_state = 3'), hook.index('PortedAutoRaceTick();\n'))
+        body = present[present.index('static void Present(EmulatedPrimary* self)'):]
+        body = body[:body.index('\n}\n')]
+        self.assertLess(body.index('generation = s_primaryGeneration'), body.index('RunAutoRaceTick'))
+        self.assertLess(body.index('generation != s_primaryGeneration'), body.index('PresentFrame'))
 
     def test_every_layout_constant_is_checked(self):
         checked = set(LAYOUT) | {'TRACKGAME_EVENT_COUNT', 'GAMEOBJECT_MARK_PENDING_RELEASE',

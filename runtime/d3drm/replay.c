@@ -102,6 +102,8 @@ static const RetailSymbol kRetailSymbols[] = {
     {"?FindInputDialog@GUIManager@@QAEPAVUIDialog@@XZ", 0x00485df0},
     {"?LeaveMenusForRace@@YAXXZ", 0x004536e0},
     {"?LeaveRaceForMenu@EventManager@@QAEXH@Z", 0x0045e710},
+    {"?SetMenuOpen@TrackGame@@QAEXHHH@Z", 0x00521860},
+    {"?CloseRace@EventManager@@QAEXH@Z", 0x0045cdc0},
 };
 
 DWORD GameSymbol(const char* name)
@@ -173,6 +175,7 @@ DWORD GameSymbol(const char* name)
 #define GAMEOBJECT_MARK_PENDING_RELEASE 26   /* GameObject vtable slot */
 #define MENU_MAIN 100                        /* kMenuMain */
 #define MENU_LOADING 104                     /* kMenuLoading */
+#define MENU_EXIT 401                        /* kMenuExit */
 
 #define AT(base, offset, type) (*(type*)((BYTE*)(base) + (offset)))
 
@@ -183,8 +186,20 @@ DWORD GameSymbol(const char* name)
  * symbols GameSymbol finds. Called once per presented frame on the game
  * thread with MCM2_AUTORACE set. */
 
+/* Whether the game has a race view (BikeRace). currentMenu cannot tell: a race
+ * started by the ported tick keeps it at kMenuMain. */
+static int HasRaceView(BYTE* game)
+{
+    BYTE* event = NULL;
+    int i;
+    for (i = 0; i < TRACKGAME_EVENT_COUNT && !event; i++)
+        event = AT(game, TRACKGAME_SUPERCROSS_EVENT + 4 * i, BYTE*);
+    return event && AT(event, EVENT_RACE_VIEW, BYTE*);
+}
+
 typedef void(__fastcall* ThisVoid)(void* self, void* unused);
 typedef void(__fastcall* ThisInt)(void* self, void* unused, int value);
+typedef void(__fastcall* ThisInt3)(void* self, void* unused, int a, int b, int c);
 typedef void*(__fastcall* ThisPointer)(void* self, void* unused);
 typedef void(__cdecl* PlainVoid)(void);
 
@@ -200,10 +215,12 @@ static void AppendAutoRaceLog(const char* text)
 void PortedAutoRaceTick(void)
 {
     static int s_resolved, s_saved, s_started, s_mainMenuTicks, s_lastMenu = -1;
-    static int s_raceTicks, s_left;
+    static int s_raceTicks, s_left, s_round, s_rounds = 1, s_recorded;
     static BYTE** s_trackGame;
     static int* s_loadingEventLoaded;
-    static ThisInt s_selectSeries, s_leaveRaceForMenu;
+    static ThisInt s_selectSeries, s_leaveRaceForMenu, s_closeRace;
+    static ThisInt3 s_setMenuOpen;
+    static int s_pausedTicks;
     static ThisVoid s_loadControllerChoice;
     static ThisPointer s_findInputDialog;
     static PlainVoid s_leaveMenusForRace;
@@ -214,7 +231,10 @@ void PortedAutoRaceTick(void)
     FILE* f;
 
     if (!s_resolved) {
+        const char* roundsEnv = getenv("MCM2_AUTORACE_ROUNDS");
         s_resolved = 1;
+        if (roundsEnv && atoi(roundsEnv) > 1)
+            s_rounds = atoi(roundsEnv);
         s_trackGame = (BYTE**)GameSymbol("?LpGame@@3PAVTrackGame@@A");
         s_loadingEventLoaded = (int*)GameSymbol("?g_LoadingEventLoaded@@3HA");
         s_selectSeries = (ThisInt)GameSymbol("?SelectSeries@TrackGameMode@@QAEXH@Z");
@@ -222,7 +242,9 @@ void PortedAutoRaceTick(void)
         s_findInputDialog = (ThisPointer)GameSymbol("?FindInputDialog@GUIManager@@QAEPAVUIDialog@@XZ");
         s_leaveMenusForRace = (PlainVoid)GameSymbol("?LeaveMenusForRace@@YAXXZ");
         s_leaveRaceForMenu = (ThisInt)GameSymbol("?LeaveRaceForMenu@EventManager@@QAEXH@Z");
-        if (!s_trackGame || !s_loadingEventLoaded || !s_selectSeries || !s_loadControllerChoice ||
+        s_setMenuOpen = (ThisInt3)GameSymbol("?SetMenuOpen@TrackGame@@QAEXHHH@Z");
+        s_closeRace = (ThisInt)GameSymbol("?CloseRace@EventManager@@QAEXH@Z");
+        if (!s_setMenuOpen || !s_closeRace || !s_trackGame || !s_loadingEventLoaded || !s_selectSeries || !s_loadControllerChoice ||
             !s_findInputDialog || !s_leaveMenusForRace || !s_leaveRaceForMenu) {
             LogLine("autorace: a game symbol is missing; the ported tick stays off");
             s_trackGame = NULL;
@@ -250,15 +272,44 @@ void PortedAutoRaceTick(void)
         } else if ((f = fopen("autorace.bin", "wb")) != NULL) {
             fwrite(game + TRACKGAME_RACE_SETTINGS, RACE_SETTINGS_SIZE, 1, f);
             fclose(f);
+            s_recorded = 1;
         }
     }
-    if (s_started && !s_left && menu != MENU_MAIN && menu != MENU_LOADING) {
+    /* Leave as a player does: open the pause menu, which disables the race,
+       then make the calls its Quit Event button makes half a second later.
+       LeaveRaceForMenu alone keeps the race ticking on released objects, and
+       retail crashes too. */
+    if (s_started && !s_left && menu != MENU_LOADING && HasRaceView(game)) {
         const char* exitEnv = getenv("MCM2_AUTORACE_EXIT");
         if (exitEnv && ++s_raceTicks >= atoi(exitEnv) * 60) {
-            s_left = 1;
-            s_leaveRaceForMenu(AT(game, TRACKGAME_EVENT_MANAGER, void*), NULL, MENU_MAIN);
+            if (menu != MENU_EXIT) {
+                s_pausedTicks = 0;
+                s_setMenuOpen(game, NULL, 1, MENU_EXIT, 1);
+            } else if (++s_pausedTicks >= 30) {
+                s_left = 1;
+                sprintf(text, "leaving round %d\n", s_round);
+                AppendAutoRaceLog(text);
+                s_setMenuOpen(game, NULL, 0, MENU_EXIT, 0);
+                s_closeRace(AT(game, TRACKGAME_EVENT_MANAGER, void*), NULL, 2);
+                s_leaveRaceForMenu(AT(game, TRACKGAME_EVENT_MANAGER, void*), NULL, MENU_MAIN);
+            }
         }
     }
+    if (s_left && menu == MENU_MAIN) { /* the old race view stays until the next race */
+        sprintf(text, "back round %d\n", s_round);
+        AppendAutoRaceLog(text);
+        s_left = 0;
+        s_raceTicks = 0;
+        s_mainMenuTicks = 0;
+        s_started = s_round >= s_rounds; /* the last round stays at the menu */
+        if (s_started)
+            s_trackGame = NULL;
+        return;
+    }
+    /* A race started from the menus also keeps currentMenu at kMenuMain, so a
+       run that recorded autorace.bin never starts one on top of it. */
+    if (s_recorded)
+        return;
     if (menu == MENU_MAIN && !s_started) {
         void* mainDialog;
         if (++s_mainMenuTicks < 120)
@@ -267,6 +318,7 @@ void PortedAutoRaceTick(void)
         if (!f)
             return;
         s_started = 1;
+        s_round++;
         AppendAutoRaceLog("starting\n");
         fread(game + TRACKGAME_RACE_SETTINGS, RACE_SETTINGS_SIZE, 1, f);
         fclose(f);
@@ -276,6 +328,78 @@ void PortedAutoRaceTick(void)
         s_leaveMenusForRace();
         if (mainDialog)
             ((ThisVoid)(*(void***)mainDialog)[GAMEOBJECT_MARK_PENDING_RELEASE])(mainDialog, NULL);
+    }
+}
+
+/* ---- scripted keys (MCM2_KEYS=<file>) ----
+ *
+ * Each line is `<race frame> <DirectInput scancode, hex> <1 press, 0 release>`
+ * in frame order. Race frames count presented frames with a race view, so two
+ * builds get a key on the same simulated frame however long they load. While
+ * a script is set it replaces the real keyboard's buffered events (vtrace.c),
+ * which also keeps the run going without the focus. */
+
+typedef struct KeyStep { DWORD frame, code, down; } KeyStep;
+static KeyStep s_keys[1024];
+static int s_keyState, s_keyCount, s_keyNext; /* state: 0 unread, 1 on, 2 off */
+static DWORD s_raceFrames;
+
+int ScriptedKeysEnabled(void)
+{
+    if (s_keyState == 0) {
+        char path[MAX_PATH];
+        FILE* f;
+        s_keyState = 2;
+        if (GetEnvironmentVariableA("MCM2_KEYS", path, sizeof(path))) {
+            f = fopen(path, "r");
+            while (f && s_keyCount < 1024 &&
+                   fscanf(f, "%lu %lx %lu", &s_keys[s_keyCount].frame, &s_keys[s_keyCount].code,
+                          &s_keys[s_keyCount].down) == 3)
+                s_keyCount++;
+            if (f)
+                fclose(f);
+            LogLine("keys: %d steps from %s (MCM2_KEYS)", s_keyCount, path);
+            if (s_keyCount)
+                s_keyState = 1;
+        }
+    }
+    return s_keyState == 1;
+}
+
+/* The script's due events as DIDEVICEOBJECTDATA records of `size` bytes, at
+   most `room`; only counted when `data` is null. */
+DWORD ScriptedKeyEvents(DWORD size, BYTE* data, DWORD room)
+{
+    DWORD n = 0;
+    int next = s_keyNext;
+    while (next < s_keyCount && s_keys[next].frame <= s_raceFrames && n < room) {
+        if (data) {
+            DWORD* record = (DWORD*)(data + n * size);
+            memset(record, 0, size);
+            record[0] = s_keys[next].code;
+            record[1] = s_keys[next].down ? 0x80 : 0;
+            record[2] = FixedClockEnabled() ? s_clockNow : GetTickCount();
+            record[3] = next + 1;
+        }
+        n++;
+        next++;
+    }
+    if (data)
+        s_keyNext = next;
+    return n;
+}
+
+void CountRaceFrame(void)
+{
+    static BYTE** s_trackGame;
+    if (!ScriptedKeysEnabled())
+        return;
+    if (!s_trackGame)
+        s_trackGame = (BYTE**)GameSymbol("?LpGame@@3PAVTrackGame@@A");
+    __try {
+        if (s_trackGame && *s_trackGame && HasRaceView(*s_trackGame))
+            s_raceFrames++;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
     }
 }
 

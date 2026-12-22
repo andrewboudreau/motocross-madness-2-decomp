@@ -97,6 +97,7 @@ static int s_enabled = -1;
 static HWND s_window;
 static DWORD s_width = 640, s_height = 480, s_depth = 16;
 static EmulatedPrimary* s_primary;
+static LONG s_primaryGeneration; /* counts primaries created, see Present */
 static LONG s_presents;
 /* Where the last frame was drawn in the window's client area. */
 static RECT s_drawn;
@@ -374,7 +375,7 @@ void* CurrentEmulatedPrimary(void)
  */
 static void RunAutoRaceTick(void)
 {
-    static int s_state; /* 0 untried, 1 active, 2 off */
+    static int s_state; /* 0 untried, 1 active, 2 off, 3 in the tick */
     if (s_state == 0) {
         s_state = 2;
         if (!GetEnvironmentVariableA("MCM2_AUTORACE", NULL, 0))
@@ -382,8 +383,12 @@ static void RunAutoRaceTick(void)
         s_state = 1;
         LogLine("autorace: using the runtime's port of AutoRaceTick");
     }
-    if (s_state == 1)
+    /* Opening a dialog presents frames, which must not run a nested tick. */
+    if (s_state == 1) {
+        s_state = 3;
         PortedAutoRaceTick();
+        s_state = 1;
+    }
 }
 
 static void PresentFrame(EmulatedPrimary* self)
@@ -451,9 +456,14 @@ static void PresentFrame(EmulatedPrimary* self)
 
 static void Present(EmulatedPrimary* self)
 {
+    LONG generation = s_primaryGeneration;
     FixedClockFrame();
     RunAutoRaceTick();
+    /* Starting or leaving a race can switch modes, which frees this primary. */
+    if (generation != s_primaryGeneration || !s_primary)
+        return;
     LogFrameState();
+    CountRaceFrame();
     WatchFrame();
     PresentFrame(self);
 }
@@ -773,6 +783,7 @@ HRESULT CreateEmulatedPrimary(void* directDraw, const DWORD* desc, void** out,
         return result;
     }
     s_primary = primary;
+    ++s_primaryGeneration;
     *out = primary;
     LogLine("present: emulated primary %lux%lu RGB565 with %lu back buffer(s), front %p back %p",
             s_width, s_height, backBuffers, primary->front, primary->back);

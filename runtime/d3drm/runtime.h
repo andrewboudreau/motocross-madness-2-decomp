@@ -23,6 +23,9 @@ DWORD FixedClockTime(void);
 DWORD GameSymbol(const char* decoratedName);
 void PortedAutoRaceTick(void);
 void LogFrameState(void);
+int ScriptedKeysEnabled(void);
+DWORD ScriptedKeyEvents(DWORD size, BYTE* data, DWORD room);
+void CountRaceFrame(void);
 void DescribeGameState(char* out, int size);
 
 /* watch.c: memory watch, poke and data breakpoints (MCM2_WATCH, MCM2_POKE). */
