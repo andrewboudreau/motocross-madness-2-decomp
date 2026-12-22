@@ -108,7 +108,7 @@ Status 2026-12-07: all eight are in. The pin registry holds 224 pins in
 `tests/pins.json`; `tools/pins.py --check` recomputes them and `--update`
 repins at two roots ([BUILDING.md](BUILDING.md#pin-registry)).
 `tools/nonexact_proof.py` ([MATCHING.md](MATCHING.md#nonexact-behaviour-proof)) proves
-every nonexact row: on d02ab4cb (build-vpacsd87) all 161 rows, 316,889
+every nonexact row: on 9a5d84447 (build-zquicnml, 2026-12-22) all 157 rows, 307,026
 bytes, none differing from retail. Scene::ReadAnimations proves once
 retail's own sltPath overflow is left out of its inputs
 ([MATCHING.md](MATCHING.md#writelisting-and-readanimations)). The
