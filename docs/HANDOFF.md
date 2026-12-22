@@ -13,8 +13,7 @@ chronology. Replace this file when the state changes; don't append to it.
    environment below (Reproduce).
 2. `make status`, then `python tools/build_game.py` and the gates in the table
    below. Every one should read as it does there.
-3. Take the next open ROADMAP item. Waiting on the user: the live runs of a
-   source build (W2; a console session, as RDP breaks DirectDraw), the
+3. Take the next open ROADMAP item. Waiting on the user: the
    `D:\aardvark\VC\krusty2\` build path for retail's `__FILE__` strings, and
    the release tag.
 4. Before each push, the routine under Reproduce; read the Hazards first.
@@ -25,9 +24,9 @@ chronology. Replace this file when the state changes; don't append to it.
 |---|---|
 | Calibration (`config/decompilation_progress.json`) | On the [progress page](STATUS.md#current-indicators); the one nonexact pair is SetFollowedRacer 0x4a9e80. |
 | Linked census `python tools/linked_accuracy.py --strict` | On the [progress page](STATUS.md#current-indicators), at 32 bytes and at every size (`--min-size 0`); `tools/decompilation_progress.py --census REPORT` copies a strict report into the config, and `tools/accuracy_diff.py` compares two reports. |
-| Function registry `python tools/function_registry.py --check` | 187 rows in `config/functions.json`: the 161 nonexact linked bodies, each citing its doc, and 26 doc-quoted extents. static_check checks the rows and their doc citations; prepush compares the measured fields with the census. Each nonexact row carries the census's measured shape and a diagnosis (R 57, S 104), and `--check` holds every R to its shape ([BUILDING.md](BUILDING.md#diagnoses-and-the-measured-shape)). Its page is [NONEXACT.md](NONEXACT.md) ([BUILDING.md](BUILDING.md#function-registry)) |
+| Function registry `python tools/function_registry.py --check` | 183 rows in `config/functions.json`: the 157 nonexact linked bodies, each citing its doc, and 26 doc-quoted extents. static_check checks the rows and their doc citations; prepush compares the measured fields with the census. Each nonexact row carries the census's measured shape and a diagnosis (R 57, S 104), and `--check` holds every R to its shape ([BUILDING.md](BUILDING.md#diagnoses-and-the-measured-shape)). Its page is [NONEXACT.md](NONEXACT.md) ([BUILDING.md](BUILDING.md#function-registry)) |
 | Physics runner `python tools/run_physics_samples.py --strict` | On the [progress page](STATUS.md#current-indicators) |
-| Game build `python tools/build_game.py` | Every unit compiles and links ([progress page](STATUS.md#current-indicators)); no sample or bring-up code is linked. Last live run 2026-11-05; see ROADMAP W2. |
+| Game build `python tools/build_game.py` | Every unit compiles and links ([progress page](STATUS.md#current-indicators)); no sample or bring-up code is linked. Last live run 2026-12-22, beside retail; see ROADMAP W2. |
 | `tools/audit_bindings.py` | 206 files, 14339 bindings, 0 findings; `tools/stale_bindings.py` finds no key that no built object names |
 | Data comparer `python tools/linked_data_accuracy.py` | Every bound data symbol equals retail: game 734, string literals 2,146, `__real` 340, GUIDs 234, RTTI records 1,266, EH tables 791, all bound (104 bytes unknown: funclet pointers in 5 nonexact functions), vtables and COL words 545 (24 bytes in 6 slots differ; none unknown). Unbound: 33 `.bss` header-static copies, 110 `__FILE__` paths, 20 GUIDs. 124 retail data runs no bound symbol covers, each with a class ([REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)) |
 | Full pytest suite (with private inputs) | 1231 passed, 11 skipped (2026-12-18, 14 min; `test_emu_diff` runs its cases across processes, `MCM2_TEST_JOBS`); it needs a game build in the checkout, or `vehicle_simulate_frame` faults on the retail side |
@@ -45,7 +44,7 @@ fault at another frame depth, or both runs stopping at the instruction limit
 with the same calls), and Scene::ReadAnimations only once retail's own
 sltPath overflow is left out of its inputs. The remaining misses are
 therefore scheduling, register-allocation or layout differences, not
-gameplay bugs. The registry diagnoses the 161 rows from the census's measured
+gameplay bugs. The registry diagnoses the 157 rows from the census's measured
 shape: 57 are R (registers, frame slots, spills or scheduling only, every
 operand reading the value retail's reads), and 104 are S with a structural
 reason cited from the aligned listing (ROADMAP W7).

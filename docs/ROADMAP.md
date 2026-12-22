@@ -16,7 +16,7 @@ and library identity are separate claims).
 |---|---|---|
 | 1 | **Complete.** Every retail game function and game data object has canonical source in its original unit. Nothing links from `samples/` or a bring-up folder, and there are no link aliases. | `rebuild_coverage` unattributed 0; `config/game_build.json` has no `candidate_sources`, bring-up units or `link_aliases`; `.CRT$XCU` 352 entries in retail order; `.rsrc` built; bound data 0 differing bytes |
 | 2 | **Faithful.** Every function is strict-exact or an *accepted near miss* (defined below). | linked census: every nonexact body has a registry row with diagnosis R or S, a search record and a passing behaviour proof; calibration, physics, audit and sentinels green |
-| 3 | **Working.** The source-built game plays like retail. | both trial tracks state-identical to retail under the fixed clock (`runtime/d3drm/replay.c`); 20 race-to-menu round trips without a fault; #36 closed |
+| 3 | **Working.** The source-built game plays like retail. | both trial tracks as close to retail under the fixed clock (`runtime/d3drm/replay.c`) as retail is to itself; 20 race-to-menu round trips without a fault; #36 closed |
 | 4 | **Reads like the original.** One flat `krusty2` folder of retail-named units in retail link order, period C++ in the developers' voice, names from evidence. | style lint baseline 0; unit manifest checks (exact names, link order, function order); no view types or vector puns except rows the bytes block, each with a `//! codegen` tag and a doc row |
 | 5 | **Honest and maintainable.** Docs state current facts, status pages are generated, one function registry, one pin registry. | doc lint (no dead paths, no stale numbers); `make prepush` green; CI green; README agrees with the latest build |
 
@@ -56,7 +56,7 @@ The rest of this table is the plan's starting point.
 | `audit_bindings` | 222 files, 14351 bindings, 0 findings; `stale_bindings` 0 keys that no built object names |
 | Vtable audit | 7315/7317 slots ok, 2 informational |
 | Whole-image coverage | every byte of 0x401000..0x533040 attributed but 0x463a30 (now registered); no game code from retail bytes; nothing stubbed |
-| Live runs | last source-build run 2026-11-05; 529 commits to `src/` since |
+| Live runs | last source-build run 2026-12-22, beside retail ([status](BUILDING.md#source-built-run-status)) |
 | Source | 467 files, 136,275 lines; 74% of comment lines are decompilation artifacts (addresses, offsets, match status) |
 | Units | 103 of the 107 confirmed unit entries carry their retail name in exact case (U1; the other four are U3 merges); 3220/3244 functions in retail order; 118/174 units identical in layout |
 | Placeholders | 325 `field_0x`, 134 padding members, 8 `UnknownVirtualSlotN`, 678 `reinterpret_cast`s, 76 link aliases |
@@ -148,6 +148,13 @@ The four matching crashes are all from 10/30 and share one stack pointer.
 
 Live steps need an active console session (RDP breaks DirectDraw), and the user
 accepts the demo EULA.
+
+Status 2026-12-22: all four steps ran, and
+[Source-built run status](BUILDING.md#source-built-run-status) has the results.
+Step 3's condition was wrong: retail does not repeat itself under the fixed
+clock, so the test is whether the source build agrees with retail for as long
+as retail agrees with itself, and in these few runs it does. #36 did not recur at 1920x1080 or 2048x1536. Left: closing
+the issue, and a finished race.
 
 ### W3. Completeness (M)
 
@@ -479,7 +486,7 @@ tool lead holds at retail's bytes.
   reason, HANDOFF reduced to "how to resume", a tagged release. Status, done:
   STATUS.md and the README's status are generated (`make progress`) and
   static_check and prepush fail when either is stale. The nonexact list, done:
-  NONEXACT.md is generated from the registry, all 161 rows carry a diagnosis,
+  NONEXACT.md is generated from the registry, all 157 rows carry a diagnosis,
   a reason, a search record and a behaviour proof, and `--check-census` holds
   every census near miss to its row (a new one, or a row the census finds
   exact, fails prepush). HANDOFF, done 2026-12-18: how to resume, the gates,

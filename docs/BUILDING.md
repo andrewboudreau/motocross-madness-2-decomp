@@ -745,9 +745,8 @@ how to reproduce them are in [HANDOFF.md](HANDOFF.md)):
 - With a game copy to take the icon from, the build links retail's resources;
   the `.rsrc` section equals retail's apart from its address
   ([Resources](#resources)).
-- A source build last ran live on 2026-11-05
-  ([Source-built run status](#source-built-run-status)). The current build has
-  not been run live since.
+- A source build last ran live on 2026-12-22, beside retail
+  ([Source-built run status](#source-built-run-status)).
 
 A link proves that every symbol has a definition, not that the game behaves
 like retail. Behaviour is checked per function by the emulation cases and
@@ -2681,17 +2680,32 @@ buffer under an incomplete 3D scene. It is not the dialog close.
 ### Source-built run status
 
 All 193 translation units link (2026-12-19). A source build last ran live on
-2026-11-05: boot, menus, a race on the Donner Pass stunt quarry (`Quarry01`
-in the run's `autorace.bin`; rider, standings, radar and speedometer drawn),
-back to the menu, exit. It ran at 640x480x16 (emulated) on the hardware
-Direct3D device (`IID_IDirect3DHALDevice` in the log) under the runtime shim, next to the retail `blade.dll` and assets, and
-was checked by reading `frames/frame_*.bmp` and `mcm2_runtime.log`. It needed
-`MCM2_FORCE_RUNTIME=1`, because the shim then left its hooks off for an unknown
-executable hash; the shim now also accepts a source build whose `mcm2.map` lies
-beside it ([BUILDING.md](#from-the-source-build-to-a-running-race) item 18, not yet run). The
-current build has not been run live since. That run was a boot-to-race smoke
-test: long play and gameplay beyond it are unverified. ROADMAP W2 plans the
-next runs.
+2026-12-22, on a console session beside retail, each in its own folder with
+the same runtime DLLs (exe `72304ee8...`, build `build-zquicnml`, `src/` as
+of `9a5d84447`). Both builds were driven through the same steps:
+
+| Check | Result |
+|---|---|
+| Boot, menus, race, pause, Quit Event, exit (Voodoo Basin Nationals and Donner Pass Stunt Quarry) | both builds, no error log |
+| Options > Graphics | the 12 modes of the runtime's fixed table |
+| Race and return at 1920x1080 and 2048x1536 (#36) | source build: 4 and 2 round trips, no failed `CreateDevice` |
+| Race-to-menu soak | source build: 20 of 20 round trips at 1920x1080 |
+| Scripted riding under the fixed clock | the source build agrees with retail for as long as retail agrees with itself (below) |
+
+Retail does not repeat itself under the fixed clock, so identical logs cannot
+be the test. Four retail and three source runs of the six-rider Nationals, and
+three and two of the quarry, split into a few branches, some of which start with a
+last-bit difference (racer 5's vy 12.7133732 or 12.7133722 at race frame
+1813). The large split is one both builds make: at race frame 971 the first
+racer stands at x 1878.69 or 1819.29, and each build does both. One source run
+also took a last-bit variant (racer 3's vy, frame 1180) that none of the four
+retail runs showed, which so few runs cannot settle. One retail and one source run
+of the quarry agree in all 4,330 race frames, and a retail and a source run of
+the Nationals in 2,048, more than any two retail runs (1,813). What makes
+retail branch is not known.
+
+Not covered: a finished race and its results screen, multiplayer, the
+replays, and riding by a person.
 
 Which executable last ran is recorded, not remembered: `python
 tools/record_run.py` writes `work/run/srcbuild/run_record.json` (ignored) with
@@ -2752,8 +2766,8 @@ python tools/emu_diff.py <case> -n 30               # one case at a time
 | Imports equal retail (244 functions, 15 DLLs), names and hints included. | C | Build `build-qz1cs5ms` against `work/game/mcm2.exe` with `pefile`. `blade.dll` and `DINPUT.dll` are imported by undecorated name with retail's hints (2, 3 and 1): `build_game.py` turns VC6 LIB's ordinal entries from `config/game-imports/*.def` into SDK-style imports by name. |
 | Given a game copy, the build links retail's resources; its `.rsrc` equals retail's (2026-12-07). | C | Build `build-68cu5n9h`: `src/krusty2/mcm2.rc` compiled by VC6 RC with the icon rebuilt from `$MCM2_EXE`; 12,288 of 12,288 bytes equal with data RVAs taken relative to the section, which starts a page lower ([BUILDING.md](#resources)). Retail carries 4 icons, a group icon and a version block (8,768 B), no dialogs or strings. A build without a game copy has no `.rsrc`. |
 | A source build booted to title, loaded a track, rendered a race and returned to the menu. | C | Run of 2026-11-05 20:55 in `work/run/srcbuild` (exe `090daf45...`), `MCM2_AUTORACE`: the Donner Pass stunt quarry (`Quarry01`) at 640x480x16 on the HAL device under the runtime shim; 24 frames, clean `ExitProcess` after 4 minutes. |
-| The loading backdrop no longer stays behind the HUD. | S | Absent in every race frame of that run; no later run confirms it. |
-| The current build boots and races. | P | Not run since 2026-11-05; 529 commits to `src/` since then (2026-12-07, [ROADMAP.md](ROADMAP.md)). |
+| The loading backdrop no longer stays behind the HUD. | C | Absent in the race frames of that run and of the 2026-12-22 runs. |
+| The current build boots and races. | C | Both trial tracks, 2026-12-22 ([Source-built run status](#source-built-run-status)). |
 | Gameplay equals retail. | P | `build_game.py` itself reports `linked_runtime_unverified`. Nothing compares a source-build race with a retail race. |
 
 Section sizes (C): `.text` 1,387,797 against 1,368,518 (+19,279), `.rdata`
@@ -2880,9 +2894,8 @@ check one function at a time on random and edge inputs, not integrated play.
 
 ### Blockers and risks, ranked
 
-1. **The current exe has never been run** (C). The only live proof is from
-   2026-11-05, and 529 commits to `src/` have landed since (2026-12-07). Until
-   it runs, every claim about booting is inference.
+1. **Long play is untested** (C). The 2026-12-22 runs cover boot, menus, short
+   races and leaving them, not a finished race, results, replays or multiplayer.
 2. **Bring-up bodies are approximations** (C for the scores and the per-function
    checks, P for integrated behaviour). Every bring-up body now has a
    differential or calibration case or an instruction review, or is a

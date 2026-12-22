@@ -7364,3 +7364,18 @@ Values that give no name:
 4. RaceSound `field_0x48`, `breakrw`, through a race with crashes and the
    pause. It shows whether anything plays through the fourth SoundGroup,
    in which no Sound is created.
+
+### Session 2: no new names
+
+18,068 frames of the retail demo with these breakpoints (the Options sound
+tab, a Voodoo Basin race, a clean quit). Leaving out the watcher's own
+reads, the only accesses were:
+
+- KrustyUI `field_0x4ac`: the two known stores, in BuildGarageScene
+  (0x00498dde) and LeaveMenusForRace. No read, so `leftMenusForRace` stays
+  held back.
+- TrackGameMode `field_0xa44`: a library block copy (0x0053b113), as part of
+  the whole settings block. No code reads it alone.
+- RaceSound `field_0x48`: nothing.
+- D3DIMSoultreeObject `field_0x2a8`: not tested. Its pointer never became
+  readable, so the breakpoint was never set; it needs a Stunt Quarry podium.
