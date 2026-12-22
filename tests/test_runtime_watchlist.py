@@ -1,6 +1,7 @@
 """tools/runtime_watchlist.py on a small synthetic tree: grouping by reason, pointer
 chains from a bound global through embedded members, typed pointer hops and a guarded
-downcast, bound globals, an execute-breakpoint slot, and the reasons a key is left out."""
+downcast, bound globals, an execute-breakpoint slot, and the reasons a key is left out
+(including reads past the object a view pointer really holds, and dangling pointers)."""
 import json
 from pathlib import Path
 import tempfile
@@ -111,6 +112,37 @@ class WatchlistTests(unittest.TestCase):
         self.assertIn('reaches Lost', why['Lost::field_0x4'])
         self.assertIn('shared by 2', why['Base::UnknownVirtualSlot0'])
         self.assertEqual(result['summary']['observable_keys'], 7)
+
+    def test_object_size_and_dangling_pointers(self):
+        # Naming session 1 read past the end of the object a view pointer really holds,
+        # and through pointers nothing clears after the delete; neither is watched now.
+        directory = Path(tempfile.mkdtemp(prefix='mcm2-watchlist-'))
+        self.addCleanup(lambda: __import__('shutil').rmtree(directory, ignore_errors=True))
+        args = make_tree(directory)
+        layout = {
+            'Game': {'bases': [], 'members': [member('event', 4, 4, 'View*'),
+                                              member('character', 8, 4, 'Character*')]},
+            'View': {'bases': [], 'members': [member('field_0x8', 8, 4, 'int'),
+                                              member('field_0x40', 0x40, 4, 'int')]},
+            'Small': {'bases': [], 'size': 0x10, 'members': []},
+            'Character': {'bases': [], 'members': [member('sltFile', 8, 4, 'Block*')]},
+            'Block': {'bases': [], 'members': [member('field_0x4', 4, 4, 'int')]},
+        }
+        (directory / 'layout.json').write_text(json.dumps(
+            {'classes': {name: [{'layout': c}] for name, c in layout.items()}}))
+        (directory / 'config/placeholders.json').write_text(json.dumps(
+            {k: {'reason': 'stored by Tick', 'doc': 'NAMING.md'}
+             for k in ('View::field_0x8', 'View::field_0x40', 'Block::field_0x4')}))
+        (directory / 'src/krusty2/Game.bindings.json').write_text(json.dumps(
+            {'?g_Game@@3VGame@@A': '0x00600000', '?g_SortingDialog@@3PAVGame@@A': '0x00600200'}))
+        (directory / 'src/krusty2/Game.cpp').write_text('event = (View*)(new(__FILE__, 1) Small(1));\n')
+        self.assertEqual(runtime_watchlist.main(args), 0)
+        result = json.loads((directory / 'out/summary.json').read_text())
+        exprs = {e['name']: e['expr'] for e in result['entries']}
+        self.assertEqual(exprs, {'View::field_0x8': '0x00600000 +0x4 -> +0x8'})
+        why = {u['key']: u['why'] for u in result['unobservable']}
+        self.assertIn('past the end', why['View::field_0x40'])
+        self.assertIn('no pointer chain', why['Block::field_0x4'])
 
     def test_break_marks(self):
         out, _ = self.run_tool(['--break', 'Owner::field_0x8'])

@@ -19,6 +19,10 @@ For every placeholder key the tool decides whether a running game shows it:
            an execute breakpoint (`breakx`) on it, written to separate break files,
            since only four debug registers exist.
 
+A member past the end of every object its chains can hold (a view pointer the source
+fills with `new X` of a smaller class) is not watched, and chains do not pass through
+pointers that dangle after a delete (DANGLING_GLOBALS, DANGLING_MEMBERS).
+
 Keys are grouped by their recorded reason. `no-access` keys (retail never touches them)
 are skipped. `only-written` keys go in a low-priority group: a change during play would
 contradict the reason. `order-held` keys are fixed by retail's .bss or COMDAT order,
@@ -70,6 +74,11 @@ MAX_SAME_EDGE = 2    # alternates entering a class through the same member
 # (runtime/README.md); the other three event owners stay null in the demo.
 TRIAL_DEAD_EVENTS = {('TrackGame', 'supercrossEvent'), ('TrackGame', 'bajaEnduroEvent'),
                      ('TrackGame', 'tagEvent')}
+# Pointers that keep pointing at a deleted object (naming session 1, 2026-12-20): their
+# chains read whatever reuses the memory. UIListBox::Sort sets g_SortingDialog and nothing
+# clears it; D3DIMSoultreeCharacter's load deletes Character::sltFile without clearing it.
+DANGLING_GLOBALS = {'g_SortingDialog'}
+DANGLING_MEMBERS = {('Character', 'sltFile')}
 MAX_GUARDS = 16     # watch.c's WATCH_GUARDS
 MAX_DOWNCASTS = 12   # a pointee with more derived classes is too general to downcast from
 
@@ -176,11 +185,22 @@ def guard_for(cls: str, layout: Layout, vtables: dict[str, list[int]]) -> list[i
     return sorted(set(out)) if out else None
 
 
+def admitted_size(cls: str, layout: Layout, vtables: dict[str, list[int]]) -> int | None:
+    """The largest object a `vt=` guard for cls admits: cls and its descendants with vtables."""
+    sizes = [layout.classes[c].get('size') for c in {cls} | layout.descendants(cls)
+             if vtables.get(c) and c in layout.classes]
+    return max(sizes) if sizes and None not in sizes else None
+
+
 class Path_:
     """An address expression: base VA or symbol, then ops ('->', +n, vt=...)."""
 
-    def __init__(self, base: str, ops: tuple = (), chain: str = '', derefs: int = 0, guards: int = 0):
+    def __init__(self, base: str, ops: tuple = (), chain: str = '', derefs: int = 0, guards: int = 0,
+                 limit: int | None = None):
         self.base, self.ops, self.chain, self.derefs, self.guards = base, ops, chain, derefs, guards
+        # bytes readable from the current address: the size of the object really there,
+        # when the hop says which (a `new X` in the source, or the classes a guard admits)
+        self.limit = limit
 
     @property
     def cost(self) -> int:
@@ -194,15 +214,20 @@ class Path_:
                 ops = ops[:-1] + (ops[-1] + offset,)
             else:
                 ops = ops + (offset,)
-        return Path_(self.base, ops, self.chain + label, self.derefs, self.guards)
+        limit = None if self.limit is None else self.limit - offset
+        return Path_(self.base, ops, self.chain + label, self.derefs, self.guards, limit)
 
-    def deref(self, label: str = '') -> 'Path_':
-        return Path_(self.base, self.ops + ('->',), self.chain + label, self.derefs + 1, self.guards)
+    def deref(self, label: str = '', limit: int | None = None) -> 'Path_':
+        return Path_(self.base, self.ops + ('->',), self.chain + label, self.derefs + 1, self.guards,
+                     limit)
 
-    def guard(self, guards: list[int], label: str, counted: bool = True) -> 'Path_':
+    def guard(self, guards: list[int], label: str, counted: bool = True,
+              limit: int | None = None) -> 'Path_':
         text = 'vt=' + '|'.join(f'0x{g:08x}' for g in guards)
+        if self.limit is not None:
+            limit = self.limit if limit is None else min(limit, self.limit)
         return Path_(self.base, self.ops + (text,), self.chain + label, self.derefs,
-                     self.guards + counted)
+                     self.guards + counted, limit)
 
     def text(self) -> str:
         parts = [self.base]
@@ -247,13 +272,15 @@ def reach(layout: Layout, roots: list[tuple[str, Path_]], vtables, new_targets,
 
         def typed(target, hop):
             g = guard_for(target, layout, vtables)
-            return hop.guard(g, '', counted=False) if g and len(g) <= MAX_GUARDS else hop
+            if g and len(g) <= MAX_GUARDS:
+                return hop.guard(g, '', counted=False, limit=admitted_size(target, layout, vtables))
+            return hop
 
         for b in c.get('bases', []):
             if not b.get('virtual') and 'offset' in b:
                 push(b['name'], path.add(b['offset'], f' [{b["name"]}]'))
         for m in c.get('members', []):
-            if (cls, m['name']) in skip:
+            if (cls, m['name']) in skip or (cls, m['name']) in DANGLING_MEMBERS:
                 continue
             here = path.add(m['offset'], f'.{m["name"]}')
             if m.get('element') in layout.classes:
@@ -261,16 +288,23 @@ def reach(layout: Layout, roots: list[tuple[str, Path_]], vtables, new_targets,
             p = pointee(m.get('type', ''))
             if not p or p[1] > 2:
                 continue
-            hop = here.deref(' ->')
+            # the source allocates only other classes here (`(T*)new X`, a view type T):
+            # the object is one of those, so nothing past the largest of them is read
+            made = [d for d in new_targets.get(m['name'], ()) if d in layout.classes]
+            limit = None
+            if made and p[0] not in made:
+                sizes = [layout.classes[d].get('size') for d in made]
+                limit = max(sizes) if None not in sizes else None
+            hop = here.deref(' ->', limit if p[1] == 1 else None)
             if p[1] == 2:
-                hop = hop.deref('[0] ->')
+                hop = hop.deref('[0] ->', limit)
             if p[0] in layout.classes:
                 push(p[0], typed(p[0], hop))
             # a class the source stores in this member through a cast (`(T*)new X`)
             for d in sorted(new_targets.get(m['name'], ())):
                 g = guard_for(d, layout, vtables)
                 if d in layout.classes and d != p[0] and g and len(g) <= MAX_GUARDS:
-                    push(d, hop.guard(g, f' ({d})'))
+                    push(d, hop.guard(g, f' ({d})', limit=admitted_size(d, layout, vtables)))
             # downcasts to classes deriving from the pointee, guarded by their vtables; not
             # from a pointee as general as GameObject, whose pointers (sibling lists, owners)
             # hold whatever object happens to be next
@@ -279,7 +313,7 @@ def reach(layout: Layout, roots: list[tuple[str, Path_]], vtables, new_targets,
                 for d in sorted(descendants):
                     g = guard_for(d, layout, vtables)
                     if g and len(g) <= MAX_GUARDS:
-                        push(d, hop.guard(g, f' ({d})'))
+                        push(d, hop.guard(g, f' ({d})', limit=admitted_size(d, layout, vtables)))
     return {cls: paths for cls, paths in best.items() if paths}
 
 
@@ -290,7 +324,7 @@ def roots_from(bindings: dict[str, int], layout: Layout, arrays: set[str], symbo
         if not m or m.group(5) not in layout.classes:
             continue
         name, ptr, cls = m.group(1), bool(m.group(3)), m.group(5)
-        if name in SAME_AS:
+        if name in SAME_AS or name in DANGLING_GLOBALS:
             continue
         base = Path_(sym if symbols else f'0x{va:08x}', chain=name)
         if ptr and name not in arrays:
@@ -367,7 +401,13 @@ def build(args) -> dict:
             if not paths:
                 unobservable.append({**row, 'why': f'no pointer chain from a bound global reaches {cls}'})
                 continue
-            for n, path in enumerate(paths):
+            size = m.get('size', 4)
+            fits = [p for p in paths if p.limit is None or m['offset'] + size <= p.limit]
+            if not fits:
+                unobservable.append({**row, 'why': f'past the end of every object the chains to {cls} '
+                                                   'reach (the source allocates smaller classes there)'})
+                continue
+            for n, path in enumerate(fits):
                 here = path.add(m['offset'], f'.{member}')
                 entries.append({**row, 'name': key if n == 0 else f'{key}#{n + 1}', 'expr': here.text(),
                                 'type': watch_type(m.get('type', ''), m.get('size', 4)),
