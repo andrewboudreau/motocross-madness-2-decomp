@@ -494,7 +494,7 @@ tool lead holds at retail's bytes.
   exact, fails prepush). HANDOFF, done 2026-12-18: how to resume, the gates,
   the reproduction and pre-push routine and the hazards; its next targets went
   to [MATCHING](MATCHING.md#next-targets), its dated log to Git history. Left:
-  the release tag, on the user's word.
+  nothing; `v0.1.0` was tagged on 2026-12-25 (`c53c1d1c2`).
 
 ## Order
 

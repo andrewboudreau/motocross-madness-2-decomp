@@ -13,8 +13,8 @@ chronology. Replace this file when the state changes; don't append to it.
    environment below (Reproduce).
 2. `make status`, then `python tools/build_game.py` and the gates in the table
    below. Every one should read as it does there.
-3. Take the next open ROADMAP item. Waiting on the user: the
-   release tag.
+3. Take the next open ROADMAP item. `v0.1.0` is tagged
+   (`c53c1d1c2`). Never run live: a finish against AI riders, replays, multiplayer.
 4. Before each push, the routine under Reproduce; read the Hazards first.
 
 ## Where things stand
