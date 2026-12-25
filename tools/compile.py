@@ -17,7 +17,7 @@ def with_sdk(includes:list[Path])->list[Path]:
     if SDK_INCLUDE.is_dir() and SDK_INCLUDE not in [p.resolve() for p in includes]: includes.append(SDK_INCLUDE)
     return includes
 
-def run_vc6(root:Path,src:Path,out:Path,flags:list[str],extra:list[str],user_includes:list[Path]=()):
+def run_vc6(root:Path,src:Path,out:Path,flags:list[str],extra:list[str],user_includes:list[Path]=(),as_named:bool=False):
     bindir=find_vc6_bin(root); cl=find_child_ci(bindir,'cl.exe')
     vc98=infer_vc98_root(root)
     includes=with_sdk(user_includes)
@@ -29,9 +29,12 @@ def run_vc6(root:Path,src:Path,out:Path,flags:list[str],extra:list[str],user_inc
         if mi and mi.is_dir(): includes.append(mi)
     out.parent.mkdir(parents=True,exist_ok=True)
     runner = runner_kind()
+    # windows_path resolves links; as_named keeps a junction's own name, which __FILE__ spells.
+    if as_named and runner!='windows': raise SystemExit('--as-named needs Windows')
+    named=(lambda p,_: os.path.abspath(p)) if as_named else windows_path
     cmd = [*executable_command(cl, runner), *flags,
-           *[f'/I{windows_path(p, runner)}' for p in includes], *extra,
-           windows_path(src, runner), f'/Fo{windows_path(out, runner)}']
+           *[f'/I{named(p, runner)}' for p in includes], *extra,
+           named(src, runner), f'/Fo{windows_path(out, runner)}']
     env=os.environ.copy(); env.setdefault('WINEDEBUG','-all')
     print('+',' '.join(cmd))
     # VC6 diagnostics are in the installation's ANSI code page, not UTF-8.
@@ -55,6 +58,7 @@ def main():
     ap.add_argument('--profile',default=None); ap.add_argument('--profiles',default='config/compile_profiles.json')
     ap.add_argument('--extra',action='append',default=[],help='additional compiler flag (repeatable)')
     ap.add_argument('--include',action='append',default=[],help='project include directory, searched before src/sdk and the VC6 headers (repeatable)')
+    ap.add_argument('--as-named',action='store_true',help='give CL.EXE the source and include paths as named, without following links')
     a=ap.parse_args(); profiles=load_profiles(Path(a.profiles))
     # VC6 default: /O2 without /G6 is the only tested profile that matches every
     # calibration target (docs/MATCHING.md); /MT follows the LIBCMT runtime
@@ -68,6 +72,6 @@ def main():
     if a.compiler=='clang-cl': run_clang(src,out,flags,a.extra+[f'/I{Path(p).resolve()}' for p in with_sdk(a.include)])
     else:
         if not a.vc6_root: raise SystemExit('set VC6_ROOT or pass --vc6-root; Microsoft VC6 files are intentionally not bundled')
-        run_vc6(Path(a.vc6_root),src,out,flags,a.extra,[Path(p).resolve() for p in a.include])
+        run_vc6(Path(a.vc6_root),src,out,flags,a.extra,[Path(p).absolute() if a.as_named else Path(p).resolve() for p in a.include],a.as_named)
     if not out.is_file(): raise SystemExit(f'compiler exited 0 but wrote no object: {out}')
 if __name__=='__main__': main()

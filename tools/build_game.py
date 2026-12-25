@@ -171,18 +171,41 @@ def valid_object(path: Path) -> bool:
                for sym in obj.symbols))
 
 
+# The folder retail compiled every unit from, and the one unit its __FILE__ literals
+# spell differently from our file name (0x00568994).
+UNIT_FOLDER = ROOT / 'src/krusty2'
+RETAIL_SPELLING = {'D3DIMSoulTree.cpp': 'D3DIMSoulTree.CPP'}
+
+
+def check_source_dir(folder: Path) -> None:
+    """``folder`` must be src/krusty2 itself under another name (a junction), never a copy."""
+    if not folder.is_dir() or not os.path.samefile(folder, UNIT_FOLDER):
+        raise ValueError(f'{folder} is not a link to {UNIT_FOLDER}')
+
+
+def through_source_dir(path: Path, folder: Path | None) -> Path:
+    """The path CL.EXE is given, which is what __FILE__ spells."""
+    if folder is None or not path.is_relative_to(UNIT_FOLDER):
+        return path
+    relative = path.relative_to(UNIT_FOLDER)
+    return folder / relative.with_name(RETAIL_SPELLING.get(path.name, path.name)) if relative.name else folder
+
+
 def compile_source(source: Path, build: Path, vc6: Path, includes: list[Path],
-                   profile: str, env: dict, extra_flags: tuple[str, ...] = ()) -> dict:
+                   profile: str, env: dict, extra_flags: tuple[str, ...] = (),
+                   source_dir: Path | None = None) -> dict:
     relative = source.relative_to(ROOT)
     obj = (build / 'objects' / relative).with_suffix('.obj')
     obj.parent.mkdir(parents=True, exist_ok=True)
-    command = [sys.executable, str(ROOT / 'tools/compile.py'), str(source),
+    command = [sys.executable, str(ROOT / 'tools/compile.py'), str(through_source_dir(source, source_dir)),
                '-o', str(obj), '--compiler', 'vc6', '--vc6-root', str(vc6),
                '--profile', profile]
     for include in includes:
-        command.extend(['--include', str(include)])
+        command.extend(['--include', str(through_source_dir(include, source_dir))])
     for flag in extra_flags:
         command.extend(['--extra', flag])
+    if source_dir:
+        command.append('--as-named')
     row = run_command(command, ROOT, env, obj.with_suffix('.log'))
     row.update(source=relative.as_posix(), source_sha256=sha256_file(source),
                object=str(obj), compiled=False)
@@ -422,7 +445,10 @@ def default_retail() -> Path | None:
 
 
 def build_game(vc6: Path, jobs: int, compile_only: bool = False,
-               retail: Path | None = None, resources: bool = True) -> tuple[dict, Path]:
+               retail: Path | None = None, resources: bool = True,
+               source_dir: Path | None = None) -> tuple[dict, Path]:
+    if source_dir:
+        check_source_dir(source_dir)
     config = ROOT / 'config/game_build.json'
     spec = json.loads(config.read_text())
     output = ROOT / 'work/game-build'
@@ -430,6 +456,7 @@ def build_game(vc6: Path, jobs: int, compile_only: bool = False,
     build = Path(tempfile.mkdtemp(prefix='build-', dir=output))
     report = {'stage': 'toolchain', 'compiled': False, 'linked': False,
               'runtime_verified': False, 'build_directory': str(build),
+              'source_dir': str(source_dir) if source_dir else None,
               'config_sha256': sha256_file(config), 'source_revision': source_revision(ROOT)}
     try:
         report['toolchain_hashes'] = verify_toolchain(vc6)
@@ -458,7 +485,7 @@ def build_game(vc6: Path, jobs: int, compile_only: bool = False,
         with ThreadPoolExecutor(max_workers=jobs) as pool:
             report['sources'] = list(pool.map(
                 lambda source: compile_source(source, build, vc6, includes,
-                                              spec['profile'], env, source_flags.get(source, ())), sources))
+                                              spec['profile'], env, source_flags.get(source, ()), source_dir), sources))
         passed = sum(row['compiled'] for row in report['sources'])
         print(f'VC6 compiled {passed}/{len(sources)} C++ translation units')
         report['compiled'] = passed == len(sources)
@@ -531,11 +558,14 @@ def main() -> int:
                         help='the game copy the resource icons come from (default $MCM2_EXE)')
     parser.add_argument('--no-resources', action='store_true',
                         help='link without the resource script (no .rsrc section)')
+    parser.add_argument('--source-dir', type=Path,
+                        help='compile src/krusty2 through this junction to it, so __FILE__ spells '
+                             'retail\'s path (D:\\aardvark\\VC\\krusty2)')
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error('--jobs must be positive')
     report, build = build_game(args.vc6_root.resolve(), args.jobs, args.compile_only,
-                               args.retail, not args.no_resources)
+                               args.retail, not args.no_resources, args.source_dir)
     print(f'Report: {build / "report.json"}')
     if report.get('error'):
         print(report['error'], file=sys.stderr)

@@ -2677,6 +2677,28 @@ To check this, run the current build live. Turn the sky cube off, or force
 `clearTarget`. If the backdrop is then cleared, the cause is the uncleared
 buffer under an incomplete 3D scene. It is not the dialog close.
 
+### Retail's source path
+
+Retail compiled every unit as `D:\aardvark\VC\krusty2\<unit>`, and `__FILE__`
+keeps that path in the exe. A junction gives `src/krusty2` the same name
+(PowerShell; the drive must exist):
+
+```powershell
+New-Item -ItemType Directory D:\aardvark\VC
+New-Item -ItemType Junction D:\aardvark\VC\krusty2 -Target "$PWD\src\krusty2"
+python tools/build_game.py --source-dir D:\aardvark\VC\krusty2
+```
+
+On 2026-12-25 (build `build-_lh0hru1`) 110 of retail's 111 path strings were
+equal; the other is `BikeRace.h`, which retail's includes spell `bikerace.h`.
+Every linked function scored as in the default build, which stays the default:
+the option needs Windows and the junction. A folder that is not `src/krusty2`
+itself is refused, so a stale copy cannot be built.
+
+The junction is the live source folder. Remove it with
+`cmd /c rmdir D:\aardvark\VC\krusty2`, never with a recursive delete that
+might follow it.
+
 ### Source-built run status
 
 All 193 translation units link (2026-12-19). A source build last ran live on
@@ -2704,8 +2726,15 @@ of the quarry agree in all 4,330 race frames, and a retail and a source run of
 the Nationals in 2,048, more than any two retail runs (1,813). What makes
 retail branch is not known.
 
-Not covered: a finished race and its results screen, multiplayer, the
-replays, and riding by a person.
+On 2026-12-25 a person rode the same executable: a solo Voodoo Basin Nationals
+at 640x480, four laps in 5:15.0 with crashes, then the podium scene, the menu
+after a race (0x88e), the main menu and a clean exit, with no error log. That
+was the second launch. In the first the main menu drew but the cursor stayed in
+the bottom right corner and ignored mouse movement, with no DirectInput
+error in the log; a restart cleared it. The cause is not known, nor whether
+retail does it too.
+
+Not covered: a finished race against AI riders, multiplayer and the replays.
 
 Which executable last ran is recorded, not remembered: `python
 tools/record_run.py` writes `work/run/srcbuild/run_record.json` (ignored) with
@@ -2824,7 +2853,7 @@ Score is the masked linked score from `linked_accuracy.py`. "Emu" means a
 | Pixel converters | 0x4d0d40, 0x4cea10, 0x4ce5f0 | bring-up 0.418-0.715 | 8-bit and half-size texture paths. |
 | HUD, radar, scoreboard | 0x51c720, 0x48d1e0 | bring-up 0.867-0.973 | `DrawTrackOutline` (0x51c720): emu case `radar_draw_track_outline`, 600 of 600 runs agree. |
 | `PCRenderTarget::Clear`, `AdvanceFrame`, `RenderPost3D` | 0x4c5510, 0x4e8cc0, 0x46f320 | exact | |
-| Podium, last-race dialog, replay | | bring-up 0.967-0.986 | Never exercised live. |
+| Podium, last-race dialog, replay | | bring-up 0.967-0.986 | The podium ran live on 2026-12-25; the last-race dialog (pro circuit only) and the replay never have. |
 | Multiplayer dialogs and session | | bring-up 0.964-0.997 | Never exercised live; lobby is stubbed by the shim. |
 
 No step is missing. In the audit build, bring-up units covered 129 scored
@@ -2895,7 +2924,8 @@ check one function at a time on random and edge inputs, not integrated play.
 ### Blockers and risks, ranked
 
 1. **Long play is untested** (C). The 2026-12-22 runs cover boot, menus, short
-   races and leaving them, not a finished race, results, replays or multiplayer.
+   races and leaving them, and 2026-12-25 one finished solo race and its podium;
+   not a finished race against AI riders, replays or multiplayer.
 2. **Bring-up bodies are approximations** (C for the scores and the per-function
    checks, P for integrated behaviour). Every bring-up body now has a
    differential or calibration case or an instruction review, or is a
@@ -2955,7 +2985,7 @@ check one function at a time on random and edge inputs, not integrated play.
 | 16 | Done (2026-12-07): `build_game.py` rebuilds the icon from the user's game copy in the build directory (it is never committed), compiles `src/krusty2/mcm2.rc` with VC6 RC and links the `.res`. The `.rsrc` equals retail's ([BUILDING.md](#resources)). | - | Icon and file properties. |
 | 17 | Done: VC6 LIB writes no import by undecorated name from a `.def`, but VC6 LINK reads one (WINNT.H `IMPORT_OBJECT_NAME_UNDECORATE`), as in the SDK's import libraries. `build_game.py` sets that name type on the `.def` entries given as `name@N @hint` without NONAME; the hint stays. `DirectInputCreateEx` and both `blade.dll` imports are now by name with retail's hints; the whole import table equals retail. Built and audited, not yet run. | - | Removes a machine-specific ordinal. |
 | 18 | Done (not yet run): the shim turns its hooks on for a source build when the `mcm2.map` beside it carries the exe's PE link timestamp (`Timestamp is` line; equal in the last three builds, retail differs). A stale map does not count. `MCM2_FORCE_RUNTIME` stays as an override. | - | Drops `MCM2_FORCE_RUNTIME` from every run. |
-| 19 | Exercise podium, replay and return-to-menu with `MCM2_AUTORACE_EXIT`, then a full lap by hand. | 30 min of user time | These paths have never run in a source build. |
+| 19 | Partly done (2026-12-25): four laps by hand, the podium and the return to the menu. Left: the replay. | 10 min of user time | The replay has never run in a source build. |
 | 21 | Done: every bring-up body without a case was reviewed: 7 new emu cases, 1 strict exact, 8 instruction reviews, 46 forwarders (one with a case) and 11 folded aliases (see Bring-up review). | - | Closes the per-function part of blocker 2. |
 | 20 | Done: whole-program emulation is out of scope (see Out of scope). | - | `blade.dll`, DirectDraw and COM make a unicorn boot impractical; per-function replay cases give the coverage. |
 

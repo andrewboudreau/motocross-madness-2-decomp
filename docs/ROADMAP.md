@@ -153,8 +153,10 @@ Status 2026-12-22: all four steps ran, and
 [Source-built run status](BUILDING.md#source-built-run-status) has the results.
 Step 3's condition was wrong: retail does not repeat itself under the fixed
 clock, so the test is whether the source build agrees with retail for as long
-as retail agrees with itself, and in these few runs it does. #36 did not recur at 1920x1080 or 2048x1536. Left: closing
-the issue, and a finished race.
+as retail agrees with itself, and in these few runs it does. #36 did not recur at 1920x1080 or 2048x1536, and is closed.
+On 2026-12-25 a person finished a solo race on the source build, through the
+podium to the menu. Left: a mouse that was dead on that day's first launch and
+worked after a restart, cause unknown.
 
 ### W3. Completeness (M)
 
@@ -191,9 +193,9 @@ the issue, and a finished race.
 - Data: the comparer covers vtables, RTTI and EH tables since 2026-12-07
   (every EH table bound and equal since 2026-12-08), and
   each of the 124 retail data runs no bound symbol covers has a class (108 `__FILE__` paths, 10 unreferenced values, 3 library or assembly data, 2 table ends and 1 string tail;
-  [REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)). Left: compile
-  through the retail `D:\aardvark\VC\krusty2\` path so the `__FILE__`
-  strings and their `??_C@` names match (110 unbound paths); the 13 `.bss`
+  [REBUILD_GAPS](REBUILD_GAPS.md#linked-data-accuracy)). Compiled
+  through retail's `D:\aardvark\VC\krusty2\` path, 110 of retail's 111
+  `__FILE__` strings match ([BUILDING](BUILDING.md#retails-source-path), 2026-12-25). Left: the 13 `.bss`
   header-static copies (the four Math3D.h files above; W4); the 3 differing vtable slots (2 name Game's
   CreateGameObjects, inline in retail but held on branch `game-held-inline`,
   and TextureMapManager's slot 14 waits on branch `w3f-held-overrides`: both

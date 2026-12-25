@@ -7,12 +7,40 @@ from unittest.mock import patch
 
 import struct
 
-from tools.build_game import (compile_flags, compile_source, header_hashes, link_game,
+from tools.build_game import (ROOT, UNIT_FOLDER, check_source_dir, compile_flags,
+                             compile_source, header_hashes, link_game, through_source_dir,
                              named_imports, response_file, run_command, source_files,
                              undecorate_imports, valid_object)
 
 
 class GameBuildTests(unittest.TestCase):
+    def test_source_dir_renames_only_the_units_and_keeps_retails_spelling(self):
+        folder = Path('retail/krusty2')
+        self.assertEqual(through_source_dir(UNIT_FOLDER, folder), folder)
+        self.assertEqual(through_source_dir(UNIT_FOLDER / 'Net.cpp', folder), folder / 'Net.cpp')
+        self.assertEqual(through_source_dir(UNIT_FOLDER / 'D3DIMSoulTree.cpp', folder).name,
+                         'D3DIMSoulTree.CPP')
+        self.assertEqual(through_source_dir(ROOT / 'src/sdk', folder), ROOT / 'src/sdk')
+        self.assertEqual(through_source_dir(UNIT_FOLDER / 'Net.cpp', None), UNIT_FOLDER / 'Net.cpp')
+
+    def test_source_dir_must_be_the_unit_folder_itself(self):
+        check_source_dir(UNIT_FOLDER)
+        with tempfile.TemporaryDirectory() as tmp:
+            for wrong in (Path(tmp), Path(tmp) / 'missing'):
+                with self.assertRaises(ValueError):
+                    check_source_dir(wrong)
+
+    def test_source_dir_compiles_as_named(self):
+        for folder in (None, Path('retail/krusty2')):
+            with tempfile.TemporaryDirectory() as tmp, \
+                    patch('tools.build_game.run_command', return_value={'returncode': 1}) as run:
+                compile_source(UNIT_FOLDER / 'Net.cpp', Path(tmp), Path('vc6'), [UNIT_FOLDER],
+                               'vc6_o2_mt', {}, (), folder)
+            command = run.call_args[0][0]
+            self.assertEqual('--as-named' in command, folder is not None)
+            self.assertEqual(command[2], str((folder or UNIT_FOLDER) / 'Net.cpp'))
+            self.assertEqual(command[command.index('--include') + 1], str(folder or UNIT_FOLDER))
+
     def test_header_inventory_covers_candidate_helpers_and_detects_changes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

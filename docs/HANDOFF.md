@@ -14,8 +14,7 @@ chronology. Replace this file when the state changes; don't append to it.
 2. `make status`, then `python tools/build_game.py` and the gates in the table
    below. Every one should read as it does there.
 3. Take the next open ROADMAP item. Waiting on the user: the
-   `D:\aardvark\VC\krusty2\` build path for retail's `__FILE__` strings, and
-   the release tag.
+   release tag.
 4. Before each push, the routine under Reproduce; read the Hazards first.
 
 ## Where things stand
