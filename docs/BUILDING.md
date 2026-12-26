@@ -2732,7 +2732,13 @@ after a race (0x88e), the main menu and a clean exit, with no error log. That
 was the second launch. In the first the main menu drew but the cursor stayed in
 the bottom right corner and ignored mouse movement, with no DirectInput
 error in the log; a restart cleared it. The cause is not known, nor whether
-retail does it too.
+retail does it too. That run's first ten logged movements were all large and
+all right and down (about 600-800 by 160-235 a poll, against about 12 in the
+good run), but the log kept only those ten, so it cannot tell a device that
+kept pushing the cursor from Windows no longer delivering movement. The
+runtime now logs a `mouse:` summary every five seconds and every Acquire and
+Unacquire ([runtime/README.md](../runtime/README.md)), which separates the two
+if it happens again.
 
 Not covered: a finished race against AI riders, multiplayer and the replays.
 

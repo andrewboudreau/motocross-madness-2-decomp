@@ -42,6 +42,13 @@ Two more aids need no variable. An `inject.txt` in the working directory, one
 `calls` counts GetDeviceState calls, about two a frame), feeds the DirectInput
 mouse for unattended runs; `vtrace.c` reads it once, then deletes it.
 
+The runtime log always records what the mouse delivered: a `mouse:` line every
+five seconds of polling (polls, failed polls, distance in each direction,
+presses, and whether the game has the foreground), and every Acquire and
+Unacquire. For a dead cursor, no `mouse:` lines mean the game stopped reading,
+`0 moving` means Windows delivered nothing, and steady distance in one
+direction means a device is pushing it.
+
 ## Modules
 
 | DLL | Why it exists | Behaviour |

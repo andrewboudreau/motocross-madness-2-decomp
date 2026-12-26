@@ -539,6 +539,65 @@ static void CheckChainRelease(void)
     Check(back2->destroyed, "and it goes when that reference is released");
 }
 
+/* ---- a fake DirectInput mouse: the activity log ---- */
+
+static void* s_inputVtable[32];
+static void* s_mouseVtable[32];
+static void** s_input = s_inputVtable;
+static void** s_mouse = s_mouseVtable;
+static LONG s_mouseState[4];
+static HRESULT s_mouseResult;
+
+static HRESULT __stdcall InputOk(void* self) { return 0; }
+
+static HRESULT __stdcall InputCreateDevice(void* self, const GUID* guid, const GUID* iid,
+                                           void** out, void* outer)
+{
+    *out = &s_mouse;
+    return 0;
+}
+
+static HRESULT __stdcall MouseGetState(void* self, DWORD size, void* data)
+{
+    if (s_mouseResult >= 0)
+        memcpy(data, s_mouseState, size);
+    return s_mouseResult;
+}
+
+static void PollMouse(void* mouse, LONG dx, LONG dy, BYTE button, HRESULT result)
+{
+    LONG state[4];
+    s_mouseState[0] = dx;
+    s_mouseState[1] = dy;
+    ((BYTE*)s_mouseState)[12] = button;
+    s_mouseResult = result;
+    ((HRESULT(__stdcall*)(void*, DWORD, void*))SLOT(mouse, 9))(mouse, 16, state);
+}
+
+static void CheckMouseLog(void)
+{
+    void* mouse = NULL;
+    GUID guid;
+    int i;
+    memset(&guid, 0, sizeof(guid));
+    for (i = 0; i < 32; i++)
+        s_inputVtable[i] = s_mouseVtable[i] = InputOk;
+    s_inputVtable[9] = InputCreateDevice;
+    s_mouseVtable[9] = MouseGetState;
+    TraceDirectInputObject(&s_input);
+    ((HRESULT(__stdcall*)(void*, const GUID*, const GUID*, void**, void*))SLOT(&s_input, 9))(
+        &s_input, &guid, &guid, &mouse, NULL);
+    Check(mouse == &s_mouse, "the mouse is created");
+    ((RefCall)SLOT(mouse, 7))(mouse);
+    PollMouse(mouse, 600, 160, 0, 0);
+    PollMouse(mouse, -20, 5, 0x80, 0);
+    PollMouse(mouse, 0, -7, 0x80, 0);
+    PollMouse(mouse, 0, 0, 0, 0);
+    PollMouse(mouse, 9, 9, 0, (HRESULT)0x8007000cL);
+    ((RefCall)SLOT(mouse, 8))(mouse);
+    ((RefCall)SLOT(mouse, 7))(mouse);
+}
+
 int main(int argc, char** argv)
 {
     int i;
@@ -564,6 +623,7 @@ int main(int argc, char** argv)
         CheckModeList();
         CheckEveryModeSets();
         CheckChainRelease();
+        CheckMouseLog();
     }
     printf("%s: %d failure(s)\n", s_failures ? "FAILED" : "passed", s_failures);
     return s_failures != 0;

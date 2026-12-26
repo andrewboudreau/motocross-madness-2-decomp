@@ -799,6 +799,86 @@ static int FirstAcquire(void* self)
     return 1;
 }
 
+/*
+ * What the mouse delivered, one line per five seconds of polling and one
+ * before each change of ownership, so that a dead cursor can be told apart
+ * afterwards: no polls (the game stopped reading), polls without movement
+ * (Windows delivers nothing), failed polls, or movement that never stops in
+ * one direction. Counted before inject.txt's steps are added.
+ */
+#define MOUSE_STATE_SIZE 16
+#define MOUSE_LOG_PERIOD 5000
+
+static struct {
+    LONG polls, moving, failed, left, right, up, down, presses;
+    BYTE buttons[4];
+    DWORD start;
+} s_mouse;
+static void* s_mouseDevice;
+static LONG s_ownershipLines;
+
+static void LogMouseActivity(void)
+{
+    DWORD now = GetTickCount();
+    DWORD owner = 0;
+    if (s_mouse.start && (s_mouse.polls || now - s_mouse.start >= MOUSE_LOG_PERIOD)) {
+        GetWindowThreadProcessId(GetForegroundWindow(), &owner);
+        LogLine("mouse: %ld polls in %lu ms, %ld moving, %ld failed; left %ld right %ld up %ld "
+                "down %ld, %ld presses; game %s the foreground",
+                s_mouse.polls, now - s_mouse.start, s_mouse.moving, s_mouse.failed, s_mouse.left,
+                s_mouse.right, s_mouse.up, s_mouse.down, s_mouse.presses,
+                owner == GetCurrentProcessId() ? "has" : "lacks");
+    }
+    s_mouse.polls = s_mouse.moving = s_mouse.failed = s_mouse.presses = 0;
+    s_mouse.left = s_mouse.right = s_mouse.up = s_mouse.down = 0;
+    s_mouse.start = now;
+}
+
+static void CountMousePoll(void* self, HRESULT result, const LONG* state)
+{
+    int i;
+    s_mouseDevice = self;
+    if (!s_mouse.start || GetTickCount() - s_mouse.start >= MOUSE_LOG_PERIOD)
+        LogMouseActivity();
+    s_mouse.polls++;
+    if (result < 0) {
+        s_mouse.failed++;
+        return;
+    }
+    if (state[0] || state[1])
+        s_mouse.moving++;
+    if (state[0] < 0)
+        s_mouse.left -= state[0];
+    else
+        s_mouse.right += state[0];
+    if (state[1] < 0)
+        s_mouse.up -= state[1];
+    else
+        s_mouse.down += state[1];
+    for (i = 0; i < 4; i++) {
+        BYTE button = ((const BYTE*)state)[12 + i];
+        if ((button & 0x80) && !(s_mouse.buttons[i] & 0x80))
+            s_mouse.presses++;
+        s_mouse.buttons[i] = button;
+    }
+}
+
+static void LogOwnership(void* self, const char* call, HRESULT result)
+{
+    if (InterlockedIncrement(&s_ownershipLines) > 200)
+        return;
+    if (self == s_mouseDevice)
+        LogMouseActivity();
+    LogLine("IDirectInputDevice7(%p)::%s -> 0x%08lx", self, call, result);
+}
+
+static HRESULT __stdcall DIDUnacquire(void* self)
+{
+    HRESULT result = ((HRESULT(__stdcall*)(void*))Original(s_inputDevice, self, 8))(self);
+    LogOwnership(self, "Unacquire", result);
+    return result;
+}
+
 static HRESULT __stdcall DIDAcquire(void* self)
 {
     HRESULT result = ((HRESULT(__stdcall*)(void*))Original(s_inputDevice, self, 7))(self);
@@ -807,8 +887,7 @@ static HRESULT __stdcall DIDAcquire(void* self)
                 "foreground), reported as DI_NOEFFECT", self, result);
         return DI_NOEFFECT;
     }
-    if (result && result != 1 && InterlockedIncrement(&s_inputFailures) <= 20)
-        LogLine("IDirectInputDevice7(%p)::Acquire -> 0x%08lx", self, result);
+    LogOwnership(self, "Acquire", result);
     return result;
 }
 
@@ -872,7 +951,9 @@ static HRESULT __stdcall DIDGetDeviceState(void* self, DWORD size, void* data)
             result = 0;
         }
     }
-    if (result == 0 && size == 16)
+    if (size == MOUSE_STATE_SIZE)
+        CountMousePoll(self, result, (const LONG*)data);
+    if (result == 0 && size == MOUSE_STATE_SIZE)
         ApplyInject((LONG*)data);
     if (result && InterlockedIncrement(&s_inputFailures) <= 20)
         LogLine("IDirectInputDevice7(%p)::GetDeviceState(%lu) -> 0x%08lx", self, size, result);
@@ -923,10 +1004,10 @@ static HRESULT __stdcall DIDSetCooperativeLevel(void* self, HWND window, DWORD f
 
 static void TraceInputDevice(void* device)
 {
-    static const int slots[] = {7, 9, 10, 13};
-    static void* const wrappers[] = {DIDAcquire, DIDGetDeviceState, DIDGetDeviceData,
-                                     DIDSetCooperativeLevel};
-    PatchSlots(s_inputDevice, device, slots, wrappers, 4, "IDirectInputDevice7");
+    static const int slots[] = {7, 8, 9, 10, 13};
+    static void* const wrappers[] = {DIDAcquire, DIDUnacquire, DIDGetDeviceState,
+                                     DIDGetDeviceData, DIDSetCooperativeLevel};
+    PatchSlots(s_inputDevice, device, slots, wrappers, 5, "IDirectInputDevice7");
 }
 
 void TraceDirectInputObject(void* object)

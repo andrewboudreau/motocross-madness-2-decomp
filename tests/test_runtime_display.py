@@ -7,7 +7,8 @@ own sort order (640x480x16 at index 12, nothing over 2048 on a side), that
 it honours a filter descriptor, that SetDisplayMode and the emulated primary
 take every listed mode, that releasing the emulated primary destroys its back
 buffer and that buffer's Z-buffer, and that a second Z-buffer attached to the
-same surface replaces the first. A second run with MCM2_NATIVE_FULLSCREEN=1
+same surface replaces the first. It also checks the log of what a fake
+DirectInput mouse delivered. A second run with MCM2_NATIVE_FULLSCREEN=1
 checks that the system's modes then pass through unchanged.
 """
 import os
@@ -59,6 +60,10 @@ class EmulatedDisplayTests(unittest.TestCase):
         self.assertIn('emulated mode table, 24 of 24 modes listed (12 8-bit, 12 16-bit); '
                       '640x480x16 is mode 12', emulated.stdout)
         self.assertIn('ok the emulation is off', native.stdout)
+        self.assertRegex(emulated.stdout, r'mouse: 5 polls in \d+ ms, 3 moving, 1 failed; '
+                         r'left 20 right 600 up 7 down 165, 1 presses; ')
+        self.assertRegex(emulated.stdout, r'(?s)::Acquire -> 0x00000000.*mouse: 5 polls'
+                         r'.*::Unacquire -> 0x00000000.*::Acquire -> 0x00000000')
 
 
 if __name__ == '__main__':
