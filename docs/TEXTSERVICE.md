@@ -159,3 +159,17 @@ their differences are not a declaration-count effect
 (docs/compiler/OPERAND_ORDER.md section 2).
 RectWidth/RectHeight written out in place in DrawTextInto and
 DrawText4444 give the same code (530 of 890, 398 of 758; 2026-12-19).
+
+2026-12-25 (DrawText1555, about 5,000 forms, none kept; start 398 bytes, 187
+of 218 instructions aligned). In the best form of each sweep srcY stays in esi.
+- `unsigned int right = px + glyphWidth;` tested against the width gives 424
+  bytes but aligns fewer instructions (185), with glyphWidth still in a slot.
+- With it, a row loop from srcY to srcY + glyphHeight aligns 199 (427 bytes)
+  at 765 bytes. It is not retail's loop: it adds `add eax, esi` and `sub eax,
+  esi` around the row count, where retail tests and counts glyphHeight itself
+  (+0x1dc, +0x1ec).
+- No better: srcY or py scaled in place and used as the row offset, srcY reused
+  as the row counter, offsets that include the column, columns counted from 0,
+  a pixel pointer, a named column end, and the three stride/end/fontStride
+  orders of the last sweep (all six) with these.
+  The indexed-row sweep stopped at 4,150 of its 5,120 forms.

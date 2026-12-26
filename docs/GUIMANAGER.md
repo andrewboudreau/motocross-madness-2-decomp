@@ -328,6 +328,10 @@ the ternary (`xor edx, edx` arm, then `test edx, edx`); VC6 threads the null arm
 assign path in every spelling tried: owner-first and this-first nesting, `owner != this` early
 return, `owner != 0 && owner != this`, if/else instead of `?:`, `owner = 0; if (device) ...`, and a
 static inline OwnerOf(device) helper (48-49 bytes, all 16 instructions).
+2026-12-25: 168 more forms, none aligning more than 16 instructions: the owner read by a null-tolerant member,
+an inline with a pointer or reference out parameter, or a small holder class with or without a
+destructor; carried as `void*`, `int` or `unsigned int`; and tested by a flag, a `switch`, a
+`while`, a `goto` or an inline comparison.
 
 ## Capturing the menu background
 
